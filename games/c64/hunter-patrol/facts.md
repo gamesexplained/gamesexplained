@@ -73,7 +73,7 @@ The stick is read at `$DC01` (port one) by `$0D14`. Every 8th pass `$193C` moves
 
 ## Sound
 
-Voice 3 runs as noise for random numbers (`$1900`, `$1920`). The engine note on voice 1 follows the plane's height (`$25A0`); the shot plays on voice 2 (`$2600`). The music driver is started before each title screen (`$14F0` calls `$A000`) and stops when `$1370` turns off the timer's interrupt at the start of play; its stop entry `$A003` is never called. The flak sets `$09` and nothing in the game reads it; only the unused player reads it, as voice 2's waveform. The Music tab runs both players on the kit's 6502; `test_music.js` matched every sound chip write against the code run through its interrupts, 12,000 calls a tune.
+Voice 3 runs as noise for random numbers (`$1900`, `$1920`). The engine note on voice 1 follows the plane's height (`$25A0`); the shot plays on voice 2 (`$2600`). The music driver is started before each title screen (`$14F0` calls `$A000`) and stops when `$1370` turns off the timer's interrupt at the start of play; its stop entry `$A003` is never called. The flak sets `$09` and nothing in the game reads it; only the unused player reads it, as voice 2's waveform. The Music tab runs both players on the kit's 6502; `test_music.js` matched every sound chip write against the code run through its interrupts, 12,000 calls a tune. The effects player runs `$2580`, then `$2400` and `$25A0` once a pass, as the main loop does; `test_sfx.js` matches its writes against the same calls over the whole listing: the shot lasts 28 passes (four retriggers, at counter 1, `$10`, `$20`, `$30`), the crash 317 passes before `$2400` takes the life.
 
 ## The listing's error rate
 

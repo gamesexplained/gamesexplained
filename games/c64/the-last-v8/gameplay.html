@@ -1,0 +1,177 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Last V8 — gameplay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.plate{margin:0 0 22px}
+@media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.v8-two{grid-template-columns:1fr}}
+.v8-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.v8-table{border-collapse:collapse;font-size:14px;width:100%}
+.v8-table td,.v8-table th{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:top}
+.v8-px{image-rendering:pixelated;display:block;max-width:100%;height:auto}
+.v8-sheet{display:flex;flex-wrap:wrap;gap:6px}
+.v8-sheet figure{margin:0;background:#222;border-radius:4px;padding:3px;text-align:center}
+.v8-sheet figcaption{font:500 10px/1.3 var(--fm);color:#fff}
+.v8-sheet canvas{image-rendering:pixelated;display:block}
+.v8-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.v8-note{font-size:14px;color:var(--ink-mute)}
+sup.fn{font-size:.7em;line-height:0}
+sup.fn a{text-decoration:none}
+sup.fn + sup.fn::before{content:","}
+.overview-shot{margin:22px 0}
+.overview-shot img{width:100%;max-width:768px;height:auto;aspect-ratio:384/272;image-rendering:pixelated;display:block}
+.overview-shot figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;max-width:768px}
+
+.v8-two label{display:block;margin:0 0 12px}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1985 · Mastertronic</p>
+  <h1>The Last V8: gameplay</h1>
+  <p class="sub">What the dashboard measures, how long each gauge lasts, what makes the car explode, and what happens at the city gate and the sci-base.</p>
+</header>
+<main class="wrap">
+
+<section id="frame">
+  <p class="fig">01 · One frame</p>
+  <h2 class="t">Two screens in one</h2>
+  <p>The picture is two displays stacked by a <a href="source.html#0FEE" title="$0FEE"><code>raster interrupt</code></a> that runs three times a frame. At line 56 (<a href="source.html#100F" title="$100F"><code>irq_top</code></a>) it tells the main loop a new frame has begun. At line 124 (<a href="source.html#102B" title="$102B"><code>irq_dashboard</code></a>) it switches the video chip to a multicolour bitmap in the second bank of memory, the dashboard, and moves sprites 0 to 2 down to become the needles of its dials. At line 252 (<a href="source.html#1067" title="$1067"><code>irq_map</code></a>) it switches back to multicolour characters in the first bank for the map window and puts the same three sprites back on the car. So three sprites draw both the car and the two needles.</p>
+  <div class="plate">
+    <canvas id="v8-frame" class="v8-px" width="384" height="272" style="width:100%;max-width:768px"></canvas>
+    <div class="v8-row" id="v8-frame-bar"><button type="button" data-v="all" aria-pressed="true">Everything</button> <button type="button" data-v="none" aria-pressed="false">Without sprites</button></div>
+    <p class="cap">One frame of play, drawn by this page from the memory and the video chip's writes recorded in the emulator, line by line.</p>
+  </div>
+</section>
+
+<section id="dashboard">
+  <p class="fig">02 · The dashboard</p>
+  <h2 class="t">Four gauges and a BASE screen</h2>
+  <p>The dashboard is a picture, and only a few things on it move. Four gauges, TIME, FUEL, TURBO and SHIELD, each have one small sprite, a white tick two pixels wide, that slides along the printed scale (sprites 3 to 6). The speed and rev dials have needles drawn as sprites, one shape for each angle. The small screen marked BASE is sprite 7, and shows one of <a href="graphics.html#base">five pictures</a>: the distance to the base, a skull, a fuel can, a warhead or YOU MADE IT!</p>
+  <p>One routine, <a href="source.html#16C6" title="$16C6"><code>dashboard_jobs</code></a>, keeps all of it up to date, but does only one of ten jobs a frame, so each gauge moves at most once every ten frames, five times a second.</p>
+  <table class="v8-table">
+    <thead><tr><th>Gauge</th><th>What moves it</th><th>Full to empty</th><th>Then</th></tr></thead>
+    <tbody>
+      <tr><td>TIME</td><td>a pixel left every 70 frames (<a href="source.html#1C02" title="$1C02"><code>time_bar</code></a>), in the countryside only</td><td>44 pixels, about 61 seconds</td><td>a warning at 56 seconds, then the screen flashes white and the car explodes</td></tr>
+      <tr><td>FUEL</td><td>a pixel left every 200 frames (<a href="source.html#1CF0" title="$1CF0"><code>fuel_bar</code></a>), in both places</td><td>44 pixels, about 176 seconds</td><td>a warning three pixels before the end, then the car explodes</td></tr>
+      <tr><td>SHIELD</td><td>a pixel every eighth frame on a radiation zone (<a href="source.html#1EFF" title="$1EFF"><code>radiation</code></a>)</td><td>34 pixels, about 5½ seconds on radiation</td><td>the car explodes</td></tr>
+      <tr><td>TURBO</td><td>the car's speed: right while it rises, left while it falls, back to the middle while it holds (<a href="source.html#1C79" title="$1C79"><code>turbo_bar</code></a>)</td><td>never empties</td><td>nothing: it only shows the speed changing</td></tr>
+    </tbody>
+  </table>
+  <p class="cap">Times are for a PAL machine, 50 frames a second, counted from the code.</p>
+  <p>The warnings sound an effect and put a picture on the BASE screen for about seven seconds (35 passes of the gauge's job, one every ten frames), flashing between two colours: the warhead for the time, the fuel can for the fuel (<a href="source.html#1F42" title="$1F42"><code>warning_flash</code></a>). The TURBO gauge is the odd one out. The instructions call the car turbocharged, but nothing in the game gives a boost: the gauge follows the speed, and its tick creeps back to the middle when the speed holds.</p>
+</section>
+
+<section id="time">
+  <p class="fig">03 · The countryside</p>
+  <h2 class="t">A minute to the city gate</h2>
+  <p>A game starts 4.5 km from the base, with the car on a country road heading left. The BASE screen counts the kilometres in tenths, from the car's sideways movement alone: every 20 characters the window scrolls left or right, a tenth comes off or goes on (<a href="source.html#10F2" title="$10F2"><code>count_dist_right</code></a>, <a href="source.html#11B4" title="$11B4"><code>count_dist_left</code></a>). Which way counts down depends on the window's row. In the top part of the map, above row 42 of 56, driving left counts down; in the bottom part, driving right does. So on the start road, heading left as the game begins, 20 characters of driving take 4.5 km to 4.4. The <a href="levels.html#country">countryside map</a> marks row 42. Driving up or down changes nothing, so the count is a rough guide rather than a measure, and it stops at 0.0.</p>
+  <p>The countryside's gate to the city is <a href="levels.html#country">near the bottom left of the map</a>, while the car starts near the top. Drive onto it and the game blanks the screen, swaps in the city's characters and colours, plays the second spoken message, "Caution, avoid radioactive zones" (<a href="music.html#speech">listen to it</a>), and drops the car into the city at the bottom of its map, moving right (<a href="source.html#1A66" title="$1A66"><code>start_level2</code></a>). The time gauge stops there for good.</p>
+  <figure class="overview-shot"><img src="reference/city.png" width="384" height="272" alt="The city: streets between blue and white buildings, the car on a street, the dashboard below"><figcaption>The city. The gauges are where the countryside left them; only TIME no longer moves.</figcaption></figure>
+</section>
+
+<section id="radiation">
+  <p class="fig">04 · The city</p>
+  <h2 class="t">Radiation and the sci-base</h2>
+  <p>The city's map has radiation zones, three characters, <code>$13</code> to <code>$15</code> (<a href="levels.html#city">marked on the map</a>). On a zone, every eighth frame the shield loses a pixel, the BASE screen shows a skull, flipping between yellow and red, and an effect sounds. About five and a half seconds on radiation in all is enough to lose the car.</p>
+  <p>The sci-base is a block of ground near the top right of the map (character <code>$46</code>). Drive onto it and <a href="source.html#1F74" title="$1F74"><code>reached_base</code></a> plays the winning tune, puts YOU MADE IT! on the BASE screen in blue, and waits about 31 seconds before the game-over tune. There is no score and nothing after the city: the game starts again.</p>
+  <figure class="overview-shot"><img src="reference/made-it.png" width="384" height="272" alt="The dashboard's BASE screen reads YOU MADE IT!"><figcaption>YOU MADE IT! on the BASE screen. This one was reached by writing the base's character under the car in the emulator.</figcaption></figure>
+</section>
+
+<section id="crash">
+  <p class="fig">05 · The ground</p>
+  <h2 class="t">Road or explosion</h2>
+  <p>The game never looks at the car's shape. Each frame it reads one character, the one under the middle of the car, from the screen (<a href="source.html#17C0" title="$17C0"><code>intro_and_ground</code></a>), and looks it up in a table of one byte for each of the 256 characters, one table for each place (<a href="source.html#1859" title="$1859"><code>ground_level1</code></a>, <a href="source.html#1966" title="$1966"><code>ground_level2</code></a>). The byte says what happens:</p>
+  <table class="v8-table">
+    <thead><tr><th>Byte</th><th>What happens</th><th>Countryside</th><th>City</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>nothing: the car drives on</td><td>139 characters</td><td>91 characters</td></tr>
+      <tr><td>1</td><td>the car explodes</td><td>114</td><td>160</td></tr>
+      <tr><td>2</td><td>the game hangs (<a href="discoveries.html#hang">Discoveries</a>)</td><td>none</td><td><span data-ch="city:48"></span> character <code>$48</code>, which no map cell holds</td></tr>
+      <tr><td>3 and 4</td><td>the car goes in front of the scenery, or behind it, for a bridge</td><td><span data-ch="country:5,4"></span> characters 5 and 4</td><td>none</td></tr>
+      <tr><td>5</td><td>into the city</td><td><span data-ch="country:9"></span> character 9</td><td>none</td></tr>
+      <tr><td>6</td><td>radiation</td><td>none</td><td><span data-ch="city:13,14,15"></span> characters <code>$13</code> to <code>$15</code></td></tr>
+      <tr><td>7</td><td>the sci-base</td><td>none</td><td><span data-ch="city:46"></span> character <code>$46</code></td></tr>
+    </tbody>
+  </table>
+  <p>The explosion (<a href="source.html#1B1F" title="$1B1F"><code>explode_car</code></a>) stops the music, turns the car's middle sprite yellow and runs it through <a href="graphics.html#explosion">39 frames of fire</a> with <a href="music.html#sound">sound effects</a> 2, 11 after the eighth frame, and 2 again after the 22nd and 27th, then the game-over tune plays.</p>
+</section>
+
+<section id="demo">
+  <p class="fig">06 · Between games</p>
+  <h2 class="t">The demonstration</h2>
+  <p>After a game over the game waits for the fire button, reading the joystick up to 524,288 times, at about 55 cycles a reading half a minute or more with the interrupt's work on top (<a href="source.html#1BAD" title="$1BAD"><code>game_over</code></a>). Fire starts a game; otherwise the demonstration runs, a game driven by a list of recorded stick moves (<a href="source.html#7E5B" title="$7E5B"><code>demo_input</code></a>, <a href="source.html#7F00" title="$7F00"><code>demo_moves</code></a>), each byte a direction and how many of the stick's readings to hold it. Fire during the demonstration ends it. The routine that recorded those moves is <a href="discoveries.html#recorder">still in the game</a>.</p>
+</section>
+</main>
+<script src="../../lib/c64.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const FRAME = {"schema":1,"standard":"PAL","lines":312,"cycles":63,"about":"","vic":[173,85,173,85,173,85,163,144,173,159,152,175,168,191,71,159,0,16,0,0,0,7,210,0,31,112,241,0,120,0,7,127,240,251,249,245,252,240,240,241,254,242,241,241,241,241,240],"cia2":[199,63],"cpu":[47,54],"writes":[[125,19,53281,240,0],[125,47,53270,216,216],[125,57,53265,63,63],[126,20,56576,198,198],[126,26,53272,21,21],[126,40,53277,3,3],[126,56,53269,251,251],[127,9,53288,241,1],[127,60,53289,240,0],[128,5,53248,224,224],[128,13,53249,145,145],[128,21,53250,32,32],[128,29,53251,145,145],[128,37,53252,0,0],[128,45,53253,0,0],[128,53,53264,2,2],[253,37,56576,199,199],[253,43,53281,251,11],[254,12,53270,210,18],[254,26,53265,16,16],[254,38,53272,31,30],[254,52,53277,0,0],[255,5,53269,7,7],[255,21,53288,254,14],[255,29,53289,242,2],[255,37,53248,173,173],[255,45,53249,85,85],[255,53,53250,173,173],[255,61,53251,85,85],[256,6,53252,173,173],[256,14,53253,85,85],[256,22,53264,0,0]],"colour":"DgUFBQ4ICAgICAgICAgICAAIBQULDg4OCwUFDw8PDw8PDw8PDw8PDwUOBQULCAgICAgICAgICAgIAAUFCw4ODgsFBQ8PDw8PDw8PDw8PDw8ODgsFCwUFBQUFBQUFBQUFBQUFBQ8PDg4LBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQ4OBQUFBQUFBQUFBQUFBQUFBQoLCwsLCwsLCwsLCwsLCwsLCwsLCwUODg8LCwoFBQUFBQUFBQUFBQUJCQkJCQkJCQkJCQkJCQkJCQkJCQkJDg4JCQkJCQkJCQkJCQkJCQkJAQ4OAQ4OAQ4OAQ4OAQ4OAQ4OAQ4OAQ4OAQ4OAQ4OAQ4OAQ4OAQ4OAQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkODg4ODg4PDg4OCw4ODg8OCw4KCQoLDgoOCw4OCg4ODg4LDg4KDg4JBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFDwYGAAYBBgYGBgYGBg8PDw8PDw8PDwYGDw8PDw8PDw8PDw8PDw8PDw8GBgAGDAYGBgYGDAYMCwsLCwsLCwsGBgsGCwULBQUFBgsLCwsFBQIGBg8LBgEBAQwMDAYGDAsPDQ8PDw8LBgYLAAUFBwcLBQYLBQUHBwcCBgYGCwsLCwALAAEGAQwLAgcGBgYPCwYGCwsLCgoKCgoGCwsACgoKCgYGBgsLCwsACwALBgYMCw8PDw8PDwsGBgsLBgYGBgYGBgsGBgYGBgYGBg8ACwsLAAsDAwYGDAsGBgYGBg8LBgYJCw8PCwALCwsLCwsMDAwMDAYGBgsLAwIDAwICCwwLDw8PDw8PCwYPCwEGBgYGCAEPDwsPBgYGBgYLCwEGAwMCAgMLBgYMCwIHBQUFDw8PBgYGBgcBCAgIBgoPDw8GAwoKCwwBBgsDAwsACwALAAsPDw8PDw8GBgYKBgsPDw8LDwkKCgIPDw8GCwEBAQEHBgEBAQEBAQEHBgYGBwEBBgEBAQEBAQEBAQEBAQEBAQEBAQEABwcHBQsBBwEBAQEAAQELAAcHCwACAQoKCgsCCwsBCwEBAQEBAQUFBQcHBwcFCQ0BCwEHAAEBAQcHAQUCAgIBCgoKCwsLCwsBAQEKCgkJCQUFBwUHBwcFAQsHAQAHBwEBBwcBBQIJDwkCAgICCgEBCgICAgoFBQkFBQcFBQUJBQcBBwUFBQcBAQ0BAQECDwsLCQICAgEBAQIJCwkCAgIJCQUJBQUFBQUFBQUJBQULCwsLCwkLBQkLBQUFBQUFBQUFBQUFBQUFBQ8PDw8PDw8NDw8PDw8PDw8PDw8PDw8PDA==","ram":[{"a":1024,"b":"ymNzWMqFlmdnZ2dnZ2d2Z5dnxMQYy8vLGFjDwNDA0MDQwNDA0MDQwHLKZEkYlmdnZ2dnZ2dnZ2dnl8TEGMvLyxhJw8DQwNDA0MDQwNDA0MDKyghJGLTExMTExMTExMTExMTExBAQy8sYScPDw8PCw8LDwsPCw8PCTU5OSE5OTU5OTU5OTU5OTU5OTU5PSMvLSEhOTk1OTk1OTk1OTk1OTlUYGBgYGBgYGBgYGBgYGBgYGBgYGMPLyxAYGBHDw8LCwsPCwrfCwsIfHx8fHx8fHx8fHx8fHx8fHx8fHx8fy8sfHx8fHx8fHx8fHx8fHx8fkMvLkMvLkMvLkMvLkMvLkMvLkMvLkMvLkMvLkMvLkMvLkMvLkMvLkC8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy/KysrKysoQysrKGMrKyhDKGMoRB1UYyhHKGMrKVcrKysoYyspVysqCTk1OTk1OTk1OTk1OTk1OTk1OTk1OTk1OTk1OTk1OTk1OTk1OTk1Ogw=="},{"a":2040,"b":"yMnK"},{"a":11078,"b":"AA=="},{"a":11086,"b":"AA=="},{"a":11094,"b":"AA=="},{"a":11102,"b":"AA=="},{"a":11110,"b":"AA=="},{"a":12800,"b":"AAAAAAAAAAAAAAAAAAAAAAAABAAgAABgAABgAAAgAAAgAABgAABgBAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":12864,"b":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAHwAAMOAAMOAAMOAAMOAAHwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":12928,"b":"AAAAAAAAAAAAAAAAAAAAAAOAA//wB//wD//wD//wD//wD//wB//wA//wAAeAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":14392,"b":"vu56+OiwoKK+/rb4+LCgog=="},{"a":14464,"b":"qrr68vKCgqq67r7y8oKCqg=="},{"a":14528,"b":"vv76+PiwoKI="},{"a":14584,"b":"/wAAAAAAAAA="},{"a":14712,"b":"AAAAAAAAAP8="},{"a":14912,"b":"AHYAdrZV7lU2NjY2NjY2Ng=="},{"a":14952,"b":"AH8Af79V71UA/wD//1X/VQ/vD+/vV/tV"},{"a":15016,"b":"vv62+PiwoKA="},{"a":15040,"b":"FiY2MjQ2NjY="},{"a":15128,"b":"lMni5fD///8PT18//////w=="},{"a":15160,"b":"AAAAAAAAAAA="},{"a":15248,"b":"P18PXy+fL1+/Px9XK4MpVA=="},{"a":15280,"b":"qbm5uKioQFU="},{"a":15376,"b":"r7q+8LrouuLasbCVkKA="},{"a":15400,"b":"VVVVVVVVVVU="},{"a":15488,"b":"AAAAAP8AAAA="},{"a":15536,"b":"VVVUVFBQQECAQCAQCAQCAQ=="},{"a":15583,"b":"qg=="},{"a":15776,"b":"VarV6vX6/f4="},{"a":15800,"b":"//u////3//8="},{"a":15823,"b":"/g=="},{"a":15872,"b":"uO+477jvuO8="},{"a":15888,"b":"b/ve+/6v/W9/3/vuf/e991WqVapVqlWq"},{"a":15952,"b":"qqqqqqqqqqoAAAAAAAAAAA=="},{"a":16000,"b":"u+677rvuu+4="},{"a":16199,"b":"AA=="},{"a":16223,"b":"AA=="},{"a":16383,"b":"AAAADgADmQDmWPm2Hs2TmM3w2fmUzs2TgM2QAMwAAPgACQABLwABSQDhiQARQIBhIIAQAJDgAPkAABAAAAAAAA=="},{"a":17408,"b":"kAAAkAAAkAAAkAAAkAAAkAAAkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":17768,"b":"ABAAACAAAEAAAIAAAQAAAgAABAAACAAA/////////////////////xiH6Ojs7OXl5+jo4uzr6xsbGxvr6+jv5ujo6Ojo6Ojo6Ojo6Ojo6OaHh+jh4eHhwcHB6HLvLCzs7OzsX+jo7+jo6Ovl6+vr6Ojo5eXr6+vo7+boG7zs7OHh4egX7+/rGRsbG+vo6O/o6Ovr6Oint+jo63vr6Ojn6+/v6Ojo6Ojo6Ojodu/i5+bo6Ohr6Ojv6OXl6Ojo6Ojo5eXo6Ojo6Ov6+ujo6Ojo6Ojo6Ojv7xsbGxsb6+jo7+jo+/v76+vr6+jr68vL7OzLr6bo6Ojo6Ojo4iPo7+bo6Ojo4ivo6O/t7+js6Ojo6Ojs7Ozv7+/v77Gx6Ojo6OPi4uNjNu/vGxsbGxvr7+/o6HYXF4EYYW/m6Ojm6Oirq6vs7Mbr6+Lj4+jo6Ojv4ufl6Ojv5ejm56J/cRZoFmFr4ya2tujoamM2bGHm5+bm6Ojo6Ojo6G9ra2tra+jo6Cqy+y/iW2vlK/Sysqvr6OjoXefn5+fhsevn5+jo6OfhcXFxYefo4ejo6Ojo6Ojo6Ojo6Ojo6Ojo5eXo6Ojo55Xr0ejr6+fo5+jo6Ojo6Ojh6Ojo6Orr6OHr6Ojo6Ojl5eHh6OXllenp6Ofn4evh6Ofn5+Hh5+jl6hqikhIrouKiIerq4uri5eXl5ed55eeVlekX5xfr5+i94evtHeHrEunv67/p6OjqISoq4un5muKiqeXn5+Xn55fol5VX4ejplxvn53HoWVuVte/vsuvr66IqKun7L7VZ6BlRtbm1ueu5uevrt+u167Ho6Ojo6LXlubXo6+vr6+vr6+vr6+vrm+vruQ=="},{"a":18424,"b":"ISI="},{"a":18427,"b":"EBAQEAA="},{"a":18496,"b":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4AAAHAAAA4AAAHgA"},{"a":18560,"b":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAYAAAGAAABgAAAYAAAGAAABgA"},{"a":19264,"b":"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"},{"a":24072,"b":"/+9VVVUAAA=="},{"a":24080,"b":"6qpVVVUAAA=="},{"a":24088,"b":"//pVVVUAAA=="},{"a":24096,"b":"//uqqqoAAA=="},{"a":24104,"b":"+v9VVVUAAA=="},{"a":24112,"b":"6P9VVVUAAA=="},{"a":24120,"b":"w/+qqqoAAA=="},{"a":24128,"b":"//+qqqoAAA=="},{"a":24136,"b":"8vxVVVUAAA=="},{"a":24144,"b":"Aw8qqqoAAA=="},{"a":24152,"b":"4ipVVVUAAA=="},{"a":24160,"b":"//+qqqoAAA=="},{"a":24168,"b":"8vBQVVUAAA=="},{"a":24176,"b":"AAAA//8AAA=="},{"a":24184,"b":"AAAA//8AAA=="},{"a":24192,"b":"AAAA//8AAA=="},{"a":24200,"b":"AAAA//8AAA=="},{"a":24208,"b":"AAAA//8AAA=="},{"a":24216,"b":"MyIVVVUAAA=="},{"a":24224,"b":"yrj///8AAA=="},{"a":24232,"b":"w7dVVVUAAA=="},{"a":24240,"b":"0CBVVVUA"},{"a":24248,"b":"AAAA//8A"},{"a":24256,"b":"AgMqqqoA"},{"a":24264,"b":"wP+qqqoA"},{"a":24272,"b":"AP+qqqoA"},{"a":24280,"b":"AP+qqqoA"},{"a":24288,"b":"AP+qqqoA"},{"a":24296,"b":"AP+qqqoA"},{"a":24304,"b":"AP+qqqoA"},{"a":24312,"b":"AP+qqqoA"},{"a":24320,"b":"A/+qqqoC"},{"a":24328,"b":"wPCoqqoA"},{"a":24336,"b":"6AAAqqoA"},{"a":24344,"b":"Dz+qqqoA"},{"a":24352,"b":"/P+qqqoA"},{"a":24360,"b":"AP+qqqoA"},{"a":24368,"b":"AP+qqqoA"},{"a":24376,"b":"699VVVUA"},{"a":27502,"b":"yw=="},{"a":27510,"b":"4g=="},{"a":27518,"b":"yw=="},{"a":27526,"b":"YA=="},{"a":27534,"b":"yg=="},{"a":27542,"b":"yw=="}],"capture":{"phase_cycles_uncertain":0,"frame_cycles":19655,"frame_ended_on_line":0,"picture_lines_low":0,"writes_account_for_end_state":true,"ram_bytes_changed_during_frame":27,"colour_cells_changed_during_frame":0}};
+  if (!window.C64) { $('v8-frame').replaceWith(Object.assign(document.createElement('p'), { className: 'v8-note', textContent: 'This widget is drawn by the site\'s shared scripts; it works in the built site.' })); return; }
+  function frame(v) {
+    const F = JSON.parse(JSON.stringify(FRAME));
+    if (v === 'none') { F.vic[0x15] = 0; F.writes = F.writes.filter((w) => w[2] !== 0xD015); }
+    C64.drawFrame($('v8-frame'), F, 2);
+  }
+  for (const b of document.querySelectorAll('#v8-frame-bar button')) b.onclick = () => {
+    for (const o of document.querySelectorAll('#v8-frame-bar button')) o.setAttribute('aria-pressed', String(o === b));
+    frame(b.dataset.v);
+  };
+  frame('all');
+})();
+</script>
+<script>
+(function () {
+  // The ground table's characters, drawn from each place's set in its colours as the maps draw them (levels.html).
+  if (typeof C64 === 'undefined') return;
+  const PLACE = { country: { chars: 0xF000, colours: 0x8F00, bg: 0x0B, m1: 0x09, m2: 0x05 }, city: { chars: 0xE800, colours: 0x8E00, bg: 0x0B, m1: 0x00, m2: 0x0E } };
+  C64.load('listing.json').then(L => {
+    const ram = L.ram, pal = C64.PAL;
+    for (const el of document.querySelectorAll('[data-ch]')) {
+      const [place, list] = el.dataset.ch.split(':'), P = PLACE[place], cs = ram.subarray(P.chars, P.chars + 2048);
+      for (const h of list.split(',')) {
+        const ch = place === 'city' ? parseInt(h, 16) : +h, col = ram[P.colours + ch] & 15, c = document.createElement('canvas');
+        c.className = 'v8-px'; c.title = `${place === 'city' ? 'the city' : 'the countryside'}'s character ${place === 'city' ? '$' + h.toUpperCase() : h}`;
+        c.style.cssText = 'width:24px;height:24px;vertical-align:middle;margin-right:3px;border:1px solid var(--line)';
+        const ctx = C64.canvas(c, 8, 8); ctx.fillStyle = pal[P.bg]; ctx.fillRect(0, 0, 8, 8);
+        if (col & 8) C64.drawGlyphMC(ctx, cs, ch, 0, 0, 1, [pal[P.bg], pal[P.m1], pal[P.m2], pal[col & 7]]);
+        else C64.drawGlyph(ctx, cs, ch, 0, 0, 1, pal[col], pal[P.bg]);
+        el.appendChild(c);
+      }
+    }
+  });
+})();
+</script>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>

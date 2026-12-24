@@ -127,3 +127,33 @@ delays from a table, and plays no recording.
 `mechanics.html` is now `how-it-works.html`, the name the kit's template uses. `game.json` sends the old address to the new one, keeping any `#section` on the end, and the old `mechanics.html#quirks` redirect now starts from `how-it-works.html#quirks`. Every link inside the game, `facts.md` and `ending-browser.js` follow the new name.
 
 Six sentences on the Discoveries, Graphics, Levels and Music tabs that `copy_lint.py` flagged for building a claim on "no" or "nothing" now state the same fact directly. None of the facts changed.
+
+## The Play tab (24 December 2026)
+
+The contributor asked for a Play tab and for the kit's requirements to be
+looked into first. The game's own code booted from `listing.json` in the
+kit's C64 and played round 1 within minutes, so no disk image or emulator
+was needed. The port (`port/src`, eight groups) was written routine by
+routine from the listing. It ran in step for 2,500 frames after two
+fixes: `++M[a]` giving 256, and one operand read in place of its twin
+(`$FC17` for `$F976`). Longer sessions then showed the laser firing on the
+wrong edge of the button. Two more came from interrupts inside others:
+the multiplexer's place in its list, and an enemy near the bottom of the
+screen reading the sprite pointers as if they were bricks.
+
+The port showed five comments wrong, now corrected: `fire_prev` and
+`fire_laser` (a press for a release), `drum_play` (the drums play in the
+ending too), `move_balls` (the time's floor also acts when it equals the
+speed) and `ball_enemy_h` (which passes at the left wall; the Discoveries
+entry was rewritten). In Chromium the menu, round 10 and Doh's round were
+looked at by eye, wide and on a phone; the rest is held by `play-browser.js` and
+`test_play.js`. Written by one agent; no separate reader reviewed the new
+page.
+
+CI then failed `play-browser.js` in two of its first four slowed runs, at the
+right arrow and at the moving ball. The check pressed keys by the test
+machine's clock, so on a slowed machine the ball, which launches itself, was
+lost before the Vaus had been moved, and a Vaus that is blowing up answers no
+control. The fault was the check's, not the page's. It now runs the page on
+its own clock (`pageClock`), as the kit advises for anything that plays out
+over time.

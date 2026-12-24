@@ -44,6 +44,10 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .ik-sheet figure{margin:0;background:#222;border-radius:4px;padding:3px;text-align:center}
 .ik-sheet figcaption{font:500 10px/1.3 var(--fm);color:#fff}
 .ik-sheet canvas{image-rendering:pixelated;display:block}
+.ik-anim{display:flex;flex-wrap:wrap;gap:8px}
+.ik-anim figure{margin:0;background:#222;border-radius:4px;padding:4px;text-align:center}
+.ik-anim figcaption{font:500 10px/1.3 var(--fm);color:#fff;max-width:150px;margin:auto}
+.ik-anim canvas{image-rendering:pixelated;display:block;margin:auto}
 .ik-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
 .ik-note{font-size:14px;color:var(--ink-mute)}
 sup.fn{font-size:.7em;line-height:0}
@@ -70,21 +74,29 @@ sup.fn + sup.fn::before{content:","}
   <p id="sCap" class="cap"></p>
 </section>
 
+<section id="motion">
+  <p class="fig">02 · In motion</p>
+  <h2 class="t">The sprites as the game plays them</h2>
+  <p>Each figure below steps through its frames from the game's own lists, at the game's own pace in frames of a fiftieth of a second. A player on foot takes a step every 2, 3, or 4 frames by the way they face (<a href="source.html#3E4B"><code>$3E4B</code></a> against the table at <code>$2B97</code>), through <a href="source.html#2B6D"><code>walk_frames</code></a>. The soldiers move every second frame (<a href="source.html#2C3F"><code>move_enemies</code></a>), and <a href="source.html#2DE7"><code>soldier_walk_frames</code></a> lists most frames twice, so each shows for four. A tank's treads step every 3 frames as it moves, but the same table holds <code>$FF</code> for a tank moving straight right or left, so those treads turn once in 255 frames. Explosions and a falling player step every 4 frames (<a href="source.html#BD9C"><code>animate_explosions</code></a>, <a href="source.html#C456"><code>player_dying</code></a>), and the empty tank's IN sign flashes from <a href="source.html#2A5C"><code>tank_in_frames</code></a>, four frames an entry.</p>
+  <div class="plate"><div id="ikAnim" class="ik-anim"></div>
+  <p class="cap">Drawn from the bytes on the Source tab in each sprite's colour, with the shared colours 11 and 12. The helicopter is two sprites in one place, its body and its rotor (set up by <a href="source.html#825B"><code>map_special</code></a>); the ending's figure is eight sprites, two across and four down, placed from <a href="source.html#2EF5"><code>ending_figures</code></a>, swapping five of them every 8 frames (<a href="source.html#2F15"><code>ending_animate</code></a>). The game never names the figure.</p></div>
+</section>
+
 <section id="panels">
-  <p class="fig">02 · Panels</p>
+  <p class="fig">03 · Panels</p>
   <h2 class="t">Panels in the borders</h2>
   <p>The score panel above the road and the status bar below it sit in the screen's borders, where characters cannot go. The game opens the borders by changing the screen height on the right raster lines, then places eight sprites in each, frames <code>$10</code>-<code>$17</code> above (<a href="source.html#4400"><code>upper_panel_sprites</code></a>) and <code>$18</code>-<code>$1F</code> below (<a href="source.html#4600"><code>lower_panel_sprites</code></a>). The digits are drawn into the sprites' bytes (<a href="source.html#3BC9"><code>draw_panel_digit</code></a>), and so is the tank's fuel bar (<a href="source.html#3AE8"><code>draw_fuel_bar</code></a>). Both sets are in the sheet above.</p>
 </section>
 
 <section id="chars">
-  <p class="fig">03 · Characters</p>
+  <p class="fig">04 · Characters</p>
   <h2 class="t">The ground's characters</h2>
   <p>The road is made of multicolour characters, each with its own colour in <a href="source.html#7E80"><code>char_colours</code></a>. The first 87 are always there: the earth, grass, water, and panel edges at <a href="source.html#FC48"><code>game_charset</code></a>. The rest of the 256 are loaded in sets as the road reaches them (<a href="source.html#8386"><code>map_load_tiles</code></a>); the <a href="levels.html">Maps</a> page shows them in place. A character's colour value also says what it does: one of its two top bits makes it solid to anyone walking, one of those also stops bullets, and a value ending in <code>$E</code> is <a href="gameplay.html#water">water</a>. Each character below carries a letter for that: S for solid, B for solid and stopping bullets, W for water.</p>
   <div class="plate"><canvas id="cCanvas" class="ik-px"></canvas><p class="cap">The game's own characters, each in its colour from <a href="source.html#7E80"><code>char_colours</code></a>, on the start of the road's colours: orange, brown, and light green.</p></div>
 </section>
 
 <section id="loading">
-  <p class="fig">04 · Loading</p>
+  <p class="fig">05 · Loading</p>
   <h2 class="t">The loading picture</h2>
   <p>The loader shows a multicolour bitmap while the game loads. The loader reads the picture as its second and third blocks of sectors, tracks 15 to 17 of the disk, and shows it until the last blocks load over its memory. The running game keeps none of it, and the picture below is the loading screen as it appears.</p>
   <figure class="overview-shot"><img src="reference/loading-screen.png" width="384" height="272" alt="The loading picture: two bare-chested commandos under the word IKARI, with the Elite logo"><figcaption>The loading picture, in the emulator. Seven of the game's tracks, 8 to 14, hold its <code>$4000</code>-<code>$CFFF</code> with every byte combined with <code>$C9</code> by exclusive or, which the loader undoes; the other tracks are stored plainly.</figcaption></figure>
@@ -155,3 +167,53 @@ sup.fn + sup.fn::before{content:","}
 </script>
 
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+
+<script>
+(function () {
+  if (typeof C64 === 'undefined') return;
+  const P = C64.PAL, FACE = ['up', 'up-right', 'right', 'down-right', 'down', 'down-left', 'left', 'up-left'];
+  C64.load('listing.json').then(L => {
+    const ram = L.ram, T = (a, n) => Array.from(ram.subarray(a, a + n));
+    // an animation: a list of [frame or [[frame, dx, dy]...], frames shown], drawn in colour c
+    const A = [];
+    const one = (name, steps, c, w, h) => A.push({ name, steps, c, w: w || 1, h: h || 1 });
+    const each = (list, every) => list.map(f => [f, every]);
+    for (let f = 0; f < 8; f++) {   // the player on foot: walk_frame_base, walk_cycle_len, the table at $2B97
+      const b = ram[0x2B65 + f], n = ram[0x2BB7 + f];
+      one('Player 1 walking ' + FACE[f], each(T(0x2B6D + b, n), ram[0x2B97 + f]), 10);
+    }
+    for (let f = 0; f < 8; f++) {   // soldiers: soldier_frame_base, soldier_cycle_len, a step every second frame
+      const b = ram[0x2DDF + f], n = ram[0x2DD7 + f];
+      one('Soldier running ' + FACE[f], each(T(0x2DE7 + b, n), 2), 15);
+    }
+    for (let f = 0; f < 8; f++) {   // a tank moving the way it faces: tank_frame_base, three tread steps
+      const b = ram[0x2BD7 + f], every = ram[0x2B97 + 8 + f];
+      one('Tank moving ' + FACE[f] + (every === 0xFF ? ' (treads: once in 255 frames)' : ''), each(T(0x2BE7 + b, ram[0x2BBF + f]), every), 10);
+    }
+    one('The helicopter: body and rotor', [0x76, 0x77, 0x78, 0x79, 0x7A].map(r => [[[0x75, 0, 0, 5], [r, 0, 0, 15]], 2]), 5);
+    const ex = (k, c, name) => one(name, each(T(0xBD7C + 8 * k, 8), 4), c);
+    ex(0, ram[0xBD8C], 'An explosion\'s cloud'); ex(1, ram[0xBD94], 'A mine going off');
+    one('Player 1 falling', each(T(0xC47B, 9), 4), 10);
+    one('A soldier dying', each(T(0x1C34, 21), 2), 15);
+    one('An empty tank and its IN sign', each(T(0x2A5C, 8), 4), 10);
+    const fig = k => T(0x2F05 + 8 * k, 8).map((fr, i) => [fr, ram[0x2EF5 + i] - ram[0x2EF5], ram[0x2EFD + i] - ram[0x2EFD], 5]);
+    one('The ending\'s figure', [[fig(0), 8], [fig(1), 8]], 5, 2, 4);
+    const S = 2, host = document.getElementById('ikAnim'), cells = [];
+    A.forEach(a => {
+      const fg = document.createElement('figure'), cv = document.createElement('canvas'), cap = document.createElement('figcaption');
+      const ctx = C64.canvas(cv, (24 * a.w + 8) * S, (21 * a.h + 8) * S);
+      cap.textContent = a.name; fg.appendChild(cv); fg.appendChild(cap); host.appendChild(fg);
+      const total = a.steps.reduce((t, s) => t + s[1], 0);
+      cells.push(frame => {
+        let t = frame % total, k = 0; while (t >= a.steps[k][1]) t -= a.steps[k++][1];
+        const st = a.steps[k][0], parts = Array.isArray(st) ? st : [[st, 0, 0, a.c]];
+        ctx.fillStyle = '#222'; ctx.fillRect(0, 0, cv.width, cv.height);
+        parts.forEach(([fr, dx, dy, c]) => { if (fr === 0x40) return;
+          C64.drawSpriteMC(ctx, ram.subarray(0x4000 + fr * 64, 0x4000 + fr * 64 + 63), (4 + dx) * S, (4 + dy) * S, S, P[c & 15], P[11], P[12]); });
+      });
+    });
+    const t0 = performance.now();
+    (function tick() { const f = Math.floor((performance.now() - t0) / 20); cells.forEach(d => d(f)); requestAnimationFrame(tick); })();
+  });
+})();
+</script>

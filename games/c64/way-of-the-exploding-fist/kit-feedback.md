@@ -76,3 +76,29 @@ verify took about an hour.
 The one change to the kit that would have saved the most minutes: a
 frame capture that labels each vector write with the handler that made
 it, so the brief's raster lines are right the first time.
+
+## The Play tab (23 December 2026)
+
+### Skill text that changed what I did
+
+- `70-minisite`: "The Play tab is always a port": the game's own code already ran from the listing in the kit's C64 within minutes, and stayed in the tests.
+- `70-minisite`: "Pace it by the machine's clock": every routine costed by its own cycles, which kept the page within 9 passes of the C64's in 5,442.
+
+### What was changed in the kit
+
+- `kit/c64/machine.js`: timer B counts timer A's underflows when its
+  control register says so. The C64 reference had the rule from this
+  game's own October run, and the machine's notes said it was not
+  modelled, so a speech player's timer ran nine times too fast there with
+  no error. `kit/c64/test_machine_chain.js` holds it.
+- `kit/lessons/2026-12-23-way-of-the-exploding-fist-play.md`.
+
+### What cost time
+
+- Nothing says that a listing built from a play snapshot may not start
+  from the hand-over. It showed itself at once here (a read of the KERNAL),
+  but only because the overwritten table was read by an interrupt.
+
+Ubuntu 24.04 in a cloud container, x86_64, two cores, node 22.24.0,
+Python 3 and the container's Chromium. No emulator was installed: the
+kit's C64 stood in for it.

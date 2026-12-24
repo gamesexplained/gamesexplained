@@ -1,0 +1,224 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Last V8 — graphics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.plate{margin:0 0 22px}
+@media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.v8-two{grid-template-columns:1fr}}
+.v8-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.v8-table{border-collapse:collapse;font-size:14px;width:100%}
+.v8-table td,.v8-table th{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:top}
+.v8-px{image-rendering:pixelated;display:block;max-width:100%;height:auto}
+.v8-sheet{display:flex;flex-wrap:wrap;gap:6px}
+.v8-sheet figure{margin:0;background:#222;border-radius:4px;padding:3px;text-align:center}
+.v8-sheet figcaption{font:500 10px/1.3 var(--fm);color:#fff}
+.v8-sheet canvas{image-rendering:pixelated;display:block}
+.v8-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.v8-note{font-size:14px;color:var(--ink-mute)}
+sup.fn{font-size:.7em;line-height:0}
+sup.fn a{text-decoration:none}
+sup.fn + sup.fn::before{content:","}
+.overview-shot{margin:22px 0}
+.overview-shot img{width:100%;max-width:768px;height:auto;aspect-ratio:384/272;image-rendering:pixelated;display:block}
+.overview-shot figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;max-width:768px}
+
+.v8-two label{display:block;margin:0 0 12px}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1985 · Mastertronic</p>
+  <h1>The Last V8: graphics</h1>
+  <p class="sub">Every shape the game moves: the car in 32 headings, the explosion, the needles of the two dials, the gauges' tick and the five pictures of the BASE screen, all drawn here from the game's memory.</p>
+</header>
+<main class="wrap">
+
+<section id="car">
+  <p class="fig">01 · The car</p>
+  <h2 class="t">Three sprites, 32 headings</h2>
+  <p>The car is three high-resolution sprites laid on top of each other, each in one colour: sprite 0 white, sprite 1 light blue and sprite 2 red (<a href="source.html#1677" title="$1677"><code>car_sprites</code></a>). The red one is the body, the light blue one an outline and the white one a few highlights. There is a set of three for each of the 32 headings, stored one after another from <a href="source.html#2000" title="$2000"><code>car_shapes_0</code></a>, so the heading times three is all <a href="source.html#15F0" title="$15F0"><code>set_car_frame</code></a> needs to find them (<a href="source.html#1607" title="$1607"><code>car_frames</code></a>). How the heading is chosen is on the <a href="controls.html#heading">Controls</a> tab.</p>
+  <div class="plate">
+    <canvas id="car-sheet" class="v8-px" style="max-width:100%"></canvas>
+    <div class="v8-row" id="car-bar"><button type="button" data-v="all" aria-pressed="true">All three</button> <button type="button" data-v="0">White</button> <button type="button" data-v="1">Light blue</button> <button type="button" data-v="2">Red</button> <button type="button" id="car-spin">Turn the car</button></div>
+    <p class="cap">The 32 headings, numbered clockwise from 0, pointing up. The buttons show one sprite of each set at a time, or turn a large car through every heading.</p>
+    <canvas id="car-big" class="v8-px" width="144" height="126"></canvas>
+  </div>
+</section>
+
+<section id="explosion">
+  <p class="fig">02 · The crash</p>
+  <h2 class="t">The explosion</h2>
+  <p>A crash replaces the car's middle sprite with the explosion, turned yellow, and runs it through 39 frames chosen from sixteen shapes (<a href="source.html#1B6F" title="$1B6F"><code>explosion_frames</code></a>), with a pause of <a href="source.html#1B96" title="$1B96"><code>delay</code></a> after each: a few small bursts, then the cloud grows through all sixteen and flickers among the larger ones. The shapes sit at <a href="source.html#0900" title="$0900"><code>explosion_shapes</code></a>, just above the BASIC loader.</p>
+  <div class="plate">
+    <canvas id="ex-sheet" class="v8-px" style="max-width:100%"></canvas>
+    <div class="v8-row"><button type="button" id="ex-play">Play the explosion</button> <span id="ex-n" class="v8-note"></span></div>
+    <canvas id="ex-big" class="v8-px" width="144" height="126"></canvas>
+    <p class="cap">The sixteen shapes, pointers <code>$24</code> to <code>$33</code>, and the 39 frames in the game's order, about seven a second.</p>
+  </div>
+</section>
+
+<section id="needles">
+  <p class="fig">03 · The dials</p>
+  <h2 class="t">Needles</h2>
+  <p>Each dial's needle is a single sprite with a shape for each angle: thirteen in a free corner of the dashboard's bitmap, from <a href="source.html#4800" title="$4800"><code>needle_shapes</code></a>, and three more in the unused rows of its colour matrix. The speed needle takes one of sixteen shapes, the speed halved (<a href="source.html#171D" title="$171D"><code>speed_needle</code></a>). The rev needle has its own list of 32 (<a href="source.html#1762" title="$1762"><code>rev_frames</code></a>) that climbs through seven or eight of the same shapes and falls back, four times over, like an engine through the gears.</p>
+  <div class="plate">
+    <canvas id="nd-sheet" class="v8-px" style="max-width:100%"></canvas>
+    <label class="v8-note">Speed: <input id="nd-speed" type="range" min="0" max="255" value="12"> <output id="nd-out">12</output></label>
+    <canvas id="nd-pair" class="v8-px" width="300" height="84"></canvas>
+    <p class="cap">The sixteen needle shapes, then both needles for the speed chosen. The slider runs as far as the car's speed can, 255. Above 31 neither needle moves again: both routines leave the shape alone once the speed reaches 32, so the dials freeze where 31 left them while the car keeps speeding up.</p>
+  </div>
+</section>
+
+<section id="base">
+  <p class="fig">04 · The dashboard's sprites</p>
+  <h2 class="t">The BASE screen and the gauges</h2>
+  <p>The BASE screen is sprite 7, and its shape number, 0 to 4, is the whole of its state (<a href="source.html#47FF" title="$47FF"><code>base_shape</code></a>). Shape 0 shows the distance, and is the only one the game draws into: two digits from a font of ten (<a href="source.html#1E49" title="$1E49"><code>font_digits</code></a>) are written into the sprite's bytes on a slant, to fit the italic line "x.x KM" (<a href="source.html#1D97" title="$1D97"><code>draw_units</code></a>, <a href="source.html#1DE3" title="$1DE3"><code>draw_tenths</code></a>). All five shapes live in the top rows of the dashboard's bitmap, which are never on screen.</p>
+  <p>The four gauges share one multicolour sprite shape, a tick two double-width pixels across: white with a black edge (pointer <code>$10</code>, <a href="source.html#4400" title="$4400"><code>dash_matrix</code></a>).</p>
+  <div class="plate">
+    <canvas id="base-sheet" class="v8-px" style="max-width:100%"></canvas>
+    <label class="v8-note">Distance: <input id="base-km" type="range" min="0" max="99" value="45"> <output id="base-out">4.5</output> km</label>
+    <p class="cap">The five pictures, the gauges' tick, and the distance shape with the digits drawn into it by the page as draw_units and draw_tenths do.</p>
+  </div>
+</section>
+
+<section id="charsets">
+  <p class="fig">05 · The scenery</p>
+  <h2 class="t">Three character sets</h2>
+  <p>The maps are built from characters, not sprites: the countryside's set at <a href="source.html#F000" title="$F000"><code>charset_country</code></a>, the city's at <a href="source.html#E800" title="$E800"><code>charset_city</code></a>, and a third, <a href="source.html#F800" title="$F800"><code>charset_flash</code></a>, shown for a moment as a white-out when the time runs out. The video chip draws the map from the first 16 KB of memory, where none of the three sets lives, so <a href="source.html#15A3" title="$15A3"><code>copy_block</code></a> copies the one in use to <code>$3800</code>.</p>
+  <div class="plate">
+    <div class="v8-row" id="cs-bar"><button type="button" data-v="country" aria-pressed="true">Countryside</button> <button type="button" data-v="city" aria-pressed="false">City</button> <button type="button" data-v="flash" aria-pressed="false">White-out</button></div>
+    <canvas id="cs-sheet" class="v8-px" style="max-width:100%"></canvas>
+    <p class="cap">All 256 characters, each in the colour its place's table gives it, on the play area's dark grey. The white-out set has no colour table of its own: the game shows it with the countryside's.</p>
+  </div>
+</section>
+</main>
+<script src="../../lib/c64.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  if (typeof C64 === 'undefined') { $('car-sheet').replaceWith('These pictures need the site\'s shared scripts: open the page from the built site.'); return; }
+  const P = C64.PAL, CAR = [P[1], P[14], P[2]], BG = P[11];
+  C64.load('listing.json').then(L => {
+    const ram = L.ram, spr = a => ram.subarray(a, a + 63);
+    // the car
+    let only = 'all';
+    function carSheet() {
+      const ctx = C64.canvas($('car-sheet'), 8 * 60, 4 * 66);
+      ctx.fillStyle = BG; ctx.fillRect(0, 0, 480, 264); ctx.font = '10px monospace';
+      for (let h = 0; h < 32; h++) {
+        const x = (h % 8) * 60 + 6, y = Math.floor(h / 8) * 66 + 4, p = ram[0x1607 + h];
+        for (let k = 2; k >= 0; k--) if (only === 'all' || +only === k) C64.drawSprite(ctx, spr((p + k) * 64), x, y, 2, CAR[k]);
+        ctx.fillStyle = '#fff'; ctx.fillText(String(h), x, y + 54);
+      }
+    }
+    function carBig(h) {
+      const ctx = C64.canvas($('car-big'), 144, 126), p = ram[0x1607 + h];
+      ctx.fillStyle = BG; ctx.fillRect(0, 0, 144, 126);
+      for (let k = 2; k >= 0; k--) C64.drawSprite(ctx, spr((p + k) * 64), 0, 0, 6, CAR[k]);
+    }
+    for (const b of document.querySelectorAll('#car-bar button[data-v]')) b.onclick = () => {
+      for (const o of document.querySelectorAll('#car-bar button[data-v]')) o.setAttribute('aria-pressed', String(o === b));
+      only = b.dataset.v; carSheet();
+    };
+    let spin = null;
+    $('car-spin').onclick = () => { if (spin) { clearInterval(spin); spin = null; return; } let h = 0; spin = setInterval(() => { carBig(h); h = (h + 1) & 31; }, 120); };
+    carSheet(); carBig(0);
+    // the explosion
+    const YEL = P[7];
+    (function () {
+      const ctx = C64.canvas($('ex-sheet'), 8 * 56, 2 * 50);
+      ctx.fillStyle = BG; ctx.fillRect(0, 0, 448, 100);
+      for (let i = 0; i < 16; i++) C64.drawSprite(ctx, spr(0x0900 + i * 64), (i % 8) * 56 + 4, Math.floor(i / 8) * 50 + 4, 2, YEL);
+    })();
+    function exFrame(n) {
+      const ctx = C64.canvas($('ex-big'), 144, 126); ctx.fillStyle = BG; ctx.fillRect(0, 0, 144, 126);
+      if (n >= 0) C64.drawSprite(ctx, spr(ram[0x1B6F + n] * 64), 0, 0, 6, YEL);
+      $('ex-n').textContent = n >= 0 ? `frame ${n + 1} of 39: shape $${ram[0x1B6F + n].toString(16).toUpperCase()}` : '';
+    }
+    let ex = null;
+    $('ex-play').onclick = () => { if (ex) clearInterval(ex); let n = 0; ex = setInterval(() => { exFrame(n); if (++n >= 39) { clearInterval(ex); ex = null; } }, 140); };
+    exFrame(0); $('ex-n').textContent = 'frame 1 of 39: press Play to run them all';
+    // the needles: pointers in VIC bank 1 ($4000)
+    (function () {
+      const ctx = C64.canvas($('nd-sheet'), 16 * 54, 52); ctx.fillStyle = P[0]; ctx.fillRect(0, 0, 864, 52);
+      for (let i = 0; i < 16; i++) C64.drawSprite(ctx, spr(0x4000 + ram[0x173C + i] * 64), i * 54 + 3, 4, 2, P[1]);
+    })();
+    function needles() {
+      const speed = +$('nd-speed').value, v = Math.min(speed, 31);   // from 32 up neither routine changes the shape: it stays at 31's
+      $('nd-out').textContent = speed > 31 ? `${speed}: both needles stay where 31 left them` : String(speed);
+      const ctx = C64.canvas($('nd-pair'), 300, 84); ctx.fillStyle = P[0]; ctx.fillRect(0, 0, 300, 84);
+      C64.drawSprite(ctx, spr(0x4000 + ram[0x173C + (v >> 1)] * 64), 10, 0, 4, P[1]);
+      C64.drawSprite(ctx, spr(0x4000 + ram[0x1762 + v] * 64), 160, 0, 4, P[1]);
+      ctx.fillStyle = '#fff'; ctx.font = '11px monospace'; ctx.fillText('speed', 110, 80); ctx.fillText('revs', 262, 80);
+    }
+    $('nd-speed').oninput = needles; needles();
+    // the BASE screen: shapes 0-4 at $4000, the tick at $4400 (multicolour: %01 black $D025, %10 white)
+    function base() {
+      const km = +$('base-km').value, units = Math.floor(km / 10), tenths = km % 10;
+      $('base-out').textContent = `${units}.${tenths}`;
+      const s0 = ram.slice(0x4000, 0x4040);
+      // draw_units ($1D97) and draw_tenths ($1DE3): the digit's five rows into byte 0 of rows 15-19
+      // and byte 1 of rows 13-17, then bit 0 set again where the neighbouring glyph needs it
+      const digit = (d, at) => { for (let r = 0; r < 5; r++) s0[at + ram[0x1E7B + r]] = ram[0x1E49 + ram[0x1E3F + d] + r]; };
+      for (const o of [0x2D, 0x30, 0x33, 0x36, 0x39]) s0[o] = 0;
+      digit(units, 0x2D); s0[0x36] |= 1;
+      for (const o of [0x28, 0x2B, 0x2E, 0x31, 0x34]) s0[o] = 0;
+      digit(tenths, 0x28); s0[0x28] |= 1; s0[0x2B] |= 1; s0[0x2E] |= 1;
+      const ctx = C64.canvas($('base-sheet'), 6 * 80, 62); ctx.fillStyle = P[6]; ctx.fillRect(0, 0, 480, 62);
+      C64.drawSprite(ctx, s0, 4, 4, 2, P[1]);
+      for (let i = 1; i < 5; i++) C64.drawSprite(ctx, spr(0x4000 + i * 64), i * 80 + 4, 4, 2, P[1]);
+      C64.drawSpriteMC(ctx, spr(0x4400), 400 + 4, 4, 2, P[1], P[0], P[0]);
+    }
+    $('base-km').oninput = base; base();
+    // the character sets, coloured from the place's table
+    const SETS = { country: [0xF000, 0x8F00, 9, 5], city: [0xE800, 0x8E00, 0, 14], flash: [0xF800, 0x8F00, 9, 5] };
+    function charset(which) {
+      const [cs, ct, m1, m2] = SETS[which], set = ram.subarray(cs, cs + 2048);
+      const ctx = C64.canvas($('cs-sheet'), 32 * 18, 8 * 18); ctx.fillStyle = P[0]; ctx.fillRect(0, 0, 576, 144);
+      for (let i = 0; i < 256; i++) {
+        const x = (i % 32) * 18, y = Math.floor(i / 32) * 18, col = ram[ct + i] & 15;
+        ctx.fillStyle = P[11]; ctx.fillRect(x, y, 16, 16);
+        if (col & 8) C64.drawGlyphMC(ctx, set, i, x, y, 2, [P[11], P[m1], P[m2], P[col & 7]]);
+        else C64.drawGlyph(ctx, set, i, x, y, 2, P[col]);
+      }
+    }
+    for (const b of document.querySelectorAll('#cs-bar button')) b.onclick = () => {
+      for (const o of document.querySelectorAll('#cs-bar button')) o.setAttribute('aria-pressed', String(o === b));
+      charset(b.dataset.v);
+    };
+    charset('country');
+  });
+})();
+</script>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>

@@ -24,6 +24,6 @@ Moved to `features.md`, Open questions, which the About tab shows.
 - A sound-effect player for the Graphics or Gameplay tab: the game has no music, but its
   effects (alarm, diving whistle, guns, explosions) are short SID programs in LOCODE.
 - Show the fortress cannon's clock against the ten targets as a timeline.
-- Graphics: group the shapes by what they draw and animate the sequences (fighter pass,
-  cannon swing, flag); name the beach objects in the Maps readout. Raised by the reader
-  review, left for Gold.
+- Graphics: animate the fighter's approach and pass (its frame speed runs through the
+  velocity mover in 60ths of a frame) as the splash, cannon, shot and flag now are; group
+  the shapes by what they draw; name the beach objects in the Maps readout.

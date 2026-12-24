@@ -1,0 +1,462 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.sw-screen{display:block;width:100%;max-width:640px;margin:0 auto;border-radius:6px;background:#000}
+.sw-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:14px 0 0}
+.sw-bar button,.sw-bar select{padding:7px 13px;font-size:14px}
+.sw-bar button[aria-pressed="true"]{background:var(--btn-on-bg);color:var(--btn-on-ink);border-color:var(--btn-on-line)}
+.sw-stat{text-align:center;font-size:15px;min-height:3.2em;margin:12px auto 0;max-width:640px;color:var(--ink)}
+.sw-shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.sw-shots img{width:100%;image-rendering:pixelated;display:block;border-radius:6px}
+.sw-table{border-collapse:collapse;width:100%;font-size:15px}
+.sw-table th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-mute)}
+.sw-table th,.sw-table td{padding:7px 10px 7px 0;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+.sw-scroll{overflow-x:auto}
+.sw-pic{image-rendering:pixelated;background:#706deb;border-radius:4px;display:block}
+.sw-cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.sw-cast figure{margin:0;font-size:13px;line-height:1.4}
+.sw-cast canvas{width:100%;margin-bottom:6px}
+.sw-tape{display:flex;gap:4px;flex-wrap:wrap}
+.sw-cell{width:62px;height:58px;border:2px solid transparent;border-radius:6px;display:flex;align-items:center;justify-content:center;background:#706deb;opacity:.35}
+.sw-cell.sw-in{opacity:1;border-color:#c25a00}.sw-cell.sw-hit{box-shadow:0 0 0 3px #fff,0 0 0 6px #c25a00}
+.sw-tapes{display:grid;gap:6px}.sw-row{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:center;font-size:13px}
+.sw-row canvas{width:100%;image-rendering:pixelated;border-radius:4px}
+.sw-range{width:100%}
+@media(max-width:560px){.sw-narrow tr{display:flex;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line-soft)}.sw-narrow td{border:0}.sw-narrow tr:first-child{display:none}.sw-narrow .sw-att{flex-basis:100%}#sw-hard td{white-space:nowrap}#sw-hard td span{display:none!important}.sw-row{grid-template-columns:1fr}.sw-cell{width:50px;height:48px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">Every enemy is drawn from one short list, the goose rewards whoever breaks it before it is whole, and an upgrade earned often enough outlives its owner.</p>
+</header>
+<main class="wrap">
+<section id="goose">
+  <p class="fig">01 · The goose</p>
+  <h2 class="t">Break the goose before it is whole and it leaves twice as much</h2>
+  <p class="lede">After 64 kills the sky clears and a large helicopter assembles itself out of five parts. Waiting for it to finish is a mistake.</p>
+  <div class="plate" id="sw-goose"><canvas class="sw-screen" width="320" height="232" role="img" aria-label="The game's screen"></canvas><div class="sw-bar"><button type="button" data-go="early" aria-pressed="false">Shoot its neck as it flies in</button><button type="button" data-go="late" aria-pressed="false">Wait for the whole goose</button><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div><p class="sw-stat" aria-live="polite">Loading the game…</p><p class="cap">The game's own goose, with a pilot who follows one of two plans. The helicopter cannot be hurt here.</p></div>
+  <p>The number under WAVE on the status line is the countdown to the goose. It starts at 64, but the game shows it in hexadecimal, counting in sixteens, so the screen says 40. When it runs out, <code>task_goose</code> sends in a part every 40 frames, four fifths of a second: the gun, the neck, the body in two halves, and the head. Each flies the same path, straight in, round in a loop and into place.</p>
+  <p>The neck is the part to hit. It takes 255 hits when it arrives, and that drops to 12 as the head comes in. If it breaks before the parts have joined, the other four turn into tokens, two for each player. Once the goose is whole only its head can be hurt. The head takes 25 hits, fires back all the while, and the goose then leaves one token for each player.</p>
+  <p>Waiting has one thing for it. Every hit scores 200 points, so the head of a whole goose is worth 5,000 on its own.</p>
+  <p>A token belongs to one player, and the other flies through it. When someone plays alone, the tokens for the missing player explode, so the two plans are worth two tokens and one.</p>
+</section>
+<section id="attacks">
+  <p class="fig">02 · The enemies</p>
+  <h2 class="t">Thirteen kinds of attack, two of them at any moment</h2>
+  <p class="lede">Apart from the goose, a tower and the bosses, everything that comes at the player belongs to one of thirteen kinds of attack.</p>
+  <div class="plate" id="sw-attack"><canvas class="sw-screen" width="320" height="232" role="img" aria-label="The game's screen"></canvas><div class="sw-bar"><select id="sw-a" aria-label="Attack"></select><select id="sw-w" aria-label="Wave"></select><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div><p class="sw-stat" aria-live="polite">Loading the game…</p><p class="cap">One attack at a time, sent over and over by the game's own code. The helicopter holds its fire and cannot be hurt. Shots fly faster in later waves, so the wave matters.</p></div>
+  <p>Two attacks run side by side, each sending its enemies one after another, and the game never runs the same one twice at once. When an attack has sent its last enemy, its place is free for the next. Attacks that stand on the ground are kept apart: after one has been let in, the next has to wait 48 frames, about a second.</p>
+  <p>The round black shots are aimed. <code>aim_at_player</code> takes the place where a player is at that moment, and the shot flies a straight line through it, so moving is enough to be missed. With two players, the game picks one of them by a counter that changes every frame. The guided missiles, in spite of their fins, are not aimed at all. They follow one of a few flight paths stored in <code>missile_scripts</code>, a direction for every ten frames.</p>
+</section>
+<section id="list">
+  <p class="fig">03 · Choosing the next attack</p>
+  <h2 class="t">Each wave slides a window of four along one list of attacks</h2>
+  <p class="lede">The attacks feel random, but each wave has a plan, and the draw only decides which part of it a player meets.</p>
+  <div class="plate" id="sw-list"><div class="sw-bar" style="margin:0 0 14px"><select id="sw-lw" aria-label="Wave"></select><button type="button" id="sw-roll">Draw an attack</button></div>
+  <div class="sw-tape" id="sw-tape"></div>
+  <p style="margin:16px 0 4px"><input class="sw-range" id="sw-step" type="range" min="0" max="77" value="0" aria-label="How far into the wave"></p>
+  <p class="sw-stat" id="sw-ltext" aria-live="polite"></p>
+  <p class="cap">The part of <code>attack_list</code> that a wave uses. The four bright pictures are the attacks that can come next. The slider moves through the wave.</p></div>
+  <p>The list, <code>attack_list</code>, is a row of attack numbers for all the waves together. A wave starts at its own place in it and moves on by one for every 512 pixels of ground, about ten seconds. When an attack is due, <code>choose_attacks</code> adds a random 0 to 3 to the place and takes what it finds there. An attack written four times in a row is therefore certain to come, and one written once is likely to be missed in some games.</p>
+  <p>Between draws the game waits, about a second in wave 1 and a quarter of a second in wave 11. That sounds like four times the enemies, but <a href="#harder">it is not</a>.</p>
+</section>
+<section id="harder">
+  <p class="fig">04 · Difficulty</p>
+  <h2 class="t">The last wave sends no more attacks than the first, but its shots fly faster</h2>
+  <div class="plate sw-scroll" id="sw-hard"><p class="cap">Three numbers for each wave: how many objects may be on the screen when a new enemy is sent, how long the game waits between attacks, and how far an aimed shot flies in a frame.</p></div>
+  <p>Three settings climb from wave to wave, and only the last of them is felt. The game draws attacks more and more often (<code>choice_delay</code>), but most of the extra draws come to nothing. An attack is turned away when both places are taken, when the same attack is already running, or when it stands on the ground and another has only just come. Over a minute and a half a pilot meets about sixty attacks in wave 1, and about as many in wave 11.</p>
+  <p>The limit on objects (<code>object_limit</code>) rarely matters for the same reason. There are seldom more than a dozen enemies and shots in the air at once, in any wave.</p>
+  <p>The aimed shots do change. One needs about three seconds to cross the screen in wave 1, and less than one in wave 11 (<code>shot_speed</code>). The other difference is what comes: the middle waves bring cruise missiles, robots and gun trucks, where the first has mostly helicopters.</p>
+</section>
+<section id="mines">
+  <p class="fig">05 · Mines and shields</p>
+  <h2 class="t">A mine's cloud is a shield to touch and a smart bomb to shoot</h2>
+  <p class="lede">Landmines look like something to jump over. They carry the game's only defence.</p>
+  <div class="plate" id="sw-mine"><canvas class="sw-screen" width="320" height="232" role="img" aria-label="The game's screen"></canvas><div class="sw-bar"><button type="button" data-go="take" aria-pressed="false">Fly into the cloud</button><button type="button" data-go="shoot" aria-pressed="false">Shoot the cloud</button><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div><p class="sw-stat" aria-live="polite">Loading the game…</p><p class="cap">The helicopter bombs a mine, and then does one of two things with the cloud it leaves, just as five helicopters fly in.</p></div>
+  <p>A destroyed mine turns into a glittering plasma cloud, which drifts up and to the left. Touching it raises a shield for five seconds. A shielded player destroys what he runs into and scores 200 points for it. The bosses, the goose and the foot of the tower are the exceptions: ramming them does nothing.</p>
+  <p>Shooting the cloud sets off a smart bomb, which destroys nearly everything on the screen. Those kills score nothing and do not bring the goose any closer. Both effects come together when a player who already has a shield takes a second cloud: the smart bomb goes off, and the first shield runs on.</p>
+</section>
+<section id="upgrades">
+  <p class="fig">06 · Tokens</p>
+  <h2 class="t">The third upgrade is always 10,000 points</h2>
+  <div class="plate sw-scroll"><table class="sw-table"><tr><th></th><th>Token</th><th>Helicopter</th><th>Jeep</th></tr>
+  <tr><td><canvas class="sw-pic" data-shape="137" data-colour="5" width="48" height="42"></canvas></td><td>Double fire</td><td>Two bullets at a time</td><td>Two shots, a step of the gun apart</td></tr>
+  <tr><td><canvas class="sw-pic" data-shape="232" data-colour="5" width="48" height="42"></canvas></td><td>Speed</td><td>Fires four times as often, and moves sideways at 3 pixels a frame instead of 2</td><td>Fires twice as often, and drives at 3 pixels a frame instead of 2</td></tr>
+  <tr><td><canvas class="sw-pic" data-shape="229" data-colour="5" width="48" height="42"></canvas></td><td>Points</td><td>10,000 points</td><td>10,000 points</td></tr></table></div>
+  <p>The speed token does more than its name says. The helicopter normally waits 17 frames between two bullets (<code>fire_heli_bullet</code>), and with the token only 4. The jeep's wait drops from 8 frames to 4 (<code>fire_jeep</code>).</p>
+  <p>The goose chooses a player's token by what he lacks: double fire first, then speed, and points once he has both. Losing a life takes both upgrades away. They can still be made permanent, through <a href="discoveries.html#permanent">a count that a lost life does not clear</a>.</p>
+</section>
+<section id="score">
+  <p class="fig">07 · Score</p>
+  <h2 class="t">Every hit scores 200 points, so the toughest enemies are worth the most</h2>
+  <p>The game keeps no list of what each enemy is worth. A hit scores 200 points, whether it destroys the target or only dents it. A helicopter in a formation falls to a hit or two. A boss takes 40, which makes 8,000 points, almost as much as the points token.</p>
+  <p>Destroying things by other means is worth less. Ramming an enemy under a shield scores 200 once, however tough it is, and a smart bomb scores nothing. The surest points come at the end of a wave, where <a href="discoveries.html#end">each second survived</a> adds 100.</p>
+</section>
+<section id="controls">
+  <p class="fig">08 · The jeep</p>
+  <h2 class="t">The jeep's gun turns only while it is firing</h2>
+  <p class="lede">With one button and a stick that already drives and jumps, the jeep has no control to spare for its gun.</p>
+  <div class="plate" id="sw-jeep"><canvas class="sw-screen" width="320" height="232" role="img" aria-label="The game's screen"></canvas><div class="sw-bar"><span id="sw-hold" style="display:contents"><button type="button" data-hold="17">Fire + up</button><button type="button" data-hold="18">Fire + down</button><button type="button" data-hold="16">Fire</button><button type="button" data-hold="1">Up</button><button type="button" data-hold="4">Left</button><button type="button" data-hold="8">Right</button><button type="button" data-hold="0" aria-pressed="true">Let go</button></span><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div><p class="sw-stat" aria-live="polite">Loading the game…</p><p class="cap">The jeep with its stick held for you. The helicopters pass harmlessly.</p></div>
+  <p>Up on its own is a jump. Up with the button held swings the gun towards the back, and down with the button swings it forwards again, through twelve positions, one every three frames (<code>turn_gun</code>). From front to back takes about two thirds of a second. A jeep player who wants to jump therefore has to stop firing first.</p>
+  <p>The helicopter has no such trouble. The stick moves it in eight directions, and one press of fire sends a bullet forwards and drops a bomb.</p>
+</section>
+<section id="sound">
+  <p class="fig">09 · Sound</p>
+  <h2 class="t">Sound: every new effect takes the next voice, whatever is on it</h2>
+  <div class="plate"><div id="sw-sfx"></div><p class="cap">The game's own effect routines, one button to an event.</p></div>
+  <p>The sound chip has three voices, and <code>play_effect</code> hands them out in strict turn. It does not look for a silent one, so in a busy moment an explosion is cut off by the third effect after it. An effect is eight pitches played round and round, each for two frames, until its volume has died away.</p>
+  <p>There is no music in this version, and one effect is missing from the buttons above because <a href="discoveries.html#gunfire">it makes no sound</a>.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/c64-machine.js"></script>
+<script src="../../lib/c64-screen.js"></script>
+<script>
+/* sw-game */
+// Scenes run by the game's own code on the bytes of its listing (lib/c64-machine.js). A scene
+// starts from the cold start, passes the title with the fire button and is then set up through the
+// game's own variables. Joystick bits: 1 up, 2 down, 4 left, 8 right, 16 fire.
+const silk = {
+  // the first pass of wave n (0 to 10); who: 'heli', 'jeep' or 'both'
+  start(ram, n, who) {
+    const m = new C64Machine.Machine({ ram: ram.slice(), pc: 0x0920, port: { dir: 0x2F, data: 0x35 }, cia: true });
+    m.runFrames(60);
+    if (who !== 'heli') { m.joy = who === 'both' ? 0x17 : 0x1D; m.runFrames(8); m.joy = 0x1F; m.runFrames(8); }
+    m.joy = 0x0F; m.runFrames(8); m.joy = 0x1F; m.runFrames(20);
+    if (n) {                                        // start_level for wave n, WAVE counted in BCD
+      m.hooks[0x1105] = () => { delete m.hooks[0x1105]; m.ram[0xFF] = n; m.ram[0x5E01] = n > 8 ? n + 7 : n + 1; m.cpu.pc = 0x0FE9; return true; };
+      m.runFrames(30);
+    }
+    return m;
+  },
+  // a routine left out: it returns at once
+  skip(m, a) { m.hooks[a] = () => { const c = m.cpu; c.sp = (c.sp + 2) & 0xFF; c.pc = ((m.ram[0x100 + c.sp] << 8 | m.ram[0x100 + ((c.sp - 1) & 0xFF)]) + 1) & 0xFFFF; return true; }; },
+  // f before each pass of main_loop's work ($1121, once a frame). f may return the address of a
+  // routine of the game's, which is then called with { x, y } from m.regs before the pass
+  each(m, f) {
+    let back = false;
+    m.hooks[0x1121] = () => {
+      if (back) { back = false; return false; }
+      const a = f(m), c = m.cpu;
+      if (!a) return false;
+      if (m.regs) { c.x = m.regs.x || 0; c.y = m.regs.y || 0; }
+      c.push(0x11); c.push(0x20); c.pc = a; back = true;
+      return true;
+    };
+  },
+  put(m, a, v) { m.ram[a] = v; },
+  stick(m, bits, port) { if (port === 1) m.joy1 = 0x1F & ~bits; else m.joy = 0x1F & ~bits; },
+  x: (m, i) => m.ram[0x340 + i] | (m.ram[0x372 + i] & 1) << 8,
+  y: (m, i) => m.ram[0x359 + i],
+  type: (m, i) => m.ram[0xA9F + i],
+  find(m, ...t) { for (let i = 1; i < 25; i++) if (t.includes(m.ram[0xA9F + i])) return i; return 0; },
+  safe(m) { this.skip(m, 0x502E); },                 // lose_life: nobody can be hurt
+  calm(m) { m.ram[0x7DA4] = 1; },                    // waves_stopped: no attacks
+  clear(m) { for (let i = 3; i < 25; i++) m.ram[0xA9F + i] = m.ram[0x359 + i] = 0; m.ram[0x7D92] = m.ram[0x7D93] = 0xFF; },   // an empty sky
+  // the stick that takes the helicopter towards a place on the screen
+  steer(m, x, y) {
+    const dx = x - this.x(m, 1), dy = y - this.y(m, 1);
+    return (dy < -2 ? 1 : dy > 2 ? 2 : 0) | (dx < -3 ? 4 : dx > 3 ? 8 : 0);
+  },
+};
+// end of sw-game
+/* sw-goose */
+// The goose brought on by the game's own maybe_start_goose, and a pilot on joystick 2. early: hold
+// fire on the neck's height as it flies in; otherwise wait until the five parts have joined and
+// fire at the head.
+function goose(ram, early, who) {
+  const m = silk.start(ram, 0, who || 'heli');
+  let n = 0;
+  silk.safe(m);
+  silk.each(m, () => {
+    if (!n++) silk.clear(m);
+    if (!m.ram[0x5631] && n > 40) return 0;                    // it is over: the waves go on
+    silk.calm(m);
+    if (n === 40) { m.ram[0x4771] = 0xFF; return 0x4772; }      // kills_to_goose has run out
+    const s = m.ram[0x56AB], t = silk.type(m, s), head = silk.find(m, 0x43);
+    const neck = n > 80 && s && (t === 0x40 || t === 0x41) ? s : 0;
+    let y = 100, fire = false;
+    if (early && neck) { y = silk.y(m, neck); fire = n > 150 && Math.abs(silk.y(m, 1) - y) < 14 && silk.x(m, neck) > silk.x(m, 1); }
+    else if (head) { y = silk.y(m, head); fire = true; }
+    silk.stick(m, silk.steer(m, early ? 120 : 60, y) | (fire && n & 2 ? 16 : 0));
+    return 0;
+  });
+  return m;
+}
+// end of sw-goose
+/* sw-attack */
+// One attack of the game's list sent by its own spawn_waves, over and over: the helicopter flies
+// up and down without firing and cannot be hurt. a: 0 to 18 the attack, 'gunship', 'tank' the
+// bosses, 'tower' the tower. n: the wave less one, which sets the landscape and the shots' speed.
+function attack(ram, a, n) {
+  const m = silk.start(ram, n, 'heli');
+  let k = 0, idle = 0;
+  silk.safe(m);
+  silk.each(m, () => {
+    if (!k++) silk.clear(m);
+    m.ram[0x7DB2] = 255;                                       // choice_wait: the game chooses nothing itself
+    m.ram[0x4771] = 64;
+    let busy = false;
+    for (let i = 3; i < 25; i++) if (silk.type(m, i)) busy = true;
+    if (typeof a === 'number') {
+      idle = busy || m.ram[0x7D92] !== 0xFF ? 0 : idle + 1;
+      if (idle > 25) { m.ram[0x7D92] = a; m.ram[0x7D8E] = 1; m.ram[0x7D96] = m.ram[0x7D35 + a]; m.ram[0x7D9A] = k % 10; m.ram[0x6F5B] = 0; idle = 0; }
+    } else if (k < 30) silk.calm(m);
+    silk.stick(m, silk.steer(m, 90, 118 + 34 * Math.sin(k / 45)));
+    if (typeof a !== 'number' && k === 30) {
+      m.ram[0x7DA4] = 0;
+      if (a === 'tower') return 0x739A;                         // spawn_tower
+      m.ram[0x0A34] = 0;                                       // the landscape has stopped: the game sends the boss
+    }
+    return 0;
+  });
+  return m;
+}
+// end of sw-attack
+/* sw-mine */
+// A landmine rolls in under the helicopter, which bombs it. take: fly into the cloud it leaves;
+// otherwise fire at the cloud.
+function mine(ram, take) {
+  const m = silk.start(ram, 0, 'heli');
+  let n = 0, seen = 0;
+  silk.skip(m, 0x502E);
+  silk.each(m, () => {
+    if (!n++) silk.clear(m);
+    m.ram[0x7DB2] = 255; m.ram[0x4771] = 64;                   // only what the scene sends
+    if (n === 40) { m.ram[0x7D92] = 0; m.ram[0x7D8E] = 1; m.ram[0x7D96] = 1; }            // attack 0: a mine
+    if (n === 200) { m.ram[0x7D93] = 1; m.ram[0x7D8F] = 1; m.ram[0x7D97] = 5; m.ram[0x7D9B] = 3; }  // helicopters to be caught in the blast
+    const i = silk.find(m, 0x11), c = silk.find(m, 0x1E, 0x1F);
+    let b = silk.steer(m, 120, 130);
+    if (i && !c) { const dx = silk.x(m, i) - silk.x(m, 1); if (dx > 20 && dx < 90 && n & 2) b |= 16; }
+    if (c) {
+      seen++;
+      if (take) b = seen < 60 ? silk.steer(m, 60, 120) : silk.steer(m, silk.x(m, c), silk.y(m, c));
+      else { b = silk.steer(m, 50, silk.y(m, c)); if (seen > 60 && n & 2) b |= 16; }
+    }
+    silk.stick(m, b);
+    return 0;
+  });
+  return m;
+}
+// end of sw-mine
+/* sw-jeep */
+// The jeep alone on the road, its joystick held by the page (m.hold, joystick bits), with a
+// formation of helicopters overhead now and then.
+function jeep(ram) {
+  const m = silk.start(ram, 0, 'jeep');
+  let n = 0;
+  m.hold = 0;
+  silk.safe(m);
+  silk.each(m, () => {
+    if (!n++) silk.clear(m);
+    m.ram[0x7DB2] = 255; m.ram[0x4771] = 64;
+    if (n % 300 === 60) { m.ram[0x7D92] = 1; m.ram[0x7D8E] = 1; m.ram[0x7D96] = 5; m.ram[0x7D9A] = 4; }
+    silk.stick(m, m.hold);
+    return 0;
+  });
+  return m;
+}
+// end of sw-jeep
+/* sw-draw */
+// A sprite shape from the listing's bytes in the game's colours: every sprite is multicolour, with
+// white and black shared and one colour of its own. parts: [[shape, x, y, colour], ...]
+function shapes(ctx, ram, parts, x, y, s) {
+  for (const [n, dx, dy, c] of parts) C64.drawSpriteMC(ctx, ram.subarray(0xC000 + n * 64, 0xC03F + n * 64), x + dx * s, y + dy * s, s, C64.PAL[c], C64.PAL[1], C64.PAL[0]);
+}
+// end of sw-draw
+/* sw-names */
+// The attacks by number: name, and the picture of one of its enemies as [shape, x, y, colour]
+const ATTACKS = [
+  ['Landmine', [[0xA4, 0, 0, 12]]], ['Helicopter formation', [[0x8E, 0, 0, 5]]], ['Rocket launcher', [[0x80, 0, 0, 12]]],
+  ['Gun truck', [[0x86, 0, 0, 12]]], ['Landmine', [[0xA4, 0, 0, 12]]], ['Armoured dome', [[0x8A, 0, 0, 9], [0x8B, 24, 0, 9]]],
+  ['Hopping gunners', [[0xB4, 0, 0, 5]]], ['Cruise missile', [[0xBA, 0, 0, 11], [0xBB, 24, 0, 11]]],
+  ['Gun on a parachute', [[0x87, 0, 12, 11], [0x88, 0, 0, 1]]], ['Cruise missiles', [[0xBA, 0, 0, 11], [0xBB, 24, 0, 11]]],
+  ['Walking robot', [[0xBC, 0, 0, 12], [0xBD, 0, 18, 12]]], ['Green gun (unused)', [[0x84, 0, 0, 15]]],
+  ['Ringed gyrocopter', [[0xAB, 0, 0, 5]]], ['Carrier ball', [[0xCC, 0, 0, 12]]], ['Landmine', [[0xA4, 0, 0, 12]]],
+  ['Ringed gyrocopter', [[0xAB, 0, 0, 5]]], ['Diving helicopter', [[0xE3, 0, 0, 11]]], ['Carrier ball', [[0xCC, 0, 0, 12]]],
+  ['Opening turret', [[0xD2, 0, 0, 13]]],
+];
+// end of sw-names
+/* sw-choose */
+// Which attack choose_attacks draws in wave w (less one) at a step of the ground, for a random 0 to 3
+function chosen(ram, w, step, random) {
+  return ram[0x7C4D + ((ram[0x7DAA + w] + random + (step >> 3)) & 0xFF)];
+}
+// end of sw-choose
+/* sw-effects */
+function createEffects(D, C64Cpu) {
+  // Silkworm's own effect routines, play_effect $4B78 and update_effects $4BCA, run on the kit's
+  // 6502 over their bytes and tables ($4AE7-$4BFB). An event plays the effects the game plays for it.
+  const mem = new Uint8Array(0x10000), sid = new Uint8Array(25);
+  let writes = [], on = false, n = 0, ev = null;
+  const cpu = new C64Cpu.CPU(mem, { port: 0x35, io: { read: (a) => mem[a],
+    write: (a, v) => { if (a >= 0xD400 && a <= 0xD418) { sid[a - 0xD400] = v; writes.push(a - 0xD400, v); } else mem[a] = v; } } });
+  const effect = (e) => cpu.call(0x4B78, { a: e, x: 0, y: 0 }, { maxSteps: 2000 });
+  return {
+    init(t) { mem.set(D.bytes, 0x4AE7); sid.fill(0); writes = []; ev = D.events[t]; n = 0; on = true; },
+    stop() { on = false; for (const r of [4, 11, 18]) { sid[r] = 0; writes.push(r, 0); } },
+    play() {
+      if (n) writes = [];
+      if (!on) return;
+      if (n === 0 || (ev.every && n % ev.every === 0 && n < ev.until)) for (const e of ev.effects) effect(e);
+      cpu.call(0x4BCA, {}, { maxSteps: 2000 });
+      if (++n > (ev.until || 0) + 75) this.stop();
+    },
+    playing: () => on, sid, get writes() { return writes; },
+  };
+}
+// end of sw-effects
+/* sw-ui */
+// The listing, fetched once for every widget of the page, and the frame a scene is shown in: a
+// canvas for the game's screen, buttons with data-go and a line of text.
+const LISTING = globalThis.C64 ? C64.load('listing.json') : Promise.reject(new Error('open the page from the built site'));
+LISTING.catch(() => {});
+function near(el, f) {
+  if (!('IntersectionObserver' in window)) return f();
+  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); f(); } }, { rootMargin: '500px' });
+  io.observe(el);
+}
+// make(ram, go) builds the machine for a button; tell(machine, frames, go) returns the line of text,
+// or [text, true] to stop there; after(machine) draws over the picture
+function stage(id, o) {
+  const box = document.getElementById(id), cv = box.querySelector('canvas'), stat = box.querySelector('.sw-stat');
+  const buttons = [...box.querySelectorAll('[data-go]')];
+  const api = { box, view: null, ram: null, go: null, play };
+  function play(go) {
+    api.go = go;
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.go === go)));
+    let last = '';
+    api.view.show(o.make(api.ram, go), { onFrame: (m, n) => {
+      const t = o.tell(m, n, go), s = Array.isArray(t) ? t[0] : t;
+      if (s !== last) stat.textContent = last = s;
+      if (o.after) o.after(m, api);
+      return Array.isArray(t) && t[1];
+    } });
+  }
+  buttons.forEach((b) => b.addEventListener('click', () => { if (api.view) play(b.dataset.go); }));
+  near(box, () => LISTING.then((L) => {
+    api.ram = L.ram;
+    api.view = C64Screen.attach(cv, { crop: [32, 20, 320, 232], sound: box.querySelector('[data-sound]') });
+    if (o.ready) o.ready(api, L);
+    play(o.first);
+  }).catch((e) => { stat.textContent = 'The game\'s data did not load: ' + e.message; }));
+  return api;
+}
+// end of sw-ui
+const EVENTS = [
+  ['An enemy is destroyed', { effects: [1, 3] }], ['A player is lost', { effects: [1, 3, 3, 3] }], ['A bomb bursts on the ground', { effects: [2] }],
+  ['A smart bomb', { effects: [4, 4] }], ['A token is taken', { effects: [5, 5] }], ['The head of the goose is hit', { effects: [0] }],
+  ['A guided missile is launched', { effects: [6] }], ['An aimed shot is fired', { effects: [7] }], ['A hopping gunner bounces', { effects: [9] }],
+  ['The bonus counts down', { effects: [8], every: 8, until: 100 }],
+];
+
+const $ = (i) => document.getElementById(i);
+const secs = (n) => (n / 50.12).toFixed(1) + ' s';
+{
+  let most = 0, whole = false, done = 0;
+  stage('sw-goose', { first: 'late', make: (ram, go) => { most = 0; whole = false; done = 0; return goose(ram, go === 'early'); }, tell: (m, n, go) => {
+    const parts = [0x40, 0x41].reduce((a, t) => a + [...Array(22)].filter((_, i) => silk.type(m, i + 3) === t).length, 0);
+    const head = silk.find(m, 0x43), tok = [...Array(22)].filter((_, i) => silk.type(m, i + 3) === 0x42).length;
+    if (head) whole = true;
+    if (tok > most) most = tok;
+    if (most) { done++; return [(whole ? 'The whole goose is destroyed and leaves one token.' : 'The neck broke before the goose was whole: two tokens.'), done > 230]; }
+    if (head) return 'The goose is whole. Its head has ' + m.ram[0x470F + head] + ' of 25 hits left.';
+    if (parts) { const h = m.ram[0x470F + m.ram[0x56AB]], neck = [0x40, 0x41].includes(silk.type(m, m.ram[0x56AB])); return parts + (parts > 1 ? ' parts are' : ' part is') + ' in the air.' + (parts > 1 && neck ? ' The neck can take ' + h + ' hits.' : ''); }
+    return 'The countdown has reached 0.';
+  } });
+}
+{
+  const a = $('sw-a'), w = $('sw-w');
+  const list = ATTACKS.map(([t], i) => [String(i), t]).filter(([i]) => !['4', '9', '11', '14', '15', '17'].includes(i)).concat([['tower', 'The tower (waves 3, 5 and 7)'], ['gunship', 'Boss: the gunship (odd waves)'], ['tank', 'Boss: the giant tank (even waves)']]);
+  for (const [v, t] of list) a.add(new Option(t, v));
+  for (let i = 0; i < 11; i++) w.add(new Option('Wave ' + (i + 1), i));
+  a.value = '6'; w.value = '5';
+  const what = { 0: 'It blinks and rolls in with the ground.', 1: 'Five helicopters on one of ten curves. They speed up as they cross.', 2: 'It stands on the ground and launches a guided missile every 40 frames.', 3: 'Two missiles at a time, one from each barrel.', 5: 'Shut, it cannot be hurt. It opens for 20 frames in every 60, and fires.', 6: 'Five gunners hop to the left, two pixels a frame.', 7: 'It gathers speed on the way, up to 8 pixels a frame.', 8: 'The gun lands, the parachute goes, and the gun rushes off along the ground.', 10: 'It walks at the jeep, copies its jumps, and fires as it comes.', 12: 'It sprays four shots at once, straight on and then slantwise by turns.', 13: 'It bobs across and drops a plasma cloud every five seconds: the one enemy that brings a gift.', 16: 'It comes in level, tilts, and dives while it fires.', 18: 'It rolls in from behind, stops the other attacks, opens, and sweeps the sky with aimed shots.', tower: 'Eight segments stand on a turning foot. The game sends nothing else until the tower has gone.', gunship: 'Forty hits. It follows the height of the helicopter. The sky is black when it comes in the game.', tank: 'Forty hits. It fires an aimed shot and a bouncing bomb every 65 frames. The sky is black when it comes in the game.' };
+  const s = stage('sw-attack', { first: 'x', make: (ram) => { let n = +w.value; if (a.value === 'gunship' && n % 2) n = 0; if (a.value === 'tank' && !(n % 2)) n = 1; w.value = n; return attack(ram, isNaN(a.value) ? a.value : +a.value, n); }, tell: () => what[a.value] });
+  a.onchange = w.onchange = () => { if (s.view) s.play('x'); };
+}
+stage('sw-mine', { first: 'take', make: (ram, go) => mine(ram, go === 'take'), tell: (m, n, go) => {
+  const c = silk.find(m, 0x1E, 0x1F), i = silk.find(m, 0x11);
+  if (i) return 'A mine rolls in.';
+  if (c) return go === 'take' ? 'The mine is gone and its cloud drifts up. The helicopter goes to meet it.' : 'The mine is gone and its cloud drifts up. The helicopter lines up its gun.';
+  if (m.ram[0x35AB]) return 'Shield on for ' + secs(m.ram[0x35AD] || 256) + ' more. Whatever touches the helicopter is destroyed.';
+  if (n < 150) return 'An empty sky.';
+  return go === 'take' ? ['The shield has run out.', n > 640] : ['The smart bomb has cleared the sky.', n > 420];
+} });
+{
+  const s = stage('sw-jeep', { first: 'x', make: (ram) => { const m = jeep(ram); m.hold = 0; return m; }, tell: (m) => {
+    const g = m.ram[0x381A], h = m.hold;
+    return (h === 17 ? 'Fire and up: the gun turns to the back. ' : h === 18 ? 'Fire and down: the gun turns to the front. ' : h === 16 ? 'Fire. ' : h === 1 ? 'Up without fire: the jeep jumps. ' : h ? '' : 'The stick is at rest. ') + 'The gun is in position ' + (g + 1) + ' of 12, counted from the front.';
+  } });
+  $('sw-hold').addEventListener('click', (e) => { const b = e.target.closest('[data-hold]'); if (b && s.view && s.view.machine) { s.view.machine.hold = +b.dataset.hold; [...$('sw-hold').children].forEach((x) => x.setAttribute('aria-pressed', String(x === b))); } });
+}
+LISTING.then((L) => {
+  const ram = L.ram;
+  document.querySelectorAll('[data-shape]').forEach((c) => shapes(C64.canvas(c, 48, 42), ram, [[+c.dataset.shape, 0, 0, +c.dataset.colour]], 0, 0, 2));
+  const lw = $('sw-lw'), step = $('sw-step'), tape = $('sw-tape');
+  for (let i = 0; i < 11; i++) lw.add(new Option('Wave ' + (i + 1), i));
+  let hit = -1, cells = [];
+  function build() {
+    tape.textContent = ''; hit = -1; cells = [];
+    for (let k = 0; k < 14; k++) {
+      const n = ram[0x7C4D + ram[0x7DAA + +lw.value] + k], d = document.createElement('div'), c = document.createElement('canvas');
+      d.className = 'sw-cell'; d.title = ATTACKS[n][0]; c.style.width = '48px'; c.style.background = 'none';
+      const x = C64.canvas(c, 96, 84), p = ATTACKS[n][1]; shapes(x, ram, p, p.some((q) => q[1]) ? 0 : 24, p.some((q) => q[2]) ? 0 : 21, 2);
+      d.append(c); tape.append(d); cells.push(d);
+    }
+    mark();
+  }
+  function mark() {
+    const at = +step.value >> 3;
+    cells.forEach((d, k) => { d.classList.toggle('sw-in', k >= at && k < at + 4); d.classList.toggle('sw-hit', k === hit); });
+    const t = Math.floor(+step.value * 64 / 50.12), names = [0, 1, 2, 3].map((r) => ATTACKS[chosen(ram, +lw.value, +step.value, r)][0].toLowerCase());
+    $('sw-ltext').textContent = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0') + ' into the wave. ' + (hit >= 0 ? 'Drawn: ' + ATTACKS[ram[0x7C4D + ram[0x7DAA + +lw.value] + hit]][0].toLowerCase() + '.' : 'Next: ' + names.join(', ') + '.');
+  }
+  lw.onchange = () => { step.value = 0; build(); };
+  step.oninput = () => { hit = -1; mark(); };
+  $('sw-roll').onclick = () => { hit = (+step.value >> 3) + Math.floor(Math.random() * 4); mark(); };
+  build();
+  const bar = (v, max) => '<span style="display:inline-block;height:10px;border-radius:3px;background:#1f5fa8;margin-right:8px;width:' + Math.round(v / max * 90) + 'px"></span>';
+  $('sw-hard').insertAdjacentHTML('afterbegin', '<table class="sw-table"><tr><th>Wave</th><th>Objects allowed</th><th>Wait between attacks</th><th>Aimed shot</th></tr>' + [...Array(11).keys()].map((i) => '<tr><td>' + (i + 1) + '</td><td>' + bar(ram[0x7D81 + i], 18) + ram[0x7D81 + i] + '</td><td>' + bar(ram[0x7DB3 + i], 48) + (ram[0x7DB3 + i] / 50.12).toFixed(2) + ' s</td><td>' + bar(ram[0x1C06 + i], 7) + ram[0x1C06 + i] + ' pixels</td></tr>').join('') + '</table>');
+  C64Sid.mount($('sw-sfx'), { driver: createEffects, data: { bytes: ram.slice(0x4AE7, 0x4BFC), events: EVENTS.map((e) => e[1]) }, tunes: EVENTS.map((e) => e[0]), bounce: false, message: 'Choose an effect to start.' });
+}).catch(() => {});
+</script>

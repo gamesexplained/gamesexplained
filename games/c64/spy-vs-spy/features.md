@@ -71,7 +71,7 @@ Sources:
 | RUN/STOP pauses (manual) | live | `main_loop` (`t1.py`) |
 | S turns the music off and on (manual) | live | `read_controls`, `music_off` `$0263` (`t1.py`) |
 | Music by Nick Scarim (wiki) | confirmed | two-voice driver `play_music` `$954E`, tunes `$245A`, `$24D2`; the name is not in the image |
-| Spy sounds and the laugh when a trap goes off (manual) | traced | 19 one-note effects at `$2127`, every one's trigger traced (`music.html`); no effect is more than one note, and the only run is effect 11, three times in the water bucket's ending. Which the manual calls the laugh needs a listener |
+| Spy sounds and the laugh when a trap goes off (manual) | traced | 19 one-note effects at `$2127`, every one's trigger traced (`music.html`); no effect is more than one note, and the only run is effect 11, three times in the water bucket's ending. The laugh is drawn: `flinch_frame`, on the spy the trap did not catch |
 | Computer IQ levels (manual) | confirmed | `cpu_check_route` `$9D01`, `cpu_flee` `$A30F`, `iq_swing_rate` `$1B1E` |
 | Difficulty levels change rooms, traps and minutes | confirmed | `level_rooms` `$BC91`, `level_minutes` `$1B0E` |
 | Copy protection: read errors 21 and 23 expected, the disk formatted on failure | traced | `S0` at `$6114` (`orientation.md`); not annotated, by policy |
@@ -95,6 +95,6 @@ Found in the code, not in the manual.
 
 ## Open questions
 
-- Which sound effect is the laugh the manual describes: needs someone to
-  hear the game. Effect 11, played three times in the water bucket's ending,
-  is the only one the game plays as a run.
+- Whether any sound effect is meant as the laugh the manual describes. The
+  laugh is drawn: the spy a trap did not catch shows frames 25-28 for 40
+  turns (`flinch_frame`).

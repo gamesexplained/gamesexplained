@@ -171,3 +171,42 @@ All from `work/play.vsf` in VICE v4.0.0 (PAL), 3 December 2026.
 - The rebuilt frame (`frame.py compare`, `work/frame-play.json`): 104,447
   of 104,448 pixels match the emulator's picture; the one that differs is
   on line 101, where `$D021` changes at cycle 56 of the line. *live*
+
+## The port
+
+The Play tab runs a port of the whole game (`port/src`), written routine
+by routine on the game's own memory and checked against the game's code
+on the kit's C64 (`kit/c64/machine.js`), started at `$8009` from
+`listing.json`. Checked on 23 December 2026:
+
+- Nothing outside the cartridge image is read before the game writes it:
+  a run from `work/entry.vsf` with all other memory zeroed reached the
+  same state as the snapshot's, cycle for cycle, over 1,500 frames of
+  play. The page carries the image alone, every instruction byte zeroed.
+- Each routine alone (`port/test/units.js`): 34 routines on states from
+  real play with Harry's state, the stick, the view and the creatures
+  made random, 154,800 cases, memory and every write to the chips the
+  same as the game's. Together with the lockstep's sessions, they reached
+  every instruction of the game but those nothing reaches (`hide_credits`,
+  for a `game_mode` of $81 no instruction stores; the unused delay loop;
+  `new_game_vars`; the carry at `$883C`, since the water pattern's offsets
+  never cross a page; and the carry at `$8127`, since each shape's slot
+  starts inside a page), and two places play can reach that neither met:
+  `$863D`, where Harry lands four steps (eight pixels) further in on the
+  next screen when the band he leaves holds the rat alone, and `$8D0D`,
+  the climb out of the river onto a bank on the right at x $81.
+- The whole program in lockstep (`port/test/lockstep.js`): 11 sessions of
+  5,000 passes from the cold start, memory, colour RAM, the video
+  chip's and the SID's registers the same at the start of every pass
+  (`port/test/coverage.js` says what each session reached).
+- `move_creatures` does not always run its loop from band 4 down to 0:
+  when the rat pushes Harry off the screen, `go_right` leaves X at the
+  new column, 2, and the loop goes on from there (`$99DF`). The port does
+  the same.
+- One pass of the main loop a frame in play, the band interrupt five
+  times a frame. The page's pacing (`port/cost.json`), fitted on the
+  game's cycles: each stretch between two checkpoints within about 360
+  cycles of the game's on 98 % of the stretches not fitted on.
+- `test_play.js` holds the published page: its changes of state within
+  three frames of the C64's, its passes within a percent, and its own
+  port in lockstep with the game's code.

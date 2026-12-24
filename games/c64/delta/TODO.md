@@ -1,22 +1,21 @@
 # Delta — TODO
 
-Tier: **Silver**. Coverage 100 %, `facts.md` verified, every feature
-confirmed, live or explicitly open, minisite built, copy `agent-draft`,
-coverage and verify on a proven model.
+Tier: **Platinum**. A Silver (coverage 100 %, `facts.md` verified, every
+feature confirmed, live or explicitly open, minisite built, copy
+`agent-draft`, coverage and verify on a proven model) whose Play tab is
+the whole game, held to the game's own code by `test_play.js`.
 
-## For Gold
+## For Diamond
 
-A human curates the page section by section (`kit/START.md`, the
+A human curates the pages section by section (`kit/START.md`, the
 `curate` step) and records it in `copy` and `steward`.
 
 ## Open
 
-- `media.json` is missing. Silver asks for every item on the game's
-  media answered there (`kit/skills/core/12-media`). It needs the
-  contributor's image in `work/`, which this cloud session did not have.
-
 - "Delta Patrol", the US release, is not identified in this image.
-- Which wave records take a credit away (bit 6 of byte 3) in play.
+- The crash after a game over in the shop (`facts.md`, Corner cases) was
+  seen on the kit's C64. It has not been tried in VICE or on a C64.
+- A stage picker for the Play tab.
 
 ## Ideas for the page
 
@@ -47,6 +46,6 @@ A human curates the page section by section (`kit/START.md`, the
   shapes as stills.
 - The title's sprite lettering placed as the title screen shows it; the
   Graphics tab draws the stored blocks one under the next.
-- A Play tab: the demo at `$9F40` replays recorded input and would be the
-  test for a port.
 - The trainer patch in `cheats.md`, tried live.
+
+- Does a weapon's icon flash before the weapon wears off, as Commodore User 42 said? Run the whole play frame, not `icons_update` alone, and watch the icon row (`gameplay.html#wear`).

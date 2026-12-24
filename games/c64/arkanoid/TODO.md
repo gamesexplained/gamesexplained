@@ -5,25 +5,26 @@ Current tier and what is missing for the next one. Coverage gaps from
 
 ## Tier
 
-Silver: 100 % coverage (63,097 tracked bytes), `facts.md`, every feature
-confirmed, traced or explicitly open, the minisite built, on a proven
-model (`claude-opus-5-5`). Copy is `agent-draft`.
+Platinum: a Silver (100 % coverage, `facts.md`, every feature confirmed,
+traced or explicitly open) with a Play tab that is the whole game, held
+in step with the game's own code (`test_play.js`). Copy is `agent-draft`.
 
-## For Gold
+## For Diamond
 
-A human pass over `index.html` and `levels.html`, section by section
-(`kit/START.md`, curating a Silver game).
+A human pass over the pages, section by section (`kit/START.md`, curating
+a Silver game), the Play tab's text among them.
 
 ## Worth doing
 
-- Try the ball-against-enemy bug (`$9E9B`) live: a ball moving left
-  through an enemy from the side.
 - Try a Neos mouse on port 1 (`$FE86`, the `TAX` that replaces the port
   index).
 - Count Doh's hits live (23 by the code).
-- Read the drum samples into the page: the sid.js model does not play
-  writes to the volume register.
-- A Play tab: the capsule chooser, the round renderer and the sound
-  driver already run on the page.
+- Play the title's drums on the Music tab too. The Play tab does, through
+  the live queue in `site/lib/sid.js` with its `digi` level; the Music
+  tab's player leaves them out.
+- The Play tab's sound, by someone who knows the C64's: its writes to the
+  chip were compared with the game's, and nobody has listened.
+- The game has no `media.json`, which the kit asks of a Silver since the
+  October run.
 - Watch the Graphics tab's animations against the emulator, and the
   black sprites 0 and 1 over the Vaus, which were read from the code.

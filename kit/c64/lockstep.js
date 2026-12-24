@@ -100,7 +100,8 @@
 //   does; strobes, timers and the CIAs' interrupt control are not kept so. A handler that resets the
 //   stack (a TXS, then a JMP to the game's start) has left there, and what runs on is the main
 //   program's: a TXS that raises the stack pointer above a handler's frame leaves that one, and one
-//   that lowers it (LDX #$00, TXS) leaves every one under way, as the machine has it. When the game then stops at another checkpoint than the port named, the
+//   that lowers it (LDX #$00, TXS) leaves every one under way, as the machine has it, but not in a
+//   routine the machine's stackData names, which only uses the stack page as memory. When the game then stops at another checkpoint than the port named, the
 //   lockstep runs the interrupts in the port and lets the port's program run on instead of calling
 //   it a divergence: the port's handler tells its program, which goes where the game went and
 //   names that checkpoint (kit/c64/test_lockstep_nest.js). What replay cannot give
@@ -401,6 +402,7 @@ class Lockstep {
     if (!P || !(P.M instanceof Uint8Array) || P.M.length !== 65536) throw new Error('Lockstep: the port has no P.M of 64 KB');
     if (typeof o.program !== 'function') throw new Error('Lockstep: program(P) gives the port\'s main program');
     this.m = m; this.P = P;
+    this.LINES = m.LINES || LINES;                  // the raster of the machine given, PAL or NTSC
     this.passAt = o.passAt !== undefined ? o.passAt & 0xFFFF : m.passAt;
     if (this.passAt === null || this.passAt === undefined) throw new Error('Lockstep: no passAt, on the machine or given');
     this.cps = new Set((o.checkpoints || []).map(a => a & 0xFFFF));
@@ -534,7 +536,7 @@ class Lockstep {
     if (g.nest) {
       const take = g.take, stackMoved = g.stackMoved;
       g.take = function (v) { take.call(this, v); sps.push(this.cpu.sp); depth++; };
-      g.stackMoved = function (was) { if (this.cpu.sp < was) { sps.length = 0; depth = 0; } return stackMoved.call(this, was); };
+      g.stackMoved = function (was) { if (this.cpu.sp < was && !this.stackIsData()) { sps.length = 0; depth = 0; } return stackMoved.call(this, was); };
     }
     const reads = new Proxy({}, { set(t, k) {
       const a = +k;
@@ -551,7 +553,7 @@ class Lockstep {
     const maps = g.nest ? { reads, executed } : { reads };
     g.cpu.run = function (o) { return run.call(this, Object.assign({}, o, maps)); };
     const end = g.frames + this.maxFrames;
-    while (!stop && g.frames < end) g.runCycles(FRAME);
+    while (!stop && g.frames < end) g.runCycles(g.FRAME || FRAME);
     return out;
   }
   // A chip read, the raster as the game's interrupt handler read it while one is being replayed.
@@ -708,7 +710,7 @@ class Lockstep {
       // as the main program
       if (m.nest && m.stackMoved) {
         const stackMoved = m.stackMoved;
-        m.stackMoved = function (was) { if (this.cpu.sp < was) while (ls.irq !== null) end(ls.irq, 0); return stackMoved.call(this, was); };
+        m.stackMoved = function (was) { if (this.cpu.sp < was && !this.stackIsData()) while (ls.irq !== null) end(ls.irq, 0); return stackMoved.call(this, was); };
       }
       const executed = new Proxy({}, { set(t, k) {
         const a = +k;
@@ -781,7 +783,7 @@ class Lockstep {
     if (this.at >= 0 && !this.matched) return this.at;
     if (this.at >= 0) { this.resume = this.at; this.at = -1; }
     const end = m.frames + this.maxFrames;
-    while (this.at < 0 && m.frames < end) m.runCycles(FRAME);
+    while (this.at < 0 && m.frames < end) m.runCycles(m.FRAME || FRAME);
     return this.at;
   }
   // Run the game on for n cycles of its own work (its interrupts not counted), or to its next
@@ -947,7 +949,7 @@ class Lockstep {
     this.through = this.cps.has(this.last) ? this.last : -1;   // after a wait's exit, the same exit is the next stop
     let at;
     try { at = this.toStop(); } finally { this.through = -1; }
-    const ln = this.m.line, off = l => (l - line + LINES) % LINES > 1;
+    const LINES = this.LINES, ln = this.m.line, off = l => (l - line + LINES) % LINES > 1;
     if (!this.waits.has(at)) {
       return this.diverge(at < 0 ? this.lost('a raster wait') : 'the game went to ' + hex(at) + ', the port waited for line ' + line,
         { game: at, port: 'wait' });
@@ -962,8 +964,8 @@ class Lockstep {
   poll() {
     this.polls++;
     if (this.at >= 0 && !this.matched) {           // the game waits at a stop ahead: the port's raster runs alone
-      this.chips.raster = (this.chips.raster + 1) % LINES;
-      if (++this.idle > 2 * LINES) return this.diverge('the port polls on while the game waits at ' + hex(this.at), { game: this.at, port: 'poll' });
+      this.chips.raster = (this.chips.raster + 1) % this.LINES;
+      if (++this.idle > 2 * this.LINES) return this.diverge('the port polls on while the game waits at ' + hex(this.at), { game: this.at, port: 'poll' });
       return;
     }
     this.forCycles(0);

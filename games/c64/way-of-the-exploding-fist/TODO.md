@@ -1,11 +1,15 @@
 # Way of the Exploding Fist — TODO
 
-Current tier: **Silver** (2 October 2026). Coverage 100 % of 56,996
+Current tier: **Platinum** (23 December 2026): the Play tab is the whole
+game, held in step with the game's own code (`test_play.js`). Silver from
+2 October 2026. Coverage 100 % of 56,996
 tracked bytes; every feature in `features.md` confirmed, traced or open
 with its search described; the minisite built and checked in a browser;
 copy `agent-draft`.
 
-## For Gold
+## For Diamond
+
+Diamond is Platinum and Gold together.
 
 A human curates the How it works page section by section (`kit/START.md`):
 cut what is dull, expand what is interesting, rewrite what reads as
@@ -36,12 +40,14 @@ cite code nothing calls (the clearing loop at `$12ED`).
   sprite row a frame late (`$32EA`, `$32FD`).
 - What the sprite images at `$D200`-`$D3BF` and `$E5C0`-`$E63F` are for;
   nothing found points at them.
-- Keyboard controls were traced, not typed live.
+- Whether the shouts on the Play tab sound right to someone who knows the
+  C64's: their timing was measured, and nobody has listened.
+- The game has no `media.json`, which the kit asks of a Silver since the
+  October run: `orientation.md` lists the disk's files, and leaves `game`,
+  `loader`, `m.spchtbl` and `m.tsound` unread.
 
 ## Article ideas
 
-- A Play tab: the fight loop is small enough to port, and the computer
-  opponent's tables are all read.
 - Shape frames `$4D` and `$4E`: a standing figure built from sprite
   pointers `$40`-`$47` and `$4F` under the I/O chips, which no animation
   list uses. Graphics left in the game and never shown, for Discoveries.

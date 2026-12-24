@@ -1,0 +1,61 @@
+// The names the port gives the game's variables, by address. An enemy's variables are tables
+// indexed by its slot, 1-7, so entry 0 is another variable's; SHIP_ marks sprite 0's entry.
+(function (root) {
+'use strict';
+root.DeltaVars = Object.freeze({
+  // zero page: a sprite's place, and the pointers its cell is worked out in
+  CELL: 0x02, POS_X: 0x04, POS_Y: 0x05, POS_HI: 0x06, FROM_COL: 0x08, FROM_ROW: 0x09,
+  XHI: 0x28, FRAME: 0x30, X: 0x38, Y: 0x40, COLOUR: 0x90,      // the eight sprites, the ship first
+  TOUCH: 0x48,                                                 // sprites that touched, in the last band
+  SHIP_CELL: 0x71, SHIP_COL: 0x8D, SHIP_ROW: 0x8E,
+  ORBITER: 0x51, BEAM1: 0x53, BEAM2: 0x55, UP_SHOT: 0xA0, BACK_SHOT: 0xA2, DOWN_SHOT: 0xA4,
+  RANDOM: 0x8F, ROW_SHAPES: 0xD4,
+  TOP_X: 0xD8, LOW_X: 0xE0, SHOT_CELL: 0xE8, BOMB_CELL: 0xF4,
+  // the raster bands: the handler and line each band sets for the next
+  BAND: 0x1000, TOP_LINE: 0x1002, TOP_BAND: 0x1003, MID_LINE: 0x8B, MID_BAND: 0x8C, END_LINE: 0x12C2, END_BAND: 0x12C3,
+  // the controls, 1 while held
+  FIRE: 0x10FA, UP: 0x10FB, DOWN: 0x10FC, LEFT: 0x10FD, RIGHT: 0x10FE,
+  // the title and the demonstration
+  TITLE_PAGE: 0x0FA9, TITLE_STEP: 0x0FCC, PAGE_STATE: 0x0FE8, LAUNCH: 0x0FFE, OPTIONS_SHOWN: 0x0FFB,
+  KEYBOARD: 0x0FFC, EFFECTS: 0x0FFD, TWO_PLAYERS: 0x12CA, KEY_LATCH: 0x10B7,
+  DEMO: 0x0F78, DEMO_TICK: 0x0F76, DEMO_AT: 0x0F77,
+  // the game as it stands
+  IN_STAGE: 0x0FA8, STAGE: 0x107D, CREDITS: 0x107C, LIVES: 0x12CB, OTHER_LIVES: 0x1228, PLAYER: 0x11AB,
+  SCORE: 0x11C0, PENDING: 0x11D0, LOOPS: 0x9FF0, PAUSED: 0x9FEE, PAUSE_LATCH: 0x9FEF, GAME_OVER: 0x43C6,
+  PLAYING: 0x11AE,                                             // the small ship in the panel spins
+  // the steps a frame takes: each 0 when it has nothing to do
+  STAGE_START: 0x107F, DEATH: 0x107E, RESTART: 0x12C8, CLEARED: 0x129B, SHIP_HIT: 0x1087, NAME_ENTRY: 0x1148, NAME_SETUP: 0x1081,
+  TIMER: 0x1149, TIMER_HI: 0x114A, KEEP_ROWS: 0x1080, HIDE_ICONS: 0x1112, FRAME_HOLD: 0x12CC,
+  // colours fading in and out: each 1 while its fade is under way
+  FADE_OUT: 0x112A, FADE_IN: 0x112E, FADE_ROWS: 0x112C, TITLE_OUT: 0x0FCD, TITLE_IN: 0x0FCE, CHAIN: 0x1119, NOT_BLACK: 0x1118,
+  MULTI1: 0x1082, MULTI2: 0x1083, ROW_COLOURS: 0x10E0,
+  // the banner drawn into eight sprites
+  DRAW_BANNER: 0x116D, BANNER_COL: 0x116E, BANNER_AT: 0x11A7, BANNER_LINES: 0x11A0, BANNER_HOLD: 0x11A8, LINE_SHIFT: 0x12C4,
+  // the ship
+  MOVE_UP: 0x1100, MOVE_DOWN: 0x1101, SPEED: 0x1104, FIRE_LATCH: 0x1108, FIRE_WAIT: 0x1109, SHOTS_LEFT: 0x110A,
+  LASER_ON: 0x110B, LASER_COL: 0x110E, BURST: 0x1113, UP_LEFT: 0x1114, BACK_LEFT: 0x1115, DOWN_AT: 0x1116,
+  BEAM_ON: 0x12CF, BEAM_COL: 0x12D1, ORBIT: 0x10D8, ORBIT_COL: 0x10B8, ORBIT_ROW: 0x10C0, ORBIT_AT: 0x12CE,
+  SHIELD_WAIT: 0x12FC, SHIELD_LEFT: 0x12C0,
+  // the icons: what is owned, by icon 1-7 less one, and how each is running out
+  OWNED: 0x0F00, ICON_ALT: 0x0F1C, BLINKS: 0x0F23, BLINK_ICON: 0x0F24, BLINK_TICK: 0x0F25, ICON_FRAME: 0x1188, ICON_COLOUR: 0x1190,
+  SHOP: 0x1288, BOUGHT: 0x12F7, PRICE: 0x12F8, PAYING: 0x12F9, SHOP_LAST: 0x12FA, CHANGE: 0x12FB,
+  // the attack wave
+  SLOWED: 0x107B, WAVE: 0x129A, WAVE_SAVED: 0x12C9, WAVE_NOW: 0x12DC, WAVE_WAIT: 0x114B, GROUP: 0x12DE, NEXT_GROUP: 0x12F2, SAVED_GROUP: 0x12F5,
+  GONE: 0x128C, TO_COME: 0x128D, SPAWNER: 0x128E, SPAWNED: 0x128F, MEMBER: 0x129C, SPAWN_WAIT: 0x1290, NEED: 0x1299, WHOLE_WAVE: 0x1298,
+  EARNS: 0x1289, COSTS: 0x128A, ESCAPED: 0x128B, WAVE_TIME: 0x129E, ANY_HIT: 0x129D, GROUP_SIZE: 0x43F7,
+  // an enemy, by its slot
+  ALIVE: 0x11E0, DX: 0x11E8, DY: 0x11F0, CAN_AIM: 0x1200, FINAL: 0x1208, FLIP_Y: 0x1210, CHANGES: 0x1218, TOUCHED: 0x1220, STEP_LEFT: 0x1238,
+  HITS_LEFT: 0x1240, DELAY: 0x1248, PATH: 0x1250, PATH_HI: 0x1258, MOVES: 0x1260, MOVES_HI: 0x1268, NEW_LEG: 0x1270, STEP_TIME: 0x1278, POINTS: 0x1280, FLIP_X: 0x1290,
+  SHAPE: 0x12A0, EXPLODING: 0x12A8, LEG_DONE: 0x12B0, ENTERING: 0x12B8, FIRE_COUNT: 0x12E0, MAY_FIRE: 0x12E8, SHOT: 0x1070,
+  ANIM_AT: 0x11B0, ANIM_FROM: 0x11B8,
+  // enemy fire: shots along the rows, bombs that steer, bullets
+  SHOT_ON: 0x10AA, SHOT_POS: 0x10A0, SHOT_DX: 0x10E6, SHOT_COL: 0x10EE, BOMB_ON: 0x10A8, BOMB_Y: 0x10A6, BOMB_POS: 0x10B0, BOMB_DX: 0x10EC, BOMB_COL: 0x10F4, BOMB_DY: 0x10F6, BOMB_ROW: 0x10F8,
+  BULLET_ON: 0x10D9, BULLET_DX: 0x10B9, BULLET_DY: 0x10C1, BULLET_COL: 0x10C9, BULLET_ROW: 0x10D1, BULLET_CELL: 0x1A,
+  SHOTS: 0x0F70, BOMBS: 0x0F71, BULLETS: 0x0F72, IN_FLIGHT: 0x0F73, BUDGET: 0x0F74, FIRE_KIND: 0x0F4D, FIRE_SLOT: 0x12DA, FIRE_RATE: 0x12DB, AIM_X: 0x12DD, AIM_Y: 0x12F4,
+  // the hazard rows at the top and bottom of the screen
+  ROWS: 0x1084, ROWS_WANTED: 0x12C1, TOP_ON: 0x1090, LOW_ON: 0x1098, TOP_HI: 0x1078, LOW_HI: 0x1079, SPR_HI: 0x107A, LOW_Y: 0x103D,
+  TOP_AT: 0x1038, LOW_AT: 0x1039, TOP_RUNS: 0x103A, LOW_RUNS: 0x103B, ROWS_ENDING: 0x103C, ROW_PAGE: 0x20C7, TOP_SPEED: 0x2415, LOW_SPEED: 0x24D3,
+  // the sound
+  TUNE: 0x117D, SFX: 0x0400, SFX_QUEUE: 0x07C0,
+});
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -50,7 +50,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <header class="hero">
   <p class="eyebrow">Commodore 64 · 1991 · Ocean Software</p>
   <h1>Toki</h1>
-  <p class="sub">Listen to Keith Tinman’s music and effects. The stage card makes you choose between them; this player lets you hear each separately.</p>
+  <p class="sub">Keith Tinman’s music and effects, each with a player. The stage card makes you choose between them; this player lets you hear each separately.</p>
 </header>
 <main class="wrap" data-part="resident">
 <section id="player">
@@ -59,7 +59,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="lede">The player below runs the game's own sound driver, <code>$6501</code> to <code>$7CBC</code>, frame by frame, and plays what it writes to the SID.</p>
   <div class="plate"><div id="sidRoot"></div>
     <p class="cap">The driver's bytes are the cartridge's own, unpacked by the game's routine, and agree with the Source tab wherever it holds them. It runs a tune with <code>sid_player_init</code> <code>$66A9</code>, and an effect with <code>sound_init</code> <code>$660D</code> and <code>sid_load_song_voices</code> <code>$6633</code>, once a frame as the game calls it. The filter is a model of the 6581's.</p></div>
-  <p>Of the effects, $00 plays when Toki jumps <code data-address>$86A4</code> or lands and jumps again <code>$8B98</code>, and $24 when he is hit <code>$8B78</code> <code>$8E12</code> or the clock runs out <code>$8295</code>; with music on, the game fades the music out there instead. $04 and $10 come from the routine that tests objects against Toki <code>$A3BF</code>, $14 from the start of an object's type handler <code>$A88E</code>, $18 from a check in the object slots <code>$AD8D</code>, and $1C and $20 from Toki's firing <code>$AF34</code>. The code never names $08 and $0C directly in a call.</p>
+  <p>Each effect has its own job. $00 plays when Toki jumps <code>player_jump_start</code>, $04 when a shot or Toki's landing hits an enemy <code>$A6EA</code> <code>$A610</code>, and $14 when an enemy takes its last hit <code>object_run_type_handler</code>. $08 is the pick-up sound for a weapon, the helmet, and the extra life <code>item_pick_weapon</code>, and $0C plays for every item collected <code>item_collect</code>. $10 plays when Toki bounces off an object <code>$A77F</code>, $18 while the flame weapon moves <code>slot_step_sound_check</code>, $1C for an ordinary shot and $20 for a double one <code>player_fire</code>, and $24 when Toki is hit or the clock runs out <code>level_timer_tick</code>. With music on, the game fades the music out at those last two moments instead.</p>
   <p>Starting an effect has a bug. <code>sid_load_song_voices</code> starts an effect's voices from four list entries beginning at its number, and before each voice starts it should silence that voice's control register. It looks the register up with the list position instead of the voice number <code>$6659</code>, so only effect $00 finds the right one. For the others it reads past the end of the three-entry table of voice offsets, and the zero lands in another register: effect $0C's third voice, for example, writes $D4AD, which the chip answers as $D40D, voice 2's sustain and release. The player above writes it there too.</p>
 </section>
 <section id="mode">
@@ -135,7 +135,7 @@ function createDriver(M, C64Cpu) {
   S.mount($('sidRoot'), {
     driver: createDriver, data: { base: 0x6501, bytes }, filter: '6581',
     tunes: ['Tune 1', 'Tune 2 · started by SPACE', 'Tune 3',
-            'Effect $00', 'Effect $04', 'Effect $08', 'Effect $0C', 'Effect $10', 'Effect $14', 'Effect $18', 'Effect $1C', 'Effect $20', 'Effect $24'],
+            'Effect $00 · jump', 'Effect $04 · enemy hit', 'Effect $08 · weapon, helmet, or life', 'Effect $0C · item collected', 'Effect $10 · bounce', 'Effect $14 · enemy beaten', 'Effect $18 · flame', 'Effect $1C · shot', 'Effect $20 · double shot', 'Effect $24 · Toki hit or time up'],
     rows: [{ k: 'Note', f: v => v.note }, { k: 'Gate', f: v => v.gate }],
   });
 })();

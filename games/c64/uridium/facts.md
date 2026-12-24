@@ -45,9 +45,8 @@ layout; `orientation.md` lists the moves, each compared byte for byte.
   97, `irq_bottom` at line 252 (*live*: recorded with `frame.py
   capture`, and each counted 199-200 times in 200 frames).
 - The play loop (`play_loop`, `$0CF9`) starts its frame when
-  `irq_frame_start` clears the frame flag `$2F`. A pass sometimes takes
-  longer than a frame: *live*, 382 passes in 400 frames from
-  `play-level1.vsf`.
+  `irq_frame_start` clears the frame flag `$2F`, and every pass fits in
+  its frame: *live*, 550 passes in 550 frames of play on Zinc.
 - Outside play `title_irq` fires twice a frame, at lines 128 and 0; the
   sound driver runs once a frame on every screen (*live*: 400
   interrupts and 200 calls of `sound_frame` in 200 frames of the title,
@@ -263,6 +262,21 @@ layout; `orientation.md` lists the moves, each compared byte for byte.
   100, 150, 250, 500, 750, 1000, 2000, 5000.
 - **Hall of fame.** Eight entries from 12000 to 5000; only the top one
   carries initials at first, AEB (`hall_of_fame`).
+- **A lower score can go in above a higher one.** `enter_hiscore`
+  compares a new score with an entry byte by byte, two digits at a time.
+  Its test for the last byte is `CMP #$16` at `$181B`, on the byte just
+  compared, where `CPY #$16` was meant. So two equal bytes of `$16` or
+  more end the comparison as a win for the new score, whatever the digits
+  after them (*live*: 12,310 went in above 12,390, and 160,000 above
+  169,990). Below 160,000 the two must share every digit but the last
+  two, with the thousands and hundreds reading 16 or more; from 160,000
+  to 999,999 the first two digits are enough. A higher score never goes
+  below a lower one.
+- **An equal score can go below.** With every byte under `$16`, as in the
+  loaded entries 11,000 and 10,000, that test never ends the comparison.
+  It runs on into the next entry's row (`$0D`, `$0F`) against
+  `wave_index`, and the new score goes below its equal (*live*: 11,000
+  came third). `CPY` (`$C0`) at `$181B` corrects both (*live*).
 
 ## Sound
 
@@ -333,7 +347,8 @@ second sample.
 ## Live tests
 
 All on VICE vice-mcp v3.13.2 (Linux), 10 October 2026, from
-`work/play-level1.vsf` or `work/title.vsf`, scripts in `work/py/`:
+`work/play-level1.vsf` or `work/title.vsf`, scripts in `work/py/`,
+but for the last two:
 
 - Raster chain and IRQ vector writes: `frame.py capture`.
 - Sound driver and handler rates: non-stopping checkpoints over 200 frames
@@ -354,6 +369,18 @@ All on VICE vice-mcp v3.13.2 (Linux), 10 October 2026, from
   the take-off stepped one frame at a time to the start of level 2,
   recording the map position, speed, height, attitude and `$89`/`$8A`
   each frame (`t_takeoff.py`, 15 October 2026).
+- The hall of fame, in the emulator (vice-mcp v4.0.0, 23 December 2026):
+  games ended by poking the score and the last life, the initials entered
+  with fire. 12,390 then 12,310; 169,990 then 160,000; and 11,000 on the
+  loaded table. The first and last again with `$C0` at `$181B`, which put
+  12,310 second and 11,000 second.
+- The hall of fame by play alone, on the kit's C64 (`kit/c64/machine.js`),
+  from the game's first instruction with nothing poked and only the
+  joystick moved, by a player that looks a second or two ahead: a game of
+  6,370, then one of 6,340, which went in above it (14,620 frames,
+  4.9 minutes). The same stick movements with `$C0` at `$181B` put 6,340
+  below. In another pair 5,930 passed 5,995 in eighth place, which left
+  the table.
 - Wave starts and star counts: the play snapshot stepped until three
   waves had launched, reading each fighter's sprite X on its first frame;
   `$8D` read in play, on the giant message page and in the demo
@@ -365,6 +392,51 @@ All on VICE vice-mcp v3.13.2 (Linux), 10 October 2026, from
   alone and once with the firing chance `$69` held at `$FC` so that mines
   came often, recording `$6C` and every enemy slot each frame
   (`t_mines.py`, `t_minefrac.py`, 16 October 2026).
+- Play-loop passes: counted at `$0CFD` with a checkpoint that does not
+  stop, 50 in each of eleven runs of 50 frames, from the first pass to
+  the Manta's loss (vice-mcp v4.0.0, 23 December 2026).
+- The hall of fame's comparison: the best entry set to 12,390, a score of
+  12,310 and the last life lost by poke, and the initials entered with
+  fire (vice-mcp v4.0.0, 23 December 2026).
+
+## The Play tab's port
+
+`play.html` is the game written again in JavaScript on the game's own
+memory (`port/src`), with none of the game's code on the page.
+
+- **In step with the game.** `port/test/lockstep.js` runs it beside the
+  game's code on the kit's C64 from the first instruction (`$0900`). At
+  every checkpoint, one a frame or more, all of RAM but the stack page,
+  colour RAM and the registers written to the video chip and the SID are
+  the same. Nineteen kinds of session: the title's round and the
+  demonstration, its keys, one player, two on one stick and on two,
+  pauses, whole wave lists, the fifteen Dreadnoughts, mines and bullets by
+  the dozen, landings, the fuel rod chamber won and run out, the
+  take-off, the round past the fifteenth, the hall of fame, and scores
+  and lives going round.
+- **What the sessions reach:** all but some 40 of the listing's 5,380
+  instructions. The rest are code nothing reaches (`$16B4`, `$23EE`),
+  carries the addresses in use never make, the cassette motor's switch,
+  and rare cases held one routine at a time on 1,500 random states each
+  (`port/test/routines.js`).
+- **The start.** The listing's memory is a moment of play. The tests and
+  the page put the load back where it came from, and against the memory
+  VICE held as the loader jumped to `$0900` (23 December 2026) the only
+  differences are bytes the game writes before it reads.
+- **The pace.** Each routine costs its cycles on the game
+  (`port/scripts/time-routines.js`). In 1,196 frames from the start, with
+  the same random numbers, the page made 669 passes of play and the C64
+  665.
+- **The picture.** Of 1,079 frames of the title's round and the
+  demonstration on which both stood at the same moment, 1,065 were the
+  same in every pixel. The other 14 differ where a sprite or the screen
+  is written as the beam passes.
+- **Zero page as an animation.** `manta_animate` has no sequence for a
+  half-loop asked for at the ends of the map while the Manta flies edge-on
+  (the pointer tables hold 0), and would step through zero page. It was
+  reached only by moving the Manta there by poke: 56,000 frames flown to
+  and fro edge-on on the kit's C64, with crashes switched off, never got
+  there.
 
 ## Checks behind the pages
 
@@ -373,6 +445,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 ### discoveries.html
 
 - What the code does that a player would not see: each one read in the listing and then watched in the emulator.
+- The hall of fame: `test_hall_of_fame.js` holds the page's port of `enter_hiscore` to the game's own on 120,004 scores entered, half of them with `CPY` at `$181B`, and holds the rules the page states about which scores go wrong. The page draws the table with the game's characters and strings, for a game that ends before the first wave of a Dreadnought.
 - Recorded frame by frame in the emulator on Zinc, from a landing to the start of level 2: the Manta's map position fell 7 a frame and the vaporising column `$89` one a frame, from frame 127.
 - In the emulator, from the play snapshot, the first three waves of Zinc each put all five fighters at X 418 or 420, on one frame.
 - In the emulator, on Zinc with the chance of a mine raised (the firing chance `$69` held at `$FC`, so that mines came often), the wait after the first wave's fighters had gone lasted from frame 116 to frame 755: at each of the ten checks in between, `$6C` still counted one to five mines.

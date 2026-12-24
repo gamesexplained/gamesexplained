@@ -69,12 +69,11 @@ Sources:
 | Qix 2 tests one of its moves at Qix 1's height | live | qix2_check_line reads $028A (Qix 1's y2) at $982F; a replay without the slip drifts from the game after 288 steps |
 | A bounce draws a new turn time that nothing uses | live | new_turn_time stores at $0273, which nothing reads; a read watch stayed silent for 1,600 steps |
 | A C128 is held at 1 MHz | traced | $D030 cleared every frame |
-| The game's own crash screen ("ERROR" and "ADDRS") | traced | fatal_error, when a search runs out of room |
+| The game's own crash screen ("ERROR" and "ADDRS") | confirmed | fatal_error, when a search runs out of room or a creature has no direction; run on the kit's machine, the restart after it jams at `$C7ED` |
+| Four loading pictures: an arcade, the same behind Taito's sign, CONVERTED BY, ALIEN TECHNOLOGY GROUP | confirmed | the files `-`, `TITLE1` and `TITLE2`, unpacked from the disk (facts.md, "The disk's files") |
 
 ## Open questions
 
-- What the files `TITLE1` and `TITLE2` hold: both load at `$7F00`-`$A7xx`
-  during boot and are overwritten by `ALIEN` before the game's entry.
 - Why the game loads `TAITO` between levels when nothing runs it (a disk
   check is a guess).
 - The 500 points for trapping a Spritz were not found as a constant.

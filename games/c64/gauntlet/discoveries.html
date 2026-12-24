@@ -59,9 +59,9 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <header class="hero">
   <p class="eyebrow">1986 · U.S. Gold</p>
   <h1>Gauntlet</h1>
-  <p class="sub">What the code does that the manual never said: poison that can leave a hero with hours of health, armour that does nothing, a timer that reads the wrong number, and a developers' tool left on the disk.</p>
+  <p class="sub">What the code does that the manual never said: poison that can leave a hero with hours of health, armour that does nothing, ghosts whose strength does not count, a timer that reads the wrong number, and a developers' tool left on the disk.</p>
 </header>
-<main class="wrap">
+<main class="wrap" data-part="game">
 
 <section>
   <p class="fig">01 · Poison</p>
@@ -85,7 +85,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <table class="gx-tab">
       <tr><th>What hits</th><th>Health taken</th><th>Where</th></tr>
       <tr><td>Grunt, demon, lobber or sorcerer's blow, by level 1 / 2 / 3</td><td>5 / 8 / 10</td><td>monster_damage <code>$C3F5</code></td></tr>
-      <tr><td>Ghost, by level</td><td>10 / 20 / 30</td><td>ghost_damage <code>$C3FB</code></td></tr>
+      <tr><td>Ghost, by level as meant (<a href="#ghosts">the next section</a> has what it takes)</td><td>10 / 20 / 30</td><td>ghost_damage <code>$C3FB</code></td></tr>
       <tr><td>Demon's fireball</td><td>10</td><td>shot_hits_player <code>$AC3E</code></td></tr>
       <tr><td>Lobber's rock</td><td>3</td><td>shot_hits_player</td></tr>
       <tr><td>Death's touch</td><td>4, fifty times</td><td>death_drain <code>$BC9B</code></td></tr>
@@ -96,15 +96,32 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>Hand-to-hand is the same story. A blow takes <code>$40</code> off a monster for any hero (fight_damage, <code>$ACCA</code>); the fight-power potion writes a stronger value one place along, at <code>$ACCC</code>, which the game never reads. The potion's other half, more power against generators (fight_power, <code>$ACC8</code>), does work.</p>
 </section>
 
+<section id="ghosts">
+  <p class="fig">03 · Ghosts</p>
+  <h2 class="t">Bug: a ghost's strength does not count, but the way it comes at you does</h2>
+  <p class="lede">A ghost gives its health to the touch and vanishes. The game has a figure for each of its three strengths, 10, 20 and 30, and hardly ever uses them: most touches cost five health or less, and some cost nothing.</p>
+  <div class="plate"><table class="gx-tab"><thead><tr><th>The ghost is going</th><th>Player one loses</th><th>Player two loses</th></tr></thead><tbody id="gx-touch"></tbody></table>
+    <p class="cap"><b>Every touch in the game, whatever the ghost's strength.</b> Of some hundred touches in play on the simulated C64, about half came straight and half on a slant.</p></div>
+  <p>ghost_touch (<code>$C584</code>) works the strength out from the ghost's kind byte and stores it in one work byte, <code>$825C</code>. Then it combines the player's number with another, <code>$825B</code>, and takes the health from the table at that place. The wrong byte still holds what the ghost's own movement left there a moment before: the way to the player, as a joystick would give it, from 5 to 14. The table (<code>ghost_damage</code>) has six entries. Down and right is 5, the last of them, and costs 30. Every other way reads past its end, into bytes meant for something else.</p>
+</section>
+
 <section>
-  <p class="fig">03 · Idle timer</p>
+  <p class="fig">04 · Idle timer</p>
   <h2 class="t">Bug: when player two fights hand to hand, the doors stay shut five times as long</h2>
   <p class="lede">Stop shooting and the game helps you out: after 30 seconds the doors open, and 150 seconds later every wall becomes an exit. A hand-to-hand blow puts the timer back too, but how far back depends on who struck it, not on how far the timer had got.</p>
   <p>After a shot, shot_fire looks up the count to put back by the stage the timer has reached: 30 before the doors open, 150 after, and 255 once the walls are exits, when the timer has stopped counting down (<code>$A75E</code>). After a blow that does not kill, fight_back loads the stage the same way and then looks the count up by the player's number instead (<code>$C54E</code>). Player one's blows always put back 30, and player two's always 150. A second player who fights rather than shoots keeps the doors shut five times as long, and once the doors are open, player one's blows bring the exits sooner than a shot would.</p>
 </section>
 
 <section>
-  <p class="fig">04 · Left on the disk</p>
+  <p class="fig">05 · Player one's luck</p>
+  <h2 class="t">Bugs: poison always harms player one, and a generator goes off like a potion</h2>
+  <p class="lede">Both bugs have one cause. A routine leaves a number behind in a register, one of the processor's three places for a number in use, and the next routine takes it for something else.</p>
+  <p><b>Poison is player one's.</b> When either hero eats it, poison_eaten (<code>$B7A5</code>) looks up the right name for the message, HAS JUST EATEN SOME POISONED FOOD. The game keeps the player's number in the X register. Printing the message uses X too, and leaves 0 in it. The routine that takes the power, the potion or the health then takes it from player 0, player one. Poison never costs player two anything.</p>
+  <p><b>A generator that explodes.</b> Shooting a potion sets it off, so after a shot has destroyed something the game asks what it was (potion_shot, <code>$AD30</code>). For a generator it scores ten points first, and that leaves a byte of the score where the tile's number was. When those ten points take the score to 1,600, 1,800 or 1,900, or the same 10,000 further on, that byte reads as a potion: every monster on the screen takes a magic blast.</p>
+</section>
+
+<section>
+  <p class="fig">06 · Left on the disk</p>
   <h2 class="t">Secret: a cable link from the developers' desk</h2>
   <p class="lede">Among the files the game loads is a small program that sends and receives memory through the user port, and the game never calls it.</p>
   <div class="plate"><p style="margin:0">PINN232 loads at <code>$1388</code>, 5000 in decimal. SYS 5000 receives a block, SYS 5003 several, SYS 5006 sends one, a bit at a time on the user port with a handshake, the border changing colour with each byte (pinn_send_byte, <code>$142A</code>).</p>
@@ -147,6 +164,11 @@ const PALC = ['#000000', '#ffffff', '#813338', '#75cec8', '#8e3c97', '#56ac4d', 
               '#8e5029', '#553800', '#c46c71', '#4a4a4a', '#7b7b7b', '#a9ff9f', '#706deb', '#b2b2b2'];
 let G = null;
 
+// ---- 03 ghosts: the health a touch takes, by the way the ghost goes to its player, for players one
+// and two (ghost_damage + (player OR way); held to the game's code by test_slips.js)
+const TOUCH = {"up":[5,0],"down":[4,4],"left":[2,2],"right":[1,1],"up and left":[10,2],"up and right":[0,1],"down and left":[8,8],"down and right":[30,30]};
+if ($('gx-touch')) $('gx-touch').innerHTML = Object.entries(TOUCH).map(([way, [a, b]]) => `<tr><td>${way}</td><td>${a || 'nothing'}</td><td>${b || 'nothing'}</td></tr>`).join('');
+
 // ---- 01 poison: the panel digits are drawn with the panel font from the listing
 function bcd(n) { return ((Math.floor(n / 1000) % 10) << 12) | ((Math.floor(n / 100) % 10) << 8) | ((Math.floor(n / 10) % 10) << 4) | (n % 10); }
 function hex2(b) { return '$' + b.toString(16).toUpperCase().padStart(2, '0'); }
@@ -172,6 +194,6 @@ function poison() {
 $('gx-hp').oninput = poison;
 document.querySelectorAll('[data-hp]').forEach(b => b.onclick = () => { $('gx-hp').value = b.dataset.hp; poison(); });
 
-if (HASC) C64.load('listing.json').then((L) => { G = L; poison(); }).catch(() => poison());
+if (HASC) C64.load('parts/game/listing.json').then((L) => { G = L; poison(); }).catch(() => poison());
 else poison();
 </script>

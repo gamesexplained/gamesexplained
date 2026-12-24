@@ -154,10 +154,11 @@ jobs:
         env:
           BASE: ${{ github.base_ref }}
         run: |
-          files=$(git diff --name-only --diff-filter=d "$(git merge-base "origin/$BASE" HEAD)" -- 'games/*/*/kit-feedback.md')
+          since=$(git merge-base "origin/$BASE" HEAD)
+          files=$(git diff --name-only --diff-filter=d "$since" -- 'games/*/*/kit-feedback.md')
           games=$(grep -l '^## Skill text that changed what I did' $files /dev/null | xargs -r -n1 dirname || true)
           if [ -z "$games" ]; then echo "No skill text named in this pull request."; exit 0; fi
-          python3 kit/scripts/skill_usage.py --game $games
+          python3 kit/scripts/skill_usage.py --game $games --since "$since"
       - name: Listings match their symbols
         run: python3 kit/scripts/check_listing.py
       - name: Coverage figures reproduce

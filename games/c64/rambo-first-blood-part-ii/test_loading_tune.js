@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold index.html's loading tune player (the blocks rb-loader-tune and rb-loader-data) to the
+// Hold how-it-works.html's loading tune player (the blocks rb-loader-tune and rb-loader-data) to the
 // cassette, and the Morse the page reads from it to the tune's own text and table.
 // The page runs the tune's own code on the kit's 6502 over the bytes in rb-loader-data: the RAM at
 // $2000-$31EE as VICE 3.10 (vice-mcp 3.14.0) held it on 12 November 2026 when the Ocean cassette,
@@ -25,6 +25,8 @@
 //   dash, and their count less one in the bottom two) is International Morse for 25 letters, with
 //   $10 for I, which is one dot, an E. The times the page states: a dot three calls, a dash seven,
 //   three between signals and eleven between letters, from about a second to 31 seconds in.
+// - The Morse's pitch drops at calls 819 and 1331: the music's notes call $2E2B and $2E31 through the
+//   driver's command $D4 (at $2CEA, $2CF1), and each sets voice 1's frequency.
 // It exits 1 on any difference.
 //   node games/c64/rambo-first-blood-part-ii/test_loading_tune.js
 'use strict';
@@ -33,14 +35,14 @@ const ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const C64Cpu = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
 const g = game(__dirname);
-const { createLoaderTune, rbMorse } = g.run('index.html', 'rb-loader-tune', 'createLoaderTune', 'rbMorse');
+const { createLoaderTune, rbMorse } = g.run('how-it-works.html', 'rb-loader-tune', 'createLoaderTune', 'rbMorse');
 const sha = (b) => crypto.createHash('sha256').update(Buffer.from(b)).digest('hex');
 let bad = 0;
 const check = (what, got, want) => { if (got !== want) { bad++; console.log('DIFFERS', what, got, 'want', want); } };
 
-const page = g.read('index.html');
+const page = g.read('how-it-works.html');
 const m = /<script type="application\/json" id="rb-loader-data">([^<]*)<\/script>/.exec(page);
-if (!m) { console.log('index.html has no rb-loader-data block'); process.exit(1); }
+if (!m) { console.log('how-it-works.html has no rb-loader-data block'); process.exit(1); }
 const D = JSON.parse(m[1]);
 check('blocks', D.blocks.map(([a, s]) => a + ':' + Buffer.from(s, 'base64').length).join(), '8192:4591');
 check('bytes $2000-$31EE', sha(Buffer.from(D.blocks[0][1], 'base64')), '908e56199f40fcf1ecf1ab3cb5597993919ab6a088c91305892b974e4c1e262d');
@@ -101,6 +103,11 @@ for (let i = 1; i <= 1600; i++) {
 check('the Morse routine plays from call / to call', from + '/' + to, '51/1558');
 check('signal lengths (calls: how many)', [...on].sort((a, b) => a[0] - b[0]).map(([k, n]) => k + ':' + n).join(), '3:79,7:60');
 check('the shortest gaps: between signals, between letters', [...off].filter(([k]) => k < 12).sort((a, b) => a[0] - b[0]).map(([k, n]) => k + ':' + n).join(), '3:85,11:53');
+// the two drops in the Morse's pitch: voice 1's frequency, call by call while the Morse runs
+{ const V = createLoaderTune(D, C64Cpu); V.init(0); let f = -1; const seen = [];
+  for (let i = 1; i < 1558; i++) { V.play(); const n = V.sid[0] | V.sid[1] << 8; if (n !== f && i >= 51) seen.push(i + ':$' + n.toString(16).toUpperCase()); f = n; }
+  check('voice 1 frequency during the Morse (call:value)', seen.join(), '51:$224B,819:$1B38,1331:$19B1');
+  check('the scraps the music calls with $D4', [0x2CEA, 0x2CF1].map((a) => mem[a].toString(16) + (mem[a + 1] | mem[a + 2] << 8).toString(16)).join(), 'd42e2b,d42e31'); }
 check('last letter ends at call', r.letters[r.letters.length - 1].at, 1556);
 check('the page says so', ['a second into the tune and ends 31 seconds in', 'a dot lasts three frames, a dash seven, with three frames between them and eleven between letters',
   'The tune runs for 3 minutes 36 seconds, but the cassette stops it after 3 minutes 22 seconds, about 14 seconds before its end', 'starts the tune about 73 seconds in']
