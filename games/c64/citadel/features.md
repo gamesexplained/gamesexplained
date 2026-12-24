@@ -56,6 +56,8 @@ Sources, all read 22 December 2026:
 - The homing shot turns once, along one axis, and slows to half speed.
 - Random traps have ten deals a side, and swap guns and hatches.
 - A captured guard comes through a lift only from one cell away.
+- RETURN after a high score changes the score's last two digits to 76 or 77,
+  and the name is lost if the tune ends first.
 
 ## Open questions
 

@@ -113,6 +113,21 @@ start, SPACE next page, RETURN ends a name.
 - A finished city scores 1,000 and the eighth 10,000 in all; an opened
   trap 100.
 
+## The game's own slips
+
+- Entering a high score: `enter_name` calls `store_high_score` before the
+  name is spelled and again after RETURN. In between `draw_high_scores` has
+  used `score_low` (`$66`) as the high byte of `text_pointer`, so the stored
+  score ends in 76 (first and second place) or 77 (third and fourth)
+  (*simulator*: 123450, 083450, 063450, and 033450 entered, stored as
+  123476, 083476, 063477, and 033477). Every award is a
+  multiple of 25, so the stored score is 1 to 77 points too high. Tune 1 ends after 6,374 frames, and
+  a name with no RETURN by then is lost: the table keeps eight dots (*simulator*).
+- `check_background` shifts `lid_x_high` by one bit, and the bit in use is
+  the second, so a lid past sprite position 255 is looked for 256 pixels too
+  far left. `remove_offscreen` compares `monitor_y` where the lid's height was
+  meant, so a lid that leaves at the top or bottom is not put away early.
+
 ## Data tables
 
 `type_energy_cost`, `capture_armour`, `type_points_low` and
@@ -139,6 +154,10 @@ value held by a variable, what a zero sign byte means, a colour that
 changes, and a column that is 8 pixels in. All 7 were corrected. An audit
 is recommended.
 
+The port showed two more wrong, on `change_level` and `enter_level`, which
+said that a level always begins in `enter_level`. After a lift or a shaft it
+begins at `$3280`, so the Monitor keeps its weapon. Both are corrected.
+
 ## Tests beside the pages
 
 `test_pages.js` holds the pages' ports to the game's own routines: maps
@@ -147,6 +166,39 @@ random deals (6,390 traps), switches, the sort (2,000), weapons (16,000
 frames), walks into forcefields (1,252 frames) and the dome (900).
 `test_music.js` compares 45,382 frames of sound. `pages-browser.js` works
 the controls in Chromium.
+
+## The Play tab
+
+The page runs the whole game rewritten in JavaScript (`port/src/`), started
+at `$1000` on the listing's memory. It was checked against the game's own
+code on the kit's C64 (`kit/c64/machine.js`, with the video chip's cycles,
+the timers, and the time-of-day clock).
+
+- In lockstep (`port/test/lockstep.js`), at up to some 250 checkpoints a
+  frame: RAM but the stack, colour RAM, and the registers written to the
+  video chip, the SID, and CIA 1. In 21 sessions of 10,000 frames, with
+  41,047,162 comparisons, and one of 24,000 on the title, nothing differed.
+  They cover the title's pages and keys, play, the probe on everything that it
+  can use, lifts with a captured robot along, every city, the deeper levels,
+  traps with random contents, empty hatches, every weapon, pauses, Q, and names.
+- The frame's work is done in an interrupt, which can come in the middle of a
+  step of the main loop. In the sessions above it waits for the step's end,
+  which is where the page runs it. With the interrupts where they fall
+  (`REAL=1`), 10 sessions of 5,000 frames matched too. An eleventh (`robot`,
+  seed 2) differed in one step at frame 2,988: the Monitor moved while
+  `check_monitor` was working out its box.
+- The routines alone (`port/test/routines.js`): 34, on 3,000 states each.
+- Between them the tests run 7,443 of the game's 7,455 instructions. The
+  others are three returns that the game never reaches, the Monitors' figure
+  held at 9 as a life begins, two ways out of a loop, and a track entry that
+  starts a tune over, which the tunes do not use.
+- The page's picture against the C64's, from nine moments of play with the
+  same stick: 865 of 882 frames the same in every pixel, lines 62 and 71 left
+  out. There the timer splits the panel off, and on the C64 the cut comes 0 to
+  8 cycles after it is due. Those of the 17 that were looked at had one sprite a
+  frame early or late.
+- The pace: the frame's work done 909 times on the page and 906 on the C64 in
+  the same frames, and the title's pages apart for 3 frames of 2,600.
 
 ## Live tests
 

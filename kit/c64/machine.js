@@ -106,6 +106,10 @@
 //   one that lowers it ends every one under way, since no push moves the pointer down that way
 //   (LDX #$00, TXS, the restart some games make from RESTORE: the next push wraps to $01FF;
 //   stackMoved, checked by kit/c64/test_machine_stack_reset.js).
+//   A routine that uses the stack page as working memory, and points the stack at it inside an
+//   interrupt (a sort that pushes each sprite's number at its height), looks the same and is not
+//   leaving: name it in stackData, a list of [first, last] addresses, and a TXS there ends nothing
+//   (kit/c64/test_machine_stack_data.js). It must put the pointer back before it returns.
 // - With legacyInterrupts: true, the kit's model before #525 and #556, kept for a recording made
 //   on its timing: a handler runs whole (cpu6502.js's irq and nmi), and an interrupt that falls due
 //   while one runs is taken after its RTI; a collision it raises meanwhile may be cleared by the
@@ -138,6 +142,7 @@
 //   passes counts one and onPass(machine) runs, the place to set the next pass's input; onPass
 //   returning true stops the run with the program counter there, before the pass (runUntilPass).
 // - collide: true, the sprite collisions in $D01E and $D01F (above).
+// - stackData: [[first, last], ...], the routines that point the stack at a page of data (above).
 // - legacyInterrupts: true, the interrupts as the kit took them before (above).
 // - sid: '6581' or '8580', the chip whose bus fade the SID's reads follow. The default is the
 //   8580, the chip the kit's emulator starts with (v3.13.2; its SidModel resource).
@@ -263,6 +268,7 @@ class Machine {
     this.frames = 0;
     this.depth = 0;                     // the interrupts under way (onInterrupt and onReturn, above)
     this.under = [];                    // each one's start, and its stack once its take has pushed
+    this.stackData = opts.stackData || [];   // the routines that use the stack page as data (above)
     this.onInterrupt = null; this.onReturn = null;
     const self = this;
     this.cpu = new CPU(this.ram, {
@@ -617,7 +623,9 @@ class Machine {
   }
   // A TXS while an interrupt is under way, the stack pointer before it at was: one that lowers the
   // pointer leaves every interrupt under way, and one that raises it above a frame leaves that one
-  stackMoved(was) { this.returned(this.cpu.sp < was); }
+  stackMoved(was) { if (!this.stackIsData()) this.returned(this.cpu.sp < was); }
+  // Whether the processor is in a routine that uses the stack page as data (stackData, above)
+  stackIsData() { const pc = this.cpu.pc; return this.stackData.some(([a, b]) => pc >= a && pc <= b); }
   runFrames(n) { return this.runCycles(n * this.FRAME); }
   // Run until f(machine) is true at a main-loop pass: stops with the program counter at passAt,
   // before the pass (its input already set by any onPass). False at the frame limit.
@@ -701,14 +709,14 @@ class Machine {
       cmp: this.cmp, latch: this.latch, enable: this.enable, lastLine: this.lastLine, frames: this.frames, passes: this.passes,
       pra: this.pra, ddra: this.ddra, ddrb: this.ddrb, prb: this.prb, skipOnce: this.skipOnce, joy: this.joy, keys: Array.from(this.keys), passAt: this.passAt,
       joy1: this.joy1, cia: this.cia ? JSON.parse(JSON.stringify(this.cia)) : null, pra2: this.pra2, ddra2: this.ddra2, lastCycles: this.lastCycles, nmiDue: !!this.nmiDue,
-      dma: this.dma ? JSON.parse(JSON.stringify(this.dma)) : null, collide: this.collide ? this.collide.save() : null, legacyInterrupts: !this.nest, ntsc: this.ntsc,
+      dma: this.dma ? JSON.parse(JSON.stringify(this.dma)) : null, collide: this.collide ? this.collide.save() : null, legacyInterrupts: !this.nest, ntsc: this.ntsc, stackData: this.stackData,
       under: this.under.map(q => Object.assign({}, q)) };
   }
   // opts.dma turns the video chip's fetches on or off for the restored machine (default: as saved).
   static restore(s, opts = {}) {
     const dma = opts.dma !== undefined ? !!opts.dma : !!s.dma;
     const m = new Machine({ ram: fromB64(s.ram), passAt: opts.passAt !== undefined ? opts.passAt : s.passAt,
-      cia: !!s.cia, tod: !!(s.cia && s.cia[0].tod), rom: opts.rom, sid: s.sid, dma, collide: !!s.collide, legacyInterrupts: !!s.legacyInterrupts, ntsc: !!s.ntsc });
+      cia: !!s.cia, tod: !!(s.cia && s.cia[0].tod), rom: opts.rom, sid: s.sid, dma, collide: !!s.collide, legacyInterrupts: !!s.legacyInterrupts, ntsc: !!s.ntsc, stackData: s.stackData });
     if (dma && s.dma) m.dma = JSON.parse(JSON.stringify(s.dma));
     const c = m.cpu;
     Object.assign(c, { a: s.cpu.a, x: s.cpu.x, y: s.cpu.y, sp: s.cpu.sp, pc: s.cpu.pc, cycles: s.cpu.cycles });
