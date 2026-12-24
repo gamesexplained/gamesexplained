@@ -2,7 +2,7 @@
 const FTP = (function () {
   const D = window.FT;
   const un = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-  const maps = D.maps.map(un), blocks = D.blocks.map(un), chars = D.chars.map(un), sprites = un(D.sprites);
+  const maps = D.maps.map(un), blocks = D.blocks.map(un), chars = D.chars.map(un), sprites = un(D.sprites), actors = un(D.actors);
   const PAL = ['#000000', '#ffffff', '#883932', '#67b6bd', '#8b3f96', '#55a049', '#40318d', '#bfce72', '#8b5429', '#574200', '#b86962', '#505050', '#787878', '#94e089', '#7869c4', '#9f9f9f'];
   const NAMES = ['black', 'white', 'red', 'cyan', 'purple', 'green', 'blue', 'yellow', 'orange', 'brown', 'light red', 'dark grey', 'grey', 'light green', 'light blue', 'light grey'];
   const hex = (v, n) => '$' + v.toString(16).toUpperCase().padStart(n, '0');
@@ -99,6 +99,62 @@ const FTP = (function () {
     root.append(bar, grid);
     draw();
   }
+  // The firefighter's frame lists (from the listing, $C3FF-$C44C): pairs of shapes, top and bottom, each a block
+  // number less $80, drawn 21 lines apart ($1996). climb_up_frame, sideways_frame and climb_down_frame step the
+  // list once a game tick while he moves (next_frame_in_cycle), and pick the left or right list by his x ($58).
+  // A game tick is four frames (the stage loop at $13AB), 80 ms.
+  const FIGS = [
+    ['Climbing up, left half', 0xC3FF, [[0, 1], [2, 3], [4, 5], [6, 7], [4, 5], [2, 3]]],
+    ['Climbing up, right half', 0xC40B, [[8, 9], [10, 11], [12, 13], [14, 15], [12, 13], [10, 11]]],
+    ['Moving sideways, left half', 0xC429, [[34, 35], [36, 37]]],
+    ['Moving sideways, right half', 0xC42D, [[38, 39], [40, 41]]],
+    ['Climbing down, left half', 0xC445, [[52, 53], [54, 55]]],
+    ['Climbing down, right half', 0xC449, [[56, 57], [58, 59]]],
+    // A flying object (move_bird, $391D): its state counts $80-$86 a tick and the shape is $DD plus its low three bits.
+    ['A bird', 'move_bird', [0xDD, 0xDE, 0xDF, 0xE0, 0xE1, 0xE2, 0xE3]],
+    // The big actor's kinds that change shape (records at $C9EE, frame lists at $CA3E): draw_actor ($3DBF) shows
+    // frame $86 / 2 and counts $86 once a tick, so a frame lasts two ticks; the second half of each list is used
+    // when the actor's x is $58 or more. Blocks $2B-$3A and $53-$5A are copied from $A0E0 and $A4E0 at each stage.
+    ['Big actor kind 4', 0xCA4C, [0xF4, 0xF5, 0xF6], 2],
+    ['Big actor kind 5', 0xCA52, [0xD9, 0xDA, 0xDB, 0xDC], 2],
+    ['Big actor kind 8, left half', 0xCA5E, [0x37, 0x38, 0x39, 0x3A], 2],
+    ['Big actor kind 8, right half', 0xCA62, [0x33, 0x34, 0x35, 0x36], 2],
+    ['Big actor kind 9, left half', 0xCA66, [0x53, 0x54, 0x55, 0x56], 2],
+    ['Big actor kind 9, right half', 0xCA6A, [0x57, 0x58, 0x59, 0x5A], 2]];
+  // A shape block as the game sees it: $80-$FF at $6000, the big actor's blocks from where new_stage_setup copies them.
+  function block(b) {
+    if (b >= 0x80) return sprites.subarray((b - 0x80) * 64, (b - 0x80) * 64 + 64);
+    if (b >= 0x53) return actors.subarray(0x400 + (b - 0x53) * 64, 0x440 + (b - 0x53) * 64);
+    return actors.subarray((b - 0x2B) * 64, (b - 0x2B) * 64 + 64);
+  }
+  function mountFigures(root) {
+    const grid = el('div', { class: 'gal' }), cells = [];
+    for (const [name, at, list, ticks = 1] of FIGS) {
+      const cv = el('canvas', { width: 48, height: 84, role: 'img', 'aria-label': name + (typeof at === 'number' ? ', frame list at ' + hex(at, 4) : ', shapes from ' + at) });
+      cv.style.width = '96px'; cv.style.height = '168px'; cv.style.background = '#000'; cv.style.borderRadius = '4px'; cv.style.imageRendering = 'pixelated';
+      const fr = el('span', { text: '' });
+      const cap = el('figcaption', {}, el('b', { text: name }), el('br'), document.createTextNode((typeof at === 'number' ? 'list ' + hex(at, 4) : at) + ', ' + list.length + ' steps, ' + (12.5 / ticks) + ' a second · '), fr);
+      grid.append(el('figure', { class: 'gal-cell', style: 'width:150px' }, cv, cap));
+      cells.push({ cv, fr, list, ticks, i: -1, t: ticks - 1 });
+    }
+    function shape(ctx, b, top) {
+      for (let y = 0; y < 21; y++) for (let xb = 0; xb < 3; xb++) {
+        const byte = block(b)[y * 3 + xb];
+        for (let k = 0; k < 4; k++) { const v = (byte >> (6 - 2 * k)) & 3; if (v) { ctx.fillStyle = SPAL.colour[v]; ctx.fillRect((xb * 4 + k) * 4, (top + y) * 2, 4, 2); } }
+      }
+    }
+    function step() {
+      for (const c of cells) {
+        if (++c.t < c.ticks) continue;
+        c.t = 0; c.i = (c.i + 1) % c.list.length;
+        const f = c.list[c.i], ctx = c.cv.getContext('2d');
+        ctx.clearRect(0, 0, 48, 84);
+        if (Array.isArray(f)) { shape(ctx, 0x80 + f[0], 0); shape(ctx, 0x80 + f[1], 21); c.fr.textContent = 'blocks ' + hex(0x80 + f[0], 2) + ' and ' + hex(0x80 + f[1], 2); }
+        else { shape(ctx, f, 10); c.fr.textContent = 'block ' + hex(f, 2); }
+      }
+    }
+    root.append(grid); step(); setInterval(step, 80);
+  }
   function mountMusic(root) {
     if (!window.C64Sid) { root.textContent = 'This player needs the site’s shared script, lib/sid.js.'; return; }
     C64Sid.mount(root, {
@@ -111,6 +167,6 @@ const FTP = (function () {
       ],
     });
   }
-  return { stage, drawMap, mountMaps, mountSprites, mountMusic, hex, el };
+  return { stage, drawMap, mountMaps, mountSprites, mountFigures, mountMusic, hex, el };
 })();
 if (typeof module !== 'undefined') module.exports = FTP;
