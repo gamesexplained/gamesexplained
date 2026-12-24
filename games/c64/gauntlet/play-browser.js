@@ -35,16 +35,20 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
       await until(async () => !(await bitmap()), 'Space goes on to the credits');
       await frames(10); await tap('Space'); await frames(20); await tap('Space');
       await until(async () => await glove() !== null, 'and to the glove');
-      // the glove to a place, one axis after the other
-      const point = async (x, y) => {
-        for (const [i, to, less, more] of [[1, y, 'ArrowUp', 'ArrowDown'], [0, x, 'ArrowLeft', 'ArrowRight']]) {
-          const g = await glove(), k = g[i] > to ? less : more, sign = g[i] > to ? -1 : 1;
-          if (Math.abs(g[i] - to) < 3) continue;
-          await down(k);
-          await until(async () => { const h = await glove(); return h && (h[i] - to) * sign >= -2; }, 'the glove moves');
-          await up(k); await frames(3);
-        }
-      };
+      // the glove to a place, one axis after the other: the keys go down and up in the page, timed in
+      // the game's frames, since ONE is only eight lines high and this machine's clock is no match
+      const point = (x, y) => page.evaluate(([x, y]) => new Promise(done => {
+        const { rt } = GauntletPlay, run = rt.runFrame, F = GauntletFrontNames;
+        const key = (type, code) => document.dispatchEvent(new KeyboardEvent(type, { code, bubbles: true, cancelable: true }));
+        let held = null;
+        rt.runFrame = () => {
+          const got = run(), dy = y - rt.M[F.glove_y], dx = x - rt.M[F.glove_x];
+          const want = Math.abs(dy) > 2 ? (dy < 0 ? 'ArrowUp' : 'ArrowDown') : Math.abs(dx) > 2 ? (dx < 0 ? 'ArrowLeft' : 'ArrowRight') : null;
+          if (want !== held) { if (held) key('keyup', held); if (want) key('keydown', want); held = want; }
+          if (!want) { rt.runFrame = run; done(); }
+          return got;
+        };
+      }), [x, y]);
       await point(0x40, 0x86);
       await tap('KeyX');
       await until(async () => await glove() === null, 'X on ONE takes it');

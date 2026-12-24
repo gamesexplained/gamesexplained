@@ -16,6 +16,10 @@ A person's pass over the page, section by section (`AGENTS.md`,
 
 ## Open work
 
+- The Play tab, the Graphics tab's title section and Discoveries 03 and 05 have
+  had no reader but the agent that wrote them (`kit/skills/core/75-review`),
+  and no sample was drawn of the front part's 250 comments (`60-verify`),
+  though its code runs in step with the port.
 - A full audit of the listing's 1,064 comments, then a second sample of 60
   with a new seed, checked by a model that wrote none of them: the first
   sample measured 13 % wrong (`facts.md`), and two partial audits have

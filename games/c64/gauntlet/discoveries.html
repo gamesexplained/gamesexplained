@@ -114,9 +114,9 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 
 <section>
   <p class="fig">05 · Player one's luck</p>
-  <h2 class="t">Bugs: the wrong hero pays for the poison, and a generator goes off like a potion</h2>
-  <p class="lede">Two routines leave a number behind in a register, and the next one takes it for something else.</p>
-  <p><b>Poison is player one's.</b> When either hero eats it, poison_eaten (<code>$B7A5</code>) looks up the right name for the message, HAS JUST EATEN SOME POISONED FOOD. Printing the message uses the X register, which held the player's number, and leaves 0 in it. The routine that takes the power, the potion or the health then takes it from player 0, player one. Player two can eat all the poison it likes.</p>
+  <h2 class="t">Bugs: poison always harms player one, and a generator goes off like a potion</h2>
+  <p class="lede">Both bugs have one cause. A routine leaves a number behind in a register, one of the processor's three places for a number in use, and the next routine takes it for something else.</p>
+  <p><b>Poison is player one's.</b> When either hero eats it, poison_eaten (<code>$B7A5</code>) looks up the right name for the message, HAS JUST EATEN SOME POISONED FOOD. The game keeps the player's number in the X register. Printing the message uses X too, and leaves 0 in it. The routine that takes the power, the potion or the health then takes it from player 0, player one. Poison never costs player two anything.</p>
   <p><b>A generator that explodes.</b> Shooting a potion sets it off, so after a shot has destroyed something the game asks what it was (potion_shot, <code>$AD30</code>). For a generator it scores ten points first, and that leaves a byte of the score where the tile's number was. When those ten points take the score to 1,600, 1,800 or 1,900, or the same 10,000 further on, that byte reads as a potion: every monster on the screen takes a magic blast.</p>
 </section>
 
