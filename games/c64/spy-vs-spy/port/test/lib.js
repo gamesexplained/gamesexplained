@@ -7,19 +7,27 @@ const GAME = path.resolve(__dirname, '../..'), REPO = path.resolve(GAME, '../../
 const { Machine, KEY, loadListing } = require(path.join(REPO, 'kit/c64/machine.js'));
 const START = 0x6600, PASS = 0x66DC;
 
-// The listing's memory is a moment of play. The start-up rebuilds what it needs, but for two
-// things put back here as the loader leaves them: the shapes the game had mirrored by then (the
-// table at $EA00 says which), and the operand that keeps the first game from turning them back.
+// The listing's memory is a moment of play. The start-up rebuilds what it needs, but for what is put
+// back here as the loader leaves it: the spies' shapes the game had mirrored by then, the operand
+// that keeps the first game from turning them back, and the operands and leftovers play writes over.
+// The table of the shapes' facings ($EA00) is not in the listing, so the shapes are named here, from
+// the disk's file S4. The memory is then the disk's, byte for byte: ../../test_play.js holds it to
+// the files' checksums in media.json.
+const TURNED = [13, 14, 15, 16, 47, 48, 49, 50, 51, 52];
+const BLANK = [[0x7962, 2], [0x7967, 2], [0x7985, 2], [0x799B, 1], [0x7D46, 2], [0x8428, 2], [0x8493, 2], [0x8498, 2], [0x84B7, 2], [0x84C8, 2], [0x85BA, 2], [0x8A72, 2], [0x8A75, 2],
+  [0x8B2C, 2], [0x8B2F, 2], [0x8B32, 2], [0x8B35, 2], [0x8B59, 2], [0x92EA, 2], [0x92FC, 2], [0x92FF, 2], [0x9498, 2], [0x949B, 2]];   // operands, $FF on the disk
+const LEFT = [16, 255, 31, 23, 108, 62, 1, 1, 75, 17];   // $CFF6, the end of file S5
 function memory() {
   const ram = loadListing(path.join(GAME, 'listing.json')), at = (a, i) => ram[a + i];
   const rev = v => (v & 3) << 6 | (v & 12) << 2 | (v & 48) >> 2 | v >> 6;
-  for (let s = 0; s < 0x42; s++) {
-    if (at(0xEA00, s) === at(0xBAF0, s)) continue;
+  for (const s of TURNED) {
     const a = at(0xB9E8, s) | at(0xBA2A, s) << 8, w = (at(0xBA6C, 2 * s) >> 2) + 1, rows = at(0xBA6D, 2 * s) + 1;
     for (let r = 0; r < rows; r++) { const row = Array.from(ram.subarray(a + r * w, a + r * w + w), rev).reverse(); ram.set(row, a + r * w); }
   }
   ram[0x6637] = 0;
-  ram.fill(0, 0x02, 0x900); ram.fill(0, 0x2E00, 0x4000); ram.fill(0, 0x6000, 0x6600); ram.fill(0, 0xCFF5, 0xD000); ram.fill(0, 0xE000, 0xF700); ram.fill(0, 0xFC00, 0xFFFA);
+  for (const [a, n] of BLANK) ram.fill(0xFF, a, a + n);
+  ram.set(LEFT, 0xCFF6);
+  ram.fill(0, 0x02, 0x900); ram.fill(0, 0x2E00, 0x4000); ram.fill(0, 0x6000, 0x6600); ram.fill(0, 0xE000, 0xF700); ram.fill(0, 0xFC00, 0xFFFA);
   return ram;
 }
 // The video chip as the loader leaves it: the KERNAL's text screen, on, no sprites

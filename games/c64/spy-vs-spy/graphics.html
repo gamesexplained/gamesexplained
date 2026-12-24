@@ -168,6 +168,9 @@ const SV_S8 = (v) => (v & 0x80 ? v - 256 : v);
 // (draw_strip, $7905), and nothing is drawn past the byte that holds the right edge (the box's
 // columns, $77E0). Shape 0 is an empty page: its rows are a gap. Gives [x, y, value] for each
 // pixel that is not 0, x in pixels from column 0, y in lines from the spy's line.
+// The listing is a moment of play, and ten shapes, the black spy's side view and most of his club's,
+// had been mirrored by then: SV_TURNED, from the disk's file S4.
+const SV_TURNED = new Set([13, 14, 15, 16, 47, 48, 49, 50, 51, 52]);
 function svFrame(R, f, cx) {
   const h = R[0xB710 + f] | R[0xB755 + f] << 8, n = R[h + 1], bc = R[h + 3], left = cx - (R[h] >> 1), px = [];
   const end = 4 * (((left + R[h]) >> 2) + 1);
@@ -175,7 +178,7 @@ function svFrame(R, f, cx) {
   for (let k = 0; k < n; k++) {
     const rows = R[h + 4 + 2 * k] + 1, s = R[h + 5 + 2 * k];
     if (s === 0) { y += rows; continue; }
-    const a = R[0xB9E8 + s] | R[0xBA2A + s] << 8, size = R[0xBA6C + 2 * s], w = (size >> 2) + 1, mir = bc !== R[0xBAF0 + s];
+    const a = R[0xB9E8 + s] | R[0xBA2A + s] << 8, size = R[0xBA6C + 2 * s], w = (size >> 2) + 1, mir = (bc !== R[0xBAF0 + s]) !== SV_TURNED.has(s);
     const shift = bc === 2 ? ((left & 3) - ((size & 3) ^ 3)) & 3 : left & 3;
     for (let r = 0; r < rows; r++, y++) for (let i = 0; i < w; i++) {
       const b = R[a + r * w + (mir ? w - 1 - i : i)];

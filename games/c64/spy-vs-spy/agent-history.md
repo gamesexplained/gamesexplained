@@ -276,3 +276,11 @@ explosion and how to pack the briefcase went on the pages. The random bytes
 the computer's debugging can write into the monitor's frame stayed in
 `facts.md`: they never changed in five games. The larger pieces it asked for
 are in `TODO.md`.
+
+On 24 December 2026 chunkypixel played the white spy on the Play tab and found
+him facing the wrong way: right faced left, and left faced right. The memory
+the page and its tests started from had all 66 of the spies' shapes turned
+round, where play had turned ten (`facts.md`, "The start"). Both sides of the
+lockstep shared it, so no comparison showed it. The start is now held to the
+checksums of the disk's files. The Graphics tab had taken the same ten shapes
+as unturned, and drew the black spy's side views backwards; that is fixed too.
