@@ -99,9 +99,9 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <header class="hero">
   <p class="eyebrow">1986 · U.S. Gold</p>
   <h1>Gauntlet</h1>
-  <p class="sub">Every shape the game moves, drawn from its own bytes: four heroes in eight facings, monsters that are letters in a font, and the sprites for everything else.</p>
+  <p class="sub">Every shape the game moves, drawn from its own bytes: four heroes in eight facings, monsters that are letters in a font, the sprites for everything else, and the glove that chooses the heroes.</p>
 </header>
-<main class="wrap">
+<main class="wrap" data-part="game">
 
 <section>
   <p class="fig">01 · The heroes</p>
@@ -175,6 +175,19 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   </div>
   <p>The maze is a grid of 32 by 32 tiles at <code>$0C00</code>, each tile 2 by 2 characters. The game draws the grid into a character map of 64 by 64 at <code>$3000</code> and a colour map at <code>$2000</code>, then copies the 33 by 20 window the players can see into whichever of its two screens is hidden, and swaps (maze_draw at <code>$8A0B</code>). Scrolling moves the window 2 pixels a step with the video chip's fine scroll and redraws on each whole character.</p>
   <p>Monsters are drawn into the same maps as four characters each (monster_draw, <code>$CA7F</code>). The character map is also the collision map: a player's four cells hold <code>$5B</code>, a character that looks like floor, and anything above <code>$5A</code> blocks the way (cells_free). The only sprites are the two heroes, the shots, the level number's digits, and two black masks that cover the columns the scroll brings in at each side.</p>
+</section>
+
+<section id="title-sprites" data-part="front">
+  <p class="fig">05 · Title and glove</p>
+  <h2 class="t">Black sprites that colour a logo, and a glove of four</h2>
+  <p class="lede">Before the game, a program of its own shows the title picture and the hero selection. Each has one thing that moves, and both are sprites.</p>
+  <div class="plate">
+    <div class="gx-scroll"><canvas id="gx-logo" class="gx-px" width="864" height="126" role="img" aria-label="The GAUNTLET logo as six expanded sprites, with bands of colour across it" style="width:100%;max-width:576px;height:auto;image-rendering:pixelated"></canvas></div>
+    <canvas id="gx-glove" class="gx-px" width="208" height="132" role="img" aria-label="The golden glove, four sprites" style="width:208px;height:132px;image-rendering:pixelated;margin-top:14px"></canvas>
+    <p class="cap"><b>The logo's six sprites and the glove's four</b>, from the files GAUNT.SPR and GLOVE.BIN, which load at the same place, <code>$6740</code>, one after the other.</p>
+  </div>
+  <p>The logo's sprites have the shape of the letters in the picture below them. They start black, and as the beam comes down over them title_bars (<code>$3152</code>) gives all six a new colour every three lines, fifteen times. Each frame it starts a line higher, and every third frame it moves the colours on by one, so the bands roll up through the letters without a jump.</p>
+  <p>The glove's four sprites overlap: the two on the right stand 24 and 28 pixels from the left one, and the lower two 21 and 26 lines down (glove_place_x <code>$37E0</code>, glove_place_y <code>$37A1</code>). <a href="play.html">Play</a> starts with both.</p>
 </section>
 
 </main>
@@ -405,8 +418,32 @@ function run(t) {
   }
   requestAnimationFrame(run);
 }
+// ---- 05 the title's logo, from the front part's listing, and the glove, whose file loads over it
+const GLOVE = 'KAAAtoAAn2gAJfaACV9oAlr2AK+fAL//Arf/Anl9AlrdAppWAppWAmqVAmmmApWpAqaWAmqVAlmWApWmAKaqgIAAAGgAAPaAAH9oAF/2gL//YH/9qN/2qHfaqN3qqHdqqF2qqFeqqFWqqJaqmJaqmKaqmCqquAqqYAKqYACq4ICqoqoggKoAAKoAACoAACoAAAoAAAIAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAKpgAKngACeAACoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgA==';
+function drawTitle(F) {
+  // each sprite's pixel, twice as wide and high on the title; one of the bars' colours every three lines
+  const bars = F.ram.subarray(0x387E, 0x3892), lg = $('gx-logo').getContext('2d');
+  lg.fillStyle = '#000'; lg.fillRect(0, 0, 864, 126);
+  for (let n = 0; n < 6; n++) for (let y = 0; y < 21; y++) for (let x = 0; x < 24; x++) {
+    if (!(F.ram[0x6740 + 64 * n + 3 * y + (x >> 3)] >> (7 - (x & 7)) & 1)) continue;
+    for (let k = 0; k < 2; k++) { lg.fillStyle = PALC[bars[Math.floor((2 * y + k) / 3)] & 15]; lg.fillRect((n * 48 + 2 * x) * 3, (2 * y + k) * 3, 6, 3); }
+  }
+}
+function drawGlove() {
+  const b = Uint8Array.from(atob(GLOVE), (c) => c.charCodeAt(0)), g = $('gx-glove').getContext('2d'), INK = [null, PALC[8], PALC[0], PALC[7]];
+  g.fillStyle = PALC[15]; g.fillRect(0, 0, 208, 132);
+  [[28, 26], [8, 21], [24, 5], [0, 0]].forEach(([dx, dy], k) => {        // the first sprite in front
+    const n = 3 - k;
+    for (let y = 0; y < 21; y++) for (let x = 0; x < 12; x++) {
+      const v = b[64 * n + 3 * y + (x >> 2)] >> (6 - 2 * (x & 3)) & 3;
+      if (v) { g.fillStyle = INK[v]; g.fillRect((dx + 2 * x) * 4, (dy + y) * 4, 8, 4); }
+    }
+  });
+}
 if (HASC) {
-  C64.load('listing.json').then((L) => {
+  drawGlove();
+  C64.load('parts/front/listing.json').then(drawTitle).catch(() => missing($('gx-logo')));
+  C64.load('parts/game/listing.json').then((L) => {
     G = L; fontSetup(); drawMonsters(); drawAllFonts(); drawTiles(); drawOther();
   }).catch(() => { missing($('gx-mon')); missing($('gx-other')); });
   requestAnimationFrame(run);

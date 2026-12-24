@@ -17,7 +17,7 @@ const { makeChase } = g.run(page, 'gx-chase', 'makeChase');
 const html = g.read(page);
 const lm = html.match(/const CHASE_LEVELS = (\[.*?\]);/);
 if (!lm) { console.error('no CHASE_LEVELS in the page'); process.exit(1); }
-const base = g.listing().ram.slice();
+const base = g.listing('parts/game/listing.json').ram.slice();
 const levels = JSON.parse(lm[1]).map((s) => Uint8Array.from(Buffer.from(s, 'base64')));
 const CMP = [[0x0400, 0x0800], [0x2000, 0x4000], [0xB92F, 0xB933], [0x824E, 0x824F], [0xBE6D, 0xBE6E], [0x9120, 0x9122]];
 let bad = 0, passes = 0, steps = 0, moves = 0;
