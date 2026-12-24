@@ -46,6 +46,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .oct-tab th{font-size:13px;color:var(--ink-mute);font-weight:700}
 .oct-wide{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .oct-meter{display:inline-block;height:10px;background:var(--cyan);border-radius:2px;margin-right:6px;vertical-align:middle}
+.oct-odds span{min-width:0}
 .oct-odds{display:flex;height:30px;border-radius:4px;overflow:hidden;font-size:13px;color:#fff;font-weight:700;margin:14px 0 0}
 .oct-odds span{display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap}
 .oct-net{background:#a33c2c}.oct-good{background:#2a8a4a}.oct-long{background:#a8761a}
@@ -55,7 +56,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .oct-shots figcaption{font-size:14px;color:var(--ink-mute);margin-top:6px}
 section .plate+p,.oct-shots+p{margin-top:22px}
 .oct-pre{font-family:var(--fm);font-size:13px;background:var(--surface-2);border-radius:6px;padding:12px 14px;overflow-x:auto;white-space:pre;margin:0 0 1em;color:var(--ink)}
-@media(max-width:640px){.oct-wide canvas{max-width:none;width:680px}.oct-tab{font-size:14px}.oct-tab th,.oct-tab td{padding:5px 4px}}
+@media(max-width:640px){.oct-tab .oct-meter{display:none}.oct-wide canvas{max-width:none;width:680px}.oct-tab{font-size:14px}.oct-tab th,.oct-tab td{padding:5px 4px}}
 </style>
 <!-- tabs -->
 <header class="hero">
@@ -74,9 +75,10 @@ section .plate+p,.oct-shots+p{margin-top:22px}
     <p class="oct-out" id="oct-deepsay"></p>
     <p class="cap">White: the good shot that the game plays. Yellow: the one that it stores beside it and never picks.</p>
   </div>
-  <p><a href="how-it-works.html#stroke">The draw behind a stroke</a> compares a random number with three limits. At or above the first, the ball goes into the net. The next two were meant to split the good balls into two halves, at 127, and to send the lowest numbers long, below 63 or less. But <code>draw_result</code> tests the long limit first. A number that is too small to pass it is also too small to pass 127, so the second kind of good ball never comes up.</p>
-  <p>The tables show what was lost. From the baseline, John's backhand lands 34 lines short of the far baseline, not far past the service line. The unused climb beside it lands 5 lines short. The unused figures in <code>near_stroke_rise</code> put the ball 4 to 7 lines inside the baseline from all fourteen distances, and somebody must have worked out each of them. Both players and all four characters lose their deep balls in the same way, so every good ball in a rally lands well short of the baseline.</p>
-  <p>Exchanging the two tests brings the deep shot back. In an emulator, put <code data-nolink>$87</code> at <code>$A282</code> and <code data-nolink>$86</code> at <code>$A288</code>, and about one good ball in four goes deep.</p>
+  <p><a href="how-it-works.html#stroke">The draw behind a stroke</a> is a number from 0 to 255. Before a player's skill moves the limits, 191 or more puts the ball in the net, 127 to 190 was meant to be the safe shot, 63 to 126 the deep one, and anything lower goes long. But <code>draw_result</code> asks "is it 63 or more?" before it asks "is it 127 or more?". Every number from 63 to 190 says yes to the first question and gets the safe shot.</p>
+  <p>The tables show what was lost. From the baseline, Jimmy's backhand lands 34 lines inside the far baseline, not far past the service line. The unused climb beside it lands 5 lines inside. The unused figures in <code>near_stroke_rise</code> put the ball 5 to 8 lines inside the baseline from all fourteen distances, and somebody must have worked out each of them. Both players and all four characters lose their deep balls in the same way, so a good ground stroke always lands well short of the baseline. Only a lob comes down deep, because its two good versions are the same.</p>
+  <p>The computer loses more than that. It picks its angle from sets of four with the same draw (<code>computer_angles</code>), so the third angle of every set is never used.</p>
+  <p>Exchanging the two tests brings the deep shot back. In an emulator, put <code data-nolink>$87</code> at <code>$A282</code> and <code data-nolink>$86</code> at <code>$A288</code>, and about half of the good balls go deep.</p>
 </section>
 
 <section id="shirts">
@@ -121,17 +123,17 @@ section .plate+p,.oct-shots+p{margin-top:22px}
 
 <section id="serves">
   <p class="fig">05 · The computer's serve</p>
-  <h2 class="t">Bug: the middle skills of the computer serve worse than the lowest one</h2>
+  <h2 class="t">Bug: at its middle skill the computer misses four first serves in five</h2>
   <p class="lede">The computer chooses the height at which it meets its serve, and a table says how often it chooses a bad one. Most of that table was never filled in.</p>
-  <div class="plate"><div class="oct-wide"><table class="oct-tab"><thead><tr><th>Skill</th><th>First serves out</th><th>Second serves out</th><th>The two bytes</th><th>The same bytes as an instruction</th></tr></thead><tbody>
-    <tr><td>0</td><td><span class="oct-meter" style="width:54px"></span>54%</td><td>38%</td><td><code data-nolink>85 58</code></td><td><code data-nolink>STA $58</code></td></tr>
-    <tr><td>1</td><td><span class="oct-meter" style="width:67px"></span>67%</td><td>13%</td><td><code data-nolink>B0 08</code></td><td><code data-nolink>BCS</code>, 8 bytes on</td></tr>
-    <tr><td>2</td><td><span class="oct-meter" style="width:79px"></span>79%</td><td>46%</td><td><code data-nolink>C6 59</code></td><td><code data-nolink>DEC $59</code></td></tr>
-    <tr><td>3</td><td><span class="oct-meter" style="width:69px"></span>69%</td><td>12%</td><td><code data-nolink>90 04</code></td><td><code data-nolink>BCC</code>, 4 bytes on</td></tr>
-    <tr><td>4</td><td><span class="oct-meter" style="width:24px"></span>24%</td><td>5%</td><td><code data-nolink>0D 0D</code></td><td></td></tr>
-  </tbody></table></div><p class="cap">The faults are counted from about 130 points at each skill, with the computer playing itself on a hard court. The bytes are <code>serve_risk</code>.</p></div>
-  <p>Only the last row looks like something a designer wrote: a strong server misses 13 times in 256 on either serve. The eight bytes before it are a piece of a program. They store a number and, if a subtraction borrowed, take one from its upper half, which is an everyday job on this processor. They were probably in the memory of the machine when the table was laid out, and the real numbers were never typed over them.</p>
-  <p>The computer starts a match at skill 1, 2, 3, or 4, each as likely as the others. At skill 2 it misses its first serve four times in five and then double-faults on nearly half of its second serves, so you win many points in that match by waiting.</p>
+  <div class="plate"><div class="oct-wide"><table class="oct-tab"><thead><tr><th>Skill</th><th>First serves out</th><th>Second serves out</th><th>Double faults</th><th>The two bytes, for the first and the second serve</th><th>The same bytes as an instruction</th></tr></thead><tbody>
+    <tr><td>0</td><td><span class="oct-meter" style="width:54px"></span>54%</td><td>38%</td><td>21%</td><td><code data-nolink>85 58</code></td><td><code data-nolink>STA $58</code></td></tr>
+    <tr><td>1</td><td><span class="oct-meter" style="width:67px"></span>67%</td><td>13%</td><td>9%</td><td><code data-nolink>B0 08</code></td><td><code data-nolink>BCS</code>, 8 bytes on</td></tr>
+    <tr><td>2</td><td><span class="oct-meter" style="width:79px"></span>79%</td><td>46%</td><td>36%</td><td><code data-nolink>C6 59</code></td><td><code data-nolink>DEC $59</code></td></tr>
+    <tr><td>3</td><td><span class="oct-meter" style="width:69px"></span>69%</td><td>12%</td><td>8%</td><td><code data-nolink>90 04</code></td><td><code data-nolink>BCC</code>, 4 bytes on</td></tr>
+    <tr><td>4</td><td><span class="oct-meter" style="width:24px"></span>24%</td><td>5%</td><td>1%</td><td><code data-nolink>0D 0D</code></td><td></td></tr>
+  </tbody></table></div><p class="cap">The faults are counted from about 130 points at each skill, with the computer playing itself on a hard court. The bytes are <code>serve_risk</code>, chances in 256 written in hexadecimal.</p></div>
+  <p>Only the last row looks like something a designer wrote: a strong server meets the ball at a bad height 13 times in 256 on either serve. Its other faults include serves to a corner that <a href="how-it-works.html#players">go wide by themselves</a>. The eight bytes before it are a piece of a program. They store a number and, if a subtraction borrowed, take one from its upper half, which is an everyday job on this processor. They were probably in the memory of the machine when the table was laid out, and the real numbers were never typed over them.</p>
+  <p>The computer starts a match at skill 1, 2, 3, or 4, each as likely as the others. At skill 2 it misses its first serve four times in five and then double-faults on nearly half of its second serves, so you win one point in three by waiting. <a href="how-it-works.html#skill">The skill changes after most games</a>, and so does the serve.</p>
 </section>
 
 <section id="match">
@@ -157,7 +159,7 @@ section .plate+p,.oct-shots+p{margin-top:22px}
   <p>Behind the last picture of the far player is a line of typing (<code>monitor_leftovers</code>):</p>
   <pre class="oct-pre">RAFFFA000R7D007B00RAFFFA000R7FFF7B00R47FF4N1:TENNISN1:TENNIS,64R3FFF2010</pre>
   <p>The pairs of numbers are the first and last addresses of blocks of memory, and 2010 is where the game starts. <code data-nolink>N1:TENNIS,64</code> is a command for a disk drive: format the disk in drive 1 and call it TENNIS, with 64 as its identifier. The disk that was sold still carries the identifier 64. A single drive on a Commodore is drive 0, so the author's computer probably had a double one.</p>
-  <p>The third scrap is a signature. In the middle of the music player, 61 letters read MICROPEARL MUSIC PLAYER COPYRIGHT 1984 JOHN A. FITZPATRICK (<code>music_credit</code>). The game never shows them.</p>
+  <p>The third scrap is a signature. In the middle of the music player, 61 characters read MICROPEARL MUSIC PLAYER COPYRIGHT 1984 JOHN A. FITZPATRICK (<code>music_credit</code>). The game never shows them.</p>
 </section>
 
 <section id="lobs">
@@ -184,9 +186,9 @@ section .plate+p,.oct-shots+p{margin-top:22px}
 
 <section id="second">
   <p class="fig">10 · Second serves</p>
-  <h2 class="t">Secret: the computer has careful second serves that it never uses</h2>
-  <p class="lede">Two tables tell the computer where to serve and how hard. Each has a second column that would make it play safe after a fault.</p>
-  <div class="plate"><div class="oct-wide"><table class="oct-tab"><thead><tr><th>Skill</th><th>Aims at a corner</th><th>The unused column</th><th>Serves with fire held</th><th>The unused column</th></tr></thead><tbody>
+  <h2 class="t">Secret: the computer has safer second serves that it never uses</h2>
+  <p class="lede">Two tables tell the computer where to serve and how hard. Each has a second column for the serve after a fault. From skill 1 up it is the safer choice.</p>
+  <div class="plate"><div class="oct-wide"><table class="oct-tab"><thead><tr><th>Skill</th><th>Aims at a corner</th><th>Second serve, unused</th><th>Serves with fire held</th><th>Second serve, unused</th></tr></thead><tbody>
     <tr><td>0</td><td>15%</td><td>20%</td><td>35%</td><td>20%</td></tr><tr><td>1</td><td>20%</td><td>15%</td><td>40%</td><td>25%</td></tr><tr><td>2</td><td>25%</td><td>10%</td><td>50%</td><td>30%</td></tr><tr><td>3</td><td>30%</td><td>5%</td><td>60%</td><td>40%</td></tr><tr><td>4</td><td>35%</td><td>2%</td><td>70%</td><td>50%</td></tr>
   </tbody></table></div><p class="cap">From <code>serve_corner_odds</code> and <code>fast_serve_odds</code>.</p></div>
   <p>The variable <code>serve_table_column</code> picks the column, and the game never writes to it, so it stays at 0. A computer that has just missed a fast serve into the corner is as likely as before to try another.</p>
@@ -194,7 +196,7 @@ section .plate+p,.oct-shots+p{margin-top:22px}
 
 <section id="clock">
   <p class="fig">11 · Copy protection</p>
-  <h2 class="t">Secret: a stopped clock proves that the game came from its own disk</h2>
+  <h2 class="t">Secret: the game looks for a password in a stopped clock</h2>
   <p class="lede">The C64 has a clock that counts hours and minutes, and On-Court Tennis hides a password in it.</p>
   <p>The first program on the disk asks the drive for two blocks that were made unreadable on purpose, on tracks 35 and 36. It repeats each request until the drive reports the right kind of error, so an ordinary copy with good blocks there would wait for ever. Then it loads the game and writes <code data-nolink>$48</code> into the clock. Somebody who saved the loaded game from memory, to get round the first check, would leave the clock behind.</p>
   <p>Twice in every picture, <code>check_loader_mark</code> looks for the 48 in the minutes. The loader writes the hours last, which stops the clock, so the 48 stays there for as long as you play. If it is missing, the routine jumps to itself for ever and the game freezes before the title appears.</p>
@@ -202,14 +204,17 @@ section .plate+p,.oct-shots+p{margin-top:22px}
 
 <section id="voice">
   <p class="fig">12 · One wrong byte</p>
-  <h2 class="t">Bug: a new sound cuts off the last one</h2>
-  <p class="lede">Two of the sound chip's voices are free for effects, so two of them could sound together. The bounce, the beep, and the crowd nevertheless always use the same one.</p>
-  <p>The routine that starts them, <code>play_effect</code>, looks at voice 2 first. If that voice is busy, it chooses voice 1 and then jumps to the end if the choice is zero. The choice is 1, so the jump is never made, and the next lines put the effect on voice 2 after all. Jump if <em>not</em> zero would have worked. The programmer got it right for the sound of the racket (<code>strike_ball</code>), which does find the free voice.</p>
+  <h2 class="t">Bug: the next serve cuts off the applause</h2>
+  <p class="lede">Two of the sound chip's voices are free for effects, so the crowd could go on clapping while a player serves. The server's swing stops it short.</p>
+  <div class="plate"><div id="oct-clap"></div><p class="cap">The end of a point and the next serve, as the game plays them and with one byte changed. The swing comes four and a half seconds after the crowd starts.</p></div>
+  <p>The swing, the bounce, the beep, and the crowd are started by one routine, <code>play_effect</code>. It looks at voice 2 first. If that voice is busy, it chooses voice 1 and then jumps to the end if the choice is zero. The choice is 1, so the jump is never made, and the next lines put the effect on voice 2 after all. Jump if <em>not</em> zero would have worked. The programmer got it right for the sound of the racket (<code>strike_ball</code>), which does find the free voice.</p>
 </section>
 
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c64.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
 <script>
 /* oct-kit */
 // Drawing from the listing's memory: the court map as the game colours it, both players, their
@@ -310,7 +315,7 @@ const OCT = (function () {
     B.y = o.y + 42 << 8; B.dir ^= 128; B.shot = o.shot; B.result = o.result; B.bounce = 0;
     return B;
   }
-  // aim_ground_stroke: the angle for the sixteen moments of the swing, 0 the earliest
+  // aim_ground_stroke: the angle for the sixteen moments of the swing, 0 the latest: half the lines the ball still has to go
   const aim = (M, backhand, moment) => M[(backhand ? 0xA291 : 0xA2A1) + moment];
   // strike_serve, for a ball met at a height of 42 to 64
   function serve(M, B, o) {
@@ -451,5 +456,58 @@ const OCT = (function () {
   function board() {
     const g = C64.canvas($('oct-board'), 184, 50); g.drawImage(OK.court(true), 188, 0, 184, 48, 0, 1, 184, 48);
   }
+})();
+</script>
+<script>
+/* oct-sound */
+// createDriver for C64Sid: the game's own music player and effects, their code and tables taken
+// from the listing over OCT_SOUND, run on the kit's 6502 (C64Cpu, from ../../lib/cpu6502.js). A
+// tune's button sets tune_number, calls start_tune ($B017) and then play_music ($B15D) once a
+// frame. An effect's calls request_effect ($B003), on voice 2 as the game does when that is free, and run_effects
+// ($B009) once a frame until its last note has died away.
+const OCT_SOUND = [0xB000, 0xBAF6];
+const OCT_TUNES = [{ name: 'Title and victory', tune: 0 }, { name: 'Change of ends', tune: 1 }];
+const OCT_CLAPS = [{ name: 'As the game plays it', fx: 4, x: 2, then: [274, 0, 2] }, { name: 'With the byte changed', fx: 4, x: 2, then: [274, 0, 1] }];
+const OCT_EFFECTS = [{ name: 'A serve or a smash is swung', fx: 0, x: 2 }, { name: 'The racket hits the ball', fx: 1, x: 2 }, { name: 'A fault, out, or in the net', fx: 2, x: 2 }, { name: 'The ball bounces', fx: 3, x: 2 }, { name: 'The crowd', fx: 4, x: 2 }];
+function createDriver(D, C64Cpu) {
+  const sid = new Uint8Array(25);
+  let m, cpu, c = null, writes = [], times = [], over = true, start = 0, quiet = 0, first = true, frame = 0;
+  const io = {
+    read(a) { throw new Error('read $' + a.toString(16)); },
+    write(a, v) { if (a >= 0xD400 && a < 0xD419) { sid[a - 0xD400] = v; writes.push(a - 0xD400, v); times.push(cpu.cycles - start); return; } throw new Error('write $' + a.toString(16)); },
+  };
+  const run = (a, regs) => { start = cpu.cycles; cpu.call(a, regs || {}, { maxSteps: 200000 }); };
+  return {
+    sid,
+    get writes() { return writes; },
+    get times() { return times; },
+    init(t) {
+      c = D.list[t]; m = new Uint8Array(0x10000); m.set(D.mem, 0xB000); cpu = new C64Cpu.CPU(m, { port: { dir: 0x2F, data: 0x36 }, io });
+      sid.fill(0); writes = []; times = []; over = false; quiet = 0; frame = 0; first = true;
+      run(0xB000);
+      if (c.tune !== undefined) { m[0xB01D] = c.tune; m[0xB020] = 0; run(0xB017); } else run(0xB003, { a: c.fx, x: c.x });
+    },
+    stop() { over = true; writes = []; times = []; },
+    play() {
+      const w0 = writes, t0 = times.map(() => 0); writes = []; times = []; if (over) return;
+      if (c.tune !== undefined) { run(0xB15D); if (!m[0xB021]) over = true; } else { if (c.then && ++frame === c.then[0]) run(0xB003, { a: c.then[1], x: c.then[2] }); run(0xB009); quiet = [4, 11, 18].some((r) => sid[r] & 1) ? 0 : quiet + 1; if (quiet > (((sid[6] | sid[13]) & 15) > 11 ? 190 : 20)) over = true; }
+      if (first) { first = false; writes = w0.concat(writes); times = t0.concat(times); }
+    },
+    playing() { return !over; },
+  };
+}
+// end of oct-sound
+</script>
+<script>
+(function () {
+  'use strict';
+  const $ = (i) => document.getElementById(i);
+  if (typeof C64 === 'undefined' || typeof C64Sid === 'undefined' || typeof C64Cpu === 'undefined') { ['oct-tunes', 'oct-sfx', 'oct-clap'].forEach((i) => { if ($(i)) $(i).textContent = 'The player needs the site\'s shared scripts, which did not load.'; }); return; }
+  C64.load('listing.json').then((L) => {
+    const mem = Array.from(L.ram.subarray(OCT_SOUND[0], OCT_SOUND[1] + 1));
+    const put = (id, list, message) => C64Sid.mount($(id), { driver: createDriver, data: { mem, list }, tunes: list.map((t) => t.name), message, rows: [], ntsc: true, noise: id !== 'oct-tunes' });
+    if ($('oct-clap')) { put('oct-clap', OCT_CLAPS, 'Choose one to start.'); return; }
+    put('oct-tunes', OCT_TUNES, 'Choose a tune to start.'); put('oct-sfx', OCT_EFFECTS, 'Choose an effect to start.');
+  }).catch((e) => { console.error(e); });
 })();
 </script>

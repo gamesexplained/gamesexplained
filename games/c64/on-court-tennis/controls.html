@@ -46,6 +46,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .oct-tab th{font-size:13px;color:var(--ink-mute);font-weight:700}
 .oct-wide{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .oct-meter{display:inline-block;height:10px;background:var(--cyan);border-radius:2px;margin-right:6px;vertical-align:middle}
+.oct-odds span{min-width:0}
 .oct-odds{display:flex;height:30px;border-radius:4px;overflow:hidden;font-size:13px;color:#fff;font-weight:700;margin:14px 0 0}
 .oct-odds span{display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap}
 .oct-net{background:#a33c2c}.oct-good{background:#2a8a4a}.oct-long{background:#a8761a}
@@ -55,7 +56,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .oct-shots figcaption{font-size:14px;color:var(--ink-mute);margin-top:6px}
 section .plate+p,.oct-shots+p{margin-top:22px}
 .oct-pre{font-family:var(--fm);font-size:13px;background:var(--surface-2);border-radius:6px;padding:12px 14px;overflow-x:auto;white-space:pre;margin:0 0 1em;color:var(--ink)}
-@media(max-width:640px){.oct-wide canvas{max-width:none;width:680px}.oct-tab{font-size:14px}.oct-tab th,.oct-tab td{padding:5px 4px}}
+@media(max-width:640px){.oct-tab .oct-meter{display:none}.oct-wide canvas{max-width:none;width:680px}.oct-tab{font-size:14px}.oct-tab th,.oct-tab td{padding:5px 4px}}
 </style>
 <!-- tabs -->
 <header class="hero">
@@ -89,14 +90,14 @@ section .plate+p,.oct-shots+p{margin-top:22px}
     <p class="oct-out" id="oct-tosssay">Toss the ball, then swing.</p>
     <p class="cap">The coloured scale shows what becomes of a ball that is met at each height: red goes into the net, green is good, and yellow is long. The toss and the swing run at the game's own speed.</p>
   </div>
-  <p>The height of the ball at the moment of contact sets how steeply the serve leaves the racket (<code>slow_serve_rise</code>, <code>fast_serve_rise</code>). A normal serve is good at nine of the 23 heights that the racket can reach, and a hard one at four of them. Too low puts the ball in the net and too high sends it past the service line.</p>
+  <p>The height of the ball at the moment of contact sets how steeply the serve leaves the racket (<code>slow_serve_rise</code>, <code>fast_serve_rise</code>). A normal serve is good at nine of the 23 heights that the racket can reach, and a hard one at four of them. Too low puts the ball in the net and too high sends it past the service line. A serve to a corner has a risk of its own as well: <a href="how-it-works.html#players">between a fifth and a third of them</a> go wide however well you time them. A serve down the middle does not.</p>
   <p>Swing a little early, because the racket takes about a sixth of a second to come round. The ball passes the good heights twice in the second and a half that it is in the air, once on the way up and once on the way down. If you do nothing, your player catches the ball and tosses it again, for as long as you like.</p>
 </section>
 
 <section id="smash">
   <p class="fig">03 · The smash</p>
   <h2 class="t">Fire widens a smash</h2>
-  <p>A high ball turns your next stroke into a smash without being asked. Left and right aim it to that side, and fire held with the direction sends it wider still. Up or down sends it straight on. That makes the five directions that <a href="index.html#received">Zzap!64</a> counted (<code>aim_smash</code>).</p>
+  <p>A high ball turns your next stroke into a smash without being asked. Left and right aim it to that side, and fire held with the direction sends it wider still. Up or down sends it straight on. That makes the five directions that <a href="https://archive.org/details/zzapp_64_issue_002_600dpi/page/n22/mode/2up">Zzap!64</a> counted (<code>aim_smash</code>).</p>
   <div class="oct-shots"><figure><img src="reference/smash.png" alt="The near player leaps to smash a high ball at the net" width="384" height="247"><figcaption>A smash at the net.</figcaption></figure><figure><img src="reference/lob.png" alt="A ball high above the far player" width="384" height="247"><figcaption>The shadow is under a ball in the air, and shows how far away it is.</figcaption></figure></div>
 </section>
 
@@ -214,7 +215,7 @@ const OCT = (function () {
     B.y = o.y + 42 << 8; B.dir ^= 128; B.shot = o.shot; B.result = o.result; B.bounce = 0;
     return B;
   }
-  // aim_ground_stroke: the angle for the sixteen moments of the swing, 0 the earliest
+  // aim_ground_stroke: the angle for the sixteen moments of the swing, 0 the latest: half the lines the ball still has to go
   const aim = (M, backhand, moment) => M[(backhand ? 0xA291 : 0xA2A1) + moment];
   // strike_serve, for a ball met at a height of 42 to 64
   function serve(M, B, o) {

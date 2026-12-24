@@ -86,8 +86,8 @@ before one. `monitor_leftovers` holds typed ranges and `N1:TENNIS,64`.
 - **Result 2 never comes.** `draw_result` tests `long_limit` (63 or less)
   before `middle_limit` (127), so a number that fails the first also fails
   the second. All 256 numbers were tried for each character, side, shot and
-  three fatigues. The climb stored for result 2 would land a ground stroke 4
-  to 7 lines inside the far baseline from every distance; result 1 lands 9
+  three fatigues. The climb stored for result 2 would land a ground stroke 5
+  to 8 lines inside the far baseline from every distance; result 1 lands 9
   to 34 lines inside it, shorter the farther back it is struck. The net is
   56 lines from that baseline. Lobs have the same climb for both.
 - **The penalty of a shot falls on the next stroke.** `apply_shot_penalty`
@@ -97,7 +97,10 @@ before one. `monitor_leftovers` holds typed ranges and `N1:TENNIS,64`.
 - **In or out** (`bounce_ball`): a rally ball that drew net or long loses the
   point at its first bounce wherever that is. Any other is tested against
   the sidelines only; there is no test of the baseline. The tables land
-  every long result past it.
+  every long ground stroke past it. A lob has one climb for net and long, so
+  it never meets the net; from the eleventh of the 14 distances that climb
+  comes down 2 lines inside the baseline's place, on the line as drawn, and
+  is called out like the rest (worked out with the port of `test_ball.js`).
 - **Drop shots** skip the net-or-long test at the bounce and are judged by
   the net itself and the sidelines. From the eighth of the 14 distances
   back, the good climbs do not clear the net and result 0 does, so there
@@ -105,7 +108,8 @@ before one. `monitor_leftovers` holds typed ranges and `N1:TENNIS,64`.
   with fatigue and falls with accuracy.
 - **The angle** of a person's ground stroke is set by when he swings:
   `aim_ground_stroke` indexes `forehand_angles` or `backhand_angles` by
-  half the lines the ball has passed inside his reach.
+  half the lines the ball still has to travel past him: 0 is the
+  latest swing and 15 the earliest. An early forehand goes left.
 - **Flight** (`move_ball`): the climb falls by 8/256 a frame. The speed
   holds while the ball is in the air and falls by 15/256 a frame once it
   rolls. Sideways and lengthways steps come from `sideways_speeds` and
@@ -189,6 +193,10 @@ are the digits (0 is also the letter O), 18 is the space.
   free voice; `play_effect` has a branch that is never taken (`BEQ` at
   `$322E` after `LDX #1`, where `BNE` would lead to the call), so its effects go to voice 2 whether or not that voice is busy (checked in
   the simulator with voice 2 idle and busy).
+
+- *Model*, a match of the computer against itself, 12,000 frames: the swing of
+  the next serve came 274 to 345 frames after each crowd and found voice 2
+  still taken, in all four cases, and took it over.
 
 ## Registers
 

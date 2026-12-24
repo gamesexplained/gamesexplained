@@ -23,3 +23,18 @@ the finished site.
   emulator's screenshots showed that sprites 4 and 5 are white.
 - **The leads list** turned up two findings that had stayed in the notes, the
   clock mark and the effects' dead branch. Both got a section.
+- **The reader review**, on `claude-opus-5-6`, listed 20 weaknesses and four
+  missing findings. The worst were real errors: the two swing sliders ran
+  from late to early, John's name stood beside Jimmy's figures, and the text
+  said that all good balls land short, which lobs do not. All 20 were
+  answered: the sliders turned round (with the listing's two comments on the
+  angle tables), the skill demonstration given its tie break and its rule
+  about sets, headings made to match their sections, the heads animated, and
+  tables made to fit a phone. Of the missing findings, corner serves that go
+  wide, the computer's unused angles, and the change of ends after every game
+  joined the pages. The fourth, a lob called out on the baseline, was checked
+  with the port and joined How it works. Left as they were: the words inside
+  the wide canvases on a phone, which scroll at a readable size.
+- **The applause.** The effects' dead branch had read as code alone. A log of
+  12,000 frames showed the moment it is heard: the next serve's swing always
+  lands on the crowd's voice. The page plays it both ways.

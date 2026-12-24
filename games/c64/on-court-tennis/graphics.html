@@ -46,6 +46,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .oct-tab th{font-size:13px;color:var(--ink-mute);font-weight:700}
 .oct-wide{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .oct-meter{display:inline-block;height:10px;background:var(--cyan);border-radius:2px;margin-right:6px;vertical-align:middle}
+.oct-odds span{min-width:0}
 .oct-odds{display:flex;height:30px;border-radius:4px;overflow:hidden;font-size:13px;color:#fff;font-weight:700;margin:14px 0 0}
 .oct-odds span{display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap}
 .oct-net{background:#a33c2c}.oct-good{background:#2a8a4a}.oct-long{background:#a8761a}
@@ -55,7 +56,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .oct-shots figcaption{font-size:14px;color:var(--ink-mute);margin-top:6px}
 section .plate+p,.oct-shots+p{margin-top:22px}
 .oct-pre{font-family:var(--fm);font-size:13px;background:var(--surface-2);border-radius:6px;padding:12px 14px;overflow-x:auto;white-space:pre;margin:0 0 1em;color:var(--ink)}
-@media(max-width:640px){.oct-wide canvas{max-width:none;width:680px}.oct-tab{font-size:14px}.oct-tab th,.oct-tab td{padding:5px 4px}}
+@media(max-width:640px){.oct-tab .oct-meter{display:none}.oct-wide canvas{max-width:none;width:680px}.oct-tab{font-size:14px}.oct-tab th,.oct-tab td{padding:5px 4px}}
 </style>
 <!-- tabs -->
 <header class="hero">
@@ -70,7 +71,7 @@ section .plate+p,.oct-shots+p{margin-top:22px}
   <p class="lede">Either player can be at either end. The game therefore holds everyone twice: larger and mostly from behind for the near end, smaller and mostly from the front for the far end.</p>
   <div class="plate">
     <div class="oct-bar"><label>Shirt <select id="oct-shirt"><option value="own">Yellow near, blue far</option><option value="swap">Blue near, yellow far</option></select></label></div>
-    <canvas class="oct-cv" id="oct-cast" width="560" height="420"></canvas>
+    <div class="oct-wide"><canvas class="oct-cv" id="oct-cast" width="560" height="420"></canvas></div>
     <p class="cap">Every movement of the two players, at the game's own speed. The upper two rows are the near player and the lower two the far one.</p>
   </div>
   <p>All four characters share these pictures, so John serves with the same arm as Bjorn. Only the shirt colour tells the two players apart, and it belongs to player 1 or player 2 wherever he stands.</p>
@@ -80,7 +81,7 @@ section .plate+p,.oct-shots+p{margin-top:22px}
   <p class="fig">02 · Heads</p>
   <h2 class="t">The players turn their heads to where they are running</h2>
   <p class="lede">A player who runs left can look up, ahead, or down the court. The game does not hold a separate body for each.</p>
-  <div class="plate"><canvas class="oct-cv" id="oct-heads" width="420" height="116"></canvas><p class="cap">The six heads of the near player, on the first frame of each run: up, level, and down to the right, then down, level, and up to the left.</p></div>
+  <div class="plate"><canvas class="oct-cv" id="oct-heads" width="420" height="190"></canvas><p class="cap">The near player runs right and left, three times his size on the screen of the game, and looks up, level, and down the court in turn.</p></div>
   <p>Each head is a strip of 15 bytes. Before the picture is shown, <code>turn_near_head</code> writes the right strip over the top of the running sprite in memory. The far player has six strips of his own (<code>turn_far_head</code>).</p>
 </section>
 
@@ -96,7 +97,7 @@ section .plate+p,.oct-shots+p{margin-top:22px}
   <p class="fig">04 · The screen</p>
   <h2 class="t">Four sprites draw both players' bodies</h2>
   <p class="lede">The C64 has eight sprites, its movable pictures. The two players, their rackets, the ball, and its shadow need twelve.</p>
-  <div class="plate"><canvas class="oct-cv" id="oct-bands" width="860" height="400"></canvas><p class="cap">The screen as a serve begins, with a line at each place where the game changes the video chip's settings. The same four sprites are the far player above the lines and the near player below them.</p></div>
+  <div class="plate"><div class="oct-wide"><canvas class="oct-cv" id="oct-bands" width="860" height="400"></canvas></div><p class="cap">The screen as a serve begins, with a line at each place where the game changes the video chip's settings. The same four sprites are the far player above the lines and the near player below them.</p></div>
   <p>While the picture is drawn from top to bottom, the game interrupts itself four or five times a frame. Once the beam has passed the far player's upper half, <code>show_near_top</code> moves two of his sprites down to the near player. When it has passed his legs, <code>show_near_legs</code> does the same with the other two.</p>
   <p>The interrupts also change colours. Above the edge of the wall the background is black for the scoreboard, and below it is green for the court (<code>start_court_band</code>). That is why grass, clay, and hard court are all green: the game tells them apart only with the border.</p>
   <p>The court is 70 characters wide and the screen shows 40. The window follows the near player, and moves the far player, the ball, and the lines of the court along with it (<code>scroll_vertically</code>, <code>scroll_sideways</code>).</p>
@@ -218,12 +219,16 @@ const OK = { M: null };
   function heads() {
     // turn_near_head writes 15 bytes, five rows from row 2, into one sprite of the running shape:
     // the right half of shape $41 (at $5086) and the left half of shape $53 (at $54C6)
-    const g = C64.canvas($('oct-heads'), 420, 116), M = OK.M; g.fillStyle = C64.PAL[5]; g.fillRect(0, 0, 420, 116);
-    for (let i = 0; i < 6; i++) {
-      const left = i > 2, x = i * 68 + 12, y = 30, hx = x + (left ? 0 : 24);
-      OK.near(g, left ? 0x53 : 0x41, x, y, 7);
-      g.fillStyle = C64.PAL[5]; g.fillRect(hx, y + 2, 24, 5); g.drawImage(OK.sprite(0x2C88 + i * 15, 5, 7), hx, y + 2);
-    }
+    const cv = $('oct-heads'), g = C64.canvas(cv, 420, 190), LOOK = ['up the court', 'straight on', 'down the court']; let t = 0;
+    OK.loop(cv, (d) => {
+      t += d; const k = (t / 75 | 0) % 3; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = C64.PAL[5]; g.fillRect(0, 0, 420, 190);
+      [0, 1].forEach((left) => {
+        const p = (left ? NEAR['Runs left'] : NEAR['Runs right'])[(t / 8 | 0) % 4], head = left ? 5 - k : k, x = (left ? 210 : 0) / 3 + 10, hx = x + (left ? 0 : 24);
+        g.setTransform(3, 0, 0, 3, 0, 0); g.imageSmoothingEnabled = false; OK.near(g, p[0], x, 6, 7);
+        g.fillStyle = C64.PAL[5]; g.fillRect(hx, 8, 24, 5); g.drawImage(OK.sprite(0x2C88 + head * 15, 5, 7), hx, 8);
+      });
+      g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#fff'; g.font = '700 14px Lato,sans-serif'; g.textAlign = 'center'; g.fillText('He looks ' + LOOK[k], 210, 178);
+    });
   }
   function balls() {
     const g = C64.canvas($('oct-balls'), 420, 130); g.fillStyle = C64.PAL[5]; g.fillRect(0, 0, 420, 130);

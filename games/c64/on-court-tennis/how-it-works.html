@@ -46,6 +46,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .oct-tab th{font-size:13px;color:var(--ink-mute);font-weight:700}
 .oct-wide{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .oct-meter{display:inline-block;height:10px;background:var(--cyan);border-radius:2px;margin-right:6px;vertical-align:middle}
+.oct-odds span{min-width:0}
 .oct-odds{display:flex;height:30px;border-radius:4px;overflow:hidden;font-size:13px;color:#fff;font-weight:700;margin:14px 0 0}
 .oct-odds span{display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap}
 .oct-net{background:#a33c2c}.oct-good{background:#2a8a4a}.oct-long{background:#a8761a}
@@ -55,7 +56,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .oct-shots figcaption{font-size:14px;color:var(--ink-mute);margin-top:6px}
 section .plate+p,.oct-shots+p{margin-top:22px}
 .oct-pre{font-family:var(--fm);font-size:13px;background:var(--surface-2);border-radius:6px;padding:12px 14px;overflow-x:auto;white-space:pre;margin:0 0 1em;color:var(--ink)}
-@media(max-width:640px){.oct-wide canvas{max-width:none;width:680px}.oct-tab{font-size:14px}.oct-tab th,.oct-tab td{padding:5px 4px}}
+@media(max-width:640px){.oct-tab .oct-meter{display:none}.oct-wide canvas{max-width:none;width:680px}.oct-tab{font-size:14px}.oct-tab th,.oct-tab td{padding:5px 4px}}
 </style>
 <!-- tabs -->
 <header class="hero">
@@ -66,8 +67,8 @@ section .plate+p,.oct-shots+p{margin-top:22px}
 <main class="wrap">
 <section id="stroke">
   <p class="fig">01 · The stroke</p>
-  <h2 class="t">The game decides whether a shot is in as the racket meets the ball</h2>
-  <p class="lede">Your player runs by himself. You choose the shot and the moment, and the game then draws a random number that settles where the ball will go.</p>
+  <h2 class="t">The game decides how long a shot will be as the racket meets the ball</h2>
+  <p class="lede">Your player runs by himself. You choose the shot and the moment, and the game then draws a random number that settles how far the ball will go.</p>
   <div class="plate" id="oct-stroke">
     <div class="oct-bar">
       <label>Player <select id="oct-who"><option value="0">John</option><option value="1">Bjorn</option><option value="2">Jimmy</option><option value="3">Ivan</option></select></label>
@@ -85,17 +86,18 @@ section .plate+p,.oct-shots+p{margin-top:22px}
     </div>
     <div class="oct-odds" id="oct-odds"></div>
     <p class="oct-out" id="oct-say">Press Hit the ball.</p>
-    <p class="cap">The whole court, wider than the game's own window on it. The bar shows the odds for the stroke as it is set up. A mark stays where each ball first comes down: white for a good ball, red for one that the net stopped, and yellow for one that is out. The ball that comes to the player here is drawn in a straight line, and each ball that he hits flies as it does in the game.</p>
+    <p class="cap">The whole court, wider than the game's own window on it. The bar shows the odds for the stroke as it is set up: red for the net, green for a good ball, and yellow for one that is out. A mark stays where each ball first comes down: white for a good ball, red for one that the net stopped, and yellow for one that is out. The ball that comes to the player here is drawn in a straight line, and each ball that he hits flies as it does in the game.</p>
   </div>
   <p>A stroke has three possible results: into the net, good, or too long. The routine <code>draw_result</code> picks one of them with a random number from 0 to 255. Each result has a starting climb of its own in a table (<code>near_stroke_rise</code>), with a row for every distance from the net. The ball follows that climb and gravity to the ground, and its fate was fixed before it left the racket.</p>
-  <p>A long ball loses the point at its first bounce because the game remembers the result, <code>shot_result</code>, that it drew for the stroke. The game never compares a ball with the baseline. It does test every other ball against the sidelines, because you aim the shot with the moment of your swing.</p>
+  <p>A long ball loses the point at its first bounce because the game remembers the result, <code>shot_result</code>, that it drew for the stroke. It loses it only there, so a player who hits the ball before it bounces keeps it alive. The game never compares a ball with the baseline. It does test every other ball against the sidelines, because you aim the shot with the moment of your swing.</p>
+  <p>A lob never goes into the net. Its table holds the same climb for a ball drawn into the net as for a long one, so a bad lob always goes long. From one place near the back of the court, the eleventh of the fourteen distances, that long lob comes down on the baseline, and it is called out all the same.</p>
   <p>Bjorn with a fresh arm misses one forehand in nine. Fatigue adds the same amount of risk at both ends, and once he is as tired as he can be he misses one in three.</p>
 </section>
 
 <section id="aim">
   <p class="fig">02 · Aiming</p>
   <h2 class="t">When you swing decides where the ball goes</h2>
-  <p class="lede">The stick chooses only the kind of shot. The angle comes from how far the ball has travelled past your player's reach when the racket meets it.</p>
+  <p class="lede">The stick chooses only the kind of shot. The angle comes from how near the ball has come to your player when the racket meets it.</p>
   <div class="plate">
     <div class="oct-bar"><label>Side <select id="oct-aimside"><option value="f">Forehand</option><option value="b">Backhand</option></select></label><label>Early <input type="range" id="oct-when" min="0" max="15" value="3"> late</label></div>
     <div class="oct-wide"><canvas class="oct-cv" id="oct-aim" width="560" height="216"></canvas></div>
@@ -103,14 +105,14 @@ section .plate+p,.oct-shots+p{margin-top:22px}
     <p class="cap">The paths of sixteen balls, each from a swing one step later than the last, up to where they first come down.</p>
   </div>
   <p>The game counts sixteen moments, two screen lines apart, and looks the angle up in <code>forehand_angles</code> or <code>backhand_angles</code>. An early forehand pulls the ball to the left and a late one pushes it to the right. The backhand table is the same table turned round. The first and the last moments send the ball wide of the court from the baseline, so the safe part of the swing is the middle.</p>
-  <p>The swing itself takes time. The racket meets the ball sixteen frames after you move the stick, about a quarter of a second, and that delay is what new players have to learn. <a href="index.html#received">Zzap!64's reviewers</a> gave it a box of its own.</p>
+  <p>The swing itself takes time. The racket meets the ball sixteen frames after you move the stick, about a quarter of a second, and that delay is what new players have to learn. Zzap!64 gave the timing <a href="https://archive.org/details/zzapp_64_issue_002_600dpi/page/n22/mode/2up">a box of its own</a> beside the review.</p>
 </section>
 
 <section id="players">
   <p class="fig">03 · The four players</p>
   <h2 class="t">The manual's words for the players are exact</h2>
   <p class="lede">The manual calls one shot great, another very good, good, or decent. The game's tables use four numbers, and the words match them in every case.</p>
-  <div class="plate"><div class="oct-wide"><table class="oct-tab"><thead><tr><th>Player</th><th>Forehand</th><th>Backhand</th><th>Smash</th><th>Goes to the net after a stroke</th><th>Tires, per stroke</th></tr></thead><tbody>
+  <div class="plate"><div class="oct-wide"><table class="oct-tab"><thead><tr><th>Player</th><th>Forehand</th><th>Backhand</th><th>Smash</th><th>Goes to the net after a stroke</th><th>Tires, per stroke, in 256ths of a point</th></tr></thead><tbody>
     <tr><td>John Ringler</td><td><span class="oct-meter" style="width:20px"></span>40, decent</td><td><span class="oct-meter" style="width:61px"></span>61, great</td><td><span class="oct-meter" style="width:13px"></span>26</td><td>70%</td><td>24</td></tr>
     <tr><td>Bjorn Ugrin</td><td><span class="oct-meter" style="width:37px"></span>50, good</td><td><span class="oct-meter" style="width:48px"></span>55, very good</td><td><span class="oct-meter" style="width:34px"></span>52</td><td>25%</td><td>19</td></tr>
     <tr><td>Jimmy Orr</td><td><span class="oct-meter" style="width:61px"></span>61, great</td><td><span class="oct-meter" style="width:20px"></span>40, decent</td><td><span class="oct-meter" style="width:24px"></span>40</td><td>50%</td><td>29</td></tr>
@@ -118,6 +120,7 @@ section .plate+p,.oct-shots+p{margin-top:22px}
   </tbody></table></div><p class="cap">From <code>stroke_accuracy</code>, <code>smash_accuracy</code>, <code>net_rush_odds</code>, and <code>stroke_fatigue</code>. An accuracy is taken off the risk at each end, which starts at about 64 in 256: great leaves 4 strokes in 256 for the net, and decent leaves 25.</p></div>
   <p>The last two columns are the styles that the manual describes. John comes to the net after seven strokes in ten, while Ivan stays on the baseline after nine. Jimmy, whose endurance the manual questions, tires twice as fast as Ivan, "tough in long matches".</p>
   <p>The better side also hits harder. A ball from John's or Bjorn's backhand leaves at speed 12, and one from the forehand at speed 10. Jimmy and Ivan are the other way round (<code>stroke_speeds</code>).</p>
+  <p>The players differ in one more way that the screen never shows. A <a href="controls.html#serve">serve to a corner</a> goes wide by itself 31% of the time for John, 27% for Jimmy, 23% for Bjorn, and 20% for Ivan (<code>serve_corner_draw</code>).</p>
 </section>
 
 <section id="fatigue">
@@ -139,20 +142,21 @@ section .plate+p,.oct-shots+p{margin-top:22px}
     <p class="oct-out" id="oct-skillsay"></p>
     <p class="cap">What changes with the skill. The fatigue that the computer gathers in a game varies with the rallies; here each game adds 4.</p>
   </div>
-  <p>A more skilled computer is not more accurate, because accuracy belongs to the four characters. It makes better choices. It aims at the edges of the court, plays drop shots when it is at the net, and lets your shot go when the draw has already sent it out (<code>judge_ball</code>).</p>
-  <p>The second half of the rule is kept out of the manual. If you lead a one-player match by two games, <code>adjust_skill</code> also sets the computer's fatigue to zero, and it does the same when a set reaches a tie break. Your own player keeps his.</p>
+  <p>In a rally, a more skilled computer is as accurate as before, because accuracy belongs to the four characters. It makes better choices. Its serve does change, and <a href="discoveries.html#serves">gets worse before it gets better</a>. It aims at the edges of the court, plays drop shots when it is at the net, and lets your shot go when the draw has already sent it out (<code>judge_ball</code>).</p>
+  <p>The skill also goes down one when the computer leads the set by two games, unless you are ahead in sets.</p>
+  <p>The rest is kept out of the manual. If you lead a one-player match by two games, <code>adjust_skill</code> also sets the computer's fatigue to zero, and it does the same when a set reaches a tie break. Your own player keeps his.</p>
 </section>
 
 <section id="surfaces">
   <p class="fig">06 · The three courts</p>
   <h2 class="t">The surface changes one bounce, and only hard court is predictable</h2>
-  <p class="lede">All three courts are green, and the border colour shows which one you are on. The difference is in the first bounce.</p>
+  <p class="lede">All three courts are green, and the border colour shows which one you are on: blue for grass, dark grey for hard court, and brown for clay. The difference is in the first bounce.</p>
   <div class="plate">
     <div class="oct-bar"><label>Shot <select id="oct-spin"><option value="topspin">Topspin</option><option value="flat">Flat</option><option value="slice">Slice</option></select></label></div>
     <canvas class="oct-cv" id="oct-floors" width="560" height="210"></canvas>
     <p class="cap">The same shot on each court, seen from the side: it comes from the near baseline on the left, over the net, and bounces in front of the far baseline, which is the white mark. The game itself never shows this view.</p>
   </div>
-  <p>A bounce sets the ball's speed again (<code>change_speed_on_bounce</code>). Topspin adds 2, a flat shot leaves it alone, and a slice takes 4 off. Grass then adds 1 and clay takes 1 off, on a scale that runs to 16. Clay also makes the ball rise higher from the same fall, which gives the other player more time.</p>
+  <p>A bounce sets the ball's speed again (<code>change_speed_on_bounce</code>). Topspin adds 2, a flat shot leaves it alone, and a slice takes 4 off, or 1 when it comes towards you. Grass then adds 1 and clay takes 1 off, on a scale that runs to 16. Clay also makes the ball rise higher from the same fall, which gives the other player more time.</p>
   <p>Grass and clay have bad bounces as well. One ball in five leaves the ground a step to the left or right of the line it came on (<code>bad_bounce</code>). The game leaves this out on a hard court, which is why the manual can call it the most predictable.</p>
 </section>
 
@@ -259,7 +263,7 @@ const OCT = (function () {
     B.y = o.y + 42 << 8; B.dir ^= 128; B.shot = o.shot; B.result = o.result; B.bounce = 0;
     return B;
   }
-  // aim_ground_stroke: the angle for the sixteen moments of the swing, 0 the earliest
+  // aim_ground_stroke: the angle for the sixteen moments of the swing, 0 the latest: half the lines the ball still has to go
   const aim = (M, backhand, moment) => M[(backhand ? 0xA291 : 0xA2A1) + moment];
   // strike_serve, for a ball met at a height of 42 to 64
   function serve(M, B, o) {
@@ -364,19 +368,19 @@ const OCT = (function () {
   function verdict(B, result, kind) {
     if (B.netted) return 'into the net';
     if (B.bounce === 1 || B.good) return 'good';
-    if (kind !== 'drop' && result === 3) return 'long';
+    if (kind !== 'drop' && result === 3 || kind === 'lob' && result === 0) return 'long';
     return 'wide';
   }
   function lab() {
     const cv = $('oct-lab'), g = C64.canvas(cv, 560, 216), bg = OK.court();
     let run = null, marks = [], wait = 0;
-    const val = () => ({ who: +$('oct-who').value, backhand: $('oct-side').value === 'b', kind: $('oct-kind').value, d: +$('oct-dist').value, moment: +$('oct-moment').value, tired: +$('oct-tired').value, before: +$('oct-before').value, surface: +$('oct-floor').value });
+    const val = () => ({ who: +$('oct-who').value, backhand: $('oct-side').value === 'b', kind: $('oct-kind').value, d: +$('oct-dist').value, moment: 15 - $('oct-moment').value, tired: +$('oct-tired').value, before: +$('oct-before').value, surface: +$('oct-floor').value });
     function odds() {
       const o = val(), n = OCT.chances(OCT.limits(OK.M, o.who, o.backhand, o.before, o.tired)), t = [0, 0, 0];
       // each of the results is played out, since a drop shot from the back turns them round
       [0, 1, 3].forEach((r) => { const v = play(Object.assign({}, o, { result: r })); t[v === 'into the net' ? 0 : v === 'good' ? 1 : 2] += n[r]; });
       const pc = t.map((x) => 100 * x / 256);
-      $('oct-odds').innerHTML = ['net', 'good', 'long'].map((k, i) => pc[i] < 0.3 ? '' : `<span class="oct-${k}" style="width:${pc[i]}%">${pc[i] >= 9 ? ['net', 'good', 'out'][i] + ' ' : ''}${Math.round(pc[i])}%</span>`).join('');
+      $('oct-odds').innerHTML = ['net', 'good', 'long'].map((k, i) => pc[i] < 0.3 ? '' : `<span class="oct-${k}" style="width:${pc[i]}%">${pc[i] >= 14 ? ['net', 'good', 'out'][i] + ' ' : ''}${Math.round(pc[i])}%</span>`).join('');
       return o;
     }
     function play(o) { const { B } = struck(o); follow(B); return verdict(B, o.result, o.kind); }
@@ -414,7 +418,7 @@ const OCT = (function () {
       const was = run.B.bounce, on = frame(run.B), B = run.B, a = OK.at(B, run.S);
       if (!was && B.bounce) {
         const v = verdict(B, run.o.result, run.o.kind); marks.push({ x: a.x + 2, y: a.y, c: { good: '#fff', 'into the net': '#ff8a70', long: '#ffd24a', wide: '#ffd24a' }[v] }); if (marks.length > 24) marks.shift();
-        $('oct-say').textContent += v === 'good' ? ` It lands in, ${Math.round(a.y - 57)} lines short of the baseline.` : v === 'into the net' ? ' It goes into the net.' : ` It is out, ${v}.`;
+        $('oct-say').textContent += v === 'good' ? ` It lands in, ${Math.round(a.y - 57)} lines short of the baseline.` : v === 'into the net' ? ' It goes into the net.' : v === 'long' && a.y > 57 ? ' It lands on the baseline and is called out.' : ` It is out, ${v}.`;
       }
       if (!on || B.bounce && run.t > run.contact + 260) run.over = 1;
     }
@@ -425,7 +429,7 @@ const OCT = (function () {
   function aim() {
     const cv = $('oct-aim'), g = C64.canvas(cv, 560, 216), bg = OK.court(); let paths = [], t = 0;
     const draw = () => {
-      const back = $('oct-aimside').value === 'b', m = +$('oct-when').value;
+      const back = $('oct-aimside').value === 'b', m = 15 - $('oct-when').value;
       g.drawImage(bg, 0, 0);
       paths.forEach((p, i) => { if (i === m) return; g.fillStyle = 'rgba(255,255,255,.45)'; p.forEach((q, j) => { if (j % 5 === 0) g.fillRect(q.x + 3, q.y + 2, 1, 1); }); });
       const p = paths[m], k = Math.min(p.length - 1, t | 0), a = p[k], st = stand(12), yy = st.y + st.S - 54, x = PX + 90, sw = OK.swing[back ? 'backhand' : 'forehand'][t < 8 ? 3 : t < 16 ? 4 : 5];
@@ -438,11 +442,11 @@ const OCT = (function () {
       say();
     };
     const say = () => {
-      t = 0; const m = +$('oct-when').value, a = OCT.aim(OK.M, $('oct-aimside').value === 'b', m), n = a >> 4 & 7;
-      $('oct-aimsay').textContent = `${m < 8 ? 'Early' : 'Late'}, moment ${m + 1} of 16: the ball goes ${n === 7 ? 'straight ahead' : (['as wide as it can', 'very wide', 'wide', 'well across', 'across', 'a little across', 'almost straight'][n]) + (a & 128 ? ' to the left' : ' to the right')}.`;
+      t = 0; const m = 15 - $('oct-when').value, a = OCT.aim(OK.M, $('oct-aimside').value === 'b', m), n = a >> 4 & 7;
+      $('oct-aimsay').textContent = `${m > 7 ? 'Early' : 'Late'}, moment ${16 - m} of 16: the ball goes ${n === 7 ? 'straight ahead' : (['as wide as it can', 'very wide', 'wide', 'well across', 'across', 'a little across', 'almost straight'][n]) + (a & 128 ? ' to the left' : ' to the right')}.`;
     };
     $('oct-when').addEventListener('input', say); $('oct-aimside').addEventListener('input', build); build();
-    OK.loop(cv, (d) => { t += d; if (t > paths[+$('oct-when').value].length + 40) t = 0; draw(); });
+    OK.loop(cv, (d) => { t += d; if (t > paths[15 - $('oct-when').value].length + 40) t = 0; draw(); });
   }
   // the same ball dropped on the three courts, seen from the side
   function floors() {
@@ -464,12 +468,12 @@ const OCT = (function () {
   }
   // adjust_skill, a game at a time
   function skill() {
-    const M = OK.M; let lv = 2, you = 0, it = 0, tired = 12;
+    const M = OK.M; let lv = 2, you = 0, it = 0, yours = 0, its = 0, tired = 12;
     const show = (what) => {
       const s = lv, pct = (v) => Math.round(100 * v / 256), top = 256 - M[0xA8B6 + 2 * s], slice = M[0xA8B7 + 2 * s];
       $('oct-level').innerHTML = [0, 1, 2, 3, 4].map((i) => `<span style="display:inline-block;width:34px;height:14px;margin-right:4px;border-radius:3px;background:${i <= s ? 'var(--green)' : 'var(--line)'}"></span>`).join('');
-      $('oct-games').textContent = `Computer ${it}, you ${you}`;
-      const rows = [['Lets a ball go that is on its way out', [5, 28, 50, 73, 95][s]], ['Serves with fire held', pct(M[0x321D + 2 * s])], ['Aims a serve at a corner', pct(M[0x3213 + 2 * s])], ['Plays a slice, when it plays neither a lob nor a drop shot', pct(slice)], ['Plays topspin, in the same case', pct(top)], ['Plays a drop shot at the net', pct(M[0xA912 + 4 * s])]];
+      $('oct-games').textContent = `Computer ${it}, you ${you}` + (yours + its ? ` (sets ${its} and ${yours})` : '');
+      const rows = [['Lets a ball go that is on its way out', [5, 28, 50, 73, 95][s]], ['Misses its first serve', [54, 67, 79, 69, 24][s]], ['Serves with fire held', pct(M[0x321D + 2 * s])], ['Aims a serve at a corner', pct(M[0x3213 + 2 * s])], ['Plays a slice, when it plays neither a lob nor a drop shot', pct(slice)], ['Plays topspin, in the same case', pct(top)], ['Plays a drop shot at the net', pct(M[0xA912 + 4 * s])]];
       $('oct-skilltab').innerHTML = rows.map(([k, v]) => `<tr><td>${k}</td><td><span class="oct-meter" style="width:${v * 1.1}px"></span>${v}%</td></tr>`).join('') + `<tr><td>The computer's fatigue, 0 to 30</td><td><span class="oct-meter" style="width:${tired * 3.6}px;background:var(--amber)"></span>${tired}</td></tr>`;
       $('oct-skillsay').textContent = what;
     };
@@ -480,8 +484,10 @@ const OCT = (function () {
       else if (d === 1) { if (lv < 4) lv++; why = `You lead by a game, so the skill goes ${old === lv ? 'no higher than this' : 'up one'}.`; }
       else if (d === 0) { tired -= tired >> 3; why = 'The set is level. The skill stays, and the computer loses an eighth of its fatigue.'; }
       else if (d === -1) why = 'The computer leads by one game, and nothing changes.';
+      else if (its < yours) why = `The computer leads by ${-d} games. The skill stays, because you are ahead in sets.`;
       else { if (lv > 0) lv--; why = `The computer leads by ${-d} games, so the skill goes ${old === lv ? 'no lower than this' : 'down one'}.`; }
-      if (you >= 6 && you - it >= 2 || it >= 6 && it - you >= 2 || you === 7 || it === 7) { why += ` That is the set, ${Math.max(you, it)} games to ${Math.min(you, it)}. The next one starts at 0 games each, with both players half as tired.`; you = it = 0; tired >>= 1; }
+      if (you >= 6 && you - it >= 2 || it >= 6 && it - you >= 2 || you === 7 || it === 7) { if (you > it) yours++; else its++; why += ` That is the set, ${Math.max(you, it)} games to ${Math.min(you, it)}. The next one starts at 0 games each, with both players half as tired.`; you = it = 0; tired >>= 1; }
+      else if (you === 6 && it === 6) { tired = 0; why += ' A tie break starts, and the computer comes to it with its fatigue at zero.'; }
       show(why);
     };
     $('oct-you').onclick = () => game(true); $('oct-it').onclick = () => game(false); show('A set begins. The computer starts a match at a random skill, never the lowest.');
