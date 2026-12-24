@@ -1,4 +1,4 @@
-## next · 2026-12-24 · Citadel (Commodore 64), Play · chunkypixel with Claude
+## 0.0.415 · 2026-12-24 · Citadel (Commodore 64), Play · chunkypixel with Claude
 
 - **Hold the interrupt to a step's end, and allow no difference.** Citadel's
   main loop and its frame interrupt work on the same objects, so a step that

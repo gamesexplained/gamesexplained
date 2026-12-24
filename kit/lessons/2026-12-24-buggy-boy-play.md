@@ -1,4 +1,4 @@
-## next · 2026-12-24 · Buggy Boy (Commodore 64), Play · chunkypixel with Claude
+## 0.0.415 · 2026-12-24 · Buggy Boy (Commodore 64), Play · chunkypixel with Claude
 
 - **A branch that skips a load leaves the register with its last use.** The
   road drawer jumps past the `LDX` that fetches the row, and goes on with

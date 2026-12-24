@@ -1,4 +1,4 @@
-## next · 2026-12-24 · Hunter's Moon (Commodore 64), Play · chunkypixel with Claude
+## 0.0.415 · 2026-12-24 · Hunter's Moon (Commodore 64), Play · chunkypixel with Claude
 
 - **Record which bytes the interrupt writes and the main program reads before
   porting either.** Hunter's Moon flies the ship in its interrupt and builds

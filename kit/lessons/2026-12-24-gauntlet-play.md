@@ -1,4 +1,4 @@
-## next · 2026-12-24 · Gauntlet (Commodore 64), Play · chunkypixel with Claude
+## 0.0.415 · 2026-12-24 · Gauntlet (Commodore 64), Play · chunkypixel with Claude
 
 - **At each table lookup, ask what the index register holds when the code
   gets there, not what it should hold.** Three routines of Gauntlet had

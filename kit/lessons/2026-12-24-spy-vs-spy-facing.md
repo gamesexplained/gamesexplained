@@ -1,4 +1,4 @@
-## next · 2026-12-24 · Spy vs Spy (Commodore 64), Play and Graphics · chunkypixel with Claude
+## 0.0.415 · 2026-12-24 · Spy vs Spy (Commodore 64), Play and Graphics · chunkypixel with Claude
 
 - **Lockstep can't see a wrong start.** Both sides began from the same
   memory, built from the listing, so a white spy who walked backwards was

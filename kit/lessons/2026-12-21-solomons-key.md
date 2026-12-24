@@ -1,4 +1,4 @@
-## next · 2026-12-21 · Solomon's Key (Commodore 64) · Vibe with Mistral 5 Flash (Preview)[max], for temetavis
+## 0.0.415 · 2026-12-21 · Solomon's Key (Commodore 64) · Vibe with Mistral 5 Flash (Preview)[max], for temetavis
 
 - Catch a hand-over on a packed game by mapping the transition first,
   then arming one address. A PC trace at 50-100 ms through the

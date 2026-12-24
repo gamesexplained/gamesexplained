@@ -1,4 +1,4 @@
-## next · 2026-12-24 · Arkanoid (Commodore 64), Play · chunkypixel with Claude
+## 0.0.415 · 2026-12-24 · Arkanoid (Commodore 64), Play · chunkypixel with Claude
 
 - **Run every input before writing that a test can never pass.** The
   listing said Arkanoid's test for a ball moving left could not hit an
