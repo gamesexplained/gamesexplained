@@ -18,4 +18,4 @@ Tier: gold.
 
 ## Ideas
 
-- Gold pass: the Gameplay tab's jumpscare and camp sections and the Discoveries entry on the stuck Jason are new agent copy, added 15 November 2026 at Aaron's request; so are the Discoveries entries swing-over and cartridge, and the jumpscare's theme caption, added 21 December 2026.
+- Gold pass: the Gameplay tab's jumpscare and camp sections and the Discoveries entry on the stuck Jason are new agent copy, added 15 November 2026 at Aaron's request; so are the Discoveries entries swing-over and cartridge, and the jumpscare's theme caption, added 21 December 2026 (swing-over rewritten around its widget on 24 December 2026).

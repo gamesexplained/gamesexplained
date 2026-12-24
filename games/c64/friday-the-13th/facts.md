@@ -105,11 +105,25 @@ Run on the kit's 6502 over the listing's memory (no emulator):
   then +13, -4 (x 217, y 85); then +13, 0 (x 217, y 89). The hit byte (`$08C6`) is read from `$D01E`
   at `$9D84` at the start of each pass, so each call of `jason_blow_lands` (only while the swing
   kind is below 4) sees the blow where it was a pass earlier: off screen, then the middle frame. The
-  middle frame touches Jason's sprite and misses friend 7's (sprite image 163, head from row 3) by two
-  pixels; the last frame touches friend 7 (`$08C6` = `%00101100` a pass later) but the swing is then
-  in its hold stage and does not test. Over seeds 1 to 60, 25 blows in the player's room did land on
-  a victim to Jason's right; the ones looked at (seeds 13 and 30) landed with the middle frame on a
-  friend in sprite image 109, head from row 1, so the miss depends on the victim's picture.
+  middle frame touches Jason's sprite and passes right above friend 7's head (sprite image 163, head
+  from row 3; no row between them, so a pixel lower would touch); the last frame touches friend 7
+  (`$08C6` = `%00101100` a pass later) but the swing is then in its hold stage and does not test.
+- Which friends that miss depends on: the figure (`actor_sprite_base`, `$AED6`, by the low two bits of
+  `$BB88`), whose head starts on row 1 (friends 0, 4, 8), 0 (1, 5, 9), 2 (2, 6) or 3 (3, 7) in every
+  walking frame. `test_swing.js` puts each of the ten in the church: from Jason's right-hand swing
+  every blow lands on eight of them and none on 3 and 7; swinging left, where the first frame stays on
+  the screen and the middle one reaches lower, every blow lands on all ten. He comes from the left when
+  the victim's x is 116 or more (`$B14C`), the right half of a room. With the player in another room
+  `jason_blow_lands` skips the test and the blows land on friend 7 too. In 60
+  whole rounds (seeds 1 to 60), Jason swung at friend 7 from 12 pixels to the left in two, seeds 4 and
+  48. In 48, over 1,414 counts, blows landed three times from there, each as friend 8 walked through
+  friend 7 (next point), after three that landed while Jason was still closer than 12 pixels.
+- A third person changes the test, because `$D01E` says which sprites touch something and not what:
+  when more than two bits are set, `sprite_hit` (`$B537`) takes the first sprite from 7 down that is
+  within 24 pixels across and 21 down. Someone overlapping friend 3 or 7 so lets a blow land that
+  touched only Jason. With the player's sprite overlapping a friend 0 to 2 from 4 to 12 pixels above,
+  no blow landed on that friend (tried on the widget's code, 24 December 2026; not on the page, and
+  not traced).
 - Frame by frame, the game's loop given 13,300 cycles a frame counts at 4.53 frames a count
   (`test_camp.js`), against the 4.48 measured in play.
 - The jumpscare, frame by frame from room 13 into room 14 with friend 2 dead there: the scream at
