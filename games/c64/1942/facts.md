@@ -54,6 +54,16 @@ second bank, `$4000`-`$7FFF`; `$DD00` is written once, by `start_up`.
 - One raster interrupt chain of four handlers a frame: `irq_play_top`,
   `irq_play_colours`, `irq_play_wave`, `irq_panel_and_play`. The last
   does the frame's work; the main loop moves shots and checks them.
+- The main program works in passes: one a frame, from line 86 or so, that
+  moves the shots and checks every collision (a median of 5,200 cycles, about
+  a quarter of a frame), and one for each row the landscape moves. That one
+  copies 22 rows of 38 characters and takes a median of 27,600 cycles, 1.4
+  frames, while about six interrupts come and go. It moves the player's
+  shots a row too, on top of the frame's own.
+- While the plane explodes, `check_player` works out the picture with an
+  `SBC` and no `SEC` before it, so the carry the shots left counts: a picture
+  of the explosion is now and then skipped or shown twice.
+- `wait_x` turns X times X times, not X times 256.
 - The landscape moves one pixel a frame, so a row takes 8 frames (*live*:
   80 frames moved it 10 rows). A stage took 2,365 to 2,739 frames in a run
   through all 24, about 50 seconds each at 50 frames a second.
@@ -167,6 +177,25 @@ cent (95 % interval), so the listing is worth an audit.
   and shot.
 - `test_music.js` holds the music player to the game's own driver: 20,269
   frames of the three tunes and twelve effects, every write to the sound chip.
+- `play.html` is the whole game: `port/src/` holds every routine the game
+  runs, one function to a routine or to a part of one, on the game's own
+  memory. Left out: `restart_on_reset`, which needs the KERNAL, and
+  what nothing runs (`draw_second_panel`, `skipped_delay_check`, the spare
+  instructions).
+- `port/test/lockstep.js` runs the port beside the game's code from `$0A50`.
+  Fifteen sessions (the title, random play, the hidden pause and stage
+  select, whole stages, the giant's stages, pickups and wingmen, shots at
+  their thickest, lives lost, the name entry with both sets of initials,
+  scores that carry, RESTORE, the page's stage picker) of 3,000 to 12,000
+  frames each stay the same in all of RAM but the stack, in colour RAM and
+  in the registers written to the VIC-II and the SID.
+- `port/test/routines.js` holds 30 routines to the game's on random states,
+  the sound driver's unused commands among them but for `$DF` up, which its
+  table does not have.
+- The page against the kit's C64, from the first frame of play with the
+  plane kept rolling and the same stick: 1,319 of 1,500 pictures the same in
+  every pixel, and never more than one frame of play apart. The title and
+  the high scores change within seven frames of the C64's over 2,600.
 - One frame of LAST 20 STAGE drawn by the page's code from the snapshot was
   compared with the emulator's picture: none of 104,448 pixels differs.
 
