@@ -75,7 +75,7 @@ it is 1 and nothing writes it.
   `sort_orders`.
 - `monster_mask` cuts ledges, posts and blocks in front of a monster out of a copy
   of its shape.
-- The letters F to Z and a robot set share `$6A00-$6BFF`
+- The large font from the letter F on (with the digits 1 to 9 and the marks) and a robot set share `$6A00-$6BFF`
   (`robot_set_swap`).
 
 ## Mechanics
@@ -89,7 +89,10 @@ it is 1 and nothing writes it.
 - A door carries Pogo 64 angles, half round, in 32 passes (`door_step`).
   *Live*: from 20 to 84.
 - Slippery ledges (`$B1`) carry him one angle a pass towards higher angles, to his right.
-  The code also knows `$A1`, the other way; no tower has one.
+  Only with the stick centred (`slide_check`). *Live*: from 37 to 48 in 12 passes
+  centred, and walking left from 37 as on any ledge. The code also knows `$A1`,
+  the other way; no tower has one. Slippery cells: 7 on tower one, 5 on four,
+  10 on the rest together.
 - A crumbling ledge (`$91`) goes in the pass Pogo's middle is over it.
   *Live*. Ordinary, slippery and crumbling ledges are drawn the same: the
   drawing looks at the low four bits only.
@@ -97,8 +100,14 @@ it is 1 and nothing writes it.
   (`lifts_return`).
 - The snowball flies 12 passes, 2 angles each, 24 in all, and rises 4 units.
   *Live*.
+- A hit starts a tumble of 20 passes, 15 for the cross (`monster_hits`,
+  `tumble_length`). `tumble_arc` ends 32 units down, or 12, through any ledge.
+  *Live*, both. Then 4 units a pass until nothing solid is in the way, then a
+  fall (`tumble_step`). Inside the tower Pogo cannot be hit: steps 10 to 30 of
+  `door_step`.
 - The cross comes 125 passes after the map scan has nothing left to place in
-  view (`cross_spawn`). *Live*: pass 142 when standing still on tower one.
+  view (`cross_spawn`). The count goes on in every pass with a free monster slot
+  and the next monster above the view, and only a cross that has flown resets it. *Live*: pass 142 when standing still on tower one.
 - Points: 10 for each new unit of height, 50 a flashing block (2 extras),
   100 a ball or the cross (5 extras), fish 25, 50, 75 or 100 by their vertical
   speed.
@@ -115,7 +124,7 @@ it is 1 and nothing writes it.
   *Live*: player two going from 4,990 to 5,070 kept three lives and player
   one went from 4,990 to 14,990.
 - The underwater run ends when the second strip has moved 1,824 pixels, 912
-  frames, then the submarine leaves by itself.
+  frames; the scenery stops, and the submarine runs right, dives and ends the run.
 
 ## Data tables
 
@@ -176,6 +185,9 @@ worked out from angles and heights.
   (`sweep_random`).
 - `clock_tick` at zero loads `$FF` into A and stores X (`STX $66`). The
   clock is already at zero, so play shows no effect.
+- No instruction starts sounds 0, `$0E`, `$14` and `$29`. 0 and `$0E` hold no
+  sound. `$14` is one note of 64 frames with the slowest attack, `$29` a
+  jumping pitch of 40 frames.
 
 ## Left in the program
 
@@ -189,6 +201,14 @@ worked out from angles and heights.
 
 ## The listing's error rate
 
+Sample, seed 52711: 60 of the 1,151 comments, checked by a second agent on
+`claude-opus-5-6`. Eight had a wrong or incomplete detail, 13 % (95 %
+interval 7 % to 24 %): the voice the driver takes when all are busy was
+reversed, the rows the solid test covers were a monster's, which modulations
+count their legs, what else lies with the letters F to Z, when the underwater run ends,
+and three about the underwater bands. All eight were corrected, with eight other comments that
+said the same or needed the same detail. The checker may have missed errors.
+
 ## Live tests
 
 Run on the emulator from the snapshots in `orientation.md`; each result is
@@ -199,7 +219,18 @@ beside its fact above.
 - The score passing 5,000 as player one and as player two.
 - The cheat, the pause with and without it, and the space bar.
 - Extras at the 600 limit, and after giving up a game.
+- The slippery ledge with the stick left, centred and right; the tumble of 20
+  and of 15 passes, started by setting `pogo_state` to 7.
 - The top door of tower one through the collapse and the underwater run to
   tower two, and the top door of tower eight to the congratulations and
   the high-score table.
 - Every tower with the stick moving, at three heights.
+
+## Ports and renderers
+
+- `test_ports.js`: the jump (4,000 random maps), the score (30,000 sums), the
+  maps (1,345 cells) and the tower's wall, against the game's routines.
+- `test_sound.js`: the tune and 29 sounds, register by register.
+- The tower renderer matched the emulator's screen memory and character set at
+  a frame of play with 0 differing bytes.
+- The ledge, hit and robot demonstrations run the game's own routines.

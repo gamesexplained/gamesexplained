@@ -59,10 +59,14 @@ the music are in memory from the start: the game is one part.
 ## The loader, in a paragraph
 
 `AS` starts `GM1`, which reads the rest of the disk through its own drive
-code, two bits at a time, with sprites and an `INC $D418` on each byte as
-its display. It puts the loading picture at `$E000` with its colours at
-`$D800` in RAM, loads the program round it, then loads the last block over
-the picture and jumps to `$8000`. Not annotated further, by policy.
+code. There are three more files, reached by sector chains and in no
+directory: the loading picture with its viewer (tracks 16 and 17, load
+address `$1800`; the viewer copies the pixels to `$E000` and the colours to
+`$D800`), the main program (tracks 19 to 28, every byte EORed with `$C9`,
+loads at `$2000-$CFFF`), and the sprites and sound (tracks 14 to 16, plain,
+load at `$E000-$FDFF`, over the picture). Then it jumps to `$8000`. Every
+byte of the last two files is in memory at the hand-over. Not annotated
+further, by policy.
 
 ## The emulator
 
