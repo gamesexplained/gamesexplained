@@ -1,0 +1,122 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Road Runner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+canvas{image-rendering:pixelated;max-width:100%;display:block}
+.rr-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.rr-out{font-size:15px;color:var(--ink-soft);margin:12px 0 0;min-height:1.6em}
+.rr-full{width:100%;height:auto;border-radius:6px}
+.rr-tbl{width:100%;border-collapse:collapse;font-size:15px}
+.rr-tbl th,.rr-tbl td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+.rr-tbl th{font-size:13px;color:var(--ink-mute);font-weight:700}
+.rr-tbl canvas{max-width:none}
+.rr-wide{min-width:580px}
+.rr-scroll{overflow-x:auto}
+.rr-scroll canvas{max-width:none}
+.rr-cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:16px}
+.rr-cast figure{margin:0;font-size:14px;line-height:1.4;color:var(--ink-soft)}
+.rr-cast canvas{width:100%;border-radius:6px;margin-bottom:6px;background:#7b7b7b}
+.rr-two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.rr-two img,.rr-shot{width:100%;image-rendering:pixelated;border-radius:6px;display:block}
+@media (max-width:700px){.rr-two{grid-template-columns:1fr}}
+a{color:var(--link)}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1988 · Mindscape</p>
+  <h1>Road Runner</h1>
+  <p class="sub">Each of the four landscapes has music of its own. The tunes use two of the C64's three voices and leave the third to the sound effects.</p>
+</header>
+<main class="wrap">
+<section id="tunes">
+  <p class="fig">01 · Music</p>
+  <h2 class="t">Music: a tune for each landscape, and five for everything else</h2>
+  <p class="lede">The game picks the music by landscape (<code>landscape_tunes</code>), so levels 1, 5, 9, and 13 sound the same. A tune is built from sections. Each section names the one that follows it, and the last section of a landscape's tune leads back into the loop.</p>
+  <div class="plate"><div id="rr-tunes"></div><p class="cap">The game's own driver, <code>play_music</code>, playing on a model of the SID, the C64's sound chip.</p></div>
+  <p>Fred Gray wrote the sound. When Wile E. Coyote catches the Road Runner, one bit of a random number chooses between two short tunes (<code>check_catch</code>). The tune for the maze has the most sections: nine, played in the order they are stored.</p>
+</section>
+<section id="effects">
+  <p class="fig">02 · Effects</p>
+  <h2 class="t">Sound: the effects you hear in the game</h2>
+  <p class="lede">Every effect plays on the third voice, so it never cuts a note out of the music. The effects do cut each other off, and the game has a rule for that.</p>
+  <div class="plate"><div id="rr-sfx"></div><p class="cap">Each effect alone, without the music. The names say what the game uses it for.</p></div>
+  <p>After an explosion or the whistle of a fall, the game starts a countdown (<code>sound_hold</code>). Ordinary effects look at it first and stay silent until it has run out. Without it, a passing car could cut off the bang.</p>
+</section>
+<section id="unused">
+  <p class="fig">03 · Never heard</p>
+  <h2 class="t">Secret: fourteen sound effects that the game never plays</h2>
+  <p class="lede">The table has room for 32 effects (<code>sound_effects</code>). The game asks for 13 of them, and those lead on to four more. The other 14 are finished and never start.</p>
+  <div class="plate"><div id="rr-cut"></div><p class="cap">The unused effects by their number in the table. Effect 28 goes on into 29, 30, and 31, which are its later steps.</p></div>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script>
+/* rr-sound */
+// createDriver for C64Sid: the game's own driver, its code and tables from the listing over RR_RANGES, run on
+// the kit's 6502. play_music ($EC2C) is called once a frame, as raster_road does. A tune is asked for in
+// tune_request ($EC03), an effect in sound_effect ($EC13). The driver starts a note with INC $D404,X, which reads
+// a write-only register: the SID answers with the last byte written to it. test_music.js holds it to the whole listing.
+const RR_RANGES = [[0xec00, 0xfeb0]];
+const RR_TUNES = [{ name: 'Title', tune: 22 }, { name: 'A level begins', tune: 29 }, { name: 'The highway', tune: 1 }, { name: 'The maze', tune: 4 }, { name: 'The trails', tune: 14 }, { name: 'The canyons', tune: 25 }, { name: 'Caught, one way', tune: 30 }, { name: 'Caught, the other way', tune: 31 }, { name: 'Game over', tune: 28 }];
+const RR_SFX = [{ name: 'Jump', sfx: 22 }, { name: 'Eating seed', sfx: 14 }, { name: 'Drinking', sfx: 5 }, { name: 'Explosion', sfx: 8 }, { name: 'Falling', sfx: 24 }, { name: 'A cannon fires', sfx: 4 }, { name: 'A vehicle passes', sfx: 12 }, { name: 'Wile E. is run over', sfx: 11 }, { name: 'A boulder bounces', sfx: 7 }, { name: 'The pogo stick', sfx: 10 }, { name: 'Wile E. turns round', sfx: 6 }, { name: 'The broken pogo stick', sfx: 26 }];
+const RR_CUT = [2, 15, 16, 17, 18, 19, 20, 21, 25, 27, 28].map(n => ({ name: 'Effect ' + n, sfx: n }));
+function createDriver(data, C64Cpu) {
+  const sid = new Uint8Array(25), d = { sid, writes: [], times: [] }; let cpu, item = null, t0 = 0, left = 0, bus = 0;
+  const io = { read(a) { return a >= 0xd400 && a <= 0xd418 ? bus : 0; }, write(a, v) { const r = a - 0xd400; if (r < 0 || r > 24) return; sid[r] = bus = v; d.writes.push(r, v); d.times.push(cpu.cycles - t0); } };
+  const begin = () => { d.writes = []; d.times = []; t0 = cpu.cycles; };
+  d.init = n => {
+    const m = new Uint8Array(65536); for (const [a, b] of data.mem) m.set(b, a);
+    cpu = new C64Cpu.CPU(m, { port: 0x35, io }); item = data.list[n]; sid.fill(0); begin();
+    if (item.tune) m[0xec03] = item.tune; else { m[0xec04] = 0x80; m[0xecd6] = 0; m[0xec13] = item.sfx; }
+    left = 150;
+  };
+  d.stop = () => { item = null; begin(); for (const r of [4, 11, 18]) { sid[r] = 0; d.writes.push(r, 0); d.times.push(0); } };
+  d.play = () => { begin(); if (!item) return; cpu.call(0xec2c); const m = cpu.m;
+    // a tune is over when it has gone on to number 0, an effect when it has gone on to effect 1, the silent one, or after three seconds
+    if (item.tune ? !m[0xec03] && !m[0xecd6] : --left <= 0 || !m[0xec13] && !m[0xec15]) item = null; };
+  d.playing = () => !!item;
+  return d;
+}
+// end of rr-sound
+C64.load('listing.json').then(({ ram }) => {
+  const mem = RR_RANGES.map(([a, b]) => [a, Array.from(ram.slice(a, b + 1))]);
+  const add = (id, list, o) => C64Sid.mount(document.getElementById(id), Object.assign({ driver: createDriver, data: { mem, list }, tunes: list.map(x => x.name) }, o));
+  add('rr-tunes', RR_TUNES, {}); add('rr-sfx', RR_SFX, { message: 'Choose an effect to start.', noise: true }); add('rr-cut', RR_CUT, { message: 'Choose an effect to start.', noise: true });
+});
+</script>
