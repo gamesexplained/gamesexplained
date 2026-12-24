@@ -83,7 +83,8 @@ name SILKWIND stands in quotation marks at `$0806`.
   hexadecimal, and counts down with each kill. Then `task_goose` flies in
   five parts. Shooting the neck before they join leaves four tokens
   (`break_goose_apart`), two a player; the finished goose, 25 hits in the
-  head, leaves two (`destroy_goose`).
+  head, leaves two (`destroy_goose`), one a player. The tokens of a player
+  who is not in the game explode, so one player gets two or one (*live*).
 - **Tokens.** Each player's next token is double fire, then speed, then
   10,000 points, by what he lacks. In a two-player game each token
   belongs to one player and the other cannot take it (`collect_token`).
@@ -115,10 +116,24 @@ name SILKWIND stands in quotation marks at `$0806`.
   bullet live before it has written the high bytes of its pointers. When
   the interrupt draws the bullet in between, the high byte left behind is
   `$6E`, and `erase_bullets` writes a character code and a colour to
-  `$6E00`-`$6EFF` on the next frame. At `$6E04` it turned an `LDA` into a
-  `JSR` and the game crashed at the next kill by a sprite shot (*live*, in
-  the simulator, in an automated game with the lives topped up).
-  The interrupt can only fall there when a pass runs over its frame.
+  `$6E00`-`$6EFF` on the next frame. The interrupt can only fall there when
+  a pass runs over its frame. In a game played on the joystick alone from
+  the cold start (`sw-ghost` on the Discoveries tab, 1,914 moves of 12
+  frames each), the byte hit was `$6E8A`, in the instruction that stores
+  the high byte itself; the next bullets wrote to `main_loop` and the
+  processor met a JAM at `$1115` some 160 frames later, in wave 4 (*live*,
+  in the simulator with the video chip's fetches on). A second such game
+  damaged `$6E54` in wave 9 and played on. VICE jammed once at `$117F` in
+  an automated game; that one was not traced.
+- **The turret's flag.** `turret_out` is not cleared when the turret is
+  shot, so `spawn_turret` returns at once until step 78. The attack is in
+  reach of waves 4 and 10 only. The diving helicopter tests the same flag,
+  but no wave can draw both.
+- **The list's unused end.** Waves 1 to 8 start at 0, 17, 34 to 119 in
+  `attack_list`, wave 9 at 1, wave 10 at 48 and wave 11 at 40. A wave
+  reaches 14 entries from its start, so nothing past 132 of 213 is drawn.
+- **The cut boss.** Spawn records 20 to 22 (`record_cut_boss`), type `$3F`,
+  spawned by hand through `$5FD6`, fly in and fire (*live*).
 
 ## Data tables
 
@@ -137,6 +152,10 @@ Object types that no code makes: `$02`, `$04`, `$05`, `$09`, `$0B`, `$0C`,
 ground, has a spawner and no place in `attack_list`.
 
 ## Sound
+
+Effect 10, the players' gunfire, has `$80` in `effect_wave`: noise with the
+gate closed. From a silent voice the model of the chip gives no output for
+it, against peaks of 0.18 to 0.25 for the other ten.
 
 Eleven effects, no music. `play_effect` gives each new effect the next of
 the three voices; `update_effects` plays eight pitches in a loop, two
@@ -157,8 +176,23 @@ the image writes the SID (register census).
 
 ## The listing's error rate
 
+On 24 December 2026 a checker that wrote none of the comments, on the
+model that wrote them (claude-opus-5-6), checked 60 of the listing's
+1,279 comments, drawn at random with seed 20261224. It found 14 wrong in a
+detail, 23.3 % (95 % interval 14.4 % to 35.4 %). All 14 were corrected,
+with some 20 others that repeated the same mistakes. The rate is far over
+the mark of one in 30, so an audit of the whole listing is recommended.
+
 ## Live tests
 
+- `test_ports.js` holds the pages to the game's code: the choice of
+  attacks (3,652 cases), the characters and colours of 11 landscapes, the
+  writes of 11 effects over 70 frames, the outcomes of the scenes and the
+  crash.
+- The landscapes were also compared pixel by pixel with whole frames of
+  waves 1, 3, 4, 6, 9 and 10: they differ only in the first line, which
+  the split hides, and the last line or two, which already show the
+  ground's colours.
 - The two-player port swap: each stick pushed right for 20 frames after a
   two-player start, from the hand-over and after a one-player jeep game.
 - Upgrades after a death with 10 and with 5 tokens.
