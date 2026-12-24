@@ -1,0 +1,254 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>On-Court Tennis (C64): graphics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.oct-cv{width:100%;height:auto;image-rendering:pixelated;display:block;background:#000;border-radius:4px}
+.oct-bar{display:flex;flex-wrap:wrap;gap:8px 14px;margin:0 0 14px;align-items:center;font-size:14px;color:var(--ink-soft)}
+.oct-bar label{display:inline-flex;align-items:center;gap:6px}
+.oct-bar input[type=range]{width:130px}
+.oct-under{margin:14px 0 0}
+.oct-out{font-size:15px;min-height:3.2em;margin:14px 0 0}
+.oct-tab{border-collapse:collapse;font-size:15px;width:100%}
+.oct-tab th,.oct-tab td{border-bottom:1px solid var(--line-soft);padding:6px 8px;text-align:left;vertical-align:middle}
+.oct-tab th{font-size:13px;color:var(--ink-mute);font-weight:700}
+.oct-wide{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.oct-meter{display:inline-block;height:10px;background:var(--cyan);border-radius:2px;margin-right:6px;vertical-align:middle}
+.oct-odds span{min-width:0}
+.oct-odds{display:flex;height:30px;border-radius:4px;overflow:hidden;font-size:13px;color:#fff;font-weight:700;margin:14px 0 0}
+.oct-odds span{display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap}
+.oct-net{background:#a33c2c}.oct-good{background:#2a8a4a}.oct-long{background:#a8761a}
+.oct-shots{display:flex;flex-wrap:wrap;gap:16px}
+.oct-shots figure{margin:0;flex:1 1 280px}
+.oct-shots img{width:100%;height:auto;image-rendering:pixelated;display:block;border-radius:4px}
+.oct-shots figcaption{font-size:14px;color:var(--ink-mute);margin-top:6px}
+section .plate+p,.oct-shots+p{margin-top:22px}
+.oct-pre{font-family:var(--fm);font-size:13px;background:var(--surface-2);border-radius:6px;padding:12px 14px;overflow-x:auto;white-space:pre;margin:0 0 1em;color:var(--ink)}
+@media(max-width:640px){.oct-tab .oct-meter{display:none}.oct-wide canvas{max-width:none;width:680px}.oct-tab{font-size:14px}.oct-tab th,.oct-tab td{padding:5px 4px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1984 · Gamestar</p>
+  <h1>Graphics</h1>
+  <p class="sub">Every picture of the players, and how eight sprites draw a whole match.</p>
+</header>
+<main class="wrap">
+<section id="cast">
+  <p class="fig">01 · The players</p>
+  <h2 class="t">Two sets of pictures for one pair of players</h2>
+  <p class="lede">Either player can be at either end. The game therefore holds everyone twice: larger and mostly from behind for the near end, smaller and mostly from the front for the far end.</p>
+  <div class="plate">
+    <div class="oct-bar"><label>Shirt <select id="oct-shirt"><option value="own">Yellow near, blue far</option><option value="swap">Blue near, yellow far</option></select></label></div>
+    <div class="oct-wide"><canvas class="oct-cv" id="oct-cast" width="560" height="420"></canvas></div>
+    <p class="cap">Every movement of the two players, at the game's own speed. The upper two rows are the near player and the lower two the far one.</p>
+  </div>
+  <p>All four characters share these pictures, so John serves with the same arm as Bjorn. Only the shirt colour tells the two players apart, and it belongs to player 1 or player 2 wherever he stands.</p>
+</section>
+
+<section id="heads">
+  <p class="fig">02 · Heads</p>
+  <h2 class="t">The players turn their heads to where they are running</h2>
+  <p class="lede">A player who runs left can look up, ahead, or down the court. The game does not hold a separate body for each.</p>
+  <div class="plate"><canvas class="oct-cv" id="oct-heads" width="420" height="190"></canvas><p class="cap">The near player runs right and left, three times his size on the screen of the game, and looks up, level, and down the court in turn.</p></div>
+  <p>Each head is a strip of 15 bytes. Before the picture is shown, <code>turn_near_head</code> writes the right strip over the top of the running sprite in memory. The far player has six strips of his own (<code>turn_far_head</code>).</p>
+</section>
+
+<section id="ball">
+  <p class="fig">03 · The ball</p>
+  <h2 class="t">Nine balls and nine shadows show how high the ball is</h2>
+  <p class="lede">The court is flat on the screen, so a ball in the air looks the same as one that is farther away. Its size and its shadow tell them apart.</p>
+  <div class="plate"><canvas class="oct-cv" id="oct-balls" width="420" height="130"></canvas><p class="cap">The ball at each of its nine sizes, at the greatest height for that size.</p></div>
+  <p>The shadow marks the ball's true place on the court, and the ball is drawn above it by its height. Every frame, <code>draw_ball_size</code> copies the rows for that height into the two sprites. Ahoy!'s reviewer called the shadow the principal guide to timing a stroke.</p>
+</section>
+
+<section id="bands">
+  <p class="fig">04 · The screen</p>
+  <h2 class="t">Four sprites draw both players' bodies</h2>
+  <p class="lede">The C64 has eight sprites, its movable pictures. The two players, their rackets, the ball, and its shadow need twelve.</p>
+  <div class="plate"><div class="oct-wide"><canvas class="oct-cv" id="oct-bands" width="860" height="400"></canvas></div><p class="cap">The screen as a serve begins, with a line at each place where the game changes the video chip's settings. The same four sprites are the far player above the lines and the near player below them.</p></div>
+  <p>While the picture is drawn from top to bottom, the game interrupts itself four or five times a frame. Once the beam has passed the far player's upper half, <code>show_near_top</code> moves two of his sprites down to the near player. When it has passed his legs, <code>show_near_legs</code> does the same with the other two.</p>
+  <p>The interrupts also change colours. Above the edge of the wall the background is black for the scoreboard, and below it is green for the court (<code>start_court_band</code>). That is why grass, clay, and hard court are all green: the game tells them apart only with the border.</p>
+  <p>The court is 70 characters wide and the screen shows 40. The window follows the near player, and moves the far player, the ball, and the lines of the court along with it (<code>scroll_vertically</code>, <code>scroll_sideways</code>).</p>
+</section>
+
+<section id="spare">
+  <p class="fig">05 · Left over</p>
+  <h2 class="t">Secret: a racket that the game never shows</h2>
+  <div class="plate"><canvas class="oct-cv" id="oct-spare" width="420" height="80"></canvas><p class="cap">Left: the unused shape, <code>near_spare_racket</code>. Right: the rackets that the game uses for the serve.</p></div>
+  <p>One racket sits among the near player's pictures without a part to play, just before the first frame of the serve. It is drawn as a bare outline without strings, which could be a racket seen in a fast swing.</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script>
+/* oct-kit */
+// Drawing from the listing's memory: the court map as the game colours it, both players, their
+// rackets and the ball. All places are on the whole court, 560 by 224 pixels: a sprite's x less 30
+// plus 120, its line less 54 with the scroll taken out, as the court stands when play begins.
+const OK = { M: null };
+(function () {
+  const RGB = C64.PAL.map((h) => [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16))), cache = new Map();
+  OK.ready = C64.load('listing.json').then((L) => { OK.M = L.ram; return OK; });
+  OK.mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  OK.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  OK.sprite = (at, rows, col) => {
+    const k = at + '/' + rows + '/' + col; if (cache.has(k)) return cache.get(k);
+    const M = OK.M, c = OK.mk(24, rows), g = c.getContext('2d'), im = g.createImageData(24, rows);
+    for (let y = 0; y < rows; y++) for (let x = 0; x < 12; x++) {
+      const v = M[at + y * 3 + (x >> 2)] >> 6 - 2 * (x & 3) & 3; if (!v) continue;
+      const q = RGB[v === 1 ? 9 : v === 2 ? col : 10];
+      for (const d of [0, 1]) { const o = (y * 24 + x * 2 + d) * 4; im.data.set([q[0], q[1], q[2], 255], o); }
+    }
+    g.putImageData(im, 0, 0); cache.set(k, c); return c;
+  };
+  // four sprites, as sprites 2 to 5 stand; 2 and 3 in the shirt colour, 4 and 5 in white
+  OK.near = (g, p, x, y, col) => { for (let i = 0; i < 4; i++) g.drawImage(OK.sprite(0x4000 + (p + i) * 64, 21, i > 1 ? 1 : col), x + (i & 1) * 24, y + (i >> 1) * 21); };
+  OK.far = (g, a, x, y, col) => { for (let i = 0; i < 4; i++) g.drawImage(OK.sprite(a + i * 48, 16, i > 1 ? 1 : col), x + (i & 1) * 24, y + (i > 1 ? 21 : 5)); };
+  OK.racket = (g, p, x, y) => g.drawImage(OK.sprite(0x4000 + p * 64, 21, 0), x, y);
+  OK.size = (h) => h < 2 ? 0 : h < 10 ? 1 : h < 35 ? 2 : h < 45 ? 3 : h < 60 ? 4 : h < 70 ? 5 : h < 80 ? 6 : h < 90 ? 7 : 8;
+  OK.ball = (g, x, y, h) => {
+    const M = OK.M, n = OK.size(h);
+    g.fillStyle = C64.PAL[11]; for (let r = 0; r < 5; r++) for (let i = 0; i < 8; i++) if (M[0x1E58 + n * 5 + r] >> 7 - i & 1) g.fillRect(x + i, y + r + 1, 1, 1);
+    g.fillStyle = C64.PAL[7]; for (let r = 0; r < 7; r++) for (let i = 0; i < 8; i++) if (M[0x1E12 + n * 7 + r] >> 7 - i & 1) g.fillRect(x + i, y - h + r, 1, 1);
+  };
+  // the scoreboard is wiped, as the game wipes it; asSaved leaves the score that the disk holds
+  OK.court = (asSaved) => {
+    const M = OK.M.slice(), at = 0x1000, c = OK.mk(560, 216), g = c.getContext('2d'), im = g.createImageData(560, 216);
+    if (!asSaved) { for (let i = 25; i < 34; i += 2) M[at + 280 + i] = M[at + 350 + i] = 0; M[at + 280 + 34] = 18; }
+    for (let r = 0; r < 27; r++) for (let q = 0; q < 70; q++) {
+      const code = M[at + r * 70 + q], col = r < 7 ? M[0x17A8 + r * 70 + q] : 8, wall = r < 6;
+      for (let y = 0; y < 8; y++) { const b = M[0x4000 + code * 8 + y];
+        for (let x = 0; x < 8; x++) {
+          let v; if (col & 8) { const p = b >> 6 - (x & 6) & 3; v = [wall ? 0 : 5, 1, wall ? 12 : 7, col & 7][p]; } else v = b >> 7 - x & 1 ? col : wall ? 0 : 5;
+          const o = ((r * 8 + y) * 560 + q * 8 + x) * 4; im.data.set([RGB[v][0], RGB[v][1], RGB[v][2], 255], o); } }
+    }
+    g.putImageData(im, 0, 0); return c;
+  };
+  // the ball's own place on the court, for a ball whose court has been scrolled up S lines
+  OK.at = (B, S) => ({ x: B.x / 128 + 90 + (B.sx - 64) * 2, y: (B.y >> 8) + S - 54, h: (B.h & 0x8000 ? 0 : B.h >> 8) });
+  // the near player's strokes, from near_forehand_frames and the others: body, racket, the racket's
+  // place from his, and how many of his steps (two frames each) the picture stays
+  OK.swing = {
+    forehand: [[0xCC, 0xB2, -12, 10, 2], [0xC8, 0x51, -20, -9, 4], [0xCC, 0xB2, -12, 10, 2], [0xD0, 0xC7, 38, 19, 3], [0xD4, 0x52, 46, -10, 3], [0xD8, 0x51, -2, -15, 6]],
+    backhand: [[0xB7, 0xC7, 24, 19, 2], [0xB3, 0x52, 24, -3, 4], [0xB7, 0xC7, 24, 19, 2], [0xBB, 0xB2, -12, 11, 3], [0xBF, 0xB0, -20, -4, 3], [0xC3, 0x52, 25, -15, 6]],
+    serve: [[0x96, 0xAE, -8, 21, 3], [0x9A, 0xAF, -16, 0, 4], [0x9E, 0xB0, -2, -14, 4], [0xA2, 0xB1, 26, -15, 3], [0xA6, 0xAE, 28, 12, 3], [0xAA, 0xB2, -8, 4, 7]],
+  };
+  // runs fn(dt in frames) sixty times a second while the canvas is on the screen
+  OK.loop = (cv, fn) => {
+    let on = false, last = 0;
+    new IntersectionObserver((e) => { on = e[0].isIntersecting; last = 0; if (on) requestAnimationFrame(go); }).observe(cv);
+    function go(t) { if (!on) return; const d = last ? Math.min(6, (t - last) * 60 / 1000) : 1; last = t; fn(d); requestAnimationFrame(go); }
+  };
+  // a court wider than the screen starts at its middle
+  addEventListener('load', () => document.querySelectorAll('.oct-wide').forEach((b) => { if (b.querySelector('canvas')) b.scrollLeft = (b.scrollWidth - b.clientWidth) / 2; }));
+  OK.fail = (ids, e) => { console.error(e); ids.forEach((i) => { const n = document.getElementById(i); if (n) n.textContent = 'This needs the site\'s shared scripts and listing.json, which did not load.'; }); };
+})();
+// end of oct-kit
+</script>
+<script>
+(function () {
+  'use strict';
+  const $ = (i) => document.getElementById(i);
+  if (typeof C64 === 'undefined') return;
+  OK.ready.then(() => { cast(); heads(); balls(); bands(); spare(); }).catch((e) => console.error(e));
+  const seq = (b, r, n) => b.map((x, i) => [x, r[i][0], r[i][1], r[i][2], n]);
+  // body, racket and its place, and steps of two frames, from the routines that show each
+  const NEAR = {
+    'Stands': [[0x35, 0x51, 2, 6, 11], [0x39, 0x51, 8, 6, 11], [0x35, 0x51, 2, 6, 11], [0x3D, 0x51, -4, 6, 11]].map((q) => [q[0], q[1], q[2], q[3] - 6, q[4]]),
+    'Runs right': seq([0x41, 0x45, 0x49, 0x4D], [[0x52, 48, -6], [0x52, 44, -4], [0x52, 40, -3], [0x52, 44, -4]], 4),
+    'Runs left': seq([0x53, 0x57, 0x5B, 0x5F], [[0x51, 8, -3], [0x51, 2, -4], [0x51, -4, -5], [0x51, 2, -4]], 4),
+    'Runs up': seq([0x63, 0x67, 0x6B, 0x67, 0x63, 0x6F, 0x73, 0x77, 0x73], [[0x7B, 40, -2], [0x7B, 42, -6], [0x7B, 42, -8], [0x7B, 42, -6], [0x7B, 40, -2], [0x7B, 38, 0], [0x7B, 38, 1], [0x7B, 40, 3], [0x7B, 38, 1]], 2),
+    'Runs down': seq([0x7D, 0x81, 0x85, 0x81, 0x7D, 0x89, 0x8D, 0x91, 0x8D], [[0x7C, -6, 0], [0x7C, -6, 1], [0x7C, -8, 3], [0x7C, -6, 1], [0x7C, -6, 0], [0x7C, -8, -1], [0x7C, -10, -6], [0x7C, -10, -8], [0x7C, -10, -6]], 2),
+    'Serve and smash': OK.swing.serve, 'Forehand': OK.swing.forehand, 'Backhand': OK.swing.backhand,
+  };
+  const FAR = {
+    'Stands': [[0x8000, 0x34, 20, 11, 11], [0x80C0, 0x34, 26, 11, 11], [0x8000, 0x34, 20, 11, 11], [0x8180, 0x34, 15, 11, 11]],
+    'Runs right': seq([0x8240, 0x8300, 0x83C0, 0x8480], [[0x34, 44, 8], [0x34, 42, 8], [0x34, 36, 9], [0x34, 42, 8]], 4),
+    'Runs left': seq([0x8540, 0x8600, 0x86C0, 0x8780], [[0xE1, 8, 9], [0xE2, 4, 8], [0xE3, 3, 7], [0xE2, 4, 8]], 4),
+    'Runs down': seq([0x8840, 0x8900, 0x89C0, 0x8900, 0x8840, 0x8A80, 0x8B40, 0x8C00, 0x8B40], [[0xE0, -4, 7], [0xE0, -4, 8], [0xE0, -4, 9], [0xE0, -4, 8], [0xE0, -4, 7], [0xE0, -6, 6], [0xE0, -8, 4], [0xE0, -8, 1], [0xE0, -8, 4]], 2),
+    'Runs up': seq([0x8CC0, 0x8D80, 0x8E40, 0x8D80, 0x8CC0, 0x8F00, 0x8FC0, 0x9080, 0x8FC0], [[0xDF, 40, 7], [0xDF, 42, 4], [0xDF, 42, 2], [0xDF, 42, 4], [0xDF, 40, 7], [0xDF, 38, 8], [0xDF, 38, 9], [0xDF, 40, 10], [0xDF, 38, 9]], 2),
+    'Smash': [[0x9140, 0xE4, 25, 21, 3], [0x9200, 0xE4, 32, 11, 5], [0x92C0, 0x34, 30, -5, 4], [0x9380, 0xE5, 0, -8, 3], [0x9440, 0xE4, 14, 17, 3], [0x9500, 0xDD, 20, 19, 7]],
+    'Backhand': [[0x9680, 0xE7, 24, 0, 2], [0x95C0, 0xE6, 0, 0, 4], [0x9680, 0xE7, 24, 0, 2], [0x9740, 0xDD, 40, 20, 3], [0x9800, 0xDE, 4, 18, 3], [0x98C0, 0xDC, -2, 5, 6]],
+    'Forehand': [[0x9A40, 0xE8, -16, 0, 2], [0x9980, 0x34, 36, 0, 4], [0x9A40, 0xE8, -16, 0, 2], [0x9B00, 0xDE, -16, 20, 3], [0x9BC0, 0xDD, 20, 19, 3], [0x9C80, 0x34, 26, 4, 6]],
+  };
+  const at = (s, t) => { const n = s.reduce((a, q) => a + q[4], 0); let f = t / 2 % n; for (const q of s) { if (f < q[4]) return q; f -= q[4]; } return s[0]; };
+  function cast() {
+    const cv = $('oct-cast'), g = C64.canvas(cv, 560, 420); let t = 0;
+    OK.loop(cv, (d) => {
+      t += d; const swap = $('oct-shirt').value === 'swap'; g.fillStyle = C64.PAL[5]; g.fillRect(0, 0, 560, 420); g.font = '11px Lato,sans-serif'; g.textAlign = 'center';
+      [[NEAR, 0, swap ? 6 : 7], [FAR, 210, swap ? 7 : 6]].forEach(([set, top, col], far) => Object.entries(set).forEach(([name, s], i) => {
+        const x = (i % 4) * 140 + 44, y = top + (i >> 2) * 105 + 24, q = at(s, t);
+        (far ? OK.far : OK.near)(g, q[0], x, y, col); OK.racket(g, q[1], x + q[2], y + q[3]);
+        g.fillStyle = '#fff'; g.fillText(name, (i % 4) * 140 + 70, y + 76);
+      }));
+    });
+  }
+  function heads() {
+    // turn_near_head writes 15 bytes, five rows from row 2, into one sprite of the running shape:
+    // the right half of shape $41 (at $5086) and the left half of shape $53 (at $54C6)
+    const cv = $('oct-heads'), g = C64.canvas(cv, 420, 190), LOOK = ['up the court', 'straight on', 'down the court']; let t = 0;
+    OK.loop(cv, (d) => {
+      t += d; const k = (t / 75 | 0) % 3; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = C64.PAL[5]; g.fillRect(0, 0, 420, 190);
+      [0, 1].forEach((left) => {
+        const p = (left ? NEAR['Runs left'] : NEAR['Runs right'])[(t / 8 | 0) % 4], head = left ? 5 - k : k, x = (left ? 210 : 0) / 3 + 10, hx = x + (left ? 0 : 24);
+        g.setTransform(3, 0, 0, 3, 0, 0); g.imageSmoothingEnabled = false; OK.near(g, p[0], x, 6, 7);
+        g.fillStyle = C64.PAL[5]; g.fillRect(hx, 8, 24, 5); g.drawImage(OK.sprite(0x2C88 + head * 15, 5, 7), hx, 8);
+      });
+      g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#fff'; g.font = '700 14px Lato,sans-serif'; g.textAlign = 'center'; g.fillText('He looks ' + LOOK[k], 210, 178);
+    });
+  }
+  function balls() {
+    const g = C64.canvas($('oct-balls'), 420, 130); g.fillStyle = C64.PAL[5]; g.fillRect(0, 0, 420, 130);
+    [1, 9, 34, 44, 59, 69, 79, 89, 100].forEach((h, i) => OK.ball(g, 20 + i * 44, 114, h));
+  }
+  function bands() {
+    // as a serve begins from the near end: the court stands 27 lines up and the window at x 128
+    const g = C64.canvas($('oct-bands'), 860, 400), scr = OK.mk(320, 200), q = scr.getContext('2d');
+    q.fillRect(0, 0, 320, 200); q.drawImage(OK.court(), -128, -23);
+    OK.far(q, 0x8000, 40, 2, 6); OK.racket(q, 0x34, 60, 13); OK.near(q, 0x96, 154, 151, 7); OK.racket(q, 0xAE, 146, 172);
+    g.imageSmoothingEnabled = false; g.fillStyle = '#23262d'; g.fillRect(0, 0, 860, 400); g.drawImage(scr, 0, 0, 640, 400);
+    g.font = '15px Lato,sans-serif'; g.textBaseline = 'middle';
+    [[75, 40, 'Black becomes green'], [87, 74, 'His top becomes yours'], [95, 108, 'His legs become yours'], [250, 380, 'The frame\'s work starts']].forEach(([line, ty, name]) => {
+      const y = Math.min(398, (line - 50) * 2); g.strokeStyle = C64.PAL[7]; g.lineWidth = 2; g.beginPath(); g.moveTo(0, y); g.lineTo(640, y); g.lineTo(662, ty); g.stroke();
+      g.fillStyle = '#fff'; g.fillText(name, 668, ty);
+    });
+  }
+  function spare() {
+    const g = C64.canvas($('oct-spare'), 420, 80); g.fillStyle = C64.PAL[5]; g.fillRect(0, 0, 420, 80); g.save(); g.scale(2, 2);
+    OK.racket(g, 0x95, 14, 8); [0xAE, 0xAF, 0xB0, 0xB1, 0xB2].forEach((p, i) => OK.racket(g, p, 64 + i * 28, 8)); g.restore();
+  }
+})();
+</script>
