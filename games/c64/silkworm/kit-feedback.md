@@ -1,41 +1,38 @@
 # Silkworm — kit feedback
 
-Written in the retrospective (`kit/skills/core/80-retro`). Which skill text
-changed what the run did, what the skills and kit got wrong or left out,
-what was changed, what needs a maintainer's decision, what cost the most
-time, operating system and tool versions.
-
 ## Skill text that changed what I did
 
-<up to five lines, the one that mattered most first, each written as
-- `<skill folder>`: "<words copied exactly from the passage>": what you did, or did not do, because of it
-or the one line "None." (80-retro, step 1). check_docs.py fails while this placeholder is here,
-once game.json has a tier (80-retro, step 7) and on any pull request.>
+- `70-minisite`: "A bug only a forced setup has shown": the stray bullets had only crashed a game with its lives topped up, so I wrote a player that uses the joystick alone until it met the crash itself, and the page replays that game.
+- `70-minisite`: "Show the thing the widget is about": the scenes run the game's own objects, where I had planned diagrams of the goose and the attack list.
+- `75-review`: "calls a block of shapes, rooms or tunes": the third boss was a line in the notes until I spawned its records and saw it fly.
 
 ## What was changed in the kit
 
-<one line per change: the file and what it now says. For a change that
-carries a lesson, name its file in `kit/lessons/` and stop there: the
-lesson is told once, in that file. Any other change (a script, a path,
-the site) says why here. Text added to a core skill also names the other
-game folder where it would have mattered, as games/<platform>/<slug>
-(80-retro, step 3).>
+Nothing.
 
 ## Candidates
 
-<a silent failure no other game could be named for (80-retro, step 3),
-one paragraph each: what went wrong unnoticed, how it was caught, and
-what the skill would say. The next run that meets it makes the edit.
-"None." if there were none.>
+A replay of recorded inputs through `kit/c64/machine.js` differs when it is
+fed a frame at a time from when it is fed twelve frames at a time, because
+`runFrames` runs an instruction past its target and the overshoots add up.
+A replay that must land on one interrupt has to use the same chunks as the
+recording. It showed itself here as a crash that would not come back.
+
+A sound table's waveform byte with bit 0 clear is a silent effect. The
+register census listed the write and nothing pointed at it. Rendering each
+effect through the site's model and looking at its peak takes a minute and
+finds it.
 
 ## Maintainer asks
 
-<one bullet per ask. Filed: "- #123: the ask in one line". Not filed (no
-yes, or no way to reach the repository): "- **The ask, in one line.** The
-problem, what it cost, what to change and where", which the repository
-files when the pull request merges. Prose around the bullets is free;
-check_docs.py checks the bullets.>
+- **Let `sid.js` report an effect that makes no sound.** Silkworm's gunfire effect writes `$80`, noise with the gate closed, and the run described it as a normal effect until its button stayed silent. A small script beside `site/lib/sid.js` that renders each tune or effect of a page's driver and prints its peak would show it. It would go in `kit/scripts`, named in `kit/skills/c64/steps` under "The sound".
 
 ## What cost the most time
 
-<one sentence: the single change to the kit that would have saved the most time>
+An input-only player for the simulator in the kit, with save, look-ahead and restore, would have saved the most: every action game needs one to show that a bug is within a player's reach.
+
+## Operating system and tools
+
+Ubuntu 24.04 in a cloud container without a display: vice-mcp v4.0.0 passed
+its emulator check, and needed some runtime libraries unpacked from the
+distribution's packages into `tools/`.

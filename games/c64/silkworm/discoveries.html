@@ -56,7 +56,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .sw-tapes{display:grid;gap:6px}.sw-row{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:center;font-size:13px}
 .sw-row canvas{width:100%;image-rendering:pixelated;border-radius:4px}
 .sw-range{width:100%}
-@media(max-width:560px){.sw-cell{width:50px;height:48px}}
+@media(max-width:560px){.sw-narrow tr{display:flex;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line-soft)}.sw-narrow td{border:0}.sw-narrow tr:first-child{display:none}.sw-narrow .sw-att{flex-basis:100%}#sw-hard td{white-space:nowrap}#sw-hard td span{display:none!important}.sw-row{grid-template-columns:1fr}.sw-cell{width:50px;height:48px}}
 </style>
 <!-- tabs -->
 <header class="hero">
@@ -70,15 +70,16 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">Secret: a whole third boss is on the disk, and no wave sends it</h2>
   <p class="lede">The gunship and the giant tank take turns at the end of the waves. There is a third boss that nobody has met in play.</p>
   <div class="plate" id="sw-cutboss"><canvas class="sw-screen" width="320" height="232" role="img" aria-label="The game's screen"></canvas><div class="sw-bar"><button type="button" data-go="x" aria-pressed="false">Show it again</button><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div><p class="sw-stat" aria-live="polite">Loading the game…</p><p class="cap">The end of wave 1 with the third boss in place of the gunship. Its three parts are made from the game's own records and flown by the game's own routine. The helicopter cannot be hurt.</p></div>
-  <p>It has the head of the goose on a body of two balls, the same balls that carry clouds in later waves. Its parts are described in <code>record_cut_boss</code>, right behind those of the tank, and its behaviour is complete in <code>update_cut_boss</code>. It flies in, moves to and fro, and every 80 frames fires a homing shot and a bouncing bomb.</p>
-  <p>The routine does one thing that the other bosses do not: it holds the helicopter at one height, line 100, for as long as the boss is there. <code>start_boss</code> looks only at whether the wave is odd or even, and brings the gunship or the tank. It has no third case.</p>
+  <p>It has the head of the goose on a body of two balls, the same balls that carry clouds in later waves. Its parts are described in <code>record_cut_boss</code>, right behind those of the tank, and its behaviour is complete in <code>update_cut_boss</code>. It flies in, moves to and fro, and every 80 frames fires an aimed shot and a bouncing bomb.</p>
+  <p>The routine does one thing that the other bosses do not: it holds the helicopter at one height, line 100, for as long as the boss is there. The boss flies at line 100 itself, so its aimed shots cross the sky at the same height too. That is more than <a href="graphics.html#screen">the eight sprites</a> can show side by side, and the one left over is the boss's head, which keeps vanishing.</p>
+  <p><code>start_boss</code> looks only at whether the wave is odd or even, and brings the gunship or the tank. It has no third case.</p>
 </section>
 <section id="crash">
   <p class="fig">02 · A crash</p>
   <h2 class="t">Bug: the helicopter's own bullet can break the game</h2>
-  <p class="lede">Now and then a bullet writes over the program instead of the sky. The game below was doing well until then.</p>
-  <div class="plate" id="sw-crash"><canvas class="sw-screen" width="320" height="232" role="img" aria-label="The game's screen"></canvas><div class="sw-bar"><button type="button" id="sw-cplay" disabled>▶ Play the game up to the crash</button><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div><p class="sw-stat" aria-live="polite">Loading the game…</p><p class="cap">A game of seven and a half minutes, played with the joystick alone. The first seven run fast, and the last fifteen seconds at normal speed.</p></div>
-  <p>The helicopter's bullets are drawn as characters in the sky. To rub one out again, the game keeps the address where it was drawn, in two halves. When <code>make_heli_bullet</code> creates a bullet, it announces the bullet first and fills in the second half of its address afterwards.</p>
+  <p class="lede">Now and then a bullet writes over the program instead of the sky.</p>
+  <div class="plate" id="sw-crash"><canvas class="sw-screen" width="320" height="232" role="img" aria-label="The game's screen"></canvas><div class="sw-bar"><button type="button" id="sw-cplay" disabled>▶ Play the game up to the crash</button><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div><p class="sw-stat" aria-live="polite">Loading the game…</p><p class="cap">A real game of seven and a half minutes, played with the joystick alone, that was going well. The first seven run fast, and the last fifteen seconds at normal speed.</p></div>
+  <p>The helicopter's bullets are drawn as characters in the sky. To rub one out again, the game keeps the address where it was drawn, in two halves. When <code>make_heli_bullet</code> creates a bullet, it marks the bullet as ready before the second half of its address is filled in.</p>
   <p>The routine that draws the bullets runs on an interrupt, a signal that breaks into the program at a fixed point of every frame. Usually the main program has finished its work by then. In a crowded frame it has not, and the interrupt can fall between those two steps. It then finds a bullet whose address is half its own and half left over from earlier work. One frame later the game rubs the bullet out, and the leftover address points into the program itself.</p>
   <p>What happens next depends on the byte that was hit. In this game it was the very instruction that fills in the address, so the following bullets went astray as well. One of them landed in <code>main_loop</code>, and three seconds later the processor met a byte that is not an instruction and stopped.</p>
 </section>
@@ -87,7 +88,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">Bug: the players' guns make no sound of their own</h2>
   <div class="plate"><div id="sw-guns"></div><p class="cap">Four shots of the helicopter. The first button is silent, as in the game.</p></div>
   <p>Every shot does start a sound effect, number 10, which has its own eight pitches. A voice of the sound chip only starts a note when a certain bit, the gate, is set. The entry for this effect in <code>effect_wave</code> is <code data-nolink>$80</code>, which chooses noise and leaves the gate closed. All the other effects have it open.</p>
-  <p>The shot is not quite without effect. It takes a voice away from whatever was using it, so a burst of fire cuts explosions short, and in their dying noise the pitch of the shots can be heard.</p>
+  <p>The shot is not quite without effect. It takes a voice away from whatever was using it, so a burst of fire cuts explosions short. The explosion fades out at the pitch of the shot, which is all there is to hear of the gun.</p>
 </section>
 <section id="extra">
   <p class="fig">04 · Lives</p>
@@ -99,8 +100,9 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section id="permanent">
   <p class="fig">05 · Upgrades</p>
   <h2 class="t">Secret: ten tokens make double fire permanent, and fifteen the speed</h2>
+  <div class="plate" id="sw-permanent"><canvas class="sw-screen" width="320" height="232" role="img" aria-label="The game's screen"></canvas><div class="sw-bar"><button type="button" data-go="10" aria-pressed="false">With ten tokens</button><button type="button" data-go="5" aria-pressed="false">With five tokens</button><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div><p class="sw-stat" aria-live="polite">Loading the game…</p><p class="cap">A helicopter with double fire flies into a formation, loses a life and comes back firing. Double fire shows as bullets in pairs.</p></div>
   <p>Losing a life takes away both upgrades. The game also counts every token a player has ever taken, in <code>pickups</code>, and a lost life does not touch that count. From the tenth token on, <code>apply_pickups</code> gives the player double fire in every frame, and from the fifteenth the speed as well.</p>
-  <p>For such a player the loss lasts a fiftieth of a second. The gauge beside the score shows how far the count has come, which is the only sign the game gives. Ten tokens are ten finished geese, or five that were <a href="how-it-works.html#goose">broken in time</a>.</p>
+  <p>For such a player the loss lasts a fiftieth of a second. The little gauge under the score fills as the count grows, which is the only sign the game gives. Ten tokens are ten finished geese, or five that were <a href="how-it-works.html#goose">broken in time</a>.</p>
 </section>
 <section id="ports">
   <p class="fig">06 · Two players</p>
@@ -112,20 +114,21 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section id="steer">
   <p class="fig">07 · Bosses</p>
   <h2 class="t">Secret: the jeep's joystick steers the gunship</h2>
-  <div class="plate" id="sw-gunship"><canvas class="sw-screen" width="320" height="232" role="img" aria-label="The game's screen"></canvas><div class="sw-bar"><span id="sw-jhold" style="display:contents"><button type="button" data-hold="0">Jeep's stick at rest</button><button type="button" data-hold="4">Jeep's stick left</button><button type="button" data-hold="8">Jeep's stick right</button></span><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div><p class="sw-stat" aria-live="polite">Loading the game…</p><p class="cap">The boss of wave 1 with both players in the game. The helicopter keeps still, and neither player can be hurt.</p></div>
+  <div class="plate" id="sw-gunship"><canvas class="sw-screen" width="320" height="232" role="img" aria-label="The game's screen"></canvas><div class="sw-bar"><span id="sw-jhold" style="display:contents"><button type="button" data-hold="0" aria-pressed="true">Jeep's stick at rest</button><button type="button" data-hold="4">Jeep's stick left</button><button type="button" data-hold="8">Jeep's stick right</button></span><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div><p class="sw-stat" aria-live="polite">Loading the game…</p><p class="cap">The boss of wave 1 with both players in the game. The helicopter keeps still, and neither player can be hurt. In the game the sky is black by now.</p></div>
   <p>The gunship is meant to follow the helicopter's height, and with the jeep's stick at rest it does. The routine that chooses its direction, <code>move_gunship_height</code>, looks at the jeep's joystick afterwards and lets it have the last word: left sends the gunship up, and right sends it down.</p>
   <p>So a jeep player who pushes right brings the boss down to the ground, and one who pushes left keeps it in the sky, where the jeep's angled shots reach it. The boss thinks again only once every 92 frames, nearly two seconds, so the stick has to be held.</p>
 </section>
 <section id="list">
   <p class="fig">08 · Attacks</p>
   <h2 class="t">Secret: the last three waves replay the attacks of waves 1, 3 and 4</h2>
-  <div class="plate"><div class="sw-tapes" id="sw-tapes"></div><p class="cap">The first twelve rows of <code>attack_list</code>, 17 attacks to a row. The label says which waves start in the row, and the faded rows are never reached.</p></div>
-  <p>Each of the first eight waves has a row of <a href="how-it-works.html#list">the attack list</a> to itself. The list goes on after them, with attacks for at least three waves more. Waves 9, 10 and 11 do not use those rows. Their entries in <code>attack_offset</code> point back to the rows of waves 1, 3 and 4.</p>
-  <p>The last waves are still the hardest, because they <a href="how-it-works.html#harder">send the old attacks</a> two or three times as often.</p>
+  <div class="plate"><div class="sw-tapes" id="sw-tapes"></div><p class="cap">The first twelve rows of <code>attack_list</code>, 17 attacks to a row. The first eight waves have a row each. The bars under the pictures show where waves 9, 10 and 11 read, and the faded rows are never reached.</p></div>
+  <p>Each of the first eight waves has a row of <a href="how-it-works.html#list">the attack list</a> to itself. The list goes on after them, with attacks for at least three waves more. Waves 9, 10 and 11 do not use those rows. Their entries in <code>attack_offset</code> point back into the rows of waves 1, 3 and 4.</p>
+  <p>Wave 9 therefore meets what wave 1 met, one place further on. Waves 10 and 11 start partway through the row of wave 3 and run on into that of wave 4. What makes the old attacks harder now is <a href="how-it-works.html#harder">the speed of the aimed shots</a>.</p>
 </section>
 <section id="turret">
   <p class="fig">09 · Attacks</p>
   <h2 class="t">Bug: once the turret is shot, the game believes it is still there</h2>
+  <div class="plate" id="sw-turretflag"><canvas class="sw-screen" width="320" height="232" role="img" aria-label="The game's screen"></canvas><div class="sw-bar"><button type="button" data-go="shoot" aria-pressed="false">Shoot the turret</button><button type="button" data-go="leave" aria-pressed="false">Let it leave</button><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div><p class="sw-stat" aria-live="polite">Loading the game…</p><p class="cap">Wave 4, with the turret sent again every second or so once it has gone. The helicopter cannot be hurt.</p></div>
   <p>In waves 4 and 10 a turret can roll in from behind, one at a time. When it arrives the game sets a flag, <code>turret_out</code>, and clears it when the turret rolls away again. It forgets to clear the flag when the turret is destroyed.</p>
   <p>The game then holds back every other turret until the flash that announces the boss. A player who shoots the first one is rid of them for the wave, and one who lets it leave may meet a second.</p>
 </section>
@@ -198,6 +201,51 @@ const silk = {
   },
 };
 // end of sw-game
+/* sw-perm */
+// The helicopter, with double fire and a count of tokens, flies into a formation without firing,
+// loses a life, and fires again when it is back.
+function permanent(ram, tokens) {
+  const m = silk.start(ram, 0, 'heli');
+  let n = 0, back = 0;
+  m.lost = false;
+  silk.each(m, () => {
+    if (!n++) { silk.clear(m); m.ram[0x4497] = tokens; m.ram[0x2F1F] = 1; m.ram[0x4F16] = 3; }
+    m.ram[0x7DB2] = 255; m.ram[0x4771] = 64;
+    const dead = silk.type(m, 1) !== 1;
+    if (dead) { m.lost = true; back = 0; } else back++;
+    if (!m.lost && n > 130 && m.ram[0x7D92] === 0xFF && !silk.find(m, 0x30)) { m.ram[0x7D92] = 1; m.ram[0x7D8E] = 1; m.ram[0x7D96] = 5; m.ram[0x7D9A] = 3; }
+    const t = silk.find(m, 0x30);
+    if (!m.lost) silk.stick(m, t ? silk.steer(m, 150, silk.y(m, t)) : silk.steer(m, 80, 115) | (n < 130 && n & 2 ? 16 : 0));
+    else { if (t && silk.x(m, t) < 200 && back < 5) silk.clear(m); silk.stick(m, silk.steer(m, 80, 115) | (n & 2 ? 16 : 0)); }
+    return 0;
+  });
+  return m;
+}
+// end of sw-perm
+/* sw-turret */
+// Wave 4's turret attack sent again and again. shoot: bomb the turret as soon as it has opened;
+// otherwise keep out of its way until it leaves. m.tries counts the turrets sent in vain.
+function turret(ram, shoot) {
+  const m = silk.start(ram, 3, 'heli');
+  let n = 0, wait = 0;
+  m.tries = 0; m.seen = 0; m.shot = false;
+  silk.safe(m);
+  silk.each(m, () => {
+    if (!n++) silk.clear(m);
+    m.ram[0x7DB2] = 255; m.ram[0x4771] = 64;
+    const t = silk.find(m, 0x21, 0x22, 0x23, 0x24, 0x25);
+    if (t && !m.on) m.seen++;
+    if (!t && m.on && m.ram[0x6F5B]) m.shot = true;
+    m.on = !!t;
+    wait = t || silk.find(m, 0x0D) ? 0 : wait + 1;
+    if (wait === 60) { if (m.ram[0x6F5B]) m.tries++; m.ram[0x7D92] = 18; m.ram[0x7D8E] = 1; m.ram[0x7D96] = 1; wait = 0; }
+    const aim = shoot && t && silk.type(m, t) === 0x23;
+    silk.stick(m, aim ? silk.steer(m, 40, 168) | (n & 2 ? 16 : 0) : silk.steer(m, 200, 100));
+    return 0;
+  });
+  return m;
+}
+// end of sw-turret
 /* sw-cut */
 // The three records of the boss that the game never spawns, spawned at the end of wave 1 in place
 // of the gunship: the game still has the routine that flies them (update_cut_boss, type $3F).
@@ -364,11 +412,16 @@ function stage(id, o) {
 // end of sw-ui
 
 const $ = (i) => document.getElementById(i);
-stage('sw-cutboss', { first: 'x', make: (ram) => cutBoss(ram), tell: (m, n) => n < 40 ? 'The landscape stands and something comes in from the right.' : ['The third boss.', n > 1500] });
+stage('sw-cutboss', { first: 'x', make: (ram) => cutBoss(ram), tell: (m, n) => n < 40 ? 'Something comes in from the right.' : ['The third boss.', n > 1500] });
 stage('sw-life', { first: 'on', make: (ram, go) => life(ram, go === 'on'), tell: (m, n, go) => {
   const s = m.ram[0x66CF] >> 4, past = m.ram[0x66CF] >= 5, score = [m.ram[0x66CF], m.ram[0x66CE]].map((b) => b.toString(16).padStart(2, '0')).join('').replace(/^0+/, '') + '00';
   const spare = (m.ram[0x4F16] & 3) - 1;
   return [score.replace(/(\d)(?=(\d{3})+$)/g, '$1,') + ' points, ' + (spare ? 'one spare life' : 'no spare life') + '.' + (past ? (spare ? ' The extra life has arrived.' : ' Nothing happens.') : ''), n > 420];
+} });
+stage('sw-permanent', { first: '10', make: (ram, go) => permanent(ram, +go), tell: (m, n) => [!m.lost ? 'Double fire is on.' : silk.type(m, 1) !== 1 ? 'A life is lost.' : m.ram[0x2F1F] ? 'Back, and double fire is still on.' : 'Back with a single gun.', n > 640] });
+stage('sw-turretflag', { first: 'shoot', make: (ram, go) => turret(ram, go === 'shoot'), tell: (m, n, go) => {
+  if (m.shot) return ['The turret is shot. Turrets sent since, in vain: ' + m.tries + '.', m.tries > 7];
+  return [m.on ? 'Turret number ' + m.seen + ' is here.' : m.seen ? 'It has left. The next one is on its way.' : 'The first turret is on its way.', m.seen > 3];
 } });
 {
   const s = stage('sw-gunship', { first: 'x', make: (ram) => { const m = gunship(ram); m.hold = 0; return m; }, tell: (m) => {
@@ -380,7 +433,7 @@ stage('sw-life', { first: 'on', make: (ram, go) => life(ram, go === 'on'), tell:
 stage('sw-ending', { first: 'x', make: (ram) => ending(ram), tell: (m, n) => {
   if (m.ram[0xFF] < 11) return 'The last gunship.';
   const t = [m.ram[0x66CF], m.ram[0x66CE]].map((b) => b.toString(16).padStart(2, '0')).join('').replace(/^0+/, '');
-  return t ? 'The bonus: ' + (t + '00').replace(/(\d)(?=(\d{3})+$)/g, '$1,') + ' points.' : ['The title screen.', n > 2300];
+  if (!m.before) m.before = +t; return t ? 'The bonus so far: ' + String((+t - m.before) * 100).replace(/(\d)(?=(\d{3})+$)/g, '$1,') + ' points.' : ['The title screen.', n > 2300];
 } });
 near($('sw-crash'), () => LISTING.then((L) => {
   const box = $('sw-crash'), stat = box.querySelector('.sw-stat'), btn = $('sw-cplay'), LIVE = 1853, STOP = 722;
@@ -409,14 +462,14 @@ near($('sw-crash'), () => LISTING.then((L) => {
   };
 }).catch((e) => { $('sw-crash').querySelector('.sw-stat').textContent = 'The game\'s data did not load: ' + e.message; }));
 LISTING.then((L) => {
-  const ram = L.ram, waves = {};
-  for (let w = 0; w < 11; w++) { const r = Math.floor(ram[0x7DAA + w] / 17); (waves[r] = waves[r] || []).push(w + 1); }
+  const ram = L.ram;
   for (let r = 0; r < 12; r++) {
     const row = document.createElement('div'), c = document.createElement('canvas');
-    row.className = 'sw-row'; row.innerHTML = '<span>' + (waves[r] ? 'Wave ' + waves[r].join(', ') : 'never used') + '</span>'; row.append(c); $('sw-tapes').append(row);
-    const x = C64.canvas(c, 17 * 50, 46); x.fillStyle = '#706deb'; x.fillRect(0, 0, 850, 46);
-    if (!waves[r]) x.globalAlpha = 0.35;
+    row.className = 'sw-row'; row.innerHTML = '<span>' + (r < 8 ? 'Wave ' + (r + 1) : 'never used') + '</span>'; row.append(c); $('sw-tapes').append(row);
+    const x = C64.canvas(c, 17 * 50, r === 2 || r === 3 ? 74 : r === 0 ? 60 : 46); x.fillStyle = '#706deb'; x.fillRect(0, 0, 850, 46);
+    if (r > 7) x.globalAlpha = 0.35;
     for (let k = 0; k < 17; k++) { const p = ATTACKS[ram[0x7C4D + r * 17 + k]][1]; shapes(x, ram, p, k * 50 + (p.some((q) => q[1]) ? 1 : 13), p.some((q) => q[2]) ? 3 : 12, 1); }
+    for (const w of [8, 9, 10]) for (let k = 0; k < 14; k++) { const at = ram[0x7DAA + w] + k; if (Math.floor(at / 17) !== r) continue; const X = at % 17 * 50, Y = 48 + (w === 10 ? 14 : 0); x.fillStyle = w === 10 ? '#1f5fa8' : '#c25a00'; x.fillRect(X, Y, 50, 12); if (!k || at % 17 === 0) { x.fillStyle = '#ffffff'; x.font = 'bold 11px sans-serif'; x.fillText('wave ' + (w + 1), X + 4, Y + 10); } }
   }
   C64Sid.mount($('sw-guns'), { driver: createGuns, data: { bytes: ram.slice(0x4AE7, 0x4BFC) }, tunes: ['As the game has it', 'With the gate open'], bounce: false, message: 'Choose one to fire.' });
 }).catch(() => {});

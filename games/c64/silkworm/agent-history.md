@@ -30,3 +30,14 @@ agent's benefit. `facts.md` and `features.md` state current truth only.
 - **Zzap!'s soundtrack.** The magazine praises music by Ben Daglish on the
   C64. The register census, the disk's files and the free sectors hold
   none. The scan was read to be sure that the text layer had it right.
+- **The reader review.** One reader on an Opus model, which wrote none of
+  the pages, made 14 findings. The best: the pages said that late waves send
+  attacks two or three times as often, taken from `choice_delay`; counting
+  them showed about as many in wave 11 as in wave 1. The section now says
+  so. The head of the third boss that kept vanishing turned out to be the
+  game's own sprite limit. New scenes show the permanent upgrades and the
+  turret's flag, a section gives the 200 points for every hit, "homing
+  shot" became "aimed shot" on the pages (the labels in the listing keep
+  the old word), and the phone tables were rebuilt. Left as they are: the
+  boss scenes keep the wave's sky, and their captions or texts say that it
+  is black in the game, except for the last boss and the third one.

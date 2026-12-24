@@ -125,6 +125,17 @@ name SILKWIND stands in quotation marks at `$0806`.
   in the simulator with the video chip's fetches on). A second such game
   damaged `$6E54` in wave 9 and played on. VICE jammed once at `$117F` in
   an automated game; that one was not traced.
+- **Attacks do not come faster.** With a helicopter that cannot be hurt and
+  fires constantly, 4,700 frames of each wave sent 74, 50, 56, 47, 76, 42,
+  43, 38, 50, 56 and 60 attacks in waves 1 to 11 (mean of two runs, *live*
+  in the simulator), with 4 to 6 objects out on average and 14 at most. In
+  wave 9 the draw came 294 times, found a free place 182 times and gave 59
+  attacks: the rest were refused for the same attack running or for the
+  ground's 48 passes.
+- **The cut boss loses its head.** It holds the helicopter at line 100 and
+  flies there itself, so its aimed shots share the line. With more than
+  eight objects at one height the last by slot number, the head, gets a
+  sprite whose line has passed.
 - **The turret's flag.** `turret_out` is not cleared when the turret is
   shot, so `spawn_turret` returns at once until step 78. The attack is in
   reach of waves 4 and 10 only. The diving helicopter tests the same flag,

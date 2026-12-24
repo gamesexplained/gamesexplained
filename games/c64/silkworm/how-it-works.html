@@ -56,7 +56,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .sw-tapes{display:grid;gap:6px}.sw-row{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:center;font-size:13px}
 .sw-row canvas{width:100%;image-rendering:pixelated;border-radius:4px}
 .sw-range{width:100%}
-@media(max-width:560px){.sw-cell{width:50px;height:48px}}
+@media(max-width:560px){.sw-narrow tr{display:flex;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line-soft)}.sw-narrow td{border:0}.sw-narrow tr:first-child{display:none}.sw-narrow .sw-att{flex-basis:100%}#sw-hard td{white-space:nowrap}#sw-hard td span{display:none!important}.sw-row{grid-template-columns:1fr}.sw-cell{width:50px;height:48px}}
 </style>
 <!-- tabs -->
 <header class="hero">
@@ -72,6 +72,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <div class="plate" id="sw-goose"><canvas class="sw-screen" width="320" height="232" role="img" aria-label="The game's screen"></canvas><div class="sw-bar"><button type="button" data-go="early" aria-pressed="false">Shoot its neck as it flies in</button><button type="button" data-go="late" aria-pressed="false">Wait for the whole goose</button><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div><p class="sw-stat" aria-live="polite">Loading the game…</p><p class="cap">The game's own goose, with a pilot who follows one of two plans. The helicopter cannot be hurt here.</p></div>
   <p>The number under WAVE on the status line is the countdown to the goose. It starts at 64, but the game shows it in hexadecimal, counting in sixteens, so the screen says 40. When it runs out, <code>task_goose</code> sends in a part every 40 frames, four fifths of a second: the gun, the neck, the body in two halves, and the head. Each flies the same path, straight in, round in a loop and into place.</p>
   <p>The neck is the part to hit. It takes 255 hits when it arrives, and that drops to 12 as the head comes in. If it breaks before the parts have joined, the other four turn into tokens, two for each player. Once the goose is whole only its head can be hurt. The head takes 25 hits, fires back all the while, and the goose then leaves one token for each player.</p>
+  <p>Waiting has one thing for it. Every hit scores 200 points, so the head of a whole goose is worth 5,000 on its own.</p>
   <p>A token belongs to one player, and the other flies through it. When someone plays alone, the tokens for the missing player explode, so the two plans are worth two tokens and one.</p>
 </section>
 <section id="attacks">
@@ -80,7 +81,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="lede">Apart from the goose, a tower and the bosses, everything that comes at the player belongs to one of thirteen kinds of attack.</p>
   <div class="plate" id="sw-attack"><canvas class="sw-screen" width="320" height="232" role="img" aria-label="The game's screen"></canvas><div class="sw-bar"><select id="sw-a" aria-label="Attack"></select><select id="sw-w" aria-label="Wave"></select><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div><p class="sw-stat" aria-live="polite">Loading the game…</p><p class="cap">One attack at a time, sent over and over by the game's own code. The helicopter holds its fire and cannot be hurt. Shots fly faster in later waves, so the wave matters.</p></div>
   <p>Two attacks run side by side, each sending its enemies one after another, and the game never runs the same one twice at once. When an attack has sent its last enemy, its place is free for the next. Attacks that stand on the ground are kept apart: after one has been let in, the next has to wait 48 frames, about a second.</p>
-  <p>The round black shots are aimed. <code>aim_at_player</code> takes the place where a player is at that moment, and the shot flies a straight line through it, so moving is enough to be missed. With two players, the game picks one of them by a counter that changes every frame. The guided missiles are not aimed at all. They follow one of a few flight paths stored in <code>missile_scripts</code>, a direction for every ten frames.</p>
+  <p>The round black shots are aimed. <code>aim_at_player</code> takes the place where a player is at that moment, and the shot flies a straight line through it, so moving is enough to be missed. With two players, the game picks one of them by a counter that changes every frame. The guided missiles, in spite of their fins, are not aimed at all. They follow one of a few flight paths stored in <code>missile_scripts</code>, a direction for every ten frames.</p>
 </section>
 <section id="list">
   <p class="fig">03 · Choosing the next attack</p>
@@ -88,17 +89,19 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="lede">The attacks feel random, but each wave has a plan, and the draw only decides which part of it a player meets.</p>
   <div class="plate" id="sw-list"><div class="sw-bar" style="margin:0 0 14px"><select id="sw-lw" aria-label="Wave"></select><button type="button" id="sw-roll">Draw an attack</button></div>
   <div class="sw-tape" id="sw-tape"></div>
-  <p style="margin:16px 0 4px"><input class="sw-range" id="sw-step" type="range" min="0" max="81" value="0" aria-label="How far into the wave"></p>
+  <p style="margin:16px 0 4px"><input class="sw-range" id="sw-step" type="range" min="0" max="77" value="0" aria-label="How far into the wave"></p>
   <p class="sw-stat" id="sw-ltext" aria-live="polite"></p>
   <p class="cap">The part of <code>attack_list</code> that a wave uses. The four bright pictures are the attacks that can come next. The slider moves through the wave.</p></div>
   <p>The list, <code>attack_list</code>, is a row of attack numbers for all the waves together. A wave starts at its own place in it and moves on by one for every 512 pixels of ground, about ten seconds. When an attack is due, <code>choose_attacks</code> adds a random 0 to 3 to the place and takes what it finds there. An attack written four times in a row is therefore certain to come, and one written once is likely to be missed in some games.</p>
-  <p>Between draws the game waits, and that wait is most of what makes a later wave harder. It is about a second in wave 1 and a quarter of a second in wave 11.</p>
+  <p>Between draws the game waits, about a second in wave 1 and a quarter of a second in wave 11. That sounds like four times the enemies, but <a href="#harder">it is not</a>.</p>
 </section>
 <section id="harder">
   <p class="fig">04 · Difficulty</p>
-  <h2 class="t">Later waves crowd the sky and speed up the aimed shots</h2>
+  <h2 class="t">The last wave sends no more attacks than the first, but its shots fly faster</h2>
   <div class="plate sw-scroll" id="sw-hard"><p class="cap">Three numbers for each wave: how many objects may be on the screen when a new enemy is sent, how long the game waits between attacks, and how far an aimed shot flies in a frame.</p></div>
-  <p>The enemies themselves never change. A rocket launcher has the same armour in wave 11 as in wave 1, and a formation flies at the same speed. What grows is the number of objects the game allows at once (<code>object_limit</code>), the pace of the draws (<code>choice_delay</code>) and the speed of the aimed shots (<code>shot_speed</code>). In wave 1 such a shot needs about three seconds to cross the screen, and in wave 11 less than one.</p>
+  <p>Three settings climb from wave to wave, and only the last of them is felt. The game draws attacks more and more often (<code>choice_delay</code>), but most of the extra draws come to nothing. An attack is turned away when both places are taken, when the same attack is already running, or when it stands on the ground and another has only just come. Over a minute and a half a pilot meets about sixty attacks in wave 1, and about as many in wave 11.</p>
+  <p>The limit on objects (<code>object_limit</code>) rarely matters for the same reason. There are seldom more than a dozen enemies and shots in the air at once, in any wave.</p>
+  <p>The aimed shots do change. One needs about three seconds to cross the screen in wave 1, and less than one in wave 11 (<code>shot_speed</code>). The other difference is what comes: the middle waves bring cruise missiles, robots and gun trucks, where the first has mostly helicopters.</p>
 </section>
 <section id="mines">
   <p class="fig">05 · Mines and shields</p>
@@ -118,16 +121,22 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>The speed token does more than its name says. The helicopter normally waits 17 frames between two bullets (<code>fire_heli_bullet</code>), and with the token only 4. The jeep's wait drops from 8 frames to 4 (<code>fire_jeep</code>).</p>
   <p>The goose chooses a player's token by what he lacks: double fire first, then speed, and points once he has both. Losing a life takes both upgrades away. They can still be made permanent, through <a href="discoveries.html#permanent">a count that a lost life does not clear</a>.</p>
 </section>
+<section id="score">
+  <p class="fig">07 · Score</p>
+  <h2 class="t">Every hit scores 200 points, so the toughest enemies are worth the most</h2>
+  <p>The game keeps no list of what each enemy is worth. A hit scores 200 points, whether it destroys the target or only dents it. A helicopter in a formation falls to a hit or two. A boss takes 40, which makes 8,000 points, almost as much as the points token.</p>
+  <p>Destroying things by other means is worth less. Ramming an enemy under a shield scores 200 once, however tough it is, and a smart bomb scores nothing. The surest points come at the end of a wave, where <a href="discoveries.html#end">each second survived</a> adds 100.</p>
+</section>
 <section id="controls">
-  <p class="fig">07 · The jeep</p>
+  <p class="fig">08 · The jeep</p>
   <h2 class="t">The jeep's gun turns only while it is firing</h2>
   <p class="lede">With one button and a stick that already drives and jumps, the jeep has no control to spare for its gun.</p>
-  <div class="plate" id="sw-jeep"><canvas class="sw-screen" width="320" height="232" role="img" aria-label="The game's screen"></canvas><div class="sw-bar"><span id="sw-hold" style="display:contents"><button type="button" data-hold="17">Fire + up</button><button type="button" data-hold="18">Fire + down</button><button type="button" data-hold="16">Fire</button><button type="button" data-hold="1">Up</button><button type="button" data-hold="4">Left</button><button type="button" data-hold="8">Right</button><button type="button" data-hold="0">Let go</button></span><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div><p class="sw-stat" aria-live="polite">Loading the game…</p><p class="cap">The jeep with its stick held for you. The helicopters pass harmlessly.</p></div>
-  <p>Up on its own is a jump. Up with the button held swings the gun towards the back, and down with the button swings it forwards again, one step every three frames (<code>turn_gun</code>). From front to back takes about two thirds of a second. A jeep player who wants to jump therefore has to stop firing first.</p>
+  <div class="plate" id="sw-jeep"><canvas class="sw-screen" width="320" height="232" role="img" aria-label="The game's screen"></canvas><div class="sw-bar"><span id="sw-hold" style="display:contents"><button type="button" data-hold="17">Fire + up</button><button type="button" data-hold="18">Fire + down</button><button type="button" data-hold="16">Fire</button><button type="button" data-hold="1">Up</button><button type="button" data-hold="4">Left</button><button type="button" data-hold="8">Right</button><button type="button" data-hold="0" aria-pressed="true">Let go</button></span><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div><p class="sw-stat" aria-live="polite">Loading the game…</p><p class="cap">The jeep with its stick held for you. The helicopters pass harmlessly.</p></div>
+  <p>Up on its own is a jump. Up with the button held swings the gun towards the back, and down with the button swings it forwards again, through twelve positions, one every three frames (<code>turn_gun</code>). From front to back takes about two thirds of a second. A jeep player who wants to jump therefore has to stop firing first.</p>
   <p>The helicopter has no such trouble. The stick moves it in eight directions, and one press of fire sends a bullet forwards and drops a bomb.</p>
 </section>
 <section id="sound">
-  <p class="fig">08 · Sound</p>
+  <p class="fig">09 · Sound</p>
   <h2 class="t">Sound: every new effect takes the next voice, whatever is on it</h2>
   <div class="plate"><div id="sw-sfx"></div><p class="cap">The game's own effect routines, one button to an event.</p></div>
   <p>The sound chip has three voices, and <code>play_effect</code> hands them out in strict turn. It does not look for a silent one, so in a busy moment an explosion is cut off by the third effect after it. An effect is eight pitches played round and round, each for two frames, until its volume has died away.</p>
@@ -376,7 +385,7 @@ function stage(id, o) {
 const EVENTS = [
   ['An enemy is destroyed', { effects: [1, 3] }], ['A player is lost', { effects: [1, 3, 3, 3] }], ['A bomb bursts on the ground', { effects: [2] }],
   ['A smart bomb', { effects: [4, 4] }], ['A token is taken', { effects: [5, 5] }], ['The head of the goose is hit', { effects: [0] }],
-  ['A guided missile is launched', { effects: [6] }], ['A homing shot is fired', { effects: [7] }], ['A hopping gunner bounces', { effects: [9] }],
+  ['A guided missile is launched', { effects: [6] }], ['An aimed shot is fired', { effects: [7] }], ['A hopping gunner bounces', { effects: [9] }],
   ['The bonus counts down', { effects: [8], every: 8, until: 100 }],
 ];
 
@@ -401,7 +410,7 @@ const secs = (n) => (n / 50.12).toFixed(1) + ' s';
   for (const [v, t] of list) a.add(new Option(t, v));
   for (let i = 0; i < 11; i++) w.add(new Option('Wave ' + (i + 1), i));
   a.value = '6'; w.value = '5';
-  const what = { 0: 'It blinks and rolls in with the ground.', 1: 'Five helicopters on one of ten curves. They speed up as they cross.', 2: 'It stands on the ground and launches a guided missile every 40 frames.', 3: 'Two missiles at a time, one from each barrel.', 5: 'Shut, it cannot be hurt. It opens for 20 frames in every 60, and fires.', 6: 'Five gunners hop to the left, two pixels a frame.', 7: 'It gathers speed on the way, up to 8 pixels a frame.', 8: 'The gun lands, the parachute goes, and the gun rushes off along the ground.', 10: 'It walks at the jeep, copies its jumps, and fires as it comes.', 12: 'It sprays four shots at once, straight on and then slantwise by turns.', 13: 'It bobs across and drops a plasma cloud every five seconds: the one enemy that brings a gift.', 16: 'It comes in level, tilts, and dives while it fires.', 18: 'It rolls in from behind, stops the other attacks, opens, and sweeps the sky with aimed shots.', tower: 'Eight segments stand on a turning foot. The game sends nothing else until the tower has gone.', gunship: 'Forty hits. It follows the height of the helicopter.', tank: 'Forty hits. It fires a homing shot and a bouncing bomb every 65 frames.' };
+  const what = { 0: 'It blinks and rolls in with the ground.', 1: 'Five helicopters on one of ten curves. They speed up as they cross.', 2: 'It stands on the ground and launches a guided missile every 40 frames.', 3: 'Two missiles at a time, one from each barrel.', 5: 'Shut, it cannot be hurt. It opens for 20 frames in every 60, and fires.', 6: 'Five gunners hop to the left, two pixels a frame.', 7: 'It gathers speed on the way, up to 8 pixels a frame.', 8: 'The gun lands, the parachute goes, and the gun rushes off along the ground.', 10: 'It walks at the jeep, copies its jumps, and fires as it comes.', 12: 'It sprays four shots at once, straight on and then slantwise by turns.', 13: 'It bobs across and drops a plasma cloud every five seconds: the one enemy that brings a gift.', 16: 'It comes in level, tilts, and dives while it fires.', 18: 'It rolls in from behind, stops the other attacks, opens, and sweeps the sky with aimed shots.', tower: 'Eight segments stand on a turning foot. The game sends nothing else until the tower has gone.', gunship: 'Forty hits. It follows the height of the helicopter. The sky is black when it comes in the game.', tank: 'Forty hits. It fires an aimed shot and a bouncing bomb every 65 frames. The sky is black when it comes in the game.' };
   const s = stage('sw-attack', { first: 'x', make: (ram) => { let n = +w.value; if (a.value === 'gunship' && n % 2) n = 0; if (a.value === 'tank' && !(n % 2)) n = 1; w.value = n; return attack(ram, isNaN(a.value) ? a.value : +a.value, n); }, tell: () => what[a.value] });
   a.onchange = w.onchange = () => { if (s.view) s.play('x'); };
 }
@@ -414,9 +423,9 @@ stage('sw-mine', { first: 'take', make: (ram, go) => mine(ram, go === 'take'), t
   return go === 'take' ? ['The shield has run out.', n > 640] : ['The smart bomb has cleared the sky.', n > 420];
 } });
 {
-  const s = stage('sw-jeep', { first: 'x', make: (ram) => { const m = jeep(ram); m.hold = 17; return m; }, tell: (m) => {
+  const s = stage('sw-jeep', { first: 'x', make: (ram) => { const m = jeep(ram); m.hold = 0; return m; }, tell: (m) => {
     const g = m.ram[0x381A], h = m.hold;
-    return (h === 17 ? 'Fire and up: the gun turns to the back. ' : h === 18 ? 'Fire and down: the gun turns to the front. ' : h === 16 ? 'Fire. ' : h === 1 ? 'Up without fire: the jeep jumps. ' : '') + 'Gun at step ' + g + ' of 12.';
+    return (h === 17 ? 'Fire and up: the gun turns to the back. ' : h === 18 ? 'Fire and down: the gun turns to the front. ' : h === 16 ? 'Fire. ' : h === 1 ? 'Up without fire: the jeep jumps. ' : h ? '' : 'The stick is at rest. ') + 'The gun is in position ' + (g + 1) + ' of 12, counted from the front.';
   } });
   $('sw-hold').addEventListener('click', (e) => { const b = e.target.closest('[data-hold]'); if (b && s.view && s.view.machine) { s.view.machine.hold = +b.dataset.hold; [...$('sw-hold').children].forEach((x) => x.setAttribute('aria-pressed', String(x === b))); } });
 }

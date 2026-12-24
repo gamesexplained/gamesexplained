@@ -85,6 +85,11 @@ mem[0x7F0D] = 0xA9; mem[0x7F0F] = 0x60;             // random_number answers wan
   const { gunship } = g.run('discoveries.html', 'sw-gunship', 'gunship');
   const height = (hold) => { const x = gunship(ram); x.hold = hold; x.runFrames(800); return silk.y(x, silk.find(x, 8)); };
   const up1 = height(4), rest = height(0), down = height(8); assert(up1 < rest && rest < down, 'left is up and right is down');
+  const { permanent } = g.run('discoveries.html', 'sw-perm', 'permanent');
+  for (const [n, kept] of [[5, 0], [10, 1]]) { m = permanent(ram, n); m.runFrames(600); assert(m.lost && silk.type(m, 1) === 1 && m.ram[0x4F16] === 2); assert.strictEqual(m.ram[0x2F1F], kept, n + ' tokens'); }
+  const { turret } = g.run('discoveries.html', 'sw-turret', 'turret');
+  m = turret(ram, true); m.runFrames(1500); assert(m.shot && m.seen === 1 && m.tries > 10, 'a shot turret keeps the others away');
+  m = turret(ram, false); m.runFrames(1500); assert(!m.shot && m.seen > 1 && m.tries === 0, 'one that leaves does not');
   const { cutBoss } = g.run('discoveries.html', 'sw-cut', 'cutBoss');
   m = cutBoss(ram); m.runFrames(300); assert.strictEqual(count(m, 0x3F), 3); assert.strictEqual(silk.y(m, 1), 100);
   const { ending } = g.run('discoveries.html', 'sw-end', 'ending');

@@ -56,13 +56,13 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .sw-tapes{display:grid;gap:6px}.sw-row{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:center;font-size:13px}
 .sw-row canvas{width:100%;image-rendering:pixelated;border-radius:4px}
 .sw-range{width:100%}
-@media(max-width:560px){.sw-cell{width:50px;height:48px}}
+@media(max-width:560px){.sw-narrow tr{display:flex;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line-soft)}.sw-narrow td{border:0}.sw-narrow tr:first-child{display:none}.sw-narrow .sw-att{flex-basis:100%}#sw-hard td{white-space:nowrap}#sw-hard td span{display:none!important}.sw-row{grid-template-columns:1fr}.sw-cell{width:50px;height:48px}}
 </style>
 <!-- tabs -->
 <header class="hero">
   <p class="eyebrow">{{year}} · {{publisher}}</p>
   <h1>{{title}}</h1>
-  <p class="sub">Fourteen moving things at once from eight sprites, two landscapes that slide past each other, and pictures that the game never shows.</p>
+  <p class="sub">Up to 24 moving things from eight sprites, two landscapes that slide past each other, and pictures that the game never shows.</p>
 </header>
 <main class="wrap">
 <section id="cast">
@@ -84,7 +84,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <div class="plate" id="sw-mux"><canvas class="sw-screen" width="320" height="232" role="img" aria-label="The game's screen"></canvas><div class="sw-bar"><button type="button" data-go="x" aria-pressed="false">Restart</button><button type="button" id="sw-frames" aria-pressed="true">Show the frames</button><button type="button" id="sw-freeze" aria-pressed="false">Hold the picture</button><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div><p class="sw-stat" aria-live="polite">Loading the game…</p><p class="cap">Wave 9, played by a pilot who cannot be hurt. A frame around each object shows which sprite draws it, and each new group of four has a colour of its own.</p></div>
   <p>The picture is drawn from top to bottom fifty times a second. Before each one, <code>sort_objects</code> puts the objects in order of height. The top four get sprites 0 to 3 and the next four get sprites 4 to 7. Once the picture has passed the first four, those sprites are free, and an interrupt moves them down to the ninth to twelfth objects. That can go on for six groups.</p>
   <p>The sorting takes no comparisons at all. Each object's number is written into a strip of memory at a place that depends on its height, and the strip is then read from one end to the other. The strip is the processor's own stack, because reading through the stack takes the processor less time than reading ordinary memory.</p>
-  <p>The method has one weakness: more than eight objects side by side at the same height. There is no sprite left for the ninth.</p>
+  <p>The method has one weakness: more than eight objects side by side at the same height. There is no sprite left for the ninth, which is why <a href="discoveries.html#boss">the boss that was left out</a> keeps losing its head.</p>
 </section>
 <section id="scroll">
   <p class="fig">04 · Scrolling</p>
@@ -255,7 +255,7 @@ const $ = (i) => document.getElementById(i);
 // name, parts [frames, x, y, colour], frames a picture stays, note
 const CAST = [
   ['Helicopter', [[[0x6F, 0x70], 0, 0, 5]], 2, 'The player. Two rotor pictures.'],
-  ['Jeep', [[[0x61, 0x62, 0x63, 0x64, 0x65, 0x66, 0x67, 0x68, 0x69, 0x6A, 0x6B, 0x6A, 0x69, 0x68, 0x67, 0x66, 0x65, 0x64, 0x63, 0x62], 0, 0, 5]], 3, 'The player, with the gun at eleven angles.'],
+  ['Jeep', [[[0x61, 0x62, 0x63, 0x64, 0x65, 0x66, 0x67, 0x68, 0x69, 0x6A, 0x6B, 0x6A, 0x69, 0x68, 0x67, 0x66, 0x65, 0x64, 0x63, 0x62], 0, 0, 5]], 3, 'The player, with eleven pictures of its gun.'],
   ['Jeep jumping', [[[0x6D, 0x6E], 0, 0, 5]], 20, 'Nose up, nose down.'],
   ['Goose', [[[0x75], 48, 5, 5], [[0x76], 24, 5, 5], [[0xA3], 23, 7, 5], [[0xA0], 23, 10, 5], [[0xA7, 0xA8, 0xA9, 0xAA, 0xA9, 0xA8], 0, 9, 5]], 16, 'Five parts. The head turns towards its target.'],
   ['Formation helicopter', [[[0x8E, 0x8F], 0, 0, 5]], 2, 'Two rotor pictures.'],
@@ -278,7 +278,7 @@ const CAST = [
   ['Landmine', [[[0xA4, 0xA5, 0xA6, 0xA5], 0, 0, 12]], 4, 'Its light goes on and off.'],
   ['Plasma cloud', [[[0x7E, 0x7F], 0, 0, 13]], 2, 'The same glitter shows a shield.'],
   ['Bouncing bomb', [[[0x82, 0x83], 0, 0, 12]], 2, 'From the goose and the tank.'],
-  ['Homing shot', [[[0xDE], 0, 0, 0]], 9, 'Aimed at a player.'],
+  ['Aimed shot', [[[0xDE], 0, 0, 0]], 9, 'It flies straight at the place where a player was.'],
   ['Helicopter\'s bomb', [[[0x9C], 0, 0, 5]], 9, 'One with every bullet.'],
   ['Bomb burst', [[[0xE9, 0xEA, 0xEB, 0xEC, 0x60, 0x60, 0x60, 0x60], 0, 0, 1]], 2, 'On the ground.'],
   ['Explosion', [[[0xED, 0xEE, 0xEF, 0xF0, 0xF1, 0xF2, 0xF3, 0x60, 0x60, 0x60], 0, 0, 7]], 4, 'Seven pictures.'],
@@ -347,14 +347,14 @@ LISTING.then((L) => {
     const m = silk.start(ram, 8, 'both'); silk.safe(m); k = 0; let bits = 0;
     silk.each(m, () => { if (k++ % 24 === 0) bits = [1, 2, 4, 8, 0][Math.floor(rnd() * 5)]; silk.stick(m, bits); silk.stick(m, [4, 8, 0][(k >> 6) % 3], 1); m.ram[0x4771] = 64; return 0; });
     m.runFrames(300); return m;
-  }, tell: (m) => { const q = sorted(m); return [q.length + ' objects, in ' + Math.ceil(q.length / 4) + ' groups of four, from 8 sprites.', hold]; },
+  }, tell: (m) => { const q = sorted(m); return [q.length + ' objects, in ' + Math.ceil(q.length / 4) + ' groups, from 8 sprites.', hold]; },
   after: (m, api) => { const c = api.box.querySelector('canvas'), x = over(c); x.clearRect(0, 0, 640, 464); if (!frames) return; x.font = '16px sans-serif';
     for (const q of sorted(m)) { const X = (q.x - 24) * 2, Y = (q.y - 50 + 15) * 2; x.strokeStyle = x.fillStyle = COL[q.group]; x.lineWidth = 2; x.strokeRect(X, Y, 48, 42); x.fillText(q.chip, X + 3, Y + 15); } } });
   let ov = null;
   function over(c) { if (!ov) { const w = document.createElement('div'); w.style.cssText = 'position:relative;max-width:640px;margin:0 auto'; c.replaceWith(w); w.append(c); const o = document.createElement('canvas'); o.width = 640; o.height = 464; o.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; w.append(o); ov = o.getContext('2d'); } return ov; }
   $('sw-frames').onclick = () => { frames = !frames; $('sw-frames').setAttribute('aria-pressed', String(frames)); };
   $('sw-freeze').onclick = () => { hold = !hold; $('sw-freeze').setAttribute('aria-pressed', String(hold)); if (!hold && s.view) { const m = s.view.machine; s.resume(m); } };
-  s.resume = (m) => { const stat = s.box.querySelector('.sw-stat'); s.view.show(m, { onFrame: (mm) => { const q = sorted(mm); stat.textContent = q.length + ' objects, in ' + Math.ceil(q.length / 4) + ' groups of four, from 8 sprites.'; s.draw(mm); return hold; } }); };
+  s.resume = (m) => { const stat = s.box.querySelector('.sw-stat'); s.view.show(m, { onFrame: (mm) => { const q = sorted(mm); stat.textContent = q.length + ' objects, in ' + Math.ceil(q.length / 4) + ' groups, from 8 sprites.'; s.draw(mm); return hold; } }); };
   s.draw = (m) => { const x = ov; x.clearRect(0, 0, 640, 464); if (!frames) return; for (const q of sorted(m)) { const X = (q.x - 24) * 2, Y = (q.y - 35) * 2; x.strokeStyle = x.fillStyle = COL[q.group]; x.lineWidth = 2; x.strokeRect(X, Y, 48, 42); x.fillText(q.chip, X + 3, Y + 15); } };
 }
 </script>

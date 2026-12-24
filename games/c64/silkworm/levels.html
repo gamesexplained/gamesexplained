@@ -56,7 +56,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .sw-tapes{display:grid;gap:6px}.sw-row{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:center;font-size:13px}
 .sw-row canvas{width:100%;image-rendering:pixelated;border-radius:4px}
 .sw-range{width:100%}
-@media(max-width:560px){.sw-cell{width:50px;height:48px}}
+@media(max-width:560px){.sw-narrow tr{display:flex;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line-soft)}.sw-narrow td{border:0}.sw-narrow tr:first-child{display:none}.sw-narrow .sw-att{flex-basis:100%}#sw-hard td{white-space:nowrap}#sw-hard td span{display:none!important}.sw-row{grid-template-columns:1fr}.sw-cell{width:50px;height:48px}}
 </style>
 <!-- tabs -->
 <header class="hero">
@@ -80,7 +80,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section id="table">
   <p class="fig">02 · Wave by wave</p>
   <h2 class="t">What each wave is made of</h2>
-  <div class="plate sw-scroll" id="sw-waves"></div>
+  <div class="plate sw-scroll sw-narrow" id="sw-waves"></div>
   <p>The attacks are the ones the wave can draw, explained in <a href="how-it-works.html#list">how the game chooses</a>. A single game meets only some of them.</p>
 </section>
 <section id="blocks">
@@ -203,7 +203,7 @@ C64.load('listing.json').then((L) => {
     c.style.width = '110px'; c.className = 'sw-pic';
     const set = [...new Set([...Array(14).keys()].map((i) => ATTACKS[ram[0x7C4D + ram[0x7DAA + n] + i]][0]))];
     tr.insertCell().textContent = n + 1; tr.insertCell().append(c); tr.insertCell().textContent = ram[0x0AE1 + n] === 0xFF ? '' : 'Tower';
-    tr.insertCell().textContent = n % 2 ? 'Giant tank' : 'Gunship'; tr.insertCell().textContent = set.map((s, i) => i ? s.toLowerCase() : s).join(', ');
+    tr.insertCell().textContent = n % 2 ? 'Giant tank' : 'Gunship'; const ac = tr.insertCell(); ac.className = 'sw-att'; ac.textContent = set.map((s, i) => i ? s.toLowerCase() : s).join(', ');
   }
   const b = C64.canvas($('sw-blocks'), 244, 132), one = landscape(ram, 0);
   b.fillStyle = '#23262d'; b.fillRect(0, 0, 244, 132);
