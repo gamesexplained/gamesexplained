@@ -34,7 +34,8 @@ const PAGES = {
         await page.locator('#dino-footcv').scrollIntoViewIfNeeded(); await page.locator('#dino-footx').fill('0'); await page.click('#dino-stamp'); assert.ok(await until('#dino-footsay', /Missed\. None of the 29/, 9000, '#dino-footcv'), 'the foot misses at the edge');
         await page.locator('#dino-clock').scrollIntoViewIfNeeded(); await page.click('#dino-bite');
         assert.ok(await until('#dino-clocksay', /One bite\. The clock loses 1 % every 4 turns/, 5000, '#dino-clock'), 'the first bite');
-        assert.ok(await clock.until(async () => { await page.click('#dino-bite'); return /every 2 turns/.test(await text('#dino-clocksay')); }, 9000, page.locator('#dino-clock')), 'the second bite');
+        // one click: a third bite would take the clock past this speed before it is read
+        await page.click('#dino-bite'); assert.ok(await until('#dino-clocksay', /2 bites\. The clock loses 1 % every 2 turns/, 5000, '#dino-clock'), 'the second bite');
         await page.locator('#dino-cage').scrollIntoViewIfNeeded(); await page.click('#dino-jump'); assert.ok(await until('#dino-cagesay', /Caught/, 5000, '#dino-cage'), 'a jump from 8 pixels');
         await page.locator('#dino-dist').fill('2'); await page.click('#dino-jump'); assert.ok(await until('#dino-cagesay', /Contaminated/, 5000, '#dino-cage'), 'a jump from 2 pixels');
         const f = page.locator('#dino-follow'); await f.scrollIntoViewIfNeeded(); assert.ok(await until('#dino-followsay', /unbroken|reached/, 5000, '#dino-follow'));
