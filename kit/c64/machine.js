@@ -592,7 +592,12 @@ class Machine {
   // The KERNAL's exits from an interrupt as hooks, where a game has none of its own: put on when an
   // interrupt is taken through its entry, and on a machine restored inside one (restore)
   kernalExits() {
-    for (const a of [0xEA31, 0xEA81, 0xFEBC]) if (!(a in this.hooks)) this.hooks[a] = () => { if (this.throughKernal()) this.leave(); return false; };
+    for (const a of [0xEA31, 0xEA81, 0xFEBC]) if (!(a in this.hooks)) this.hooks[a] = () => {
+      // an interrupt taken as the one under it stood at this same exit returns to it: that one leaves
+      // too, since the simulator runs a hook that leaves the program counter where it was only once
+      if (this.throughKernal()) do this.leave(); while (this.cpu.pc === a && this.under.length);
+      return false;
+    };
   }
   // The KERNAL banked in at $E000-$FFFF, its ROM not given: an interrupt comes in through the
   // KERNAL's entry, and leaves by its exit (leave)
