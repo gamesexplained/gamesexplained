@@ -10,7 +10,7 @@ time, operating system and tool versions.
 - `60-verify`: "Correct every comment the sample found wrong, and every other comment that says the same thing": after the 20 wrong comments I searched the listing for each wrong belief (effect numbers read as tune numbers, the sprite-byte row arithmetic, near and far swapped) and corrected about 30 more comments that repeated them.
 - `70-minisite`: "Find out from the code whether the game can be finished, since a test": I traced the fifth leg's checkpoint to the routine that flashes GOAL! and drew the message on How it works, where it had been listed as code nothing reaches.
 - `80-retro`: "first search the web for each question you would leave them": one search showed that Mark Cooksey's music credit belongs to the ZX Spectrum version, which settled half of the credits question before it reached the contributor.
-- `tool-vice-mcp`: "`dump` leaves it out unless given `--under-rom`": the game runs code under the KERNAL, and the code map would have typed it as data without the option.
+- `tool-vice-mcp`: "A game that runs code under a ROM needs `dump --under-rom`": the game runs code under the KERNAL, and the code map would have typed it as data without the option.
 
 ## What was changed in the kit
 
