@@ -110,3 +110,48 @@ session's comments if the project is lost.
   the re-release sentence came off too. "Where the history meets the
   code" became a table of six claims, and a section credits three ports
   and reconstructions made by others in 2026.
+
+## The Play tab (24 December 2026)
+
+chunkypixel asked for a Play tab, on `claude-opus-5-6`. The port was
+written from the listing alone, since the disk image was not at hand: the
+listing holds the memory as the loader hands it over (`$0800`).
+
+**What the lockstep found in the port.** Bytes the race's interrupts and
+the main program share were read once where the game reads them twice, so
+an interrupt between the two went unseen; they now go through the
+lockstep's shared reads. The carry of a score past 99,990 went to `$466D`
+where the game's index wraps to `$476D`. The road drawer's `X` register
+kept a pattern's number where a branch skips the load of the row
+(`$29E4`), which a port written with named variables cannot reproduce by
+accident.
+
+**An interrupt that never returns.** A race ends in its first interrupt
+(`$11C5` jumps to `$BF7E`), leaving the main program inside a row. The
+harness tells the machine as for a stack reset, lets the drawing's own
+bytes differ at the next checkpoint and makes them equal.
+
+**What it corrected in the notes.** Twenty-eight comments: most on object
+type $1B, taken for a thing that rides with a structure and found to be
+the arcade's other vehicle; the hills' wrap; the starting gear (LO, where
+a run in VICE had been read as HI); and "hills" left in three places after
+the tunnels were renamed. No points are given for time in the air or on
+two wheels.
+
+**The reader review** (`75-review`, on `claude-opus-5-6`, the Play tab and
+the sections changed with it) found four errors, all fixed: the other
+vehicle's speed (about 100 km/h, first given as 128, from the shown speed
+over 8 where the game reads a table), the advice on when to change gear,
+two unfilled lines in `facts.md`, and how many vehicles a course has. It
+also found four leads no page had. Three are on the pages: Offroad's
+smaller bonuses, the vehicle's drift to the left past limits it can never
+equal, and its five unused frames. The fourth, a REST TIME of 20 or more
+printing a character that is no digit, stays in `facts.md`, because no
+fair race was seen to finish with that much. The example on Discoveries
+that had 20 units left now has 10.
+
+**A page fault the browser check found.** A tap of fire was held two
+frames, and in HI below 90 the engine looks at the stick once in four, so
+some taps changed no gear. Up, down and fire are now held five. Before
+that fix one run also ended with a tap of P unseen, whose cause was not
+found; 33 phone runs after it passed, half of them on a loaded machine.

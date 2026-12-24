@@ -10,7 +10,7 @@ time, operating system and tool versions.
 - `60-verify`: "Correct every comment the sample found wrong, and every other comment that says the same thing": after the 20 wrong comments I searched the listing for each wrong belief (effect numbers read as tune numbers, the sprite-byte row arithmetic, near and far swapped) and corrected about 30 more comments that repeated them.
 - `70-minisite`: "Find out from the code whether the game can be finished, since a test": I traced the fifth leg's checkpoint to the routine that flashes GOAL! and drew the message on How it works, where it had been listed as code nothing reaches.
 - `80-retro`: "first search the web for each question you would leave them": one search showed that Mark Cooksey's music credit belongs to the ZX Spectrum version, which settled half of the credits question before it reached the contributor.
-- `tool-vice-mcp`: "`dump` leaves it out unless given `--under-rom`": the game runs code under the KERNAL, and the code map would have typed it as data without the option.
+- `tool-vice-mcp`: "A game that runs code under a ROM needs `dump --under-rom`": the game runs code under the KERNAL, and the code map would have typed it as data without the option.
 
 ## What was changed in the kit
 
@@ -61,3 +61,25 @@ with itself. Watching each object type that has no sprite once in the
 emulator, and naming it from what it draws, would have caught all of
 them at once.
 
+
+## The Play tab (24 December 2026)
+
+### Skill text that changed what I did
+
+- `70-minisite/play.md`: lockstep before any page: every fault in the port was found beside the game's own code, and none by looking at the page.
+- `75-review`: a reader checking the page against the port's source caught a speed worked out as an eighth where the game reads a table.
+
+### What was changed in the kit
+
+- `kit/lessons/2026-12-24-buggy-boy-play.md`. No script or skill.
+
+### Candidates
+
+- `kit/c64/lockstep.js` has no way to say that an interrupt never
+  returns. This game's harness does it with a hook that calls the
+  machine's `onTxs` and a comparison that forgives the drawing's bytes
+  once (`port/test/lib.js`, `port/test/lockstep.js`). Only this game shows
+  it here.
+
+Ubuntu 24.04 in a cloud container, x86_64, two cores, node and the
+container's Chromium. VICE was not used.
