@@ -43,7 +43,8 @@ Found in the code, not in the manual.
 - An attack that lands is repeated by the opponent.
 - The four attacks that miss opponents do knock stars and fans away.
 - A blow that meets the opponent's own scores points and takes no energy.
-- The stick has to hold still for a tenth of a second.
+- The wait in `read_stick` is cancelled in every pass by a second call; the
+  stick is obeyed at once.
 - 20 seconds a letter for the name in the high-score table.
 - Code that worked out a difficulty, disconnected.
 - Three releases, three different traps for copies.

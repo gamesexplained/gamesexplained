@@ -35,3 +35,20 @@ agent's benefit. This is the only file that narrates; `facts.md` and
   the leaping punch had never landed in any test, a zero that had been in
   the first table of results and was not read. A search for a way to land
   them on Buchu in flight showed that he always flies at one height.
+- The first version of the pages said that a push of the stick is ignored
+  for five frames. It came from reading `read_stick` alone. The reader
+  review (`claude-opus-5-6`, a fresh agent) pressed the buttons of that
+  widget, saw that even the shortest tap gave a kick, and found the second
+  call. The emulator agreed: a tap of one frame is enough. The section
+  became a discovery, with the wait put back beside it.
+- The reader's other points and what was done: 100,000 is counted for a
+  PERFECT (both sections now say so); the PERFECT section gave no cause (it
+  has the rule and a worked square); Star threw without a blow in her
+  widget (there is a button now); four sections lost their point on a phone
+  (redrawn for narrow screens); the unused roof colours were only described
+  (drawn now, beside the real roof); an open question about Feedle was on a
+  page (it is in `features.md`); smaller captions. The pieces of earlier
+  copies of the packed pictures were compared and are the same as the
+  finished ones (`facts.md`), so no page has them. Nothing was left.
+- The waterfall was first said to move at every fifth interrupt. Counting
+  its calls gave one move in four frames.

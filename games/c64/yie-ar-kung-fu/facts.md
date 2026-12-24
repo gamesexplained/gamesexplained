@@ -61,8 +61,15 @@ two-player store follow.
 ## Controls
 
 - `read_stick`: joystick port 2 in the fight, both ports on the title and
-  the menu. A new position must hold for five passes, a tenth of a second,
-  before it is obeyed. Left and right are swapped when Oolong faces left,
+  the menu. A new position is obeyed on the pass in which it is first seen
+  (*live*: fire + right for one, two, three and five passes, a roundhouse in
+  the first pass each time). `read_stick` has a wait: it takes the position
+  only when `stick_steady` has counted to 4, up to five passes. But
+  `fly_player` runs on the ground too, and there it ends at `$B980` by
+  setting the counter to 4 and calling `read_stick` a second time.
+  *Machine*, with that call taken out: a tap of one pass is taken only when
+  the counter happens to be due. The counter is not started again by a new
+  position, so even alone it would not filter out a brushed corner. Left and right are swapped when Oolong faces left,
   so moves are "towards" and "away".
 - Holding the stick does not repeat an attack (`attack_held`).
 
@@ -98,8 +105,19 @@ way, down ducks, left and right walk.
   line `$F2`, by `band_arrow`: it shows the direction of the stick.
 - The Chain's chain is drawn in the background: `draw_chain` swaps each
   floor character on its row for the same character with a chain across.
-- The waterfall is characters rotated a row at every fifth interrupt
-  (`run_waterfall`).
+- The waterfall is characters rotated a row at every fourth frame
+  (`run_waterfall`; 12 moves in 50 frames, *machine*).
+- The sprites are used twice in a frame in two places: the arrow, and the
+  history screen, where the lower row of opponents takes the sprites of the
+  upper row (`draw_lower_portraits`).
+- Under the title's code and after the packed pictures lie pieces of
+  earlier copies: 69 bytes of the history screen at `$3400`, 180 of the
+  mountains at `$34F1`, 35 and 13 of the history screen from `$36E0`, 156 of
+  the mountains at `$3762`. Every one of these runs is the same as the
+  finished picture.
+- `band_temple_roof`, a change of colours for the temple's roof, stands
+  after the last of the three lists of bands and never runs. The temple's
+  seven that do run were counted 50 times each in 50 frames (*machine*).
 - Shapes no pose uses: `$3E` (Buchu's body turned sideways), `$44` (test
   stripes), `$50` and `$51` (a pair of legs lying), and two empty ones.
 
@@ -253,6 +271,7 @@ audit.
 | Score 19,900, 99,900 and 119,900, then a blow | +1, +0 and +1 lives |
 | The four dead attacks with their bytes set to 1 | each lands |
 | Rising kick and leaping punch at Fan, standing, at ten distances | 0 blows; roundhouse and flying kick 3 each |
+| Fire + right for 1, 2, 3 and 5 passes, standing | a roundhouse in the first pass, each time |
 | The height of sixteen of Buchu's dives | 196 each time |
 | The original tape with a disk drive on | crashes from the title |
 | The original tape without a drive, then `$DC02` changed in a bout | plays; the picture turns pink and black and freezes |

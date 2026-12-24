@@ -1,41 +1,31 @@
-# Yie Ar Kung Fu — kit feedback
-
-Written in the retrospective (`kit/skills/core/80-retro`). Which skill text
-changed what the run did, what the skills and kit got wrong or left out,
-what was changed, what needs a maintainer's decision, what cost the most
-time, operating system and tool versions.
+# Yie Ar Kung-Fu — kit feedback
 
 ## Skill text that changed what I did
 
-<up to five lines, the one that mattered most first, each written as
-- `<skill folder>`: "<words copied exactly from the passage>": what you did, or did not do, because of it
-or the one line "None." (80-retro, step 1). check_docs.py fails while this placeholder is here,
-once game.json has a tier (80-retro, step 7) and on any pull request.>
+- `75-review`: "Use every control from its initial state": the reader pressed each button for the joystick's wait, found that no hold was ever refused, and so found that the wait does not exist. The page, the facts and the listing's comment all said it did.
+- `c64/steps`: "plays every button of": it reported the cassette's loading tune as silent. The loader sets the chip's volume, and the page had not.
+- `70-minisite`: "Read every score, date and quotation off the scanned page": the two reviews' marks and words come from the scans, and Commodore User's page gave the story of the dropped first version, which no wiki had.
 
 ## What was changed in the kit
 
-<one line per change: the file and what it now says. For a change that
-carries a lesson, name its file in `kit/lessons/` and stop there: the
-lesson is told once, in that file. Any other change (a script, a path,
-the site) says why here. Text added to a core skill also names the other
-game folder where it would have mattered, as games/<platform>/<slug>
-(80-retro, step 3).>
+- `kit/cpu/m6502.py`: `$B3`, `LAX (zero page),Y`, is decoded. The routine that mirrors the fighters is made of it, and the listing lost its place there.
+- `kit/scripts/test_listing_undocumented.py`: a case for it.
+- `kit/lessons/2026-12-24-yie-ar-kung-fu.md`: what this game taught.
 
 ## Candidates
 
-<a silent failure no other game could be named for (80-retro, step 3),
-one paragraph each: what went wrong unnoticed, how it was caught, and
-what the skill would say. The next run that meets it makes the edit.
-"None." if there were none.>
+A demonstration that cannot fail. The first joystick widget offered six lengths of tap and printed "he kicks" or "nothing happens", and "nothing happens" never came up. The test beside the page covered the other widgets and not this one. The skill (`70-minisite`, where it asks for a test beside the page) would say: where a widget can report two outcomes, the test reaches both.
+
+A row of zeros in the run's own results. Two attacks had 0 hits in the first table of random play, beside the four being studied, and nobody read the zeros until the hit test was ported. The skill (`60-verify`) would say: account for every zero in a table of results, also in the rows that were there for comparison.
 
 ## Maintainer asks
 
-<one bullet per ask. Filed: "- #123: the ask in one line". Not filed (no
-yes, or no way to reach the repository): "- **The ask, in one line.** The
-problem, what it cost, what to change and where", which the repository
-files when the pull request merges. Prose around the bullets is free;
-check_docs.py checks the bullets.>
+None.
 
 ## What cost the most time
 
-<one sentence: the single change to the kit that would have saved the most time>
+`kit/lib`'s machine draws the picture from the wrong bank until it is made with `cia: true`, for a game that picks its bank through `$DD00`: a warning from `screen()` when the game writes `$DD00` and the option is off would have saved half an hour.
+
+## Tools
+
+Linux x86_64 in a cloud container, VICE MCP v4.0.0 and regenerator2000 0.9.20. Both worked throughout.

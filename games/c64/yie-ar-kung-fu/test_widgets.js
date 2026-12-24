@@ -7,6 +7,9 @@
 // - a bonus life for passing 20,000 and 120,000, and none for 100,000;
 // - Buchu's flight, always at the first height; the list of sixteen throws, in its order;
 // - the first round and the fourth, byte for byte the same;
+// - a tap of fire and right for one frame, taken at every place of the count as sold, and missed with
+//   the second reading of the stick taken out;
+// - Star, who throws once for each blow and never before the first;
 // - the attack list the page draws, in the order the game takes it.
 const path = require('path'), assert = require('assert');
 const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_check.js'));
@@ -75,5 +78,21 @@ for (const o of [0, 3, 7, 9]) { // round one and round four under the same stick
   const m = YAR.bout(L, 6, { onPass(m) { const r = m.ram; r[V.energy] = r[V.oppEnergy] = 15; r[V.hurt] = 0; r[V.repeat] = 0; r[V.x] = Math.max(11, Math.min(137, r[V.oppX] + (r[V.oppX] > 74 ? -14 : 14))); if (r[V.attackStep] !== (seen.length ? seen[seen.length - 1] : 0)) seen.push(r[V.attackStep]); } });
   m.runPasses(3000);
   assert(seen.length > 14, seen.join()); seen.forEach((v, i) => assert.strictEqual(v, (i + 1) % 12, seen.join()));
+}
+for (const [hold, k, want] of [[1, 0, 10], [1, 1, 0], [3, 0, 10], [3, 1, 4], [6, 0, 10], [6, 1, 10]]) { // the stick, with and without its wait
+  let taps = 0, kicks = 0, t = 0, was = 0;
+  const m = YAR.bout(L, 0, { skip: k ? [0xB178, 0xB980] : [0xB178], onPass(m) {
+    const r = m.ram; r[V.energy] = r[V.oppEnergy] = 15; r[V.oppX] = 130; r[V.oppPause] = 20; r[V.oppMove] = 0;
+    t = (t + 1) % 71; if (t === 20) { r[0xA050] = taps % 5; taps++; was = 0; r[V.x] = 58; }
+    if (r[V.move] === 0x18 && !was) { was = 1; kicks++; }
+    m.joy = 0x1F & ~(t >= 20 && t < 20 + hold ? 24 : 0);
+  } });
+  m.runPasses(710); assert.deepStrictEqual([taps, kicks], [10, want], `${hold} frames, ${k ? 'with the wait' : 'as sold'}`);
+}
+{ // Star: nothing before a blow, one star for each
+  let blow = false, n = 0; const at = [];
+  const m = YAR.bout(L, 1, { onPass(m) { const r = m.ram; r[V.energy] = r[V.oppEnergy] = 15; if (!r[V.hurt] && !r[V.special]) r[V.x] = r[V.oppX] > 74 ? r[V.oppX] - 46 : r[V.oppX] + 46; if (blow) { blow = false; r[V.starWait] = 30; r[V.oppHurt] = 1; } if (at[at.length - 1] !== r[V.listAt]) at.push(r[V.listAt]); } });
+  m.runPasses(1000); assert.deepStrictEqual(at, [0], 'Star throws before any blow');
+  for (let i = 1; i <= 4; i++) { blow = true; m.runPasses(700); assert.strictEqual(at.length, i + 1, 'one star for blow ' + i); }
 }
 console.log('ok - the pages\' machine draws its frames as the emulator did, and does what each picture says');
