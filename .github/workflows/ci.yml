@@ -18,15 +18,39 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Every kit test, on four computers at once. The tests are most of a run's time, and
+  # What this run checks. A pull request that changes only game folders and notes cannot change
+  # another game's result, so it has its own games checked, and every kit test. Any other pull
+  # request, and every run on main, checks every game (kit/scripts/ci_scope.py holds the rule).
+  scope:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      scope: ${{ steps.scope.outputs.scope }}
+      games: ${{ steps.scope.outputs.games }}
+      shares: ${{ steps.scope.outputs.shares }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the merge base
+      - name: The games to check
+        id: scope
+        env:
+          REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
+        run: |
+          python3 kit/scripts/ci_scope.py ${REF:+"$REF"} > "$RUNNER_TEMP/scope"
+          tee -a "$GITHUB_OUTPUT" < "$RUNNER_TEMP/scope"
+
+  # The tests, on four computers at once, or on one for a pull request that changes one game. The tests are most of a run's time, and
   # each is a process of its own, so each computer takes a share of them: test_kit.py --shard
   # gives the Kth of N shares. A test's share comes from its name alone, so the shares
   # together are every test, each once (kit/scripts/test_test_kit.py holds that). Another
-  # entry in `share` is another computer. The number of shares is the number of this job's
-  # copies, so `share` stays the matrix's one list: a second list beside it would make copies
+  # entry in SHARES (kit/scripts/ci_scope.py) is another computer. The number of shares is
+  # the number of this job's copies, so `share` stays the matrix's one list: a second list beside it would make copies
   # that repeat some shares and leave others out. A share that fails leaves the others
   # running, so one run names every failing test, and deploy waits for all of them.
   tests:
+    needs: scope
     name: tests (${{ matrix.share }} of ${{ strategy.job-total }})
     runs-on: ubuntu-latest
     permissions:
@@ -34,7 +58,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        share: [1, 2, 3, 4]
+        share: ${{ fromJSON(needs.scope.outputs.shares) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -109,10 +133,14 @@ jobs:
           path: ${{ runner.temp }}/kit-test-times.json
           key: kit-test-times-${{ matrix.share }}of${{ strategy.job-total }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: kit-test-times-${{ matrix.share }}of${{ strategy.job-total }}-
-      - name: Every kit test, this computer's share
+      # On a pull request that changes only games: their tests, any other test that reads one of the
+      # files changed, and every test of the kit.
+      - name: The tests, this computer's share
         id: tests
+        env:
+          ONLY: ${{ needs.scope.outputs.scope == 'games' && format('--changed origin/{0} --and-kit', github.base_ref) || '' }}
         run: >
-          python3 kit/scripts/test_kit.py --require-tools
+          python3 kit/scripts/test_kit.py --require-tools $ONLY
           --shard ${{ matrix.share }}/${{ strategy.job-total }}
           --times "$RUNNER_TEMP/kit-test-times.json"
       - name: Keep each test's time for the next run
@@ -124,6 +152,7 @@ jobs:
 
   # The other checks and the site, beside the tests. Its site is the one deploy publishes.
   build:
+    needs: scope
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -160,12 +189,13 @@ jobs:
           if [ -z "$games" ]; then echo "No skill text named in this pull request."; exit 0; fi
           python3 kit/scripts/skill_usage.py --game $games --since "$since"
       - name: Listings match their symbols
-        run: python3 kit/scripts/check_listing.py
-      - name: Coverage figures reproduce
+        env:
+          SCOPE: ${{ needs.scope.outputs.scope }}
+          GAMES: ${{ needs.scope.outputs.games }}
         run: |
-          for g in games/*/*/; do
-            echo "== $g"; python3 kit/scripts/coverage.py "$g" | head -3
-          done
+          # check_listing.py given no game checks every one, so a pull request with none stops here
+          if [ "$SCOPE" = games ] && [ -z "$GAMES" ]; then echo "No game changed."; exit 0; fi
+          python3 kit/scripts/check_listing.py $GAMES
       # With the token, build.py asks GitHub which account an author's address
       # belongs to: a squash merge is authored under the account's primary
       # address, which nothing in the repository links to a login.
@@ -177,14 +207,17 @@ jobs:
         with:
           path: _site
 
-  # The built site in a browser, on four computers at once, beside the tests and the other checks.
+  # The built site in a browser, on four computers at once (one, for a pull request that changes one
+  # game), beside the tests and the other checks. A pull request that changes only games has their
+  # pages checked and no others.
   # Each computer builds the site and takes every fourth page with a music player and every fourth
   # browser check, in the order they are listed, so the shares together are every one, each once.
   # On its own computer a check runs alone, as it was written to run: two checks at once on one
   # computer would each run slower than they were written for. A share goes on past a failing
-  # check, so one run names every failing check. Another entry in `share` is another computer, as
+  # check, so one run names every failing check. Another entry in SHARES is another computer, as
   # in `tests`.
   browser-checks:
+    needs: scope
     name: browser checks (${{ matrix.share }} of ${{ strategy.job-total }})
     runs-on: ubuntu-latest
     permissions:
@@ -193,8 +226,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        share: [1, 2, 3, 4]
+        share: ${{ fromJSON(needs.scope.outputs.shares) }}
     env:
+      SCOPE: ${{ needs.scope.outputs.scope }}
+      GAMES: ${{ needs.scope.outputs.games }}
       SHARE: ${{ matrix.share }}
       SHARES: ${{ strategy.job-total }}
     steps:
@@ -224,7 +259,9 @@ jobs:
         run: |
           pages=$(node -e 'const { pagesWithSid } = require("./kit/c64/sid_check.js");
             const [share, shares] = process.argv.slice(1).map(Number);
-            console.log(pagesWithSid("_site").filter((p, i) => i % shares === share - 1).join(" "));' "$SHARE" "$SHARES")
+            const { SCOPE, GAMES } = process.env, games = GAMES.split(" ");
+            const mine = (p) => SCOPE !== "games" || games.includes("games/" + p.split("/").slice(0, 2).join("/"));
+            console.log(pagesWithSid("_site").filter(mine).filter((p, i) => i % shares === share - 1).join(" "));' "$SHARE" "$SHARES")
           # sid_check.js given no page plays every page, so a share with none stops here
           if [ -z "$pages" ]; then echo "No page with a music player in this share."; exit 0; fi
           NODE_PATH="$RUNNER_TEMP/pw/node_modules" node kit/c64/sid_check.js _site $pages --chromium "$(command -v google-chrome)"
@@ -237,10 +274,12 @@ jobs:
         run: |
           i=0; failed=""
           for f in $(git ls-files 'games/*-browser.js'); do
+            game=$(echo "$f" | cut -d/ -f1-3)
+            if [ "$SCOPE" = games ]; then case " $GAMES " in *" $game "*) ;; *) continue ;; esac; fi
             i=$((i + 1))
             [ $(( (i - 1) % SHARES + 1 )) = "$SHARE" ] || continue
             # a game hidden from the site ("hidden": true in its game.json) has no built page to check
-            if grep -Eq '"hidden"[[:space:]]*:[[:space:]]*true' "$(echo "$f" | cut -d/ -f1-3)/game.json"; then echo "== $f (hidden, skipped)"; continue; fi
+            if grep -Eq '"hidden"[[:space:]]*:[[:space:]]*true' "$game/game.json"; then echo "== $f (hidden, skipped)"; continue; fi
             echo "== $f"
             NODE_PATH="$RUNNER_TEMP/pw/node_modules" node "$f" _site --chromium "$(command -v google-chrome)" || failed="$failed $f"
           done
@@ -250,19 +289,20 @@ jobs:
           fi
 
   # The check a pull request must pass to merge (the main-branch-rules ruleset names it): the
-  # other checks, the site, and every share of the browser checks. It waits for all of them.
+  # tests, the other checks, the site, and every share of the browser checks. It waits for all of them.
   check-and-build:
-    needs: [build, browser-checks]
+    needs: [tests, build, browser-checks]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
-      - name: The checks, the site and every share of the browser checks passed
+      - name: The tests, the checks, the site and every share of the browser checks passed
         env:
+          TESTS: ${{ needs.tests.result }}
           BUILD: ${{ needs.build.result }}
           BROWSER: ${{ needs.browser-checks.result }}
         run: |
-          echo "The checks and the site: $BUILD. The browser checks: $BROWSER."
-          [ "$BUILD" = success ] && [ "$BROWSER" = success ]
+          echo "The tests: $TESTS. The checks and the site: $BUILD. The browser checks: $BROWSER."
+          [ "$TESTS" = success ] && [ "$BUILD" = success ] && [ "$BROWSER" = success ]
 
   # Each browser check a pull request adds or changes, run 10 times with Chromium's processor slowed
   # 4 times (KIT_BROWSER_SLOWDOWN, kit/scripts/play_browser.js). A check timed by the wall clock
