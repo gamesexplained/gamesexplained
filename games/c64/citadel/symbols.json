@@ -15183,7 +15183,7 @@
   {
    "address": 6800,
    "type": "line",
-   "text": "Frees the slot of every object that has left the visible area and clears its trap's \"on screen\" bit, so that the trap is found again when it comes back into view. Also stops a lid animation that has scrolled off."
+   "text": "Frees the slot of every object that has left the visible area and clears its trap's \"on screen\" bit, so that the trap is found again when it comes back into view. Also stops a lid animation that has scrolled off at the side; for the top and bottom it compares monitor_y where lid_y was meant, so a lid that leaves there runs to its end unseen."
   },
   {
    "address": 6907,
@@ -15258,7 +15258,7 @@
   {
    "address": 7634,
    "type": "line",
-   "text": "Tests what is under each guard, floor gun and enemy shot in the screen's characters. The Monitor's own shots are characters $FC-$FF, so this is also where they hit: each takes one hit from a target, two with weapon 2 or better. A lit forcefield destroys a guard without scoring, and a wall stops an enemy's shot. A shot that meets a trap's opening lid is marked as spent."
+   "text": "Tests what is under each guard, floor gun and enemy shot in the screen's characters. The Monitor's own shots are characters $FC-$FF, so this is also where they hit: each takes one hit from a target, two with weapon 2 or better. A lit forcefield destroys a guard without scoring, and a wall stops an enemy's shot. A shot that meets a trap's opening lid is marked as spent. For the lid it takes the wrong bit of lid_x_high, so a lid whose sprite stands past position 255 is looked for 256 pixels too far left."
   },
   {
    "address": 7681,
@@ -16018,12 +16018,12 @@
   {
    "address": 12668,
    "type": "line",
-   "text": "Leaves the level by lift or exit shaft, or after the Monitor is destroyed: fades the colours out, packs up a captured robot that is within one cell, frees every slot, and takes a Monitor away or counts the city. It runs on into enter_level."
+   "text": "Leaves the level by lift or exit shaft, or after the Monitor is destroyed: fades the colours out, packs up a captured robot that is within one cell, and frees every slot. After a lost Monitor it takes one from the reserve and runs on into enter_level, or restarts the game when there is none. After a lift or a shaft it goes to $3280, past the part of enter_level that gives a new Monitor its weapon."
   },
   {
    "address": 12856,
    "type": "line",
-   "text": "Starts a level: shows the Monitors left, resets the weapon, sets where play begins, scores 1000 for a finished city and 9000 more after the eighth, builds the map, fades the colours in and hands control to the player. After the eighth city the count goes back to the first with the deeper-level rules on."
+   "text": "Starts play with a new Monitor, at the beginning of a game or after one is lost: shows the Monitors left, takes the next Monitor colour, and gives the basic weapon and a full charge of energy. The code from $3280 on is where change_level comes in after a lift or an exit shaft, with the weapon kept: a finished city scores 1000, and 9000 more after the eighth, when the count goes back to the first city with the deeper-level rules on. Both ways then build the map, fade the colours in and hand control to the player."
   },
   {
    "address": 13291,
@@ -17068,12 +17068,12 @@
   {
    "address": 45466,
    "type": "line",
-   "text": "After a game: if the score earned a place, lets the player spell a name with the stick, up and down for the letter and left and right for the place, until RETURN. Either way it plays tune 1 and shows the table."
+   "text": "After a game: if the score earned a place, lets the player spell a name with the stick, up and down for the letter and left and right for the place, until RETURN. When tune 1 ends first, after 6374 frames, it leaves without storing the name. Either way it shows the table."
   },
   {
    "address": 45768,
    "type": "line",
-   "text": "Writes the name, the score and the city reached into the table."
+   "text": "Writes the name, the score and the city reached into the table. enter_name calls it twice: before the name is spelled, and again after RETURN. By then draw_high_scores has used score_low as the high byte of text_pointer, so the second call stores $76 or $77 as the score's last two digits."
   },
   {
    "address": 45819,

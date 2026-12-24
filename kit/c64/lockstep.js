@@ -100,7 +100,8 @@
 //   does; strobes, timers and the CIAs' interrupt control are not kept so. A handler that resets the
 //   stack (a TXS, then a JMP to the game's start) has left there, and what runs on is the main
 //   program's: a TXS that raises the stack pointer above a handler's frame leaves that one, and one
-//   that lowers it (LDX #$00, TXS) leaves every one under way, as the machine has it. When the game then stops at another checkpoint than the port named, the
+//   that lowers it (LDX #$00, TXS) leaves every one under way, as the machine has it, but not in a
+//   routine the machine's stackData names, which only uses the stack page as memory. When the game then stops at another checkpoint than the port named, the
 //   lockstep runs the interrupts in the port and lets the port's program run on instead of calling
 //   it a divergence: the port's handler tells its program, which goes where the game went and
 //   names that checkpoint (kit/c64/test_lockstep_nest.js). What replay cannot give
@@ -535,7 +536,7 @@ class Lockstep {
     if (g.nest) {
       const take = g.take, stackMoved = g.stackMoved;
       g.take = function (v) { take.call(this, v); sps.push(this.cpu.sp); depth++; };
-      g.stackMoved = function (was) { if (this.cpu.sp < was) { sps.length = 0; depth = 0; } return stackMoved.call(this, was); };
+      g.stackMoved = function (was) { if (this.cpu.sp < was && !this.stackIsData()) { sps.length = 0; depth = 0; } return stackMoved.call(this, was); };
     }
     const reads = new Proxy({}, { set(t, k) {
       const a = +k;
@@ -709,7 +710,7 @@ class Lockstep {
       // as the main program
       if (m.nest && m.stackMoved) {
         const stackMoved = m.stackMoved;
-        m.stackMoved = function (was) { if (this.cpu.sp < was) while (ls.irq !== null) end(ls.irq, 0); return stackMoved.call(this, was); };
+        m.stackMoved = function (was) { if (this.cpu.sp < was && !this.stackIsData()) while (ls.irq !== null) end(ls.irq, 0); return stackMoved.call(this, was); };
       }
       const executed = new Proxy({}, { set(t, k) {
         const a = +k;

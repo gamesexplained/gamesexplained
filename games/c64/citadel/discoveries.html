@@ -123,8 +123,19 @@ section .plate+p{margin-top:22px}
   <p>If you are exactly as far off sideways as up or down, neither direction wins. The shot stops in the air and waits there until it burns out. Choose the Steppergun <a href="how-it-works.html#aim">in the demonstration</a> and dodge a few.</p>
 </section>
 
+<section id="name">
+  <p class="fig">07 · Bug</p>
+  <h2 class="t">Bug: finish your name, and the game gives you extra points</h2>
+  <p class="lede">Every score that you earn is a multiple of 25. The ones that players leave in the high-score table end in 76 or 77.</p>
+  <p>The game puts your score in the table as soon as the table comes up, and then lets you spell your name with the stick. While you spell, the score on the screen is the right one. When you press RETURN, the game stores everything a second time, and this time the last two digits are wrong. You see the new score when the table next comes round. The mistake is always in your favour, by 1 to 77 points.</p>
+  <div class="plate cit-scroll"><table class="cit-tab"><thead><tr><th>Your place</th><th>A score of 12,350 becomes</th></tr></thead><tbody>
+    <tr><td>First or second</td><td>12,376</td></tr><tr><td>Third or fourth</td><td>12,377</td></tr></tbody></table></div>
+  <p>The cause is a byte with two jobs. While the game draws the table, it keeps the address of the place on the screen that it is writing to. An address is four digits long in the C64's notation, and a byte holds two of them. The byte with the first two digits of the address is also the byte with the last two digits of your score. The names in the table lie at addresses such as <code data-nolink>$766A</code> and <code data-nolink>$770A</code>, so the game finds 76 or 77 there when it reads your score again (<code>store_high_score</code>).</p>
+  <p>There is a deadline too, and the game does not tell you about it. It waits for your name only as long as the tune plays, which is two minutes and seven seconds. If the tune ends before you press RETURN, the letters that you have spelled are lost, and the table shows eight dots beside your score.</p>
+</section>
+
 <section id="cut">
-  <p class="fig">07 · Secret</p>
+  <p class="fig">08 · Secret</p>
   <h2 class="t">Secret: the game still holds the rules for a pod that is in none of its cities</h2>
   <p class="lede">Every trap has a type number. Type 4 has an animation, a rule for the capture probe, and no place in the game.</p>
   <p>The probe can lock on to a type 4 pod, and it would act like a switch (<code>use_probe</code>). The tables give the pod seven pictures of its own, <code data-nolink>$1E</code> to <code data-nolink>$24</code>. All seven are blank. None of the sixteen levels has a type 4 trap, the random traps never deal one, and the title screen's list of drones leaves it out.</p>
