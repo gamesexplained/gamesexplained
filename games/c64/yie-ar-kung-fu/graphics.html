@@ -1,0 +1,329 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.yk-view{position:relative;max-width:640px;margin:0 auto}
+.yk-view canvas{display:block;width:100%;border-radius:6px;image-rendering:pixelated;background:#000}
+.yk-view .yk-over{position:absolute;inset:0;background:none;pointer-events:none}
+.yk-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:14px 0 0}
+.yk-bar button,.yk-bar select{padding:7px 13px;font-size:14px}
+.yk-bar button[aria-pressed="true"],.yk-moves button[aria-pressed="true"]{background:var(--btn-on-bg);color:var(--btn-on-ink);border-color:var(--btn-on-line)}
+.yk-bar label{font-size:14px;display:flex;gap:10px;align-items:center;flex:1 1 260px;max-width:420px}
+.yk-bar input[type=range]{flex:1;min-width:120px}
+.yk-stat{text-align:center;font-size:15px;min-height:3.2em;margin:12px auto 0;max-width:640px;color:var(--ink)}
+.yk-moves{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:18px}
+.yk-moves button{padding:8px 4px;font-size:13px;line-height:1.35;display:flex;flex-direction:column;align-items:center;gap:2px}
+.yk-moves b{font-size:14px}.yk-moves small{font-size:12px;opacity:.8}
+.yk-pic{image-rendering:pixelated;background:#706deb;border-radius:4px;display:block}
+.yk-table{border-collapse:collapse;width:100%;font-size:15px}
+.yk-table th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-mute)}
+.yk-table th,.yk-table td{padding:7px 10px 7px 0;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+.yk-scroll{overflow-x:auto}
+.yk-reach{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;font-size:14px;align-items:center;margin-top:16px}
+.yk-reach i{position:relative;display:block;height:18px;background:var(--surface-2);border-radius:3px}
+.yk-reach i b{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--amber)}
+.yk-reach i b.yk-meets{background:#ecc296}
+.yk-reach i b.yk-ignored{background:none;border:2px dashed var(--ink-mute)}
+.yk-reach .yk-axis{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-mute)}
+.yk-strip{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:14px}
+.yk-strip span{border:2px solid transparent;border-radius:6px;opacity:.45;font-size:12px;text-align:center;padding:2px}
+.yk-strip span.yk-on{border-color:var(--amber);opacity:1}
+.yk-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.yk-pair p{margin:0 0 6px;font-size:14px;font-weight:700}
+.yk-shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.yk-shots img{width:100%;image-rendering:pixelated;display:block;border-radius:6px}
+.yk-cast h3{font-size:17px;margin:18px 0 8px}.yk-cast h3:first-child{margin-top:0}
+.yk-row{display:flex;flex-wrap:wrap;gap:8px}
+.yk-row figure{margin:0;width:104px;font-size:12px;line-height:1.3;color:var(--ink-soft)}
+.yk-row canvas{width:104px;margin-bottom:4px}
+@media(max-width:560px){.yk-moves{grid-template-columns:repeat(2,1fr)}.yk-reach{grid-template-columns:92px 1fr;font-size:13px}.yk-pair{grid-template-columns:1fr}.yk-row figure,.yk-row canvas{width:88px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+<p class="sub">Eleven fighters built out of three sprites apiece, all drawn facing right, on two painted screens that change their colours as the picture is being drawn.</p>
+</header>
+<main class="wrap">
+<section id="cast">
+  <p class="fig">01 · The fighters</p>
+  <h2 class="t">Three sprites make a fighter</h2>
+  <p class="lede">A sprite for the head and body, one for the legs, and one for the arm or foot that sticks out. Every pose is a choice of three shapes and where to put them.</p>
+  <div class="plate yk-cast" id="yk-cast"></div>
+  <p class="cap">Every pose the game shows, from its own tables. The first of each row is the walk, at the game's rate. The others are single drawings that the game holds still, so they stand still here.</p>
+  <p>Blues, the last opponent, has no drawing of his own: he is Oolong dressed in blue. Buchu, Nuncha, Pole and the Chain all fall down on the same pair of legs, in four different pairs of trousers.</p>
+</section>
+<section id="weapons">
+  <p class="fig">02 · What they carry</p>
+  <h2 class="t">One sprite between them for every weapon</h2>
+  <p>A fight uses all eight of the chip's sprites: three for each fighter, one for the star that marks a blow, and one for whatever is thrown or swung.</p>
+  <div class="plate yk-row" id="yk-weapons"></div>
+  <p>The Chain's chain would not fit in one sprite, so <code>draw_chain</code> paints it into the floor. It swaps each floor character on that row for a copy with a chain across it, and swaps them back as the chain comes home. Only the end of the chain is a sprite.</p>
+</section>
+<section id="mirror">
+  <p class="fig">03 · Facing the other way</p>
+  <h2 class="t">Nobody is drawn facing left</h2>
+  <p class="lede">The two fighters always face each other, so one of them is always the wrong way round. The game turns that one over on every frame.</p>
+  <div class="plate" id="yk-turn"><div class="yk-view" style="max-width:420px"><canvas id="yk-turned" width="280" height="100" role="img" aria-label="Oolong as stored and turned round"></canvas></div><div class="yk-bar"><div class="pick" id="yk-pose"><button type="button" class="step" data-step="-1" aria-label="The pose before">‹</button><select aria-label="Pose"></select><button type="button" class="step" data-step="1" aria-label="The next pose">›</button></div></div><p class="yk-stat" id="yk-turn-t"></p></div>
+  <p>A byte of a sprite holds four pixels of two bits. <code>mirror_fighter</code> reverses their order by looking each byte up in <code>mirror_table</code>, a table of all 256 answers that the game builds when it starts, and swaps the left and right bytes of each row. That saves storing every fighter twice, which there would have been no room for: even facing one way, the ten opponents do not fit. The second five wait at <code data-address>$2000</code> until the Chain is beaten, and then <code>swap_graphics</code> exchanges the two sets, byte for byte.</p>
+</section>
+<section id="screen">
+  <p class="fig">04 · The screen</p>
+  <h2 class="t">The picture changes its paints on the way down</h2>
+  <p class="lede">The chip allows a background made of characters three shared colours at a time. The game changes them while the screen is being drawn, so each strip has its own.</p>
+  <div class="plate" id="yk-bands">
+    <div class="yk-view"><canvas width="320" height="208" role="img" aria-label="The arena with its bands marked"></canvas><canvas class="yk-over" width="320" height="208" aria-hidden="true"></canvas></div>
+    <div class="yk-bar"><button type="button" data-go="1" aria-pressed="false">The mountains</button><button type="button" data-go="7" aria-pressed="false">The temple</button><button type="button" id="yk-lines" aria-pressed="true">Show the bands</button></div>
+    <p class="yk-stat" aria-live="polite">Loading the game…</p>
+    <p class="cap">The game's screen with a line wherever its interrupt changes the colours, and beside each strip the three shared colours it then uses.</p>
+  </div>
+  <p>The mountains need three strips and the temple eight. In both, one more interrupt plays a trick at the foot of the screen: by then Oolong's legs have been drawn, so <code>band_arrow</code> moves that sprite down, gives it another shape and uses it again as the white arrow that shows where the stick is pushed. All eight sprites are taken, and this is a ninth.</p>
+  <p>The waterfall is four characters whose rows <code>run_waterfall</code> passes round, one row at every fifth interrupt.</p>
+</section>
+<section id="title">
+  <p class="fig">05 · The title picture</p>
+  <h2 class="t">Oolong, twice as large as life</h2>
+  <div class="plate"><div class="yk-view"><canvas id="yk-title" width="320" height="200" role="img" aria-label="The title picture"></canvas></div><p class="cap">The European disk's title picture, drawn from its bytes. The American disk has a different one. It changes places with the high-score table every five seconds.</p></div>
+</section>
+<section id="unused">
+  <p class="fig">06 · Unused drawings</p>
+  <h2 class="t">Secret: a fighter nobody meets</h2>
+  <p class="lede">A few shapes sit in memory and never reach the screen.</p>
+  <div class="plate yk-row" id="yk-unused"></div>
+  <p>The woman with the raised arm is a complete pose. Fan, Sword and Tonfun all have it in their tables, in the same place, and it would be shown if any of them made the tenth kind of move. That move belongs to Star, Nuncha, Pole, the Chain and Blues, whose own poses fill that place. The pair of legs and the test pattern belong to no table at all.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/c64-machine.js"></script>
+<script src="../../lib/c64-screen.js"></script>
+<script>
+/* yk-game */
+// The game's own code on the bytes of its listing (lib/c64-machine.js). Every scene goes in through
+// the title's entry to the game ($A000, one player) and straight to the bout asked for. Joystick
+// bits: 1 up, 2 down, 4 left, 8 right, 16 fire. Places are in the game's steps of two pixels.
+const yk = {
+  // the machine at the first pass of a bout against opponent n, 0 to 9
+  start(ram, n) {
+    const m = new C64Machine.Machine({ ram: ram.slice(), pc: 0xA000, port: { dir: 0x2F, data: 0x35 }, cia: true, passAt: 0xA0A6 });
+    m.hooks[0xBDA2] = () => { m.ram[0xA07E] = n; m.cpu.pc = 0xBDA5; return true; };   // instead of the history screen
+    m.runUntilPass(() => true, 600);
+    m.vic[0x11] = 0x1B;                                         // the display on, as the history screen leaves it
+    return m;
+  },
+  // the history screen before that bout, from its first frame
+  history(ram, n) {
+    const m = new C64Machine.Machine({ ram: ram.slice(), pc: 0xA000, port: { dir: 0x2F, data: 0x35 }, cia: true, passAt: 0xA0A6 });
+    let there = false;
+    m.hooks[0xBDA2] = () => { if (!there) { there = true; m.ram[0xA07E] = n; } return false; };
+    m.hooks[0xA22F] = () => { m.shown = true; return false; };
+    for (let i = 0; i < 600 && !m.shown; i++) m.runFrames(1);
+    return m;
+  },
+  // a routine left out: it returns at once
+  skip(m, a) { m.hooks[a] = () => { const c = m.cpu; c.sp = (c.sp + 2) & 0xFF; c.pc = ((m.ram[0x100 + c.sp] << 8 | m.ram[0x100 + ((c.sp - 1) & 0xFF)]) + 1) & 0xFFFF; return true; }; },
+  // f before each pass of the fight, just ahead of read_stick
+  each(m, f) { m.onPass = () => { f(m); return false; }; },
+  stick(m, bits) { m.joy = 0x1F & ~bits; },
+  full(m) { for (const a of [0xA070, 0xA071]) if (m.ram[a] < 8) m.ram[a] += 6; },     // nobody is ever beaten
+  px: (m) => m.ram[0xA092], ox: (m) => m.ram[0xA094],
+};
+// end of yk-game
+/* yk-duel */
+// The opponent's own mind at work on an Oolong who stands and takes it. far: Oolong keeps his
+// distance: each time the opponent has come within 30 steps with no special move on, the two are
+// set 100 steps apart again.
+function duel(ram, n, far) {
+  const m = yk.start(ram, n);
+  let near = 0;
+  yk.each(m, () => {
+    const r = m.ram;
+    r[0xA070] = 15; r[0xA071] = 15;
+    if (far) {
+      const d = Math.abs(r[0xA094] - r[0xA092]);
+      near = d < 30 && !r[0xA07A] ? near + 1 : 0;
+      if (near > 8) { r[0xA092] = 24; r[0xA094] = 124; r[0xA04D] = 0; near = 0; }
+    }
+    yk.stick(m, 0);
+  });
+  return m;
+}
+// end of yk-duel
+/* yk-draw */
+// A fighter in one of his poses, from the listing's bytes: three sprites with the heights and
+// places the game gives them. who: -1 Oolong (seventeen poses at $1A00), 0 to 9 the opponents
+// (twelve poses each, from their records at $1000). Drawn facing right, as the game stores them,
+// or turned round. Colours: skin, the fighter's own and the outline.
+const NAMES = ['Buchu', 'Star', 'Nuncha', 'Pole', 'Chain', 'Club', 'Fan', 'Sword', 'Tonfun', 'Blues'];
+// where a shape's 63 bytes are: the last five opponents' set waits at $2000 for its turn at $5300
+function shapeAt(who, n) { return who > 4 && n >= 0x4C && n < 0x8E ? 0x2000 + (n - 0x4C) * 64 : 0x4000 + n * 64; }
+function parts(ram, who, pose) {
+  const at = who < 0 ? 0x1A00 : 0x1000 + who * 256, w = who < 0 ? 17 : 12;
+  return [0, 1, 2].map((i) => ({ shape: ram[at + i * w + pose], y: ram[at + (3 + i) * w + pose], x: ram[at + (6 + i) * w + pose] * 2 }));
+}
+const ownColour = (ram, who) => who < 0 ? 1 : ram[0x1000 + who * 256 + 0xD8] & 15;
+function fighter(ctx, ram, who, pose, x, y, s, left) {
+  const cols = [C64.PAL[10], C64.PAL[ownColour(ram, who)], C64.PAL[who > 3 ? 9 : 0]];
+  for (const p of parts(ram, who, pose).reverse()) {
+    const a = shapeAt(who, p.shape);
+    ctx.save();
+    if (left) { ctx.translate(x + (72 - p.x) * s + 24 * s, 0); ctx.scale(-1, 1); } else ctx.translate(x + p.x * s, 0);
+    C64.drawSpriteMC(ctx, ram.subarray(a, a + 63), 0, y + p.y * s, s, cols[1], cols[0], cols[2]);
+    ctx.restore();
+  }
+}
+// end of yk-draw
+/* yk-pose */
+// a small canvas of one pose, or of poses shown in turn, every hold frames of the game
+function posePic(ram, who, poses, hold = 12, s = 2) {
+  const c = document.createElement('canvas'); c.className = 'yk-pic';
+  const ctx = C64.canvas(c, 66 * s, 46 * s); let at = 0;
+  const draw = () => { ctx.clearRect(0, 0, 66 * s, 46 * s); fighter(ctx, ram, who, poses[at], -22 * s, 3 * s, s); };
+  draw();
+  if (poses.length > 1) setInterval(() => { if (c.offsetParent && !document.hidden) { at = (at + 1) % poses.length; draw(); } }, hold * 20);
+  return c;
+}
+// end of yk-pose
+/* yk-ui */
+// The listing, fetched once for every widget of the page, and the frame a scene runs in: a canvas
+// for the game's screen, buttons with data-go and a line of text (.yk-stat).
+const $ = (i) => document.getElementById(i);
+const LISTING = globalThis.C64 ? C64.load('listing.json') : Promise.reject(new Error('open the page from the built site'));
+LISTING.catch(() => {});
+function near(el, f) {
+  if (!('IntersectionObserver' in window)) return f();
+  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); f(); } }, { rootMargin: '400px' });
+  io.observe(el);
+}
+// make(ram, go) builds the machine for a button; tell(machine, frames, go) returns the line of
+// text, or [text, true] to stop there; after(ctx, machine) draws on the second canvas, laid over the first
+function stage(id, o) {
+  const box = $(id), cv = box.querySelector('canvas'), stat = box.querySelector('.yk-stat');
+  const buttons = [...box.querySelectorAll('[data-go]')];
+  const top = box.querySelector('.yk-over'), over = o.after && top ? top.getContext('2d') : null;
+  const api = { box, view: null, ram: null, go: null, play };
+  function play(go) {
+    api.go = go;
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.go === go)));
+    let last = '';
+    api.view.show(o.make(api.ram, go), { onFrame: (m, n) => {
+      const t = o.tell(m, n, go), s = Array.isArray(t) ? t[0] : t;
+      if (s !== last) stat.textContent = last = s;
+      if (over) { over.clearRect(0, 0, 320, 208); o.after(over, m); }
+      return Array.isArray(t) && t[1];
+    } });
+  }
+  buttons.forEach((b) => b.addEventListener('click', () => { if (api.view) play(b.dataset.go); }));
+  near(box, () => LISTING.then((L) => {
+    api.ram = L.ram;
+    api.view = C64Screen.attach(cv, { crop: [32, 30, 320, 208], sound: box.querySelector('[data-sound]'), filter: 'none' });
+    if (o.ready) o.ready(api, L);
+    play(o.first);
+  }).catch((e) => { stat.textContent = 'The game\'s data did not load: ' + e.message; }));
+  return api;
+}
+// a .pick's select and the two buttons that step through it
+function steps(pick, change) {
+  const sel = pick.querySelector('select'), [back, on] = pick.querySelectorAll('button[data-step]');
+  const set = (i) => { sel.selectedIndex = (i + sel.options.length) % sel.options.length; change(+sel.value); };
+  back.addEventListener('click', () => set(sel.selectedIndex - 1));
+  on.addEventListener('click', () => set(sel.selectedIndex + 1));
+  sel.addEventListener('change', () => change(+sel.value));
+  return set;
+}
+// end of yk-ui
+const OOLONG = [['Walking', [0, 13]], ['High kick', [1]], ['Leg sweep', [2]], ['Face punch', [3]], ['Roundhouse kick', [4]], ['Rising kick', [5]], ['Ankle kick', [6]], ['Leaping punch', [7]], ['Ground kick', [8]], ['Flying kick', [9]], ['Lunge punch', [10]], ['Jumping', [11]], ['Ducking', [12]], ['Beaten', [14, 15]]];
+// the poses of each opponent's moves, less the ones whose tables hold a filler
+const SHOWN = [[1, 4, 5, 6], [4, 5, 6, 7, 8, 9], [4, 5, 6, 7, 8, 9, 10], [4, 5, 6, 7, 8, 9, 10], [4, 7, 8, 9], [4, 5, 6], [4, 5, 6], [4, 5, 6], [4, 5, 6], [1, 4, 5, 6, 7, 8, 9, 10, 11]];
+const word = (n, p) => p === 1 ? (n ? 'Leaping' : 'Flying across') : p === 2 ? 'Beaten' : n === 1 && p > 6 ? 'Throwing' : (n === 2 || n === 3) && p > 6 ? (n === 2 ? 'Swinging' : 'Twirling') : n === 4 && p > 6 ? 'Throwing' : 'Attack';
+function tile(c, text) { const f = document.createElement('figure'), t = document.createElement('figcaption'); t.textContent = text; f.append(c, t); return f; }
+function one(ram, addr, cols, hold = 6) {
+  const list = [].concat(addr), c = document.createElement('canvas'); c.className = 'yk-pic'; const ctx = C64.canvas(c, 104, 92); let i = 0;
+  const draw = () => { ctx.clearRect(0, 0, 104, 92); C64.drawSpriteMC(ctx, ram.subarray(list[i], list[i] + 63), 16, 14, 3, C64.PAL[cols[0]], C64.PAL[cols[1]], C64.PAL[cols[2]]); };
+  draw(); if (list.length > 1) setInterval(() => { if (c.offsetParent && !document.hidden) { i = (i + 1) % list.length; draw(); } }, hold * 20); return c;
+}
+LISTING.then((L) => {
+  const r = L.ram, cast = $('yk-cast'), at = L.sym;
+  const row = (title, tiles) => { const h = document.createElement('h3'), d = document.createElement('div'); h.textContent = title; d.className = 'yk-row'; d.append(...tiles); cast.append(h, d); };
+  row('Oolong', OOLONG.map(([t, p]) => tile(posePic(r, -1, p, p[0] === 14 ? 8 : 10), t)));
+  NAMES.forEach((name, n) => row(name, [tile(posePic(r, n, [0, 3], 10), 'Walking'), ...SHOWN[n].map((p) => tile(posePic(r, n, [p]), word(n, p))), tile(posePic(r, n, [2]), 'Beaten')]));
+  const W = $('yk-weapons'), add = (t, a, cols, hold) => W.append(tile(one(r, a.map ? a.map(at) : at(a), cols, hold), t));
+  WEAPONS.forEach((w) => add(...w));
+  const U = $('yk-unused');
+  U.append(tile(posePic(r, 6, [7]), 'A pose for Fan, Sword and Tonfun'));
+  const legs = document.createElement('canvas'); legs.className = 'yk-pic'; const g = C64.canvas(legs, 104, 92);
+  ['fallen_legs_unused_1', 'fallen_legs_unused_2'].forEach((s, i) => C64.drawSpriteMC(g, r.subarray(at(s), at(s) + 63), 4 + i * 48, 26, 2, C64.PAL[1], C64.PAL[10], C64.PAL[0]));
+  U.append(tile(legs, 'A pair of legs, lying')); U.append(tile(one(r, at('buchu_belly_unused'), [3, 10, 0]), 'Buchu, face down')); U.append(tile(one(r, at('stripes_unused'), [1, 10, 0]), 'A test pattern'));
+  picture(r);
+  POSES.forEach(([t], i) => $('yk-pose').querySelector('select').add(new Option(t, i)));
+  const set = steps($('yk-pose'), turn); set(1);
+}).catch(() => {});
+const WEAPONS = [['The star of a blow', 'impact_star', [7, 10, 0]], ['A throwing star', ['throwing_star_1', 'throwing_star_2'], [2, 10, 0], 4], ['Nunchaku, raised', 'nunchaku_end_1', [7, 10, 0]], ['Nunchaku, level', 'nunchaku_end_2', [7, 10, 0]],
+  ['Staff, its end', 'staff_end_kick', [5, 10, 0]], ['Staff, its end', 'staff_end_low', [5, 10, 0]], ['Staff, its end', 'staff_end_mid', [5, 10, 0]], ['Staff, its end', 'staff_end_wide', [5, 10, 0]],
+  ['Club, raised', 'club_end_1', [5, 10, 9]], ['Club, lowered', 'club_end_2', [5, 10, 9]], ['The flying fan', ['fan_shape_3', 'fan_shape_4', 'fan_shape_1', 'fan_shape_2'], [2, 10, 9], 12], ['Sword, the point', 'blade_end_1', [12, 10, 9]]];
+const POSES = OOLONG;
+function turn(i) {
+  LISTING.then((L) => {
+    const p = POSES[i][1][0], ctx = C64.canvas($('yk-turned'), 280, 100); ctx.fillStyle = '#706deb'; ctx.fillRect(0, 0, 280, 100);
+    fighter(ctx, L.ram, -1, p, -40, 6, 2); fighter(ctx, L.ram, -1, p, 128, 6, 2, true);
+    const s = parts(L.ram, -1, p)[1].shape * 64 + 0x4000, b = L.ram[s + 1], bits = (v) => v.toString(2).padStart(8, '0').replace(/(..)(?=.)/g, '$1 ');
+    const m = (b & 3) << 6 | (b & 12) << 2 | (b & 48) >> 2 | (b & 192) >> 6;
+    $('yk-turn-t').textContent = `${POSES[i][0]}: as stored, and as turned round. One of its bytes: ${bits(b)} becomes ${bits(m)}.`;
+  });
+}
+/* yk-title */
+// The title picture: a multicolour bitmap at $E000, two colours a cell at $CC00 and a third at $C800
+function titlePixels(ram, bg) {
+  const px = new Uint8Array(160 * 200);
+  for (let c = 0; c < 1000; c++) for (let y = 0; y < 8; y++) { const b = ram[0xE000 + c * 8 + y]; for (let x = 0; x < 4; x++) { const v = b >> (6 - 2 * x) & 3; px[((c / 40 | 0) * 8 + y) * 160 + (c % 40) * 4 + x] = v === 0 ? bg : v === 1 ? ram[0xCC00 + c] >> 4 : v === 2 ? ram[0xCC00 + c] & 15 : ram[0xC800 + c] & 15; } }
+  return px;
+}
+// end of yk-title
+function picture(ram) { const px = titlePixels(ram, 6), ctx = C64.canvas($('yk-title'), 320, 200); for (let i = 0; i < px.length; i++) { ctx.fillStyle = C64.PAL[px[i]]; ctx.fillRect(i % 160 * 2, i / 160 | 0, 2, 1); } }
+/* yk-bands */
+// The strips of each arena: the picture line each starts on and its three shared colours, as the
+// handlers in band_handlers set them
+const BANDS = { 1: [[0, 0, 1, 10, 'The panel'], [24, 15, 0, 12, 'The rock'], [64, 14, 0, 12, 'The ground']],
+  7: [[0, 0, 1, 10, 'The panel'], [25, 14, 5, 8, 'Sky and trees'], [55, 11, 5, 8, 'Under the roof'], [79, 14, 5, 8, 'The wall'], [87, 0, 0, 9, 'The steps'], [111, 13, 0, 12, 'The grass'], [128, 14, 0, 12, 'The fence'], [143, 8, 0, 14, 'The ground']] };
+// end of yk-bands
+let lines = true;
+const S = stage('yk-bands', { first: '7', make: (ram, go) => duel(ram, +go, false), tell: (m, n, go) => BANDS[go].map((b) => b[4]).join(', ') + '.',
+  after: (ctx) => { if (!lines) return; const b = BANDS[S.go]; ctx.font = '8px sans-serif'; b.forEach(([y, ...c], i) => { const top = y + 5; ctx.fillStyle = '#ffea00'; if (i) ctx.fillRect(0, top, 320, 1); for (let k = 0; k < 3; k++) { ctx.fillStyle = '#000'; ctx.fillRect(292 + k * 9, top + 2, 8, 6); ctx.fillStyle = C64.PAL[c[k]]; ctx.fillRect(293 + k * 9, top + 3, 6, 4); } }); } });
+$('yk-lines').addEventListener('click', (e) => { lines = !lines; e.target.setAttribute('aria-pressed', String(lines)); });
+</script>

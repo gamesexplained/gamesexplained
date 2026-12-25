@@ -28,3 +28,21 @@ agent's benefit. This is the only file that narrates; `facts.md` and
   the drive switched off in the settings it plays.
 - C64-Wiki's POKEs did not fit the disk's code. They are for the tape,
   whose code lies three bytes further on there.
+- Run of 25 December 2026, one agent, same model, a new session: the
+  pages. Building the demonstrations changed five statements in the
+  notes, because each scene had to agree with the game's own code.
+  - `facts.md` said six attacks work. The lookup lets six through, and
+    that had been taken as enough. The rising kick and the leaping punch
+    never touched anybody in the reach demonstration; both are tested
+    while Oolong is too high.
+  - A practice scene facing left landed the ground kick, one of the four
+    dead attacks. The stick table has one wrong entry.
+  - The page's rule for a clash disagreed with the running game in the
+    first test of it. The rule was right about the design and wrong about
+    the program, which looks up the wrong fighter.
+  - The two stray bytes that let the roundhouse and the rising kick
+    through were written down in the wrong order.
+  - Drawing every pose found one that no opponent ever makes.
+- The browser check found a scene that could never say it had finished:
+  its end condition read a decimal byte of the score as if it held one
+  digit more.

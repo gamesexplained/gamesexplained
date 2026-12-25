@@ -63,20 +63,23 @@ two-player store follow.
 - `read_stick`: joystick port 2 in the fight, both ports on the title and
   the menu. A new position must hold for five passes, a tenth of a second,
   before it is obeyed. Left and right are swapped when Oolong faces left,
-  so moves are "towards" and "away".
+  so moves are "towards" and "away". One entry of `mirrored_moves` is
+  wrong: fire with down and right gives `$12` where it should give `$16`,
+  so facing left the ground kick comes out as a leg sweep, which lands
+  (*live*; every other direction mirrors correctly).
 - Holding the stick does not repeat an attack (`attack_held`).
 
 | Stick, facing right | Move | Pose | Points | Manual's points | Lands on an opponent |
 |---|---|---|---|---|---|
 | fire + up | flying kick | 9 | 2000 | 2000 | yes |
-| fire + up-right | rising kick | 5 | 1500 | 1500 | yes |
+| fire + up-right | rising kick | 5 | 1500 | 1500 | never seen to |
 | fire + right | roundhouse kick | 4 | 500 | 500 | yes |
 | fire + down-right | ankle kick | 6 | 1500 | 1000 | never |
 | fire + down | leg sweep | 2 | 500 | 500 | yes |
-| fire + down-left | ground kick | 8 | 1000 | 1000 | never |
+| fire + down-left | ground kick | 8 | 1000 | 1000 | never; facing left it is a leg sweep |
 | fire + left | high kick | 1 | 1000 | 1000 | never |
 | fire + up-left | lunge punch | 10 | 1000 | 1000 | never |
-| down-left | leaping punch | 7 | 1000 | 1500 | yes |
+| down-left | leaping punch | 7 | 1000 | 1500 | never |
 | down-right | face punch | 3 | 500 | 500 | yes |
 
 The other directions without fire: up jumps, up with a side jumps that
@@ -102,6 +105,13 @@ way, down ducks, left and right walk.
   (`run_waterfall`).
 - Shapes no pose uses: `$3E` (Buchu's body turned sideways), `$44` (test
   stripes), `$50` and `$51` (a pair of legs lying), and two empty ones.
+- Pose 7 of Fan, Sword and Tonfun, shapes `$61` to `$63` of the second
+  set, is a woman with an arm raised. Only move 9 shows it, and none of
+  the three makes that move: `next_attack` gives them moves 5 to 7, and
+  9,000 frames of random play against each never showed it (*machine*).
+- The fight's screen drawn by the site's code from a recorded frame, one
+  against Pole and one against Sword: 0 of 104,448 pixels differ from the
+  emulator's picture in either.
 
 ## Mechanics
 
@@ -110,18 +120,41 @@ way, down ducks, left and right walk.
   `start_attack` reads it. For moves `$14`, `$15`, `$16` and `$1A` the byte
   is 0 and the test ends. *Machine*: 0 hits for those four over ten
   opponents, twelve opponent moves, both facings and 70 distances, where
-  the others hit; 0 hits in 285 throws of them in 40,000 passes of random
+  the roundhouse, the leg sweep, the face punch and the flying kick hit; 0 hits in 285 throws of them in 40,000 passes of random
   play. The emulator agrees for the ground kick. They
   score nothing against a fighter, but `swat_missile` uses the pose, so
   they knock a throwing star or a fan away and score. With the four bytes
   set to 1 each lands: high kick at 12 to 21 steps, lunge punch 11 to 21,
   ground kick 7 to 23, ankle kick 7 to 24 (a step is two pixels). Working
   attacks for comparison: roundhouse 10 to 19, leg sweep 3 to 20.
-- Two of the six that work, the roundhouse and the rising kick, read past
-  the end of the table, at `$1B41` and `$1B42`, into bytes left in memory
-  when the program was assembled (`$FF` and `$FD`). The flying kick and the
+- Two of the six that pass the lookup, the roundhouse and the rising kick,
+  read past the end of the table, at `$1B41` and `$1B42`, into bytes left
+  in memory when the program was assembled (`$FD` and `$FF`). The flying kick and the
   leg sweep read the bytes just after the last pose, which hold 1. All
   three original releases have the same bytes there.
+- **The leaping punch and the rising kick pass over everybody.** Both are
+  tested with Oolong 17 and then 18 lines off the ground. The arithmetic
+  of `points_touch` gives the leaping punch a touch at 16 lines at the
+  most, against the Chain and the Fan standing and a few attack poses,
+  and the rising kick at 12. No move any opponent makes on the ground is
+  touched by either. Only Buchu's flight and Blues' leap lift anybody:
+  in 30,000 passes against each, 304 and 457 rising kicks thrown and none
+  landed, and about 2,700 leaping punches at the other opponents, none
+  (*machine*). *Live*, both miss a still Star from 6 to 39 steps, where
+  the flying kick and the roundhouse land.
+- **A clash asks the wrong fighter.** When Oolong strikes the point the
+  opponent strikes with, `land_player_blow` at `$A651` reads
+  `opponent_attacks` with Oolong's pose, where `test_opponent_attack`
+  reads it with the opponent's move. In the rows of the first four
+  opponents none of the four attacks that work finds a 1, so there is
+  never a clash and the blow lands. Fan and Sword have a 1 for the
+  roundhouse; the Chain for the sweep, punch and roundhouse; the Club and
+  Tonfun for the punch and roundhouse; Blues for those and the flying
+  kick. That is why a standing Club stops a face punch and a standing
+  Tonfun or Blues the roundhouse from the far end of its reach. *Live*:
+  against Buchu's own first attack at 25 steps the roundhouse costs him
+  two units; with `$A64D` = `$AE $41 $A0 $EA` (the opponent's move) it
+  costs none and scores 500.
 - **Energy** is 16 units, 15 down to 0, and the blow that takes it below 0
   wins. Every blow takes two units, one as it lands and one on the next
   pass (`finish_opponent_hit`), so eight blows beat anybody (*machine*).
@@ -129,8 +162,8 @@ way, down ducks, left and right walk.
 - **A blow** is one test at the moment the attack starts, or in the air
   two steps from the top for the three flying moves. The striking point is
   compared with four points of the other body, within four steps across
-  and 4 or 8 lines up and down. Against the point the opponent strikes
-  with, the two clash: points and a white star, no energy.
+  and 4 or 8 lines up and down. A clash with the point the opponent
+  strikes with gives the points and a white star and takes no energy.
 - **Opponents.** Each walks in until within its own `reach`, attacks,
   waits, keeps away for a while and comes again. The attacks come from
   fixed lists, `attack_order` for nine of them and `blues_attack_order`,
@@ -193,6 +226,23 @@ way, down ducks, left and right walk.
 - The tape has one more, played by its loader from `$A000` with a driver
   of its own.
 
+- No tune or effect sends a voice through the filter: routing and cutoff
+  stay 0.
+
+## How the pages were checked
+
+`test_ports.js` holds every scene and rule on the pages to the game's own
+code: the reach of ten attacks against four opponents at the edges of each
+window, as released and with the four bytes set; the two that pass over,
+against every move an opponent makes; the clash; the mirrored kick; the
+four bonus-life cases; 500 frames of all ten opponents in the first and
+second round; the ten times to defeat; and every register write of 20
+tunes and effects. `pages-browser.js` works the pages in a browser.
+
+An Oolong nobody controls is beaten after 406, 256, 1505, 192, 242, 456,
+271, 343, 204 and 205 passes by opponents 0 to 9, the same with five
+different random seeds (*machine*).
+
 ## The listing's error rate
 
 A sample of 70 of the listing's 1,333 comments, drawn with seed 1985 and
@@ -214,5 +264,7 @@ audit.
 | PERFECT on stage 2 from 10,000 and from 0, stage 4 from 10,000 | +0, +1 and +1 lives |
 | Score 19,900, 99,900 and 119,900, then a blow | +1, +0 and +1 lives |
 | The four dead attacks with their bytes set to 1 | each lands |
+| Ten attacks facing left | nine mirror; the ground kick becomes the leg sweep |
+| Roundhouse against Buchu's attack at 25 steps, as released and with `$A64D` changed | -2 and 0 units |
 | The original tape with a disk drive on | crashes from the title |
 | The original tape without a drive, then `$DC02` changed in a bout | plays; the picture turns pink and black and freezes |

@@ -1,0 +1,427 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.yk-view{position:relative;max-width:640px;margin:0 auto}
+.yk-view canvas{display:block;width:100%;border-radius:6px;image-rendering:pixelated;background:#000}
+.yk-view .yk-over{position:absolute;inset:0;background:none;pointer-events:none}
+.yk-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:14px 0 0}
+.yk-bar button,.yk-bar select{padding:7px 13px;font-size:14px}
+.yk-bar button[aria-pressed="true"],.yk-moves button[aria-pressed="true"]{background:var(--btn-on-bg);color:var(--btn-on-ink);border-color:var(--btn-on-line)}
+.yk-bar label{font-size:14px;display:flex;gap:10px;align-items:center;flex:1 1 260px;max-width:420px}
+.yk-bar input[type=range]{flex:1;min-width:120px}
+.yk-stat{text-align:center;font-size:15px;min-height:3.2em;margin:12px auto 0;max-width:640px;color:var(--ink)}
+.yk-moves{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:18px}
+.yk-moves button{padding:8px 4px;font-size:13px;line-height:1.35;display:flex;flex-direction:column;align-items:center;gap:2px}
+.yk-moves b{font-size:14px}.yk-moves small{font-size:12px;opacity:.8}
+.yk-pic{image-rendering:pixelated;background:#706deb;border-radius:4px;display:block}
+.yk-table{border-collapse:collapse;width:100%;font-size:15px}
+.yk-table th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-mute)}
+.yk-table th,.yk-table td{padding:7px 10px 7px 0;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+.yk-scroll{overflow-x:auto}
+.yk-reach{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;font-size:14px;align-items:center;margin-top:16px}
+.yk-reach i{position:relative;display:block;height:18px;background:var(--surface-2);border-radius:3px}
+.yk-reach i b{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--amber)}
+.yk-reach i b.yk-meets{background:#ecc296}
+.yk-reach i b.yk-ignored{background:none;border:2px dashed var(--ink-mute)}
+.yk-reach .yk-axis{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-mute)}
+.yk-strip{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:14px}
+.yk-strip span{border:2px solid transparent;border-radius:6px;opacity:.45;font-size:12px;text-align:center;padding:2px}
+.yk-strip span.yk-on{border-color:var(--amber);opacity:1}
+.yk-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.yk-pair p{margin:0 0 6px;font-size:14px;font-weight:700}
+.yk-shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.yk-shots img{width:100%;image-rendering:pixelated;display:block;border-radius:6px}
+.yk-cast h3{font-size:17px;margin:18px 0 8px}.yk-cast h3:first-child{margin-top:0}
+.yk-row{display:flex;flex-wrap:wrap;gap:8px}
+.yk-row figure{margin:0;width:104px;font-size:12px;line-height:1.3;color:var(--ink-soft)}
+.yk-row canvas{width:104px;margin-bottom:4px}
+@media(max-width:560px){.yk-moves{grid-template-columns:repeat(2,1fr)}.yk-reach{grid-template-columns:92px 1fr;font-size:13px}.yk-pair{grid-template-columns:1fr}.yk-row figure,.yk-row canvas{width:88px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+<p class="sub">Six of Oolong's ten attacks are decoration, the difficulty was worked out and then thrown away, and the score passes 100,000 without its extra life.</p>
+</header>
+<main class="wrap">
+<section id="dead">
+  <p class="fig">01 · Four dead attacks</p>
+  <h2 class="t">Bug: four kicks and punches go straight through everybody</h2>
+  <p class="lede">The high kick, the lunge punch, the ground kick and the ankle kick have never hurt an opponent in any original release of this version. The foot arrives and the program looks the answer up in the wrong place.</p>
+  <div class="plate" id="yk-dead">
+    <div class="yk-view"><canvas width="320" height="208" role="img" aria-label="Oolong kicking Star"></canvas><canvas class="yk-over" width="320" height="208" aria-hidden="true"></canvas></div>
+    <div class="yk-bar"><button type="button" data-go="0" aria-pressed="false">As released</button><button type="button" data-go="1" aria-pressed="false">Four bytes corrected</button><select id="yk-dead-a" aria-label="Attack"></select><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div>
+    <p class="yk-stat" aria-live="polite">Loading the game…</p>
+    <p class="cap">The game's own code against a Star who stands still. The yellow square is the point that strikes, and it is inside a white box each time.</p>
+  </div>
+  <p>Before the game tests a blow it asks <code>pose_attacks</code> whether Oolong is attacking at all. The table has an entry for each pose he can be drawn in. <code>start_attack</code> looks it up by pose, which is right. <code>test_player_attack</code> looks it up by the number of the move, which runs far past the end of the table and into whatever lies there in memory:</p>
+  <div class="yk-scroll"><table class="yk-table" id="yk-lookup"><tr><th>Move</th><th>Attack</th><th>Byte it finds</th><th>So the game thinks</th></tr></table></div>
+  <p>The roundhouse kick only works by luck: the byte it finds is a stray one that happens not to be zero. The four dead ones find a 0, and the test stops there.</p>
+  <p>They are not quite useless. The routine that knocks a throwing star or a fan out of the air, <code>swat_missile</code>, does look the pose up properly, so all four can still swat, and score for it.</p>
+</section>
+<section id="over">
+  <p class="fig">02 · Two more that never land</p>
+  <h2 class="t">Bug: the leaping punch clears every head, some by one line</h2>
+  <p class="lede">The rising kick and the leaping punch get past the faulty lookup, and then miss because they are tested while Oolong is too high.</p>
+  <div class="plate" id="yk-overbox">
+    <div class="yk-view"><canvas width="320" height="208" role="img" aria-label="Oolong flying over an opponent"></canvas><canvas class="yk-over" width="320" height="208" aria-hidden="true"></canvas></div>
+    <div class="yk-bar"><button type="button" data-go="6" aria-pressed="false">Leaping punch</button><button type="button" data-go="25" aria-pressed="false">Rising kick</button><button type="button" data-go="17" aria-pressed="false">Flying kick</button><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div>
+    <p class="yk-stat" aria-live="polite">Loading the game…</p>
+    <p class="cap">The three flying attacks against the Chain, from the same distance. The square is where the fist or foot strikes, and the boxes are where the Chain can be struck.</p>
+  </div>
+  <p>All three are tested twice, two frames apart, when Oolong is 17 and then 18 lines off the ground. That suits the flying kick, whose foot trails below him. The leaping punch reaches lower than the rising kick, but to touch the Chain or the Fan it would have to be tested at 16 lines, a single line lower. The rising kick would need to be five lines lower at the very least.</p>
+  <p>Two opponents do leave the ground, Buchu when he flies across and Blues when he leaps, so in principle there is somebody up there to kick. A test player who did nothing but try managed 761 rising kicks at those two and landed none. With the four dead attacks, that leaves four out of ten that a player will ever hurt anybody with.</p>
+</section>
+<section id="mirror">
+  <p class="fig">03 · A kick that depends on where you stand</p>
+  <h2 class="t">Bug: facing left, the ground kick comes out as a leg sweep</h2>
+  <p class="lede">Moves are "towards" and "away", so when Oolong stands on the right the game swaps left and right for him. One of the swaps is wrong.</p>
+  <div class="plate" id="yk-side">
+    <div class="yk-view"><canvas width="320" height="208" role="img" aria-label="Oolong doing a ground kick"></canvas></div>
+    <div class="yk-bar"><button type="button" data-go="right" aria-pressed="false">Facing right</button><button type="button" data-go="left" aria-pressed="false">Facing left</button><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div>
+    <p class="yk-stat" aria-live="polite">Loading the game…</p>
+    <p class="cap">The same attack both times: fire, with the stick down and away from Star.</p>
+  </div>
+  <p><code>mirrored_moves</code> lists, for each position of the stick, the same position seen in a mirror. Every entry is right except the one for fire with down and right, which should give the move <code data-nolink>$16</code>, the ground kick, and gives <code data-nolink>$12</code>, the leg sweep.</p>
+  <p>It is a mistake in the player's favour. The ground kick is one of the four that never land, and the sweep it turns into does.</p>
+</section>
+<section id="parry">
+  <p class="fig">04 · When two blows meet</p>
+  <h2 class="t">Bug: the referee looks at the wrong fighter</h2>
+  <p class="lede">If your foot meets the foot of somebody kicking you, the two should cancel out in a white star. Whether they do depends on what Oolong is doing, when it ought to depend on the opponent.</p>
+  <div class="plate" id="yk-meet">
+    <div class="yk-view"><canvas width="320" height="208" role="img" aria-label="Oolong and Buchu kicking at once"></canvas></div>
+    <div class="yk-bar"><button type="button" data-go="0" aria-pressed="false">As released</button><button type="button" data-go="1" aria-pressed="false">Looking at the opponent</button><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div>
+    <p class="yk-stat" aria-live="polite">Loading the game…</p>
+    <p class="cap">Buchu's kick is held out here so that the two always meet. The second button changes four bytes of <code>land_player_blow</code>.</p>
+  </div>
+  <p>Each opponent has a row of twelve marks, <code>opponent_attacks</code>, that says which of their moves are attacks. When Oolong strikes the very point the opponent is striking with, <code>land_player_blow</code> should look up the opponent's move in that row. It looks up the number of Oolong's own pose instead.</p>
+  <p>The mix-up is kind to a beginner. None of the four attacks that work has a mark in the rows of the first four opponents, so against them Oolong wins every clash outright. Later it turns sour: the Club, Tonfun and Blues can turn one of his blows aside while they are only standing there. When an opponent's blow meets Oolong's, the matching routine, <code>test_opponent_attack</code>, looks at the right fighter.</p>
+</section>
+<section id="skill">
+  <p class="fig">05 · The missing difficulty</p>
+  <h2 class="t">Bug: the game works out how hard to be, and then forgets</h2>
+  <p class="lede">Zzap!64 told its readers that the ten opponents come back "meaner and faster" after the last one is beaten. They come back exactly the same.</p>
+  <div class="plate" id="yk-rounds">
+    <div class="yk-pair"><div><p>First time round</p><div class="yk-view"><canvas width="320" height="208" role="img" aria-label="The opponent in the first round"></canvas></div></div><div><p>After beating all ten</p><div class="yk-view"><canvas width="320" height="208" role="img" aria-label="The same opponent in the second round"></canvas></div></div></div>
+    <div class="yk-bar"><div class="pick" id="yk-again"><button type="button" class="step" data-step="-1" aria-label="The opponent before">‹</button><select aria-label="Opponent"></select><button type="button" class="step" data-step="1" aria-label="The next opponent">›</button></div></div>
+    <p class="yk-stat" aria-live="polite">Loading the game…</p>
+    <p class="cap">Two copies of the game side by side, one with a round already counted. Oolong stands still in both, and his energy is topped up.</p>
+  </div>
+  <p>The parts of a difficulty curve are all there. <code>next_opponent</code> counts the rounds in <code>rounds_won</code>, up to three, and nothing reads the count. <code>unused_skill_ramp</code> runs on every frame of every fight and turns the opponent's energy into a number from 0 to 7 that climbs as they weaken. Then it overwrites that number with 127 and stores it somewhere nothing looks. It also counts the time the bout has lasted, in eight steps, and nothing reads that either.</p>
+  <p>Whatever the plan was, the only thing that makes a later opponent harder is <a href="levels.html#opponents">that opponent's own table</a>.</p>
+</section>
+<section id="lives">
+  <p class="fig">06 · The extra life that does not come</p>
+  <h2 class="t">Bug: there is no extra life at 100,000 points</h2>
+  <p class="lede">The game gives a life at every 20,000 points, except where its shortcut goes wrong.</p>
+  <div class="plate" id="yk-life">
+    <div class="yk-view"><canvas width="320" height="208" role="img" aria-label="Oolong scoring points"></canvas></div>
+    <div class="yk-bar"><button type="button" data-go="low" aria-pressed="false">Cross 20,000</button><button type="button" data-go="high" aria-pressed="false">Cross 100,000</button><button type="button" data-go="even" aria-pressed="false">PERFECT on stage 2 from 10,000</button><button type="button" data-go="zero" aria-pressed="false">PERFECT on stage 2 from 0</button><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div>
+    <p class="yk-stat" aria-live="polite">Loading the game…</p>
+    <p class="cap">The game's own code, starting from a score just short of the mark. The lives in reserve are the small faces at the top right.</p>
+  </div>
+  <p><code>award_bonus_life</code> does not divide the score by 20,000. It watches one bit of the ten-thousands digit, which flips when the digit passes 2, 4, 6 and 8. It does not flip between 9 and 0, because 8, 9, 0 and 1 all have it clear. So 100,000 goes by in silence, and so does every hundred thousand after it.</p>
+  <p>A PERFECT has a second way to lose one. Its points arrive in a lump, so <code>check_bout_end</code> works out the lives by itself, from the stage number and whether the score's ten-thousands digit ends up even. On stages 2, 4, 6, 8 and 10 that comes out one short whenever the digit was odd before. A PERFECT on stage 2 from 10,000 points takes the score past 20,000 and gives nothing. The same bout from 0 points gives a life.</p>
+</section>
+<section id="leftovers">
+  <p class="fig">07 · What the disk still carries</p>
+  <h2 class="t">Secret: the tape version's fight is hidden on the disk</h2>
+  <p>The C64's sound and video chips cover 4 kilobytes of memory, <code data-nolink>$D000–$DFFF</code>, that a program has to go out of its way to reach. The disk release fills those 4,096 bytes and never looks at them. They are a piece of the fight, byte for byte as it was on the 1985 tape, which kept its code there while the loading tune played and moved it down at the end. When the game was put on disk the tape's copy came along.</p>
+  <p>Nearer the surface there are drawings nobody ever sees, among them <a href="graphics.html#unused">a woman in a fighting stance</a> whom three different opponents have on file and none of them uses.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/c64-machine.js"></script>
+<script src="../../lib/c64-screen.js"></script>
+<script>
+/* yk-game */
+// The game's own code on the bytes of its listing (lib/c64-machine.js). Every scene goes in through
+// the title's entry to the game ($A000, one player) and straight to the bout asked for. Joystick
+// bits: 1 up, 2 down, 4 left, 8 right, 16 fire. Places are in the game's steps of two pixels.
+const yk = {
+  // the machine at the first pass of a bout against opponent n, 0 to 9
+  start(ram, n) {
+    const m = new C64Machine.Machine({ ram: ram.slice(), pc: 0xA000, port: { dir: 0x2F, data: 0x35 }, cia: true, passAt: 0xA0A6 });
+    m.hooks[0xBDA2] = () => { m.ram[0xA07E] = n; m.cpu.pc = 0xBDA5; return true; };   // instead of the history screen
+    m.runUntilPass(() => true, 600);
+    m.vic[0x11] = 0x1B;                                         // the display on, as the history screen leaves it
+    return m;
+  },
+  // the history screen before that bout, from its first frame
+  history(ram, n) {
+    const m = new C64Machine.Machine({ ram: ram.slice(), pc: 0xA000, port: { dir: 0x2F, data: 0x35 }, cia: true, passAt: 0xA0A6 });
+    let there = false;
+    m.hooks[0xBDA2] = () => { if (!there) { there = true; m.ram[0xA07E] = n; } return false; };
+    m.hooks[0xA22F] = () => { m.shown = true; return false; };
+    for (let i = 0; i < 600 && !m.shown; i++) m.runFrames(1);
+    return m;
+  },
+  // a routine left out: it returns at once
+  skip(m, a) { m.hooks[a] = () => { const c = m.cpu; c.sp = (c.sp + 2) & 0xFF; c.pc = ((m.ram[0x100 + c.sp] << 8 | m.ram[0x100 + ((c.sp - 1) & 0xFF)]) + 1) & 0xFFFF; return true; }; },
+  // f before each pass of the fight, just ahead of read_stick
+  each(m, f) { m.onPass = () => { f(m); return false; }; },
+  stick(m, bits) { m.joy = 0x1F & ~bits; },
+  full(m) { for (const a of [0xA070, 0xA071]) if (m.ram[a] < 8) m.ram[a] += 6; },     // nobody is ever beaten
+  px: (m) => m.ram[0xA092], ox: (m) => m.ram[0xA094],
+};
+// end of yk-game
+/* yk-attacks */
+// Oolong's ten attacks: name, stick (facing right), the move's number and a distance it works from.
+// The four in DEAD find a 0 in pose_attacks when test_player_attack looks them up by move.
+const ATTACKS = [
+  ['High kick', 'fire + away', 0x14, 17], ['Lunge punch', 'fire + up and away', 0x15, 16],
+  ['Ground kick', 'fire + down and away', 0x16, 15], ['Ankle kick', 'fire + down and towards', 0x1A, 16],
+  ['Roundhouse kick', 'fire + towards', 0x18, 15], ['Leg sweep', 'fire + down', 0x12, 12],
+  ['Face punch', 'down and towards', 0x0A, 14], ['Rising kick', 'fire + up and towards', 0x19, 30],
+  ['Leaping punch', 'down and away', 0x06, 30], ['Flying kick', 'fire + up', 0x11, 30],
+];
+const DEAD = [0x14, 0x15, 0x16, 0x1A];
+// the stick with left and right swapped
+const away = (b) => b & 0x13 | (b & 4) << 1 | (b & 8) >> 1;
+// One attack over and over at an opponent who stands still, the two apart by m.apart. fixed: the
+// four bytes of the table that are wrong set to 1. m.left: Oolong on the right, facing left, the stick
+// swapped to match.
+function practice(ram, move, apart, fixed, who = 0) {
+  const m = yk.start(ram, who);
+  m.move = move; m.apart = apart; m.fixed = fixed; m.t = 0; m.landed = 0; m.thrown = 0;
+  yk.skip(m, 0xB293); yk.skip(m, 0xA7C9);                       // decide_opponent, run_special_move
+  yk.each(m, () => {
+    const r = m.ram, k = m.t++ % 90;
+    for (const b of DEAD) r[0x1B29 + b] = m.fixed ? 1 : 0;
+    yk.full(m);
+    if (!k) { m.runs = (m.runs || 0) + 1; r[0xA092] = m.left ? 92 : 60; r[0xA094] = m.left ? 92 - m.apart : 60 + m.apart; r[0xA091] = 0xC4; r[0xA041] = r[0xA058] = 0; m.landed = 0; m.thrown = 0; }
+    if (r[0xA067]) m.landed = 1;                                // opponent_hurt
+    if (r[0xA047] || r[0xA051]) m.thrown = 1;
+    yk.stick(m, k > 14 && k < 26 ? (m.left ? away(m.move) : m.move) : 0);
+    m.playing = k;
+  });
+  return m;
+}
+// Over the picture while an attack is out: the striking point, and the four points of the opponent's
+// body with the box each is hit in, where the game keeps them (Oolong facing right).
+function marks(ctx, m) {
+  const r = m.ram;
+  if (!r[0xA069] && !r[0xA051] || m.left) return;                // player_timer, player_flight
+  const X = (x) => 2 * x - 24, Y = (y) => y - 45, pose = r[0x1A99 + m.move], op = r[0xB64C + r[0xA041]], rec = 0xB65C;
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 4; i++) {
+    const h = r[0xB74D + 3 - i], x = r[0xA094] + 0x1D - r[rec + 0x9C + op * 4 + i], y = r[0xA093] + r[rec + 0x6C + op * 4 + i];
+    ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.strokeRect(X(x) - 7.5, Y(y) - h + .5, 16, 2 * h);
+  }
+  const x = X(r[0xA092] + r[0x1AF1 + pose * 4]), y = Y(r[0xA091] + r[0x1AB9 + pose * 4]);
+  ctx.fillStyle = '#ffea00'; ctx.fillRect(x - 2, y - 2, 5, 5); ctx.strokeStyle = '#000'; ctx.strokeRect(x - 2.5, y - 2.5, 6, 6);
+}
+// end of yk-attacks
+/* yk-duel */
+// The opponent's own mind at work on an Oolong who stands and takes it. far: Oolong keeps his
+// distance: each time the opponent has come within 30 steps with no special move on, the two are
+// set 100 steps apart again.
+function duel(ram, n, far) {
+  const m = yk.start(ram, n);
+  let near = 0;
+  yk.each(m, () => {
+    const r = m.ram;
+    r[0xA070] = 15; r[0xA071] = 15;
+    if (far) {
+      const d = Math.abs(r[0xA094] - r[0xA092]);
+      near = d < 30 && !r[0xA07A] ? near + 1 : 0;
+      if (near > 8) { r[0xA092] = 24; r[0xA094] = 124; r[0xA04D] = 0; near = 0; }
+    }
+    yk.stick(m, 0);
+  });
+  return m;
+}
+// end of yk-duel
+/* yk-life */
+// Oolong wins points across a multiple of 20,000. perfect: the bout ends PERFECT, on stage n + 1;
+// otherwise he only lands a blow. score: the points he starts with, m.before the lives he had.
+function life(ram, n, score, perfect) {
+  const m = yk.start(ram, n), r = m.ram;
+  yk.skip(m, 0xB293); yk.skip(m, 0xA7C9);
+  const bcd = (v) => (v / 10 | 0) << 4 | v % 10;
+  r[0xA092] = 60; r[0xA094] = 74;
+  r[0x0380] = bcd(score % 100); r[0x0381] = bcd((score / 100 | 0) % 100); r[0x0382] = bcd(score / 10000 | 0);
+  r[0xA081] = r[0x0382] & 2;                                      // last_bonus_band, as this score leaves it
+  if (perfect) r[0xA071] = 1;                                     // opponent_energy: one more blow
+  m.t = 0; m.before = r[0xA080];
+  yk.each(m, () => { const k = m.t++; if (!perfect) yk.full(m); yk.stick(m, k > 45 && k < 56 ? 0x18 : 0); });
+  return m;
+}
+const digits = (b) => (b >> 4) * 10 + (b & 15);
+const score = (m) => digits(m.ram[0x0382]) * 10000 + digits(m.ram[0x0381]) * 100 + digits(m.ram[0x0380]);
+// end of yk-life
+/* yk-meet */
+// Oolong's roundhouse kick against Buchu's own first attack, at a distance where foot meets foot.
+// fixed: the four bytes at $A64D ask for the opponent's move (LDX opponent_move, NOP) instead of
+// working Oolong's pose out again.
+function meet(ram, fixed) {
+  const m = practice(ram, 0x18, 25, false, 0), before = m.onPass;
+  if (fixed) [0xAE, 0x41, 0xA0, 0xEA].forEach((b, i) => { m.ram[0xA64D + i] = b; });
+  m.onPass = () => { const stop = before(), k = m.playing; if (!k) m.star = 0; m.ram[0xA041] = k > 10 && k < 36 && !m.ram[0xA067] ? 5 : 0; return stop; };
+  m.hooks[0xA6DF] = () => { m.star = 1; return false; };         // score_clash
+  return m;
+}
+// end of yk-meet
+/* yk-draw */
+// A fighter in one of his poses, from the listing's bytes: three sprites with the heights and
+// places the game gives them. who: -1 Oolong (seventeen poses at $1A00), 0 to 9 the opponents
+// (twelve poses each, from their records at $1000). Drawn facing right, as the game stores them,
+// or turned round. Colours: skin, the fighter's own and the outline.
+const NAMES = ['Buchu', 'Star', 'Nuncha', 'Pole', 'Chain', 'Club', 'Fan', 'Sword', 'Tonfun', 'Blues'];
+// where a shape's 63 bytes are: the last five opponents' set waits at $2000 for its turn at $5300
+function shapeAt(who, n) { return who > 4 && n >= 0x4C && n < 0x8E ? 0x2000 + (n - 0x4C) * 64 : 0x4000 + n * 64; }
+function parts(ram, who, pose) {
+  const at = who < 0 ? 0x1A00 : 0x1000 + who * 256, w = who < 0 ? 17 : 12;
+  return [0, 1, 2].map((i) => ({ shape: ram[at + i * w + pose], y: ram[at + (3 + i) * w + pose], x: ram[at + (6 + i) * w + pose] * 2 }));
+}
+const ownColour = (ram, who) => who < 0 ? 1 : ram[0x1000 + who * 256 + 0xD8] & 15;
+function fighter(ctx, ram, who, pose, x, y, s, left) {
+  const cols = [C64.PAL[10], C64.PAL[ownColour(ram, who)], C64.PAL[who > 3 ? 9 : 0]];
+  for (const p of parts(ram, who, pose).reverse()) {
+    const a = shapeAt(who, p.shape);
+    ctx.save();
+    if (left) { ctx.translate(x + (72 - p.x) * s + 24 * s, 0); ctx.scale(-1, 1); } else ctx.translate(x + p.x * s, 0);
+    C64.drawSpriteMC(ctx, ram.subarray(a, a + 63), 0, y + p.y * s, s, cols[1], cols[0], cols[2]);
+    ctx.restore();
+  }
+}
+// end of yk-draw
+/* yk-ui */
+// The listing, fetched once for every widget of the page, and the frame a scene runs in: a canvas
+// for the game's screen, buttons with data-go and a line of text (.yk-stat).
+const $ = (i) => document.getElementById(i);
+const LISTING = globalThis.C64 ? C64.load('listing.json') : Promise.reject(new Error('open the page from the built site'));
+LISTING.catch(() => {});
+function near(el, f) {
+  if (!('IntersectionObserver' in window)) return f();
+  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); f(); } }, { rootMargin: '400px' });
+  io.observe(el);
+}
+// make(ram, go) builds the machine for a button; tell(machine, frames, go) returns the line of
+// text, or [text, true] to stop there; after(ctx, machine) draws on the second canvas, laid over the first
+function stage(id, o) {
+  const box = $(id), cv = box.querySelector('canvas'), stat = box.querySelector('.yk-stat');
+  const buttons = [...box.querySelectorAll('[data-go]')];
+  const top = box.querySelector('.yk-over'), over = o.after && top ? top.getContext('2d') : null;
+  const api = { box, view: null, ram: null, go: null, play };
+  function play(go) {
+    api.go = go;
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.go === go)));
+    let last = '';
+    api.view.show(o.make(api.ram, go), { onFrame: (m, n) => {
+      const t = o.tell(m, n, go), s = Array.isArray(t) ? t[0] : t;
+      if (s !== last) stat.textContent = last = s;
+      if (over) { over.clearRect(0, 0, 320, 208); o.after(over, m); }
+      return Array.isArray(t) && t[1];
+    } });
+  }
+  buttons.forEach((b) => b.addEventListener('click', () => { if (api.view) play(b.dataset.go); }));
+  near(box, () => LISTING.then((L) => {
+    api.ram = L.ram;
+    api.view = C64Screen.attach(cv, { crop: [32, 30, 320, 208], sound: box.querySelector('[data-sound]'), filter: 'none' });
+    if (o.ready) o.ready(api, L);
+    play(o.first);
+  }).catch((e) => { stat.textContent = 'The game\'s data did not load: ' + e.message; }));
+  return api;
+}
+// a .pick's select and the two buttons that step through it
+function steps(pick, change) {
+  const sel = pick.querySelector('select'), [back, on] = pick.querySelectorAll('button[data-step]');
+  const set = (i) => { sel.selectedIndex = (i + sel.options.length) % sel.options.length; change(+sel.value); };
+  back.addEventListener('click', () => set(sel.selectedIndex - 1));
+  on.addEventListener('click', () => set(sel.selectedIndex + 1));
+  sel.addEventListener('change', () => change(+sel.value));
+  return set;
+}
+// end of yk-ui
+const D1 = stage('yk-dead', { first: '0', after: marks,
+  make: (ram, go) => { const a = ATTACKS[+$('yk-dead-a').value]; return practice(ram, a[2], a[3], go === '1', 1); },
+  tell: (m, n, go) => {
+    const a = ATTACKS[+$('yk-dead-a').value][0];
+    if (go === '1') return m.landed ? `${a}, table corrected: it lands, and Star loses an eighth of her energy.` : `${a}, table corrected.`;
+    return m.thrown || m.runs > 1 ? `${a}, as released: it reaches Star, and nothing happens.` : `${a}, as released.`;
+  },
+  ready: (api, L) => {
+    const t = $('yk-lookup');
+    for (const a of ATTACKS) {
+      const v = L.ram[0x1B29 + a[2]], r = t.insertRow();
+      r.insertCell().innerHTML = `<code data-nolink>$${a[2].toString(16).toUpperCase().padStart(2, '0')}</code>`; r.insertCell().textContent = a[0];
+      r.insertCell().innerHTML = `<code data-nolink>$${v.toString(16).toUpperCase().padStart(2, '0')}</code>`; r.insertCell().textContent = v ? 'he is attacking: test the blow' : 'he is not attacking: stop';
+    }
+  } });
+ATTACKS.forEach((a, i) => { if (DEAD.includes(a[2])) $('yk-dead-a').add(new Option(a[0], i)); });
+$('yk-dead-a').addEventListener('change', () => { if (D1.view) D1.play(D1.go); });
+const OVER = { 6: ['The leaping punch', 'and one line lower it would have connected'], 25: ['The rising kick', 'well above the highest box'], 17: ['The flying kick', ''] };
+stage('yk-overbox', { first: '6', after: marks, make: (ram, go) => practice(ram, +go, 32, false, 4),
+  tell: (m, n, go) => go === '17' ? (m.landed ? 'The flying kick: it lands.' : 'The flying kick.') : `${OVER[go][0]} passes over the Chain, ${OVER[go][1]}.` });
+stage('yk-side', { first: 'right', make: (ram, go) => { const m = practice(ram, 0x16, 12, false, 1); m.left = go === 'left'; return m; },
+  tell: (m, n, go) => { const k = m.ram[0xA03F]; if (k === 0x16 || k === 0x12) m.seen = k;
+    return go === 'right' ? 'Facing right: a ground kick, which goes through her.' : m.landed ? 'Facing left: the same stick gives a leg sweep, and it lands.' : 'Facing left: the same stick gives a leg sweep.'; } });
+
+stage('yk-meet', { first: '0', make: (ram, go) => meet(ram, go === '1'),
+  tell: (m, n, go) => go === '1' ? (m.star ? 'Looking at the opponent: he is attacking, so the blows cancel. A white star, and nobody is hurt.' : 'Looking at the opponent.')
+    : m.landed ? 'As released: the kick lands as if Buchu were standing still.' : 'As released.' });
+// two machines in step, on one clock
+(function () {
+  const box = $('yk-rounds'), cvs = [...box.querySelectorAll('canvas')], stat = box.querySelector('.yk-stat'), pick = $('yk-again');
+  let ram = null, views = null, foe = 1;
+  const go = () => {
+    const at = [0, 0], blows = [0, 0], was = [0, 0], same = { until: 0 };
+    const ms = [0, 1].map((r) => { const m = duel(ram, foe); m.ram[0xA07F] = r; return m; });
+    views.forEach((v, i) => v.show(ms[i], { onFrame: (m, n) => {
+      at[i] = n; const h = m.ram[0xA068]; if (h && !was[i]) blows[i]++; was[i] = h;
+      if (at[0] === at[1]) stat.textContent = `${NAMES[foe]} after ${Math.floor(n / 50)} seconds: ${blows[0]} blows landed on the left, ${blows[1]} on the right.`;
+    } }));
+  };
+  NAMES.forEach((n, i) => pick.querySelector('select').add(new Option(n, i))); pick.querySelector('select').value = 1;
+  steps(pick, (n) => { foe = n; if (views) go(); });
+  near(box, () => LISTING.then((L) => { ram = L.ram; views = cvs.map((c) => C64Screen.attach(c, { crop: [32, 30, 320, 208], filter: 'none' })); go(); }).catch((e) => { stat.textContent = 'The game\'s data did not load: ' + e.message; }));
+})();
+const LIFE = { low: [0, 19700, false], high: [0, 99700, false], even: [1, 10000, true], zero: [1, 0, true] };
+stage('yk-life', { first: 'high', make: (ram, go) => life(ram, ...LIFE[go]),
+  tell: (m, n, go) => {
+    const s = score(m), more = m.ram[0xA080] - m.before, text = `${s.toLocaleString('en')} points, ${m.ram[0xA080]} lives in reserve.`;
+    const done = LIFE[go][2] ? n > 330 && score(m) > 20000 : n > 90;
+    if (!done) return text;
+    return [text + (more ? ' The extra life has arrived.' : ' The mark is passed, and no life came.'), n > (LIFE[go][2] ? 560 : 200)];
+  } });
+</script>
