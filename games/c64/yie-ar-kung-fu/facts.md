@@ -122,8 +122,11 @@ way, down ducks, left and right walk.
   opponents, twelve opponent moves, both facings and 70 distances, where
   the roundhouse, the leg sweep, the face punch and the flying kick hit; 0 hits in 285 throws of them in 40,000 passes of random
   play. The emulator agrees for the ground kick. They
-  score nothing against a fighter, but `swat_missile` uses the pose, so
-  they knock a throwing star or a fan away and score. With the four bytes
+  score nothing against a fighter, but the tests for things in flight use
+  the pose (`swat_missile`, `test_chain`). The high, ground and ankle
+  kicks knock a throwing star or a fan away and score. The lunge punch
+  strikes at line 217, more than four from every height a star or a fan
+  is tested at, and meets only the Chain's chain (*machine*). With the four bytes
   set to 1 each lands: high kick at 12 to 21 steps, lunge punch 11 to 21,
   ground kick 7 to 23, ankle kick 7 to 24 (a step is two pixels). Working
   attacks for comparison: roundhouse 10 to 19, leg sweep 3 to 20.
@@ -139,22 +142,30 @@ way, down ducks, left and right walk.
   and the rising kick at 12. No move any opponent makes on the ground is
   touched by either. Only Buchu's flight and Blues' leap lift anybody:
   in 30,000 passes against each, 304 and 457 rising kicks thrown and none
-  landed, and about 2,700 leaping punches at the other opponents, none
-  (*machine*). *Live*, both miss a still Star from 6 to 39 steps, where
+  landed; 2,996 and 1,283 leaping punches at the same two, and about
+  2,700 at the other opponents, none (*machine*). *Live*, both miss a still Star from 6 to 39 steps, where
   the flying kick and the roundhouse land.
 - **A clash asks the wrong fighter.** When Oolong strikes the point the
   opponent strikes with, `land_player_blow` at `$A651` reads
   `opponent_attacks` with Oolong's pose, where `test_opponent_attack`
   reads it with the opponent's move. In the rows of the first four
   opponents none of the four attacks that work finds a 1, so there is
-  never a clash and the blow lands. Fan and Sword have a 1 for the
-  roundhouse; the Chain for the sweep, punch and roundhouse; the Club and
-  Tonfun for the punch and roundhouse; Blues for those and the flying
-  kick. That is why a standing Club stops a face punch and a standing
-  Tonfun or Blues the roundhouse from the far end of its reach. *Live*:
+  never a clash and the blow lands. The leg sweep finds one only in the
+  Chain's row. Over every move of every opponent, by the arithmetic of
+  `points_touch`, the mistake turns clashes into hits everywhere but in
+  three cases, where it turns a hit into a clash: the Chain throwing,
+  the roundhouse against move 11 and the face punch against moves 9 and
+  10. *Live*:
   against Buchu's own first attack at 25 steps the roundhouse costs him
   two units; with `$A64D` = `$AE $41 $A0 $EA` (the opponent's move) it
   costs none and scores 500.
+- **The guard.** The Chain, the Club, Tonfun and Blues have a 1 in
+  `opponent_attacks` for move 0, standing. A standing Club turns aside a
+  face punch from 18 to 25 steps, and a standing Tonfun or Blues the
+  roundhouse from 15 to 22 (it lands from 12 to 14). The bytes at `$A64D`
+  make no difference to it (*machine*). Nothing of the four that work
+  meets the Chain's standing point but the flying kick, which the wrong
+  lookup lets land.
 - **Energy** is 16 units, 15 down to 0, and the blow that takes it below 0
   wins. Every blow takes two units, one as it lands and one on the next
   pass (`finish_opponent_hit`), so eight blows beat anybody (*machine*).
@@ -164,6 +175,10 @@ way, down ducks, left and right walk.
   compared with four points of the other body, within four steps across
   and 4 or 8 lines up and down. A clash with the point the opponent
   strikes with gives the points and a white star and takes no energy.
+- **Why Pole is quickest and Nuncha slowest** against an idle Oolong:
+  Pole closes from 80 steps to 17 while he twirls, then stays at 13 or 14
+  and hits. Nuncha swings at 80 steps without moving, and after most of
+  his blows walks back to about 48 and swings again (*machine*).
 - **Opponents.** Each walks in until within its own `reach`, attacks,
   waits, keeps away for a while and comes again. The attacks come from
   fixed lists, `attack_order` for nine of them and `blues_attack_order`,

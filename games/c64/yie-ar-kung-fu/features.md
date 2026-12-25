@@ -29,7 +29,7 @@ Sources:
 | PERFECT scores the stage number times 10,000 | live | `check_bout_end`; the bonus life that goes with it is sometimes missed |
 | Five lives | live | `start_game` |
 | Two players, in turns | confirmed | `change_player` |
-| The Club's shield deflects blows | confirmed | a face punch at a standing Club: `score_clash`; which blows are deflected is a wrong lookup in `land_player_blow` |
+| The Club's shield deflects blows | confirmed | a face punch at a standing Club: `score_clash`; `opponent_attacks` marks standing as striking for Club, and for Tonfun and Blues, who have no shield |
 | Joystick in port 2 | live | `read_stick`; the title and the menu read both ports |
 | A direction shown under Oolong | live | `draw_direction_arrow`, `band_arrow` |
 | High-score table with names | live | `record_high_score`, `enter_name` |

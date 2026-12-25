@@ -75,7 +75,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <header class="hero">
   <p class="eyebrow">{{year}} · {{publisher}}</p>
   <h1>{{title}}</h1>
-<p class="sub">Ten opponents in two arenas. The mountains hold the first four fights, the temple the last six, and what changes from stage to stage is one row of numbers.</p>
+<p class="sub">Ten opponents in two arenas. The mountains hold the first four fights, the temple the last six, and what changes from stage to stage is a drawing, a special move and a few numbers.</p>
 </header>
 <main class="wrap">
 <section id="stages">
@@ -93,11 +93,20 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section id="opponents">
   <p class="fig">02 · The opponents</p>
   <h2 class="t">Nuncha is the slowest to beat you, and Pole the quickest</h2>
-  <p class="lede">All ten run the same code. What sets them apart is a drawing, a special move and a few numbers.</p>
-  <div class="plate yk-scroll"><table class="yk-table" id="yk-ten"><tr><th>Stage</th><th></th><th>Opponent</th><th>Attacks from within</th><th>Walking speed</th><th>Holds an attack for</th><th>Beats an idle Oolong in</th></tr></table></div>
-  <p class="cap">A step is two pixels, and the speed is the game's own number, 255 at most. The last column is a bout in which nobody touches the joystick, timed on the game's own code.</p>
-  <p>The difficulty is a gentle slope with bumps in it. Walking speed reaches its top at the Sword and stays there. The pauses after an attack shrink from 20 frames to 13, and <code>pause_after_hit</code>, the wait after landing a blow, from 6 frames to 1. The special moves cut across all that: Nuncha spends so long swinging his nunchaku that a player who does nothing lasts half a minute, while Pole walks straight in and finishes in under four seconds.</p>
-  <p>The names turn up once more, on the high-score table, which starts out filled with the fighters.</p>
+  <p class="lede">All ten run the same code. These are the numbers that set them apart.</p>
+  <div class="plate yk-scroll"><table class="yk-table" id="yk-ten"><tr><th></th><th>Opponent</th><th>Beats an idle Oolong in</th><th>Attacks from within</th><th>Walking speed</th><th>Holds an attack for</th></tr></table></div>
+  <p class="cap">A step is two pixels, and the speed is the game's own number, 255 at most. The first figure is a bout in which nobody touches the joystick, timed on the game's own code.</p>
+  <p>The difficulty is a gentle slope with bumps in it. Walking speed reaches its top at the Sword and stays there. The pauses after an attack shrink from 20 frames to 13, and <code>pause_after_hit</code>, the wait after landing a blow, from 6 frames to 1. The special moves cut across all that. Nuncha stands still while he swings his nunchaku. After most of his blows he walks a long way back and swings all over again, so a player who does nothing lasts half a minute. Pole has the slowest walk of the ten and is the quickest to win, because he keeps coming while he twirls his staff. Once he is close he stays there and hits.</p>
+</section>
+<section id="table">
+  <p class="fig">03 · The high-score table</p>
+  <h2 class="t">The fighters have signed it already</h2>
+  <div class="plate" id="yk-scores">
+    <div class="yk-view"><canvas width="320" height="208" role="img" aria-label="The high-score table"></canvas></div>
+    <p class="yk-stat" aria-live="polite">Loading the game…</p>
+  </div>
+  <p>The table starts with nine of the ten opponents in it, each with a thousand points for every stage. Blues is missing, and Buchu is there twice. Anybody who gets on to it has twenty seconds for each letter of their name, timed on the clock built into the chip that reads the joystick.</p>
+  <p>Two can play, in turns that change when one of them loses a life. Each has their own stage, score and lives. Whoever runs out first signs the table there and then, and the other plays on alone.</p>
 </section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
@@ -140,19 +149,21 @@ const yk = {
 };
 // end of yk-game
 /* yk-duel */
-// The opponent's own mind at work on an Oolong who stands and takes it. far: Oolong keeps his
-// distance: each time the opponent has come within 30 steps with no special move on, the two are
-// set 100 steps apart again.
-function duel(ram, n, far) {
+// The opponent's own mind at work on an Oolong who stands still. miss: points_touch and missile_touches
+// never find a touch, so nothing the opponent does lands. far: the two are set 100 steps apart again once the
+// opponent has been within 34 steps for more than that many frames with no special move on.
+function duel(ram, n, far = null, miss = false) {
   const m = yk.start(ram, n);
   let near = 0;
+  if (miss) for (const a of [0xA54B, 0xA5CE]) m.hooks[a] = () => {
+    const c = m.cpu; c.sp = (c.sp + 2) & 0xFF; c.pc = ((m.ram[0x100 + c.sp] << 8 | m.ram[0x100 + ((c.sp - 1) & 0xFF)]) + 1) & 0xFFFF; c.c = 1; return true;
+  };
   yk.each(m, () => {
     const r = m.ram;
     r[0xA070] = 15; r[0xA071] = 15;
-    if (far) {
-      const d = Math.abs(r[0xA094] - r[0xA092]);
-      near = d < 30 && !r[0xA07A] ? near + 1 : 0;
-      if (near > 8) { r[0xA092] = 24; r[0xA094] = 124; r[0xA04D] = 0; near = 0; }
+    if (far !== null) {
+      near = Math.abs(r[0xA094] - r[0xA092]) < 34 && !r[0xA07A] ? near + 1 : 0;
+      if (near > far) { r[0xA092] = 24; r[0xA094] = 124; r[0xA04D] = 0; near = 0; }
     }
     yk.stick(m, 0);
   });
@@ -173,7 +184,7 @@ function parts(ram, who, pose) {
 }
 const ownColour = (ram, who) => who < 0 ? 1 : ram[0x1000 + who * 256 + 0xD8] & 15;
 function fighter(ctx, ram, who, pose, x, y, s, left) {
-  const cols = [C64.PAL[10], C64.PAL[ownColour(ram, who)], C64.PAL[who > 3 ? 9 : 0]];
+  const cols = [C64.PAL[10], C64.PAL[ownColour(ram, who)], C64.PAL[0]];
   for (const p of parts(ram, who, pose).reverse()) {
     const a = shapeAt(who, p.shape);
     ctx.save();
@@ -182,11 +193,13 @@ function fighter(ctx, ram, who, pose, x, y, s, left) {
     ctx.restore();
   }
 }
+// the ground each of them fights on: light blue by the waterfall, orange at the temple
+const ground = (who) => C64.PAL[who > 3 ? 8 : 14];
 // end of yk-draw
 /* yk-pose */
 // a small canvas of one pose, or of poses shown in turn, every hold frames of the game
 function posePic(ram, who, poses, hold = 12, s = 2) {
-  const c = document.createElement('canvas'); c.className = 'yk-pic';
+  const c = document.createElement('canvas'); c.className = 'yk-pic'; c.style.background = ground(who);
   const ctx = C64.canvas(c, 66 * s, 46 * s); let at = 0;
   const draw = () => { ctx.clearRect(0, 0, 66 * s, 46 * s); fighter(ctx, ram, who, poses[at], -22 * s, 3 * s, s); };
   draw();
@@ -206,7 +219,9 @@ function near(el, f) {
   io.observe(el);
 }
 // make(ram, go) builds the machine for a button; tell(machine, frames, go) returns the line of
-// text, or [text, true] to stop there; after(ctx, machine) draws on the second canvas, laid over the first
+// text, or [text, true] to stop there; after(ctx, machine) draws on the second canvas, laid over the first;
+// hold(machine) gives the milliseconds to stand still on this frame, 0 for none, and still(ctx, canvas,
+// machine) draws once it does
 function stage(id, o) {
   const box = $(id), cv = box.querySelector('canvas'), stat = box.querySelector('.yk-stat');
   const buttons = [...box.querySelectorAll('[data-go]')];
@@ -216,12 +231,19 @@ function stage(id, o) {
     api.go = go;
     buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.go === go)));
     let last = '';
-    api.view.show(o.make(api.ram, go), { onFrame: (m, n) => {
+    const run = { onFrame: (m, n) => {
       const t = o.tell(m, n, go), s = Array.isArray(t) ? t[0] : t;
       if (s !== last) stat.textContent = last = s;
       if (over) { over.clearRect(0, 0, 320, 208); o.after(over, m); }
-      return Array.isArray(t) && t[1];
-    } });
+      const ms = o.hold ? o.hold(m) : 0;
+      if (ms) {
+        const here = () => api.view.machine === m;
+        if (over && o.still) requestAnimationFrame(() => { if (here()) o.still(over, cv, m); });
+        setTimeout(() => { if (here()) { m.mark = null; api.view.show(m, run); } }, ms);
+      }
+      return ms > 0 || Array.isArray(t) && t[1];
+    } };
+    api.view.show(o.make(api.ram, go), run);
   }
   buttons.forEach((b) => b.addEventListener('click', () => { if (api.view) play(b.dataset.go); }));
   near(box, () => LISTING.then((L) => {
@@ -243,11 +265,21 @@ function steps(pick, change) {
 }
 // end of yk-ui
 let n0 = 0;
-const SPECIAL = ['Now and then he flies across the whole screen.', 'She throws stars at three heights.', 'He swings his nunchaku before he walks in.', 'He twirls his staff before he walks in.', 'He throws a chain that reaches along the floor.', 'His shield can stop a punch.', 'She throws fans that drift down in an S.', 'His sword gives him the longest reach but one.', 'He hits again almost at once.', 'He has eight attacks, more than anybody, and he leaps.'];
-const T = stage('yk-stage', { first: 'fight', make: (ram, go) => go === 'history' ? yk.history(ram, n0) : duel(ram, n0, true),
-  tell: (m, n, go) => go === 'history' ? [`Before stage ${n0 + 1}: ${NAMES[n0]} is next.`, m.ram[0xA07E] === n0 && n > 100] : `Stage ${n0 + 1}: ${NAMES[n0]}. ${SPECIAL[n0]}` });
+const SPECIAL = ['Now and then he flies across the whole screen.', 'She throws stars at three heights.', 'He swings his nunchaku before he walks in.', 'He twirls his staff as he walks in.', 'He throws a chain that reaches along the floor.', 'His shield can stop a punch.', 'She throws fans that drift down in an S.', 'His sword gives him the longest reach but one.', 'He hits again almost at once.', 'He has eight attacks, more than anybody, and he leaps.'];
+// the screen before a bout lasts 148 frames; here it starts again
+const round = (m, n) => { if (n === 142) setTimeout(() => { if (T.view.machine === m) T.play('history'); }, 60); return n >= 142; };
+const T = stage('yk-stage', { first: 'fight', make: (ram, go) => go === 'history' ? yk.history(ram, n0) : duel(ram, n0, 8),
+  tell: (m, n, go) => go === 'history' ? [`Before stage ${n0 + 1}: ${NAMES[n0]} is next.`, round(m, n)] : `Stage ${n0 + 1}: ${NAMES[n0]}. ${SPECIAL[n0]}` });
 NAMES.forEach((n, i) => $('yk-n').querySelector('select').add(new Option(`Stage ${i + 1}: ${n}`, i)));
 steps($('yk-n'), (n) => { n0 = n; if (T.view) T.play(T.go); });
+// the title's own code, brought to the moment it changes the picture for the table
+stage('yk-scores', { first: 'x', make: (ram) => {
+  const m = new C64Machine.Machine({ ram: ram.slice(), pc: 0x0400, port: { dir: 0x2F, data: 0x35 }, cia: true, passAt: 0x08C6 });
+  for (let i = 0; i < 100; i++) m.runFrames(1);
+  m.ram[0x0A3A] = 5; m.ram[0x0A3B] = 0;                          // title_countdown
+  for (let i = 0; i < 30; i++) m.runFrames(1);
+  return m;
+}, tell: (m, n) => ['The table as the disk has it, before anybody has played.', n > 1] });
 // passes until an Oolong who never moves is beaten; test_ports.js plays them again
 const IDLE = [406, 256, 1505, 192, 242, 456, 271, 343, 204, 205];
 LISTING.then((L) => {
@@ -255,12 +287,11 @@ LISTING.then((L) => {
   NAMES.forEach((name, i) => {
     const tr = $('yk-ten').insertRow(), moves = [];
     for (let k = 0x10D9 + i * 256; r[k] < 0x80; k++) moves.push(r[0xB64C + r[k]]);
-    tr.insertCell().textContent = i + 1;
     const c = posePic(r, i, [0, 3, 0, ...moves], r[0x10DE + i * 256]); c.style.width = '92px'; tr.insertCell().append(c);
-    tr.insertCell().innerHTML = `<b>${name}</b>`;
+    tr.insertCell().innerHTML = `<b>${name}</b><br><small>stage ${i + 1}</small>`;
+    tr.insertCell().innerHTML = bar(IDLE[i], 1505, (IDLE[i] / 50.12).toFixed(1) + ' s');
     const a = r[at('reach') + i], w = r[at('walking_speed') + i], h = r[at('pause_after_attack') + i];
     tr.insertCell().innerHTML = bar(a, 30, a + ' steps'); tr.insertCell().innerHTML = bar(w, 255, w); tr.insertCell().innerHTML = bar(h, 20, h + ' frames');
-    tr.insertCell().innerHTML = bar(IDLE[i], 1505, (IDLE[i] / 50.12).toFixed(1) + ' s');
   });
 }).catch(() => {});
 </script>

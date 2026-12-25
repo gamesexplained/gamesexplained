@@ -24,15 +24,17 @@ const { start, watchErrors, pictures } = require('../../../kit/scripts/play_brow
       await page.locator('#yk-moves button').nth(4).click(); await says('yk-practice', /Roundhouse kick, 15 steps apart: it lands/);
       await page.locator('#yk-apart').fill('30'); await says('yk-practice', /30 steps apart: the point that strikes misses/);
       await page.locator('#yk-moves button').nth(8).click(); await says('yk-practice', /passes over Star/);
-      await see('yk-duel'); await says('yk-duel', /Star, \d+ seconds: [1-9]\d* blows landed/); await moves('yk-duel', 'the fight moves');
+      await see('yk-duel'); await says('yk-duel', /Star, [3-9] seconds: 0 blows landed. Round the list/); await moves('yk-duel', 'the fight moves');
+      assert((await page.locator('#yk-list span').evaluateAll((e) => e.findIndex((x) => x.className === 'yk-on'))) > 0, 'the marker walks');
+      await press('yk-duel', 'near'); await says('yk-duel', /Star, \d+ seconds: [1-9]\d* blows landed/);
       assert.strictEqual(await page.locator('#yk-list span').count(), 12);
       await page.locator('#yk-foe select').selectOption('9'); await says('yk-duel', /Blues/); assert.strictEqual(await page.locator('#yk-list span').count(), 16);
       await press('yk-duel', 'far'); await says('yk-duel', /He leaps across/);
-      await see('yk-reachbox'); assert.strictEqual(await page.locator('#yk-reach .yk-lands').count(), 4); assert.strictEqual(await page.locator('#yk-reach .yk-ignored').count(), 4);
-      await page.locator('#yk-target select').selectOption('9'); assert(await page.locator('#yk-reach .yk-meets').count() > 0);
+      await see('yk-reachbox'); assert(await page.locator('#yk-reach .yk-meets').count() > 0);
+      await page.locator('#yk-target select').selectOption('1'); assert.strictEqual(await page.locator('#yk-reach .yk-lands').count(), 4); assert.strictEqual(await page.locator('#yk-reach .yk-ignored').count(), 4);
 
       await go('discoveries');
-      await see('yk-dead'); await says('yk-dead', /it reaches Star, and nothing happens/); await press('yk-dead', '1'); await says('yk-dead', /it lands/);
+      await see('yk-dead'); await says('yk-dead', /it reaches Star, and nothing happens/); await press('yk-dead', '1'); await says('yk-dead', /it lands/); await press('yk-dead', 'swat'); await says('yk-dead', /knocks the star out/);
       assert.strictEqual(await page.locator('#yk-lookup tr').count(), 11);
       await see('yk-overbox'); await says('yk-overbox', /passes over the Chain/); await press('yk-overbox', '17'); await says('yk-overbox', /it lands/);
       await see('yk-side'); await says('yk-side', /goes through her/); await press('yk-side', 'left'); await says('yk-side', /leg sweep, and it lands/);
@@ -45,10 +47,13 @@ const { start, watchErrors, pictures } = require('../../../kit/scripts/play_brow
       await see('yk-stage'); await says('yk-stage', /Stage 1: Buchu/); await moves('yk-stage', 'the stage moves');
       await page.locator('#yk-n [data-step="-1"]').click(); await says('yk-stage', /Stage 10: Blues/);
       await press('yk-stage', 'history'); await says('yk-stage', /Before stage 10: Blues is next/); await moves('yk-stage', 'Blues practises');
+      await page.waitForTimeout(4000); await moves('yk-stage', 'and goes on doing it');
+      await see('yk-scores'); await says('yk-scores', /before anybody has played/);
       assert.strictEqual(await page.locator('#yk-ten tr').count(), 11);
 
       await go('graphics');
-      await page.waitForFunction(() => document.querySelectorAll('#yk-cast figure').length > 70);
+      await page.waitForFunction(() => document.querySelectorAll('#yk-cast figure').length > 60);
+      await see('yk-armed'); await says('yk-armed', /Chain throws his chain/); await moves('yk-armed', 'the chain moves');
       await see('yk-turn'); const first = await page.locator('#yk-turn-t').textContent(); await page.locator('#yk-pose [data-step="1"]').click(); assert.notStrictEqual(await page.locator('#yk-turn-t').textContent(), first);
       await see('yk-bands'); await says('yk-bands', /Sky and trees/); await press('yk-bands', '1'); await says('yk-bands', /The rock/);
       assert.strictEqual(await page.locator('#yk-unused figure').count(), 4);

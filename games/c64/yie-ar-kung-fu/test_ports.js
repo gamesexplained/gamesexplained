@@ -86,6 +86,32 @@ function lands(move, n, d, fixed) {
   // no working attack of Oolong's finds a mark in the first four rows
   for (let n = 0; n < 4; n++) for (const [, , move] of ATTACKS) if (!DEAD.includes(move) && move !== 0x19 && move !== 0x06) assert.strictEqual(ram[0x10CC + n * 256 + ram[0x1A99 + move]], 0);
 }
+{ // the guard of the Club, Tonfun and Blues holds with the lookup put right, and the Chain alone gains by the mistake
+  const clash = (move, n, d, theirs) => [false, true].map((fixed) => {
+    const m = practice(ram, move, d, false, n), before = m.onPass; let star = 0;
+    if (fixed) [0xAE, 0x41, 0xA0, 0xEA].forEach((b, i) => { m.ram[0xA64D + i] = b; });
+    m.onPass = () => { const s = before(); m.ram[0xA041] = theirs; return s; };
+    m.hooks[0xA6DF] = () => { star = 1; return false; };
+    for (let i = 0; i < 60; i++) m.runFrames(1);
+    return star;
+  });
+  for (const [move, n, d] of [[0x0A, 5, 20], [0x18, 8, 18], [0x18, 9, 18]]) assert.deepStrictEqual(clash(move, n, d, 0), [1, 1], 'guard of ' + n);
+  for (const [move, theirs, d] of [[0x18, 11, 14], [0x0A, 9, 15], [0x0A, 10, 16]]) assert.deepStrictEqual(clash(move, 4, d, theirs), [1, 0], 'the Chain throwing, move ' + theirs);
+}
+{ // the dead attacks against things in flight: the ankle kick and Star's star; the lunge punch and the heights of stars and fans
+  run(HOW, 'yk-attacks', 'swat');
+  const m = swat(ram); for (let i = 0; i < 130; i++) m.runFrames(1);
+  assert.strictEqual(m.swatted, 1); assert.strictEqual(m.ram[0x0381], 0x15);
+  const lunge = 0xC4 + ram[0x1AB9 + ram[0x1A99 + 0x15] * 4];
+  for (const y of [...ram.slice(0xB175, 0xB178), ...ram.slice(0xA8ED, 0xA8F0)]) assert(Math.abs(lunge - y) > 4);
+}
+{ // the strip on How it works: with nothing landing the list goes round, when the blows land it stands still
+  for (const n of [1, 5]) for (const miss of [true, false]) {
+    const m = duel(ram, n, null, miss); let moves = 0, was = m.ram[0xA033];
+    for (let i = 0; i < 500; i++) { m.runFrames(1); if (m.ram[0xA033] !== was) { moves++; was = m.ram[0xA033]; } }
+    assert(miss ? moves > 1 : moves < 2, `opponent ${n}: ${moves}`);
+  }
+}
 { // the sound
   const calls = [...TUNES, ...EFFECTS].map((t) => t[1]), D = { bytes: ram.slice(0x8000, 0x9E00), calls };
   calls.forEach(([cmd, every], t) => {

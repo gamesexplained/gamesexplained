@@ -84,14 +84,14 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="lede">The high kick, the lunge punch, the ground kick and the ankle kick have never hurt an opponent in any original release of this version. The foot arrives and the program looks the answer up in the wrong place.</p>
   <div class="plate" id="yk-dead">
     <div class="yk-view"><canvas width="320" height="208" role="img" aria-label="Oolong kicking Star"></canvas><canvas class="yk-over" width="320" height="208" aria-hidden="true"></canvas></div>
-    <div class="yk-bar"><button type="button" data-go="0" aria-pressed="false">As released</button><button type="button" data-go="1" aria-pressed="false">Four bytes corrected</button><select id="yk-dead-a" aria-label="Attack"></select><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div>
+    <div class="yk-bar"><button type="button" data-go="0" aria-pressed="false">As released</button><button type="button" data-go="1" aria-pressed="false">Four bytes corrected</button><button type="button" data-go="swat" aria-pressed="false">What they can hit</button><select id="yk-dead-a" aria-label="Attack"></select><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div>
     <p class="yk-stat" aria-live="polite">Loading the game…</p>
-    <p class="cap">The game's own code against a Star who stands still. The yellow square is the point that strikes, and it is inside a white box each time.</p>
+    <p class="cap">The game's own code against a Star who stands still, stopped for a moment as the game tests the blow. The yellow square is the point that strikes, and it is inside a white box each time.</p>
   </div>
   <p>Before the game tests a blow it asks <code>pose_attacks</code> whether Oolong is attacking at all. The table has an entry for each pose he can be drawn in. <code>start_attack</code> looks it up by pose, which is right. <code>test_player_attack</code> looks it up by the number of the move, which runs far past the end of the table and into whatever lies there in memory:</p>
   <div class="yk-scroll"><table class="yk-table" id="yk-lookup"><tr><th>Move</th><th>Attack</th><th>Byte it finds</th><th>So the game thinks</th></tr></table></div>
   <p>The roundhouse kick only works by luck: the byte it finds is a stray one that happens not to be zero. The four dead ones find a 0, and the test stops there.</p>
-  <p>They are not quite useless. The routine that knocks a throwing star or a fan out of the air, <code>swat_missile</code>, does look the pose up properly, so all four can still swat, and score for it.</p>
+  <p>They are not quite useless. The test for things in flight looks the pose up properly. So the high kick, the ground kick and the ankle kick can knock Star's throwing star or the Fan's fan out of the air, and score for it (<code>swat_missile</code>). The lunge punch strikes at a height where no star or fan ever flies, but it can turn back the Chain's chain.</p>
 </section>
 <section id="over">
   <p class="fig">02 · Two more that never land</p>
@@ -101,10 +101,10 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <div class="yk-view"><canvas width="320" height="208" role="img" aria-label="Oolong flying over an opponent"></canvas><canvas class="yk-over" width="320" height="208" aria-hidden="true"></canvas></div>
     <div class="yk-bar"><button type="button" data-go="6" aria-pressed="false">Leaping punch</button><button type="button" data-go="25" aria-pressed="false">Rising kick</button><button type="button" data-go="17" aria-pressed="false">Flying kick</button><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div>
     <p class="yk-stat" aria-live="polite">Loading the game…</p>
-    <p class="cap">The three flying attacks against the Chain, from the same distance. The square is where the fist or foot strikes, and the boxes are where the Chain can be struck.</p>
+    <p class="cap">The three flying attacks against the Chain, from the same distance. The picture stops on the two frames that are tested. The square is where the fist or foot strikes, and the boxes are where the Chain can be struck. The panel shows the same thing larger, with any lines between the two in red.</p>
   </div>
   <p>All three are tested twice, two frames apart, when Oolong is 17 and then 18 lines off the ground. That suits the flying kick, whose foot trails below him. The leaping punch reaches lower than the rising kick, but to touch the Chain or the Fan it would have to be tested at 16 lines, a single line lower. The rising kick would need to be five lines lower at the very least.</p>
-  <p>Two opponents do leave the ground, Buchu when he flies across and Blues when he leaps, so in principle there is somebody up there to kick. A test player who did nothing but try managed 761 rising kicks at those two and landed none. With the four dead attacks, that leaves four out of ten that a player will ever hurt anybody with.</p>
+  <p>Two opponents do leave the ground, Buchu when he flies across and Blues when he leaps. Neither attack ever catches them there. With the four dead ones, that leaves four attacks out of ten to win the tournament with.</p>
 </section>
 <section id="mirror">
   <p class="fig">03 · A kick that depends on where you stand</p>
@@ -130,7 +130,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <p class="cap">Buchu's kick is held out here so that the two always meet. The second button changes four bytes of <code>land_player_blow</code>.</p>
   </div>
   <p>Each opponent has a row of twelve marks, <code>opponent_attacks</code>, that says which of their moves are attacks. When Oolong strikes the very point the opponent is striking with, <code>land_player_blow</code> should look up the opponent's move in that row. It looks up the number of Oolong's own pose instead.</p>
-  <p>The mix-up is kind to a beginner. None of the four attacks that work has a mark in the rows of the first four opponents, so against them Oolong wins every clash outright. Later it turns sour: the Club, Tonfun and Blues can turn one of his blows aside while they are only standing there. When an opponent's blow meets Oolong's, the matching routine, <code>test_opponent_attack</code>, looks at the right fighter.</p>
+  <p>The mix-up nearly always favours the player. None of the four attacks that work has a mark in the rows of the first four opponents, so against them Oolong wins every clash outright. The leg sweep has a mark in only one row of the ten, and beats everybody else's kicks foot to foot.</p>
+  <p>That one row is the Chain's, and he is the only opponent to gain. He is open while he throws his chain, or should be. A roundhouse or a face punch that catches him on the arm he throws with is turned aside, as if he had been kicking. When it is the opponent's blow that meets Oolong's, the matching routine, <code>test_opponent_attack</code>, looks at the right fighter.</p>
 </section>
 <section id="skill">
   <p class="fig">05 · The missing difficulty</p>
@@ -160,9 +161,9 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 <section id="leftovers">
   <p class="fig">07 · What the disk still carries</p>
-  <h2 class="t">Secret: the tape version's fight is hidden on the disk</h2>
-  <p>The C64's sound and video chips cover 4 kilobytes of memory, <code data-nolink>$D000–$DFFF</code>, that a program has to go out of its way to reach. The disk release fills those 4,096 bytes and never looks at them. They are a piece of the fight, byte for byte as it was on the 1985 tape, which kept its code there while the loading tune played and moved it down at the end. When the game was put on disk the tape's copy came along.</p>
-  <p>Nearer the surface there are drawings nobody ever sees, among them <a href="graphics.html#unused">a woman in a fighting stance</a> whom three different opponents have on file and none of them uses.</p>
+  <h2 class="t">Secret: a piece of the tape version is hidden on the disk</h2>
+  <p>The C64's sound and video chips cover 4 kilobytes of memory, <code data-nolink>$D000–$DFFF</code>, that a program has to go out of its way to reach. The disk release fills those 4,096 bytes and never looks at them. They are the start of the fight's code, with the main loop, the tests for a blow and some of the opponents' special moves, byte for byte as it was on the 1985 tape, which kept its code there while the loading tune played and moved it down at the end. When the game was put on disk the tape's copy came along.</p>
+  <p>Nearer the surface there are drawings nobody ever sees, among them <a href="graphics.html#unused">a woman with an arm raised</a>, a pose that three different opponents have on file and none of them uses.</p>
 </section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
@@ -224,6 +225,10 @@ function practice(ram, move, apart, fixed, who = 0) {
   const m = yk.start(ram, who);
   m.move = move; m.apart = apart; m.fixed = fixed; m.t = 0; m.landed = 0; m.thrown = 0;
   yk.skip(m, 0xB293); yk.skip(m, 0xA7C9);                       // decide_opponent, run_special_move
+  m.hooks[0xA515] = () => {                                      // test_player_attack: where everything stands as it looks
+    const r = m.ram; m.mark = { x: r[0xA092], y: r[0xA091], ox: r[0xA094], oy: r[0xA093], op: r[0xB64C + r[0xA041]] };
+    return false;
+  };
   yk.each(m, () => {
     const r = m.ram, k = m.t++ % 90;
     for (const b of DEAD) r[0x1B29 + b] = m.fixed ? 1 : 0;
@@ -236,35 +241,72 @@ function practice(ram, move, apart, fixed, who = 0) {
   });
   return m;
 }
-// Over the picture while an attack is out: the striking point, and the four points of the opponent's
-// body with the box each is hit in, where the game keeps them (Oolong facing right).
+// Over the picture on the frame a blow is tested: the striking point, and the four points of the
+// opponent's body with the box each is hit in, where the game keeps them (Oolong facing right).
+// The scene is held there for that long (stage's hold).
+const held = (ms) => (m) => { const on = m.mark && !m.left; return on ? ms : 0; };
 function marks(ctx, m) {
-  const r = m.ram;
-  if (!r[0xA069] && !r[0xA051] || m.left) return;                // player_timer, player_flight
-  const X = (x) => 2 * x - 24, Y = (y) => y - 45, pose = r[0x1A99 + m.move], op = r[0xB64C + r[0xA041]], rec = 0xB65C;
+  if (!m.mark || m.left) return;
+  const r = m.ram, k = m.mark, X = (x) => 2 * x - 24, Y = (y) => y - 45, pose = r[0x1A99 + m.move], op = k.op, rec = 0xB65C;
   ctx.lineWidth = 1;
   for (let i = 0; i < 4; i++) {
-    const h = r[0xB74D + 3 - i], x = r[0xA094] + 0x1D - r[rec + 0x9C + op * 4 + i], y = r[0xA093] + r[rec + 0x6C + op * 4 + i];
+    const h = r[0xB74D + 3 - i], x = k.ox + 0x1D - r[rec + 0x9C + op * 4 + i], y = k.oy + r[rec + 0x6C + op * 4 + i];
     ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.strokeRect(X(x) - 7.5, Y(y) - h + .5, 16, 2 * h);
   }
-  const x = X(r[0xA092] + r[0x1AF1 + pose * 4]), y = Y(r[0xA091] + r[0x1AB9 + pose * 4]);
+  const x = X(k.x + r[0x1AF1 + pose * 4]), y = Y(k.y + r[0x1AB9 + pose * 4]);
   ctx.fillStyle = '#ffea00'; ctx.fillRect(x - 2, y - 2, 5, 5); ctx.strokeStyle = '#000'; ctx.strokeRect(x - 2.5, y - 2.5, 6, 6);
+}
+// The same moment close up, in the corner: the picture in cv, dimmed and enlarged three times, with
+// the boxes, the striking point as the game has it, one line high, and in red the lines between it
+// and the nearest box it is above.
+function closeUp(ctx, cv, m) {
+  const r = m.ram, k = m.mark, pose = r[0x1A99 + m.move], X = (x) => 2 * x - 24, Y = (y) => y - 45, s = 3, w = 44, h = 34;
+  const px = X(k.x + r[0x1AF1 + pose * 4]), py = Y(k.y + r[0x1AB9 + pose * 4]), x0 = px - 18, y0 = py - 14, at = [320 - w * s - 6, 26];
+  const put = (x, y, wide, high, colour) => { ctx.fillStyle = colour; ctx.fillRect(at[0] + (x - x0) * s, at[1] + (y - y0) * s, wide * s, high * s); };
+  ctx.save(); ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = '#ffea00'; ctx.fillRect(at[0] - 2, at[1] - 2, w * s + 4, h * s + 4);
+  ctx.drawImage(cv, x0, y0, w, h, at[0], at[1], w * s, h * s);
+  ctx.beginPath(); ctx.rect(at[0], at[1], w * s, h * s); ctx.clip();
+  put(x0, y0, w, h, 'rgba(0,0,0,.5)');
+  let gap = 99;
+  for (let i = 0; i < 4; i++) {
+    const b = r[0xB74D + 3 - i], x = X(k.ox + 0x1D - r[0xB65C + 0x9C + k.op * 4 + i]) - 7, y = Y(k.oy + r[0xB65C + 0x6C + k.op * 4 + i]) - b + 1;
+    put(x, y, 16, 2 * b, 'rgba(255,255,255,.55)');
+    if (px >= x && px < x + 16) gap = Math.min(gap, y - py - 1);
+  }
+  if (gap > 0 && gap < 99) put(px, py + 1, 2, gap, '#ff3b30');
+  put(px, py, 2, 1, '#ffea00');
+  ctx.restore();
+}
+// Star throws, and Oolong meets the star with the ankle kick, one of the four dead attacks.
+function swat(ram) {
+  const m = yk.start(ram, 1); let t = 0, hold = 0;
+  m.hooks[0xB12D] = () => { m.swatted = 1; return false; };      // swat_missile
+  yk.each(m, () => {
+    const r = m.ram, gap = r[0xA013] - r[0xA092];
+    r[0xA070] = 15; if (!t++) { r[0xA092] = 30; r[0xA094] = 115; }
+    if (!hold && !m.kicked && r[0xA045] && gap > 0 && gap < 32) { hold = 7; m.kicked = 1; }
+    yk.stick(m, hold ? (hold--, 0x1A) : 0);
+  });
+  return m;
 }
 // end of yk-attacks
 /* yk-duel */
-// The opponent's own mind at work on an Oolong who stands and takes it. far: Oolong keeps his
-// distance: each time the opponent has come within 30 steps with no special move on, the two are
-// set 100 steps apart again.
-function duel(ram, n, far) {
+// The opponent's own mind at work on an Oolong who stands still. miss: points_touch and missile_touches
+// never find a touch, so nothing the opponent does lands. far: the two are set 100 steps apart again once the
+// opponent has been within 34 steps for more than that many frames with no special move on.
+function duel(ram, n, far = null, miss = false) {
   const m = yk.start(ram, n);
   let near = 0;
+  if (miss) for (const a of [0xA54B, 0xA5CE]) m.hooks[a] = () => {
+    const c = m.cpu; c.sp = (c.sp + 2) & 0xFF; c.pc = ((m.ram[0x100 + c.sp] << 8 | m.ram[0x100 + ((c.sp - 1) & 0xFF)]) + 1) & 0xFFFF; c.c = 1; return true;
+  };
   yk.each(m, () => {
     const r = m.ram;
     r[0xA070] = 15; r[0xA071] = 15;
-    if (far) {
-      const d = Math.abs(r[0xA094] - r[0xA092]);
-      near = d < 30 && !r[0xA07A] ? near + 1 : 0;
-      if (near > 8) { r[0xA092] = 24; r[0xA094] = 124; r[0xA04D] = 0; near = 0; }
+    if (far !== null) {
+      near = Math.abs(r[0xA094] - r[0xA092]) < 34 && !r[0xA07A] ? near + 1 : 0;
+      if (near > far) { r[0xA092] = 24; r[0xA094] = 124; r[0xA04D] = 0; near = 0; }
     }
     yk.stick(m, 0);
   });
@@ -315,7 +357,7 @@ function parts(ram, who, pose) {
 }
 const ownColour = (ram, who) => who < 0 ? 1 : ram[0x1000 + who * 256 + 0xD8] & 15;
 function fighter(ctx, ram, who, pose, x, y, s, left) {
-  const cols = [C64.PAL[10], C64.PAL[ownColour(ram, who)], C64.PAL[who > 3 ? 9 : 0]];
+  const cols = [C64.PAL[10], C64.PAL[ownColour(ram, who)], C64.PAL[0]];
   for (const p of parts(ram, who, pose).reverse()) {
     const a = shapeAt(who, p.shape);
     ctx.save();
@@ -324,6 +366,8 @@ function fighter(ctx, ram, who, pose, x, y, s, left) {
     ctx.restore();
   }
 }
+// the ground each of them fights on: light blue by the waterfall, orange at the temple
+const ground = (who) => C64.PAL[who > 3 ? 8 : 14];
 // end of yk-draw
 /* yk-ui */
 // The listing, fetched once for every widget of the page, and the frame a scene runs in: a canvas
@@ -337,7 +381,9 @@ function near(el, f) {
   io.observe(el);
 }
 // make(ram, go) builds the machine for a button; tell(machine, frames, go) returns the line of
-// text, or [text, true] to stop there; after(ctx, machine) draws on the second canvas, laid over the first
+// text, or [text, true] to stop there; after(ctx, machine) draws on the second canvas, laid over the first;
+// hold(machine) gives the milliseconds to stand still on this frame, 0 for none, and still(ctx, canvas,
+// machine) draws once it does
 function stage(id, o) {
   const box = $(id), cv = box.querySelector('canvas'), stat = box.querySelector('.yk-stat');
   const buttons = [...box.querySelectorAll('[data-go]')];
@@ -347,12 +393,19 @@ function stage(id, o) {
     api.go = go;
     buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.go === go)));
     let last = '';
-    api.view.show(o.make(api.ram, go), { onFrame: (m, n) => {
+    const run = { onFrame: (m, n) => {
       const t = o.tell(m, n, go), s = Array.isArray(t) ? t[0] : t;
       if (s !== last) stat.textContent = last = s;
       if (over) { over.clearRect(0, 0, 320, 208); o.after(over, m); }
-      return Array.isArray(t) && t[1];
-    } });
+      const ms = o.hold ? o.hold(m) : 0;
+      if (ms) {
+        const here = () => api.view.machine === m;
+        if (over && o.still) requestAnimationFrame(() => { if (here()) o.still(over, cv, m); });
+        setTimeout(() => { if (here()) { m.mark = null; api.view.show(m, run); } }, ms);
+      }
+      return ms > 0 || Array.isArray(t) && t[1];
+    } };
+    api.view.show(o.make(api.ram, go), run);
   }
   buttons.forEach((b) => b.addEventListener('click', () => { if (api.view) play(b.dataset.go); }));
   near(box, () => LISTING.then((L) => {
@@ -373,9 +426,13 @@ function steps(pick, change) {
   return set;
 }
 // end of yk-ui
-const D1 = stage('yk-dead', { first: '0', after: marks,
-  make: (ram, go) => { const a = ATTACKS[+$('yk-dead-a').value]; return practice(ram, a[2], a[3], go === '1', 1); },
+const D1 = stage('yk-dead', { first: '0', after: marks, hold: held(900),
+  make: (ram, go) => { const a = ATTACKS[+$('yk-dead-a').value]; if (go === 'swat') return swat(ram); return practice(ram, a[2], a[3], go === '1', 1); },
   tell: (m, n, go) => {
+    if (go === 'swat') {
+      if (n === 130) setTimeout(() => { if (D1.view.machine === m) D1.play('swat'); }, 300);
+      return [m.swatted ? 'Ankle kick, as released: it knocks the star out of the air, for 1,500 points.' : 'Star throws one of her stars.', n >= 130];
+    }
     const a = ATTACKS[+$('yk-dead-a').value][0];
     if (go === '1') return m.landed ? `${a}, table corrected: it lands, and Star loses an eighth of her energy.` : `${a}, table corrected.`;
     return m.thrown || m.runs > 1 ? `${a}, as released: it reaches Star, and nothing happens.` : `${a}, as released.`;
@@ -389,9 +446,9 @@ const D1 = stage('yk-dead', { first: '0', after: marks,
     }
   } });
 ATTACKS.forEach((a, i) => { if (DEAD.includes(a[2])) $('yk-dead-a').add(new Option(a[0], i)); });
-$('yk-dead-a').addEventListener('change', () => { if (D1.view) D1.play(D1.go); });
+$('yk-dead-a').addEventListener('change', () => { if (D1.view) D1.play(D1.go === 'swat' ? '0' : D1.go); });
 const OVER = { 6: ['The leaping punch', 'and one line lower it would have connected'], 25: ['The rising kick', 'well above the highest box'], 17: ['The flying kick', ''] };
-stage('yk-overbox', { first: '6', after: marks, make: (ram, go) => practice(ram, +go, 32, false, 4),
+stage('yk-overbox', { first: '6', after: marks, hold: held(1100), still: closeUp, make: (ram, go) => practice(ram, +go, 32, false, 4),
   tell: (m, n, go) => go === '17' ? (m.landed ? 'The flying kick: it lands.' : 'The flying kick.') : `${OVER[go][0]} passes over the Chain, ${OVER[go][1]}.` });
 stage('yk-side', { first: 'right', make: (ram, go) => { const m = practice(ram, 0x16, 12, false, 1); m.left = go === 'left'; return m; },
   tell: (m, n, go) => { const k = m.ram[0xA03F]; if (k === 0x16 || k === 0x12) m.seen = k;

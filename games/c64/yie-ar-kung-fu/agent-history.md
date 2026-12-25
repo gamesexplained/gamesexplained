@@ -46,3 +46,27 @@ agent's benefit. This is the only file that narrates; `facts.md` and
 - The browser check found a scene that could never say it had finished:
   its end condition read a decimal byte of the score as if it held one
   digit more.
+- The reader review, 25 December 2026: one fresh agent, model
+  `claude-opus-5-6`, read the five pages at two widths and ran the game's
+  code to check what looked doubtful.
+  - It found three wrong statements, each confirmed here before it was
+    changed. The pages and `facts.md` blamed the wrong lookup for a
+    standing Club, Tonfun and Blues turning blows aside; that is a guard
+    of their own and holds with the bytes put right. The Graphics page
+    called Nuncha's swing and Pole's twirl still drawings and gave the
+    later opponents brown outlines. The Stages page said Pole walks
+    straight in.
+  - Checking its suggestion of a scene for the dead attacks found a
+    fourth: the lunge punch was said to swat stars and fans, and strikes
+    at a height where neither flies.
+  - Changed as well: the list of attacks opens on blows that miss, so the
+    marker moves; scenes stop on the frame a blow is tested, with a close
+    view for the leaping punch; the reach chart opens on Tonfun and says
+    what to use on whom; the screen before a bout repeats; the weapons are
+    shown in use; blows are named high, middle or low; the score table and
+    the two-player rules have a section; the time each opponent needs to
+    win is the first column of the Stages table.
+  - Left: a switch that takes the arrow's second use of the sprite away
+    (two frames on the picture mark it instead). The tape's loading tune
+    and the American title picture, which need the tape and the American
+    disk; this session had only the European disk (`TODO.md`).
