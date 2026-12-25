@@ -10,3 +10,7 @@ way. What the build and the checks read stays as the skills say: the
 game's name as the page title, a heading that begins `Secret:`, `Bug:`,
 `Music:` or `Sound:` where a skill asks for that tag, and a routine's
 name in place of its address.
+
+When the pages are written, search them for "no", "none", "nobody" and
+"nothing", headings and captions included, and check each one against
+the rule in `style.md`.
