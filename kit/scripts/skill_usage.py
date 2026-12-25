@@ -35,6 +35,9 @@ ITEM = re.compile(r'^[-*]\s+`?([^`:"“]+?)`?\s*:\s*["“](.+?)["”]\s*[:.,;—
 NONE = re.compile(r"^([-*]\s+)?none\.?$", re.I)
 BULLET = re.compile(r"^\s*([-*]|\d+\.)\s")
 STOPGAP = re.compile(r"<!--\s*until\s+#(\d+)\s*-->")
+# The part of a skill that each model's style guide has a copy of (kit/style.md): words copied
+# from one are the skill's words.
+STYLE_PARTS = {"copy.md": "70-minisite", "reader.md": "75-review"}
 FORMAT = 'write it as  - `<skill>`: "<words copied from the skill>": what it changed'
 
 
@@ -143,12 +146,15 @@ def index(files):
         parts = rel.split("/")
         if len(parts) == 5 and parts[:2] == ["kit", "skills"] and rel.endswith(".md"):
             out.setdefault(parts[3], []).append(Doc(rel, text))
+        elif len(parts) == 4 and parts[:2] == ["kit", "style"] and parts[3] in STYLE_PARTS:
+            out.setdefault(STYLE_PARTS[parts[3]], []).append(Doc(rel, text))
     return out
 
 
 def on_disk(root):
     files = {}
-    for p in glob.glob(os.path.join(root, "kit", "skills", "*", "*", "*.md")):
+    for p in (glob.glob(os.path.join(root, "kit", "skills", "*", "*", "*.md"))
+              + glob.glob(os.path.join(root, "kit", "style", "*", "*.md"))):
         files[os.path.relpath(p, root).replace(os.sep, "/")] = open(p, encoding="utf-8").read()
     return index(files)
 
@@ -236,7 +242,7 @@ def tally(root=ROOT, out=print):
         out(f"{nones} of them named none.")
     for skill in sorted(idx):
         for doc in idx[skill]:
-            out(f"\n{doc.rel[len('kit/skills/'):]}")
+            out(f"\n{doc.rel.removeprefix('kit/skills/')}")
             for sec, size in doc.sizes().items():
                 who = sorted(hits.get((doc.rel, sec), ()))
                 out(f"  {size:4d} lines  {len(who):3d}  {sec[:52]:52}  {', '.join(who)}")
@@ -297,6 +303,9 @@ def selftest():
             "## Other\n\nSome `code` words here that wrap\nacross two lines.\n\n```\n# not a heading\n```\n\n"
             "- A stopgap bullet that waits\n  on a fix. <!-- until #146 -->\n")
         put("kit/skills/core/10-demo/side.md", "# Side\n\n## Rare case\n\nOnly some games need this text.\n")
+        put("kit/skills/core/70-minisite/SKILL.md", "# Minisite\n\n## Copy\n\nSee the guide.\n")
+        put("kit/style/m-1/copy.md", "# Copy\n\nGive every paragraph its purpose first.\n")
+        put("kit/style/m-1/style.md", "# Style\n\nThe guide itself is no skill.\n")
         put("kit/skills/c64/demo-ref/SKILL.md", "# Ref\n\n## Memory map\n\nThe map is here.\n")
         head = "# G — kit feedback\n\n" + HEADING + "\n\n"
         put("games/c64/a/kit-feedback.md", head +
@@ -325,10 +334,13 @@ def selftest():
         ok("six passages is too many", "at most" in msgs, msgs)
         idx = on_disk(root)
         ok("skills indexed by folder, side files included",
-           sorted(idx) == ["10-demo", "demo-ref"] and len(idx["10-demo"]) == 2, sorted(idx))
+           sorted(idx) == ["10-demo", "70-minisite", "demo-ref"] and len(idx["10-demo"]) == 2, sorted(idx))
         ok("words found across a wrap, through code and emphasis marks, in any case",
            resolve(idx, "kit/skills/core/10-demo/SKILL.md", "some CODE words here that wrap across two lines")
            == ("kit/skills/core/10-demo/SKILL.md", "Other"))
+        ok("a skill's words in a model's style guide are the skill's, the guide's own are not",
+           resolve(idx, "70-minisite", "give every paragraph its purpose") == ("kit/style/m-1/copy.md", "Copy")
+           and resolve(idx, "70-minisite", "the guide itself is no skill") is None)
         ok("a heading inside a code fence is not a section",
            idx["10-demo"][0].section(len(idx["10-demo"][0].lines) - 1) == "Other")
         probs = check(os.path.join(root, "games", "c64", "a"), idx, root)

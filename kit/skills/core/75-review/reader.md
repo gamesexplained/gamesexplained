@@ -8,6 +8,9 @@ game:
   (`AGENTS.md`, step 4);
 - the leads list from `70-minisite` ("Plan the explanation"), each lead
   with its outcome;
+- `reader.md` from the folder that `kit/style.md` gives for the model
+  that wrote the pages, when the folder has one: what to report about
+  the writing itself;
 - where to write the findings: `work/reports/reader-review.md`, unless
   the run has a reason to do otherwise.
 
@@ -40,10 +43,7 @@ For each section, answer from the page itself:
 | What can I try, and what does the result mean? | Understandable controls, an informative starting state, and visible feedback tied to the rule. A section that teaches its point with a picture or prose needs no controls. |
 | Does the page state what happens? | The finding told as fact. What was not settled, and how anything was tested, stays in `facts.md`. |
 
-Answer with a sentence or example from the page, not a score. Quote
-each sentence you had to read twice to follow, and say what stopped
-you: a phrase you had to decode, a term not yet explained, "no X" or
-"nothing" where a thing should be, or a subject far from its verb.
+Answer with a sentence or example from the page, not a score.
 
 ## Compare the notes with the pages
 

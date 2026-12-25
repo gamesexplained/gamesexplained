@@ -33,6 +33,8 @@ HEADING = "## What was changed in the kit"
 PROJECT = "gamesexplained/gamesexplained"       # the repository a fork is of
 GAME = re.compile(r"games/([\w.-]+)/([\w.-]+)")
 SKILL = re.compile(r"^kit/skills/core/([^/]+)/")
+# Text of a core skill kept in the default style guide (kit/style.md), under the skill's rules
+STYLE_PARTS = {"kit/style/opus-5.5/copy.md": "70-minisite", "kit/style/opus-5.5/reader.md": "75-review"}
 
 
 def git(*args, root=ROOT):
@@ -74,7 +76,8 @@ def problems(files, root=ROOT):
     games = sorted({m.group(0) for p in files for m in [GAME.match(p)]
                     if m and p == m.group(0) + "/kit-feedback.md"})
     skills = sorted({"kit/skills/core/" + m.group(1) for p, n in files.items()
-                     for m in [SKILL.match(p)] if m and n and p.endswith(".md")})
+                     for m in [SKILL.match(p)] if m and n and p.endswith(".md")}
+                    | {"kit/skills/core/" + STYLE_PARTS[p] for p, n in files.items() if n and p in STYLE_PARTS})
     if not games or not skills:
         return []
     out = []
