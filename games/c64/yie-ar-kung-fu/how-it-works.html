@@ -1,0 +1,491 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yie Ar Kung-Fu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.yk-screen{display:block;width:100%;max-width:800px;height:auto;margin:0 auto;background:#000;image-rendering:pixelated;border-radius:6px;touch-action:pan-y}
+.yk-screen.yk-drag{cursor:ew-resize}
+.yk-screen:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.yk-under{display:block;width:100%;max-width:800px;height:auto;margin:10px auto 0}
+.yk-bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 14px}
+.yk-bar.yk-below{margin:14px 0 0}
+.yk-bar [data-pick]{margin:0}
+.yk-bar .yk-k{font-family:var(--fm);font-size:12px;color:var(--ink-mute);letter-spacing:.04em}
+.yk-bar label{display:inline-flex;gap:7px;align-items:center;font-size:15px;color:var(--ink-soft)}
+.yk-state{font-family:var(--fm);font-size:14px;color:var(--ink);min-height:1.6em;margin:12px 0 0}
+.yk-key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13.5px;color:var(--ink-soft);margin:10px 0 0;padding:0;list-style:none}
+.yk-key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.yk-list{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.yk-list figure{margin:0;width:60px;text-align:center;font:11px/1.3 var(--fm);color:var(--ink-mute);border:2px solid transparent;border-radius:6px;padding:3px 0;background:var(--surface-2)}
+.yk-list figure.yk-on{border-color:var(--coral);color:var(--ink);background:var(--hl)}
+.yk-list canvas{display:block;margin:0 auto;image-rendering:pixelated;width:52px;height:auto}
+.yk-table{width:100%;border-collapse:collapse;font-size:15px}
+.yk-table th,.yk-table td{padding:7px 10px 7px 0;border-bottom:1px solid var(--line-soft);text-align:left;vertical-align:middle}
+.yk-table th{font-family:var(--fm);font-size:12px;font-weight:500;color:var(--ink-mute)}
+.yk-table canvas{display:block;image-rendering:pixelated}
+.yk-scroll{overflow-x:auto}
+.yk-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.yk-two .yk-screen{max-width:none}
+.yk-two h3,.yk-h{font-size:15px;margin:0 0 8px}
+.yk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.yk-card{background:var(--surface-2);border-radius:8px;padding:10px;font-size:14px;line-height:1.45}
+.yk-card canvas{display:block;margin:0 auto 6px;image-rendering:pixelated;max-width:100%}
+.yk-moves{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 14px}
+.yk-moves button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 4px;height:auto;font-size:13px;line-height:1.25}
+.yk-moves button[aria-pressed=true]{background:var(--btn-on-bg);color:var(--btn-on-ink);border-color:var(--btn-on-line)}
+.yk-moves small{font-family:var(--fm);font-size:11px;opacity:.8}
+.yk-moves svg{width:26px;height:26px}
+.yk-bits{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}
+.yk-bits span{font-family:var(--fm);font-size:13px;min-width:34px;text-align:center;padding:5px 3px;border-radius:5px;background:var(--surface-2);line-height:1.35}
+.yk-bits span.yk-set{background:#cfe3f7}
+.yk-bits span.yk-now{outline:2px solid var(--coral)}
+.yk-err{color:var(--coral)}
+.yk-two img{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:6px}
+.yk-claims td{vertical-align:top;width:50%;line-height:1.5}
+.yk-ends{display:flex;justify-content:space-between;max-width:800px;margin:2px auto 0;font-family:var(--fm);font-size:12px;color:var(--ink-mute)}
+.yk-scroll + p{margin-top:22px}
+@media (max-width:640px){.yk-two{grid-template-columns:1fr}.yk-moves{grid-template-columns:repeat(3,1fr)}.wrap{--pp:14px}#yk-minds td span{display:none!important}#yk-ladder thead{display:none}#yk-ladder tr{display:grid;grid-template-columns:24px 156px 1fr auto;align-items:center;border-bottom:1px solid var(--line-soft);padding:6px 0}#yk-ladder td{border:0;padding:3px 6px 3px 0}#yk-ladder td:nth-child(5){grid-column:1/-1;order:9}#yk-ladder td:nth-child(6){display:none}#yk-ladder td:nth-child(5) canvas{width:100%!important;height:auto!important}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1985 · Imagine</p>
+  <h1>Yie Ar Kung-Fu</h1>
+<p class="sub">An opponent is two distances, a few waiting times and a list of kicks. A blow is one point tested against four boxes. Both are running below, and so is the music.</p>
+</header>
+<main class="wrap">
+<section id="opponents">
+  <p class="fig">01 · The opponents</p>
+  <h2 class="t">Two distances and a list make a kung-fu master</h2>
+  <p class="lede">All ten opponents run on the same few rules. Walk in until Oolong is close enough, attack, hold the pose for a moment, back off for a while, and come again. Drag Oolong about below and watch the opponent answer.</p>
+  <div class="plate" id="yk-mind">
+    <div class="yk-bar"><div data-pick></div><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div>
+    <canvas class="yk-screen yk-drag" width="320" height="184" tabindex="0" role="img" aria-label="Oolong and the opponent, run by the game's own code. Drag, or use the left and right arrow keys, to say where Oolong walks."></canvas>
+    <canvas class="yk-under" width="1600" height="190" role="img" aria-label="Under the screen: the two distances the opponent goes by, and what it has done over the last six seconds"></canvas>
+    <p class="yk-ends"><span>6 seconds ago</span><span>now</span></p>
+    <ul class="yk-key"><li><i style="background:#e6b8b0"></i><span data-reach></span></li><li><i style="background:#8bbd95"></i><span data-keep></span></li></ul>
+    <ul class="yk-key" data-key></ul>
+    <p class="yk-state" data-state></p>
+    <div class="yk-list" data-list></div>
+    <p class="cap">Drag on the picture, or use the arrow keys, to say where Oolong goes. The pink band is as far as this opponent will attack from, the green one is how far off it prefers to stand between attacks, and the coloured strip is what it has been doing. <em>Its own move</em> is what nobody else can do: Buchu's flight, Star's throw, Chain's chain. The poses are its attacks in order, with the one in use outlined. Distances are in steps of two pixels.</p>
+  </div>
+  <p>The list is fixed, and it goes round and round. Nine of the ten share one list of twelve attacks and Blues has his own of fifteen, so nothing about which kick comes next is left to chance. There is one twist, and it is a good one: when an attack lands, <code>next_attack</code> does not move on, and the same one comes again. If you walked into it once, the game tries it on you twice. Chain is simpler still and only ever uses the first attack on the list.</p>
+  <p>What makes one opponent harder than another is mostly in this table. Pole has a short reach and the slowest walk. Sword attacks from far out and moves at full speed. Blues wants to be five steps away from you, which is another way of saying that he never really leaves.</p>
+  <div class="yk-scroll"><table class="yk-table" id="yk-minds"><thead><tr><th></th><th>Opponent</th><th>Attacks from</th><th>Likes to stand off</th><th>Walks at</th><th>Holds an attack</th></tr></thead><tbody></tbody></table></div>
+</section>
+<section id="blow">
+  <p class="fig">02 · A blow</p>
+  <h2 class="t">Every kick comes down to one point</h2>
+  <p class="lede">The game never compares the pictures of the fighters. An attack has one striking point, usually a fist or a foot, and a body has four boxes. If the point is in a box, the blow lands. Try any of the ten attacks at any distance.</p>
+  <div class="plate" id="yk-blow">
+    <div class="yk-moves" data-moves></div>
+    <canvas class="yk-screen yk-drag" width="960" height="420" tabindex="0" role="img" aria-label="Oolong's attack and the opponent, enlarged, with the points the game compares. Drag the opponent or use the left and right arrow keys."></canvas>
+    <canvas class="yk-under" width="1600" height="150" role="img" aria-label="For every distance, whether this attack lands"></canvas>
+    <p class="yk-state" data-state></p>
+    <div class="yk-bar yk-below"><div data-pick></div><span class="yk-k">who is</span><div data-pose></div></div>
+    <p class="cap">Drag the opponent, or use the arrow keys. The blue cross is the point that strikes and the dashed boxes are where it counts. The strip shows every distance at once: red where this attack lands, blue-grey where it meets the opponent's own fist or guard and is stopped.</p>
+  </div>
+  <p>There is only one test in a whole kick, and it comes at the very first moment, before you have properly seen the leg go out. The three jumping attacks are tested once too, near the top of the jump. So a kick is right or wrong when you press the button, and an opponent who walks into your outstretched foot afterwards is safe.</p>
+  <p>The first box is special. It belongs to the opponent's own striking hand or foot, and if your blow meets it while it is dangerous, the two cancel out. You see a white star, nobody loses energy, and you score the points anyway. That is also how Club's shield works, or was meant to. <code>land_player_blow</code> decides whether the guard is up by looking in the opponent's table with the number of <em>Oolong's</em> pose, so the shield always stops a face punch and never stops a leg sweep, whatever Club is doing.</p>
+  <p>Look along the ten buttons and you will find some that never turn red. That is not the picture's fault, and it has <a href="discoveries.html#dead-attacks">a section to itself</a>.</p>
+</section>
+<section id="music">
+  <p class="fig">03 · Music</p>
+  <h2 class="t">Music: Jarre on the title, and a tune only the cassette has</h2>
+  <p class="lede">Martin Galway wrote nine tunes for the game. The title is his version of part four of Jean-Michel Jarre's <em>Magnetic Fields</em>. The tenth button is what you heard if you had the cassette: a tune that begins with two and a half minutes of its own and then goes round every four, with a player of its own to keep it going while the game came in.</p>
+  <div class="plate"><div id="yk-music"></div><p class="cap">The low-energy tune takes over in a bout when Oolong has six of his sixteen units left. Mute a voice to hear what the other two are doing.</p></div>
+</section>
+<section id="sound">
+  <p class="fig">04 · Sound effects</p>
+  <h2 class="t">Sound: a kick takes two voices out of the tune</h2>
+  <p class="lede">The chip has three voices and the tunes use all of them, so an effect has to push in. A kick or a hit takes voices two and three away from the tune for as long as it lasts, and only the first plays on. The nunchaku and the staff are more modest and take one.</p>
+  <div class="plate"><div id="yk-effects"></div><p class="cap">All eleven effects. The nunchaku, the staff and the chain each have their own, so with the sound up you can hear a weapon coming.</p></div>
+</section>
+<section id="scoring">
+  <p class="fig">05 · Energy and points</p>
+  <h2 class="t">Eight blows win, whatever they are</h2>
+  <p class="lede">An energy bar is sixteen units long and every blow takes two, so eight finish anybody. A face punch does Blues just as much harm as a flying kick. The only thing that changes is the score.</p>
+  <div class="yk-scroll"><table class="yk-table"><thead><tr><th>Attack</th><th>Stick, facing right</th><th>Points</th><th>In the instructions</th><th>Hurts an opponent</th></tr></thead><tbody>
+<tr><td>Flying kick</td><td>fire + up</td><td>2,000</td><td>2,000</td><td>yes</td></tr>
+<tr><td>Rising kick</td><td>fire + up-right</td><td>1,500</td><td>1,500</td><td><a href="discoveries.html#over-the-head">goes over</a></td></tr>
+<tr><td>Ankle kick</td><td>fire + down-right</td><td><b>1,500</b></td><td><b>1,000</b></td><td><a href="discoveries.html#dead-attacks">never</a></td></tr>
+<tr><td>Leaping punch</td><td>down-left</td><td><b>1,000</b></td><td><b>1,500</b></td><td><a href="discoveries.html#over-the-head">goes over</a></td></tr>
+<tr><td>High kick</td><td>fire + left</td><td>1,000</td><td>1,000</td><td><a href="discoveries.html#dead-attacks">never</a></td></tr>
+<tr><td>Lunge punch</td><td>fire + up-left</td><td>1,000</td><td>1,000</td><td><a href="discoveries.html#dead-attacks">never</a></td></tr>
+<tr><td>Ground kick</td><td>fire + down-left</td><td>1,000</td><td>1,000</td><td><a href="discoveries.html#dead-attacks">never</a></td></tr>
+<tr><td>Roundhouse kick</td><td>fire + right</td><td>500</td><td>500</td><td>yes</td></tr>
+<tr><td>Leg sweep</td><td>fire + down</td><td>500</td><td>500</td><td>yes</td></tr>
+<tr><td>Face punch</td><td>down-right</td><td>500</td><td>500</td><td>yes</td></tr>
+</tbody></table></div>
+  <p>At the end of a bout each unit of energy you have left scores 200, and a bout won without a scratch scores PERFECT: 10,000 for Buchu, 20,000 for Star, and so on up to 100,000 for Blues. A bonus life comes at every 20,000 points, <a href="discoveries.html#hundred-thousand">with some exceptions</a>, until you have eight in hand.</p>
+  <p>The directions in the table turn round when Oolong does. To the program they are towards the opponent and away from him, so when the fighters change sides every attack changes over with them. Holding the stick does not repeat an attack: let go, or push somewhere else, and kick again.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/c64-machine.js"></script>
+<script src="../../lib/c64-screen.js"></script>
+<script>
+/* yar-stage */
+// The game's own code, run on the listing's bytes, and its fighters drawn from the same bytes.
+const YAR = (function () {
+  const NAMES = ['Buchu', 'Star', 'Nuncha', 'Pole', 'Chain', 'Club', 'Fan', 'Sword', 'Tonfun', 'Blues'];
+  // the variables the pages read and set, by the listing's names
+  const V = { move: 0xA03F, oppMove: 0xA041, special: 0xA07A, oppHurt: 0xA067, hurt: 0xA068, oppPause: 0xA048,
+    dodges: 0xA076, attackStep: 0xA033, repeat: 0xA032, opponent: 0xA07E, lives: 0xA080, band: 0xA081,
+    energy: 0xA070, oppEnergy: 0xA071, x: 0xA092, y: 0xA091, oppX: 0xA094, oppY: 0xA093, left: 0xA04D,
+    steady: 0xA050, starOut: 0xA045, starWait: 0xA044, listAt: 0xAC92, score: 0x0380 };
+  // The page's stand-in for a routine that is left out: returns at once, as an RTS would.
+  const rts = m => { const c = m.cpu, r = m.ram, s = c.sp; c.sp = (s + 2) & 0xFF; c.pc = ((r[0x100 + ((s + 1) & 0xFF)] | r[0x100 + ((s + 2) & 0xFF)] << 8) + 1) & 0xFFFF; };
+  // A machine in the first pass of a bout with opponent o. It starts where the title hands over, at
+  // play_call, so the game shows its history screen first; that part is run before the reader sees it.
+  function bout(L, o, opts = {}) {
+    const m = new C64Machine.Machine({ ram: L.ram.slice(), pc: 0xA000, passAt: 0xA09D, port: { dir: 0x2F, data: 0x35 }, cia: true });
+    m.cpu.a = 0;
+    if (opts.poke) opts.poke(m.ram);
+    m.hooks[0xBD98] = () => { m.ram[V.opponent] = o; };
+    if (opts.skip) for (const a of opts.skip) m.hooks[a] = () => rts(m);
+    let begun = false;
+    m.onPass = () => { begun = true; return true; };
+    for (let i = 0; i < 40 && !begun; i++) m.runFrames(25);
+    delete m.hooks[0xBD98];
+    m.onPass = opts.onPass ? () => { opts.onPass(m); } : null;
+    if (opts.onPass) opts.onPass(m);
+    return m;
+  }
+  // where a fighter's middle is on the screen, in pixels from its left edge, for a place in steps
+  const px = x => 2 * x + 12;
+
+  // Sprites. The listing holds one set of opponents' shapes at $5300 and the other at $2000.
+  const setTwo = o => o >= 5;
+  const spriteAt = (shape, two) => two && shape >= 0x4C && shape < 0x8E ? 0x2000 + (shape - 0x4C) * 64 : 0x4000 + shape * 64;
+  function sprite(put, ram, at, x0, y0, colour, flip) {
+    for (let y = 0; y < 21; y++) for (let x = 0; x < 12; x++) {
+      const c = ram[at + y * 3 + (x >> 2)] >> (6 - 2 * (x & 3)) & 3;
+      if (c) put(x0 + (flip ? 22 - 2 * x : 2 * x), y0 + y, c === 1 ? 10 : c === 2 ? colour : 0);
+    }
+  }
+  // who: 'oolong' or an opponent's number. A pose is three sprites; drawn into a box 60 x 48 whose
+  // middle is 24 pixels in, as the game places it. flip turns it to face left.
+  function pose(put, ram, who, p, x0, y0, flip) {
+    const me = who === 'oolong', rec = me ? 0x1A00 : 0x1000 + 256 * who, n = me ? 17 : 12, two = !me && setTwo(who);
+    const colour = me ? 1 : ram[rec + 0xD8];
+    for (let k = 2; k >= 0; k--) {
+      const sh = ram[rec + n * k + p], y = ram[rec + n * (3 + k) + p], x = ram[rec + n * (6 + k) + p];
+      sprite(put, ram, spriteAt(sh, two), x0 + 2 * (flip ? 24 - x : x), y0 + y, colour, flip);
+    }
+  }
+  // the pose of a move, for Oolong and for an opponent
+  const poseOf = (ram, who, move) => who === 'oolong' ? ram[0x1A99 + move] : ram[0xB64C + move];
+  // a function that puts C64 pixels into a canvas at a scale
+  const pen = (ctx, s, dx = 0, dy = 0) => (x, y, c) => { ctx.fillStyle = C64.PAL[c]; ctx.fillRect((x + dx) * s, (y + dy) * s, 2 * s, s); };
+  return { NAMES, V, bout, rts, px, sprite, spriteAt, setTwo, pose, poseOf, pen };
+})();
+// end of yar-stage
+/* yar-blow */
+// test_player_attack, points_touch and the first lines of land_player_blow: does Oolong's blow
+// touch, and which of the opponent's four points does it meet first?
+// q: move (what the stick asked for), x, y, left (1 when he faces left), opponent, oppMove, oppX, oppY
+function yarBlow(ram, q, flags) {
+  const flag = flags || (i => ram[0x1B29 + i]);
+  const out = { tested: false, result: 'none', point: null, theirs: [], touched: -1 };
+  const pose = ram[0x1A99 + q.move], rec = 0x1000 + 256 * q.opponent, op = ram[0xB64C + q.oppMove];
+  const X = pose * 4, b = v => v & 0xFF;
+  const xoff = ram[0x1AF1 + X];
+  const px = q.left ? b(b(xoff ^ 0xFF) + q.x + 30) : b(q.x + xoff), py = b(q.y + ram[0x1AB9 + X]);
+  out.point = { x: px, y: py };
+  for (let i = 0; i < 4; i++) {
+    const Y = op * 4 + i, h = ram[0xB74D + 3 - i], ox = ram[rec + 0x9C + Y];
+    out.theirs.push({ x: q.left ? b(q.oppX + ox) : b(b(ox ^ 0xFF) + q.oppX + 30), y: b(q.oppY + ram[rec + 0x6C + Y]), h, 
+      strikes: i === 0 && ram[rec + 0xCC + pose] !== 0 });   // the game asks with Oolong's pose
+  }
+  if (!flag(q.move)) return out;
+  out.tested = true; out.result = 'miss';
+  for (let i = 0; i < 4; i++) {
+    const t = out.theirs[i];
+    if (b(t.y + t.h) < py || b(t.y + t.h) - 2 * t.h >= py) continue;
+    if (b(t.x + 4) < px || b(t.x + 4) - 8 >= px) continue;
+    out.touched = i; out.result = t.strikes ? 'clash' : 'hit';
+    break;
+  }
+  return out;
+}
+// end of yar-blow
+/* yar-moves */
+// The ten attacks: the stick with Oolong facing right, his move's number, and the points of its pose.
+const YAR_MOVES = [
+  { move: 0x11, name: 'Flying kick', dir: 0, fire: 1, points: 2000, manual: 2000, jumps: 1 },
+  { move: 0x19, name: 'Rising kick', dir: 1, fire: 1, points: 1500, manual: 1500, jumps: 1 },
+  { move: 0x18, name: 'Roundhouse kick', dir: 2, fire: 1, points: 500, manual: 500 },
+  { move: 0x1A, name: 'Ankle kick', dir: 3, fire: 1, points: 1500, manual: 1000 },
+  { move: 0x12, name: 'Leg sweep', dir: 4, fire: 1, points: 500, manual: 500 },
+  { move: 0x16, name: 'Ground kick', dir: 5, fire: 1, points: 1000, manual: 1000 },
+  { move: 0x14, name: 'High kick', dir: 6, fire: 1, points: 1000, manual: 1000 },
+  { move: 0x15, name: 'Lunge punch', dir: 7, fire: 1, points: 1000, manual: 1000 },
+  { move: 0x06, name: 'Leaping punch', dir: 5, fire: 0, points: 1000, manual: 1500, jumps: 1 },
+  { move: 0x0A, name: 'Face punch', dir: 3, fire: 0, points: 500, manual: 500 },
+];
+// a small stick: an arrow the way it is pushed, with a red button when fire is held
+const YAR_STICK = m => `<svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="none" stroke="currentColor" stroke-opacity=".35"/><g transform="rotate(${m.dir * 45} 13 13)"><path d="M13 3l5 7h-3v7h-4v-7h-3z" fill="currentColor"/></g>${m.fire ? '<circle cx="21" cy="21" r="4.5" fill="#d04a3a" stroke="#fff"/>' : ''}</svg>`;
+// end of yar-moves
+/* yar-mind */
+// What the opponent is doing on this pass, read from the game's own variables.
+const yarMind = r => {
+  const V = YAR.V, d = r[V.x] - r[V.oppX], mv = r[V.oppMove];
+  if (r[V.oppHurt]) return 'hurt';
+  if (r[V.special]) return 'special';
+  if (mv >= 5) return 'attack';
+  if (mv === 4 || mv === 8) return (mv === 8) === (d > 0) ? 'closing' : 'away';
+  return 'wait';
+};
+// end of yar-mind
+/* yar-ui */
+// The parts the pages share: a missing-script note, the one-by-one picker, and a pose on a canvas.
+const YUI = {
+  lost(root, e) { const p = document.createElement('p'); p.className = 'cap yk-err'; p.textContent = 'This part needs the scripts of the built site' + (e ? ' (' + (e.message || e) + ')' : '') + '.'; root.appendChild(p); },
+  need(root, ...names) { const ok = names.every(n => n); if (!ok) YUI.lost(root); return ok; },
+  picker(root, items, at, go) {
+    root.classList.add('pick');
+    root.innerHTML = '<button type="button" class="step" aria-label="The one before">\u2039</button><select aria-label="Choose">' +
+      items.map((n, i) => `<option value="${i}">${n}</option>`).join('') + '</select><button type="button" class="step" aria-label="The next one">\u203a</button>';
+    const [a, b] = root.querySelectorAll('button'), s = root.querySelector('select');
+    const set = i => { i = (i + items.length) % items.length; s.value = String(i); go(i); };
+    a.onclick = () => set(+s.value - 1); b.onclick = () => set(+s.value + 1); s.onchange = () => set(+s.value);
+    s.value = String(at);
+    return set;
+  },
+  poseCanvas(cv, ram, who, p, s = 2, flip = false) {
+    cv.width = 76 * s; cv.height = 46 * s;
+    YAR.pose(YAR.pen(cv.getContext('2d'), s, flip ? 12 : -10, 0), ram, who, p, 0, 2, flip);
+    return cv;
+  },
+};
+// end of yar-ui
+/* yar-music */
+// Martin Galway's driver, run on the kit's 6502 from the bytes the Source tab shows, and the tape
+// loader's own driver with its tune. data: { drv: $8000-$9DFC, tape: $A000-$ACFF, list: [command, ...],
+// where a command is the number the game puts in Y, or 'tape' }.
+function yarDriver(data, C64Cpu) {
+  const sid = new Uint8Array(25), writes = [], times = [];
+  let cpu = null, on = false, tape = false, t0 = 0;
+  const io = { read: () => 0, write: (a, v) => { if (a < 0xD400 || a > 0xD418) return; sid[a - 0xD400] = v; writes.push(a - 0xD400, v); times.push(cpu.cycles - t0); } };
+  const call = (y, x) => cpu.call(0x8000, { a: 0, x: x || 0, y });
+  function init(t) {
+    const m = new Uint8Array(65536), c = data.list[t];
+    m.set(data.drv, 0x8000); m.set(data.tape, 0xA000);
+    cpu = new C64Cpu.CPU(m, { port: 0x35, io });
+    writes.length = times.length = 0; t0 = cpu.cycles; tape = c === 'tape'; on = true;
+    // as start_bout_tune does it: silence, the volume and the filter, then the tune;
+    // the tape's loader sets the volume itself, before it calls its driver
+    if (tape) { io.write(0xD418, 15); cpu.call(0xA000, {}); } else { call(2); call(8, 7); call(6, 15); call(c); }
+  }
+  let first = true;
+  return {
+    sid, writes, times,
+    init(t) { init(t); first = true; },
+    stop() { if (cpu && on) { writes.length = times.length = 0; t0 = cpu.cycles; if (!tape) call(2); for (const v of [4, 11, 18]) { sid[v] = 0; writes.push(v, 0); times.push(cpu.cycles - t0); } } on = false; },
+    play() {
+      if (!on) return;
+      if (!first) { writes.length = times.length = 0; t0 = cpu.cycles; }
+      first = false;                                            // the start's own writes go with the first frame
+      if (tape) { cpu.call(0xA04E, {}); return; }
+      call(0);
+      cpu.call(0x8000, { a: 0, x: 0, y: 4 });                   // command 4 asks whether it has ended
+      if (cpu.a === 0) on = false;
+    },
+    playing: () => on,
+  };
+}
+const YAR_TAPE = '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';
+const YAR_TUNES = [
+  [0x2E, 'Title'], [0x1E, 'Fighting history'], [0x20, 'The mountains'], [0x2C, 'The temple'], [0x22, 'Low energy'],
+  [0x24, 'A win'], [0x26, 'A defeat'], [0x2A, 'Name entry'], [0x28, 'Game over'], ['tape', 'While the tape loads'],
+];
+// the tunes that go round for as long as they play: from this frame, every so many
+const YAR_LOOPS = { 0x20: { from: 212, period: 640 }, 0x2C: { from: 484, period: 560 }, 0x2A: { from: 215, period: 320 }, tape: { from: 7425, period: 12672 } };
+const YAR_EFFECTS = [
+  [0x12, 'Nunchaku'], [0x14, 'Staff'], [0x0C, 'Chain thrown'], [0x1A, 'Star thrown'], [0x1C, 'Oolong strikes'], [0x10, 'Oolong jumps'],
+  [0x0E, 'Oolong is hit'], [0x18, 'Knockout'], [0x16, 'Energy counted'], [0x30, 'Bonus life'], [0x0A, 'Next opponent'],
+];
+const yarBytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+// end of yar-music
+(async function () {
+  const root = document.getElementById('yk-mind'), $ = s => root.querySelector(s);
+  if (typeof C64 === 'undefined' || typeof C64Machine === 'undefined' || typeof C64Screen === 'undefined') { YUI.lost(root); YUI.lost(document.getElementById('yk-blow')); return; }
+  let L; try { L = await C64.load('listing.json'); } catch (e) { YUI.lost(root, e); return; }
+  const V = YAR.V, ram = L.ram;
+  const STATES = { closing: ['#3f7fc0', 'walking in'], attack: ['#d04a3a', 'attacking'], away: ['#2a8a4a', 'keeping its distance'], wait: ['#b9b6ad', 'waiting'], special: ['#8e3c97', 'its own move'], hurt: ['#e0a92e', 'hurt'] };
+  const OWN = ['flying across the screen', 'throwing a star', 'swinging the nunchaku', 'twirling the staff', 'throwing the chain', 'its own move', 'throwing a fan', 'its own move', 'its own move', 'leaping'];
+  $('[data-key]').innerHTML = Object.values(STATES).slice(0, 5).map(([c, n]) => `<li><i style="background:${c}"></i>${n}</li>`).join('');
+  const screen = $('.yk-screen'), under = $('.yk-under'), u = under.getContext('2d');
+  const view = C64Screen.attach(screen, { crop: [32, 51, 320, 184], sound: $('[data-sound]') });
+  let o = 0, target = null, tape = [], landed = 0, wasHurt = 0;
+  const attacks = () => o === 4 ? [0] : Array.from(L.bytes(o === 9 ? 0xB430 : 0xB423, 20)).filter((v, i, a) => a.indexOf(255) > i);
+  function drawList() {
+    const box = $('[data-list]'); box.innerHTML = '';
+    attacks().forEach((n, i) => {
+      const f = document.createElement('figure'), cv = document.createElement('canvas');
+      YUI.poseCanvas(cv, ram, o, YAR.poseOf(ram, o, ram[0xB73B + n]), 1, true);
+      f.appendChild(cv); f.appendChild(document.createTextNode(String(i + 1))); box.appendChild(f);
+    });
+  }
+  function drawUnder(m) {
+    const r = m.ram, S = 5, W = 1600, mid = x => YAR.px(x) * S;
+    u.clearRect(0, 0, W, 400);
+    const ox = mid(r[V.oppX]), px = mid(r[V.x]), reach = ram[0xB743 + o], keep = ram[0xB4CC + o];
+    const band = (n, y, h, c) => { u.fillStyle = c; u.fillRect(Math.max(0, ox - 2 * n * S), y, Math.min(W, ox + 2 * n * S) - Math.max(0, ox - 2 * n * S), h); };
+    u.fillStyle = '#e6e3db'; u.fillRect(0, 30, W, 70);
+    band(reach, 30, 70, 'rgba(208,74,58,.32)');
+    band(keep, 72, 28, 'rgba(42,138,74,.55)');
+    const inside = Math.abs(r[V.x] - r[V.oppX]) <= reach;
+    for (const [x, n, c] of [[ox, YAR.NAMES[o], '#2f3136'], [px, 'Oolong', '#1f5fa8']]) { u.fillStyle = c; u.beginPath(); u.moveTo(x, 6); u.lineTo(x - 14, 28); u.lineTo(x + 14, 28); u.fill(); u.fillRect(x - 2, 28, 4, 72); }
+    // the last 320 passes
+    const y0 = 116;
+    tape.forEach((s, i) => { u.fillStyle = STATES[s][0]; u.fillRect((320 - tape.length + i) * S, y0, S + .5, 70); });
+    return inside;
+  }
+  under.height = 190;
+  function frame(m) {
+    const r = m.ram;
+    drawUnder(m);
+    const s = tape[tape.length - 1], d = Math.abs(r[V.x] - r[V.oppX]);
+    const t = d + ' steps apart. ' + YAR.NAMES[o] + ' is ' + (s === 'special' ? OWN[o] : STATES[s][1]) + (s === 'wait' && r[V.oppPause] ? ' (' + r[V.oppPause] + ' passes left)' : '') + '.' + (landed ? ' Blows landed on Oolong: ' + landed + '.' : '');
+    const el = $('[data-state]'); if (el.textContent !== t) el.textContent = t;
+    const at = o === 4 ? 0 : r[V.attackStep];
+    $('[data-list]').childNodes.forEach((f, i) => f.classList.toggle('yk-on', i === at));
+  }
+  function show(i) {
+    o = i; tape = []; landed = 0; wasHurt = 0;
+    drawList();
+    $('[data-reach]').textContent = 'attacks within ' + ram[0xB743 + o] + ' steps'; $('[data-keep]').textContent = 'keeps ' + ram[0xB4CC + o] + ' steps off between attacks';
+    const m = YAR.bout(L, o, { onPass(m) {
+      const r = m.ram;
+      r[V.energy] = r[V.oppEnergy] = 15;                        // nobody loses
+      if (r[V.hurt] && !wasHurt) landed++;
+      wasHurt = r[V.hurt];
+      tape.push(yarMind(r)); if (tape.length > 320) tape.shift();
+      const t = target === null ? 62 + 40 * Math.sin(m.passes / 130) : target, d = t - r[V.x];
+      m.joy = 0x1F & ~(d > 2 ? 8 : d < -2 ? 4 : 0);             // the stick, towards the reader's place
+    } });
+    view.show(m, { onFrame: frame });
+  }
+  const place = e => { const b = screen.getBoundingClientRect(); target = Math.max(11, Math.min(137, ((e.clientX - b.left) / b.width * 320 - 12) / 2)); };
+  let down = false;
+  screen.addEventListener('pointerdown', e => { down = true; place(e); });
+  screen.addEventListener('pointermove', e => { if (down || e.pointerType === 'mouse') place(e); });
+  addEventListener('pointerup', () => { down = false; });
+  screen.addEventListener('keydown', e => { const k = { ArrowLeft: -8, ArrowRight: 8 }[e.key]; if (!k) return; e.preventDefault(); const x = target === null ? view.machine.ram[V.x] : target; target = Math.max(11, Math.min(137, x + k)); });
+  YUI.picker($('[data-pick]'), YAR.NAMES, 0, show);
+  show(0);
+
+  // the table under it
+  const body = document.querySelector('#yk-minds tbody');
+  const cell = (tr, h) => { const td = document.createElement('td'); if (typeof h === 'string') td.innerHTML = h; else td.appendChild(h); tr.appendChild(td); return td; };
+  const bar = (v, max, text, c) => `<span style="display:inline-block;width:${Math.round(v / max * 90)}px;height:9px;background:${c};border-radius:2px;margin-right:8px"></span>${text}`;
+  for (let i = 0; i < 10; i++) {
+    const tr = document.createElement('tr'), cv = document.createElement('canvas'), at = n => ram[n + i];
+    YUI.poseCanvas(cv, ram, i, 0, 1, true); cell(tr, cv); cell(tr, YAR.NAMES[i]);
+    cell(tr, bar(at(0xB743), 30, at(0xB743) + ' steps', '#d04a3a')); cell(tr, bar(at(0xB4CC), 30, at(0xB4CC) + ' steps', '#2a8a4a'));
+    cell(tr, bar(at(0xB353), 255, (at(0xB353) / 256 * 2).toFixed(1) + ' steps a frame', '#3f7fc0')); cell(tr, bar(at(0xB44C), 20, at(0xB44C) + ' frames', '#8a8678'));
+    body.appendChild(tr);
+  }
+
+  // ---------------------------------------------------------------- the blow
+  (function () {
+    const root = document.getElementById('yk-blow'), $ = s => root.querySelector(s);
+    const MOVES = YAR_MOVES, cv = $('.yk-screen'), c = cv.getContext('2d'), un = $('.yk-under'), uc = un.getContext('2d');
+    const POSES = [[0, 'standing'], [5, 'in its first attack'], [6, 'in its second attack'], [7, 'in its third attack']];
+    let mv = MOVES.find(m => m.move === 0x18), opp = 0, om = 0, d = 24;
+    const S = 5, X0 = 18;                                         // canvas pixels to a C64 pixel; Oolong's place in steps
+    const q = dist => ({ move: mv.move, x: X0 + 60, y: mv.jumps ? 178 : 196, left: 0, opponent: opp, oppMove: om, oppX: X0 + 60 + dist, oppY: 196 });
+    function draw() {
+      const at = q(d), p = yarBlow(ram, at), W = 960, H = 420, gx = 2 * (X0 + 60) - 2 * 14, gy = 174;
+      c.imageSmoothingEnabled = false;
+      const sky = opp < 5 ? ['#706deb', '#5f5cd6'] : ['#8e5029', '#7c4422'];
+      c.fillStyle = '#2b2d38'; c.fillRect(0, 0, W, H); c.fillStyle = sky[0]; c.fillRect(0, (196 + 41 - gy) * S, W, H);
+      const sx = x => (x - gx) * S, sy = y => (y - gy) * S;
+      const pen = (x, y, k) => { c.fillStyle = C64.PAL[k]; c.fillRect(sx(x), sy(y), 2 * S, S); };
+      YAR.pose(pen, ram, opp, YAR.poseOf(ram, opp, om), 2 * at.oppX, at.oppY, true);
+      YAR.pose(pen, ram, 'oolong', ram[0x1A99 + mv.move], 2 * at.x, at.y, false);
+      p.theirs.forEach((t, i) => {
+        // a point at line y touches from h - 1 lines above to h below: the box the game compares with
+        const on = p.touched === i;
+        c.strokeStyle = on ? (p.result === 'clash' ? '#ffffff' : '#ffd84d') : 'rgba(255,255,255,.75)'; c.lineWidth = on ? 5 : 2.5; c.setLineDash(on ? [] : [7, 6]);
+        c.strokeRect(sx(2 * (t.x - 4)), sy(t.y - t.h), 16 * S, 2 * t.h * S); c.setLineDash([]);
+        c.fillStyle = c.strokeStyle; c.beginPath(); c.arc(sx(2 * t.x), sy(t.y), on ? 9 : 6, 0, 7); c.fill();
+      });
+      const x = sx(2 * p.point.x), y = sy(p.point.y);
+      if (p.touched >= 0) { c.fillStyle = p.result === 'clash' ? '#fff' : '#d04a3a'; c.beginPath(); for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, r = i % 2 ? 16 : 36; c.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)); } c.fill(); }
+      c.strokeStyle = '#111'; c.lineWidth = 9; const cross = () => { c.beginPath(); c.moveTo(x - 20, y); c.lineTo(x + 20, y); c.moveTo(x, y - 20); c.lineTo(x, y + 20); c.stroke(); }; cross(); c.strokeStyle = '#4fd0ff'; c.lineWidth = 4; cross();
+      const say = { none: 'The game never tests this attack against an opponent.', miss: 'Miss: the blue cross is in none of the four boxes.', hit: 'It lands, and scores ' + mv.points + '.', clash: 'Stopped: a white star and ' + mv.points + ' points, but no energy lost.' }[p.result];
+      $('[data-state]').textContent = mv.name + ', ' + d + ' steps apart. ' + say;
+      // every distance at once
+      uc.clearRect(0, 0, 1600, 150); uc.font = '500 ' + Math.max(28, Math.min(64, 17600 / (uc.canvas.clientWidth || 800))) + "px 'IBM Plex Mono', monospace"; uc.textBaseline = 'middle';
+      for (let i = 2; i <= 40; i++) {
+        const k = yarBlow(ram, q(i)).result, bx = (i - 2) * 41;
+        uc.fillStyle = { none: '#d9d6cd', miss: '#d9d6cd', hit: '#d04a3a', clash: '#8f93b8' }[k]; uc.fillRect(bx, 10, 37, 54);
+        if (i === d) { uc.strokeStyle = '#1f5fa8'; uc.lineWidth = 6; uc.strokeRect(bx - 1, 7, 39, 60); }
+        if (i % 10 === 0 || i === 2) { uc.fillStyle = '#80838a'; uc.textAlign = i === 2 ? 'left' : i === 40 ? 'right' : 'center'; uc.fillText(i === 40 ? '40 steps' : i, bx + (i === 2 ? 0 : i === 40 ? 38 : 18), 104); }
+      }
+    }
+    const box = $('[data-moves]');
+    for (const m of MOVES) {
+      const b = document.createElement('button'); b.type = 'button'; b.innerHTML = YAR_STICK(m) + '<span>' + m.name + '</span><small>' + m.points + '</small>';
+      b.setAttribute('aria-pressed', String(m === mv));
+      b.onclick = () => { mv = m; box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); draw(); };
+      box.appendChild(b);
+    }
+    const drag = e => { const b = cv.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * 960 / S + 2 * (X0 + 60) - 28; d = Math.max(2, Math.min(40, Math.round((x - 24) / 2 - (X0 + 60) - 0))); draw(); };
+    let held = false;
+    cv.addEventListener('pointerdown', e => { held = true; cv.setPointerCapture(e.pointerId); drag(e); });
+    cv.addEventListener('pointermove', e => { if (held) drag(e); }); cv.addEventListener('pointerup', () => { held = false; }); cv.addEventListener('pointercancel', () => { held = false; });
+    cv.addEventListener('keydown', e => { const k = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!k) return; e.preventDefault(); d = Math.max(2, Math.min(40, d + k)); draw(); });
+    YUI.picker($('[data-pick]'), YAR.NAMES, 0, i => { opp = i; draw(); });
+    YUI.picker($('[data-pose]'), POSES.map(p => p[1]), 0, i => { om = POSES[i][0]; draw(); });
+    d = 15; draw();
+  })();
+
+})();
+(async function () {
+  const a = document.getElementById('yk-music'), b = document.getElementById('yk-effects');
+  if (typeof C64 === 'undefined' || typeof C64Sid === 'undefined' || typeof C64Cpu === 'undefined') { YUI.lost(a); YUI.lost(b); return; }
+  let L; try { L = await C64.load('listing.json'); } catch (e) { YUI.lost(a, e); return; }
+  const data = list => ({ drv: L.ram.slice(0x8000, 0x9DFD), tape: yarBytes(YAR_TAPE), list: list.map(t => t[0]) });
+  C64Sid.mount(a, { driver: yarDriver, data: data(YAR_TUNES), tunes: YAR_TUNES.map(t => t[1]), loops: YAR_TUNES.map(t => YAR_LOOPS[t[0]] || null), filter: '6581' });
+  C64Sid.mount(b, { driver: yarDriver, data: data(YAR_EFFECTS), tunes: YAR_EFFECTS.map(t => t[1]), filter: '6581', message: 'Choose an effect to start.' });
+})();
+</script>

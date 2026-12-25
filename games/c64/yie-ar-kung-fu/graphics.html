@@ -1,0 +1,326 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yie Ar Kung-Fu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.yk-screen{display:block;width:100%;max-width:800px;height:auto;margin:0 auto;background:#000;image-rendering:pixelated;border-radius:6px;touch-action:pan-y}
+.yk-screen.yk-drag{cursor:ew-resize}
+.yk-screen:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.yk-under{display:block;width:100%;max-width:800px;height:auto;margin:10px auto 0}
+.yk-bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 14px}
+.yk-bar.yk-below{margin:14px 0 0}
+.yk-bar [data-pick]{margin:0}
+.yk-bar .yk-k{font-family:var(--fm);font-size:12px;color:var(--ink-mute);letter-spacing:.04em}
+.yk-bar label{display:inline-flex;gap:7px;align-items:center;font-size:15px;color:var(--ink-soft)}
+.yk-state{font-family:var(--fm);font-size:14px;color:var(--ink);min-height:1.6em;margin:12px 0 0}
+.yk-key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13.5px;color:var(--ink-soft);margin:10px 0 0;padding:0;list-style:none}
+.yk-key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.yk-list{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.yk-list figure{margin:0;width:60px;text-align:center;font:11px/1.3 var(--fm);color:var(--ink-mute);border:2px solid transparent;border-radius:6px;padding:3px 0;background:var(--surface-2)}
+.yk-list figure.yk-on{border-color:var(--coral);color:var(--ink);background:var(--hl)}
+.yk-list canvas{display:block;margin:0 auto;image-rendering:pixelated;width:52px;height:auto}
+.yk-table{width:100%;border-collapse:collapse;font-size:15px}
+.yk-table th,.yk-table td{padding:7px 10px 7px 0;border-bottom:1px solid var(--line-soft);text-align:left;vertical-align:middle}
+.yk-table th{font-family:var(--fm);font-size:12px;font-weight:500;color:var(--ink-mute)}
+.yk-table canvas{display:block;image-rendering:pixelated}
+.yk-scroll{overflow-x:auto}
+.yk-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.yk-two .yk-screen{max-width:none}
+.yk-two h3,.yk-h{font-size:15px;margin:0 0 8px}
+.yk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.yk-card{background:var(--surface-2);border-radius:8px;padding:10px;font-size:14px;line-height:1.45}
+.yk-card canvas{display:block;margin:0 auto 6px;image-rendering:pixelated;max-width:100%}
+.yk-moves{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 14px}
+.yk-moves button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 4px;height:auto;font-size:13px;line-height:1.25}
+.yk-moves button[aria-pressed=true]{background:var(--btn-on-bg);color:var(--btn-on-ink);border-color:var(--btn-on-line)}
+.yk-moves small{font-family:var(--fm);font-size:11px;opacity:.8}
+.yk-moves svg{width:26px;height:26px}
+.yk-bits{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}
+.yk-bits span{font-family:var(--fm);font-size:13px;min-width:34px;text-align:center;padding:5px 3px;border-radius:5px;background:var(--surface-2);line-height:1.35}
+.yk-bits span.yk-set{background:#cfe3f7}
+.yk-bits span.yk-now{outline:2px solid var(--coral)}
+.yk-err{color:var(--coral)}
+.yk-two img{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:6px}
+.yk-claims td{vertical-align:top;width:50%;line-height:1.5}
+.yk-ends{display:flex;justify-content:space-between;max-width:800px;margin:2px auto 0;font-family:var(--fm);font-size:12px;color:var(--ink-mute)}
+.yk-scroll + p{margin-top:22px}
+@media (max-width:640px){.yk-two{grid-template-columns:1fr}.yk-moves{grid-template-columns:repeat(3,1fr)}.wrap{--pp:14px}#yk-minds td span{display:none!important}#yk-ladder thead{display:none}#yk-ladder tr{display:grid;grid-template-columns:24px 156px 1fr auto;align-items:center;border-bottom:1px solid var(--line-soft);padding:6px 0}#yk-ladder td{border:0;padding:3px 6px 3px 0}#yk-ladder td:nth-child(5){grid-column:1/-1;order:9}#yk-ladder td:nth-child(6){display:none}#yk-ladder td:nth-child(5) canvas{width:100%!important;height:auto!important}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1985 · Imagine</p>
+  <h1>Yie Ar Kung-Fu</h1>
+<p class="sub">Three sprites make a fighter, one fighter always has to be turned round by the program, and the longest weapon in the game is made out of floor.</p>
+</header>
+<main class="wrap">
+<section id="fighters">
+  <p class="fig">01 · The fighters</p>
+  <h2 class="t">Every fighter comes in three pieces</h2>
+  <p class="lede">A Commodore 64 sprite is 24 pixels wide and 21 high, too small for a person. So each fighter is a body, a pair of legs and whatever sticks out, put together afresh for every pose.</p>
+  <div class="plate" id="yk-cast">
+    <div class="yk-bar"><div data-pick></div><label><input type="checkbox" data-turn> facing left</label></div>
+    <canvas class="yk-screen" width="960" height="400" role="img" aria-label="The fighter chosen, going through his moves; on the right, the three sprites the pose is made of"></canvas>
+    <div class="yk-bar yk-below" data-acts></div>
+    <p class="yk-state" data-state></p>
+    <p class="cap">Choose a fighter and a move. On the right are the three sprites that make the pose.</p>
+  </div>
+  <p>Two fighters make six sprites. The seventh is for a star or a fan in flight and the eighth for the flash when a blow lands, and that is all the machine has. The arrow under Oolong's feet is a ninth. When the screen has been drawn as far as his shoes, <code>band_arrow</code> takes the sprite that has just shown his legs and uses it again lower down.</p>
+  <p>Blues is a little joke in the same spirit. The last and hardest opponent has no pictures of his own. He is Oolong in blue.</p>
+</section>
+<section id="mirror">
+  <p class="fig">02 · Facing left</p>
+  <h2 class="t">Somebody always has to be turned round</h2>
+  <p class="lede">The two fighters face each other and the sprites are drawn facing one way only. The video chip has no way to flip a sprite, so in every frame the program turns one fighter's three sprites round itself.</p>
+  <div class="plate" id="yk-mirror"><canvas class="yk-screen" width="960" height="300" role="img" aria-label="A sprite, a byte of it, and the same byte mirrored through the table"></canvas><p class="cap">One byte of Oolong at a time. A byte is four pixels of two bits, so the pairs change places and each pair stays as it is.</p></div>
+  <p>Working out each byte would be slow, so the answers for all 256 are written into a table before the bout and <code>mirror_fighter</code> only has to look them up. It means the opponents need half the memory, and even so there are too many of them to keep in reach of the video chip. The pictures of the last five wait in another part of memory, and are exchanged with those of the first five <a href="levels.html#ladder">when Club comes on</a>.</p>
+</section>
+<section id="chain">
+  <p class="fig">03 · The chain</p>
+  <h2 class="t">Chain's chain is part of the floor</h2>
+  <p class="lede">The chain can reach across a good part of the screen, and there is no sprite left to draw it with. So the program changes the ground instead.</p>
+  <div class="plate" id="yk-chain"><canvas class="yk-screen" width="320" height="64" role="img" aria-label="Chain throwing his chain, run by the game's own code, with the floor's characters outlined where the chain has replaced them"></canvas><p class="cap">The white outlines are the squares of floor that have been swapped for the same square with a chain lying across it.</p></div>
+  <p>For every kind of floor square the chain can cross, there is a second drawing with links on top. <code>draw_chain</code> swaps them in one by one as the chain goes out and puts the plain ones back as it returns. Only the end of the chain is a sprite.</p>
+</section>
+<section id="screen">
+  <p class="fig">04 · The screen</p>
+  <h2 class="t">The temple is repainted seven times on the way down</h2>
+  <p class="lede">In this kind of picture every square can have one colour of its own and shares the other three with the whole screen. The program gets round it by changing the shared ones as the picture is being drawn.</p>
+  <div class="plate" id="yk-bands"><div class="yk-bar"><div data-pick></div></div><div><canvas class="yk-screen" width="960" height="600" role="img" aria-label="The fight's screen, with each band of colours marked at the line where it begins"></canvas></div><p class="cap">Each dashed line is where the program steps in, with the name of the part that starts there and the screen line on which the change is made.</p></div>
+  <p>The mountains need it three times and the temple seven, before the arrow at the bottom. That is how there can be blue sky, red roofs, green grass and a yellow path in the same drawing.</p>
+</section>
+<section id="shapes">
+  <p class="fig">05 · Every sprite</p>
+  <h2 class="t">All the sprites</h2>
+  <p class="lede">Every shape in memory, in the colours of the first fighter to use it. A few are <a href="discoveries.html#left-behind">used by nobody</a>.</p>
+  <div class="plate" id="yk-sheet"><div class="yk-bar"><div data-pick></div></div><canvas class="yk-under" role="img" aria-label="The sprites of the chosen group"></canvas><p class="cap">Choose a set. The first belongs to Oolong and to everybody, the second to the opponents at stages 1 to 5, the third to those at stages 6 to 10.</p></div>
+</section>
+<section id="loading-picture">
+  <p class="fig">06 · The title picture</p>
+  <h2 class="t">The title picture</h2>
+  <p class="lede">The disk makes you wait nearly a minute in front of a black screen before this appears. Afterwards it takes turns with the high-score table until somebody presses fire.</p>
+  <div class="plate" id="yk-title"><canvas class="yk-screen" width="320" height="200" role="img" aria-label="The loading and title picture of Yie Ar Kung-Fu"></canvas><p class="cap">The European disk's picture. The American disk, sold by Konami itself, has a different one.</p></div>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/c64-machine.js"></script>
+<script src="../../lib/c64-screen.js"></script>
+<script>
+/* yar-stage */
+// The game's own code, run on the listing's bytes, and its fighters drawn from the same bytes.
+const YAR = (function () {
+  const NAMES = ['Buchu', 'Star', 'Nuncha', 'Pole', 'Chain', 'Club', 'Fan', 'Sword', 'Tonfun', 'Blues'];
+  // the variables the pages read and set, by the listing's names
+  const V = { move: 0xA03F, oppMove: 0xA041, special: 0xA07A, oppHurt: 0xA067, hurt: 0xA068, oppPause: 0xA048,
+    dodges: 0xA076, attackStep: 0xA033, repeat: 0xA032, opponent: 0xA07E, lives: 0xA080, band: 0xA081,
+    energy: 0xA070, oppEnergy: 0xA071, x: 0xA092, y: 0xA091, oppX: 0xA094, oppY: 0xA093, left: 0xA04D,
+    steady: 0xA050, starOut: 0xA045, starWait: 0xA044, listAt: 0xAC92, score: 0x0380 };
+  // The page's stand-in for a routine that is left out: returns at once, as an RTS would.
+  const rts = m => { const c = m.cpu, r = m.ram, s = c.sp; c.sp = (s + 2) & 0xFF; c.pc = ((r[0x100 + ((s + 1) & 0xFF)] | r[0x100 + ((s + 2) & 0xFF)] << 8) + 1) & 0xFFFF; };
+  // A machine in the first pass of a bout with opponent o. It starts where the title hands over, at
+  // play_call, so the game shows its history screen first; that part is run before the reader sees it.
+  function bout(L, o, opts = {}) {
+    const m = new C64Machine.Machine({ ram: L.ram.slice(), pc: 0xA000, passAt: 0xA09D, port: { dir: 0x2F, data: 0x35 }, cia: true });
+    m.cpu.a = 0;
+    if (opts.poke) opts.poke(m.ram);
+    m.hooks[0xBD98] = () => { m.ram[V.opponent] = o; };
+    if (opts.skip) for (const a of opts.skip) m.hooks[a] = () => rts(m);
+    let begun = false;
+    m.onPass = () => { begun = true; return true; };
+    for (let i = 0; i < 40 && !begun; i++) m.runFrames(25);
+    delete m.hooks[0xBD98];
+    m.onPass = opts.onPass ? () => { opts.onPass(m); } : null;
+    if (opts.onPass) opts.onPass(m);
+    return m;
+  }
+  // where a fighter's middle is on the screen, in pixels from its left edge, for a place in steps
+  const px = x => 2 * x + 12;
+
+  // Sprites. The listing holds one set of opponents' shapes at $5300 and the other at $2000.
+  const setTwo = o => o >= 5;
+  const spriteAt = (shape, two) => two && shape >= 0x4C && shape < 0x8E ? 0x2000 + (shape - 0x4C) * 64 : 0x4000 + shape * 64;
+  function sprite(put, ram, at, x0, y0, colour, flip) {
+    for (let y = 0; y < 21; y++) for (let x = 0; x < 12; x++) {
+      const c = ram[at + y * 3 + (x >> 2)] >> (6 - 2 * (x & 3)) & 3;
+      if (c) put(x0 + (flip ? 22 - 2 * x : 2 * x), y0 + y, c === 1 ? 10 : c === 2 ? colour : 0);
+    }
+  }
+  // who: 'oolong' or an opponent's number. A pose is three sprites; drawn into a box 60 x 48 whose
+  // middle is 24 pixels in, as the game places it. flip turns it to face left.
+  function pose(put, ram, who, p, x0, y0, flip) {
+    const me = who === 'oolong', rec = me ? 0x1A00 : 0x1000 + 256 * who, n = me ? 17 : 12, two = !me && setTwo(who);
+    const colour = me ? 1 : ram[rec + 0xD8];
+    for (let k = 2; k >= 0; k--) {
+      const sh = ram[rec + n * k + p], y = ram[rec + n * (3 + k) + p], x = ram[rec + n * (6 + k) + p];
+      sprite(put, ram, spriteAt(sh, two), x0 + 2 * (flip ? 24 - x : x), y0 + y, colour, flip);
+    }
+  }
+  // the pose of a move, for Oolong and for an opponent
+  const poseOf = (ram, who, move) => who === 'oolong' ? ram[0x1A99 + move] : ram[0xB64C + move];
+  // a function that puts C64 pixels into a canvas at a scale
+  const pen = (ctx, s, dx = 0, dy = 0) => (x, y, c) => { ctx.fillStyle = C64.PAL[c]; ctx.fillRect((x + dx) * s, (y + dy) * s, 2 * s, s); };
+  return { NAMES, V, bout, rts, px, sprite, spriteAt, setTwo, pose, poseOf, pen };
+})();
+// end of yar-stage
+/* yar-ui */
+// The parts the pages share: a missing-script note, the one-by-one picker, and a pose on a canvas.
+const YUI = {
+  lost(root, e) { const p = document.createElement('p'); p.className = 'cap yk-err'; p.textContent = 'This part needs the scripts of the built site' + (e ? ' (' + (e.message || e) + ')' : '') + '.'; root.appendChild(p); },
+  need(root, ...names) { const ok = names.every(n => n); if (!ok) YUI.lost(root); return ok; },
+  picker(root, items, at, go) {
+    root.classList.add('pick');
+    root.innerHTML = '<button type="button" class="step" aria-label="The one before">\u2039</button><select aria-label="Choose">' +
+      items.map((n, i) => `<option value="${i}">${n}</option>`).join('') + '</select><button type="button" class="step" aria-label="The next one">\u203a</button>';
+    const [a, b] = root.querySelectorAll('button'), s = root.querySelector('select');
+    const set = i => { i = (i + items.length) % items.length; s.value = String(i); go(i); };
+    a.onclick = () => set(+s.value - 1); b.onclick = () => set(+s.value + 1); s.onchange = () => set(+s.value);
+    s.value = String(at);
+    return set;
+  },
+  poseCanvas(cv, ram, who, p, s = 2, flip = false) {
+    cv.width = 76 * s; cv.height = 46 * s;
+    YAR.pose(YAR.pen(cv.getContext('2d'), s, flip ? 12 : -10, 0), ram, who, p, 0, 2, flip);
+    return cv;
+  },
+};
+// end of yar-ui
+(async function () {
+  const id = i => document.getElementById(i), all = ['yk-cast', 'yk-mirror', 'yk-chain', 'yk-bands', 'yk-sheet', 'yk-title'].map(id);
+  if (typeof C64 === 'undefined' || typeof C64Machine === 'undefined' || typeof C64Screen === 'undefined') { all.forEach(r => YUI.lost(r)); return; }
+  let L; try { L = await C64.load('listing.json'); } catch (e) { YUI.lost(all[0], e); return; }
+  const V = YAR.V, ram = L.ram;
+  // a loop that runs only while its canvas is on the screen
+  const loop = (cv, f) => { let seen = false; new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; }).observe(cv); (function tick(t) { if (seen) f(Math.floor(t * 50.12 / 1000)); requestAnimationFrame(tick); })(0); };
+
+  // ---------------------------------------------------------------- the cast
+  (function () {
+    const root = all[0], $ = s => root.querySelector(s), cv = $('.yk-screen'), c = cv.getContext('2d');
+    const OOLONG = [['Walk', [0, 13]], ['Duck', [12]], ['Jump', [11]], ['Flying kick', [0, 9]], ['Rising kick', [0, 5]], ['Roundhouse', [0, 4]], ['Ankle kick', [0, 6]], ['Leg sweep', [0, 2]], ['Ground kick', [0, 8]], ['High kick', [0, 1]], ['Lunge punch', [0, 10]], ['Leaping punch', [0, 7]], ['Face punch', [0, 3]], ['Beaten', [14, 15, 16]]];
+    let who = 'oolong', act = 0, acts = OOLONG, last = '';
+    const theirs = o => { const a = [['Walk', [0, 3]]]; const list = o === 4 ? [0] : [...new Set(Array.from(L.bytes(o === 9 ? 0xB430 : 0xB423, o === 9 ? 15 : 12)))].sort(); list.forEach((n, i) => a.push(['Attack ' + (i + 1), [0, YAR.poseOf(ram, o, ram[0xB73B + n])]])); a.push([o === 0 ? 'Fly' : o === 9 ? 'Leap' : 'Jump', [1]], ['Beaten', [2]]); return a; };
+    function set(i) {
+      who = i ? i - 1 : 'oolong'; acts = i ? theirs(who) : OOLONG; act = 0; const box = $('[data-acts]'); box.innerHTML = '';
+      acts.forEach(([n], k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.setAttribute('aria-pressed', String(!k)); b.onclick = () => { act = k; last = ''; box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); }; box.appendChild(b); });
+      last = '';
+    }
+    YUI.picker($('[data-pick]'), ['Oolong', ...YAR.NAMES], 0, set); $('[data-turn]').onchange = () => { last = ''; };
+    set(0);
+    loop(cv, f => {
+      const [name, poses] = acts[act], walk = name === 'Walk';
+      const k = walk ? Math.floor(f / 5) % 2 : poses.length === 2 ? (f % 40 < 14 ? 1 : 0) : Math.floor(f / 25) % poses.length, p = poses[k], flip = $('[data-turn]').checked, key = [who, act, p, flip].join();
+      if (key === last) return; last = key;
+      c.fillStyle = '#3a3e52'; c.fillRect(0, 0, 960, 400); c.fillStyle = '#4a4f68'; c.fillRect(0, 340, 960, 60);
+      const S = 7; YAR.pose(YAR.pen(c, S), ram, who, p, flip ? 14 : 2, 5, flip);
+      const me = who === 'oolong', rec = me ? 0x1A00 : 0x1000 + 256 * who, n = me ? 17 : 12, col = me ? 1 : ram[rec + 0xD8], names = ['body', 'legs', 'arm or foot'];
+      for (let j = 0; j < 3; j++) { const sh = ram[rec + n * j + p], x = 500 + j * 155; c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; c.strokeRect(x - 2, 118, 148, 130); YAR.sprite(YAR.pen(c, 6), ram, YAR.spriteAt(sh, !me && YAR.setTwo(who)), x / 6, 20, col, flip); c.fillStyle = '#d5d9ee'; c.font = "500 19px 'IBM Plex Mono', monospace"; c.fillText(names[j], x, 275); c.fillText('shape ' + sh, x, 300); }
+      $('[data-state]').textContent = (me ? 'Oolong' : YAR.NAMES[who]) + ', ' + name.toLowerCase() + ', pose ' + p + '.';
+    });
+  })();
+
+  // ---------------------------------------------------------------- the mirror
+  (function () {
+    const root = all[1], cv = root.querySelector('.yk-screen'), c = cv.getContext('2d'), at = YAR.spriteAt(0x24, false);
+    let last = -1; const turn = b => (b & 3) << 6 | (b & 12) << 2 | (b & 48) >> 2 | b >> 6;
+    const COL = [null, 10, 1, 0];
+    loop(cv, f => {
+      const n = (Math.floor(f / 12) + 10) % 80; if (n === last) return; last = n;
+      const done = Math.min(63, n), S = 11;
+      c.fillStyle = '#3a3e52'; c.fillRect(0, 0, 960, 300);
+      const px = (x, y, k) => { if (COL[k] === null || !k) return; c.fillStyle = C64.PAL[COL[k]]; c.fillRect(x, y, 2 * S, S); };
+      for (let y = 0; y < 21; y++) for (let b = 0; b < 3; b++) { const v = ram[at + y * 3 + b]; for (let i = 0; i < 4; i++) { const k = v >> (6 - 2 * i) & 3; px(40 + (b * 8 + 2 * i) * S, 34 + y * S, k); if (y * 3 + b < done) px(656 + ((2 - b) * 8 + 6 - 2 * i) * S, 34 + y * S, k); } }
+      const i = Math.min(62, done), y = Math.floor(i / 3), b = i % 3, v = ram[at + i], w = turn(v), bits = x => x.toString(2).padStart(8, '0').replace(/(..)(?=.)/g, '$1 ');
+      c.lineWidth = 3; c.strokeStyle = '#ffd84d'; c.strokeRect(40 + b * 8 * S, 34 + y * S, 8 * S, S); c.strokeRect(656 + (2 - b) * 8 * S, 34 + y * S, 8 * S, S);
+      c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = "500 24px 'IBM Plex Mono', monospace"; c.fillText(bits(v), 480, 120); c.fillText('\u2193', 480, 152); c.fillText(bits(w), 480, 184);
+    });
+  })();
+
+  // ---------------------------------------------------------------- the chain
+  (function () {
+    const cv = all[2].querySelector('.yk-screen'); let base = null;
+    const m = YAR.bout(L, 4, { onPass(m) { const r = m.ram; r[V.energy] = r[V.oppEnergy] = 15; if (!r[V.special] && !r[V.hurt]) { r[V.x] = 30; r[V.oppX] = 92; } } });
+    const view = C64Screen.attach(cv, { crop: [32, 171, 320, 64] }), c = cv.getContext('2d');
+    base = m.ram.slice(0x4000, 0x43E8);
+    // drawn after the frame: the cells of the screen that are not the floor's own
+    view.show(m, { onFrame: () => { queueMicrotask(() => { c.strokeStyle = '#ffffff'; c.lineWidth = 1; for (let i = 15 * 40; i < 1000; i++) if (m.ram[0x4000 + i] !== base[i]) { const x = i % 40 * 8, y = Math.floor(i / 40) * 8 + 51 - 171; if (y >= 0) c.strokeRect(x + .5, y + .5, 7, 7); } }); } });
+  })();
+
+  // ---------------------------------------------------------------- the bands
+  (function () {
+    const root = all[3], cv = root.querySelector('.yk-screen'), c = cv.getContext('2d');
+    const NAMES = [[['score panel', 'band_panel'], ['mountains', 'band_mountains'], ['water', 'band_water'], ['ground', 'band_ground'], ['arrow', 'band_arrow']],
+      [['score panel', 'band_panel'], ['sky', 'band_temple_sky'], ['roof', 'band_temple_roof'], ['eaves', 'band_temple_eaves'], ['wall', 'band_temple_wall'], ['steps', 'band_temple_steps'], ['grass', 'band_temple_grass'], ['fence', 'band_temple_fence'], ['floor', 'band_temple_floor'], ['arrow', 'band_arrow']]];
+    function show(k) {
+      const slim = cv.clientWidth < 500, W0 = slim ? 600 : 960; cv.width = W0; const starts = [], m = YAR.bout(L, k ? 5 : 0, {}); let where = null;
+      // where each handler of the interrupt runs, by the line it begins on
+      const at = {}; for (const n of L.byName.keys()) if (/^band_/.test(n)) at[L.sym(n)] = n;
+      for (const a of Object.keys(at)) m.hooks[a] = () => { if (where) where.push([Math.floor(m.cpu.cycles / 63) % 312, at[a]]); };
+      m.runFrames(3); const rec = m.screen(); rec.frame(); where = []; const F = rec.frame(), W = where; where = null;
+      const R = C64.renderFrame(F), S = 3, X = 40, Y = 35; c.fillStyle = '#1c1e24'; c.fillRect(0, 0, 960, 600);
+      const rgb = C64.PAL; for (let y = 0; y < 200; y++) for (let x = 0; x < 200; x++) { c.fillStyle = rgb[R.px[(y + Y) * R.w + x + 32 + 45]]; c.fillRect(x * S, y * S, S, S); }
+      c.font = (slim ? "500 24px" : "500 19px") + " 'IBM Plex Mono', monospace"; c.textBaseline = 'middle'; let low = -30;
+      W.sort((a, b) => a[0] - b[0]).forEach(([line, n]) => {
+        const y = (line - R.line0 - Y) * S; if (y < -40 || y > 640) return; const yy = Math.max(1, y); low = Math.max(low + (slim ? 27 : 24), yy + 10, 12);
+        c.strokeStyle = '#ffd84d'; c.lineWidth = 2; c.setLineDash([8, 6]); c.beginPath(); c.moveTo(0, yy); c.lineTo(600, yy); c.lineTo(640, low); c.stroke(); c.setLineDash([]);
+        const words = 'line ' + line + '  ' + n.replace('band_', '').replace('temple_', '').replace(/_/g, ' '); c.textAlign = slim ? 'right' : 'left';
+        if (slim) { c.fillStyle = 'rgba(20,21,26,.82)'; const w = c.measureText(words).width; c.fillRect(592 - w, low - 13, w + 8, 26); }
+        c.fillStyle = '#fff'; c.fillText(words, slim ? 596 : 650, low);
+      });
+    }
+    YUI.picker(root.querySelector('[data-pick]'), ['The mountains', 'The temple'], 1, show); show(1);
+  })();
+
+  // ---------------------------------------------------------------- the sheet
+  (function () {
+    const root = all[4], cv = root.querySelector('canvas'), c = cv.getContext('2d');
+    const user = {}; for (let o = 0; o < 10; o++) for (let i = 0; i < 36; i++) { const sh = ram[0x1000 + 256 * o + i]; (user[(YAR.setTwo(o) ? 'b' : 'a') + sh] = user[(YAR.setTwo(o) ? 'b' : 'a') + sh] || []).push(o); }
+    const G = [['Oolong and the common shapes', 0x10, 0x3F, 0], ['Buchu, Star, Nuncha, Pole and Chain', 0x3F, 0xB2, 0], ['Club, Fan, Sword, Tonfun and Blues', 0x4C, 0x8E, 1], ['The last shapes', 0xB2, 0xB9, 0]];
+    function show(g) {
+      const [, a, b, two] = G[g], per = 14, S = 2, w = 24 * S + 10, h = 21 * S + 22; cv.width = per * w + 6; cv.height = Math.ceil((b - a) / per) * h + 6;
+      c.fillStyle = '#3a3e52'; c.fillRect(0, 0, cv.width, cv.height); c.font = "500 11px 'IBM Plex Mono', monospace"; c.textAlign = 'center';
+      for (let s = a; s < b; s++) { const i = s - a, x = i % per * w + 8, y = Math.floor(i / per) * h + 6, u = user[(two ? 'b' : 'a') + s] || (two ? null : user['b' + s]), col = g === 0 && s < 0x3E ? 1 : u ? ram[0x1000 + 256 * u[0] + 0xD8] : 1; YAR.sprite(YAR.pen(c, S), ram, YAR.spriteAt(s, !!two), x / S, y / S, col, false); c.fillStyle = '#aeb4d4'; c.fillText(s, x + 24, y + 21 * S + 12); }
+    }
+    YUI.picker(root.querySelector('[data-pick]'), G.map(g => g[0]), 0, show); show(0);
+  })();
+
+  // ---------------------------------------------------------------- the title picture
+  (function () {
+    const cv = all[5].querySelector('canvas'), c = cv.getContext('2d');
+    for (let i = 0; i < 1000; i++) for (let y = 0; y < 8; y++) { const b = ram[0xE000 + i * 8 + y], s = ram[0xCC00 + i], k = ram[0xC800 + i] & 15, col = [6, s >> 4, s & 15, k]; for (let x = 0; x < 4; x++) { c.fillStyle = C64.PAL[col[b >> (6 - 2 * x) & 3]]; c.fillRect(i % 40 * 8 + 2 * x, Math.floor(i / 40) * 8 + y, 2, 1); } }
+  })();
+})();
+</script>

@@ -1,0 +1,540 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yie Ar Kung-Fu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.yk-screen{display:block;width:100%;max-width:800px;height:auto;margin:0 auto;background:#000;image-rendering:pixelated;border-radius:6px;touch-action:pan-y}
+.yk-screen.yk-drag{cursor:ew-resize}
+.yk-screen:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.yk-under{display:block;width:100%;max-width:800px;height:auto;margin:10px auto 0}
+.yk-bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 14px}
+.yk-bar.yk-below{margin:14px 0 0}
+.yk-bar [data-pick]{margin:0}
+.yk-bar .yk-k{font-family:var(--fm);font-size:12px;color:var(--ink-mute);letter-spacing:.04em}
+.yk-bar label{display:inline-flex;gap:7px;align-items:center;font-size:15px;color:var(--ink-soft)}
+.yk-state{font-family:var(--fm);font-size:14px;color:var(--ink);min-height:1.6em;margin:12px 0 0}
+.yk-key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13.5px;color:var(--ink-soft);margin:10px 0 0;padding:0;list-style:none}
+.yk-key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.yk-list{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.yk-list figure{margin:0;width:60px;text-align:center;font:11px/1.3 var(--fm);color:var(--ink-mute);border:2px solid transparent;border-radius:6px;padding:3px 0;background:var(--surface-2)}
+.yk-list figure.yk-on{border-color:var(--coral);color:var(--ink);background:var(--hl)}
+.yk-list canvas{display:block;margin:0 auto;image-rendering:pixelated;width:52px;height:auto}
+.yk-table{width:100%;border-collapse:collapse;font-size:15px}
+.yk-table th,.yk-table td{padding:7px 10px 7px 0;border-bottom:1px solid var(--line-soft);text-align:left;vertical-align:middle}
+.yk-table th{font-family:var(--fm);font-size:12px;font-weight:500;color:var(--ink-mute)}
+.yk-table canvas{display:block;image-rendering:pixelated}
+.yk-scroll{overflow-x:auto}
+.yk-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.yk-two .yk-screen{max-width:none}
+.yk-two h3,.yk-h{font-size:15px;margin:0 0 8px}
+.yk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.yk-card{background:var(--surface-2);border-radius:8px;padding:10px;font-size:14px;line-height:1.45}
+.yk-card canvas{display:block;margin:0 auto 6px;image-rendering:pixelated;max-width:100%}
+.yk-moves{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 14px}
+.yk-moves button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 4px;height:auto;font-size:13px;line-height:1.25}
+.yk-moves button[aria-pressed=true]{background:var(--btn-on-bg);color:var(--btn-on-ink);border-color:var(--btn-on-line)}
+.yk-moves small{font-family:var(--fm);font-size:11px;opacity:.8}
+.yk-moves svg{width:26px;height:26px}
+.yk-bits{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}
+.yk-bits span{font-family:var(--fm);font-size:13px;min-width:34px;text-align:center;padding:5px 3px;border-radius:5px;background:var(--surface-2);line-height:1.35}
+.yk-bits span.yk-set{background:#cfe3f7}
+.yk-bits span.yk-now{outline:2px solid var(--coral)}
+.yk-err{color:var(--coral)}
+.yk-two img{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:6px}
+.yk-claims td{vertical-align:top;width:50%;line-height:1.5}
+.yk-ends{display:flex;justify-content:space-between;max-width:800px;margin:2px auto 0;font-family:var(--fm);font-size:12px;color:var(--ink-mute)}
+.yk-scroll + p{margin-top:22px}
+@media (max-width:640px){.yk-two{grid-template-columns:1fr}.yk-moves{grid-template-columns:repeat(3,1fr)}.wrap{--pp:14px}#yk-minds td span{display:none!important}#yk-ladder thead{display:none}#yk-ladder tr{display:grid;grid-template-columns:24px 156px 1fr auto;align-items:center;border-bottom:1px solid var(--line-soft);padding:6px 0}#yk-ladder td{border:0;padding:3px 6px 3px 0}#yk-ladder td:nth-child(5){grid-column:1/-1;order:9}#yk-ladder td:nth-child(6){display:none}#yk-ladder td:nth-child(5) canvas{width:100%!important;height:auto!important}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1985 · Imagine</p>
+  <h1>Yie Ar Kung-Fu</h1>
+<p class="sub">Six of Oolong's ten attacks cannot win a fight, fighting your way past 100,000 points earns no life, and the opponents who should have become harder every time round never do. Each of these can be seen happening below.</p>
+</header>
+<main class="wrap">
+<section id="dead-attacks">
+  <p class="fig">01 · Oolong's attacks</p>
+  <h2 class="t">Bug: Four of Oolong's attacks go straight through people</h2>
+  <p class="lede">The high kick, the lunge punch, the ground kick and the ankle kick have never hurt anybody. The picture is right, the sound is right, the foot is in Star's face, and nothing happens. On the right is the same kick after four bytes of a table are changed.</p>
+  <div class="plate" id="yk-dead">
+    <div class="yk-moves" data-moves></div>
+    <div class="yk-two"><div><h3>As it was sold</h3><canvas class="yk-screen" width="200" height="92" role="img" aria-label="The attack in the game as sold"></canvas><p class="yk-state" data-a></p></div>
+    <div><h3>With four bytes put right</h3><canvas class="yk-screen" width="200" height="92" role="img" aria-label="The same attack with the table completed"></canvas><p class="yk-state" data-b></p></div></div>
+    <h3 class="yk-h" style="margin-top:18px">The table both routines read, entry by entry</h3>
+    <div class="yk-bits" data-table></div>
+    <p class="yk-state" data-why></p>
+    <p class="cap">Both sides run the game's own code and get the same push of the stick. The roundhouse kick is there for comparison: it works in both.</p>
+  </div>
+  <p>A table in the program says which of Oolong's poses are attacks, with a 1 for yes and a 0 for no. When the stick is pushed, <code>start_attack</code> looks up the <em>pose</em> and finds a 1, so the kick begins. A moment later <code>test_player_attack</code> asks the same question to decide whether to look for a hit, but it looks up the number of the <em>move</em>. Those are a different set of numbers, and most of them run past the entries that were meant for poses.</p>
+  <p>For four attacks that lands on a 0. The other six get away with it by luck. The roundhouse and the rising kick are so far off the end that they read bytes left behind when the program was put together, which happen not to be 0. The 1985 cassette, the 1986 European disk and the American one all have the same mistake.</p>
+  <p>There is a consolation. The code that lets Oolong <a href="#fixed-throws">knock a star or a fan out of the air</a> looks up the pose, correctly, so there the four dead attacks count like any other. The same kick can destroy a throwing star, score its points, and then pass through the woman who threw it.</p>
+</section>
+<section id="over-the-head">
+  <p class="fig">02 · Oolong's attacks</p>
+  <h2 class="t">Bug: Two more sail over everybody's head</h2>
+  <p class="lede">The rising kick and the leaping punch are tested properly, but at the wrong height. The one test comes near the top of the jump, and there Oolong's foot or fist is above the tallest opponent in the game.</p>
+  <div class="plate" id="yk-over"><div><canvas class="yk-screen" width="960" height="330" role="img" aria-label="Oolong's three jumping attacks, each at the moment the game tests it, beside a standing opponent"></canvas></div>
+  <div class="yk-bar yk-below"><div data-pick></div></div><p class="cap">Each jump is frozen at the moment of its test, with an opponent placed as well as one could be. The blue cross would have to be inside a dashed box. The rising kick and the leaping punch miss every opponent. Club, Tonfun and Blues stand so low that the flying kick goes over them too, as long as they keep their guard.</p></div>
+  <p>The flying kick is tested at the very same height and lands, because its foot is held lower. A difference of a few lines on the screen is all there is between 2,000 points and a pleasant view of the top of Buchu's head. Blues does leap into the air now and then, and even he does not come up to meet them.</p>
+  <p>That leaves the flying kick, the roundhouse, the leg sweep and the face punch. Everybody who was ever beaten in this version was beaten by one of those.</p>
+</section>
+<section id="no-wait">
+  <p class="fig">03 · Controls</p>
+  <h2 class="t">Secret: The program tells the stick to wait, then changes its mind</h2>
+  <p class="lede">There is a delay built into the controls. A push of the stick is supposed to be left alone until a counter comes round, up to a tenth of a second later. It never makes any difference, because another part of the game cancels it fifty times a second.</p>
+  <div class="plate" id="yk-wait">
+    <div class="yk-bar"><span class="yk-k">Tap fire + right for</span><span data-n style="display:inline-flex;flex-wrap:wrap;gap:6px"></span></div>
+    <div class="yk-two"><div><h3>As it was sold</h3><canvas class="yk-screen" width="200" height="92" role="img" aria-label="Oolong answering a tap of the stick, in the game as sold"></canvas><p class="yk-state" data-a></p></div>
+    <div><h3>With the wait left in</h3><canvas class="yk-screen" width="200" height="92" role="img" aria-label="The same tap, with the second reading of the stick taken out"></canvas><p class="yk-state" data-b></p></div></div>
+    <p class="cap">Both sides get the same taps of the stick, over and over. On the left the shortest tap is a kick. On the right the second reading of the stick has been taken out, and short taps fall between two looks and are lost.</p>
+  </div>
+  <p><code>read_stick</code> is where the counter lives. The fight calls it once a frame, as you would expect. But <code>fly_player</code>, which looks after Oolong's jumps, also ends by setting the counter to its last step and calling <code>read_stick</code> again. That makes sense at the end of a jump, when you want him to answer at once as he lands. Only it does the same when his feet are on the ground, so in every frame the stick is read twice and the second reading is always obeyed.</p>
+  <p>It is a lucky accident. The kick starts in the very frame you ask for it. The other side of the coin is that nothing forgives a clumsy thumb: brush fire and up-right for one frame on the way to a flying kick, and what you get is a <a href="#over-the-head">rising kick</a>, which cannot hit anybody.</p>
+</section>
+<section id="hundred-thousand">
+  <p class="fig">04 · Bonus lives</p>
+  <h2 class="t">Bug: There is no bonus life at 100,000</h2>
+  <p class="lede">The menu promises a bonus life for 20,000 points, and another comes at 40,000, 60,000 and 80,000. Then you reach 100,000, the best moment of the evening, and nothing happens.</p>
+  <div class="plate" id="yk-hundred">
+    <canvas class="yk-screen" width="320" height="208" role="img" aria-label="The bout with its score panel, run by the game's own code"></canvas>
+    <div class="yk-bar yk-below"><span class="yk-k">Land a 500-point kick with</span><span data-n style="display:inline-flex;flex-wrap:wrap;gap:6px"></span></div>
+    <p class="yk-state" data-state></p>
+    <div class="yk-bits" data-bits></div>
+    <p class="cap">Pick a score and Oolong lands a 500-point kick with it. Below is the ten-thousands digit in binary. A life is given when the underlined bit changes, between the blue groups and the white ones.</p>
+  </div>
+  <p><code>award_bonus_life</code> does not count to 20,000. It watches a single bit of the ten-thousands digit, the one that flips at 20,000, 40,000, 60,000 and 80,000. That is a neat trick, and it would work for ever if the digit went on counting. But the score is kept in decimal, so after 9 the digit goes back to 0, and in 8, 9 and 0 that bit is always clear. No change, no life. The same thing happens at every hundred thousand after that.</p>
+  <p>There is one way round it. The points for a PERFECT are added by another routine, which does count 100,000, and <a href="#perfect">has a mistake of its own</a>.</p>
+</section>
+<section id="perfect">
+  <p class="fig">05 · Bonus lives</p>
+  <h2 class="t">Bug: A PERFECT can cost you a life you had earned</h2>
+  <p class="lede">A PERFECT adds up to 100,000 points in one go and may pass several bonus lives at once, so the program works out separately how many to give. On every even stage it is one short, if the ten-thousands digit of your score was odd.</p>
+  <div class="plate" id="yk-perfect"><div class="yk-scroll"><table class="yk-table"></table></div><p class="yk-state" data-state></p><p class="cap">Green dots are lives given, and a hollow red one is a life that should have been. The columns are the stage where the PERFECT is won, the rows the score just before it. Press a square to see how the program gets its answer.</p></div>
+  <p>The right way would be to count the multiples of 20,000 between the old score and the new one. <code>check_bout_end</code> takes a shortcut and never looks at the old score. It halves the number of opponents you had already beaten, dropping any remainder, and adds one if the new ten-thousands digit is even. Take a PERFECT against Star, on stage 2, with 10,000 points. You go to 30,000 and pass 20,000 on the way. But one opponent halved is nothing, 3 is odd, and you get nothing. Start from 0 instead and you land on 20,000: 2 is even, and there is your life.</p>
+</section>
+<section id="fixed-throws">
+  <p class="fig">06 · Stars, fans and chains</p>
+  <h2 class="t">Secret: Stars, fans and chains follow a list you can learn</h2>
+  <p class="lede">High, low or in the middle? It feels like guesswork, but Star, Chain and Fan all read their throws from the same list of sixteen, in the same order, and it only ever goes round.</p>
+  <div class="plate" id="yk-throws">
+    <div class="yk-bar"><div data-pick></div><button type="button" data-hit>Land a blow on her</button></div>
+    <canvas class="yk-screen" width="320" height="92" role="img" aria-label="The opponent throwing, run by the game's own code"></canvas>
+    <div class="yk-bits" data-list></div>
+    <p class="yk-state" data-state></p>
+    <p class="cap">The outline is where the thrower is in the list. Star needs a blow before each throw, so give her one with the button. Stars come at these three heights; Fan and Chain have heights of their own for high, middle and low.</p>
+  </div>
+  <p>From the first throw of a bout: low, high, middle, low, high, low, middle, high, low, middle, high, middle, high, low, high, low, and round again. Learn that and you can duck and jump before the star has left her hand. Star has a second habit worth knowing. She throws only after a blow has landed, yours or hers. Until the first one she cannot throw at all, and each blow gives her a single star.</p>
+</section>
+<section id="buchus-flight">
+  <p class="fig">07 · Buchu</p>
+  <h2 class="t">Bug: Buchu has three ways to fly and only ever uses one</h2>
+  <p class="lede">Now and then Buchu takes off and crosses the screen like a cannonball. The program has three heights for it and rolls a die to choose. The die always comes up the same.</p>
+  <div class="plate" id="yk-dive">
+    <canvas class="yk-screen" width="320" height="132" role="img" aria-label="Buchu flying across the screen at the height chosen"></canvas>
+    <div class="yk-bar yk-below"><span data-n style="display:inline-flex;flex-wrap:wrap;gap:6px"></span></div>
+    <p class="yk-state" data-state></p>
+    <p class="cap">The first height is the one everybody has seen. The other two are in the program, and are shown here by making the choice for it.</p>
+  </div>
+  <p>Whether he flies is decided by a random number too: about once in 32 frames the number is below 8, and off he goes. Then <code>start_dive</code> asks the same generator for a height. But the generator changes its number by only one binary place each time it is asked, so just after a number below 8 the next is always below 16, and anything that small picks the first height. Both halves are fine. It is only one after the other that they never surprise you.</p>
+</section>
+<section id="difficulty">
+  <p class="fig">08 · Difficulty</p>
+  <h2 class="t">Secret: Somebody unplugged the difficulty</h2>
+  <p class="lede">Beat Blues and Buchu returns for a second round. Zzap!64 warned that everybody would be meaner and faster now. Here is an opponent on the first round and on the fourth, given the same stick, frame for frame.</p>
+  <div class="plate" id="yk-rounds">
+    <div class="yk-bar"><div data-pick></div><button type="button" data-again>Start both again</button></div>
+    <div class="yk-two"><div><h3>First time round</h3><canvas class="yk-screen" width="320" height="92" role="img" aria-label="The opponent on the first round"></canvas></div>
+    <div><h3>Fourth time round</h3><canvas class="yk-screen" width="320" height="92" role="img" aria-label="The same opponent on the fourth round"></canvas></div></div>
+    <p class="yk-state" data-state></p>
+    <p class="cap">The line under the pictures counts every byte of the two fights that differs, and it stays at 0.</p>
+  </div>
+  <p>The program does count the rounds you have won, and then nothing reads the count. There are also the remains of something cleverer. <code>unused_skill_ramp</code> runs in every frame of every fight. It turns the opponent's energy into a skill from 0 to 7, throws the answer away, and stores 127 in its place, always, in a spot that nothing looks at.</p>
+  <p>It looks like a dial for making opponents fight better or worse as the bout goes on, disconnected in a hurry but never taken out. If you ever felt that the second Buchu was sharper than the first, it was you.</p>
+</section>
+<section id="left-behind">
+  <p class="fig">09 · Left on the disk</p>
+  <h2 class="t">Secret: Pieces of a game nobody saw</h2>
+  <p class="lede">Three shapes sit among the sprites that no fighter ever uses, and the temple's roof has a second set of colours that is never put to use.</p>
+  <div class="plate"><div class="yk-grid" id="yk-left"></div>
+  <div class="yk-two" id="yk-roof" style="margin-top:18px"><div><h3>The temple's roof</h3><canvas class="yk-screen" width="200" height="72" role="img" aria-label="The temple's roof as the game shows it"></canvas></div><div><h3>With its unused colours</h3><canvas class="yk-screen" width="200" height="72" role="img" aria-label="The roof with the colours nothing asks for"></canvas></div></div>
+  <p class="cap">Top: three shapes that are never put on the screen, in colours we chose. Bottom: the temple's roof, and the same roof with <code>band_temple_roof</code>, a change of colours that is in the program and never runs.</p></div>
+  <p>The words ENTER YOUR NAME are in memory twice, and only the longer line with them in is ever printed. There is also a scatter of code that is never called: a border that would flash for ever, the kind of thing a programmer puts in to see whether the program got that far, a routine to paint the screen's colours white, and an older way of <a href="graphics.html#chain">throwing the chain</a>. And two of the tables of <a href="how-it-works.html#opponents">how long an opponent waits</a> have eleven entries for ten opponents. The arcade machine has an eleventh, Feedle, whom this version leaves out. The two spare numbers are the same as Blues's.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/c64-machine.js"></script>
+<script src="../../lib/c64-screen.js"></script>
+<script>
+/* yar-stage */
+// The game's own code, run on the listing's bytes, and its fighters drawn from the same bytes.
+const YAR = (function () {
+  const NAMES = ['Buchu', 'Star', 'Nuncha', 'Pole', 'Chain', 'Club', 'Fan', 'Sword', 'Tonfun', 'Blues'];
+  // the variables the pages read and set, by the listing's names
+  const V = { move: 0xA03F, oppMove: 0xA041, special: 0xA07A, oppHurt: 0xA067, hurt: 0xA068, oppPause: 0xA048,
+    dodges: 0xA076, attackStep: 0xA033, repeat: 0xA032, opponent: 0xA07E, lives: 0xA080, band: 0xA081,
+    energy: 0xA070, oppEnergy: 0xA071, x: 0xA092, y: 0xA091, oppX: 0xA094, oppY: 0xA093, left: 0xA04D,
+    steady: 0xA050, starOut: 0xA045, starWait: 0xA044, listAt: 0xAC92, score: 0x0380 };
+  // The page's stand-in for a routine that is left out: returns at once, as an RTS would.
+  const rts = m => { const c = m.cpu, r = m.ram, s = c.sp; c.sp = (s + 2) & 0xFF; c.pc = ((r[0x100 + ((s + 1) & 0xFF)] | r[0x100 + ((s + 2) & 0xFF)] << 8) + 1) & 0xFFFF; };
+  // A machine in the first pass of a bout with opponent o. It starts where the title hands over, at
+  // play_call, so the game shows its history screen first; that part is run before the reader sees it.
+  function bout(L, o, opts = {}) {
+    const m = new C64Machine.Machine({ ram: L.ram.slice(), pc: 0xA000, passAt: 0xA09D, port: { dir: 0x2F, data: 0x35 }, cia: true });
+    m.cpu.a = 0;
+    if (opts.poke) opts.poke(m.ram);
+    m.hooks[0xBD98] = () => { m.ram[V.opponent] = o; };
+    if (opts.skip) for (const a of opts.skip) m.hooks[a] = () => rts(m);
+    let begun = false;
+    m.onPass = () => { begun = true; return true; };
+    for (let i = 0; i < 40 && !begun; i++) m.runFrames(25);
+    delete m.hooks[0xBD98];
+    m.onPass = opts.onPass ? () => { opts.onPass(m); } : null;
+    if (opts.onPass) opts.onPass(m);
+    return m;
+  }
+  // where a fighter's middle is on the screen, in pixels from its left edge, for a place in steps
+  const px = x => 2 * x + 12;
+
+  // Sprites. The listing holds one set of opponents' shapes at $5300 and the other at $2000.
+  const setTwo = o => o >= 5;
+  const spriteAt = (shape, two) => two && shape >= 0x4C && shape < 0x8E ? 0x2000 + (shape - 0x4C) * 64 : 0x4000 + shape * 64;
+  function sprite(put, ram, at, x0, y0, colour, flip) {
+    for (let y = 0; y < 21; y++) for (let x = 0; x < 12; x++) {
+      const c = ram[at + y * 3 + (x >> 2)] >> (6 - 2 * (x & 3)) & 3;
+      if (c) put(x0 + (flip ? 22 - 2 * x : 2 * x), y0 + y, c === 1 ? 10 : c === 2 ? colour : 0);
+    }
+  }
+  // who: 'oolong' or an opponent's number. A pose is three sprites; drawn into a box 60 x 48 whose
+  // middle is 24 pixels in, as the game places it. flip turns it to face left.
+  function pose(put, ram, who, p, x0, y0, flip) {
+    const me = who === 'oolong', rec = me ? 0x1A00 : 0x1000 + 256 * who, n = me ? 17 : 12, two = !me && setTwo(who);
+    const colour = me ? 1 : ram[rec + 0xD8];
+    for (let k = 2; k >= 0; k--) {
+      const sh = ram[rec + n * k + p], y = ram[rec + n * (3 + k) + p], x = ram[rec + n * (6 + k) + p];
+      sprite(put, ram, spriteAt(sh, two), x0 + 2 * (flip ? 24 - x : x), y0 + y, colour, flip);
+    }
+  }
+  // the pose of a move, for Oolong and for an opponent
+  const poseOf = (ram, who, move) => who === 'oolong' ? ram[0x1A99 + move] : ram[0xB64C + move];
+  // a function that puts C64 pixels into a canvas at a scale
+  const pen = (ctx, s, dx = 0, dy = 0) => (x, y, c) => { ctx.fillStyle = C64.PAL[c]; ctx.fillRect((x + dx) * s, (y + dy) * s, 2 * s, s); };
+  return { NAMES, V, bout, rts, px, sprite, spriteAt, setTwo, pose, poseOf, pen };
+})();
+// end of yar-stage
+/* yar-blow */
+// test_player_attack, points_touch and the first lines of land_player_blow: does Oolong's blow
+// touch, and which of the opponent's four points does it meet first?
+// q: move (what the stick asked for), x, y, left (1 when he faces left), opponent, oppMove, oppX, oppY
+function yarBlow(ram, q, flags) {
+  const flag = flags || (i => ram[0x1B29 + i]);
+  const out = { tested: false, result: 'none', point: null, theirs: [], touched: -1 };
+  const pose = ram[0x1A99 + q.move], rec = 0x1000 + 256 * q.opponent, op = ram[0xB64C + q.oppMove];
+  const X = pose * 4, b = v => v & 0xFF;
+  const xoff = ram[0x1AF1 + X];
+  const px = q.left ? b(b(xoff ^ 0xFF) + q.x + 30) : b(q.x + xoff), py = b(q.y + ram[0x1AB9 + X]);
+  out.point = { x: px, y: py };
+  for (let i = 0; i < 4; i++) {
+    const Y = op * 4 + i, h = ram[0xB74D + 3 - i], ox = ram[rec + 0x9C + Y];
+    out.theirs.push({ x: q.left ? b(q.oppX + ox) : b(b(ox ^ 0xFF) + q.oppX + 30), y: b(q.oppY + ram[rec + 0x6C + Y]), h, 
+      strikes: i === 0 && ram[rec + 0xCC + pose] !== 0 });   // the game asks with Oolong's pose
+  }
+  if (!flag(q.move)) return out;
+  out.tested = true; out.result = 'miss';
+  for (let i = 0; i < 4; i++) {
+    const t = out.theirs[i];
+    if (b(t.y + t.h) < py || b(t.y + t.h) - 2 * t.h >= py) continue;
+    if (b(t.x + 4) < px || b(t.x + 4) - 8 >= px) continue;
+    out.touched = i; out.result = t.strikes ? 'clash' : 'hit';
+    break;
+  }
+  return out;
+}
+// end of yar-blow
+/* yar-moves */
+// The ten attacks: the stick with Oolong facing right, his move's number, and the points of its pose.
+const YAR_MOVES = [
+  { move: 0x11, name: 'Flying kick', dir: 0, fire: 1, points: 2000, manual: 2000, jumps: 1 },
+  { move: 0x19, name: 'Rising kick', dir: 1, fire: 1, points: 1500, manual: 1500, jumps: 1 },
+  { move: 0x18, name: 'Roundhouse kick', dir: 2, fire: 1, points: 500, manual: 500 },
+  { move: 0x1A, name: 'Ankle kick', dir: 3, fire: 1, points: 1500, manual: 1000 },
+  { move: 0x12, name: 'Leg sweep', dir: 4, fire: 1, points: 500, manual: 500 },
+  { move: 0x16, name: 'Ground kick', dir: 5, fire: 1, points: 1000, manual: 1000 },
+  { move: 0x14, name: 'High kick', dir: 6, fire: 1, points: 1000, manual: 1000 },
+  { move: 0x15, name: 'Lunge punch', dir: 7, fire: 1, points: 1000, manual: 1000 },
+  { move: 0x06, name: 'Leaping punch', dir: 5, fire: 0, points: 1000, manual: 1500, jumps: 1 },
+  { move: 0x0A, name: 'Face punch', dir: 3, fire: 0, points: 500, manual: 500 },
+];
+// a small stick: an arrow the way it is pushed, with a red button when fire is held
+const YAR_STICK = m => `<svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="none" stroke="currentColor" stroke-opacity=".35"/><g transform="rotate(${m.dir * 45} 13 13)"><path d="M13 3l5 7h-3v7h-4v-7h-3z" fill="currentColor"/></g>${m.fire ? '<circle cx="21" cy="21" r="4.5" fill="#d04a3a" stroke="#fff"/>' : ''}</svg>`;
+// end of yar-moves
+/* yar-perfect */
+// The lives a PERFECT brings, as check_bout_end works them out at $A19F: half the opponent's number,
+// and one more when the score's ten-thousands digit is even once the bonus is in. stage 1 to 10,
+// digit the ten-thousands digit before.
+const yarPerfectLives = (stage, digit) => ((stage - 1) >> 1) + ((digit + stage) % 2 === 0 ? 1 : 0);
+// and the multiples of 20,000 the score really passes
+const yarPerfectDue = (stage, digit) => Math.floor((digit + stage) / 2) - Math.floor(digit / 2);
+// end of yar-perfect
+/* yar-ui */
+// The parts the pages share: a missing-script note, the one-by-one picker, and a pose on a canvas.
+const YUI = {
+  lost(root, e) { const p = document.createElement('p'); p.className = 'cap yk-err'; p.textContent = 'This part needs the scripts of the built site' + (e ? ' (' + (e.message || e) + ')' : '') + '.'; root.appendChild(p); },
+  need(root, ...names) { const ok = names.every(n => n); if (!ok) YUI.lost(root); return ok; },
+  picker(root, items, at, go) {
+    root.classList.add('pick');
+    root.innerHTML = '<button type="button" class="step" aria-label="The one before">\u2039</button><select aria-label="Choose">' +
+      items.map((n, i) => `<option value="${i}">${n}</option>`).join('') + '</select><button type="button" class="step" aria-label="The next one">\u203a</button>';
+    const [a, b] = root.querySelectorAll('button'), s = root.querySelector('select');
+    const set = i => { i = (i + items.length) % items.length; s.value = String(i); go(i); };
+    a.onclick = () => set(+s.value - 1); b.onclick = () => set(+s.value + 1); s.onchange = () => set(+s.value);
+    s.value = String(at);
+    return set;
+  },
+  poseCanvas(cv, ram, who, p, s = 2, flip = false) {
+    cv.width = 76 * s; cv.height = 46 * s;
+    YAR.pose(YAR.pen(cv.getContext('2d'), s, flip ? 12 : -10, 0), ram, who, p, 0, 2, flip);
+    return cv;
+  },
+};
+// end of yar-ui
+(async function () {
+  const ids = ['yk-dead', 'yk-over', 'yk-hundred', 'yk-perfect', 'yk-throws', 'yk-dive', 'yk-rounds', 'yk-left', 'yk-wait'].map(i => document.getElementById(i));
+  if (typeof C64 === 'undefined' || typeof C64Machine === 'undefined' || typeof C64Screen === 'undefined') { ids.forEach(r => YUI.lost(r)); return; }
+  let L; try { L = await C64.load('listing.json'); } catch (e) { YUI.lost(ids[0], e); return; }
+  const V = YAR.V, ram = L.ram;
+  const DEAD = [0x14, 0x15, 0x16, 0x1A];
+  const button = (text, go, box) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.onclick = () => go(b); box.appendChild(b); return b; };
+  const press = (box, b) => box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+
+  // ---------------------------------------------------------------- four attacks, twice over
+  (function () {
+    const root = ids[0], $ = s => root.querySelector(s), cvs = root.querySelectorAll('.yk-screen');
+    const APART = { 0x14: 16, 0x15: 16, 0x16: 14, 0x1A: 15, 0x18: 14, 0x12: 12 }, order = [0x14, 0x15, 0x16, 0x1A, 0x18].map(n => YAR_MOVES.find(m => m.move === n));
+    let mv = order[0], n = -30;
+    const runs = [0, 1].map(k => {
+      const run = { landed: false, score: 0 };
+      run.m = YAR.bout(L, 1, { skip: [0xAFD3], poke: k ? r => { for (const d of DEAD) r[0x1B29 + d] = 1; } : null, onPass(m) {
+        const r = m.ram, t = m.passes - run.t0;
+        r[V.energy] = r[V.oppEnergy] = 15;
+        if (t === 0 || run.t0 === undefined) { run.t0 = m.passes; run.landed = false; r[V.x] = 58; r[V.oppX] = 58 + APART[mv.move]; r[V.oppHurt] = 0; r[V.move] = 0; r[0xA03D] = 0; r[V.y] = 196; }
+        if (!run.landed) { r[V.oppPause] = 20; r[V.oppX] = 58 + APART[mv.move]; r[V.oppMove] = 0; }
+        if (r[V.oppHurt]) run.landed = true;
+        m.joy = 0x1F & ~(t >= 14 && t < 26 ? mv.move : 0);
+        if (t >= 110) run.t0 = m.passes + 1;
+        const el = $(k ? '[data-b]' : '[data-a]'), s = t < 24 ? '' : run.landed ? 'It lands.' : 'Straight through.'; if (el.textContent !== s) el.textContent = s;
+      } });
+      run.view = C64Screen.attach(cvs[k], { crop: [82, 143, 200, 92] });
+      run.view.show(run.m);
+      return run;
+    });
+    const table = $('[data-table]');
+    for (let i = 0; i < 28; i++) { const s = document.createElement('span'); table.appendChild(s); }
+    function pick(m, b) {
+      mv = m; press($('[data-moves]'), b); runs.forEach(r => { r.t0 = undefined; r.landed = false; });
+      const pose = ram[0x1A99 + mv.move];
+      [...table.children].forEach((s, i) => { const v = ram[0x1B29 + i]; s.innerHTML = '<small>' + i + '</small><br><b>' + v + '</b>'; s.className = (i === mv.move ? 'yk-now' : '') + (i === pose ? ' yk-set' : ''); });
+      const v = ram[0x1B29 + mv.move];
+      $('[data-why]').textContent = mv.name + ': pose ' + pose + ', whose entry (blue) is ' + ram[0x1B29 + pose] + '. The hit test looks up the move, ' + mv.move + ' (red outline), and finds ' + v + '.';
+    }
+    order.forEach((m, i) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = YAR_STICK(m) + '<span>' + m.name + '</span>'; b.onclick = () => pick(m, b); $('[data-moves]').appendChild(b); if (!i) setTimeout(() => pick(m, b)); });
+  })();
+
+  // ---------------------------------------------------------------- the two that pass over
+  (function () {
+    const root = ids[1], cv = root.querySelector('.yk-screen'), c = cv.getContext('2d');
+    function draw(opp) {
+      const S = 4, tall = cv.clientWidth < 500; cv.width = tall ? 480 : 960; cv.height = tall ? 990 : 330;
+      [0x19, 0x06, 0x11].forEach((n, k) => {
+        c.setTransform(1, 0, 0, 1, tall ? 80 - 320 * k : 0, tall ? 330 * k : 0);
+        c.fillStyle = '#2b2d38'; c.fillRect(320 * k - 80 * tall, 0, tall ? 480 : 320, 330); c.fillStyle = opp < 5 ? '#706deb' : '#8e5029'; c.fillRect(320 * k - 80 * tall, (237 - 166) * S, tall ? 480 : 320, 46);
+        const m = YAR_MOVES.find(x => x.move === n), ox = 80 * k + 12;            // C64 pixels
+        let d = 12, p; for (let i = 6; i < 34; i++) { const q = yarBlow(ram, { move: n, x: 40, y: 178, left: 0, opponent: opp, oppMove: 0, oppX: 40 + i, oppY: 196 }); if (q.result === 'hit') { d = i + 3; break; } if (Math.abs(q.point.x - q.theirs[0].x) < 1) d = i; }
+        const at = { move: n, x: 40, y: 178, left: 0, opponent: opp, oppMove: 0, oppX: 40 + d, oppY: 196 }; p = yarBlow(ram, at);
+        const sx = x => (x - 96 + ox) * S, sy = y => (y - 166) * S, pen = (x, y, col) => { c.fillStyle = C64.PAL[col]; c.fillRect(sx(x), sy(y), 2 * S, S); };
+        YAR.pose(pen, ram, opp, 0, 2 * at.oppX, 196, true); YAR.pose(pen, ram, 'oolong', ram[0x1A99 + n], 80, 178, false);
+        p.theirs.forEach((t, i) => { c.setLineDash([6, 5]); c.lineWidth = 2; c.strokeStyle = p.touched === i ? '#ffd84d' : 'rgba(255,255,255,.8)'; if (p.touched === i) { c.setLineDash([]); c.lineWidth = 4; } c.strokeRect(sx(2 * (t.x - 4)), sy(t.y - t.h), 16 * S, 2 * t.h * S); });
+        c.setLineDash([]); const x = sx(2 * p.point.x), y = sy(p.point.y); for (const [w, col] of [[8, '#111'], [3.5, '#4fd0ff']]) { c.lineWidth = w; c.strokeStyle = col; c.beginPath(); c.moveTo(x - 16, y); c.lineTo(x + 16, y); c.moveTo(x, y - 16); c.lineTo(x, y + 16); c.stroke(); }
+        c.fillStyle = '#fff'; c.font = "500 19px 'IBM Plex Mono', monospace"; c.textAlign = 'center'; c.fillText(m.name, 80 * k * S + 160, 28);
+        const low = Math.min(...p.theirs.map(t => t.y - t.h + 1)); c.fillStyle = p.result === 'hit' ? '#ffd84d' : '#ff9d8f';
+        c.fillText(p.result === 'hit' ? 'lands' : (low - p.point.y) + (low - p.point.y === 1 ? ' line' : ' lines') + ' too high', 80 * k * S + 160, 52);
+      });
+    }
+    YUI.picker(root.querySelector('[data-pick]'), YAR.NAMES, 0, draw); draw(0);
+  })();
+
+  // ---------------------------------------------------------------- the stick, with and without its wait
+  (function () {
+    const root = ids[8], $ = s => root.querySelector(s), cvs = root.querySelectorAll('.yk-screen');
+    let hold = 1;
+    // a tap every 71 frames, at each of the five places of the count (stick_steady) in turn
+    const runs = [0, 1].map(k => {
+      const run = { taps: 0, kicks: 0, t: 0, was: 0 };
+      run.m = YAR.bout(L, 0, { skip: k ? [0xB178, 0xB980] : [0xB178], onPass(m) {
+        const r = m.ram; r[V.energy] = r[V.oppEnergy] = 15; r[V.oppX] = 130; r[V.oppPause] = 20; r[V.oppMove] = 0;
+        run.t = (run.t + 1) % 71;
+        if (run.t === 20) { r[0xA050] = run.taps % 5; run.taps++; run.was = 0; r[V.x] = 58; }
+        if (r[V.move] === 0x18 && !run.was) { run.was = 1; run.kicks++; }
+        m.joy = 0x1F & ~(run.t >= 20 && run.t < 20 + hold ? 24 : 0);
+        const el = $(k ? '[data-b]' : '[data-a]'), s = run.taps ? run.taps + (run.taps === 1 ? ' tap, ' : ' taps, ') + run.kicks + (run.kicks === 1 ? ' kick.' : ' kicks.') : ''; if (el.textContent !== s) el.textContent = s;
+      } });
+      C64Screen.attach(cvs[k], { crop: [82, 143, 200, 92] }).show(run.m);
+      return run;
+    });
+    [1, 2, 3, 4, 6].forEach((k, i) => { const b = button(k + (k === 1 ? ' frame' : ' frames'), b => { hold = k; press($('[data-n]'), b); runs.forEach(r => { r.taps = r.kicks = r.was = 0; r.t = 0; }); }, $('[data-n]')); if (!i) b.onclick(); });
+  })();
+
+  // ---------------------------------------------------------------- 100,000
+  (function () {
+    const root = ids[2], $ = s => root.querySelector(s), S = [19900, 39900, 59900, 79900, 99900, 119900];
+    const view = C64Screen.attach($('.yk-screen'), { crop: [32, 27, 320, 208] });
+    let from = 0, t = -1;
+    const bcd = n => { const d = String(n).padStart(6, '0'); return [parseInt(d.slice(4), 16), parseInt(d.slice(2, 4), 16), parseInt(d.slice(0, 2), 16)]; };
+    const score = r => parseInt([2, 1, 0].map(i => r[V.score + i].toString(16).padStart(2, '0')).join(''), 10);
+    const say = s => { const e = $('[data-state]'); if (e.textContent !== s) e.textContent = s; };
+    const bits = $('[data-bits]'); for (let i = 0; i < 10; i++) { const s = document.createElement('span'); s.innerHTML = i + '0,000<br><b>' + i.toString(2).padStart(4, '0').replace(/(.)(.)$/, '<u>$1</u>$2') + '</b>'; if (i & 2) s.className = 'yk-set'; bits.appendChild(s); }
+    const m = YAR.bout(L, 0, { skip: [0xB178], onPass(m) {
+      const r = m.ram; r[V.energy] = r[V.oppEnergy] = 15;
+      if (t < 0 || t < 40) { r[V.oppPause] = 20; r[V.oppX] = 74; r[V.oppMove] = 0; r[V.x] = 60; }
+      if (t >= 0) t++;
+      m.joy = 0x1F & ~(t > 20 && t < 32 ? 24 : 0);
+      if (t > 60) { const now = score(r); say(from.toLocaleString('en') + ' to ' + now.toLocaleString('en') + ': ' + (r[V.lives] > 2 ? 'one more life.' : 'no life.')); }
+      if (t > 60) [...bits.children].forEach((s, i) => s.classList.toggle('yk-now', i === Math.floor(score(r) / 10000) % 10));
+    } });
+    view.show(m);
+    function go(n, b) {
+      from = n; t = 0; press($('[data-n]'), b);
+      const r = m.ram, d = bcd(n); for (let i = 0; i < 3; i++) r[V.score + i] = d[i];
+      r[V.band] = d[2] & 2; r[V.lives] = 2; r[V.move] = 0; r[V.oppHurt] = 0; r[0xA03D] = 0;
+      m.hooks[0xA09D] = (keep => () => { m.hooks[0xA09D] = keep; m.callAtPass(0xC57C); return keep(m.cpu); })(m.hooks[0xA09D]);
+      say(n.toLocaleString('en') + '\u2026'); [...bits.children].forEach((s, i) => s.classList.toggle('yk-now', i === Math.floor(n / 10000) % 10));
+    }
+    S.forEach((n, i) => { const b = button(n.toLocaleString('en'), b => go(n, b), $('[data-n]')); if (n === 99900) setTimeout(() => go(n, b), 600); });
+  })();
+
+  // ---------------------------------------------------------------- PERFECT
+  (function () {
+    const root = ids[3], T = root.querySelector('table');
+    T.innerHTML = '<thead><tr><th>Score before</th>' + Array.from({ length: 10 }, (_, i) => '<th>Stage ' + (i + 1) + '</th>').join('') + '</tr></thead>';
+    const b = document.createElement('tbody'); T.appendChild(b);
+    for (let d = 0; d < 6; d++) {
+      const tr = document.createElement('tr'); tr.innerHTML = '<td>' + (d * 10000).toLocaleString('en') + '</td>';
+      for (let s = 1; s <= 10; s++) {
+        const got = yarPerfectLives(s, d), due = yarPerfectDue(s, d), td = document.createElement('td');
+        td.style.cssText = 'cursor:pointer;white-space:nowrap;letter-spacing:1px;' + (got < due ? 'background:#f7d9d3' : '');
+        td.innerHTML = '<span style="color:#2a8a4a">' + '\u25cf'.repeat(got) + '</span><span style="color:#d04a3a">' + '\u25cb'.repeat(due - got) + '</span>' + (due ? '' : '\u2013');
+        td.onclick = () => {
+          b.querySelectorAll('td').forEach(x => { x.style.outline = x === td ? '2px solid var(--accent)' : ''; });
+          const half = s - 1 >> 1, end = (d + s) % 10, even = end % 2 === 0, k = n => n.toLocaleString('en');
+          root.querySelector('[data-state]').textContent = 'Stage ' + s + ', ' + k(d * 10000) + ' to ' + k((d + s) * 10000) + '. ' + (s - 1) + ' halved is ' + half + ', and the digit ' + end + ' is ' + (even ? 'even, so one more: ' : 'odd, so no more: ') + got + (got === 1 ? ' life. ' : ' lives. ') + 'Really passed: ' + due + '.';
+        };
+        if (s === 2 && d === 1) setTimeout(td.onclick);
+        tr.appendChild(td);
+      }
+      b.appendChild(tr);
+    }
+  })();
+
+  // ---------------------------------------------------------------- throws
+  (function () {
+    const root = ids[4], $ = s => root.querySelector(s), WHO = [1, 4, 6];
+    const NAME = { 1: ['low', 'high', 'middle'], 4: ['high', 'middle', 'low'], 6: ['high', 'middle', 'low'] };
+    const view = C64Screen.attach($('.yk-screen'), { crop: [32, 143, 320, 92] });
+    let o = 1, wants = false; const hit = $('[data-hit]'); hit.onclick = () => { wants = true; };
+    const cells = $('[data-list]');
+    function show(i) {
+      o = WHO[i]; wants = false; hit.style.display = o === 1 ? '' : 'none'; cells.innerHTML = '';
+      for (let k = 0; k < 16; k++) { const s = document.createElement('span'); s.textContent = NAME[o][ram[0xAC93 + k]]; cells.appendChild(s); }
+      const m = YAR.bout(L, o, { onPass(m) {
+        const r = m.ram, at = r[V.listAt];
+        r[V.energy] = r[V.oppEnergy] = 15;
+        if (!r[V.hurt] && !r[V.special]) { const x = r[V.oppX] > 74 ? r[V.oppX] - 46 : r[V.oppX] + 46; r[V.x] = Math.max(11, Math.min(137, x)); }
+        if (o === 1 && wants) { wants = false; r[V.starWait] = 30; r[V.oppHurt] = 1; }   // as a blow landed by either sets it
+        if (m.seen !== at) { m.seen = at; [...cells.children].forEach((s, k) => s.classList.toggle('yk-now', k === at)); const nx = k => NAME[o][ram[0xAC93 + (at + k) % 16]]; $('[data-state]').textContent = YAR.NAMES[o] + (m.passes < 3 ? (o === 1 ? ' waits for a blow to land. First: ' : ' has not thrown yet. First: ') : ' throws ' + nx(0) + '. Next: ') + nx(1) + ', ' + nx(2) + ', ' + nx(3) + '.'; }
+      } });
+      view.show(m);
+    }
+    YUI.picker($('[data-pick]'), WHO.map(i => YAR.NAMES[i]), 0, show); show(0);
+  })();
+
+  // ---------------------------------------------------------------- Buchu's flight
+  (function () {
+    const root = ids[5], $ = s => root.querySelector(s), H = [[196, 'As sold: always here'], [176, 'Second height'], [204, 'Third height']];
+    const view = C64Screen.attach($('.yk-screen'), { crop: [32, 103, 320, 132] });
+    let h = 196, t = 0;
+    const m = YAR.bout(L, 0, { onPass(m) {
+      const r = m.ram; r[V.energy] = r[V.oppEnergy] = 15; r[0xB228] = h;
+      if (!r[V.special]) { t++; r[V.x] = 34; r[V.oppX] = 124; r[V.oppPause] = 9; r[V.oppMove] = 0; if (t > 25 && !r[V.hurt]) { t = 0; m.callAtPass(0xB1E9); } }
+    } });
+    view.show(m);
+    H.forEach(([v, n], i) => { const b = button(n, b => { h = v; press($('[data-n]'), b); $('[data-state]').textContent = 'dive_heights, entry ' + (i + 1) + ': line ' + v + '.'; }, $('[data-n]')); if (!i) b.onclick(); });
+  })();
+
+  // ---------------------------------------------------------------- round one and round four
+  (function () {
+    const root = ids[6], $ = s => root.querySelector(s), cvs = root.querySelectorAll('.yk-screen');
+    const views = [0, 1].map(k => C64Screen.attach(cvs[k], { crop: [32, 143, 320, 92] }));
+    let o = 7, frames = 0;
+    // the same stick for both: a made-up fighter who walks in, strikes and backs off
+    const stick = n => [0, 8, 8, 24, 0, 4, 18, 8, 17, 0, 4, 4, 8, 24, 10, 0][Math.floor(n / 16) % 16];
+    function show(i) {
+      o = i;
+      const ms = [0, 3].map(round => { let n = 0; const m = YAR.bout(L, o, { onPass(m) { const r = m.ram; r[V.energy] = r[V.oppEnergy] = 15; r[0xA07F] = round; m.joy = 0x1F & ~stick(n++); } }); m.count = () => n; return m; });
+      let differ = 0;
+      const look = () => {
+        const [a, b] = ms; if (a.count() !== b.count()) return;
+        for (let k = 0xA003; k < 0xA095; k++) if (k !== 0xA07F && a.ram[k] !== b.ram[k]) differ++;
+        $('[data-state]').textContent = YAR.NAMES[o] + ', ' + a.count() + ' frames of the same stick on both. Bytes of the fight that differ: ' + differ + '.';
+      };
+      views[0].show(ms[0], { onFrame: look }); views[1].show(ms[1], { onFrame: look });
+    }
+    const set = YUI.picker($('[data-pick]'), YAR.NAMES, 7, show); $('[data-again]').onclick = () => set(o); show(7);
+  })();
+
+  // ---------------------------------------------------------------- left behind
+  (function () {
+    const root = ids[7];
+    const card = (cv, text) => { const d = document.createElement('div'); d.className = 'yk-card'; d.appendChild(cv); const p = document.createElement('div'); p.innerHTML = text; d.appendChild(p); root.appendChild(d); };
+    const shape = (list, col) => { const cv = document.createElement('canvas'); cv.width = 24 * 4 * list.length; cv.height = 21 * 4; const c = cv.getContext('2d'); c.fillStyle = '#4a4e63'; c.fillRect(0, 0, cv.width, cv.height); list.forEach((s, i) => YAR.sprite(YAR.pen(c, 4), ram, 0x4000 + s * 64, 24 * i, 0, col)); return cv; };
+    card(shape([0x3E], 3), "Buchu's body, side-on."); card(shape([0x44], 3), "Stripes in all three colours, as you would draw to test a sprite."); card(shape([0x50, 0x51], 2), "A pair of legs flat on the ground.");
+    // the roof's handler in the place of the eaves', handing on to the wall's at the same line as theirs
+    document.querySelectorAll('#yk-roof .yk-screen').forEach((cv, k) => C64Screen.attach(cv, { crop: [92, 72, 200, 72] }).show(YAR.bout(L, 5, { poke: k ? r => { const a = L.sym('band_temple_roof'), t = L.sym('band_handlers') + 16; r[t] = a & 255; r[t + 1] = a >> 8; r[a + 16] = 0x81; } : null })));
+  })();
+})();
+</script>
