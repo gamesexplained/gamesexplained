@@ -35,7 +35,9 @@ change is written into its entry as you leave it.
 
 Usage: edit.py [--port N]   serve on N, or on 8000 or the next free port after it
        edit.py --wait       for an agent: wait for Finalize in this checkout's editor
-       edit.py --test       try every edit on every authored page, writing nothing
+       edit.py --test       try every edit on every authored page, writing nothing; with
+                            KIT_GAMES set ("games/c64/one games/nes/two"), on those games'
+                            pages only (test_kit.py sets it)
 No dependencies.
 """
 import functools, glob, hashlib, html, http.server, json, os, re, secrets, socket, subprocess, sys, threading, time
@@ -838,7 +840,10 @@ def selftest():
     Every edit is checked on a fresh parse of the whole page, so the work goes to a process
     per core: each page's blocks in parts of about 25, the biggest pages first."""
     pages, jobs = [], []
+    only = os.environ.get("KIT_GAMES")      # unset: every game. Empty: none
     for path in sorted(glob.glob(os.path.join(ROOT, "games", "*", "*", "*.html"))):
+        if only is not None and os.path.relpath(os.path.dirname(path), ROOT).replace(os.sep, "/") not in only.split():
+            continue
         if os.path.basename(path) not in build.authored(os.path.dirname(path)):
             continue
         src = read(path)
