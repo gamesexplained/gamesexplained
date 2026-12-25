@@ -1,4 +1,4 @@
-## next · 2026-12-25 · Road Runner (Commodore 64) · chunkypixel with Claude
+## 0.0.417 · 2026-12-25 · Road Runner (Commodore 64) · chunkypixel with Claude
 
 - **Test a rule from the routine that the main loop calls, with the input
   changing.** The taunt's port matched the game's `check_taunt` on 60,000
