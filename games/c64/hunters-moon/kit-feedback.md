@@ -56,3 +56,35 @@ in `tools/vice-libs`; regenerator2000 0.9.20 built with cargo into
 - **A full-page Playwright screenshot of a tall built page dropped the lower
   sections**, leaving them blank though the DOM showed them visible. Setting the
   viewport to the page's height and taking an ordinary screenshot drew them.
+
+## The Play tab (24 December 2026)
+
+### Skill text that changed what I did
+
+- `70-minisite`: "Read what the interrupt writes through one function": the interrupt here steers the ship while the main loop draws the world, and the shared bytes were listed before the port was written.
+- `70-minisite`: "Compare the pictures as well as the memory": the lower panel was cut short on the page with every byte in step.
+
+### What was changed in the kit
+
+- `kit/lessons/2026-12-24-hunters-moon-play.md`. No script or skill.
+
+### Candidates
+
+- `kit/c64/lockstep.js`, `lookahead`: it saves and restores a whole machine
+  for each stretch that reads one of `irqBytes` or voice 3's oscillator. A
+  port that yields no bare turn and no `{ cycles }` can run the machine itself
+  on to its next stop: `ls.lookahead = () => { ls.toStop(); return ls.ib.live; }`
+  (`port/test/lockstep.js`). 260 frames went from 21.1 seconds to 1.9, with the
+  same comparisons. An option of the lockstep, refused when the port yields
+  such a turn, would give it to every port that names each turn. Only this
+  game shows it here.
+
+### What cost the most time
+
+- Placing the page's interrupts to the cycle. A handler's mean cost, charged
+  when it is called, is right over a frame and wrong at the line where its
+  writes race the beam.
+
+Ubuntu 24.04 in a cloud container, x86_64, two cores, node 22.24.0 and the
+container's Chromium. No emulator was installed: the game ran on the kit's
+C64 only.

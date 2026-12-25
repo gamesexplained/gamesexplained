@@ -64,6 +64,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .ft-swapped{outline:2px dashed var(--amber);outline-offset:-2px}
 .ft-swapped i{text-decoration:line-through;text-decoration-color:var(--amber)}
 .ft-table canvas{background:#222;border-radius:4px;image-rendering:pixelated}
+.ft-table canvas.sg2-flag{width:80px;background:none;vertical-align:middle;margin-right:10px;display:inline-block}
 .ft-dead{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
 .ft-dead button{font-size:12px;padding:4px 8px}
 @media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.ft-two,.ft-four,.ft-controls{grid-template-columns:1fr}}
@@ -85,7 +86,7 @@ sup.fn + sup.fn::before{content:","}
 <section id="anthems">
   <p class="fig">01 · The anthems</p>
   <h2 class="t">Eighteen anthems and two fanfares</h2>
-  <p class="lede">Each country plays its anthem when a player chooses it, when its player wins an event, and when its player is champion. The menu holds all eighteen, with the tune of the final standings and the tune of the world records.</p>
+  <p class="lede">Each country plays its anthem when a player chooses it, when its player wins an event, and when its player is champion. The menu holds all eighteen, with the tune of the final standings and the tune of the world records. Each anthem's row in the table shows its country's flag, drawn from the menu's characters as <a href="source-menu.html#190F"><code>draw_flag</code></a> draws it.</p>
   <div class="plate"><div id="anthemRoot"></div>
     <p class="cap">The player calls the menu's own <a href="source-menu.html#1DC4"><code>snd_init</code></a> and <a href="source-menu.html#1E01"><code>play_tune</code></a>, then <a href="source-menu.html#1E32"><code>tune_step</code></a> twice a frame, as the menu's two raster interrupts do, on a copy of the C64's processor in the page, over the menu's bytes from the Source tab. The player's clock runs on for 3 seconds past the length in the table, while the last note fades.</p></div>
   <p>The anthems use the simplest driver on the disk. A tune is rows of four bytes: a note number for each of the three voices and a code for the row's length (<a href="source-menu.html#1DAC"><code>note_lengths</code></a>). Voices 1 and 2 play pulse waves and voice 3 a sawtooth, and near the end of each row the notes are released, so every chord is struck afresh. The addresses of the twenty tunes are at <a href="source-menu.html#3280"><code>tune_table</code></a>, and <a href="source-menu.html#1E1A"><code>tune_by_country</code></a> finds a country's.</p>
@@ -210,6 +211,48 @@ const SG2_TUNES = [
 ];
 const SG2_LENGTHS = [12.0, 8.0, 8.8, 9.9, 13.6, 6.9, 20.5, 6.9, 7.4, 12.3, 10.8, 14.7, 14.9, 8.4, 14.5, 13.7, 14.3, 22.1, 12.3, 31.6,
   54.0, 5.1, 74.5, 0, 0, 0, 0, 0, 27.8, 0, 0, 0, 0, 107.5, 0];
+/* sg2-flags */
+// Draws each anthem's flag in its row, as draw_flag ($190F) does: tune_by_country ($1E1A) gives each
+// country's tune (times two), flag_chars_lo/hi ($196E/$1984) and flag_cols_lo/hi ($199A/$19B0) where its
+// 5 rows of 10 characters and colours start (rows 78 bytes apart), flag_colours ($19C6) the two shared
+// colours (low nibble $D022, high $D023), on the white background of the menu's flag bands. A character
+// is multicolour, from the charset at $2000, when its colour is 8 or more.
+function sg2FlagPixels(ram, country) {
+  const at = ram[0x196E + country] | ram[0x1984 + country] << 8, col = ram[0x199A + country] | ram[0x19B0 + country] << 8;
+  const fc = ram[0x19C6 + country], px = new Uint8Array(80 * 40);
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 10; c++) {
+    const code = ram[at + 78 * r + c], cl = ram[col + 78 * r + c] & 15;
+    for (let y = 0; y < 8; y++) {
+      const b = ram[0x2000 + code * 8 + y];
+      for (let x = 0; x < 8; x++) {
+        const v = cl >= 8 ? [1, fc & 15, fc >> 4, cl & 7][b >> (6 - (x & 6)) & 3] : (b >> (7 - x) & 1 ? cl : 1);
+        px[(r * 8 + y) * 80 + c * 8 + x] = v;
+      }
+    }
+  }
+  return px;
+}
+function sg2Flags(ram, tbody) {
+  // The tables cover 22 countries; numbers 6, 7, 14, and 15 have no flag (a high byte of 0).
+  for (let country = 0; country < 22; country++) {
+    if (!ram[0x1984 + country]) continue;
+    const tune = ram[0x1E1A + country] >> 1, row = tbody.rows[tune];
+    if (!row) continue;
+    const px = sg2FlagPixels(ram, country), cv = document.createElement('canvas');
+    cv.width = 80; cv.height = 40; cv.className = 'sg2-flag';
+    cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'The flag of ' + SG2_TUNES[tune][1]);
+    const ctx = cv.getContext('2d'), im = ctx.createImageData(80, 40);
+    for (let i = 0; i < px.length; i++) {
+      const h = C64.PAL[px[i]];
+      for (let k = 0; k < 3; k++) im.data[i * 4 + k] = parseInt(h.slice(1 + 2 * k, 3 + 2 * k), 16);
+      im.data[i * 4 + 3] = 255;
+    }
+    ctx.putImageData(im, 0, 0);
+    row.cells[0].prepend(cv);
+  }
+}
+// end of sg2Flags
+
 (function () {
   const $ = id => document.getElementById(id);
   if (typeof C64 === 'undefined' || typeof C64Sid === 'undefined') {
@@ -227,6 +270,7 @@ const SG2_LENGTHS = [12.0, 8.0, 8.8, 9.9, 13.6, 6.9, 20.5, 6.9, 7.4, 12.3, 10.8,
     }
     Promise.all(parts.map(p => C64.load('parts/' + p + '/listing.json'))).then(Ls => {
       const rams = {}; parts.forEach((p, i) => { rams[p] = Ls[i].ram; });
+      if (root === 'anthemRoot') sg2Flags(rams.menu, tb);
       C64Sid.mount($(root), { driver: createDriver, data: { rams, list }, tunes: list.map(n => SG2_TUNES[n][0]), rows: [{ k: 'Gate', f: v => v.gate }] });
       if (rams.equestrian) {
         // pace_tune ($22C3) gives the gallop's note length for each pace; the ride writes it into the tune at gallop_length ($2DE7)

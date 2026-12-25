@@ -68,6 +68,9 @@ the scene starts (`load_scene_graphics`, `$6F7A`).
 - Two players at once: F3 on the title sets the option (`$12B0`); a game
   then gives the second Goonie to the joystick in port 2 (`$08D0`,
   `read_stick` `$172B`). There is no turn-taking mode.
+- F5 (`$06`) is in the key table (`$161C`) and scanned, but `handle_keys`
+  compares a new key only with `$3C`, `$04`, `$03`, `$1F`, `$05`, `$0D`
+  and `$2A` (`$1662`-`$16C2`), never `$06`, so F5 does nothing.
 - Keys (`game_key_matrix`, `$160C`): F1 to the attract mode, F3 the
   two-player option (title only), F7 a new game, space pause, S music off
   and on, V the version line, L (shift L for player 2) turns that player's
@@ -110,7 +113,8 @@ the scene starts (`load_scene_graphics`, `$6F7A`).
   (`scene_shape_blocks`, `$7049`). Each block is one Goonie's eight
   frames (`goonie_frame` adds the frame, 0-7, to the Goonie's base shape
   in `$8B`): walking right (0, 2), walking left (1, 3), climbing (4, 5),
-  standing (6), and swimming (5 and 7). The seven blocks draw
+  standing (6), and hanging from a bar (5 and 7, chosen
+  whenever the Goonie touches a rectangle of kind 7). The seven blocks draw
   seven different children, so the pair of Goonies on screen changes
   from scene to scene; scene index 7 (scene 8), the ending and the title
   name block `$B917` for both halves. Every scene's start routine sets
@@ -145,7 +149,17 @@ the scene starts (`load_scene_graphics`, `$6F7A`).
   moves an object by its speeds and settles it against them: kinds 0 and
   1 stop it moving left and right, ladders hold it, a ceiling stops a
   rise, a floor ends a fall, kind 6 is water and slows a fall, kind 7
-  also stops sideways movement at a ceiling. A kind with bit 7 set is out
+  is a bar to hang from: while a Goonie touches one, `move_object`
+  (`$0E31`) and `hit_ceiling` (`$0F7C`) put its top on the bar's line,
+  stop any rise or fall, and turn gravity off unless down is held (`$108E`);
+  left or right moves it two units a pass (`$0EAD`), and with neither held
+  it stops across. Of the 18 kind 7 rectangles, 12 are a single point or
+  three units wide (scene 5's bones), handholds the Goonie drops from as it
+  moves; five are bars 14 to 46 units long (scene 2 x 68-83, scene 3 x
+  15-43, scene 7 x 78-100 and 96-110, scene 8 x 91-137) that it moves
+  along hand over hand; scene 8's at x 135 runs down 34 lines. Up is the
+  jump that reaches one. Down lets go: gravity then moves the top below
+  the line, and the Goonie no longer touches it. A kind with bit 7 set is out
   of use, which is how scenes open and close doors, floors and platforms.
   Gravity adds one line a pass to the fall up to four; a jump starts at
   5 lines a pass upwards (`$FB`), 2 across.
@@ -158,8 +172,31 @@ the scene starts (`load_scene_graphics`, `$6F7A`).
   life goes and the scene restarts (`goonie_dying`, `$0BD3`); only one
   dies at a time (`$12CF`). A restart keeps progress that the scene's
   start routine chooses to keep: scene 1's tipped tank, scene 2's key, scene 3's
-  vents, scene 4's planks and bell, scene 5's egg pile, scene 7's fallen
+  burst pipe, scene 4's planks and bell, scene 5's egg pile, scene 7's fallen
   crate and drained pond (the six start routines that read `$12BA`; scenes 6 and 8 do not).
+- **No fall kills.** A search of every store to the type table (`$1D,x`
+  or `$1D,y`) found eighteen that store 3, the dying type, each after a
+  load of `#$03`: `s2_drip_hit` `$75D0`, `s2_weight_box` `$761E` and
+  `$7630`, `s2_lake` `$76A0`, `fratelli_s1` `$7B70`, `walker_type4`
+  `$862F`, `bird_type9` `$88C5`, `s3_shot` `$8C69`, `s3_acid_kill`
+  `$8DEF`, `s3_jet_hit` `$8F66`, `s7_hazard` `$95F9`, `s7_octopus`
+  `$96CF`, `s8_water` `$9E18`, `mama_type14` `$9EF3`, `s5_bones` `$E115`,
+  `hatchling_type10` `$E4C0`, `s6_lava_floor` `$F205` and `drip_type12`
+  `$F2A8`. None is in `move_object` (`$0CFD`-`$0FA4`), which caps a fall
+  at four lines a pass and never ends one in a death.
+- **Scene 3's vents** (`s3_vents`, `$8E53`): each pass `$8F6A` is rebuilt
+  from which vents a Goonie is touching (vent 0 at x `$81`, line `$41`;
+  vent 1 at x `$4D`, line `$89`; vent 2 at x `$79`, line `$91`), so a
+  vent is closed only while a Goonie stands on it. The pipe bursts when
+  the value is exactly 3, both Goonies on vents 0 and 1; vent 2 does not
+  count. Which vents blow a jet depends on the whole value (`$8F72`,
+  indexed by vent times 8 plus the value). The burst is latched in
+  `$8F6B`, which `s3_start` keeps after a death: that is what a restart
+  keeps in scene 3.
+- **Scene 5's bones** (`s5_bones`, `$E0B7`, `s_E11C`): each pass, the
+  right bone's bridge is shut while a Goonie hangs from it and open
+  otherwise; the left bone's is the reverse, open while a Goonie hangs
+  there.
 - **Lives.** Five at the start (`new_game`, `$0868`); three more for
   finishing scene 4, up to nine (`s4_exit`, `$181B`). Out of lives:
   GAME OVER and back to the attract mode (`game_over`, `$16E8`).
@@ -174,7 +211,8 @@ the scene starts (`load_scene_graphics`, `$6F7A`).
 
 The score is six decimal digits (`$12A7`, units at `$12AC`), shown as they
 are (`format_scores`, `$8572`). `add_score` (`$852C`) does nothing in the
-attract mode. Every award in the game:
+attract mode. It drops the carry out of the top digit (`$8538`-`$854E`), so the
+score wraps round to 0 after 999,999. Every award in the game:
 
 | Points | For | Where |
 |---|---|---|
@@ -217,6 +255,14 @@ attract mode. Every award in the game:
 - A tune is started at priority `$7F` on voices 1 and 2, which no effect
   can displace; tune 0 takes voice 3 as well, the other three leave it
   to the effects (`start_sound`, `$9325`).
+- `start_sound` takes a free effect slot by looking from voice 3 down
+  (`$92FD`), and when none is free it displaces the first, again from
+  voice 3, whose priority is no higher (`$92F1`).
+- Sounds 0, 8 and 19 are never started. `start_sound` is entered only by
+  21 `JSR`s (no stored pointer to `$92C7` exists), and each passes a
+  constant or a value from `scene_jingles` (`$09F9`, where 0 means none
+  and is skipped) or the scene 6 pads' table (`$F1D0`: 11, 12, 13); none
+  of them is 0, 8 or 19.
 - Each pass, once the tune has ended, the main loop starts it again
   (`$092C`): tune 0 in the attract mode, otherwise the scene's tune, so
   the music loops. With the music switched off, the ending's tune still
@@ -231,7 +277,11 @@ attract mode. Every award in the game:
 - `game_start` (`$0800`), run once at the hand-over, copies sixteen bytes
   of `object_handlers` under the video chip at `$D000`, then compares the
   eleven bytes at `$CF79` with those at `$CF99` sixteen times, jumping to
-  `$0000` (a crash) if they ever agree. They differ in an untouched load.
+  `$0000` (a crash) if they ever agree. They differ in an untouched load,
+  in their last two bytes only: `$CF79`-`$CF81` and `$CF99`-`$CFA1` are
+  the same nine bytes, then `$2B $AB` against `$62 $11`. The 32 bytes from
+  `$CF70` and from `$CF90` repeat one pattern apart from those two bytes
+  and the five after them (`$CF84`-`$CF88` against `$CFA4`-`$CFA8`).
   What the check is meant to catch is not known.
 - Every pass, `goonie_active` reads the CPU port's direction register
   `$00` through a zero-page index that wraps (`LDX $A14F`, which holds
@@ -257,9 +307,13 @@ attract mode. Every award in the game:
   (MKDR).
 - Code nothing calls: `unused_handler` (`$0BF5`), `unused_near_goonie`
   (`$0C04`), `unused_clear_buffer` (`$68D9`), `effect_stop_voice`
-  (`$C912`), and an older copy of some game code after effect 20's script
-  (`$CF08`-`$CF78`).
-- 166 bytes nothing reaches (`unused_7F63`). As loaded, the table's
+  (`$C912`). After effect 20's script, `$CF09`-`$CF6F` are a byte-for-byte
+  copy of `$0B09`-`$0B6F` (the end of `goonie_active`, the start of
+  `goonie_waiting`), at the same offset in their page.
+- 166 bytes nothing reaches (`unused_7F63`): `$7F63`-`$7FB7` repeat
+  `$1F63`-`$1FB7` (the end of shape 55 copy 0 and all of `shape55_2`, 3 bytes
+  by 21 lines) and `$8000`-`$8008` repeat `$2000`-`$2008`, both `$6000`
+  higher. As loaded, the table's
   first sixteen entries point at shapes 49-56 twice (`$1DA8`); every
   scene overwrites them before it draws.
 - After each score's six digits the message holds one more `0`, never

@@ -1,0 +1,15 @@
+<p class="lede">The game plays as it does on a PAL C64, at the C64's pace. These are the places where the page cannot be the machine, and what it does instead.</p>
+<table>
+  <tr><th>On a C64</th><th>On this page</th></tr>
+  <tr><td>A protected loader takes about a minute to decrypt the game into memory as a 16 KB cartridge image, and starts it at <code>$8009</code>.</td><td>There is no loading. The page starts at <code>$8009</code> with the cartridge image in memory, and the first screen comes up at once.</td></tr>
+  <tr><td>Each instruction takes its cycles, and the video chip takes some of the processor's on the lines where it fetches characters and sprites.</td><td>The port executes no instructions. Each routine costs the cycles it costs the game, and the video chip takes its cycles as the beam passes those lines. The main loop waits for line 81 and for the interrupt's last band each frame, as the game's does.</td></tr>
+  <tr><td>The raster interrupt comes in through the KERNAL's entry, which saves the registers and jumps to the game's handler. It runs five times a frame, once for each band of 48 lines, and moves the sprites down to the band, sets its colours and keeps the sprite collisions of the band above.</td><td>Each handler runs whole when its interrupt comes. Each of its writes to the chips lands on the cycle of its line where the C64's usually lands, and the handler takes the time it usually takes there. The sprite collisions come from the site's model of the video chip.</td></tr>
+  <tr><td>The eel flickers between black and white by a bit it reads from voice 3's oscillator, which runs on as the sound chip plays.</td><td>The site's model of the sound chip runs voice 3's oscillator on the page's clock, so the eel flickers in another pattern.</td></tr>
+  <tr><td>The SID plays the tunes and the effects, written by the game as it runs.</td><td>The site's model of the SID plays what the port writes, as each frame is shown.</td></tr>
+  <tr><td>The game reads a joystick in control port 1, and on the keyboard only F1 and RUN/STOP. RESTORE restarts the machine, and the game with it.</td><td>The arrows and Space are the joystick, or the pad on a touch screen. F1 is F1 and Esc is RUN/STOP. There is no RESTORE: reloading the page does the same.</td></tr>
+</table>
+<ul class="pl-list">
+  <li><b>Interrupts between routines.</b> On the C64 an interrupt can come between any two instructions; on the page it comes between two of the port's routines, at the cycle it falls due.</li>
+  <li><b>Keys held for three frames.</b> A tap on a phone or a quick press of a key can be over between two of the moments when the game looks at the keys, so the page holds every key and direction for at least three frames, however briefly it is pressed.</li>
+  <li><b>Sound a frame at a time.</b> The site's model of the sound chip takes each frame's register writes together, in the order the game made them.</li>
+</ul>

@@ -23,3 +23,7 @@ the driver and 43 template labels that claimed references nothing makes.
 The F7 key pauses in this copy, against the C64-Wiki's "F7 toggles the
 music". A reference screenshot labelled stage 1 shows scenery that stage
 1's map does not have; it was left out of the pages.
+
+## Reader review, 21 December 2026
+
+A reader that wrote none of the pages (kit step 75-review, Opus 5.5) reported 13 points. Fixed: Gameplay names stage 4's boss parts as the exception to beam damage (facts.md); Discoveries says F3 would have started two players, drops two test descriptions, and gives the upside-down trick's real saving (map bytes, not shapes); Levels explains the stage 8 hatch (weak row moved to row 100 while shut, parts/level-8/facts.md) and rewords the restart sentence; the ship's limits are described in words. Pictures, the unused effects and the wiki differences are in TODO.md.

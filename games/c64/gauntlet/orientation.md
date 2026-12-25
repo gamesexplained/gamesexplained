@@ -53,7 +53,7 @@ hand-over; the times are wall-clock with warp on during the loads.
    held about a second: a short tap is often missed.
 3. The controls screen ("Player one: joystick 1, magic button: space bar.
    Player two: joystick 2, magic button: function keys"). Press SPACE
-   again; the character-selection program loads.
+   again; the hero selection's picture loads.
 4. The selection screen ("One or two players"). Joystick 1 moves a glove.
    The glove's position is `$38A2`/`$38A3`; with `$38A2` in `$82`-`$89`
    and `$38A3` in `$34`-`$4C` it points at ONE and `$FD` becomes 1. Fire
@@ -99,14 +99,22 @@ The disk's files, mapped onto the play snapshot in 16-byte pieces
 | `plyrs.spr` | `$7000`, in part | 3,951 of 8,192 |
 | `gauntfont $7000` | `$6000`, in part | 1,092 of 4,096 |
 | `level 001` | `$0A00` (loaded at `$1E00`) | 81 of 81 |
-| `gauntlet`, `spic`, `spic f gauntlet`, `moded option`, `gaunt.spr`, `glove.bin` | not in play memory | the loader, the title picture and the selection screen |
+| `gauntlet`, `spic`, `spic f gauntlet`, `moded option`, `gaunt.spr`, `glove.bin` | not in play memory | the loader, and the part `front`: the title, the hero selection and their pictures |
 
 ## The parts
 
-One part. Each level file is loaded into a buffer at `$1E00` while the
-"Level" screen shows, and the maze ends up at `$0A00`; the engine stays
-where it is. That is data fetched during play, not a part
-(`kit/skills/core/10-orient`).
+Two. `front` is `spic`, which the loader starts at `$2800`: the title, the
+credits, the controls page and the hero selection, all of it gone once the
+game's files are loaded. `game` is the play program and what it loads. Each
+level file is loaded into a buffer at `$1E00` while the "Level" screen shows,
+and the maze ends up at `$0A00`; the engine stays where it is. That is data
+fetched during play, not a part (`kit/skills/core/10-orient`).
+
+The front end's snapshots were saved in VICE 4.0.0 (`check-emulator` 57 of 57,
+24 December 2026, Linux x86_64) from the same image, each with the machine
+stopped: `parts/front/work/entry.vsf` at the loader's jump to `$2800`,
+`front-title.vsf` with the title picture up (`$3152`), which its listing is
+built from, and `front-select.vsf` at the first question (`$338E`).
 
 ## Steady state
 
@@ -134,9 +142,9 @@ where it is. That is data fetched during play, not a part
 machine straight into it at `$0330`. It blanks the screen, copies the
 KERNAL ROM into the RAM beneath it, and decrypts the rest of itself by
 XORing each byte with a running sum of its own first bytes. It then
-loads and shows the title picture and the credits. After the
-controls screen it loads `spic` at `$2000`, the character-selection
-program, whose glove picks the number of players and the hero. `spic`
-loads the game's files through the KERNAL and ends with `JMP $8000`.
+loads `spic` at `$2000` and starts it at `$2800`. That program shows the
+title picture, the credits and the controls, and its glove picks the
+number of players and the heroes. `spic` loads the game's program through
+the KERNAL and ends with `JMP $8000`.
 The game then loads its own graphics, music and object code before the
 first level. Not annotated further, by policy.

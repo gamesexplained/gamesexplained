@@ -17,8 +17,9 @@ Sources:
 
 | Feature | Status | Where |
 |---|---|---|
-| One or two players; the glove on the selection screen picks the count, then each player's hero | live | selection program `$3390`-`$3420` (not in the play image); `orientation.md` |
+| One or two players; the glove on the selection screen picks the count, then each player's hero | live | part front: players_point `$36E1`, glove_quarter `$359E`, choose_one_loop, choose_two_loop |
 | Four heroes: Thor the Warrior, Thyra the Valkyrie, Questor the Elf, Merlin the Wizard | live | selection screen; str_hero_names `$AED8` |
+| Two players cannot be the same hero | live | part front: choose_two_loop refuses player one's; in a game for one, choose_other gives player two one of the other three at random |
 | Each hero differs in armour, shot power, hand-to-hand and magic (manual: Warrior armour 20 %, shots twice normal, axe destroys generators, poor magic; Valkyrie armour 50 %, poor shots, sword destroys generators, moderate magic; Wizard no armour, good shots, bare hands cannot destroy generators, excellent magic; Elf armour 10 %, poor shots, dagger cannot destroy generators, very good magic) | differs | shots: Warrior and Wizard `$80`, Valkyrie and Elf `$40`, as the manual says; hand to hand against generators 2, 1, 0, 0, as it says; magic against monsters Warrior `$80`, Valkyrie `$40`, Wizard `$C0`, Elf `$40`, so the Warrior's is second best and the Elf's the weakest, against the manual; armour and hand-to-hand damage per hero are never read (*live*); a player who joins during play keeps the Valkyrie's values (*live*) |
 | A one-player game gets a second, computer-chosen hero | differs | *live*: in a one-player game player two's panel shows "Press fire" and waits for a second player (`reference/play-level1.png`); the play program reads both joysticks and has no computer player (players_join) |
 | A second player can join at any time by pressing their joystick's fire button | confirmed | players_join, join_beside: the new player appears beside the other |
@@ -29,7 +30,7 @@ Sources:
 | Moving into a monster fights it hand to hand; hand-to-hand scores more than shooting | live | fight_back: 25 points a blow against 5 a shot (shot_score); *live*, a level-one grunt died from one blow |
 | Monster generators make one kind of monster each, at three strengths; they can be shot, pounded, or destroyed with magic | confirmed | generators `$20`-`$2E`, three levels of five kinds; generators_run, gen_thresholds, fight_generator, magic_generator |
 | Monsters come in three levels of toughness: a level one takes one hit, a level three takes three | live | the kind byte's level bits are its strength, `$40` off a blow; *live* for level one |
-| Ghosts hit once and vanish | confirmed | monster_attack, ghost_touch: 10, 20 or 30 health by level |
+| Ghosts hit once and vanish | confirmed | monster_attack, ghost_touch: 0 to 30 health by the way the ghost goes to its player, its level not counting (`parts/game/facts.md`) |
 | Grunts close in and club | confirmed | monster_hits: 5, 8 or 10 health by level, *live* 10 for a level-three grunt |
 | Demons shoot fireballs and bite | confirmed | fireballs take 10 health (shot_hits_player); demons fire once in four moves |
 | Lobbers throw rocks over walls and run away | confirmed | rock_path, rock_fly (3 health); monster_aim turns a lobber away nearer than `$18` |
@@ -39,7 +40,7 @@ Sources:
 | Special potions: extra armour, magic power, shot speed, shot power, fight power, pickup power | differs | all six are picked up and announced (power_apply); the armour potion writes values nothing reads, and the fight-power potion's hand-to-hand half writes `$ACCC`, which nothing reads (*live*) |
 | Food: +100 health and +100 score | confirmed | food_eat, score_100 |
 | Cider: as food, but a shot destroys it | confirmed | tile `$14`, shot_tile |
-| Poison: takes one special power and 100 health | differs | poison takes one power from a player who has any; otherwise a potion, if carried, and 100 health, subtracted without decimal mode or a borrow test: *live*, 2000 became `$1F00` (600 health too many) and 50 became `$FF50` (16,550 ticks of the clock) |
+| Poison: takes one special power and 100 health | differs | poison takes one power from a player who has any; otherwise a potion, if carried, and 100 health, all of it from player one whoever ate it (poison_eaten), the health subtracted without decimal mode or a borrow test: *live*, 2000 became `$1F00` (600 health too many) and 50 became `$FF50` (16,550 ticks of the clock) |
 | Keys: 100 points each, open doors | confirmed | key_take, door_unlock (the door spreads in two directions, doors_open_step) |
 | Treasure chests: 100 points | confirmed | chest_take, score_100 |
 | Amulet: invisibility for a short time | confirmed | amulet_take: 255 passes, monster_aim ignores the player, amulet_flash |

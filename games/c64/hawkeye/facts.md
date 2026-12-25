@@ -56,3 +56,14 @@ Sample, seed 1612: 100 comments drawn from 4,957 over all 19 parts (60 written, 
 ## Live tests
 
 - *live*: the secret level loads as $CF with its clock on the panel; the ending's lightning and colour change; the menu, loading mixer, talk and monster show run as described (VICE 4.0, 16 December 2026).
+
+## Sound effects
+
+- `sfx_start` ($9397) starts effect X from two parts, one a voice, picked from $97C6 and $97E0;
+  the tables hold 26 effects, 0-25. `sfx_play` ($918E) runs once a frame from the bottom
+  interrupt. Run on the kit's 6502 over the resident listing (`test_music.js`), every effect
+  gates voice 2 or 3 on and never writes to voice 1, and all but effect 4 end within five
+  seconds; effect 4 has a part of length $FF.
+- The code names three effects: 5 in `item_pickup` ($1B58, sound $45), 6 in `player_dies`
+  ($1CAA), and 12 for firing with an empty weapon ($1858, sound $4C in `player_fire`).
+

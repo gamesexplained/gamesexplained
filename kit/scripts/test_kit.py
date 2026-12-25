@@ -20,8 +20,8 @@ caught. New tests belong in a `test_*.py` file rather than a new flag, so
 that this list does not grow.
 
 Usage:
-  test_kit.py [--require-tools] [--list] [--until PATH] [--changed [REF]] [--shard K/N]
-              [--times FILE] [substring ...]
+  test_kit.py [--require-tools] [--list] [--until PATH] [--changed [REF]] [--and-kit]
+              [--shard K/N] [--times FILE] [substring ...]
   test_kit.py -h                    this
 
   --require-tools   export KIT_REQUIRE_TOOLS=1 to every test (CI), so a
@@ -31,8 +31,8 @@ Usage:
   --until PATH      run in discovery order and stop after this one (debugging)
   substring ...     run only the tests whose path contains one of these
   --changed [REF]   run only the tests this branch can affect, and say how many it
-                    left out: the check before a commit, since CI runs every test on
-                    the pull request (#833). The branch's files are those changed since
+                    left out: the check before a commit, since CI runs every kit
+                    test on the pull request, and every test on main (#833). The branch's files are those changed since
                     it left REF (default: the main it was cut from, as check_docs.py
                     finds it), with work not yet committed. A test runs when it is one
                     of them, when it is in a game's folder the branch changes, or when
@@ -41,6 +41,11 @@ Usage:
                     names, imports, a page's scripts. A change to this script runs them
                     all. A test that reaches a changed file by a name it builds as it
                     runs is left out here and runs in CI
+                    When it changes only games and notes, KIT_GAMES names those games for a
+                    test that reads every game's pages and takes long over it (edit.py --test):
+                    the other games' pages, and the code that reads them, are as they were
+  --and-kit         with --changed, run every test under kit/ too: what CI runs on a pull
+                    request that changes only games (ci_scope.py)
   --shard K/N       run share K of N of the tests, so N computers can split one run
                     between them, as CI does. A test's share comes from its name alone
                     (the name's SHA-256, modulo N): the N shares together are every
@@ -357,9 +362,20 @@ def check_self_tests():
     return ok
 
 
-def run(label, argv, require_tools, capture=False):
+def games_to_read(files):
+    """What KIT_GAMES holds when a branch changes these files (--changed, above): its games, or
+    None, for every game, when it changes anything but games and notes (ci_scope.py)."""
+    from ci_scope import scope
+    what, games = scope(files)
+    return " ".join(games) if what == "games" else None
+
+
+def run(label, argv, require_tools, capture=False, games=None):
     env = dict(os.environ)
     env["KIT_REQUIRE_TOOLS"] = "1" if require_tools else ""
+    env.pop("KIT_GAMES", None)
+    if games is not None:
+        env["KIT_GAMES"] = games
     env.pop("KIT_PLATFORM", None)      # a dispatcher test sets this for its own children
     started = time.time()
     p = subprocess.run(argv, cwd=ROOT, env=env, capture_output=True, text=True)
@@ -403,12 +419,13 @@ def main(argv):
             else:
                 print(f"  x  {flag} {value}: --shard takes K/N with K from 1 to N, and --times a file (test_kit.py -h)")
                 return 1
-    changed_only, ref = "--changed" in argv, None
+    changed_only, ref, games = "--changed" in argv, None, None
     if changed_only:
         i = argv.index("--changed")
         if i + 1 < len(argv) and not argv[i + 1].startswith("-") and not git("rev-parse", "--verify", "--quiet", argv[i + 1] + "^{commit}").returncode:
             ref = argv.pop(i + 1)
         argv.remove("--changed")
+    and_kit = "--and-kit" in argv
     wanted = [a for a in argv if not a.startswith("-")]
 
     tests = discovered() + [(a[0] if len(a) == 1 else a[0] + " " + " ".join(a[1:]),
@@ -424,8 +441,12 @@ def main(argv):
             print("  --changed: this branch changes test_kit.py itself: running every test")
         else:
             keep = affected(files, [t[0] for t in tests])
+            games = games_to_read(files)
             print(f"  --changed: {len(files)} file(s) changed since the branch left {ref}; {len(keep)} of {len(tests)} "
                   f"test(s) can be affected by them, and the other {len(tests) - len(keep)} are left to CI")
+            if and_kit:
+                keep |= {t[0] for t in tests if not t[0].startswith("games" + os.sep)}
+                print(f"  --and-kit: with every test of the kit, {len(keep)} test(s)")
             tests = [t for t in tests if t[0] in keep]
             if not tests and not wanted:
                 print("\n0 test(s): nothing this branch changes is named by a test")
@@ -468,7 +489,7 @@ def main(argv):
         # --until keeps its serial meaning: run in discovery order, stop after it
         ordered = []
         for label, argv_ in tests:
-            ordered.append((label, run(label, argv_, require_tools, capture=True)))
+            ordered.append((label, run(label, argv_, require_tools, True, games)))
             if label == until:
                 print(f"  --until {until}: stopping")
                 break
@@ -481,7 +502,7 @@ def main(argv):
             print(f"  --times: {sum(1 for t in tests if t[0] in times)} of {len(tests)} test(s) have a time "
                   f"on record in {times_file}, and the longest of those start first")
         with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
-            fut = {ex.submit(run, label, argv_, require_tools, True): label
+            fut = {ex.submit(run, label, argv_, require_tools, True, games): label
                    for label, argv_ in longest_first(tests, times)}
             got = {}
             for f in concurrent.futures.as_completed(fut):

@@ -72,11 +72,29 @@
     <div class="grid-cards" id="iconCards" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr))"></div>
     <p class="cap"><b>The seven weapons, as the game draws them.</b> At the top of each card, the icon as it flies in the shop: light blue when the player can afford it and grey when not (<code>icons_update</code>), in stage 1's multicolours. Each shop sprite always shows the same frame, the same in every shop of the 31 recorded stages. Below, the icon's square in the row along the bottom of the screen at each level, from the frame tables at <code>$0F07</code>-<code>$0F19</code> that <code>icons_update</code> reads with the weapon's level, in the row's own multicolours (<code>$105E</code>, <code>$105F</code>). A weapon not owned shows the empty square <code>$8D</code>. The shield's square counts the hits it has left. The eighth square in the row, icon 0, shows the credits: <code>$8D</code> plus the count, the digits 1-7 at <code>$8E</code>-<code>$94</code>.</p>
   </div>
-  <p>Weapons change the enemies too. Owning the shield brings out the homing bombs, and the double laser and slow-down change how finely they aim (<code>enemy_fire_setup</code>; <a href="#fire">enemy fire</a>). Every weapon is lost when the ship dies (<code>ship_death_weapons</code>).</p>
+  <p>Weapons change the enemies too. Owning the shield brings out the homing bombs, and the double laser and slow-down change how finely they aim (<code>enemy_fire_setup</code>; <a href="#fire">enemy fire</a>). Every weapon is lost when the ship dies (<code>ship_death_weapons</code>), and each one wears off long before that (<a href="#wear">below</a>).</p>
+</section>
+
+<section id="wear">
+  <p class="fig">04 · Weapons on a clock</p>
+  <h2 class="t">Every weapon wears off, and no credit outlives its shop</h2>
+  <p class="lede">A weapon lasts between a minute and a half and eight minutes of play, and the credits are emptied after every shop.</p>
+  <p>The routine that animates the icon row (<code>anim_frames_update</code>, which <code>icons_update</code> runs in play) keeps a clock for each weapon. On every second frame it counts the weapon's counter down. When the counter runs out, the weapon drops one level, and if a level is left the counter is loaded again from the table at <code>$0F3E</code>. The clock stops between stages, while the icon row is blank.</p>
+  <table class="d">
+    <tr><th>Weapon</th><th>Lasts, at 50 frames a second</th></tr>
+    <tr><td>6 slow-down</td><td>4,096 frames, about 82 seconds</td></tr>
+    <tr><td>3 extra weapon</td><td>7,168 frames, about 2 minutes 23 seconds</td></tr>
+    <tr><td>4 double laser, 7 shield</td><td>8,192 frames, about 2 minutes 44 seconds (the shield also goes after three hits)</td></tr>
+    <tr><td>5 orbiter</td><td>12,288 frames, about 4 minutes 6 seconds</td></tr>
+    <tr><td>2 fire rate</td><td>16,384 frames, about 5 minutes 28 seconds, for each level</td></tr>
+    <tr><td>1 speed</td><td>24,576 frames, about 8 minutes 12 seconds, for each level</td></tr>
+  </table>
+  <p>The speed and the fire rate lose one level at a time, so a ship bought up to full speed slows down in steps. Buying the speed icon a fourth time does not make it faster: the level wraps from 3 back to 0, the one-pixel speed the ship starts with. At that point (<code>icons_update</code>, <code>$08D6</code>) the code reads a byte, does nothing to it with two NOPs, and writes it back, as if something else had once happened there.</p>
+  <p>Credits do not last either. When the shop has gone, any credits still held are paid out one at a time, each worth 100 points, whether or not anything was bought (<code>shop_spend_step</code>). Every purchase is paid for with credits earned since the last shop, so the shield, at seven, needs seven credits earned between two shops.</p>
 </section>
 
 <section id="enemies">
-  <p class="fig">04 · The enemies</p>
+  <p class="fig">05 · The enemies</p>
   <h2 class="t">An enemy's toughness comes from its wave, not its shape</h2>
   <p class="lede">Across the 32 stages the attack waves use 22 different enemies. Most are one sprite. Three are big ones built from seven sprites that fly together.</p>
   <div class="plate">
@@ -89,7 +107,7 @@
 </section>
 
 <section id="fire">
-  <p class="fig">05 · Enemy fire</p>
+  <p class="fig">06 · Enemy fire</p>
   <h2 class="t">Three kinds of fire, paid for from one budget</h2>
   <p>Enemies fire three ways, all drawn with characters (<code>enemy_fire_decide</code>): aimed shots that travel along a row, six at most; homing bombs two characters square, two at most; and bullets, the character <code>$ED</code> moving in one of eight directions, seven at most.</p>
   <p>Each frame one enemy, taking the seven in turn, may fire. It must be alive, past its entrance and allowed to fire by its wave, and its own counter must have reached the stage's fire rate. New fire is allowed only while the fire already in flight costs less than the stage's budget: a shot counts 5, a bomb 10 and a bullet 1 (<a href="levels.html#table">every stage's numbers</a>).</p>

@@ -92,7 +92,9 @@
     const b = e.target.closest('[data-room]'); if (b) { document.getElementById('map').scrollIntoView({ behavior: 'smooth' }); M.focus(+b.dataset.room); return; }
     const l = e.target.closest('[data-leg]'); if (l) { e.preventDefault(); legSel.value = l.dataset.leg; document.getElementById('map').scrollIntoView({ behavior: 'smooth' }); M.showRoute(hopsOf(l.dataset.leg)); }
   });
-  M.fitAll(); M.select(94); describe(94); pick.value = 94;
+  // on a narrow screen the whole world is a thin strip, so start on the first room
+  if (document.getElementById('mp').clientWidth < 700) M.focus(94); else M.fitAll();
+  M.select(94); describe(94); pick.value = 94;
   // arriving from the Solution tab: ?room=N focuses a room, ?leg=V shows a part of the route
   const q = new URLSearchParams(location.search);
   if (q.get('leg') !== null && hopsOf(q.get('leg'))) { legSel.value = q.get('leg'); M.showRoute(hopsOf(q.get('leg'))); }

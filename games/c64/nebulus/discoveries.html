@@ -1,0 +1,270 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nebulus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+
+.nb-t{border-collapse:collapse;width:100%;font-size:14.5px}
+.nb-t th{font-family:var(--fm);font-size:11.5px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);text-align:left;padding:6px 10px;border-bottom:1px solid var(--line)}
+.nb-t td{padding:8px 10px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+.nb-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px}
+.nb-wrap{margin-bottom:22px}
+.nb-row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:14px;font-size:14.5px}
+.nb-row label{display:flex;gap:8px;align-items:center}
+.nb-row input[type=range]{width:180px;max-width:50vw}
+.nb-scr{display:block;width:100%;background:#000;border-radius:6px;image-rendering:pixelated;touch-action:pan-y;cursor:grab}
+.nb-out{font-family:var(--fm);font-size:13px;color:var(--ink-soft)}
+.nb-shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.nb-shots img{width:100%;border-radius:6px;image-rendering:pixelated;display:block}
+.nb-shots figure{margin:0}
+.nb-shots figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;line-height:1.5}
+.nb-cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.nb-cast figure{margin:0;text-align:center}
+.nb-cast canvas{background:#000;border-radius:6px;image-rendering:pixelated;width:100%;max-width:144px}
+.nb-cast figcaption{font-size:13.5px;line-height:1.4;color:var(--ink-soft);margin-top:6px}
+.nb-wide{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.nb-wide canvas{max-width:none}
+.nb-src{font-family:var(--fm);font-size:13px;line-height:1.5;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:14px;overflow-x:auto;white-space:pre;tab-size:14}
+.nb-pix{display:flex;gap:4px;flex-wrap:wrap}
+section p{max-width:none}
+a{color:var(--link)}
+@media(max-width:640px){:root{--gx:18px;--pp:14px;--h1:36px}
+#nb-mon tr{display:block;padding:12px 0;border-bottom:1px solid var(--line-soft)}#nb-mon tr:first-child{display:none}#nb-mon td{display:block;border:0;padding:3px 4px}#nb-mon td:nth-child(2){font-weight:700}#nb-mon td:nth-child(4)::before{content:'A snowball: ';color:var(--ink-mute)}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1987 · Hewson Consultants</p>
+  <h1>Nebulus</h1>
+  <p class="sub">A life that goes missing, a page of source code, a cheat with a side effect, and a way to lose the submarine that the finished game never uses.</p>
+</header>
+<main class="wrap">
+<section id="player-two">
+  <p class="fig">01 · Bug</p>
+  <h2 class="t">Bug: player two's extra lives turn into 10,000 points for player one</h2>
+  <p class="lede">The game gives an extra life for every 5,000 points. In a two-player game, player two never gets one.</p>
+  <div class="plate">
+    <div class="nb-row" style="margin-top:0"><label>Whose turn <select id="nb-pl"><option value="0">Player one</option><option value="1" selected>Player two</option></select></label><button type="button" id="nb-s50">Score 50</button><button type="button" id="nb-s500">Score 500</button><button type="button" id="nb-sr">Back to 4,900 each</button><button type="button" id="nb-s90">Player one on 94,900</button></div>
+    <canvas id="nb-sc" width="640" height="130" style="width:100%;display:block;margin-top:12px;background:#000;border-radius:6px" aria-label="The two scores and lives"></canvas>
+    <p class="nb-out" id="nb-sc-mem"></p>
+    <p class="nb-out" id="nb-sc-out" aria-live="polite"></p>
+    <p class="cap">The ten bytes are the game's own: two lives, then four bytes for each score, lowest first. The arithmetic is the game's routine, written again for this page.</p></div>
+  <div class="plate nb-shots" style="margin-top:22px"><figure style="max-width:480px"><img src="reference/player-two-bug.png" alt="Player two has 5,060 points and three lives; player one has 14,990"><figcaption>Player two has just passed 5,000 and still has three lives. Player one, who was on 4,990, now has 14,990.</figcaption></figure></div>
+  <p>The routine that adds points, <code>score_add</code>, serves both players. It keeps an offset to the right score: 0 for player one and 4 for player two, because each score is four bytes long. When a multiple of 5,000 goes by, the routine adds a life using the same offset. But each player's lives take only one byte, so the offset should have been 1. Four bytes on from <code>lives</code> is the third byte of player one's score, the one that counts ten thousands.</p>
+  <p>The limit of eight lives applies there too. If player one has 90,000 points or more, player two's next extra life takes points away: the game sees more than eight and writes an 8, which leaves player one with 80,000 and something. From 80,000 to 89,999 the extra life changes nothing. The C64-Wiki's page on the game describes the bug and says that two later cracked versions fixed it.</p>
+  <p class="cap">Source: <a href="https://www.c64-wiki.com/wiki/Nebulus">Nebulus, C64-Wiki</a>.</p>
+</section>
+
+<section id="source">
+  <p class="fig">02 · Secret</p>
+  <h2 class="t">Secret: a page of the author's source code is still in the game</h2>
+  <p class="lede">Between the brick patterns and the underwater scenery, 256 bytes hold readable text. It is part of the program as John M. Phillips typed it.</p>
+  <div class="plate"><div class="nb-src" id="nb-src">The text is read from the game's bytes when the page loads.</div><p class="cap">The bytes at <code>source_text_left</code>, shown as text. The first and last lines are cut off where the 256 bytes begin and end.</p></div>
+  <p>The game never reads these bytes. They fill the rest of the last block after the 256 bytes of <code>brick_rows</code>, so they were probably in the development machine's memory when that block was saved.</p>
+  <p>The text describes an earlier program. It sets aside 4K for "current database", the tower being climbed, and unpacks it from a "compressed database". The finished game does the same with <code>tower_unpack</code>, at other addresses. The line <code data-nolink>no_of_towers equ 4</code> dates it: the game had four towers then, half of the final number.</p>
+</section>
+
+<section id="cheat">
+  <p class="fig">03 · Secret</p>
+  <h2 class="t">Secret: three keys give endless lives and a choice of tower</h2>
+  <p class="lede">Hold the left arrow key at the top left of the keyboard, J, and the up arrow key beside RESTORE, all at once, during play.</p>
+  <p>From then on, falling into the sea does not use up a life, and the keys 1 to 8 start a new game on that tower. The space bar switches the cheat off (<code>special_keys</code>). The screen shows no sign of any of it.</p>
+  <h2 class="t" id="cheat-clock" style="margin-top:34px">Bug: pausing with the cheat on stops the clock for good</h2>
+  <p>P pauses a game and fire carries on. A paused game writes 255 into <code>clock_ticks</code>, the counter behind the clock, which means "stopped". When fire is pressed, the game puts a 1 there to start the clock again. With the cheat on it takes another path and writes 255 a second time. The game continues and the clock stays where it was.</p>
+  <p>Switching the cheat off with the space bar does not start the clock either. Together they give a normal game on that tower with all the time in the world, and a bonus at the top for the seconds that were left at the pause.</p>
+</section>
+
+<section id="extras">
+  <p class="fig">04 · Bug</p>
+  <h2 class="t">Bug: a new game keeps the extras points of the last one</h2>
+  <p>Bursting a ball adds 5 to the extras, and a flashing block adds 2. They turn into points at the top of the tower. A new game clears both scores and the technique points (<code>scores_reset</code>), but the loop stops just before the extras. Shoot everything on the first tower, give up with RUN/STOP and start again, and the extras from both attempts count when the tower comes down.</p>
+  <p>There is a limit. The number is meant to stay below 600, so <code>extras_add</code> sets it back when it gets there. It sets it back to 500. A player with 599 extras who bursts a ball should have 604 and has 500, which is 99 fewer than before the ball, and 990 points less at the top.</p>
+</section>
+
+<section id="wreck">
+  <p class="fig">05 · Secret</p>
+  <h2 class="t">Secret: the program expects the submarine to be destroyed, and it never is</h2>
+  <p class="lede">In the finished game the underwater run is harmless. The program has the remains of a version in which it could end badly.</p>
+  <div class="plate"><canvas id="nb-wreck" style="width:100%;max-width:480px;display:block;border-radius:6px;image-rendering:pixelated" aria-label="The submarine, or what stage 3 draws in its place"></canvas><div class="nb-row"><button type="button" id="nb-wreck-go">Set stage 3</button><span class="nb-out" id="nb-wreck-out"></span></div><p class="cap">What the program would draw today if anything set the stage to 3.</p></div>
+  <p>The run goes through numbered stages, kept in <code>run_stage</code>. Stage 0 is steering, 1 is the exit to the right and 2 is the dive. The program also tests for a stage 3, in <code>submarine_draw</code> and in <code>fish_catch</code>, and never sets it. In that stage each of the submarine's four parts shows the same eight pictures one after the other and then nothing, and the submarine no longer catches anything.</p>
+  <p>Those eight pictures have been overwritten. Their places now hold the last of the little towers from the "GAME ON" screen, the ripples of a destroyed one, and empty space, so the submarine would turn into four towers and vanish.</p>
+  <p>The same part of memory holds eight pictures of small bubbles, and the game never shows those either.</p>
+  <div class="plate"><div class="nb-cast" id="nb-bub"></div><p class="cap">The unused bubbles. <a href="index.html#made">The pictures in Zzap!64's review</a> show an underwater run with S bubbles in place of the fish.</p></div>
+</section>
+
+<section id="two-machines">
+  <p class="fig">06 · Secret</p>
+  <h2 class="t">Secret: the first instruction of the game chooses between two computers</h2>
+  <p>The game has a switch for running on a Commodore 128, and the published disk has it set to C64. The switch is the number in the program's first instruction, "load 1". The instruction itself does nothing useful. Ten other places in the program look at that 1, at <code>machine_switch</code>, to decide what to do.</p>
+  <p>With a 1 the game controls its memory the way a C64 does, through address <code data-address>$0001</code>. With a 0 it would write to <code data-nolink>$FF00</code> instead, which is where a Commodore 128 has its memory controls. The left SHIFT key would then leave the game through <code>leave_game</code>, which jumps into the C128's own restart. That would suit an author who tested on a C128 and wanted a quick way out of the game.</p>
+</section>
+
+<section id="noise">
+  <p class="fig">07 · Secret</p>
+  <h2 class="t">Secret: the random sounds are the sound program reading itself</h2>
+  <p>The sound driver can make a pitch jump about at random. It has no random numbers of its own. Instead <code>sweep_random</code> reads the next byte of the driver's own instructions, starting at <code>effect_start</code>, and keeps a few of its bits. The place moves on by one each time and comes round after 256 bytes.</p>
+  <p>Nine effects use it, among them Pogo's footsteps, his landing, the splash, and the rumble of a falling tower. They can be played on <a href="music.html#sound">the Music tab</a>.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script>
+/* nb-tower */
+// The tower, drawn from the listing's bytes. NbTower keeps a copy of the game's memory and runs the
+// game's own unpacking and drawing routines on the site's 6502 (C64Cpu): charset_build makes the
+// characters, tower_unpack the map, and draw() calls block_animate's result, tower_draw, sky_clear,
+// stars_draw and sea_line_draw as tower_step does, on an empty screen at $7000. pixels() turns the
+// 20 rows of characters into colour indices: pair 00 is the background, 01 and 10 the tower's two
+// colours, 11 black, and the sea's three colours below the split.
+const NB_NAMES = ['Tower of Eyes', 'Realm of Robots', 'Trap of Tricks', 'Slippery Slide', 'Broken Path', 'Swimmers Delight', 'Nasty One', 'Edge of Doom'];
+function NbTower(listingRam, C64Cpu) {
+  const ram = listingRam.slice();
+  const cpu = new C64Cpu.CPU(ram, { port: 0x35, io: { read: () => 0, write: () => {} } });
+  const call = (a, r) => cpu.call(a, r || {}, { maxSteps: 400000 });
+  call(0xAC6A);
+  let phase = 0;
+  const T = {
+    ram, cpu, call, n: 0, height: 0,
+    select(n) { T.n = n; ram[0x4A] = n; call(0xB043); T.height = ram[0x4B]; ram[0x4E] = 0; return T; },
+    cell(col, row) { return ram[((col & 15) + 2) * 256 + (row & 255)]; },
+    // camera: the view's height in units of 2 pixels, 4 to a row; turn: 0 to 127
+    draw(camera, turn, blocks) {
+      camera &= 0x3FF; ram[0x45] = camera & 255; ram[0x46] = camera >> 8; ram[0x47] = turn & 127; ram[0x28] = 0x70;
+      ram.fill(0, 0x70C8, 0x73E8);
+      ram[0x4D] = blocks === undefined ? 8 : blocks;
+      call(0xC33E); call(0xC294); call(0xBEC6, { a: cpu.a }); call(0xC203);
+      T.split = ram[0x4C]; T.fine = ram[0x32];
+      return T;
+    },
+    colours() { return [ram[0x2A], ram[0x2B], ram[0x2C]]; },
+    // the 20 rows as 320 x 160 colour indices, scrolled as the video chip scrolls them
+    pixels(out) {
+      const px = out || new Uint8Array(320 * 160); px.fill(0);
+      const cs = 0x7800, up = [ram[0x2A], ram[0x2B], ram[0x2C], 0], sea = [3, 6, 14, 0];
+      const cut = T.split ? T.split - 94 : 999;
+      for (let r = 0; r < 20; r++) for (let l = 0; l < 8; l++) {
+        const y = r * 8 + l + T.fine - 6;
+        if (y < 0 || y >= 160) continue;
+        const pal = y >= cut ? sea : up;
+        for (let c = 0; c < 40; c++) {
+          const v = ram[cs + ram[0x70C8 + r * 40 + c] * 8 + l];
+          for (let i = 0; i < 4; i++) { const p = pal[(v >> (6 - 2 * i)) & 3], o = y * 320 + c * 8 + i * 2; px[o] = p; px[o + 1] = p; }
+        }
+      }
+      return px;
+    },
+  };
+  return T;
+}
+// a sprite's 63 bytes as pixels into px (w wide): cols[1..3] for multicolour, or cols.one for one colour
+function nbSprite(px, w, h, ram, addr, x, y, cols) {
+  for (let r = 0; r < 21; r++) for (let b = 0; b < 3; b++) {
+    const v = ram[addr + r * 3 + b];
+    for (let i = 0; i < 8; i++) {
+      let c;
+      if (cols.one !== undefined) c = (v >> (7 - i)) & 1 ? cols.one : -1;
+      else { const p = (v >> (6 - (i & 6))) & 3; c = p ? cols[p] : -1; }
+      const X = x + b * 8 + i, Y = y + r;
+      if (c >= 0 && X >= 0 && X < w && Y >= 0 && Y < h) px[Y * w + X] = c;
+    }
+  }
+}
+// Pogo: a multicolour body and a black outline over it; frame is pogo_shape's number, left mirrored
+function nbPogo(px, w, h, ram, frame, x, y, left) {
+  const a = 0x4000 + frame * 128;
+  if (!left) { nbSprite(px, w, h, ram, a, x, y, [0, 0, 13, 1]); nbSprite(px, w, h, ram, a + 64, x, y, { one: 0 }); return; }
+  const m = new Uint8Array(128), rev2 = (v) => ((v & 3) << 6) | ((v & 12) << 2) | ((v & 48) >> 2) | (v >> 6);
+  const rev1 = (v) => { let o = 0; for (let i = 0; i < 8; i++) if (v >> i & 1) o |= 128 >> i; return o; };
+  for (let r = 0; r < 21; r++) for (let b = 0; b < 3; b++) { m[r * 3 + b] = rev2(ram[a + r * 3 + 2 - b]); m[64 + r * 3 + b] = rev1(ram[a + 64 + r * 3 + 2 - b]); }
+  nbSprite(px, w, h, m, 0, x, y, [0, 0, 13, 1]); nbSprite(px, w, h, m, 64, x, y, { one: 0 });
+}
+const nbRGB = C64Pal => C64Pal.map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
+function nbPaint(ctx, px, w, h, rgb) {
+  const im = ctx.createImageData(w, h), d = im.data;
+  for (let i = 0; i < w * h; i++) { const c = rgb[px[i]]; d[i * 4] = c[0]; d[i * 4 + 1] = c[1]; d[i * 4 + 2] = c[2]; d[i * 4 + 3] = 255; }
+  ctx.putImageData(im, 0, 0);
+}
+// end of nb-tower
+</script>
+<script>
+/* nb-score */
+// score_add: the points (binary-coded decimal, tens and units, then thousands and hundreds) go into
+// the player's four score bytes, and a life is added at $52 plus the score's offset. m holds $52-$5B.
+function nbScoreAdd(m, player, low, high) {
+  const x = player ? 4 : 0, at = (a) => a - 0x52;
+  const add = (a, v, c) => { let lo = (m[at(a)] & 15) + (v & 15) + c, hi = (m[at(a)] >> 4) + (v >> 4); if (lo > 9) { lo -= 10; hi++; } c = 0; if (hi > 9) { hi -= 10; c = 1; } m[at(a)] = hi << 4 | lo; return c; };
+  const before = m[at(0x55 + x)] & 0xF0;
+  let c = add(0x54 + x, low, 0); c = add(0x55 + x, high, c); c = add(0x56 + x, 0, c); add(0x57 + x, 0, c);
+  const now = m[at(0x55 + x)] & 0xF0;
+  if ((before === 0x40 && now === 0x50) || (before === 0x90 && now === 0)) { const n = m[at(0x52 + x)] + 1; m[at(0x52 + x)] = n < 8 ? n : 8; return true; }
+  return false;
+}
+// end of nb-score
+</script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  if (typeof C64 === 'undefined' || typeof C64Cpu === 'undefined') return;
+  C64.load('listing.json').then((L) => {
+    const rgb = nbRGB(C64.PAL), ram = L.ram, cx = $('nb-sc').getContext('2d'), hex = (v) => v.toString(16).padStart(2, '0');
+    let m; const start = () => [3, 3, 0x00, 0x49, 0, 0, 0x00, 0x49, 0, 0];
+    const num = (p) => [3, 2, 1, 0].map((i) => hex(m[2 + p * 4 + i])).join('');
+    function digit(n, x, y, s, c) { cx.fillStyle = C64.PAL[c]; for (let l = 0; l < 8; l++) for (let i = 0; i < 8; i++) if (ram[0x6800 + n * 8 + l] >> (7 - i) & 1) cx.fillRect(x + i * s, y + l * s, s, s); }
+    function draw(msg) {
+      cx.fillStyle = '#000'; cx.fillRect(0, 0, 640, 130);
+      for (let p = 0; p < 2; p++) { const x = 40 + p * 330;
+        for (let i = 0; i < 8; i++) { digit(ram[(p ? 0xB4AE : 0xB4A6) + i], x + i * 28, 14, 3.5, 5); digit(+num(p)[i] + 1, x + i * 28, 46, 3.5, 1); if (i < m[p]) digit(0x16, x + i * 28, 82, 3.5, 2); }
+        if (+$('nb-pl').value === p) { cx.fillStyle = C64.PAL[6]; cx.fillRect(x + 236, 52, 18, 18); } }
+      $('nb-sc-mem').textContent = m.map((v, i) => '$' + (0x52 + i).toString(16).toUpperCase() + ':' + hex(v).toUpperCase()).join('  ');
+      $('nb-sc-out').textContent = msg || 'Score with player two until 5,000 goes by.';
+    }
+    function add(lo, hi) {
+      const p = +$('nb-pl').value, l = m.slice(0, 2), other = num(0), gave = nbScoreAdd(m, p, lo, hi);
+      draw(!gave ? (p ? 'Player two scores.' : 'Player one scores.') : p ? 'Player two passed a multiple of 5,000 and still has ' + m[1] + ' lives. Player one went from ' + (+other).toLocaleString('en') + ' to ' + (+num(0)).toLocaleString('en') + '.' : 'Player one passed a multiple of 5,000 and now has ' + m[0] + ' lives.');
+    }
+    m = start(); draw();
+    $('nb-s50').onclick = () => add(0x50, 0); $('nb-s500').onclick = () => add(0, 5); $('nb-sr').onclick = () => { m = start(); draw(); }; $('nb-s90').onclick = () => { m = [3, 3, 0x00, 0x49, 9, 0, 0x00, 0x49, 0, 0]; $('nb-pl').value = 1; draw('Player one has 94,900 points. Score with player two.'); }; $('nb-pl').onchange = () => draw();
+    $('nb-src').textContent = String.fromCharCode(...L.bytes(0xCF00, 256)).replace(/\r/g, '\n');
+    const wr = $('nb-wreck'), wx = C64.canvas(wr, 120, 60), wp = new Uint8Array(7200); let wt = 0, w3 = false;
+    function wreck() { wp.fill(6); const mc = [0, 0, 15, 1], at = [[20, 26, 0xE0C0 + (wt & 7) * 64], [44, 26, 0xE000], [68, 26, 0xE040], [44, 5, 0xE080]];
+      const f = Math.min(8, wt >> 2); for (const [x, y, a] of at) if (!w3) nbSprite(wp, 120, 60, ram, a, x, y, mc); else if (f < 8) nbSprite(wp, 120, 60, ram, 0xEB40 + f * 64, x, y, mc);
+      nbPaint(wx, wp, 120, 60, rgb); $('nb-wreck-out').textContent = !w3 ? 'Stage 0: steering.' : f < 8 ? 'Stage 3: picture ' + (f + 1) + ' of 8, four times over.' : 'Stage 3: the submarine is gone.'; }
+    $('nb-wreck-go').onclick = () => { w3 = !w3; wt = 0; $('nb-wreck-go').textContent = w3 ? 'Back to stage 0' : 'Set stage 3'; wreck(); }; wreck(); setInterval(() => { if (!document.hidden) { wt++; wreck(); } }, 60);
+    const box = $('nb-bub');
+    for (let i = 0; i < 8; i++) { const c = document.createElement('canvas'); const x = C64.canvas(c, 24, 21), p = new Uint8Array(504); p.fill(6); nbSprite(p, 24, 21, ram, 0xE780 + i * 64, 0, 0, [0, 0, 14, 1]); nbPaint(x, p, 24, 21, rgb); const f = document.createElement('figure'); f.appendChild(c); box.appendChild(f); }
+  }).catch((e) => { console.error(e); });
+})();
+</script>

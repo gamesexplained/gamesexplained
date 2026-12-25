@@ -10,7 +10,7 @@ const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const { CPU } = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
 const g = game(__dirname), page = process.argv[2] ? path.resolve(process.argv[2]) : 'discoveries.html';
 const { poisonHealth, healthTick, ticksToDeath } = g.run(page, 'gx-poison', 'poisonHealth', 'healthTick', 'ticksToDeath');
-const L = g.listing();
+const L = g.listing('parts/game/listing.json');
 const m = L.ram.slice();
 m[0x97FE] = 0x60;                         // player_leaves stands aside: the test reads $C40C
 const cpu = new CPU(m, { port: { dir: 0x2F, data: 0x35 }, io: { read(a) { throw new Error('read $' + a.toString(16)); }, write(a) { throw new Error('write $' + a.toString(16)); } } });

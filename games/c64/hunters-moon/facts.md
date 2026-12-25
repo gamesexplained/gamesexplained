@@ -180,6 +180,54 @@ The checker ran on the model that wrote the comments and may have
 missed errors that model cannot see. An audit of every comment is
 recommended.
 
+## Bugs
+
+- **A hit on a bonus round runs a loop off its tables.** `flyers_move`
+  (`$313C`) and `cells_place` (`$35B6`) count in X and call `shot_hit` at
+  each turn. When the shot hits a worker, `bonus_hit` draws the workers
+  left with `panel_char`, which leaves X at 8 times that number plus 8.
+  The loop goes on from there: from 64 after the first hit, 56 after the
+  second, down to 8 after the last, in place of 7. It treats the bytes
+  after its tables as flying cells or workers. In `cells_place` the test
+  that leaves out waiting workers skips most of them; two bytes seen to
+  change were `$9D6A` and `$9D72`. Seen on the game's own code on the kit's
+  C64, with the hits forced.
+- **A busy crumble slot would do the same.** `bricks_crumble` (`$3ED7`)
+  finishes the brick of a slot still in use through `crumble_step`, which
+  leaves X at `$FF`, and then stores the new brick's place 255 bytes past
+  the tables. A slot is busy for seven steps and there are eight, one new
+  brick a step at most, so play does not reach it.
+- **A rest sweeps the pulse by the wrong speed.** After a note 0 the music
+  driver enters `music_effects` with Y at the place in the pattern, not at
+  the instrument, and reads the sweep's speed from there.
+
+## The Play tab
+
+- `play.html` is a port of every routine, in `port/`; `port/src/core.js`
+  gives its conventions. `port/scripts/build-play.js` makes the page.
+- **In step with the game** (`port/test/lockstep.js`, 24 December 2026).
+  51 sessions of 4,000 to 9,000 frames, 84 million comparisons, from the cold
+  start: the title,
+  one player and two, the four starts, the pause menu, Off-Duty mode,
+  levels of every type, starmaps, bonus rounds, names, the ending, Q on
+  every screen that looks for it. RAM (but the stack and two bytes a
+  routine saves a register in, `$32BC` and `$2C35`), colour RAM and the
+  registers written to the video chip and the SID were the same at every
+  checkpoint, a stop before each routine of the main loop.
+- Of the listing's 8,128 instructions, 50 never ran in those sessions, 13 of
+  them zero page read as code. The rest are short branches: a slide and a
+  pitch effect that no sound uses, a hit at the map's edge, and the like.
+  `port/test/routines.js` runs 15 routines on 2,000 random
+  states each, with the same result as the game's code.
+- **The pace** is each routine's own cycles (`port/cost.json`). On 14 levels
+  the page moved the world the same number of steps as the C64 in ten
+  seconds, on every one (`test_play.js`).
+- **The picture**, compared with the kit's C64 frame by frame where both
+  stood at the same moment: 463 of 553 frames of the title, 406 of 730 of
+  play and 311 of 446 of the ending were the same in every pixel. Those
+  that differ in play are the ship's top layer and the shield gauge blinking
+  a frame apart, and the pattern's colours.
+
 ## Live tests
 
 - The rebuilt frame (`work/frame-city.json`, level 1 a few seconds in):

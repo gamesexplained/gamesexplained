@@ -353,3 +353,16 @@ loop goes round none. This page had the same code, so it now lets keys go
 after each refresh as well. No moment of Castle Master that shows the
 fault was looked for; `test_fast.js` and `port/test/fast-browser.js`
 pass with the change.
+
+## 24 December 2026: the dragon and the spirits on Graphics
+
+The site named the dragon and never showed it, and the Graphics tab held
+only the loading picture. The tab now opens with the dragon in its lair
+and the other 20 spirits in their rooms, drawn from the database by the
+game's own rules in one block, `cm-creatures`, which `test_creatures.js`
+holds to the port's own drawing. Mapping what a rock hits in the lair
+showed that only the upper half of the dragon's head counts, and the
+rooms' walls showed that the dragon stands in the only way to the twin,
+which the Overview had played down. A frame of the lair came out with a
+brown ceiling: the sensors' alarm flashes the view's colours six times a
+second, which no page had said.

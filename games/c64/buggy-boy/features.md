@@ -35,12 +35,12 @@ says only "© Taito Corporation 1987, developed by Tatsumi".
 | Gates score 100 (yellow), 250 (blue) or 500 (red) points | traced | 500, 250 and 100 gate types; colours not checked |
 | Flags score points, and the five flags collected in the order the panel shows give a bonus (about 2,000 by the C64-Wiki) | traced | 30 a flag, 2,000 for the set, then the order turns round (`$9A95`, `$9B0C`) |
 | Kicking a football off the track scores a bonus (about 2,000) | traced | 2,000 |
-| A second buggy, driven by the game, gets in the way | open | object type $1B is a red sprite whose 23 frames (`$A500`, `$A800`) look like a buggy and its driver; how it moves is not traced and it has not been seen live |
-| Logs and stumps throw the buggy into the air; it cannot be steered in the air; points for air time (arcade) | traced | `jump_sequence` (`$995F`); steering is skipped while `$02CD` is set; air-time points not found |
-| Small stones tip the buggy onto two wheels for a while; points for it (arcade) | traced | the two-wheel shapes at `$4100`-`$42FF`; points for it not found |
+| A second buggy, driven by the game, gets in the way | traced | object type $1B (`$BA20`): it drives at about 100 km/h, weaves by the six moves at `$BE0C`, and a touch crashes a buggy going straight and turns one that is steering; met on the kit's C64 in the Play tab's sessions |
+| Logs and stumps throw the buggy into the air; it cannot be steered in the air; points for air time (arcade) | traced | `jump_sequence` (`$995F`); steering is skipped while `$02CD` is set; it gives no points for time in the air (`facts.md`) |
+| Small stones tip the buggy onto two wheels for a while; points for it (arcade) | traced | the two-wheel shapes at `$4100`-`$42FF`; it gives no points (`facts.md`) |
 | Tunnels, bridges, banked bends, water on some legs | live | tunnels are types $13/$25 then $14 (`$8003`, `$8852`), on every course but North's legs 1, 2 and 4; water with one bridge ($15) or two ($28/$29); seen in the emulator 18 December 2026. Banked bends not found: a bend moves only the road's far end (`$9288`) |
 | Any impact stops the buggy (FRGCB) | traced | `crash_sequence` (`$9806`), 96 frames |
-| Left and right steer; up accelerates | live | up held from the start line, in HI: 51 km/h after 4 s, 135 km/h after 8 s, 17 December 2026 |
+| Left and right steer; up accelerates | live | up held from the start line, after a change to HI: 51 km/h after 4 s, 135 km/h after 8 s, 17 December 2026 |
 | Down slows; fire changes gear between LO and HI | traced | gear flag and the two lever drawings; LO tops out at 165 km/h, HI at 226 (`$B4A2`) |
 | RETURN abandons the game | live | RETURN (keyboard line PB1) ends the race; RUN/STOP (PB7) pauses, 17 December 2026 |
 | A separate bonus screen counts the bonuses (FRGCB) | traced | `$F2C1`; it adds a little more than it shows |
@@ -55,5 +55,4 @@ Found in the code, not in the manual: the bonus screen adds more than it shows, 
 
 ## Open questions
 
-- Does the C64 version have the arcade's second buggy? No routine for one was found; an encoding the search missed is possible.
-- Does the arcade's air-time and two-wheel scoring exist on the C64? No score was found in the jump or tip routines.
+- Banked bends (Zzap!64, the C64-Wiki): none found in the code.

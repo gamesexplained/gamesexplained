@@ -1,0 +1,476 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.sw-screen{display:block;width:100%;max-width:640px;margin:0 auto;border-radius:6px;background:#000}
+.sw-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:14px 0 0}
+.sw-bar button,.sw-bar select{padding:7px 13px;font-size:14px}
+.sw-bar button[aria-pressed="true"]{background:var(--btn-on-bg);color:var(--btn-on-ink);border-color:var(--btn-on-line)}
+.sw-stat{text-align:center;font-size:15px;min-height:3.2em;margin:12px auto 0;max-width:640px;color:var(--ink)}
+.sw-shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.sw-shots img{width:100%;image-rendering:pixelated;display:block;border-radius:6px}
+.sw-table{border-collapse:collapse;width:100%;font-size:15px}
+.sw-table th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-mute)}
+.sw-table th,.sw-table td{padding:7px 10px 7px 0;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+.sw-scroll{overflow-x:auto}
+.sw-pic{image-rendering:pixelated;background:#706deb;border-radius:4px;display:block}
+.sw-cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.sw-cast figure{margin:0;font-size:13px;line-height:1.4}
+.sw-cast canvas{width:100%;margin-bottom:6px}
+.sw-tape{display:flex;gap:4px;flex-wrap:wrap}
+.sw-cell{width:62px;height:58px;border:2px solid transparent;border-radius:6px;display:flex;align-items:center;justify-content:center;background:#706deb;opacity:.35}
+.sw-cell.sw-in{opacity:1;border-color:#c25a00}.sw-cell.sw-hit{box-shadow:0 0 0 3px #fff,0 0 0 6px #c25a00}
+.sw-tapes{display:grid;gap:6px}.sw-row{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:center;font-size:13px}
+.sw-row canvas{width:100%;image-rendering:pixelated;border-radius:4px}
+.sw-range{width:100%}
+@media(max-width:560px){.sw-narrow tr{display:flex;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line-soft)}.sw-narrow td{border:0}.sw-narrow tr:first-child{display:none}.sw-narrow .sw-att{flex-basis:100%}#sw-hard td{white-space:nowrap}#sw-hard td span{display:none!important}.sw-row{grid-template-columns:1fr}.sw-cell{width:50px;height:48px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">A finished boss that never appears, an extra life that is switched off by one byte, and a gun that can shoot holes in the program.</p>
+</header>
+<main class="wrap">
+<section id="boss">
+  <p class="fig">01 · Cut content</p>
+  <h2 class="t">Secret: a whole third boss is on the disk, and no wave sends it</h2>
+  <p class="lede">The gunship and the giant tank take turns at the end of the waves. There is a third boss that nobody has met in play.</p>
+  <div class="plate" id="sw-cutboss"><canvas class="sw-screen" width="320" height="232" role="img" aria-label="The game's screen"></canvas><div class="sw-bar"><button type="button" data-go="x" aria-pressed="false">Show it again</button><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div><p class="sw-stat" aria-live="polite">Loading the game…</p><p class="cap">The end of wave 1 with the third boss in place of the gunship. Its three parts are made from the game's own records and flown by the game's own routine. The helicopter cannot be hurt.</p></div>
+  <p>It has the head of the goose on a body of two balls, the same balls that carry clouds in later waves. Its parts are described in <code>record_cut_boss</code>, right behind those of the tank, and its behaviour is complete in <code>update_cut_boss</code>. It flies in, moves to and fro, and every 80 frames fires an aimed shot and a bouncing bomb.</p>
+  <p>The routine does one thing that the other bosses do not: it holds the helicopter at one height, line 100, for as long as the boss is there. The boss flies at line 100 itself, so its aimed shots cross the sky at the same height too. That is more than <a href="graphics.html#screen">the eight sprites</a> can show side by side, and the one left over is the boss's head, which keeps vanishing.</p>
+  <p><code>start_boss</code> looks only at whether the wave is odd or even, and brings the gunship or the tank. It has no third case.</p>
+</section>
+<section id="crash">
+  <p class="fig">02 · A crash</p>
+  <h2 class="t">Bug: the helicopter's own bullet can break the game</h2>
+  <p class="lede">Now and then a bullet writes over the program instead of the sky.</p>
+  <div class="plate" id="sw-crash"><canvas class="sw-screen" width="320" height="232" role="img" aria-label="The game's screen"></canvas><div class="sw-bar"><button type="button" id="sw-cplay" disabled>▶ Play the game up to the crash</button><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div><p class="sw-stat" aria-live="polite">Loading the game…</p><p class="cap">A real game of seven and a half minutes, played with the joystick alone, that was going well. The first seven run fast, and the last fifteen seconds at normal speed.</p></div>
+  <p>The helicopter's bullets are drawn as characters in the sky. To rub one out again, the game keeps the address where it was drawn, in two halves. When <code>make_heli_bullet</code> creates a bullet, it marks the bullet as ready before the second half of its address is filled in.</p>
+  <p>The routine that draws the bullets runs on an interrupt, a signal that breaks into the program at a fixed point of every frame. Usually the main program has finished its work by then. In a crowded frame it has not, and the interrupt can fall between those two steps. It then finds a bullet whose address is half its own and half left over from earlier work. One frame later the game rubs the bullet out, and the leftover address points into the program itself.</p>
+  <p>What happens next depends on the byte that was hit. In this game it was the very instruction that fills in the address, so the following bullets went astray as well. One of them landed in <code>main_loop</code>, and three seconds later the processor met a byte that is not an instruction and stopped.</p>
+</section>
+<section id="gunfire">
+  <p class="fig">03 · Sound</p>
+  <h2 class="t">Bug: the players' guns make no sound of their own</h2>
+  <div class="plate"><div id="sw-guns"></div><p class="cap">Four shots of the helicopter. The first button is silent, as in the game.</p></div>
+  <p>Every shot does start a sound effect, number 10, which has its own eight pitches. A voice of the sound chip only starts a note when a certain bit, the gate, is set. The entry for this effect in <code>effect_wave</code> is <code data-nolink>$80</code>, which chooses noise and leaves the gate closed. All the other effects have it open.</p>
+  <p>The shot is not quite without effect. It takes a voice away from whatever was using it, so a burst of fire cuts explosions short. The explosion fades out at the pitch of the shot, which is all there is to hear of the gun.</p>
+</section>
+<section id="extra">
+  <p class="fig">04 · Lives</p>
+  <h2 class="t">Secret: the extra life at 50,000 points was written and then switched off</h2>
+  <div class="plate" id="sw-life"><canvas class="sw-screen" width="320" height="232" role="img" aria-label="The game's screen"></canvas><div class="sw-bar"><button type="button" data-go="off" aria-pressed="false">The game as it is</button><button type="button" data-go="on" aria-pressed="false">With the routine switched on</button><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div><p class="sw-stat" aria-live="polite">Loading the game…</p><p class="cap">The helicopter passes 50,000 points. Its spare lives are the little helicopters at the bottom right. It cannot be hurt here.</p></div>
+  <p>The main loop calls a routine for extra lives in every frame. The routine, <code>extra_lives</code>, is complete: it adds a life whenever a score passes a multiple of 50,000, up to three. In front of it stands a single extra instruction, <code>extra_lives_off</code>, which returns to the main loop at once.</p>
+  <p>Changing the byte at <code data-address>$676A</code> from <code data-nolink>$60</code> to <code data-nolink>$EA</code>, an instruction that does nothing, lets the routine run.</p>
+</section>
+<section id="permanent">
+  <p class="fig">05 · Upgrades</p>
+  <h2 class="t">Secret: ten tokens make double fire permanent, and fifteen the speed</h2>
+  <div class="plate" id="sw-permanent"><canvas class="sw-screen" width="320" height="232" role="img" aria-label="The game's screen"></canvas><div class="sw-bar"><button type="button" data-go="10" aria-pressed="false">With ten tokens</button><button type="button" data-go="5" aria-pressed="false">With five tokens</button><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div><p class="sw-stat" aria-live="polite">Loading the game…</p><p class="cap">A helicopter with double fire flies into a formation, loses a life and comes back firing. Double fire shows as bullets in pairs.</p></div>
+  <p>Losing a life takes away both upgrades. The game also counts every token a player has ever taken, in <code>pickups</code>, and a lost life does not touch that count. From the tenth token on, <code>apply_pickups</code> gives the player double fire in every frame, and from the fifteenth the speed as well.</p>
+  <p>For such a player the loss lasts a fiftieth of a second. The little gauge under the score fills as the count grows, which is the only sign the game gives. Ten tokens are ten finished geese, or five that were <a href="how-it-works.html#goose">broken in time</a>.</p>
+</section>
+<section id="ports">
+  <p class="fig">06 · Two players</p>
+  <h2 class="t">Bug: the title screen names the wrong joysticks for two players</h2>
+  <div class="plate"><img src="reference/title-two-players.png" alt="The title screen for two players: PORT 1 HELI, PORT 2 JEEP" class="sw-screen"><p class="cap">The title screen of a freshly loaded game with two players chosen.</p></div>
+  <p>The screen gives port 1 to the helicopter and port 2 to the jeep. Load the game and start with two players, and the stick in port 2 flies the helicopter.</p>
+  <p>A single player always uses port 2, so for a game with the jeep alone the program swaps the two ports and remembers that in <code>ports_swapped</code>. A start with two players never sets or clears it. After someone has played the jeep alone, the ports are swapped and the title screen is right. After a game with the helicopter alone it is wrong again.</p>
+</section>
+<section id="steer">
+  <p class="fig">07 · Bosses</p>
+  <h2 class="t">Secret: the jeep's joystick steers the gunship</h2>
+  <div class="plate" id="sw-gunship"><canvas class="sw-screen" width="320" height="232" role="img" aria-label="The game's screen"></canvas><div class="sw-bar"><span id="sw-jhold" style="display:contents"><button type="button" data-hold="0" aria-pressed="true">Jeep's stick at rest</button><button type="button" data-hold="4">Jeep's stick left</button><button type="button" data-hold="8">Jeep's stick right</button></span><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div><p class="sw-stat" aria-live="polite">Loading the game…</p><p class="cap">The boss of wave 1 with both players in the game. The helicopter keeps still, and neither player can be hurt. In the game the sky is black by now.</p></div>
+  <p>The gunship is meant to follow the helicopter's height, and with the jeep's stick at rest it does. The routine that chooses its direction, <code>move_gunship_height</code>, looks at the jeep's joystick afterwards and lets it have the last word: left sends the gunship up, and right sends it down.</p>
+  <p>So a jeep player who pushes right brings the boss down to the ground, and one who pushes left keeps it in the sky, where the jeep's angled shots reach it. The boss thinks again only once every 92 frames, nearly two seconds, so the stick has to be held.</p>
+</section>
+<section id="list">
+  <p class="fig">08 · Attacks</p>
+  <h2 class="t">Secret: the last three waves replay the attacks of waves 1, 3 and 4</h2>
+  <div class="plate"><div class="sw-tapes" id="sw-tapes"></div><p class="cap">The first twelve rows of <code>attack_list</code>, 17 attacks to a row. The first eight waves have a row each. The bars under the pictures show where waves 9, 10 and 11 read, and the faded rows are never reached.</p></div>
+  <p>Each of the first eight waves has a row of <a href="how-it-works.html#list">the attack list</a> to itself. The list goes on after them, with attacks for at least three waves more. Waves 9, 10 and 11 do not use those rows. Their entries in <code>attack_offset</code> point back into the rows of waves 1, 3 and 4.</p>
+  <p>Wave 9 therefore meets what wave 1 met, one place further on. Waves 10 and 11 start partway through the row of wave 3 and run on into that of wave 4. What makes the old attacks harder now is <a href="how-it-works.html#harder">the speed of the aimed shots</a>.</p>
+</section>
+<section id="turret">
+  <p class="fig">09 · Attacks</p>
+  <h2 class="t">Bug: once the turret is shot, the game believes it is still there</h2>
+  <div class="plate" id="sw-turretflag"><canvas class="sw-screen" width="320" height="232" role="img" aria-label="The game's screen"></canvas><div class="sw-bar"><button type="button" data-go="shoot" aria-pressed="false">Shoot the turret</button><button type="button" data-go="leave" aria-pressed="false">Let it leave</button><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div><p class="sw-stat" aria-live="polite">Loading the game…</p><p class="cap">Wave 4, with the turret sent again every second or so once it has gone. The helicopter cannot be hurt.</p></div>
+  <p>In waves 4 and 10 a turret can roll in from behind, one at a time. When it arrives the game sets a flag, <code>turret_out</code>, and clears it when the turret rolls away again. It forgets to clear the flag when the turret is destroyed.</p>
+  <p>The game then holds back every other turret until the flash that announces the boss. A player who shoots the first one is rid of them for the wave, and one who lets it leave may meet a second.</p>
+</section>
+<section id="end">
+  <p class="fig">10 · The ending</p>
+  <h2 class="t">Secret: the reward for finishing is 303,000 points</h2>
+  <div class="plate" id="sw-ending"><canvas class="sw-screen" width="320" height="232" role="img" aria-label="The game's screen"></canvas><div class="sw-bar"><button type="button" data-go="x" aria-pressed="false">Finish the game again</button><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div><p class="sw-stat" aria-live="polite">Loading the game…</p><p class="cap">The last boss, the end of wave 11 and what follows.</p></div>
+  <p>After each wave a bonus screen turns the seconds a player has survived into points, 100 for each. After wave 11 <code>show_bonus</code> sets the time to 3,030 seconds first. It counts them down like any others, and the title screen returns. There is no closing picture or message.</p>
+</section>
+<section id="leftovers">
+  <p class="fig">11 · Leftovers</p>
+  <h2 class="t">Secret: the word "SILKWIND" stands in front of the program</h2>
+  <p>In front of the program, where only somebody reading memory would find it, is the name <code data-nolink>"SILKWIND"</code>, in quotation marks (<code data-address>$0806</code>). A few bytes on is a small routine, never called, that receives a program over a cable from another computer, the way professional teams sent each new version from the machine they wrote it on to a C64.</p>
+  <p>The unused pictures are on <a href="graphics.html#unused">the Graphics tab</a>.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/c64-machine.js"></script>
+<script src="../../lib/c64-screen.js"></script>
+<script>
+/* sw-game */
+// Scenes run by the game's own code on the bytes of its listing (lib/c64-machine.js). A scene
+// starts from the cold start, passes the title with the fire button and is then set up through the
+// game's own variables. Joystick bits: 1 up, 2 down, 4 left, 8 right, 16 fire.
+const silk = {
+  // the first pass of wave n (0 to 10); who: 'heli', 'jeep' or 'both'
+  start(ram, n, who) {
+    const m = new C64Machine.Machine({ ram: ram.slice(), pc: 0x0920, port: { dir: 0x2F, data: 0x35 }, cia: true });
+    m.runFrames(60);
+    if (who !== 'heli') { m.joy = who === 'both' ? 0x17 : 0x1D; m.runFrames(8); m.joy = 0x1F; m.runFrames(8); }
+    m.joy = 0x0F; m.runFrames(8); m.joy = 0x1F; m.runFrames(20);
+    if (n) {                                        // start_level for wave n, WAVE counted in BCD
+      m.hooks[0x1105] = () => { delete m.hooks[0x1105]; m.ram[0xFF] = n; m.ram[0x5E01] = n > 8 ? n + 7 : n + 1; m.cpu.pc = 0x0FE9; return true; };
+      m.runFrames(30);
+    }
+    return m;
+  },
+  // a routine left out: it returns at once
+  skip(m, a) { m.hooks[a] = () => { const c = m.cpu; c.sp = (c.sp + 2) & 0xFF; c.pc = ((m.ram[0x100 + c.sp] << 8 | m.ram[0x100 + ((c.sp - 1) & 0xFF)]) + 1) & 0xFFFF; return true; }; },
+  // f before each pass of main_loop's work ($1121, once a frame). f may return the address of a
+  // routine of the game's, which is then called with { x, y } from m.regs before the pass
+  each(m, f) {
+    let back = false;
+    m.hooks[0x1121] = () => {
+      if (back) { back = false; return false; }
+      const a = f(m), c = m.cpu;
+      if (!a) return false;
+      if (m.regs) { c.x = m.regs.x || 0; c.y = m.regs.y || 0; }
+      c.push(0x11); c.push(0x20); c.pc = a; back = true;
+      return true;
+    };
+  },
+  put(m, a, v) { m.ram[a] = v; },
+  stick(m, bits, port) { if (port === 1) m.joy1 = 0x1F & ~bits; else m.joy = 0x1F & ~bits; },
+  x: (m, i) => m.ram[0x340 + i] | (m.ram[0x372 + i] & 1) << 8,
+  y: (m, i) => m.ram[0x359 + i],
+  type: (m, i) => m.ram[0xA9F + i],
+  find(m, ...t) { for (let i = 1; i < 25; i++) if (t.includes(m.ram[0xA9F + i])) return i; return 0; },
+  safe(m) { this.skip(m, 0x502E); },                 // lose_life: nobody can be hurt
+  calm(m) { m.ram[0x7DA4] = 1; },                    // waves_stopped: no attacks
+  clear(m) { for (let i = 3; i < 25; i++) m.ram[0xA9F + i] = m.ram[0x359 + i] = 0; m.ram[0x7D92] = m.ram[0x7D93] = 0xFF; },   // an empty sky
+  // the stick that takes the helicopter towards a place on the screen
+  steer(m, x, y) {
+    const dx = x - this.x(m, 1), dy = y - this.y(m, 1);
+    return (dy < -2 ? 1 : dy > 2 ? 2 : 0) | (dx < -3 ? 4 : dx > 3 ? 8 : 0);
+  },
+};
+// end of sw-game
+/* sw-perm */
+// The helicopter, with double fire and a count of tokens, flies into a formation without firing,
+// loses a life, and fires again when it is back.
+function permanent(ram, tokens) {
+  const m = silk.start(ram, 0, 'heli');
+  let n = 0, back = 0;
+  m.lost = false;
+  silk.each(m, () => {
+    if (!n++) { silk.clear(m); m.ram[0x4497] = tokens; m.ram[0x2F1F] = 1; m.ram[0x4F16] = 3; }
+    m.ram[0x7DB2] = 255; m.ram[0x4771] = 64;
+    const dead = silk.type(m, 1) !== 1;
+    if (dead) { m.lost = true; back = 0; } else back++;
+    if (!m.lost && n > 130 && m.ram[0x7D92] === 0xFF && !silk.find(m, 0x30)) { m.ram[0x7D92] = 1; m.ram[0x7D8E] = 1; m.ram[0x7D96] = 5; m.ram[0x7D9A] = 3; }
+    const t = silk.find(m, 0x30);
+    if (!m.lost) silk.stick(m, t ? silk.steer(m, 150, silk.y(m, t)) : silk.steer(m, 80, 115) | (n < 130 && n & 2 ? 16 : 0));
+    else { if (t && silk.x(m, t) < 200 && back < 5) silk.clear(m); silk.stick(m, silk.steer(m, 80, 115) | (n & 2 ? 16 : 0)); }
+    return 0;
+  });
+  return m;
+}
+// end of sw-perm
+/* sw-turret */
+// Wave 4's turret attack sent again and again. shoot: bomb the turret as soon as it has opened;
+// otherwise keep out of its way until it leaves. m.tries counts the turrets sent in vain.
+function turret(ram, shoot) {
+  const m = silk.start(ram, 3, 'heli');
+  let n = 0, wait = 0;
+  m.tries = 0; m.seen = 0; m.shot = false;
+  silk.safe(m);
+  silk.each(m, () => {
+    if (!n++) silk.clear(m);
+    m.ram[0x7DB2] = 255; m.ram[0x4771] = 64;
+    const t = silk.find(m, 0x21, 0x22, 0x23, 0x24, 0x25);
+    if (t && !m.on) m.seen++;
+    if (!t && m.on && m.ram[0x6F5B]) m.shot = true;
+    m.on = !!t;
+    wait = t || silk.find(m, 0x0D) ? 0 : wait + 1;
+    if (wait === 60) { if (m.ram[0x6F5B]) m.tries++; m.ram[0x7D92] = 18; m.ram[0x7D8E] = 1; m.ram[0x7D96] = 1; wait = 0; }
+    const aim = shoot && t && silk.type(m, t) === 0x23;
+    silk.stick(m, aim ? silk.steer(m, 40, 168) | (n & 2 ? 16 : 0) : silk.steer(m, 200, 100));
+    return 0;
+  });
+  return m;
+}
+// end of sw-turret
+/* sw-cut */
+// The three records of the boss that the game never spawns, spawned at the end of wave 1 in place
+// of the gunship: the game still has the routine that flies them (update_cut_boss, type $3F).
+function cutBoss(ram) {
+  const m = silk.start(ram, 0, 'heli');
+  let n = 0;
+  silk.safe(m);
+  silk.each(m, () => {
+    if (!n++) silk.clear(m);
+    m.ram[0x4771] = 64; silk.calm(m);
+    silk.stick(m, silk.steer(m, 60, 100));
+    if (n >= 30 && n < 33) { m.regs = { x: 20 + n - 30 }; return 0x5FD6; }     // spawn record 20, 21, 22
+    return 0;
+  });
+  return m;
+}
+// end of sw-cut
+/* sw-ghost */
+// A real game replayed: the moves of joystick 2, one for every 12 frames, that end in the crash.
+// The machine is set as the game's loader leaves it, since the game's random numbers follow it.
+const MOVES = 'RSQRVRaUQVaGaZYQZUUVSSSSWRZGaSVWYYUUQUSQQZRYESSQSQQWIAFWSRaYZSRRYIQYZYWWYYSWUWQQSUQYaAYYQQQWaZYQRCQSYRRaWSFZQSWZZUUVUVZSRQUaVUYYRRVQVQRUWSRaSKRYYaVQRQaQQURRQQZVSaYVQaSVUJQGUZQAQVYFQVWQQWWQRaSRSWRWRQRRaSZSQFSSQQEYQVVFARZYRRUKSKUSSRQaaQQUUZYYQYWVZJZRWJUWWZQGWQWSRYAUWWZRQZURUSWWVSYQaVSRZVYURQVQWaZaSIaaSSQRWQQaQRYaWISaYKRQWaUUSUaQYaZaaaQUWaWUUWWQZQKaRUWaZVVQYZBRZWQSYQQVUSYaGSSQaWWQQWVQKSRQaQQQaYAZVRQUYaQUWRSaQUYaVVYYUQZQQWZWWQCSUGZWAaQQQQYUUUVQQaVWYUYaaQQRRYQQQWUUFaWQSZVRYRZQBQSAFCEUVQCCQQSQQVWCZRYUZBQZSVYUUVWRaCQQQZSWUQQJASWGZZUUJRUWAVZFZWAQQWaACUYVYUYZVQSSWFSUSASYQWWSSFBZVaBZVQRAIURQASRaYJSSWaWCWQRRaaZQUVQQVQWaRWaRUQRVQYZQaaQQWVQWZaVVQAQWaUVUWKVZWZUQBVRZWBRQRWYQSQaQWSZUQQFUURYSUYVZRUSSVRaaQWQAQZBQaRWSKZQRWRaEWaSaEWUVYRRaJZZWQWSWQaFZRUFZaaWVVVSQVYWSYQVaZRSQSUSQEUZQYaWWUZQRYVJQSSSQQQSaYQAYZSYVYZYVIQUZRQQVQaRWSQUYSUVQZIWaaZRBaQWWQUSWWIIWIWQYaYRYSaYQaASKUJVQUUUYUBWRaVVQUZQWEWRQUSSRaUUUQQACUUUUaWUaUYYURaZVSQQUZVQRWQRRYZRZaKWYUQWRURVaVQUQGQRRZYQQQQZYVZVURUaQAWaGWSaUQWYSYWUVVSSQYaUSZQJaUaSFSYQZCSVSQRYQQSZWRQWVVYSWRYBUYSZVZUQUQRVWaVUUSYWWSUWZYIUVYZZRVAWaQSZRAQVYUZWUQQVRZQYaJRYBCVEBAYVUSQUUVYSaWUYZFYVRWSSQSRUQUQQVVRUQaaGUAQQVKVYSZYRZZRQYYBWYVVZWVWQUZZQUaVAaWZSSaRWVZZYVQaQWWRZVQVVQYQSWWASUVFQYQSYZKYYVYaRaSaKYWUWRVSWQQaZZaVQQSQSQVSYQQYQVZVaFVYYZAVQYWVSQWWFVUaaWaZaQVQWYRQQQYGWVSGRQBaRUGWQVZaQVQQRaVRUGYSVSaUWQUCRWQQWQWRVZJWQaUWSVYJQZSYZQUBSWIGQSWUWRQYZQQZQaUZRUQSYRFVaUSUaYQaWVWRGRaZSZYAaKSRKQWVQWSaWURQRQaVZQaUYZZZYRWaJSQaaQZYRQQSCUWUQRSQUYaRQWVYaZARWRFVZZVQaQRUUQWSZVUVaSQaQQWYVIWYUVRFAAZYZZaSRYSQaQaFWIYUQIZYZaaaaSQQWWQZYYQaQWUaYSYSYVQCWVWUVZZQVQIZUWUQVVZQQaRSUEQZSWYVWWIQIQYZRUQURYQWaUUKQSRWYYQaSIWUQQZQVVBYUWWZFQRQBQSQSRVQQZWSaYFUZGKUEVRASZYEQWQZBYGRSQZZRRWQKaWSVQVYQQRaWUWYSaaQUaQRWBUQQWYWQVQZaVRaWYBWVSQZRYRQSVSUZaWWYaaFQQWYaYQUARRWSSQEQQUAaYSQaYRQIaWVVUUFGWQQRQaAVQVUVRRZSWZaRQRSBQRaWQCUQVVSSaWSaUUWVVGaYUQQaSaUaUZaUSKVVJRYaZQZQWUVQRRWWWUSaYRVYUaQWWYZaVQUQaWaURZJVZQQWWYUQZZRYRQVZZZYGYQVSUVaQSSYYYRQ', KEYS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef';
+function ghost(ram) {
+  const m = new C64Machine.Machine({ ram: ram.slice(), pc: 0x0920, port: { dir: 0x2F, data: 0x15 }, cia: false, dma: true });
+  m.cpu.sp = 0xF8; m.cpu.a = 11; m.cpu.p = 0x26; m.cmp = 234; m.latch = 5; m.enable = 1;
+  m.vic.set([0x70, 0x78, 0x1D, 0x89, 0x45, 0x8C, 0xA9, 0x8C, 0xE3, 0x8C, 0x17, 0x8C, 0xCF, 0, 0xE6, 0, 0, 0, 0xEA, 0, 0, 0xFF, 0xD0, 0, 0x19, 0, 1, 0, 0xFF, 0, 0xE2, 0, 0, 0, 11, 12, 3, 1, 0, 5, 12, 5, 5, 5, 5, 7, 9]);
+  for (const [j, n] of [[0x1F, 60], [0x1F, 6], [0x1F, 4], [0x0F, 6], [0x1F, 10]]) { m.joy = j; m.runFrames(n); }
+  return m;
+}
+const move = (m, i) => { m.joy = 0x1F & ~KEYS.indexOf(MOVES[i]); };
+// end of sw-ghost
+/* sw-guns */
+// The firing effect alone, four shots: as the game has it, and with the gate bit set in its entry
+// of effect_wave ($4B61)
+function createGuns(D, C64Cpu) {
+  const mem = new Uint8Array(0x10000), sid = new Uint8Array(25);
+  let writes = [], on = false, n = 0;
+  const cpu = new C64Cpu.CPU(mem, { port: 0x35, io: { read: (a) => mem[a],
+    write: (a, v) => { if (a >= 0xD400 && a <= 0xD418) { sid[a - 0xD400] = v; writes.push(a - 0xD400, v); } else mem[a] = v; } } });
+  return {
+    init(t) { mem.set(D.bytes, 0x4AE7); if (t) mem[0x4B61] |= 1; sid.fill(0); writes = []; n = 0; on = true; },
+    stop() { on = false; for (const r of [4, 11, 18]) { sid[r] = 0; writes.push(r, 0); } },
+    play() {
+      if (n) writes = [];
+      if (!on) return;
+      if (n % 17 === 0 && n < 68) cpu.call(0x4B78, { a: 10, x: 0, y: 0 }, { maxSteps: 2000 });
+      cpu.call(0x4BCA, {}, { maxSteps: 2000 });
+      if (++n > 110) this.stop();
+    },
+    playing: () => on, sid, get writes() { return writes; },
+  };
+}
+// end of sw-guns
+/* sw-life */
+// The helicopter's score crosses 50,000 as it shoots down a formation. on: the RTS in front of
+// extra_lives ($676A) replaced by a NOP.
+function life(ram, on) {
+  const m = silk.start(ram, 0, 'heli');
+  let n = 0;
+  silk.safe(m);
+  silk.each(m, () => {
+    if (!n++) { silk.clear(m); m.ram[0x66CF] = 0x04; m.ram[0x66CE] = 0x92; m.ram[0x4F16] = 1; if (on) m.ram[0x676A] = 0xEA; }
+    m.ram[0x7DB2] = 255; m.ram[0x4771] = 64;
+    if (m.ram[0x7D92] === 0xFF && n > 50 && m.ram[0x66CF] < 5) { m.ram[0x7D92] = 1; m.ram[0x7D8E] = 1; m.ram[0x7D96] = 5; m.ram[0x7D9A] = 3; }
+    const t = silk.find(m, 0x30, 0x31);
+    silk.stick(m, silk.steer(m, 70, t ? silk.y(m, t) : 110) | (t && n & 2 ? 16 : 0));
+    return 0;
+  });
+  return m;
+}
+// end of sw-life
+/* sw-gunship */
+// The gunship at the end of wave 1 with both players in: the helicopter holds the middle of the
+// sky and the page holds the jeep's joystick (m.hold).
+function gunship(ram) {
+  const m = silk.start(ram, 0, 'both');
+  let n = 0;
+  m.hold = 0;
+  silk.safe(m);
+  silk.each(m, () => {
+    if (!n++) silk.clear(m);
+    m.ram[0x4771] = 64;
+    if (n < 30) silk.calm(m);
+    if (n === 30) { m.ram[0x7DA4] = 0; m.ram[0x0A34] = 0; }     // the landscape has stopped: the game sends the boss
+    silk.stick(m, silk.steer(m, 60, 110)); silk.stick(m, m.hold, 1);
+    return 0;
+  });
+  return m;
+}
+// end of sw-gunship
+/* sw-end */
+// The end of wave 11: its boss destroyed, the bonus counted and the title.
+function ending(ram) {
+  const m = silk.start(ram, 10, 'heli');
+  let n = 0;
+  silk.safe(m);
+  silk.each(m, () => {
+    if (!n++) silk.clear(m);
+    m.ram[0x4771] = 64;
+    if (n < 20) silk.calm(m);
+    if (n === 20) { m.ram[0x7DA4] = 0; m.ram[0x0A34] = 0; }
+    const g = silk.find(m, 0x08);
+    silk.stick(m, silk.steer(m, 80, g ? silk.y(m, g) + 8 : 110) | (g && silk.x(m, g) < 300 && n & 2 ? 16 : 0));
+    return 0;
+  });
+  return m;
+}
+// end of sw-end
+/* sw-draw */
+// A sprite shape from the listing's bytes in the game's colours: every sprite is multicolour, with
+// white and black shared and one colour of its own. parts: [[shape, x, y, colour], ...]
+function shapes(ctx, ram, parts, x, y, s) {
+  for (const [n, dx, dy, c] of parts) C64.drawSpriteMC(ctx, ram.subarray(0xC000 + n * 64, 0xC03F + n * 64), x + dx * s, y + dy * s, s, C64.PAL[c], C64.PAL[1], C64.PAL[0]);
+}
+// end of sw-draw
+/* sw-names */
+// The attacks by number: name, and the picture of one of its enemies as [shape, x, y, colour]
+const ATTACKS = [
+  ['Landmine', [[0xA4, 0, 0, 12]]], ['Helicopter formation', [[0x8E, 0, 0, 5]]], ['Rocket launcher', [[0x80, 0, 0, 12]]],
+  ['Gun truck', [[0x86, 0, 0, 12]]], ['Landmine', [[0xA4, 0, 0, 12]]], ['Armoured dome', [[0x8A, 0, 0, 9], [0x8B, 24, 0, 9]]],
+  ['Hopping gunners', [[0xB4, 0, 0, 5]]], ['Cruise missile', [[0xBA, 0, 0, 11], [0xBB, 24, 0, 11]]],
+  ['Gun on a parachute', [[0x87, 0, 12, 11], [0x88, 0, 0, 1]]], ['Cruise missiles', [[0xBA, 0, 0, 11], [0xBB, 24, 0, 11]]],
+  ['Walking robot', [[0xBC, 0, 0, 12], [0xBD, 0, 18, 12]]], ['Green gun (unused)', [[0x84, 0, 0, 15]]],
+  ['Ringed gyrocopter', [[0xAB, 0, 0, 5]]], ['Carrier ball', [[0xCC, 0, 0, 12]]], ['Landmine', [[0xA4, 0, 0, 12]]],
+  ['Ringed gyrocopter', [[0xAB, 0, 0, 5]]], ['Diving helicopter', [[0xE3, 0, 0, 11]]], ['Carrier ball', [[0xCC, 0, 0, 12]]],
+  ['Opening turret', [[0xD2, 0, 0, 13]]],
+];
+// end of sw-names
+/* sw-ui */
+// The listing, fetched once for every widget of the page, and the frame a scene is shown in: a
+// canvas for the game's screen, buttons with data-go and a line of text.
+const LISTING = globalThis.C64 ? C64.load('listing.json') : Promise.reject(new Error('open the page from the built site'));
+LISTING.catch(() => {});
+function near(el, f) {
+  if (!('IntersectionObserver' in window)) return f();
+  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); f(); } }, { rootMargin: '500px' });
+  io.observe(el);
+}
+// make(ram, go) builds the machine for a button; tell(machine, frames, go) returns the line of text,
+// or [text, true] to stop there; after(machine) draws over the picture
+function stage(id, o) {
+  const box = document.getElementById(id), cv = box.querySelector('canvas'), stat = box.querySelector('.sw-stat');
+  const buttons = [...box.querySelectorAll('[data-go]')];
+  const api = { box, view: null, ram: null, go: null, play };
+  function play(go) {
+    api.go = go;
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.go === go)));
+    let last = '';
+    api.view.show(o.make(api.ram, go), { onFrame: (m, n) => {
+      const t = o.tell(m, n, go), s = Array.isArray(t) ? t[0] : t;
+      if (s !== last) stat.textContent = last = s;
+      if (o.after) o.after(m, api);
+      return Array.isArray(t) && t[1];
+    } });
+  }
+  buttons.forEach((b) => b.addEventListener('click', () => { if (api.view) play(b.dataset.go); }));
+  near(box, () => LISTING.then((L) => {
+    api.ram = L.ram;
+    api.view = C64Screen.attach(cv, { crop: [32, 20, 320, 232], sound: box.querySelector('[data-sound]') });
+    if (o.ready) o.ready(api, L);
+    play(o.first);
+  }).catch((e) => { stat.textContent = 'The game\'s data did not load: ' + e.message; }));
+  return api;
+}
+// end of sw-ui
+
+const $ = (i) => document.getElementById(i);
+stage('sw-cutboss', { first: 'x', make: (ram) => cutBoss(ram), tell: (m, n) => n < 40 ? 'Something comes in from the right.' : ['The third boss.', n > 1500] });
+stage('sw-life', { first: 'on', make: (ram, go) => life(ram, go === 'on'), tell: (m, n, go) => {
+  const s = m.ram[0x66CF] >> 4, past = m.ram[0x66CF] >= 5, score = [m.ram[0x66CF], m.ram[0x66CE]].map((b) => b.toString(16).padStart(2, '0')).join('').replace(/^0+/, '') + '00';
+  const spare = (m.ram[0x4F16] & 3) - 1;
+  return [score.replace(/(\d)(?=(\d{3})+$)/g, '$1,') + ' points, ' + (spare ? 'one spare life' : 'no spare life') + '.' + (past ? (spare ? ' The extra life has arrived.' : ' Nothing happens.') : ''), n > 420];
+} });
+stage('sw-permanent', { first: '10', make: (ram, go) => permanent(ram, +go), tell: (m, n) => [!m.lost ? 'Double fire is on.' : silk.type(m, 1) !== 1 ? 'A life is lost.' : m.ram[0x2F1F] ? 'Back, and double fire is still on.' : 'Back with a single gun.', n > 640] });
+stage('sw-turretflag', { first: 'shoot', make: (ram, go) => turret(ram, go === 'shoot'), tell: (m, n, go) => {
+  if (m.shot) return ['The turret is shot. Turrets sent since, in vain: ' + m.tries + '.', m.tries > 7];
+  return [m.on ? 'Turret number ' + m.seen + ' is here.' : m.seen ? 'It has left. The next one is on its way.' : 'The first turret is on its way.', m.seen > 3];
+} });
+{
+  const s = stage('sw-gunship', { first: 'x', make: (ram) => { const m = gunship(ram); m.hold = 0; return m; }, tell: (m) => {
+    const g = silk.find(m, 0x08);
+    return g ? (m.hold === 4 ? 'The jeep pushes left: the gunship goes up.' : m.hold === 8 ? 'The jeep pushes right: the gunship goes down.' : 'The jeep\'s stick is at rest: the gunship looks for the helicopter.') : 'The gunship is on its way.';
+  } });
+  $('sw-jhold').addEventListener('click', (e) => { const b = e.target.closest('[data-hold]'); if (b && s.view && s.view.machine) { s.view.machine.hold = +b.dataset.hold; [...$('sw-jhold').children].forEach((x) => x.setAttribute('aria-pressed', String(x === b))); } });
+}
+stage('sw-ending', { first: 'x', make: (ram) => ending(ram), tell: (m, n) => {
+  if (m.ram[0xFF] < 11) return 'The last gunship.';
+  const t = [m.ram[0x66CF], m.ram[0x66CE]].map((b) => b.toString(16).padStart(2, '0')).join('').replace(/^0+/, '');
+  if (!m.before) m.before = +t; return t ? 'The bonus so far: ' + String((+t - m.before) * 100).replace(/(\d)(?=(\d{3})+$)/g, '$1,') + ' points.' : ['The title screen.', n > 2300];
+} });
+near($('sw-crash'), () => LISTING.then((L) => {
+  const box = $('sw-crash'), stat = box.querySelector('.sw-stat'), btn = $('sw-cplay'), LIVE = 1853, STOP = 722;
+  const view = C64Screen.attach(box.querySelector('canvas'), { crop: [32, 20, 320, 232], sound: box.querySelector('[data-sound]') });
+  view.show(ghost(L.ram), { onFrame: () => true });
+  stat.textContent = 'The start of the game.'; btn.disabled = false;
+  const score = (m) => [m.ram[0x66CF], m.ram[0x66CE]].map((b) => b.toString(16).padStart(2, '0')).join('').replace(/^0+(?=.)/, '') + '00';
+  btn.onclick = () => {
+    btn.disabled = true;
+    const m = ghost(L.ram); let i = 0;
+    const chunk = () => {
+      const t0 = performance.now();
+      while (i < LIVE && performance.now() - t0 < 40) { move(m, i++); m.runFrames(12); }
+      stat.textContent = 'Wave ' + (m.ram[0xFF] + 1) + ', ' + Math.round(100 * i / LIVE) + '% of the way: ' + score(m) + ' points';
+      if (i < LIVE) return setTimeout(chunk, 0);
+      move(m, i);
+      view.show(m, { onFrame: (_, n) => {
+        if ((n + 1) % 12 === 0) { i++; if (i < MOVES.length) move(m, i); }
+        const hurt = m.ram[0x6E8A] !== 0x3C;
+        stat.textContent = n + 1 >= STOP ? 'The processor has stopped. The picture stands still.' : hurt ? 'A bullet has just written over the program.' : 'Wave ' + (m.ram[0xFF] + 1) + ': ' + score(m) + ' points. All is well.';
+        if (n + 1 >= STOP) { btn.disabled = false; btn.textContent = '▶ Play it again'; return true; }
+        return false;
+      } });
+    };
+    chunk();
+  };
+}).catch((e) => { $('sw-crash').querySelector('.sw-stat').textContent = 'The game\'s data did not load: ' + e.message; }));
+LISTING.then((L) => {
+  const ram = L.ram;
+  for (let r = 0; r < 12; r++) {
+    const row = document.createElement('div'), c = document.createElement('canvas');
+    row.className = 'sw-row'; row.innerHTML = '<span>' + (r < 8 ? 'Wave ' + (r + 1) : 'never used') + '</span>'; row.append(c); $('sw-tapes').append(row);
+    const x = C64.canvas(c, 17 * 50, r === 2 || r === 3 ? 74 : r === 0 ? 60 : 46); x.fillStyle = '#706deb'; x.fillRect(0, 0, 850, 46);
+    if (r > 7) x.globalAlpha = 0.35;
+    for (let k = 0; k < 17; k++) { const p = ATTACKS[ram[0x7C4D + r * 17 + k]][1]; shapes(x, ram, p, k * 50 + (p.some((q) => q[1]) ? 1 : 13), p.some((q) => q[2]) ? 3 : 12, 1); }
+    for (const w of [8, 9, 10]) for (let k = 0; k < 14; k++) { const at = ram[0x7DAA + w] + k; if (Math.floor(at / 17) !== r) continue; const X = at % 17 * 50, Y = 48 + (w === 10 ? 14 : 0); x.fillStyle = w === 10 ? '#1f5fa8' : '#c25a00'; x.fillRect(X, Y, 50, 12); if (!k || at % 17 === 0) { x.fillStyle = '#ffffff'; x.font = 'bold 11px sans-serif'; x.fillText('wave ' + (w + 1), X + 4, Y + 10); } }
+  }
+  C64Sid.mount($('sw-guns'), { driver: createGuns, data: { bytes: ram.slice(0x4AE7, 0x4BFC) }, tunes: ['As the game has it (silent)', 'With the gate open'], bounce: false, message: 'Choose one to fire.' });
+}).catch(() => {});
+</script>

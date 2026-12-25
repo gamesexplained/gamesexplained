@@ -206,6 +206,25 @@ between music and effects, `K` cycles the keys collected and `Q` quits.
   in variable 23 once variable 28 is over 19, and the 21st hides 14 of
   the lair's objects, sensor 7 among them, and runs object 215. Shared
   object 216 (six callers) prints TREASURE FOUND and adds 37,500.
+- **What the spirits look like.** 142-144 are a bat (a triangle and two
+  ears), 145/165/166 a rat (nose, body and a line for its tail), and
+  170/172/173 a ghost (a flat sheet and two eyes). Four areas have the
+  bat, four the rat and 11 the ghost; area 26 has all three. The
+  Courtyard's 49 is one flat triangle at height 63.
+- **The dragon** is the lair's objects 6, 9-18, 20 and 23. Only object 9,
+  the upper half of the head, has a script, so a rock counts there and
+  not on the eyes (17, 18), horns (12, 13), fangs (10, 11), jaw (14-16),
+  mouth (23), neck (20) or back (6). `test_creatures.js` throws the rocks
+  on the port: none counts with 19 destroyed or in an eye, and 21 in the
+  face hide it. Its body stands in the gap between the walls 4 and 5, in
+  front of the door 1 to the Magister's entrance 216, the only script
+  that leads between that room's walls 2 and 9; the lair's other door
+  (3) and the Passage lead to the strip beyond wall 2.
+- **The view flashes while a sensor is active.** `$7355` counts 10 CIA
+  ticks round (`COMMON_IRQ_SOURCE_DISPATCHER`): for two the view's cells
+  hold the area's own colours, for four `$78` and for four `$82`
+  (`$735B-$735C`), so the picture changes colour six times a second
+  until the area's last sensor is destroyed.
 - **Score**, 24 bits at `$2442-$2444`, added only through
   `ADD_SCORE_U24` (`$6FBD`). Each key collected adds 125,000 (`$70EE`).
   The first visit to each area adds 17,500, through script opcode `$12`
@@ -469,6 +488,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### graphics.html
 
+- `test_creatures.js` puts the player of the Play tab's port in front of every spirit in its room, twice, and compares the page's drawing with the game's own buffer: the same objects, and 97.7 % of the pixels over 42 views, the others at the faces' edges.
 - The disk's own bytes, recorded in VICE with the picture up and drawn as the video chip draws them.
 
 ### how-it-works.html

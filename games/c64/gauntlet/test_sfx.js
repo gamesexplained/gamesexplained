@@ -15,7 +15,7 @@ const { createSfxDriver } = g.run(page, 'gx-sfx', 'createSfxDriver');
 const mm = g.read(page).match(/const SFX = (\{.*?\});/);
 if (!mm) { console.error('no SFX data'); process.exit(1); }
 const SFX = JSON.parse(mm[1]);
-const L = g.listing();
+const L = g.listing('parts/game/listing.json');
 let bad = 0, frames = 0;
 const fail = (...w) => { if (bad++ < 10) console.log('DIFFERS', ...w); };
 for (const [base, hex] of SFX.regions) {

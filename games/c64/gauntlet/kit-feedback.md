@@ -44,3 +44,25 @@ A note in `60-verify` that the independent checker should write each verdict to 
 
 - `scan_find.py` found every page used, including a Commodore User preview whose words only the text layer held well enough to search. Leaf-to-page offsets varied: leaf+1 in most scans, leaf-7 in Computer & Video Games 66, and no printed number at all on two advertisements and one review. The skill's "usually" was right; reading the number off the image was needed every time.
 - No kit change.
+
+## The Play tab (24 December 2026)
+
+What helped, by name: `70-minisite/play.md`, "A whole game, checked against
+its own code": the lockstep was the first thing built and found every error
+but the pictures'. `15-parts`, `--adopt`: the title program became a part in
+one command. `games/c64/uridium/port`: its page machine, packer and tests were
+the pattern for all of this port's.
+
+What fell short:
+
+- `kit/scripts/parts.py add --adopt` says to take `video` and `coverage` out of
+  `game.json`, and leaves the pages' `C64.load('listing.json')`, the tests'
+  `g.listing()` and every bare address chip, which now open the first part's
+  source, to be found by hand. They were found by searching for `listing.json`.
+- A routine's comment that says what it is meant to do reads as right at every
+  check made by reading. The three slips above were behind such comments, in a
+  listing sampled and twice audited in part. The lesson says how to look.
+
+Changed in the kit: a lesson only.
+
+Maintainer asks: none.

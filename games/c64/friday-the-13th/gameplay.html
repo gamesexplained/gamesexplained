@@ -85,6 +85,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .ft-log{list-style:none;margin:0;padding:8px 10px;font-size:13px;line-height:1.45;max-height:360px;overflow-y:auto;background:var(--surface-2);border-radius:6px}
 .ft-log li{margin:0 0 6px}
 .ft-log b{font-family:var(--fm);font-weight:500;margin-right:8px}
+@media (max-width:760px){.ft-campplate{display:flex;flex-direction:column}.ft-campplate>.ft-bar,.ft-campplate>.ft-bar-out,.ft-campplate>#gvClock{order:-1}.ft-campplate>.ft-bar{margin:0 0 4px}.ft-campplate>#gvClock{margin-bottom:12px}}
 @media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.ft-two,.ft-four,.ft-controls{grid-template-columns:1fr}}
 sup.fn{font-size:.7em;line-height:0}
 sup.fn a{text-decoration:none}
@@ -109,16 +110,16 @@ sup.fn + sup.fn::before{content:","}
     <canvas id="jscCv" class="ft-screen" width="320" height="200" aria-label="The game's screen"></canvas>
     <div class="ft-bar"><button type="button" id="jscGo">Walk into the room</button><span class="ft-warn">Shows a gory picture and plays a loud scream.</span></div>
     <p class="ft-read" id="jscSay"></p>
-    <p class="cap">The game's own code plays this, frame by frame, from the moment you walk right out of room 13 with Gerry. Friend 2, who starts every round in room 14, lies dead there. Here the roll always comes up 40 or more; the picture is the game's choice, each one half the time. The scream is the game's recording, as on the <a href="music.html#scream">Music</a> tab, and the music that plays between rooms is left out.</p></div>
-  <p>Walking into a room runs <a href="source-game.html#A2A2"><code>draw_room</code></a>, which turns the sprites off and calls <a href="source-game.html#C8E9"><code>scare_check</code></a> before it draws anything. The check looks for a dead friend whose place is your room. Each friend has a flag at <a href="source-game.html#09F1"><code>scare_seen</code></a>, set the first time you find their body whatever the roll, so every body gets one roll and no more.</p>
-  <p>On 40 or more, your fear goes up by twice <a href="#counsellors">your counsellor's fear value</a>, to at most 80, and the play area is cleared to black. <a href="source-game.html#C93B"><code>show_gore</code></a> draws one of its <a href="graphics.html">two pictures</a>, and <a href="source-game.html#C37B"><code>scream</code></a> blanks the panel and plays the scream with the interrupts off, so nothing moves and the music halts. Then <code>draw_room</code> carries on where it left off, and the room is drawn over the picture a tile at a time.</p>
+    <p class="cap">The game's own code plays this, frame by frame, from the moment you walk right out of room 13 with Gerry. Friend 2, who starts every round in room 14, lies dead there. Here the roll always comes up 40 or more; the picture is the game's choice, each one half the time. The scream is the game's recording, as on the <a href="music.html#scream">Music</a> tab. Under the walk plays <a href="music.html#music">the theme</a>, from its first note here; the scream turns the interrupts off, so the theme stops where it is and carries on once the scream is over, as <a href="source-game.html#C81B"><code>music_swap</code></a> turns the volume back up on its next step.</p></div>
+  <p>Walking into a room runs <a href="source-game.html#A2A2"><code>draw_room</code></a>, which turns the sprites off and calls <a href="source-game.html#C8E9"><code>scare_check</code></a> before it draws anything. The check looks for a dead friend whose place is your room. Each friend has a flag at <a href="source-game.html#09F1"><code>scare_seen</code></a>, set the first time you find their body whatever the roll, so every body gets one roll and no more. With two or more bodies in the room, the check looks only at the highest-numbered friend, so only one of them can set off the scare on that visit.</p>
+  <p>On 40 or more, your fear goes up by twice <a href="#counsellors">your counsellor's fear value</a>, to at most 80, and the play area is cleared to black. <a href="source-game.html#C93B"><code>show_gore</code></a> draws one of its <a href="graphics.html">two pictures</a>, and <a href="source-game.html#C37B"><code>scream</code></a> blanks the panel and plays the scream with the interrupts off, so the whole game freezes and the music halts. Then <code>draw_room</code> carries on where it left off, and the room is drawn over the picture a tile at a time.</p>
 </section>
 
 <section id="camp">
   <p class="fig">02 · The camp from above</p>
   <h2 class="t">Every room at once, while Jason hunts</h2>
   <p class="lede">You stand still in the church, where every round starts, and the game plays the round around you. Ten others wander the 44 rooms, Jason among them in disguise, until the danger clock lets him throw it off. Then he picks the most exposed, walks to them room by room, and they fall one by one.</p>
-  <div class="plate">
+  <div class="plate ft-campplate">
     <canvas id="gvMap" class="ft-map" width="1080" height="448" aria-label="All 44 rooms, with everyone in the camp"></canvas>
     <div class="ft-bar"><button type="button" id="gvGo" aria-pressed="false">Play</button><label class="ft-lab ft-inline">Speed <select id="gvSpeed"><option value="1">real time</option><option value="2">2 times</option><option value="5">5 times</option><option value="10">10 times</option><option value="30" selected>30 times</option><option value="100">100 times</option></select></label><button type="button" id="gvNew">New round</button><button type="button" id="gvShow" aria-pressed="false">Show who Jason is</button><button type="button" id="gvSound" aria-pressed="false">Scream at each death</button></div>
     <div class="ft-bar-out"><div id="gvClockBar"></div></div>
@@ -141,7 +142,7 @@ sup.fn + sup.fn::before{content:","}
     <p class="ft-read" id="jsOut"></p>
     <p class="cap">The chances are worked out with the game's own <a href="source-game.html#B4A7"><code>random</code></a>: a byte from the sound chip's noise with the raster line's low bit ORed in, reduced by repeated subtraction. Times assume 4.48 frames between counts, the rate in play, and no blows on friends.</p></div>
   <p>The round's clock is <a href="source-game.html#0821"><code>danger_clock</code></a>. It starts at 0 and rises by 2 every 128 counts of <a href="source-game.html#08D5"><code>pass_count</code></a>, which counts once every two passes of the game's loop, about every 4.5 frames. At $C0 the time is up, about 18 minutes in. Hitting an innocent friend with a weapon also adds 2.</p>
-  <p>Every 256 counts, about every 23 seconds, <a href="source-game.html#A24C"><code>jason_reveal</code></a> draws a number below the clock plus 20, and Jason reveals himself when the number falls below the clock. The chance is close to clock ÷ (clock + 20): nothing at the start, a third at a clock of 10, and nine in ten by the end. Over ten tries that adds up quickly, so Jason has almost always thrown off the disguise within four minutes. When he does, tune 4 starts and he picks a victim. A hunt he gives up sends him back to wandering (<a href="source-game.html#B864"><code>jason_give_up</code></a>), and the next try can set him off again.</p>
+  <p>Every 256 counts, about every 23 seconds, <a href="source-game.html#A24C"><code>jason_reveal</code></a> draws a number below the clock plus 20, and Jason reveals himself when the number falls below the clock. The chance is close to clock ÷ (clock + 20): nothing at the start, a third at a clock of 10, and nine in ten by the end. Over ten tries that adds up quickly, so Jason has almost always thrown off the disguise within four minutes. When he does, tune 4 starts and he picks a victim. A hunt he gives up sends him back to wandering (<a href="source-game.html#B864"><code>jason_give_up</code></a>), with 3 more strength, up to 80, and the next try can set him off again.</p>
   <p>The victim is whoever is most exposed. Each of the ten starts the round with a random exposure from 10 to 74 at <a href="source-game.html#092E"><code>actor_exposure</code></a>, and every attack by Jason raises everyone's by 2. Your fear sits in the same table, so you become the victim if your fear is higher than every friend's exposure. Jason leaves out himself and anyone sheltering in the safe room, but not the dead, as <a href="discoveries.html#dead-victim">Discoveries</a> shows.</p>
   <p>The hunt is <a href="source-game.html#B7B4"><code>jason_hunt</code></a>. Jason walks towards the victim's room. When he arrives, a friend gets one chance: Jason gives up and goes home unless a number below 60 falls under that friend's exposure. You get no such chance, because the check is only for friends. Otherwise the victim panics, and the attack raises everyone's exposure by 2 and your fear by your counsellor's fear value.</p>
   <p>Once Jason is within 13 pixels across and 4 down, he swings. Each blow that lands takes 8 strength, plus one for each round you have won (<a href="source-game.html#BD9D"><code>jason_blow_lands</code></a>). When the victim's strength falls below zero, they die with a scream.</p>
@@ -154,7 +155,7 @@ sup.fn + sup.fn::before{content:","}
   <div class="plate ft-scroll"><table class="ft-table" id="csTable"><thead><tr><th>Counsellor</th><th></th><th>Strength</th><th>Fear value</th><th>The eleven objects, as this counsellor finds them</th></tr></thead><tbody></tbody></table>
     <p class="cap">From <a href="source-game.html#941E"><code>counsellor_strength</code></a>, <a href="source-game.html#9419"><code>counsellor_fear</code></a>, <a href="source-game.html#9423"><code>counsellor_colour</code></a> and <a href="source-game.html#9A41"><code>counsellor_weapons</code></a>, drawn with the game's sprites. A crossed-out object is one this counsellor finds as another, shown in its place.</p></div>
   <p>Strength is what Jason's blows take away, and it is drawn as the weights on the bar in the panel. The fear value is added to your fear each time Jason attacks a friend, and twice over when you walk into a room with a body in it for the first time and the game decides, one time in five, to show it full screen (<a href="source-game.html#C8E9"><code>scare_check</code></a>). Amanda frightens most easily and Gerry least.</p>
-  <p>Weapons depend on who picks them up. When a counsellor takes an object, <a href="source-game.html#A5AA"><code>held_weapon_types</code></a> turns it into the type this counsellor sees: Gerry can use all eleven. The others lose some of the short weapons, objects 3 to 6, and find them as another type: Wendy loses one, Amanda two, Bryan three, and Stuart all four.</p>
+  <p>Weapons depend on who picks them up. When a counsellor takes an object, <a href="source-game.html#A5AA"><code>held_weapon_types</code></a> turns it into the type this counsellor sees: Gerry can use all eleven. The others find some of the short weapons, objects 3 to 6, as another type: Wendy one, Amanda two, Bryan three, and Stuart all four. On the numbers this is no weakness. The thrown weapons they find instead, types 0 to 2, take 6 strength where the short ones take 2 or 3, and Stuart's object 6 becomes type 8, a long weapon that takes 8.</p>
 </section>
 
 <section id="weapons">
@@ -187,7 +188,7 @@ sup.fn + sup.fn::before{content:","}
   <p class="fig">07 · The safe room</p>
   <h2 class="t">A cross, and somewhere to hide</h2>
   <p class="lede">One building room each round holds the cross, object 10. That room is the safe room, chosen at random from rooms 24 to 43 by <a href="source-game.html#9B6B"><code>pick_safe_room</code></a>.</p>
-  <p>Once you have walked into the safe room, touching a friend sends them there to shelter (<a href="source-game.html#BE18"><code>send_to_shelter</code></a>). The game sets <a href="source-game.html#09ED"><code>safe_room_seen</code></a> when it draws the safe room and clears it only at the next round, so the touch works in any room afterwards. A sheltering friend walks to the safe room and stays for 90 minus their exposure, counted down every 32 passes, earning a point for every step of the count (<a href="source-game.html#AF49"><code>update_actors</code></a>). Jason never picks a sheltering friend as a victim, and drops the hunt if his victim reaches shelter.</p>
+  <p>Once you have walked into the safe room, touching a friend sends them there to shelter (<a href="source-game.html#BE18"><code>send_to_shelter</code></a>). The game sets <a href="source-game.html#09ED"><code>safe_room_seen</code></a> when it draws the safe room and clears it only at the next round, so the touch works in any room afterwards. A sheltering friend walks to the safe room and stays for 90 minus their exposure in steps of 16 counts, about 1.4 seconds each, so from about 23 seconds to just under two minutes. Every step adds a point to your score (<a href="source-game.html#AF49"><code>update_actors</code></a>). Jason never picks a sheltering friend as a victim, and drops the hunt if his victim reaches shelter.</p>
   <p>Fire does nothing while you carry the cross outdoors. Pick it up and the safe room is gone: <a href="source-game.html#0985"><code>safe_object_room</code></a> becomes $FF, and <a href="source-game.html#BEB1"><code>shelter_end</code></a> sends everyone sheltering back out to wander.</p>
 </section>
 
@@ -486,6 +487,39 @@ function fridayJumpscare(ram, Cpu, opts) {
 }
 // end of friday-camp
 
+/* createDriver */
+function createDriver(M, C64Cpu) {
+  // Friday the 13th's own music code, run on the kit's 6502 (C64Cpu, which sid.js passes in) over
+  // the game's memory (M.ram, the game part's listing): play_tune ($C4D8) with A = the tune, then
+  // once a frame irq_music ($C604) as the raster interrupt calls it at line 256 ($D011 bit 7 read
+  // as set). irq_music then goes on into the play interrupt's own work at $A723 and $A7A1, which
+  // the driver returns from at once. play_tune points the interrupt vector at irq_music, and puts
+  // the old one back when a tune that does not repeat ends: the tune has ended when the vector's
+  // high byte $0315 is no longer $C6. The vector starts at irq_play ($A71B), as in play.
+  // Each write keeps the cycle of the call it came on (times): a new note turns its voice's gate
+  // off and, a few hundred cycles later, on again, and the chip must run between the two.
+  const mem = new Uint8Array(0x10000), sid = new Uint8Array(25);
+  let writes = [], times = [], on = false, fresh = false, t0 = 0;
+  const cpu = new C64Cpu.CPU(mem, { port: 0x36, io: {
+    read: a => (a === 0xD011 ? 0x80 : 0),
+    write: (a, v) => { if (a >= 0xD400 && a <= 0xD418) { sid[a - 0xD400] = v; writes.push(a - 0xD400, v); times.push(cpu.cycles - t0); } },
+  } });
+  const hooks = { 0xA723: c => c.rts(), 0xA7A1: c => c.rts() };
+  return {
+    init(n) { mem.set(M.ram); sid.fill(0); writes = []; times = []; mem[0x0314] = 0x1B; mem[0x0315] = 0xA7;
+              t0 = cpu.cycles; cpu.call(0xC4D8, { a: n }, { maxSteps: 1e6 }); on = true; fresh = true; },
+    stop() { on = false; writes = []; times = []; for (const r of [4, 11, 18]) { sid[r] &= 0xFE; writes.push(r, sid[r]); times.push(0); } },
+    play() { if (!fresh) { writes = []; times = []; } fresh = false; if (!on) return;
+             t0 = cpu.cycles - (times.length ? times[times.length - 1] : 0);
+             cpu.call(0xC604, {}, { maxSteps: 1e6, hooks }); if (mem[0x0315] !== 0xC6) on = false; },
+    sid, get writes() { return writes; }, get times() { return times; }, playing: () => on,
+    voice(x) { return { gate: sid[x * 7 + 4] & 1 ? 'on' : 'off' }; },
+    mem,
+  };
+}
+const FRIDAY_TUNES = ['Tune 0: the theme, Teddy Bears\u2019 Picnic', 'Tune 1: room 37', 'Tune 2: the church, Bach\u2019s Toccata in D minor', 'Tune 3: room 2', 'Tune 4: Jason', 'Tune 5: the barn, Old MacDonald', 'Tune 6: room 14'];
+// end of createDriver
+
 /* createScreamDriver */
 function createScreamDriver(M) {
   // play_scream ($3600) as a driver that sid.js calls once a bit (every M.period cycles). M.sample
@@ -609,7 +643,7 @@ const SCREAM_PERIOD = 107;
     const jdraw = C => { fridayScreen(C, P, jimg.data); jctx.putImageData(jimg, 0, 0); };
     const jsay = t => { $('jscSay').textContent = t; };
     const seed = () => 1 + Math.floor(Math.random() * 0xFFFFFFFE);
-    let jscene = null, jraf = 0, jsound = null;
+    let jscene = null, jraf = 0, jsound = null, jtheme = null;
     const jnew = () => {
       const scare = Math.random() < 0.5 ? 'head' : 'skulls', C = fridayJumpscare(ram, C64Cpu, { seed: seed(), scare });
       jdraw(C);
@@ -628,12 +662,14 @@ const SCREAM_PERIOD = 107;
         if (r === 'scream') {
           s.at = s.f; C.stick(0, 0);
           if (jsound) jsound.then(h => h.send({ cmd: 'start', tune: 0 })).catch(() => {});
+          if (jtheme) jtheme.then(h => h.send({ cmd: 'stop' })).catch(() => {});   // the interrupts are off: the theme stops where it is
           jsay('The roll is 40 or more: ' + (s.scare === 'head' ? 'the severed head' : 'the skulls') + ', and the scream. Nothing moves for two seconds. Fear ' + s.fear + ' to ' + m[0x0938] + '.');
         }
+        if (s.at >= 0 && s.f === s.at + SCREAM_FRAMES + 1 && jtheme) { const at = s.at; jtheme.then(h => h.send({ cmd: 'start', tune: 0, at })).catch(() => {}); }   // and carries on from there
         if (s.at >= 0 && s.f === s.at + SCREAM_FRAMES + 1) jsay('The scream is over, and draw_room carries on: the room is drawn over the picture, a tile at a time.');
       }
       jdraw(C);
-      if (s.at >= 0 && s.f > s.at + SCREAM_FRAMES + 150) { jraf = 0; $('jscGo').disabled = false; $('jscGo').textContent = 'Walk in again'; return; }
+      if (s.at >= 0 && s.f > s.at + SCREAM_FRAMES + 150) { if (jtheme) jtheme.then(h => h.send({ cmd: 'stop' })).catch(() => {}); jraf = 0; $('jscGo').disabled = false; $('jscGo').textContent = 'Walk in again'; return; }
       jraf = requestAnimationFrame(jstep);
     }
     $('jscGo').onclick = () => {
@@ -642,6 +678,8 @@ const SCREAM_PERIOD = 107;
         jsound = C64Sid.host({ driver: createScreamDriver, data: { sample: ram.slice(0x36A0, 0x3FA1) }, period: SCREAM_PERIOD, digi: 2 });
         jsound.catch(() => {});
       }
+      if (!jtheme && typeof C64Sid !== 'undefined') { jtheme = C64Sid.host({ driver: createDriver, data: { ram } }); jtheme.catch(() => {}); }
+      if (jtheme) jtheme.then(h => h.send({ cmd: 'start', tune: 0 })).catch(() => {});
       if (jscene.f) jscene = jnew();
       jscene.C.stick(1, 0);
       $('jscGo').disabled = true;
@@ -650,8 +688,14 @@ const SCREAM_PERIOD = 107;
     };
 
     // The camp from above: a round of the game, every room at once
-    const AREA = [[0, 4, 0, 24, 'Outdoors'], [24, 3, 544, 24, 'The lodge'], [36, 2, 544, 316, 'The church'], [40, 2, 824, 316, 'The barn']];
-    const RW = 128, RH = 64, gm = $('gvMap'), gctx = gm.getContext('2d');
+    const RW = 128, RH = 64, gm = $('gvMap');
+    // on a narrow screen the four areas are stacked, so each room keeps a readable size
+    const narrow = gm.clientWidth > 0 && gm.clientWidth < 700;
+    const AREA = narrow
+      ? [[0, 4, 0, 24, 'Outdoors'], [24, 3, 0, 440, 'The lodge'], [36, 2, 0, 728, 'The church'], [40, 2, 272, 728, 'The barn']]
+      : [[0, 4, 0, 24, 'Outdoors'], [24, 3, 544, 24, 'The lodge'], [36, 2, 544, 316, 'The church'], [40, 2, 824, 316, 'The barn']];
+    if (narrow) { gm.width = 528; gm.height = 860; }
+    const gctx = gm.getContext('2d');
     const areaOf = r => (r >= 40 ? 3 : r >= 36 ? 2 : r >= 24 ? 1 : 0);
     const roomAt = r => { const A = AREA[areaOf(r)], o = r - A[0]; return [A[2] + (o % A[1]) * RW, A[3] + Math.floor(o / A[1]) * RH]; };
     const roomOf = p => { const A = AREA[p >> 6]; return A[0] + (p & 7) * A[1] + ((p >> 3) & 7); };

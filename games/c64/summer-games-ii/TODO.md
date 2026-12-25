@@ -29,8 +29,6 @@ every athlete's frames, and the reader review is settled.
   an ending.
 - Where the opening ceremony's older copy of its tune starts, among the
   leftover bytes after `pose_wait`, so that the Music tab can play it.
-- What happens in the standings after a fencing bout that both fencers
-  lose.
 - The first Summer Games disk (side mask 4 in the loader's table) was
   not in the contributor's set, so the six events the menu loads from it
   are unanalysed.
@@ -43,16 +41,13 @@ pass, because each needs work the notes do not yet hold:
 - Label Triple Jump's, High Jump's and Equestrian's frames by phase (run,
   hop, step, jump, landing) on the Graphics tab; the frame-to-phase map
   is not worked out.
-- Draw Kayaking's `debug_position` as the clock would show it.
-- Each country's flag on its anthem's button, drawn from the menu's data.
 - How long a cyclist who stops pedalling takes to reach 200 metres, once
   the speed-to-distance rule is worked out.
-
 - Composite pictures of the sprite sheets whose pieces the game puts
   together at run time (Rowing's boats, Cycling's riders, Kayaking's
-  paddler), drawn as the game places them.
-- The opening ceremony's and Fencing's sprites in the colours the game
-  gives them, rather than in white.
+  paddler), drawn as the game places them. The opening's torch bearer
+  and flame are done; these three place their sprites from tables
+  that have not been traced.
 - A Play tab for one event: High Jump's run-up and clearance are
   table-driven and small enough to port.
-- Cross-links with the sibling Summer Games page once both are merged.
+

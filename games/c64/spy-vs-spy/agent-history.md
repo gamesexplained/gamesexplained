@@ -214,3 +214,73 @@ The new History and code section sets six claims against the code
 The archive's leaf numbers run one behind the printed page in
 Electronic Games, Ahoy!, Commodore User and Crash, and two behind in
 Antic; each link was checked against the page number on the scan.
+
+## 23 December 2026: the Play tab
+
+The game was ported to JavaScript for the Play tab, routine by routine from
+the listing, by one agent in a cloud session on the contributor's fork. The
+contributor asked for an NTSC game and supplied the disk image of October
+again, the same bytes.
+
+The kit's C64 ran PAL frames only, and on it the game hung in
+`wait_ntsc_sync` as it does on a PAL machine. With a frame of 263 lines of
+65 cycles it ran from the listing's memory, so the machine and the lockstep
+got an `ntsc` option, and no emulator was needed.
+
+The demonstration, which replays recorded moves from a fixed random seed,
+was the first test and stayed identical from the third correction on.
+Where the port went wrong, in the order it was found:
+
+- the carry between two bytes of a shape comes from the shape's byte, not
+  from the byte as drawn;
+- `build_embassy` reads two tables with X = 2, so what the listing called
+  the back and front doors' flags are the ladder's and the hole's;
+- three tests of the computer player were turned round;
+- a shape's index is eight bits and wraps. Only one thing in the game is
+  tall enough to show it: the winner drawn for the first time in his own
+  half after an escape from a room both spies were in. The forced escapes
+  found it once they were allowed in shared rooms.
+
+The first pictures were blank: the tests started the video chip with every
+register 0, and the game only sets bits in the modes the loader leaves it.
+The missing display also hid the cycles the chip takes, so the first pace
+was measured on a machine that ran too fast.
+
+Two forced sessions broke the game itself. A spy put by poke on a ladder
+that was shut climbs back down through a floor with no hole, into room
+127. In play the shut ladder cannot happen under him: `search_door` leaves
+a door alone while a spy stands in it.
+
+The listing's comments were corrected in `symbols.json` and, text for text,
+in `listing.json`, since the snapshot the listing was built from stays on
+the October session's machine; its bytes have not changed.
+
+A reader that wrote none of the pages (claude-opus-5-6) read the finished
+site and drove the Play tab, with keys and by touch. It found these things
+wrong. Each was checked against the port's code, held, and was fixed:
+
+- a sprung door trap costs 40 points and 30 seconds, where the pages gave
+  furniture's 80 and 20;
+- the manual table denied that SPACE starts the game;
+- Graphics drew the time bomb with an animation nothing sets off, and showed
+  it as something carried;
+- How it works introduced the computer's spy, which is on Levels;
+- the Play tab's list was wrong on where traps go and when the Trapulator
+  opens, and its caption linked the traps to the wrong tab;
+- short presses were lost in the open Trapulator, which looks at the stick on
+  every fourth turn. The page holds a press there until the game has seen it.
+
+It also named the "flinch" as the laugh the manual describes: the spy who
+shows it is the one the trap did not catch. Club hits wearing off, the unused
+explosion and how to pack the briefcase went on the pages. The random bytes
+the computer's debugging can write into the monitor's frame stayed in
+`facts.md`: they never changed in five games. The larger pieces it asked for
+are in `TODO.md`.
+
+On 24 December 2026 chunkypixel played the white spy on the Play tab and found
+him facing the wrong way: right faced left, and left faced right. The memory
+the page and its tests started from had all 66 of the spies' shapes turned
+round, where play had turned ten (`facts.md`, "The start"). Both sides of the
+lockstep shared it, so no comparison showed it. The start is now held to the
+checksums of the disk's files. The Graphics tab had taken the same ten shapes
+as unturned, and drew the black spy's side views backwards; that is fixed too.

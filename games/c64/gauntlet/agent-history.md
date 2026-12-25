@@ -148,3 +148,30 @@ works also had a stray second `</section>`, removed.
 ## 21 December 2026: the Overview rebuilt to the Overview rules
 
 The old Overview rested on Wikipedia and C64-Wiki, gave no reviewer's name and linked no scan. It was rebuilt from scans on the Internet Archive, every figure read off the page image: Commodore User's October 1986 visit to the programmers, four reviews (Commodore User, Computer & Video Games, Zzap!64, Your Commodore), Commodore User's chart, the Golden Joysticks in Computer & Video Games, Mindscape's manual and advertisement, and Ed Logg's 2012 interview with Game Informer. The 1986 visit gave the history table its best rows: 163 levels and more promised against 128 files, 212 ghosts against a 192-entry table, fifty sound effects and speech against eighteen effects and none. The manual gave the armour and idle-timer rows. Facts that only a wiki gave were dropped (`facts.md`, "index.html (Overview)"). How it works says the Valkyrie's armour is half the damage, which Mindscape's manual does not say; that is left in `TODO.md` rather than changed here.
+
+## 24 December 2026: the whole game on a Play tab
+
+Asked for a Play tab, with the original glove screen to choose the heroes.
+The game's program was ported first, routine by routine from the listing,
+and run in lockstep from its first instruction. The listing is a moment of
+play, so the variables and changed operands were put back from the disk's
+files (`port/test/loaded.js`).
+
+The glove turned out not to be a program of its own: the file it is in,
+SPIC, is the title picture, the credits and the controls page as well. All
+of it was analysed as a part, `front`, and ported to `port/src/front.js`.
+Its music player proved to be the game's, a byte further on, so both use
+one port of it.
+
+Where the port first differed from the game, the listing was usually what
+was wrong. The lockstep found that poison goes to player one whoever eats
+it, that a ghost's touch is looked up by the ghost's direction, and that a
+generator's last ten points can set off a potion's blast: each came up as
+a difference of a few bytes, was read again in the code, and was then
+shown on the game's own code alone (`test_slips.js`). Discoveries has
+them. Two traces had gone past each of these routines and described what
+they were meant to do.
+
+The title's bars are timed in cycles. Drawn with their colour changes at
+the start of a line they differed from the C64's picture in every frame;
+16 cycles in, every frame of the title is the same in every pixel.

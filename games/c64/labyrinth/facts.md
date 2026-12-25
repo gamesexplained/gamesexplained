@@ -92,6 +92,18 @@ Continuing up through the scene6 arch at column30 requests refresh0/entry26 and 
 
 The scene6 column25 ladder accepts the checked centred approach at X1633, then completes its climb without held movement input. Its actual exit requests scene5/entry1 and returns to the Wall of Hands at X84/depth6; the hands’ opening question appears again. Off-centre X1641/1637 approaches stopped at depth24 in the checked trials. See parts/scene-06/facts.md, parts/scene-05/facts.md and test_stone_ladder.js.
 
+## Figures drawn as sprites
+
+The player and a few other figures are sprites; the rest of each scene is the scenery picture.
+The routine at `$26E4` builds the scale tables for a figure's depth (`build_costume_scale_tables`),
+sorts the figures into drawing order, allocates their sprite buffers and draws them. Running each
+scene's saved state on the kit's C64 model (`kit/c64/machine.js`, CIA 2 set to video bank 3 by
+hand, joystick on port 1) for 240 frames with the stick left alone, sprites other than the
+player's appeared in scenes 2, 5 (the player's raised-arm poses), 8, 9 (the Wise Man), 16, 18 and
+21. Scenes 25 and 26 had no sprite pixels. In scene 4 the player's figure stayed 63–68 pixels tall
+walking up and down; in scenes 8 and 9 it was 41 and 28 pixels tall. The recordings are on the
+Graphics tab (`reference/lab-figures.js`, checked by `test_figures.js`).
+
 ## Checks behind the pages
 
 How the pages' widgets, pictures and sounds were checked against the game, and which emulator showed what the pages describe. The pages themselves say only what the reader is looking at.

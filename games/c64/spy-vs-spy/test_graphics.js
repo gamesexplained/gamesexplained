@@ -21,6 +21,7 @@ const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const { Machine, loadListing } = require(path.join(ROOT, 'kit/c64/machine.js'));
 const { CPU } = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
+const lib = require('./port/test/lib.js');
 const B = game(__dirname).run('graphics.html', 'svs-graphics', 'svFrame', 'svWalks', 'svMoves', 'svKnocks',
   'svObject', 'svAction', 'svSprite', 'svTiming', 'svSeq9', 'svAngel', 'SV_TURN_MS', 'SV_S8');
 const R = loadListing(path.join(__dirname, 'listing.json'));
@@ -35,6 +36,12 @@ const h4 = (n) => '$' + n.toString(16).toUpperCase().padStart(4, '0');
 {
   const m = R.slice(), cpu = new CPU(m, { port: 0x35 });
   cpu.call(0x8CAC, {}, { maxSteps: 2e6 });
+  // the shapes as the disk has them (port/test/lib.js), for the listing's are as play left them
+  const disk = lib.memory();
+  for (let s = 1; s < 66; s++) {
+    const a = m[0xB9E8 + s] | m[0xBA2A + s] << 8, n = ((m[0xBA6C + 2 * s] >> 2) + 1) * (m[0xBA6D + 2 * s] + 1);
+    m.set(disk.subarray(a, a + n), a);
+  }
   for (let s = 0; s < 66; s++) m[0xEA00 + s] = m[0xBAF0 + s];
   m[0x795A] = 0xFF; m[0x7962] = 0; m[0x7963] = 0xED; m[0x7967] = 0; m[0x7968] = 0xEE;
   const lineAddr = (mm, y) => mm[0xEC00 + y] | mm[0xED00 + y] << 8;
