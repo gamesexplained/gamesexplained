@@ -1,0 +1,393 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yie Ar Kung-Fu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+
+.yk-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:12px 0}
+.yk-row label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.yk-row input[type=range]{min-width:90px;max-width:100%;flex:1}
+.yk-row select{max-width:100%}
+.yk-screen{display:block;width:100%;max-width:640px;height:auto;margin:auto;image-rendering:pixelated}
+.yk-info{font:500 14px/1.6 var(--fm);margin:12px 0;color:var(--link)}
+.yk-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.yk-grid img{display:block;width:100%;image-rendering:pixelated}
+.yk-box{background:var(--surface-2);border-radius:6px;padding:12px;text-align:center}
+.yk-box output{display:block;font:500 clamp(20px,4vw,35px) var(--fm)}
+.yk-list{border-collapse:collapse;width:100%;text-align:right;font-variant-numeric:tabular-nums}
+.yk-list th,.yk-list td{padding:8px;border-bottom:1px solid var(--line)}
+.yk-list tr > :first-child{text-align:left}
+.yk-list tr:nth-child(even){background:var(--surface-2)}
+@media(max-width:640px){:root{--gx:18px;--pp:14px;--h1:34px;--sy:30px}.yk-grid{grid-template-columns:1fr}.yk-row{gap:8px}.yk-list{font-size:14px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+<p class="eyebrow">1986 · Imagine · Commodore 64</p>
+<h1>Yie Ar Kung-Fu</h1>
+<p class="sub">A roundhouse takes one turn to start. For the next thirteen turns, you can do what you like with the joystick and Oolong won’t know.</p>
+</header>
+<main class="wrap">
+<section id="stick">
+<p class="fig">01 · Timing</p>
+<h2 class="t">When a flying kick goes missing</h2>
+<p>Oolong opens with a roundhouse against Buchu. On turn 9 you push up and hold Fire for five turns. Stop at turn 11. The stick says <b>Flying kick</b>, the move says <b>Roundhouse</b> and in between is the explanation. <b>No read.</b></p>
+<div class="plate">
+<div class="yk-row"><label>Second move <select id="request"></select></label><label>Start on turn <output id="when"></output> <input id="delay" type="range" min="1" max="24" value="8"></label></div><canvas class="yk-screen" id="stick-canvas" width="320" height="200" aria-label="Oolong tries two moves against Buchu"></canvas>
+<div class="yk-row"><button id="stick-play">Replay</button><button id="stick-step">Step</button><input type="range" min="0" id="stick-time" aria-label="Turn in the fight"></div>
+<output class="yk-info" id="stick-out"></output>
+</div>
+<p class="cap">The upper slider sets the start of the five-turn request. The lower one moves through the fight. Hold counts the recovery turns left. These silent clips play 50 turns of fight logic per second, with the waterfall still and the pauses between bouts left out. Video timing on the C64 can vary.</p>
+<p>Move the start to <b>15</b> and step forward. On turn 16 the kick starts. The first request ended before the game ever looked at the stick again. Holding the new direction until Oolong recovers gives him a chance to see it.</p>
+<p>On turn 1, <code>start_strike</code> sets the recovery counter to 14 and <code>count_strike_delay</code> immediately ticks it down to 13. While that counter is running, <code>read_fight_stick</code> returns before it reaches the joystick. It also skips the read during jumps and attacking leaps.</p>
+<p>Even when the game reads the stick, a change can just release the previous strike or tell Oolong what to look for next time. A repeated reading goes to <code>check_held_stick</code>, which accepts it once the repeat count reaches four. There’s a shortcut. <code>run_leap_attack</code> can set the count to four and send the game straight back for another look. Wind back to turn 1 and you’ll see two reads in a single turn.</p>
+<h3>The ground kick only works facing right</h3>
+<p>Hold Fire and pull diagonally down and away from your opponent. Facing right, Oolong gives you a ground kick. Jump over Buchu, let Oolong turn to face him, then pull down and away again. This time you get a leg sweep.</p>
+<div class="plate" id="facing">
+  <div class="yk-row">
+    <label>Hold Fire and press
+      <select id="foot">
+        <option value="0">Down and back</option>
+        <option value="1">Down</option>
+        <option value="2">Down and forward</option>
+      </select>
+    </label>
+  </div>
+  <div class="yk-grid">
+    <div><strong>Facing right</strong>
+      <canvas class="yk-screen" id="rightward" width="320" height="200" aria-label="Oolong attacks from the left of Buchu"></canvas>
+      <output class="yk-info" id="rightward-out"></output>
+    </div>
+    <div><strong>Facing left</strong>
+      <canvas class="yk-screen" id="leftward" width="320" height="200" aria-label="Oolong attacks after jumping over Buchu"></canvas>
+      <output class="yk-info" id="leftward-out"></output>
+    </div>
+  </div>
+</div>
+
+<p>Compare <b>Down and back</b> with <b>Down</b>. On the left-facing side they produce the same move. The game saves the direction for the little arrow before <code>reverse_controls</code> translates attacks. The entry for down-right with Fire sends the same command as straight down with Fire. No other entry gives you the ground kick. Down and forward still gets the angle kick both ways.</p>
+</section>
+<section id="music">
+<p class="fig">02 · Martin Galway’s score</p>
+<h2 class="t">Music: Three blocks left and the tune changes</h2>
+<p>Play <b>Waterfall</b>, then <b>Low energy</b>. That second tune cuts in when Oolong’s meter falls to three full blocks. The same warning interrupts <b>Courtyard</b>, the tune that takes over when you <a href="levels.html#stages">meet Chain</a>.</p>
+<div class="plate">
+<div id="tunes"></div>
+</div>
+<p class="cap">The nine pieces use the music driver and score from the C64 disk. The player models the SID, the Commodore’s three-voice sound chip.</p>
+<p>The <a href="#contact">KO meter</a> counts in half-blocks. With seven halves left, Oolong’s counter reads six because zero still buys him one more half. That’s the value <code>drain_player_energy</code> looks for <em>before</em> taking the next half away. Win a bout and you can watch the bar drain all the way through that point without hearing the warning. The game knows it’s <a href="levels.html#victory">paying you for the energy</a>.</p>
+<p>Each tune has six bytes in a directory, two for the starting position of each voice. Compare <code>first_arena_music</code> with <code>second_arena_music</code>. The first occupies positions 0 to 5, the second 6 to 11. <code>start_music</code> reads each group backwards from its last byte.</p>
+<p>How does it know which six? The same two bytes do two jobs. Start at <code>select_tune</code> and the processor loads 5, then reads the next instruction’s two bytes as part of a harmless test. Enter one byte into that test and those bytes become a command to load 11. The trick repeats down the list until the last entry, the title tune, loads 53.</p>
+</section>
+<section id="sound">
+<p class="fig">03 · The eleven effects</p>
+<h2 class="t">Sound: Punching in a high score</h2>
+<p>Try <b>Strike</b>. You hear it when Oolong throws a punch. Get your name on the high score table and you can hear it ten more times, once for every letter you enter.</p>
+<div class="plate">
+<div id="effects"></div>
+</div>
+<p class="cap">The disk’s sound driver plays each effect on its own here, so you can hear what the weapons contribute without the arena music.</p>
+<p>Accept a letter and <code>accept_letter</code> makes the same request as <code>start_strike</code>. Both send command 28 to <code>sound_command</code>. Erasing a letter skips the sound.</p>
+<p>A single request can occupy the whole chip. <code>play_jump_effect</code> takes just the first voice, <code>play_chain_effect</code> takes the other two, and <code>play_stage_effect</code> starts three different sounds together for the stage number.</p>
+</section>
+<section id="range">
+<p class="fig">04 · The approach</p>
+<h2 class="t">How close does Pole have to get?</h2>
+<p>Pole has just come within 32 pixels of Oolong. That’s close enough for a blow, surely? Give him two more turns and you’ll see him edge closer still. On turn 95 he takes a whole block off Oolong’s meter.</p>
+<div class="plate">
+<div class="yk-row"><label>Opponent <select id="foe"></select></label></div><canvas class="yk-screen" id="range-canvas" width="320" height="200" aria-label="The opponent approaches a stationary Oolong"></canvas>
+<div class="yk-row"><button id="range-play">Replay</button><button id="range-step">Step</button><input type="range" min="0" id="range-time" aria-label="Turn in the fight"></div>
+<output class="yk-info" id="range-out"></output>
+</div>
+<p class="cap">Pole starts here on turn 92. Press <b>Step</b> three times to see him land the blow. The gap is the horizontal distance between the positions the game gives the two fighters. A pole, a flying foot or the end of a chain can be much closer. Switch opponents to compare their <a href="levels.html#pace">ten thresholds</a>.</p>
+<p>The ordinary decision is whether to close the gap or start choosing a close attack. At 40 pixels, Pole still wants to approach. Nuncha, with a threshold of 60, is comfortably in range. The numbers in <code>opponent_reach</code> are 16 and 30 because each step in the stored position spans two pixels.</p>
+<p>At exactly 32 pixels it matters which way Pole is coming. From Oolong’s right the game subtracts 32 from Pole’s position. If that leaves him level with Oolong, he keeps approaching. From the left it adds 32 and counts a tie as close enough. <code>decide_opponent_action</code> makes these two comparisons separately.</p>
+<p>An opponent can bypass that decision while recoiling or using a special move. Switch to Chain. On turn 24 his threshold is 40 pixels. He’s already cost Oolong two units of energy from 154 pixels away.</p>
+</section>
+
+<section id="contact">
+<p class="fig">05 · Contact and damage</p>
+<h2 class="t">The last half-block still counts</h2>
+<p>The edges of two <a href="graphics.html#motion">fighters’ pictures</a> can touch without a blow landing. The game gives a pose a set of points. <code>test_player_attack</code> takes Oolong’s striking point and tries it against up to four points on his opponent. For Buchu, <code>load_opponent</code> copies 223 bytes starting with <code>buchu_poses</code>. That one record supplies both the pictures to use and the <code>buchu_targets</code> to aim at.</p>
+<p>Suppose a target sits at horizontal position 100, measured in the game’s two-pixel units. The strike passes the horizontal test at 97 through 104. At 96 it misses by one unit, even though 104 is just as far from the centre. <code>compare_fighter_points</code> includes one end of the interval and excludes the other. The height has to match too, with more leeway for some points than others.</p>
+<p>The <a href="index.html#review"><i>ZZAP! 64</i> review</a> reckons a hit costs an eighth of your energy. Count the eight blocks in a full bar and watch Pole knock one off. So why does <a href="levels.html#victory">Buchu have a sliver left</a> after the last sweep? <code>fill_energy_bars</code> sets their counters to 15. Each call to <code>drain_player_energy</code> or <code>drain_opponent_energy</code> rubs out half a block and subtracts one. At zero you still have half a block. The next subtraction knocks you out. A blow can take two halves on successive turns. Step through the end of the Buchu fight and you can catch the meter halfway through the last blow. A <a href="discoveries.html#star">successful strike against a weapon</a> can score without costing the thrower any.</p>
+</section>
+
+<section id="controls">
+<p class="fig">06 · The joystick</p>
+<h2 class="t">Two punches work without Fire</h2>
+<p>Press and release Fire at the title, choose one or two players with left or right, then press again. Either joystick works in <code>read_menu_stick</code>. Use port 2 for the fight. Two players take turns as Oolong. Win and you keep playing. Lose a life and <code>change_player</code> swaps the scores, stages, spare lives and bonus records.</p>
+<p>Push left or right to walk, down to duck or up to jump. Aim the jump diagonally to travel. That leaves the two downward diagonals for punches. Hold Fire and all eight directions become attacks.</p>
+<div class="hscroll">
+<table class="yk-list">
+<thead><tr><th scope="col">Facing right</th><th scope="col">Stick alone</th><th scope="col">With Fire</th></tr></thead>
+<tbody>
+<tr><th scope="row">↑ Up</th><td>Jump</td><td>Flying kick · 2,000</td></tr>
+<tr><th scope="row">↗ Up right</th><td>Jump right</td><td>Rising kick · 1,500</td></tr>
+<tr><th scope="row">→ Right</th><td>Walk right</td><td>Roundhouse · 500</td></tr>
+<tr><th scope="row">↘ Down right</th><td>Face punch · 500</td><td>Angle kick · 1,500</td></tr>
+<tr><th scope="row">↓ Down</th><td>Duck</td><td>Leg sweep · 500</td></tr>
+<tr><th scope="row">↙ Down left</th><td>Leaping punch · 1,000</td><td>Ground kick · 1,000</td></tr>
+<tr><th scope="row">← Left</th><td>Walk left</td><td>High kick · 1,000</td></tr>
+<tr><th scope="row">↖ Up left</th><td>Jump left</td><td>Lunge punch · 1,000</td></tr>
+</tbody>
+</table>
+</div>
+<p class="cap">The <a href="https://project64.c64.org/Games/KONAMI10.TXT">revised instructions</a> give the move names. Points here come from <code>player_pose_map</code> and <code>pose_awards</code>. Facing left, reverse the attacks except for the <a href="#facing">missing ground kick</a>. Walking and ordinary jumps follow the stick.</p>
+<p>The leaping punch, flying kick and rising kick share a short arc. <code>run_leap_attack</code> tests for contact on the last two steps of the climb. It can use the move saved at take-off, while <code>damage_opponent</code> looks up the current move for points. The table gives the value of each pose.</p>
+</section>
+</main>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script>
+/* fight */
+function ring(image, stage, CPU) {
+  const m = image.slice(), vic = new Uint8Array(0x1000)
+  let stick = 0, reads = 0
+  const cpu = new CPU(m, {port:0x35,io:{
+    read(a) {
+      if (a === 0xdc00) { reads++; return 255 ^ stick }
+      return vic[a-0xd000]
+    },
+    write(a, v) { vic[a-0xd000] = v }
+  }})
+  m[0xb7] = 0
+  m.fill(0,0xa003,0xa095)
+  m.set([0x1b,0xad,0x75,0x3a],0xb4d6)
+  m[0xa084] = 4
+  m[0xa07e] = stage
+  m[0xa07f] = m[0xa082] = m[0xa083] = m[0xa081] = 0
+  m[0xa080] = 4
+  m.fill(0,0x380,0x383)
+  vic[0x25] = 10
+  cpu.call(0x1c00,{a:0xf2,n:true})
+  cpu.call(0xc5f9)
+  cpu.call(0xbd05)
+  cpu.call(0xbdc3)
+  function advance(mask) {
+    stick = mask; reads = 0
+    cpu.pc = 0xa0a6
+    cpu.run({until:0xa0e2})
+    return reads
+  }
+  return {m, vic, cpu, advance}
+}
+const names = ['Buchu','Star','Nuncha','Pole','Chain','Club','Fan','Sword','Tonfun','Blues']
+const moves = [[0,'Stand'],[1,'Jump'],[5,'Jump left'],[9,'Jump right'],[4,'Walk left'],[8,'Walk right'],[2,'Duck'],[6,'Leaping punch'],[10,'Face punch'],[17,'Flying kick'],[25,'Rising kick'],[24,'Roundhouse'],[26,'Angle kick'],[18,'Leg sweep'],[22,'Ground kick'],[20,'High kick'],[21,'Lunge punch']]
+function award(m, mask) {
+  return parseInt(m[0xc64a + m[0x1a99 + mask]].toString(16), 10) * 100
+}
+function score(m) {
+  return Array.from(m.slice(0x380,0x383)).reverse().map(n=>n.toString(16).padStart(2,'0')).join('')
+}
+function readFight(image, stage, command, frames, CPU) {
+  const R = ring(image, stage, CPU), states = []
+  const {m,vic} = R
+  for(let i=0;i<frames;i++){
+    const mask = command(i), reads = R.advance(mask)
+    states.push({mask,reads,move:m[0xa03f],delay:m[0xa069],opponent:m[0xa041],
+      score:score(m),energy:[(m[0xa070]+1)&255,(m[0xa071]+1)&255], gap:Math.abs(m[0xa092]-m[0xa094]),
+      x:m[0xa092],foe:m[0xa094],points:m.slice(0xa013,0xa023), pointers:m.slice(0x43f8,0x4400),
+      sprites:m.slice(0x6ec0,0x6fc0), panel:m.slice(0x4000,0x43e8), colours:vic.slice(0x800,0xc00), regs:vic.slice(0,47)})
+    if(m[0xa03b]||m[0xa072]) break
+  }
+  return {R, states,stage}
+}
+function pay(image, points, lives, CPU) {
+  const m = image.slice(), cpu = new CPU(m,{port:0x35,io:{read:()=>0,write(){}}})
+  m[0x380] = 0; m[0x381] = 0x95
+  m[0x382] = parseInt(String(Math.floor(points/10000)),16)
+  m[0xa080] = lives; m[0xa081] = m[0x382]&2
+  m.set([0,5,0],0xc5b1)
+  cpu.call(0xc5b4); cpu.call(0xc626)
+  return {score:score(m), lives:m[0xa080], digit:m[0x382]&15, flag:m[0xa081]}
+}
+// end of fight
+const schedules = [{"vic":[0,0,104,0,142,196,142,217,118,196,88,196,88,217,112,196,0,27,0,209,0,255,216,0,13,126,241,0,0,0,255,244,240,240,241,250,243,250,240,241,240,243,243,243,241,241,241],"writes":[[74,62,53281,255,15],[75,5,53282,240,0],[75,11,53283,252,12],[115,1,53281,254,14]]},{"vic":[168,218,100,0,88,196,88,217,112,196,238,196,238,217,214,202,0,27,0,209,0,255,216,0,13,126,241,0,1,0,255,221,240,240,241,250,243,250,240,241,240,241,241,241,254,254,254],"writes":[[74,60,53281,254,14],[75,3,53282,245,5],[75,9,53283,248,8],[76,5,53272,15,15],[105,63,53281,251,11],[129,61,53281,254,14],[137,61,53281,240,0],[138,4,53282,240,0],[138,10,53283,249,9],[161,60,53281,253,13],[162,9,53283,252,12],[177,61,53281,254,14],[193,62,53281,248,8],[194,11,53283,254,14]]}]
+function scene(clip, i) {
+  const {stage, R, states} = clip, f = states[i]
+  const schedule = schedules[stage < 4 ? 0 : 1]
+  const vic = schedule.vic.slice()
+  for (let k=0;k<17;k++) vic[k] = f.regs[k]
+  for (let k=39;k<47;k++) vic[k] = f.regs[k]
+  vic[28] = 252 | (f.regs[28]&3)
+  const mem = R.m.slice()
+  mem.set(f.panel,0x4000)
+  mem.set(f.sprites,0x6ec0)
+  mem.set(f.pointers,0x43f8)
+  return {mem, colourMem:f.colours, vic, cia2:[150,63], cpu:[47,53], writes:schedule.writes}
+}
+function drawClip(canvas, clip, i) {
+  const board = document.createElement('canvas')
+  C64.drawFrame(board, scene(clip,i))
+  C64.canvas(canvas,320,200).drawImage(board,32,35,320,200,0,0,320,200)
+}
+const by = id => document.getElementById(id)
+function select(id, list) {
+  const el = by(id)
+  for (const [i,name] of list) el.add(new Option(name,i))
+  return el
+}
+const opponents = names.map((n,i)=>[i,(i+1)+' · '+n])
+const choice = mask => (moves.find(([v])=>v===mask)||[0,'Rest'])[1]
+function scrub(id, make, describe, initial, loop=false) {
+  const canvas=by(id+'-canvas'), slider=by(id+'-time'), button=by(id+'-play'), out=by(id+'-out')
+  let clip, t, timer=0, stamp
+  function draw(){
+    slider.value=t
+    drawClip(canvas,clip,t)
+    out.textContent=describe(clip.states[t],t,clip)
+  }
+  function stop() {
+    cancelAnimationFrame(timer); timer=0
+    button.textContent='Replay'
+  }
+  function tick(now) {
+    // The first frame timestamp can precede the call to play().
+    const next=Math.max(0,Math.floor((now-stamp)/20))
+    if (next>=clip.states.length && !loop) { t=clip.states.length-1; draw(); stop(); return }
+    const frame=next%clip.states.length
+    if(t!==frame){t=frame;draw()}
+    timer=requestAnimationFrame(tick)
+  }
+  function play(){
+    if(timer) return stop()
+    stamp=performance.now();button.textContent='Pause';timer=requestAnimationFrame(tick)
+  }
+  function load(){
+    stop();clip=make();slider.max=clip.states.length-1
+    const start=typeof initial==='function'?initial(clip):initial
+    t=Math.min(+slider.max,start);draw()
+    if(loop && !matchMedia('(prefers-reduced-motion: reduce)').matches) play()
+  }
+  button.onclick=play
+  slider.oninput=()=>{stop();t=Number(slider.value);draw()}
+  by(id+'-step').onclick=()=>{stop();t=(t+1)%clip.states.length;draw()}
+  load()
+  return load
+}
+function facingPair(image, pick, CPU) {
+  return [false,true].map(left=>{
+    const mask = [22,18,26][left ? 2-pick : pick]
+    const clip = readFight(image,0,i=>left && i<42 ? 9 : i<46 ? 0 : mask,47,CPU)
+    return {clip, mask, action:clip.states[46].move}
+  })
+}
+// end of facingPair
+function compareKicks(image, CPU) {
+  const input=by('foot')
+  function showPair(){
+    const pair=facingPair(image,+input.value,CPU)
+    for(const [i,id] of ['rightward','leftward'].entries()){
+      const {clip,mask,action}=pair[i]
+      drawClip(by(id),clip,46)
+      const direction={22:'↙ Down-left',18:'↓ Down',26:'↘ Down-right'}[mask]
+      by(id+'-out').textContent=direction+' + Fire · '+choice(action)+' · '+award(image,action).toLocaleString('en-GB')+' points'
+    }
+  }
+  input.onchange=showPair
+  showPair()
+}
+
+function coaches(image, CPU){
+  compareKicks(image, CPU)
+  const delay=by('delay'), request=select('request',moves)
+  request.value=17
+  const load=scrub('stick',()=>{
+    by('when').textContent=Number(delay.value)+1
+    return readFight(image,0,i=>i===0?24:i>=+delay.value&&i<+delay.value+5?+request.value:0,48,CPU)
+  },(f,i)=>'Turn '+(i+1)+' · Stick: '+choice(f.mask)+' · '+(f.reads?'Read '+f.reads+'×':'No read')+' · Move: '+choice(f.move)+' · Hold: '+f.delay,10)
+  delay.oninput=request.onchange=load
+  const foe=select('foe',opponents)
+  foe.value=3
+  const approach=scrub('range',()=>readFight(image,+foe.value,()=>0,150,CPU),(f,i,c)=>
+    'Turn '+(i+1)+' · Gap '+2*f.gap+' px · Close attack threshold '+2*image[0xb743+c.stage]+' px · Oolong '+f.energy[0]+'/16',c=>c.stage===3?91:c.stage===4?23:107)
+  foe.onchange=approach
+}
+function createDriver(data, C64Cpu) {
+  const sid = new Uint8Array(25), times = [], writes = []
+  let cpu, start, active = false
+  function call(y, x = 0) { cpu.call(0x8000, {y,x}) }
+  function begin() { writes.length = times.length = 0; start = cpu.cycles }
+  return {
+    sid, times, writes,
+    init(i) {
+      sid.fill(0)
+      const m = new Uint8Array(65536)
+      m.set(data.music, 0x8000)
+      cpu = new C64Cpu.CPU(m, {port:0x35,io:{
+        write(a, v) {
+          if (a < 0xd400 || a > 0xd418) throw new Error(a.toString(16))
+          sid[a-0xd400] = v
+          writes.push(a-0xd400,v)
+          times.push(cpu.cycles-start)
+        }
+      }})
+      begin()
+      call(2); call(8,7); call(6,15); call(data.commands[i])
+      active = true
+    },
+    play() {
+      begin()
+      if (!active) return
+      call(0)
+      call(4)
+      active = cpu.a !== 0
+    },
+    playing() { return active },
+    stop() { begin(); call(2); active = false }
+  }
+}
+// end of createDriver
+function players(ram) {
+  function mount(id, list) {
+    const root = by(id)
+    if(typeof C64Sid==='undefined') { root.textContent='Open the page on Games Explained to hear the SID.'; return }
+    C64Sid.mount(root,{driver:createDriver,data:{music:ram.slice(0x8000,0x9e00),commands:list.map(a=>a[0])},
+      tunes:list.map(a=>a[1])})
+  }
+  mount('tunes',[[46,'Title'],[32,'Waterfall'],[44,'Courtyard'],[34,'Low energy'],[36,'Victory'],[38,'Defeat'],[30,'Next opponent'],[42,'High score'],[40,'Game over']])
+  mount('effects',[[28,'Strike'],[14,'Oolong hit'],[24,'Knockout'],[22,'Energy bonus'],[48,'Extra life'],[10,'Stage number'],[12,'Chain'],[16,'Jump'],[18,'Nuncha'],[20,'Pole'],[26,'Star']])
+}
+
+function unavailable(message) {
+  for(const plate of document.querySelectorAll('.plate')) plate.textContent=message
+}
+if(typeof C64==='undefined'||typeof C64Cpu==='undefined') unavailable('Open this page on Games Explained to run the demonstrations.')
+else C64.load('listing.json').then(({ram})=>{
+  coaches(ram,C64Cpu.CPU)
+  players(ram)
+}).catch(error=>{console.error(error);unavailable('Could not load the game listing.')})
+</script>
