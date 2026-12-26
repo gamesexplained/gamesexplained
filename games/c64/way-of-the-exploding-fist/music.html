@@ -8,59 +8,63 @@
 <header class="hero">
   <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
   <h1>{{title}}</h1>
-  <p class="sub">Four tunes on three voices, played by a driver the page runs as the game does, and shouts played by switching the volume on and off.</p>
+  <p class="sub">Four tunes that play two-thirds of a semitone flat in Europe, and shouts made by switching the volume on and off thousands of times a second.</p>
 </header>
 <main class="wrap">
 <section id="tunes">
   <p class="fig">01 · Music</p>
-  <h2 class="t">Music: four tunes, tuned for an American machine</h2>
-  <p class="lede">The attract mode, the one-player game, the two-player game and the high-score table each have a tune, played on three voices by a driver called once a frame from the raster interrupt at line 255.</p>
+  <h2 class="t">Music: the four tunes</h2>
+  <p class="lede">The title screen, the one-player game, the two-player game, and the high-score table each have a tune of their own, in three voices, by Neil Brennan.</p>
   <div class="plate"><div id="music"></div>
-    <p class="cap">The game's own driver (<code>music_play</code>) running in this page, over the music bytes as the game loads them. Played through the site's model of the SID, filter on (the cutoff is one 6581's). Each voice shows the note the tune asks for and, under Frequency, the note a PAL machine actually plays.</p></div>
-  <p>Each voice follows its own order list of patterns, with commands to play a pattern, jump and repeat (<code>music_order_commands</code>). There are 25 instruments, with pulse-width and filter sweeps driven by three slow oscillators and by voice 3's output read back from the chip (<code>music_lfo_update</code>).</p>
-  <p>The note table (<code>music_note_freq_table</code>) gives each semitone's frequency for the clock of an NTSC machine: at 1,022,727 Hz every note is slightly flat, by at most 5.4 cents. A PAL Commodore 64 runs at 985,248 Hz, so on this PAL release every note sounds 65 to 70 cents flat, two-thirds of a semitone.</p>
+    <p class="cap">The game's own tunes, from its own music routine (<code>music_play</code>). Each voice shows the note that the tune asks for and, under Frequency, the note that a European machine plays.</p></div>
+  <p>A tune is a list of short patterns for each voice, with commands to jump and to repeat (<code>music_order_commands</code>). The two fight tunes and the title go round for ever. The high-score tune plays once and stops.</p>
+  <p>The restless tone comes from three slow waves that the routine keeps running beside the notes (<code>music_lfo_update</code>). They bend the shape of the sound while a note is held. Three of the tunes also open and close the chip's filter with the third voice: the louder that voice is at each moment, the more the filter moves.</p>
+</section>
+
+<section id="tuning">
+  <p class="fig">02 · The tuning</p>
+  <h2 class="t">Music: the notes were tuned for an American machine</h2>
+  <p class="lede">The game came out in Europe in 1985 and in America the year after. A European machine's clock runs a little slower than an American one, but the notes on the European disk were worked out for the American clock, so the whole soundtrack is flat.</p>
+  <div class="plate">
+    <div class="fx-ctl"><button type="button" class="fx-btn" id="tnA"><b>▶ As the table was written</b> (American clock)</button><button type="button" class="fx-btn" id="tnB"><b>▶ As a European machine plays it</b></button><button type="button" class="fx-btn" id="tnC">▶ Both at once</button></div>
+    <canvas id="tnCv" width="960" height="210" style="width:100%;height:auto;border-radius:6px" role="img" aria-label="Twelve notes, each a little below its true pitch"></canvas>
+    <p class="cap">The twelve notes of the scale, from the game's own table (<code>music_note_freq_table</code>). The grey lines are the true pitches. The marks are where the notes land with each clock.</p>
+  </div>
+  <p>The table holds one number for each note, and the sound chip counts it against the machine's clock. At the American 1,022,727 ticks a second every note is about right, a twentieth of a semitone flat at most. At the European 985,248 they all sink by 65 to 70 hundredths of a semitone. Since every note falls by the same amount, the tunes stay in tune with themselves, and only a listener with perfect pitch would mind.</p>
 </section>
 
 <section id="speech">
-  <p class="fig">02 · Sound</p>
+  <p class="fig">03 · The shouts</p>
   <h2 class="t">Sound: the shouts are played by switching the volume on and off</h2>
-  <p class="lede">The grunts and cries of the fight are recordings, played while the music runs. The sound chip has no way to play a sample, so the game flips its master volume between full and silent thousands of times a second.</p>
+  <p class="lede">The grunts of the fight are recordings. The sound chip has no way to play a recording, but its volume control makes a click whenever it is moved. The game moves it from full to silent and back, fast enough for the clicks to become a voice.</p>
   <div class="plate">
-    <div class="fx-ctl" id="spBtns"></div>
-    <div class="fx-ctl"><label><input type="radio" name="spclk" value="pal" checked> PAL clock</label><label><input type="radio" name="spclk" value="ntsc"> NTSC clock</label></div>
-    <canvas id="spCv" width="960" height="160" style="width:100%;height:auto;background:#000"></canvas>
-    <canvas id="spZoom" width="960" height="140" style="width:100%;height:auto;background:#000;margin-top:8px"></canvas>
-    <p class="cap" id="spCap">Pick a sample. Sound plays in your browser through Web Audio.</p>
+    <div class="fs-figs" id="spFigs"></div>
+    <canvas id="spCv" width="960" height="160" style="width:100%;height:auto;background:#000;border-radius:6px;margin-top:16px" role="img" aria-label="The time between the clicks, one bar for each"></canvas>
+    <canvas id="spZoom" width="960" height="110" style="width:100%;height:auto;background:#000;margin-top:8px;border-radius:6px" role="img" aria-label="The volume, on and off, for thirty milliseconds"></canvas>
+    <p class="cap" id="spCap"></p>
   </div>
-  <table class="fx-tab" style="margin-top:18px">
-    <tr><th>Sample</th><th>When the game plays it</th><th>Started by</th></tr>
-    <tr><td>0</td><td>The defender is hit by most forward blows, and falls (reaction <code>$16</code>)</td><td><code>$2CE7</code></td></tr>
-    <tr><td>1</td><td>The defender is hit by move <code>$18</code>, 7 or <code>$0C</code> (reaction <code>$1B</code>) or by a backward blow (reaction <code>$1A</code>); the bull hits the player</td><td><code>$2CDC</code>, <code>$2CF2</code>, <code>$13B7</code></td></tr>
-    <tr><td>2</td><td>Every attack, as its animation starts</td><td><code>$2B54</code></td></tr>
-    <tr><td>3</td><td>A floored fighter lands, on the last frame of either fall (<code>$29E9</code>); the bull begins its charge</td><td><code>$29E9</code>, <code>$141F</code></td></tr>
-  </table>
-  <p>The volume register also sets the music's loudness, so the samples ride on top of the tune and the tune briefly disappears while the volume is at zero. Each sample byte is one half of a wave: the volume stays where it is for 9 cycles per unit of the table entry the byte picks, plus about 108 for the interrupt itself, then flips. The upper strip plots that time for every byte of the sample, so a stretch of short flips is a high, buzzing sound and a run of long ones a low one; the lower strip is the wave itself, 30 milliseconds of it at the playhead. DEL in the attract mode turns the samples off (<code>$CF</code>); the menu calls them sound effects.</p>
+  <p>Each byte of a recording says how long to wait before the next click. The upper strip has a bar for each: short bars are a high, hissing sound, and tall ones a low growl. The lower strip shows the switch itself for thirty thousandths of a second.</p>
+  <p>The music plays through the same volume control. While a fighter shouts, the tune is cut to pieces along with him. DEL at the title screen turns the shouts off, and then the music is left alone.</p>
 </section>
 
 <section id="loader-shout">
-  <p class="fig">03 · Sound</p>
-  <h2 class="t">Sound: the loader shouts as its picture comes up</h2>
+  <p class="fig">04 · The loader</p>
+  <h2 class="t">Sound: the loader has a shout of its own</h2>
   <p class="lede">The cassette and the disk each play one shout while the game loads, as the loading picture comes up (<a href="graphics.html">Graphics</a>). Loading stops while it plays, for two and a quarter seconds.</p>
   <div class="plate">
     <div class="fx-ctl"><button type="button" class="fx-btn" id="ls-play">Play the shout</button></div>
     <canvas id="ls-cv" width="960" height="160" style="width:100%;height:auto;background:#000" role="img" aria-label="The loader's shout as bars, one for each flip of the volume, as long as the time to the next flip"></canvas>
     <p class="cap" id="ls-cap">The shout is drawn and played by the site's own scripts.</p>
   </div>
-  <p>The loader plays it the way the game plays its shouts, by switching the volume between full and silent. Each of the shout's 5,591 bytes picks the time to the next switch from a table. A timer counts down in steps of 9 cycles, so a byte that picks a count of n gives 9 &times; (n + 1) cycles. The switches come on average every 394 cycles, a wave of about 1,250 hertz, and the whole shout takes about two and a quarter seconds.</p>
+  <p>The loader plays it the way the game plays its shouts, by switching the volume between full and silent. Each of the shout's 5,591 bytes picks a waiting time from a table, and when that time is up the volume switches and the next byte is read. The switches come on average every 394 ticks of the machine's clock, some 2,500 times a second, and the whole shout takes about two and a quarter seconds.</p>
   <p>On the disk the shout and its table are two files of their own, M.TSOUND and M.SPCHTBL, and neither is in the game's memory once it runs. The game's own shouts above are four other samples.</p>
-</section>
-
-</main>
+</section></main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" aria-label="GitHub" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a href="https://discord.gg/3V9GWyRDWV" aria-label="Discord" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c64.js"></script>
 <script src="../../lib/sid.js"></script>
 <script src="../../lib/cpu6502.js"></script>
-<script src="reference/fist-page.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/collide.js"></script>
 <script type="application/json" id="ls-data">{"load":8192,"end":13782,"table":38912,"tsound":"1hUHIzQeKxgOCC8YNyE0JS4dKBkzHjcqJhsvIjEkKxwuGFQRKRxAHCgiMhsuHAgQLh0wHDgjMB0lFzIaTBslGjEiLSosHS4iKyQtHTArKBRDHioYXRMpHTQmLyAsGTEcQSIoGTEgMSwqGy4ODhA+FiwcKxMOFCwkLx0sEBUVKyYoHDEwMSIoHC8eTSErHC8jMSgtHS4kPx0rHS0xKhg8Hi0WEw88FCseMSkyDD4eMBlaHicdMCMtKSwdLiMyKDAdMygpJTEbLhITFTAhKhwwMTIgKBszIzIkLBoyHzQdMxwzJykiMRwwLCocPB0wLSkWPB07ISwaNRwwKDEXNBwzJy0aNxowHzIRTBozIi8cNx4yJDAeMx8pEBoKRxEoICceCQ59GzIqMR0xGjAdNhBFHDAnKyE4HS4rLh07HSwVCxAsCQ8LMR0tGmYOJx4uKzMdKh4wKzUjJhwxG1oRJRwvDQgaKSMyGi4WDgwxBBMOKR4uGw4FMQRIGzEgPQdKHDEejx4wHI8eLx5jBSQcMCwrIDUbLhYSC0QSKBwwIDQPSBwwHmALJxwwHzQQRR0xHj4MQB0xIjUQQhoyHj0EGgUnGjMgMRc3GjEhMA8+HDIcYAchGjEgMBNBGzUhLBk1GzMeMhc2GzEfYwkiGjgjKBNAGDMdMRJEGjEgMBNIHDErKg1LGzEgMBFAGzUdNQ9AHDEeLhMpDB8ZMSEvEVUbMSErIDMdOh0tIDMcMQgEIzEcLh01JTYbLRkxGzUKHQYnGzEfKhlIHjEgKxpAHi8uKAtMHS4wMBQ5HDErfxkyHFAQIhkwGzIWOxswICsdOx0uIy0YQx0xIygeNB01JjAZMBw0JS4VMxoyIkIWJhswGzIOPBoxHTEUHQoeGzEeLR8sGzIjKBc5GzEjMQ1AHjEnKRkxGjMeMBorGzEeNCYnGTMdMBg0GjIgKx8yGTQiKxc5GzEmLBwxHDAlLhQ4HTEhLxcyGzMiLR0vGzEfMRI7GzEuKBsxGTMhLhY2GTEfNBA+GjEqLBU9GTEfMRsxHTEmKR0xGzAfNg0RBCkaMSoqEj0bMScuDEMZMRuKHDQpKRwvGjIdgho2JCkXNxoxHDUTDwYlGzEhLgwJFywcMCEvIS8bMCkpIi4bMS4qICsaMyo1CAQNJRkzHjIcKxcxGGQOHhoyHS4eKxoxIicbOh8sGWIMKB40IyobMBkzHEcIKh0xIDMRPRsyHzEaNBsxIy0bMhoyIy0bNBswJDIYMxkwKHocMyAvHCobMh8uHyobMyEsHDAcMSYtFjYZNSAvHC4YMyEwHDEaMiguFzEZMh4yGSoZMx0qHCwaMyAuHyoaMx4tHyoZMSEvHi0ZMSItHS8ZMx4xHSsaMx8tHS8ZNCAtHS4ZNCAuGDAYNiItHSoZMiExHyoYMSI0BxkGJRk0HzAeLhkwHzEKRBsxHz4MMRo0IC8UOxg2HTQdKhkzIy8YNhc1Hy4fLhkyIC8XOBoxICsfLhkxHTEdKxwvHTIMSBwzHy8aOhszHy4cMBwwJjAdLxwwJzMbLBwxIzEVLRsxHzMWNBwuGzMXPRwvHywbKRswIisaMx4tGhMEORIoHzUkMxYlGjEeNBclGjAaLh4qGTEbLiAzHDAgLRwrHDElKR4tGi4bQgs2HTQiLBsjGTAZMxwiHi8aMBwiHDEdLR8mFzMbLR4qGTMdLhkoGTIfLRonGjMgLRoiGjEeLhggGy8aLxokHDAcLx0hGjEbLhoiGzEdLRooGjIeKxknGjEeKhgmGjMdLRYfFjEaMRkiHC0YMR0gHC8ZKxkhHDAbKxomGTQgKRsmGjEeKhkgGjEcLBggGDAYMBkhGjEYMR0lGzEdLRUnGjIdKxksGDIhKBgpHDMeKRghGTEbLBYgHS8cLxchGywaMR0oGy8aKRckGzEcLBcoGjEgKRYoGjIdLRUeGDIZLhQfGTAYLhgfHC8YMRsgGzAcLRkjHDAdKxgqGjEeKBgpGzEfKBUgGjIcLBMfGi8aLxQfGywYMRggGS8XLRQbGjEaLRcmGTAeKRgpGzEdJRQnGzEdKhMgGjEcLhMaFi0ZMRkcFDAWKxYkGzMcKxUnGTIeKRUrGDIeJRElGDIbKg8eGTQaLRMdGS4ZMBsmGCwdJxAcGTEaKxYkGy4dJRQlGi8gJRImGTIaLBEeGjIbLBMcFy4WMRcbEjEXKhMgHDIbKhQkGDEcJRgkGTEdJxUcFjAbLA4TFDkaKg4TGTEaMRkcDiwWJhUjFzAaKBYlFiwdJBUmFzIdOSQ3GSsIGBo5GisOERA5GTEXGw4sFSANHhsxHCkVHxorGycXIRYvGzQkOh09IzYfKgoRGjMZMRkdDTIRHAseGjEbLxhUGyQXHRUyHDEfNRw4JDIfLh4xHTMcLx5EHi8cOCEzHCcZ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","spchtbl":"AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCkqKywtLi8wMTM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVpbXF1eX2BhYmNkZWZnaGlqa2xtbm9wcXJzdHV2d3h5ent8fX5/gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmanJ2foKGjpKWmp6mqq6ytrq+xsrO0tba3uLm7vb7AwsTGyMrN0NPW2dve4eXp7vP3+fz/AgYKDhIXGx8iJikwMzY7QEVKUVVZXWFlaW1yd3yGkJqrx/QhSXGoyPggUoToSdCgQCBAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAgICAgICAwMDAwQHDx9OnOqEvwAfgP+AP4AL0n/Av4C/gL+A/wD/AP+A/wQ/wGsAP4B/AL+A/4D/gH8f/4T/gP+A/8L/gP+Q/4D/gP8A/4JeAD8APwR/AH8EHwD/AD8EfwA/AD8APwB/gH8APwB/gH8ANwI/QD0AfwB/AH8APwB/QH8AfwA/BH8Av4B/AH8AFID/AD+Av4B/gD+QP4C/gL+A/4C/AL8A/4C/AD+Af0C+gH8Av4C/gP+AFgT/gL+Av4C/gL+Av4D/gL+A/wD/wP8APwA/In8APwA0AL8AfwB/AH8Af0B/AH+AfwB/AH+AfwB/AH9jf2J3AH8APwB/AD8AfwB/AD8AXwD/gB8AfwJ3"}</script>
 <script>
 /* ls-shout */
@@ -110,5 +114,1090 @@ function lsGaps(D) {
     step();
   });
   draw(0);
+})();
+</script>
+<script>
+/* port/src/names.js */
+// Made by port/scripts/names.js from symbols.json: the listing's names the port uses, by address.
+(function (root) {
+'use strict';
+root.FistNames = Object.freeze({
+  cpu_port: 0x01,
+  fighter_ptr_r1c1: 0x02,
+  fighter_ptr_r2c1: 0x08,
+  fighter_ptr_r3c1: 0x0E,
+  fighter_spr_x: 0x14,
+  fighter_spr_y: 0x16,
+  fighter_spr_y_f1: 0x17,
+  fighter_spr_x_hi: 0x18,
+  mux_a_x: 0x1A,
+  mux_b_x: 0x1B,
+  mux_a_y: 0x1C,
+  mux_b_y: 0x1D,
+  mux_a_xhi: 0x1E,
+  mux_b_xhi: 0x1F,
+  mux_a_fighter: 0x20,
+  mux_b_fighter: 0x21,
+  fighter_colour: 0x22,
+  fighter_colour_f1: 0x23,
+  spr012_fighter: 0x24,
+  after_mux_irq: 0x25,
+  after_mux_irq_hi: 0x26,
+  fighter_row4_ptr_c1: 0x27,
+  fighter_row4_ptr_c2: 0x29,
+  fighter_row4_ptr_c3: 0x2B,
+  speech_ptr: 0x2D,
+  speech_ptr_hi: 0x2E,
+  speech_volume: 0x2F,
+  speech_end: 0x31,
+  speech_end_hi: 0x32,
+  speech_state: 0x33,
+  unpack_src: 0x34,
+  unpack_dst: 0x36,
+  unpack_count: 0x38,
+  speech_save_x: 0x3E,
+  colour_src: 0x3F,
+  colour_nybble: 0x41,
+  colour_read_mask: 0x42,
+  colour_write_mask: 0x43,
+  colour_scratch: 0x44,
+  anim_request: 0x45,
+  anim_request_f1: 0x46,
+  anim_loaded: 0x47,
+  anim_loaded_f1: 0x48,
+  anim_timer: 0x49,
+  anim_reverse: 0x4B,
+  anim_reverse_f1: 0x4C,
+  anim_offset: 0x4D,
+  anim_list_ptr: 0x4F,
+  fighter_frame: 0x51,
+  fighter_frame_f1: 0x52,
+  fighter_facing: 0x53,
+  fighter_facing_f1: 0x54,
+  anim_dx: 0x55,
+  anim_dy: 0x57,
+  anim_ended: 0x59,
+  anim_ended_f1: 0x5A,
+  anim_length: 0x5B,
+  shape_direct: 0x5D,
+  knockdown_result: 0x5E,
+  hit_state: 0x5F,
+  hit_state_f1: 0x60,
+  fighter_move: 0x61,
+  move_request: 0x63,
+  is_computer: 0x65,
+  is_computer_f1: 0x66,
+  fighter_flag_67: 0x67,
+  opponent: 0x69,
+  fighter_x: 0x6A,
+  fighter_x_f1: 0x6B,
+  fighter_y: 0x6C,
+  fighter_y_f1: 0x6D,
+  blow_value: 0x6E,
+  blow_value_f1: 0x6F,
+  reach_ptr: 0x70,
+  reach_aim: 0x72,
+  fighter_distance: 0x73,
+  move_hold: 0x74,
+  sprite_buffer: 0x76,
+  sprite_buffer_f1: 0x77,
+  build_dst: 0x78,
+  build_ptr_0: 0x7A,
+  build_save_x: 0x83,
+  reaction_delay: 0x86,
+  reaction_delay_f1: 0x87,
+  anim_new_step: 0x88,
+  halves: 0x8A,
+  halves_f1: 0x8B,
+  scoring_move: 0x8C,
+  ai_hold_mask: 0x8D,
+  ai_hold_timer: 0x8E,
+  ai_hold_timer_f1: 0x8F,
+  ai_chosen_move: 0x90,
+  ai_chosen_move_f1: 0x91,
+  ai_scratch: 0x93,
+  ai_attack_spread: 0x94,
+  ai_close_timer: 0x95,
+  ai_close_timer_f1: 0x96,
+  ai_close_mask: 0x97,
+  random_state: 0x98,
+  random_frame: 0x99,
+  ai_turning: 0x9A,
+  ai_turning_f1: 0x9B,
+  ai_defence_mask: 0x9C,
+  ai_plan: 0x9D,
+  ai_plan_f1: 0x9E,
+  ai_plan_vector: 0x9F,
+  ai_forced_wait: 0xA1,
+  ai_forced_wait_f1: 0xA2,
+  ai_back_mask: 0xA3,
+  ai_walk_timer: 0xA4,
+  ai_walk_timer_f1: 0xA5,
+  ai_pause_mask: 0xA6,
+  ai_walk_mask: 0xA8,
+  ai_react_timer: 0xAA,
+  ai_react_mask: 0xAC,
+  panel_bg: 0xAD,
+  players_minus_one: 0xAE,
+  stage: 0xAF,
+  game_running: 0xB0,
+  clock_frames: 0xB1,
+  clock_seconds: 0xB2,
+  fighter_level: 0xB3,
+  fighter_level_f1: 0xB4,
+  wins_to_rank: 0xB5,
+  backdrop_shown: 0xB6,
+  last_key_row: 0xBB,
+  time_up: 0xBC,
+  bout_points: 0xBD,
+  bout_points_f1: 0xBE,
+  text_ptr: 0xBF,
+  bull_state: 0xC2,
+  key_scratch: 0xC4,
+  key_fire: 0xC5,
+  keyboard_mode: 0xC6,
+  last_key: 0xC7,
+  hiscore_index: 0xC8,
+  hiscore_rank: 0xC9,
+  rank_text_col: 0xCA,
+  hiscore_place: 0xCB,
+  colour_ptr: 0xCC,
+  scratch_ce: 0xCE,
+  speech_off: 0xCF,
+  music_order_ptr: 0xF9,
+  zp_music_order_hi: 0xFA,
+  music_pattern_ptr: 0xFB,
+  zp_music_pattern_hi: 0xFC,
+  music_vector: 0xFD,
+  song: 0xFF,
+  speech_period_lo: 0x0200,
+  speech_period_hi: 0x0300,
+  music_play: 0x09A5,
+  music_start_song: 0x09CF,
+  music_play_frame: 0x0A51,
+  music_order_dispatch: 0x0A77,
+  music_cmd_play_pattern: 0x0AC6,
+  music_sid_write_voice: 0x0BB3,
+  music_sid_clear: 0x0BDE,
+  music_voice_reset: 0x0BFD,
+  music_reset_voices: 0x0C46,
+  music_target_freq_lo: 0x0C8C,
+  music_target_freq_hi: 0x0C8F,
+  music_pulse_base_lo: 0x0C92,
+  music_pulse_base_hi: 0x0C95,
+  music_voice_control: 0x0C98,
+  music_voice_ad: 0x0C9B,
+  music_voice_sr: 0x0C9E,
+  music_voice_active: 0x0CA1,
+  music_order_ptr_lo: 0x0CA4,
+  music_order_ptr_hi: 0x0CA7,
+  music_pattern_ptr_lo: 0x0CAA,
+  music_pattern_ptr_hi: 0x0CAD,
+  music_order_index: 0x0CB0,
+  music_pattern_start_flag: 0x0CB3,
+  music_pattern_index: 0x0CB6,
+  music_note_timer: 0x0CB9,
+  music_release_flag: 0x0CBC,
+  music_transpose: 0x0CBF,
+  music_filter_cutoff_lo: 0x0CC2,
+  music_filter_cutoff_hi: 0x0CC3,
+  music_filter_mod_source: 0x0CC4,
+  music_filter_mod_shift: 0x0CC5,
+  music_filter_mod_direction: 0x0CC6,
+  music_note_flags: 0x0CC7,
+  music_note_octave: 0x0CCA,
+  music_note_semitone: 0x0CCD,
+  music_tempo_counter: 0x0CD0,
+  music_tempo_reload: 0x0CD3,
+  music_scratch_hi: 0x0CD6,
+  music_scratch_lo: 0x0CD7,
+  music_lfo_value: 0x0CDB,
+  music_voice3_env_sample: 0x0CDE,
+  music_voice3_osc_sample: 0x0CDF,
+  music_lfo_rate: 0x0CE0,
+  music_lfo_direction: 0x0CE3,
+  music_pwm_source: 0x0CE6,
+  music_pwm_shift: 0x0CE9,
+  music_pulse_lo: 0x0CEC,
+  music_pulse_hi: 0x0CEF,
+  music_freq_lo: 0x0CF2,
+  music_freq_hi: 0x0CF5,
+  music_slide_enable: 0x0CF8,
+  music_slide_rate_lo: 0x0CFB,
+  music_slide_rate_hi: 0x0CFE,
+  music_repeat_counter: 0x0D01,
+  music_bit_clear_masks: 0x0D04,
+  music_bit_set_masks: 0x0D0C,
+  music_note_freq_table: 0x0D14,
+  music_duration_table: 0x0D21,
+  music_order_commands: 0x0D31,
+  music_volume_mode: 0x0D39,
+  music_current_song: 0x0D3A,
+  music_filter_route: 0x0D3B,
+  music_select_instrument: 0x0D3C,
+  music_lfo_update: 0x0DFC,
+  music_pwm_update: 0x0E3E,
+  music_filter_sweep: 0x0E6D,
+  music_pitch_slide: 0x0EB3,
+  music_song_base: 0x0F52,
+  song_base_table: 0x0F54,
+  song_offsets_table: 0x0F5E,
+  song_orders_v1: 0x0F68,
+  song_orders_v2: 0x0F72,
+  song_orders_v3: 0x0F7C,
+  music_instrument_table: 0x0F86,
+  song_volume_table: 0x0FB8,
+  song_tempo_table: 0x0FBD,
+  move_end_kind: 0x115D,
+  move_is_blow: 0x1176,
+  move_block_answer: 0x118F,
+  move_reach_reversed: 0x11A8,
+  move_full_window: 0x11BD,
+  move_half_window: 0x11D6,
+  move_strike_frame: 0x1204,
+  move_reach_ptr_facing: 0x121D,
+  move_reach_ptr_same_facing: 0x124F,
+  hiscore_1p: 0x1299,
+  hiscore_2p: 0x129F,
+  move_points: 0x12A5,
+  str_1_player: 0x12BE,
+  str_2_player: 0x12C6,
+  yinyang_column: 0x12CE,
+  ai_low_answer: 0x12D0,
+  x_min_by_facing: 0x12E9,
+  x_max_by_facing: 0x12EB,
+  bull_round_player_step: 0x12F8,
+  bull_round_place_player: 0x130E,
+  bull_round: 0x132C,
+  bull_round_bull_step: 0x13CB,
+  bull_hit_reach: 0x142F,
+  hiscore_after_game: 0x146A,
+  keyboard_scan: 0x150F,
+  kbd_row_select: 0x1542,
+  kbd_row_base: 0x154A,
+  kbd_ignore_mask: 0x1552,
+  key_read_new: 0x155A,
+  key_ascii: 0x156F,
+  hiscore_draw: 0x15AF,
+  hiscore_copy_column: 0x15F1,
+  hiscore_draw_names: 0x160E,
+  hiscore_draw_scores: 0x1624,
+  hiscore_insert: 0x163A,
+  hiscore_shift_names: 0x1692,
+  hiscore_shift_scores: 0x16BC,
+  clear_top_rows: 0x16E6,
+  hiscore_insert_rank: 0x16F3,
+  hiscore_names: 0x1715,
+  hiscore_scores: 0x1733,
+  hiscore_ranks: 0x1751,
+  hiscore_blank_name: 0x1756,
+  hiscore_type_name: 0x1762,
+  hiscore_put_char: 0x17AD,
+  colour_fill_24: 0x17B3,
+  bitmap_unpack: 0x17BB,
+  unpack_bitmap_run: 0x1800,
+  unpack_dest_back: 0x181D,
+  unpack_src_back: 0x182B,
+  backdrop_bitmap_ptrs: 0x1839,
+  backdrop_colour_ptrs: 0x1841,
+  unpack_backdrop_colours: 0x1849,
+  unpack_nibble_pass: 0x188B,
+  read_packed_nibble: 0x18AE,
+  write_packed_nibble: 0x18CB,
+  machine_setup: 0x18E8,
+  colour_panel_rows: 0x1915,
+  clear_panel_rows: 0x1922,
+  colour_floor_rows: 0x192F,
+  install_vectors: 0x1943,
+  setup_vic: 0x1991,
+  init_exchange: 0x1A22,
+  init_fighter_state: 0x1A6F,
+  run_exchange: 0x1A7C,
+  clear_sprite_block0: 0x1AF4,
+  step_random: 0x1AFF,
+  two_player_game: 0x1B09,
+  two_player_bout: 0x1B7A,
+  one_player_game: 0x1BA7,
+  rank_past_tenth_dan: 0x1C5B,
+  one_player_bout: 0x1C72,
+  attract_mode: 0x1CD2,
+  demo_bout: 0x1D33,
+  add_yinyang: 0x1D5F,
+  draw_whole_yinyang: 0x1DDE,
+  draw_half_yinyang: 0x1DF3,
+  clear_yinyang: 0x1E08,
+  reset_fighter_pose: 0x1E23,
+  play_end_animation: 0x1E32,
+  play_both_end_animations: 0x1E44,
+  poll_function_keys: 0x1E64,
+  main_loop: 0x1EE1,
+  clear_backdrop_bitmap: 0x1F1E,
+  select_backdrop: 0x1F3A,
+  clear_score_field: 0x1F5D,
+  compare_scores: 0x1F74,
+  show_judge_decision: 0x1F93,
+  judge_sprite_ptrs: 0x1FFA,
+  judge_x_lo: 0x1FFE,
+  scene_sprite67_xmsb: 0x2002,
+  scene_sprite6_y: 0x2006,
+  hiscore_update: 0x200A,
+  score_compare6: 0x2049,
+  score_copy6: 0x205E,
+  score_add_award: 0x206C,
+  score_add_100: 0x2095,
+  panel_show_hiscore: 0x2115,
+  bout_clock_tick: 0x212F,
+  bout_points_add: 0x2169,
+  bout_clock_reset: 0x217B,
+  panel_show_players: 0x2186,
+  panel_clear_labels: 0x21A5,
+  panel_show_demo: 0x21B3,
+  wait_6x_frames: 0x21C8,
+  wait_y_frames: 0x21CA,
+  time_bonus_count: 0x21DF,
+  rank_text_draw: 0x21FB,
+  panel_clear_rank: 0x227F,
+  panel_show_controls: 0x228A,
+  text_joystick: 0x22A4,
+  text_keyboard: 0x22AC,
+  text_novice: 0x22B4,
+  text_10th_dan: 0x22BB,
+  level_rank_table: 0x22C3,
+  ai_think: 0x22CF,
+  ai_threat_in_range: 0x235E,
+  ai_no_threat: 0x23BD,
+  ai_measure: 0x241A,
+  ai_approach: 0x2444,
+  ai_turn_round: 0x246C,
+  ai_close_range: 0x249B,
+  ai_choose_attack: 0x24B1,
+  ai_crouch_then_plan5: 0x2539,
+  ai_attack_behind: 0x2544,
+  ai_back_attack: 0x2567,
+  random_next: 0x2589,
+  ai_level_setup: 0x2593,
+  ai_plan_crouch_wait: 0x25E8,
+  ai_plan_move_0e: 0x2612,
+  ai_plan_move_09: 0x261D,
+  ai_plan_crouch_spring: 0x2628,
+  ai_plan_mixed: 0x263E,
+  ai_plan_move_06_or_18: 0x264D,
+  ai_plan_0a_or_10: 0x2661,
+  ai_plan_move_0a: 0x2677,
+  ai_plan_dispatch: 0x2689,
+  ai_lower_if_opponent_low: 0x2698,
+  ai_plan_level_choice: 0x26B8,
+  ai_attack_facing: 0x26D5,
+  ai_attack_behind_table: 0x2725,
+  ai_plan_handlers: 0x2774,
+  ai_plan_by_attack: 0x2788,
+  ai_beat_block_13: 0x27A1,
+  ai_beat_block_14: 0x27A5,
+  ai_lvl_hold_mask: 0x27A9,
+  ai_lvl_attack_spread: 0x27B5,
+  ai_lvl_close_wait: 0x27C1,
+  ai_lvl_walk_time: 0x27CD,
+  ai_lvl_pause_time: 0x27D8,
+  ai_lvl_back_choice: 0x27E4,
+  ai_lvl_defence: 0x27F0,
+  ai_lvl_react_delay: 0x27FC,
+  fighter_update: 0x2808,
+  fighter_read_control: 0x2834,
+  joy_read: 0x284C,
+  joy_to_move: 0x2856,
+  joy_move_table: 0x286C,
+  key_read: 0x288C,
+  key_fire_p1: 0x28B2,
+  key_dir_p1: 0x28CA,
+  key_fire_p2: 0x2931,
+  key_dir_p2: 0x2953,
+  fighter_choose_move: 0x29B4,
+  fighter_anim_ended: 0x2A8F,
+  fighter_auto_block: 0x2AF2,
+  fighter_remap_req7: 0x2B33,
+  fighter_start_anim: 0x2B46,
+  fighter_hit_test: 0x2B70,
+  fighter_grade_blow: 0x2B8E,
+  blow_whole_point: 0x2C1E,
+  blow_half_point: 0x2C31,
+  blow_reaction: 0x2CA8,
+  blow_in_reach: 0x2D00,
+  irq_spr012_row2: 0x2D62,
+  irq_spr012_row3: 0x2D9C,
+  irq_spr345_row2: 0x2DD6,
+  irq_spr345_row3: 0x2E11,
+  irq_all_row2: 0x2E4C,
+  irq_all_row3: 0x2EA7,
+  irq_spr345_row2_spr012_row3: 0x2F02,
+  irq_spr012_row2_spr345_row3: 0x2F59,
+  irq_line90_bitmap: 0x2FB0,
+  nmi_bg_yellow: 0x2FF2,
+  irq_shadow_spr012: 0x2FFF,
+  irq_row4_back: 0x3039,
+  irq_row4_both: 0x3073,
+  irq_row4_none: 0x30C5,
+  irq_frame_end: 0x30E5,
+  speech_irq: 0x311A,
+  speech_say_0: 0x3158,
+  speech_say_1: 0x315E,
+  speech_say_2: 0x3164,
+  speech_say_3: 0x316A,
+  speech_start: 0x3186,
+  irq_frame_top: 0x31F2,
+  mux_pick_row4_handler: 0x3253,
+  mux_copy_row4_ptrs: 0x328D,
+  mux_pick_chain: 0x32CD,
+  mux_same_y: 0x3307,
+  mux_back_low_near: 0x3355,
+  mux_front_low_near: 0x33CB,
+  mux_back_low_14: 0x3441,
+  mux_front_low_14: 0x34A3,
+  mux_back_low_far: 0x3505,
+  mux_front_low_far: 0x357B,
+  mux_set_row1: 0x35F1,
+  xmsb_bits_spr012: 0x369B,
+  xmsb_bits_spr345: 0x369F,
+  patch_ptrs_front_row2: 0x36A3,
+  patch_ptrs_front_row3: 0x36B5,
+  patch_ptrs_back_row2: 0x36C7,
+  patch_ptrs_back_row3: 0x36D9,
+  patch_ptrs_both_row2: 0x36EB,
+  patch_ptrs_both_row3: 0x370E,
+  patch_ptrs_mixed_a: 0x3731,
+  patch_ptrs_mixed_b: 0x3777,
+  fighter_animate: 0x37BD,
+  anim_tick: 0x37CC,
+  anim_next_step: 0x37D8,
+  anim_apply_motion: 0x3837,
+  anim_start: 0x3885,
+  cell_lo_offsets: 0x38B0,
+  preset_addr_lo: 0x38FC,
+  preset_addr_hi: 0x3900,
+  sprite_buf_lo: 0x390C,
+  sprite_buf_hi: 0x3910,
+  build_fighter_sprites: 0x3914,
+  fighter_store_ptrs: 0x3B13,
+  row4_frames: 0x3B5D,
+  row4_ptr_col0: 0x3B65,
+  row4_ptr_col1: 0x3B75,
+  row4_ptr_col2: 0x3B85,
+  fighter_ptrs_direct: 0x3B95,
+  build_fighter_sprites_mirror: 0x3BC5,
+  copy_cell_mirrored: 0x3E3D,
+  anim_list_table: 0x7720,
+  frame_cells_slot0: 0x7AE0,
+  mirror_pairs: 0x7E00,
+  cell_page_table: 0x7F00,
+  speech_sample_table: 0xF540,
+  speech_sample_table_2: 0xF542,
+});
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/page/rules.js */
+// The game's rules as the pages' tables and pictures ask for them: a blow's grade, the computer's
+// odds, the backdrops' unpackers, the shouts' timing. Each is held to the port, which is in lockstep
+// with the game, by ../../test_stage.js. ram: a Uint8Array(65536) of the game's bytes.
+globalThis.FIST = (function () {
+  'use strict';
+  const w16 = (m, a) => m[a] | m[a + 1] << 8;
+
+  // bitmap_unpack $17BB: backdrop i's packed bitmap, read backwards, written downwards from $F53F.
+  // Returns the list of writes in the order the game makes them, so the page can replay it.
+  function unpackBitmap(ram, i, out) {
+    const head = w16(ram, 0x1839 + 2 * i);
+    let src = (head + w16(ram, head)) & 0xFFFF, dst = 0xF53F;
+    const order = [];
+    for (;;) {
+      const c = ram[src];
+      if (c === 0) break;
+      if (c < 0x80) {
+        dst -= c; src -= c + 1;
+        for (let y = c; y > 0; y--) { out[dst + y] = ram[src + y]; order.push(dst + y); }
+      } else {
+        const n = c & 0x7F, v = ram[src - 1];
+        src -= 2; dst -= n;
+        for (let y = n; y > 0; y--) { out[dst + y] = v; order.push(dst + y); }
+      }
+    }
+    return order;
+  }
+
+  // colour_unpack $1849/$188B: backdrop i's colours, a nybble stream (low nybble first) in three
+  // passes: colour RAM low nybbles from $D8C8, screen high and low nybbles from $CCC8.
+  // out[$D800...] stands for colour RAM.
+  function unpackColour(ram, i, out) {
+    let p = w16(ram, 0x1841 + 2 * i), lowNext = true;
+    const nyb = () => {
+      const b = ram[p];
+      if (lowNext) { lowNext = false; return b & 15; }
+      lowNext = true; p++; return b >> 4;
+    };
+    for (const [start, keep] of [[0xD8C8, 0xF0], [0xCCC8, 0x0F], [0xCCC8, 0xF0]]) {
+      let dst = start;
+      const put = v => { out[dst] = (out[dst] & keep) | (keep === 0xF0 ? v : v << 4); dst++; };
+      for (;;) {
+        const n = nyb(), x = n & 7;
+        if (x === 0) break;
+        if (n & 8) { const v = nyb(); for (let k = 0; k < x; k++) put(v); }
+        else for (let k = 0; k < x; k++) put(nyb());
+      }
+    }
+  }
+
+  // The sprite builder $3914 (plain) and $3BC5/$3E3D (mirrored): the nine 64-byte sprites of a
+  // shape frame, slot 0-8 in rows of three. A cell of 0 leaves the slot empty (null). With
+  // direct (the bull, $5D = $40) the frame byte is the sprite pointer itself.
+  function pose(ram, frame, mirrored, direct) {
+    const slots = [];
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+      const col = mirrored ? 2 - c : c;
+      const cell = ram[0x7AE0 + (3 * r + col) * 79 + frame];
+      if (!cell) { slots.push(null); continue; }
+      const base = direct ? 0xC000 + 64 * cell
+                          : (ram[0x7F00 + cell] << 8) | ram[0x38B0 + (cell & 3)];
+      const s = new Uint8Array(64);
+      if (!mirrored) for (let k = 0; k < 64; k++) s[k] = ram[base + k];
+      else for (let x = 62; x >= 0; x -= 3)
+        for (let k = 0; k < 3; k++) s[x - 2 + k] = ram[0x7E00 + ram[base + x - k]];
+      slots.push(s);
+    }
+    return slots;
+  }
+
+  // anim_list_table $7720: the steps of animation (= move) n: [ticks, frame, dx, dy] each.
+  function anim(ram, n) {
+    const s = w16(ram, 0x7720 + 2 * n), e = w16(ram, 0x7722 + 2 * n), out = [];
+    for (let a = s; a < e; a += 4) out.push([ram[a], ram[a + 1], ram[a + 2], ram[a + 3]]);
+    return out;
+  }
+
+  // The hit test $2B8E-$2C1D for fighters facing each other: move m, defender frame f, distance d
+  // (signed, along the attacker's facing). 2 whole point, 1 half, 0 miss.
+  function grade(ram, m, f, d, same) {
+    // d: how far the defender stands ahead of the attacker, along the attacker's facing.
+    // same: both face the same way, so the blow lands on the defender's back: the profile comes
+    // from $124F instead of $121D ($2BA8), the distance is taken the other way round ($2C55-$2C6D)
+    // and the forward and backward comparisons swap places ($2C76, $2C8F).
+    const p = ram[w16(ram, (same ? 0x124F : 0x121D) + 2 * m) + f];
+    if (p === 0x80) return 0;
+    const aim = (p + 0x80) & 255, dist = ((same ? -d : d) + 0x80) & 255;
+    const full = ram[0x11BD + m], half = ram[0x11D6 + m];
+    if (!ram[0x11A8 + m] === !same) {              // $2BEB-$2C04, and $2C8F-$2CA7 from behind
+      if (dist === aim) return 2;
+      if (dist > aim) return 0;
+      if (((dist + full) & 255) >= aim) return 2;
+      if (((dist + half) & 255) >= aim) return 1;
+      return 0;
+    }
+    if (dist === aim) return 2;                   // $2C05-$2C1D, and $2C76-$2C8E from behind
+    if (dist < aim) return 0;
+    if (((dist - full) & 255) < aim) return 2;
+    if (((dist - half) & 255) < aim) return 1;
+    return 0;
+  }
+
+  // How far move m has carried the attacker each time it is tested: at the start of every step that shows
+  // its strike frame ($1204). The flying kick's list has two such steps, one after the other; every other
+  // blow has one.
+  function tests(ram, m) {
+    const out = [], s8 = v => (v << 24) >> 24; let x = 0;
+    for (const [t, f, dx] of anim(ram, m)) { if (f === ram[0x1204 + m]) out.push(x + s8(dx)); x += t * s8(dx); }
+    return out;
+  }
+  // The points a blow ends up with, begun with the defender d ahead: each test that lands writes its
+  // grade over the last one's
+  function gradeFrom(ram, m, f, d, same) {
+    let r = 0;
+    for (const x of tests(ram, m)) { const q = grade(ram, m, f, d - x, same); if (q) r = q; }
+    return r;
+  }
+
+  // The speech player $311A: sample k as a list of half-wave lengths in seconds. Each byte picks
+  // a timer B period from $0200/$0300; measured live, the time to the next volume flip is
+  // 9 x period + 108 cycles of the PAL clock (timer A underflows every 9 cycles).
+  function speech(ram, k) {
+    const s = 0xF540 + w16(ram, 0xF540 + 4 * k), e = 0xF540 + w16(ram, 0xF542 + 4 * k), out = [];
+    for (let a = s; a < e; a++) {
+      const per = ram[0x0200 + ram[a]] | ram[0x0300 + ram[a]] << 8;
+      out.push((9 * per + 108) / 985248);
+    }
+    return out;
+  }
+
+  // The same sample as the cycles between flips, for any clock: 9 x period + 108.
+  function speechCycles(ram, k) {
+    const s = 0xF540 + w16(ram, 0xF540 + 4 * k), e = 0xF540 + w16(ram, 0xF542 + 4 * k), out = [];
+    for (let a = s; a < e; a++) out.push(9 * (ram[0x0200 + ram[a]] | ram[0x0300 + ram[a]] << 8) + 108);
+    return out;
+  }
+
+  // The computer opponent's two choices, each tried with every one of the 255 states of the random
+  // number ($2589: $98 shifted left, XOR $1D when a bit falls out), so the counts are its odds.
+  // L is the computer's level, 0-11: ai_level_setup ($2593) loads the masks from the tables at $27A9.
+  const rnd = v => ((v << 1) & 255) ^ (v & 0x80 ? 0x1D : 0);
+  const tally = (f) => { const n = {}; for (let s = 1; s < 256; s++) { const k = f(s); n[k] = (n[k] || 0) + 1; } return n; };
+
+  // Answering a blow in reach, $237D (after the reaction delay): random AND $9C. Bit 7 counter-attacks,
+  // bits 4-6 block with $118F, a low nibble of 0 is move 9 or $0B on a second number, anything else
+  // starts the plan $2788[blow], or blocks when the blow has none. Keys: 'counter', 'block <move>',
+  // 'move <move>', 'plan <n>'.
+  function aiAnswer(ram, L, blow) {
+    const mask = ram[0x27F0 + L];
+    return tally(s => {
+      const r = rnd(s), v = r & mask;
+      if (v & 0x80) return 'counter';
+      const block = 'block ' + ram[0x118F + blow];
+      if (v & 0x70) return block;
+      if (!(v & 0x0F)) return 'move ' + (rnd(r) & 0x80 ? 9 : 0x0B);
+      const plan = ram[0x2788 + blow];
+      return plan ? 'plan ' + plan : block;
+    });
+  }
+
+  // Choosing an attack, $24B1, at distance d ($73: the opponent ahead along the computer's facing when
+  // they face each other, behind it when they face the same way), against an opponent in move opp.
+  // Keys: 'move <m>' (the request), 'plan5' (crouch, then the low punch 7), 'turn' (move $12),
+  // 'none' (no request made: the foot sweep below level 2).
+  function aiAttack(ram, L, d, same, opp) {
+    const spread = ram[0x27B5 + L], back = ram[0x27E4 + L];
+    const lower = m => [0x0A, 0x10, 4, 7].includes(opp) ? ram[0x12D0 + m] : m;      // $2698
+    const backAttack = (m, r) => { const v = rnd(r) & back;                          // $2567
+      return v & 0x80 ? 'turn' : v >= 0x40 ? 'move 3' : v >= 0x20 ? 'move 8' : 'move ' + m; };
+    return tally(s => {
+      const r = rnd(s);
+      if (same) {                                                                   // $2544
+        const m = lower(ram[0x2725 + (((d + 0x29) & 255) + (r & spread) & 255)]);
+        return m === 0x0F || m === 0x10 ? backAttack(m, r) : 'move ' + m;
+      }
+      if (opp === 0x14) { const m = ram[0x27A5 + (r & 3)]; return m === 7 ? 'plan5' : 'move ' + m; }
+      if (opp === 0x13) return 'move ' + ram[0x27A1 + (r & 3)];
+      let m = ram[0x26D5 + (((d + 0x33) & 255) + (r & spread) & 255)];
+      if (m === 0x0E) return 'move ' + (L < 7 ? 0x0E : 2);                          // $2521
+      m = lower(m);
+      if (m === 0x0A) return L < 2 ? 'none' : 'move 10';                           // $252B
+      if (m === 7) return 'plan5';
+      if (m === 0x0F || m === 0x10) return backAttack(m, r);
+      return 'move ' + m;
+    });
+  }
+
+  return { unpackBitmap, unpackColour, pose, anim, grade, tests, gradeFrom, speech, speechCycles, aiAnswer, aiAttack };
+})();
+</script>
+<script>
+/* port/page/ui.js */
+// What the pages' demonstrations share, on top of port/page/stage.js: the loop that runs each stage
+// while it is on the screen, its picture drawn large with the page's own marks over it, its sound,
+// an on-screen joystick, and the fighters' animations played as small figures. No page's own text.
+//
+//   FistUI.stage(el, opts)   a stage in <div class="fs" id=...>: opts as FistStage.create's, with
+//     draw(g, st, k)   the page's marks, over the picture; k pixels to one of the C64's
+//     drag(st, x, at)  a fighter dragged: x the fighter, at its place. Without it none can be
+//     keys: true       the arrow keys and Space are the white fighter's stick while the picture has
+//                      the focus; user(st) is called at the first press, or at a drag
+//     start(st)        once, as it is ready
+//   Returns { st, el, cv, slow } once it has been near the screen, through start.
+//   FistUI.figure(cv, seq, { colour, left, direct })   an animation played in place, round and round
+//   FistUI.seq(ram, m)       the way the game plays move m and comes back from it
+//   FistUI.pad(el, S)        the joystick: nine directions and fire
+(function (root) {
+'use strict';
+const PAL = root.C64 ? C64.PAL : [], RGB = PAL.map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)));
+const LEFT = 32, TOP = 75, W = 320, H = 160, FRAME_MS = 1000 * 19656 / 985248;
+const still = root.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const live = [];
+const near = root.IntersectionObserver ? new IntersectionObserver(es => { for (const e of es) for (const v of live) if (v.el === e.target) v.near = e.isIntersecting; }, { rootMargin: '60px' }) : null;
+function watch(v) { live.push(v); v.near = !near; if (near) near.observe(v.el); }
+
+// ---- the loop: everything on the screen, a C64 frame at a time
+let last = 0;
+function tick(now) {
+  requestAnimationFrame(tick);
+  const dt = Math.min(100, now - (last || now)); last = now;
+  for (const v of live) {
+    if (!v.near || v.paused || document.hidden) continue;
+    v.acc = (v.acc || 0) + dt / (v.slow || 1);
+    let n = 0;
+    while (v.acc >= FRAME_MS && n < 4) { v.acc -= FRAME_MS; n++; v.step(); }
+    if (n === 4) v.acc = 0;
+    if (n) v.show();
+  }
+}
+if (root.requestAnimationFrame) requestAnimationFrame(tick);
+
+// ---- the sound: one stage at a time, its writes to the SID through the site's live queue
+const SLICES = 156, SLICE = 19656 / SLICES;
+const sound = { host: null, on: null, sent: 0, pending: new Map() };
+async function soundFor(S, want) {
+  if (!want) { if (sound.on === S) { sound.on = null; if (sound.host) sound.host.ctx.suspend(); } return false; }
+  if (!root.C64Sid || !S.st) return false;
+  if (sound.on && sound.on !== S && sound.on.sw) { const o = sound.on; sound.on = null; o.sw.set(false); }
+  sound.pending.clear(); sound.sent = S.st.rt.shown + 1; sound.on = S;
+  if (!sound.host) sound.host = await C64Sid.host({ live: true, gain: 0.5, filter: '6581', digi: 2, period: SLICE });
+  await sound.host.ctx.resume();
+  return true;
+}
+function hear(S) {
+  S.st.rt.onSid((r, v, t) => {
+    if (sound.on !== S) return;
+    const at = Math.floor(t / 19656), f = Math.max(sound.sent, at);
+    let w = sound.pending.get(f); if (!w) sound.pending.set(f, w = Array.from({ length: SLICES }, () => []));
+    w[f === at ? Math.floor(t % 19656 / SLICE) : 0].push(r, v);
+  });
+}
+function send(S) {
+  if (sound.on !== S || !sound.host) return;
+  for (; sound.sent <= S.st.rt.shown; sound.sent++) { sound.host.push(sound.pending.get(sound.sent) || Array.from({ length: SLICES }, () => [])); sound.pending.delete(sound.sent); }
+}
+
+// ---- a stage
+const need = 'This demonstration reads the game’s bytes and the site’s shared scripts: open the page from the built site.';
+let ramP = null;
+const ram = () => ramP || (ramP = C64.load('listing.json').then(G => G.ram));
+function stage(el, o) {
+  const cv = el.querySelector('canvas') || el.insertBefore(document.createElement('canvas'), el.firstChild);
+  const k = o.k || 3, top = o.top === undefined ? TOP : o.top, h = o.h || H;
+  cv.width = W * k; cv.height = h * k; cv.className = 'fs-cv';
+  const S = { el, cv, k, st: null, slow: 1, paused: true, sw: null, F: null };
+  if (typeof C64 === 'undefined' || typeof FistPort === 'undefined') { el.insertAdjacentHTML('beforeend', '<p class="fx-need">' + need + '</p>'); return S; }
+  const g = cv.getContext('2d'), off = document.createElement('canvas'); off.width = W; off.height = h;
+  const og = off.getContext('2d'), img = og.createImageData(W, h);
+  S.show = () => {
+    if (!S.F) return;
+    const p = C64.renderFrame(S.F).px, d = img.data;
+    for (let y = 0, q = 0; y < h; y++) for (let x = 0, i = (y + top) * 384 + LEFT; x < W; x++, i++, q += 4) { const c = RGB[p[i]]; d[q] = c[0]; d[q + 1] = c[1]; d[q + 2] = c[2]; d[q + 3] = 255; }
+    og.putImageData(img, 0, 0);
+    g.imageSmoothingEnabled = false; g.drawImage(off, 0, 0, W * k, h * k);
+    if (o.draw) o.draw(g, S.st, k);
+  };
+  S.step = () => { S.F = S.st.frame(); send(S); };
+  const bar = el.querySelector('.fs-bar') || el.appendChild(Object.assign(document.createElement('div'), { className: 'fs-bar' }));
+  const pause = bar.appendChild(Object.assign(document.createElement('button'), { type: 'button', className: 'fx-btn fs-pause', textContent: 'Pause' }));
+  const setPause = p => { S.paused = p; pause.textContent = p ? 'Run' : 'Pause'; pause.setAttribute('aria-pressed', String(p)); if (p) soundFor(S, false), S.sw && S.sw.on && S.sw.set(false); };
+  pause.onclick = () => setPause(!S.paused);
+  if (o.sound !== false && root.Sound) {
+    const b = bar.appendChild(Object.assign(document.createElement('button'), { type: 'button', className: 'fx-btn', textContent: '🔊 Sound' }));
+    b.setAttribute('data-sound', ''); b.setAttribute('aria-pressed', 'false');
+    S.sw = Sound.attach(b, on => soundFor(S, on), { widget: true });
+  }
+  // the machine is made as the picture comes near the screen
+  const io = near ? new IntersectionObserver(async es => {
+    if (!es.some(e => e.isIntersecting)) return;
+    io.disconnect(); await go();
+  }, { rootMargin: '500px' }) : null;
+  async function go() {
+    try {
+      S.st = FistStage.create(await ram(), o).boot();
+      hear(S);
+      if (o.start) o.start(S.st, S);
+      S.F = S.st.frame(); S.show();
+      setPause(!!still);
+      watch(S);
+      el.dataset.ready = '1';
+    } catch (e) { console.error(e); el.insertAdjacentHTML('beforeend', '<p class="fx-need">' + need + '</p>'); }
+  }
+  if (io) io.observe(el); else go();
+  S.touched = false;
+  const user = () => { if (S.paused && S.st) setPause(false); if (!S.touched) { S.touched = true; if (o.user) o.user(S.st, S); } };
+  S.user = user;
+  if (o.drag) {
+    let who = -1, dx = 0;
+    const at = e => { const r = cv.getBoundingClientRect(); return ((e.clientX - r.left) / r.width * W - 12) / 2; };
+    cv.style.touchAction = 'pan-y'; cv.style.cursor = 'grab';
+    cv.addEventListener('pointerdown', e => {
+      if (!S.st) return;
+      const x = at(e), d = [0, 1].map(i => Math.abs(S.st.x(i) - x));
+      who = d[0] < d[1] ? 0 : 1; if (d[who] > 26) { who = -1; return; }
+      dx = S.st.x(who) - x; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; user();
+    });
+    cv.addEventListener('pointermove', e => { if (who >= 0) o.drag(S.st, who, Math.max(4, Math.min(0x90, at(e) + dx))); });
+    const drop = () => { who = -1; cv.style.cursor = 'grab'; };
+    cv.addEventListener('pointerup', drop); cv.addEventListener('pointercancel', drop);
+  }
+  if (o.keys) {
+    cv.tabIndex = 0;
+    const KEYS = { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 8, ' ': 16, x: 16, X: 16 };
+    let held = 0;
+    S.setStick = v => { held = v; if (!S.st) return; S.st.held[0] = held; if (held) user(); if (S.onStick) S.onStick(held); };
+    cv.addEventListener('keydown', e => { const b = KEYS[e.key]; if (!b || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); if (!(held & b)) S.setStick(held | b); });
+    cv.addEventListener('keyup', e => { const b = KEYS[e.key]; if (b) { e.preventDefault(); S.setStick(held & ~b); } });
+    cv.addEventListener('blur', () => S.setStick(0));
+    cv.addEventListener('pointerdown', () => cv.focus({ preventScroll: true }));
+  }
+  return S;
+}
+// the middle of a fighter standing at place x, and the floor under his feet, in the picture's pixels
+const mid = x => 2 * x + 12, FLOOR = 134;
+// words over the picture, in a box dark enough to read them on any backdrop
+function say(g, text, x, y, k, colour, size) {
+  g.font = '700 ' + Math.round((size || 9) * k) + 'px Lato, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const w = g.measureText(text).width / 2 + 5 * k, h = (size || 9) * k * 0.85;
+  x = Math.max(w + 2, Math.min(g.canvas.width - w - 2, x * k)); y *= k;
+  g.fillStyle = 'rgba(35,38,45,.86)'; g.beginPath(); if (g.roundRect) g.roundRect(x - w, y - h, 2 * w, 2 * h, 3 * k); else g.rect(x - w, y - h, 2 * w, 2 * h); g.fill();
+  g.fillStyle = colour || '#fff'; g.fillText(text, x, y + k * 0.4);
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+}
+
+// ---- the figures: poses put together from the game's cells as its sprite builder does it
+const poses = new Map();
+function pose(M, f, colour, left, direct) {
+  const key = [f, colour, left ? 1 : 0, direct ? 1 : 0].join();
+  let c = poses.get(key);
+  if (c) return c;
+  c = document.createElement('canvas'); c.width = 72; c.height = 63;
+  const g = c.getContext('2d'), im = g.createImageData(72, 63), col = [null, RGB[0], RGB[colour], RGB[10]];
+  for (let s = 0; s < 9; s++) {
+    const cell = M[0x7AE0 + s * 79 + f];
+    if (!cell) continue;
+    const base = (direct ? 0xC000 : 0x8000) + 64 * cell, sx = (s % 3) * 24, sy = Math.floor(s / 3) * 21;
+    dot(im, 72, M, base, sx, sy, col, left ? 71 : -1);
+  }
+  g.putImageData(im, 0, 0); poses.set(key, c);
+  return c;
+}
+// one multicolour sprite into an image w wide; turn, the column its picture is turned round, or -1
+function dot(im, w, M, base, sx, sy, col, turn) {
+  for (let r = 0; r < 21; r++) for (let q = 0; q < 12; q++) {
+    const v = (M[base + r * 3 + (q >> 2)] >> (6 - 2 * (q & 3))) & 3;
+    if (!v) continue;
+    for (let i = 0; i < 2; i++) { let x = sx + q * 2 + i; if (turn >= 0) x = turn - x; const o = ((sy + r) * w + x) * 4; im.data[o] = col[v][0]; im.data[o + 1] = col[v][1]; im.data[o + 2] = col[v][2]; im.data[o + 3] = 255; }
+  }
+}
+function sprite(M, base, colour) {
+  const c = document.createElement('canvas'); c.width = 24; c.height = 21;
+  const g = c.getContext('2d'), im = g.createImageData(24, 21);
+  dot(im, 24, M, base, 0, 0, [null, RGB[0], RGB[colour], RGB[10]], -1); g.putImageData(im, 0, 0);
+  return c;
+}
+const s8 = v => (v << 24) >> 24;
+function steps(M, m) {
+  const w = a => M[a] | M[a + 1] << 8, out = [];
+  for (let a = w(0x7720 + 2 * m); a < w(0x7722 + 2 * m); a += 4) out.push([M[a], M[a + 1], s8(M[a + 2]), s8(M[a + 3])]);
+  return out;
+}
+// A move as [ticks, frame, dx, dy] from standing and back to it: a held pose is held and then
+// played backwards, the low moves start from the crouch and go back to it
+function seq(M, m) {
+  const f = steps(M, m), back = s => s.slice().reverse().map(([t, p, x, y]) => [t, p, -x, -y]), rest = [[26, 0, 0, 0]];
+  if (m === 1) return [[50, 0, 0, 0]];
+  const held = M[N().move_end_kind + m] === 0, pause = [[14, f[f.length - 1][1], 0, 0]];
+  const body = m === 0x15 ? back(f) : held && m < 0x19 ? f.concat(pause, back(f)) : f;
+  if ([7, 0x0A, 0x10].includes(m)) { const c = steps(M, 4); return rest.concat(c, body, back(c)); }
+  if (m === 0x11) { const t = steps(M, 0x12); return rest.concat(t, f, pause, back(steps(M, 0x15))); }
+  if (m >= 0x16) return rest.concat(body, [[36, f[f.length - 1][1], 0, 0]]);
+  return m === 2 || m === 3 ? body : rest.concat(body);
+}
+const N = () => root.FistNames;
+function figure(cv, M, list, o = {}) {
+  const k = o.k || 2, w = cv.width = (o.w || 148) * k, h = cv.height = (o.h || 102) * k, g = cv.getContext('2d');
+  const total = list.reduce((a, s) => a + s[0], 0);
+  let xs = [0], ys = [0], x = 0, y = 0;
+  for (const s of list) { x += s[0] * s[2]; y += s[0] * s[3]; xs.push(x); ys.push(y); }
+  const lo = Math.min(...xs), hi = Math.max(...xs), wrap = o.wrap, sgn = o.left ? -1 : 1;
+  const F = { el: cv, t: 0, i: 0, n: 0, x: 0, y: 0, paused: !!still };
+  F.step = () => { const s = list[F.i]; F.x += s[2]; F.y += s[3]; if (++F.n >= s[0]) { F.n = 0; F.i++; if (F.i >= list.length) { F.i = 0; if (!wrap) F.x = F.y = 0; if (o.end) o.end(); } } F.t++; };
+  F.show = () => {
+    g.fillStyle = o.bg || '#edf171'; g.fillRect(0, 0, w, h); g.imageSmoothingEnabled = false;
+    const mx = wrap ? 0 : -(lo + hi);
+    let px = (w / k - 72) / 2 + sgn * (F.x * 2 + mx); const py = h / k - 70 + F.y * 2;
+    if (wrap) { const r = w / k + 72; px = ((px + 72) % r + r) % r - 72; }
+    const f = list[F.i][1], im = pose(M, f, o.colour === undefined ? 1 : o.colour, o.left, o.direct);
+    g.drawImage(im, Math.round(px) * k, py * k, 72 * k, 63 * k);
+    if (o.mark && f === o.mark) { g.fillStyle = '#d04a3a'; g.fillRect(0, h - 4 * k, w, 4 * k); }
+    if (o.after) o.after(g, F, k);
+  };
+  F.total = total; F.show();
+  watch(F);
+  return F;
+}
+
+// ---- a backdrop, unpacked from the game's bytes by its own two unpackers (port/page/rules.js), 320 x 96
+function scene(cv, M, n, upTo) {
+  const m = new Uint8Array(65536), order = FIST.unpackBitmap(M, n, m), g = cv.getContext('2d'), im = g.createImageData(320, 96);
+  FIST.unpackColour(M, n, m);
+  let seen = null;
+  if (upTo !== undefined && upTo < order.length) { seen = new Uint8Array(65536); for (let i = 0; i < upTo; i++) seen[order[i]] = 1; }
+  for (let y = 0; y < 96; y++) for (let x = 0; x < 160; x++) {
+    const row = 5 + (y >> 3), col = x >> 2, a = 0xE000 + row * 320 + col * 8 + (y & 7), sc = m[0xCC00 + row * 40 + col];
+    const v = (m[a] >> (6 - 2 * (x & 3))) & 3, c = seen && !seen[a] ? RGB[12] : RGB[v === 0 ? 1 : v === 1 ? sc >> 4 : v === 2 ? sc & 15 : m[0xD800 + row * 40 + col] & 15];
+    for (let i = 0; i < 2; i++) { const o = (y * 320 + x * 2 + i) * 4; im.data[o] = c[0]; im.data[o + 1] = c[1]; im.data[o + 2] = c[2]; im.data[o + 3] = 255; }
+  }
+  g.putImageData(im, 0, 0);
+  return order.length;
+}
+
+// The judge drawn into backdrop n, with the two sprites that raise his flag for the winner (0 white,
+// 1 red, none: null), as show_judge_decision puts them there; a crop of w x h round him, on g at 0, 0
+function judge(g, M, n, winner, k, w, h) {
+  const c = document.createElement('canvas'); c.width = 320; c.height = 160;
+  const q = c.getContext('2d'), sc = document.createElement('canvas'); sc.width = 320; sc.height = 96; scene(sc, M, n);
+  q.fillStyle = '#edf171'; q.fillRect(0, 0, 320, 160); q.drawImage(sc, 0, 0);
+  const N_ = N(), ptr = M[N_.judge_sprite_ptrs + n], x = (M[N_.judge_x_lo + n] | (M[N_.scene_sprite67_xmsb + n] & 0x40 ? 256 : 0)) - 24, y = M[N_.scene_sprite6_y + n] + 1 - 91;
+  if (winner !== null) {
+    const low = ptr === 0x5C;
+    q.drawImage(sprite(M, 0xC000 + 0x51 * 64, winner + 1), x + (low ? -2 : 4), y + (low ? 6 : 0));
+    q.drawImage(sprite(M, 0xC000 + ptr * 64, 12), x, y);
+  }
+  const cx = Math.max(0, Math.min(320 - w, x + 12 - w / 2)), cy = Math.max(0, Math.min(160 - h, y + 14 - h / 2));
+  g.imageSmoothingEnabled = false; g.drawImage(c, cx, cy, w, h, 0, 0, w * k, h * k);
+}
+
+// ---- the joystick
+function pad(el, S) {
+  const D = [['↖', 5], ['↑', 1], ['↗', 9], ['←', 4], ['●', 0], ['→', 8], ['↙', 6], ['↓', 2], ['↘', 10]];
+  const NAME = { 5: 'up and left', 1: 'up', 9: 'up and right', 4: 'left', 0: 'centre', 8: 'right', 6: 'down and left', 2: 'down', 10: 'down and right' };
+  el.setAttribute('data-own-look', ''); el.classList.add('fs-pad');
+  let dir = 0, fire = false;
+  const grid = el.appendChild(Object.assign(document.createElement('div'), { className: 'fs-dirs' })), bs = [];
+  for (const [a, b] of D) {
+    const e = grid.appendChild(Object.assign(document.createElement('button'), { type: 'button', textContent: a }));
+    e.setAttribute('aria-label', 'Stick ' + NAME[b]); bs.push([e, b]);
+    const down = ev => { ev.preventDefault(); if (e.setPointerCapture && ev.pointerId !== undefined) e.setPointerCapture(ev.pointerId); dir = b; send_(); };
+    const up = () => { if (dir === b) { dir = 0; send_(); } };
+    e.addEventListener('pointerdown', down); e.addEventListener('pointerup', up); e.addEventListener('pointercancel', up);
+    e.addEventListener('keydown', ev => { if ((ev.key === 'Enter' || ev.key === ' ') && !ev.repeat) down(ev); });
+    e.addEventListener('keyup', ev => { if (ev.key === 'Enter' || ev.key === ' ') up(); });
+    e.addEventListener('contextmenu', ev => ev.preventDefault());
+  }
+  const f = el.appendChild(Object.assign(document.createElement('button'), { type: 'button', className: 'fs-fire', textContent: 'FIRE' }));
+  f.setAttribute('aria-pressed', 'false');
+  f.onclick = () => { fire = !fire; send_(); };
+  function send_() { S.setStick(dir | (fire && dir ? 16 : 0)); show(dir | (fire ? 16 : 0)); }
+  function show(v) { for (const [e, b] of bs) e.classList.toggle('on', b === (v & 15)); const on = !!(v & 16) || fire; f.classList.toggle('on', on); f.setAttribute('aria-pressed', String(on)); }
+  S.onStick = v => show(v | (fire ? 16 : 0));
+  show(0);
+}
+const MOVES = { 1: 'stand', 2: 'walk forward', 3: 'walk back', 4: 'crouch', 5: 'jump', 6: 'high punch', 7: 'low punch', 8: 'somersault back', 9: 'somersault forward',
+  0x0A: 'foot sweep', 0x0B: 'low kick', 0x0C: 'middle kick', 0x0D: 'high kick', 0x0E: 'flying kick', 0x0F: 'back kick', 0x10: 'back sweep', 0x11: 'spinning kick', 0x12: 'turn round',
+  0x13: 'low block', 0x14: 'high block', 0x15: 'back from the spinning kick', 0x16: 'fall backwards', 0x17: 'bow', 0x18: 'middle punch', 0x19: 'winner’s bow', 0x1A: 'fall forwards', 0x1B: 'double over' };
+const cap = s => s[0].toUpperCase() + s.slice(1);
+root.FistUI = { stage, figure, seq, steps, pose, sprite, scene, judge, pad, say, mid, FLOOR, MOVES, cap, ram, PAL, BLOWS: [0x0E, 0x11, 6, 7, 0x0D, 0x0F, 0x10, 0x18, 0x0A, 0x0B, 0x0C], live };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* the page’s own demonstrations */
+// createDriver for site/lib/sid.js: runs the game's own music driver ($09A5, called once a frame
+// by the line-255 interrupt) on the kit's 6502 (C64Cpu, from ../../lib/cpu6502.js, which sid.js
+// passes to createDriver) over the bytes $0400-$1159 and the zero page it uses, as the game loads
+// them. $FF is the song request: 1-4, or 0 for silence. site/lib/sid.js calls init with the tune's
+// position in its list, 0-3, so init(t) asks for song t + 1. Reads of $D41B/$D41C are answered
+// from readback().
+function createDriver(M, C64Cpu) {
+  const mem = new Uint8Array(0x10000);
+  mem.set(M.bytes, M.base);
+  const sid = new Uint8Array(25);
+  let writes = [], osc3 = 0, env3 = 0;
+  const cpu = new C64Cpu.CPU(mem, { port: 0x35, io: {           // the SID; the rest of $D000-$DFFF is memory
+    read: (a) => (a === 0xD41B ? osc3 : a === 0xD41C ? env3 : mem[a]),
+    write(a, v) { if (a >= 0xD400 && a <= 0xD418) { sid[a - 0xD400] = v; writes.push(a - 0xD400, v); } else mem[a] = v; },
+  } });
+  // a call starts with the registers and flags as the last call left them
+  const call = (entry) => cpu.call(entry, {}, { maxSteps: 200000 });
+  const active = () => (mem[0x0CA1] | mem[0x0CA2] | mem[0x0CA3]) & 0x80;
+  let on = false;
+  return {
+    init(t) { for (let r = 0; r < 25; r++) sid[r] = 0; writes = []; mem[0x0D3A] = 0; mem[0xFF] = t + 1; call(0x09A5); on = true; },
+    stop() { writes = []; mem[0xFF] = 0; call(0x09A5); on = false; },
+    play() { writes = []; if (!on) return; call(0x09A5); if (!active()) on = false; },
+    readback(e, o) { env3 = e; osc3 = o; },
+    sid, get writes() { return writes; }, playing: () => on,
+    voice(x) {
+      return { semitone: mem[0x0CCD + x], octave: mem[0x0CCA + x], order: mem[0x0CB0 + x], active: !!(mem[0x0CA1 + x] & 0x80) };
+    },
+    mem,
+  };
+}
+(function () {
+'use strict';
+const $ = id => document.getElementById(id), U = window.FistUI;
+if (typeof C64 === 'undefined') return;
+const N = FistNames, PAL = 985248, NTSC = 1022727;
+let ac = null, node = null;
+const audio = () => { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); if (node) { try { node.stop(); } catch (e) { /* ended */ } node = null; } return ac; };
+
+U.ram().then(M => {
+  if (globalThis.C64Sid && globalThis.C64Cpu) C64Sid.mount($('music'), {
+    driver: createDriver, data: { base: 0, bytes: M.slice(0, 0x1160) },
+    tunes: ['Title screen', 'One-player game', 'Two-player game', 'High-score table'], filter: '6581', gain: 0.5,
+    rows: [{ k: 'Note', f: v => v.semitone ? 'C C# D D# E F F# G G# A A# B'.split(' ')[v.semitone - 1] + v.octave : 'rest' }, { k: 'Order step', f: v => String(v.order >> 1) }, { k: 'Active', f: v => v.active ? 'yes' : 'stopped' }],
+  });
+
+  /* the tuning */
+  (function () {
+    // the table's low bytes, C to B, from its second byte; the high byte is 1, for the lowest octave
+    const F = Array.from({ length: 12 }, (_, i) => 256 + M[N.music_note_freq_table + 1 + i]), hz = (i, clock) => F[i] * clock / 16777216 * 16, NAME = 'C C# D D# E F F# G G# A A# B'.split(' ');
+    const cents = (i, clock) => { const c = 1200 * Math.log2(hz(i, clock) / 440) ; return c - Math.round((c + 35) / 100) * 100; };
+    const cv = $('tnCv'), g = cv.getContext('2d');
+    let lit = -1;
+    function draw() {
+      g.fillStyle = '#fff'; g.fillRect(0, 0, 960, 210); g.font = '700 16px Lato, sans-serif'; g.textAlign = 'center';
+      for (let i = 0; i < 12; i++) {
+        const x = 50 + i * 78, y = c => 50 - c * 1.3;
+        if (i === lit) { g.fillStyle = '#fff0c2'; g.fillRect(x - 37, 0, 74, 210); }
+        g.fillStyle = '#b9b6ae'; g.fillRect(x - 30, y(0) - 1, 60, 3); g.fillRect(x - 30, y(-100) - 1, 60, 3);
+        g.fillStyle = '#2a8a4a'; g.beginPath(); g.arc(x - 11, y(cents(i, NTSC)), 8, 0, 7); g.fill();
+        g.fillStyle = '#d04a3a'; g.beginPath(); g.arc(x + 11, y(cents(i, PAL)), 8, 0, 7); g.fill();
+        g.fillStyle = '#2f3136'; g.fillText(NAME[i], x, 28); 
+      }
+      g.textAlign = 'left'; g.font = '500 13px IBM Plex Mono, monospace'; g.fillStyle = '#80838a'; g.fillText('grey: the note, and the one a semitone below it', 20, 202);
+      g.textAlign = 'right'; g.fillStyle = '#2a8a4a'; g.fillText('● American clock', 780, 202); g.fillStyle = '#d04a3a'; g.fillText('● European clock', 940, 202); g.textAlign = 'left';
+    }
+    const TUNE = [9, 0, 2, 4, 2, 0, 9];              // a phrase to compare by, no tune of the game's
+    function play(clocks) {
+      const a = audio(), out = a.createGain(), t0 = a.currentTime + 0.05, os = []; out.gain.value = 0.16 / clocks.length; out.connect(a.destination);
+      TUNE.forEach((n, j) => { for (const c of clocks) { const o = a.createOscillator(), e = a.createGain(), t = t0 + j * 0.42; o.type = 'triangle'; o.frequency.value = hz(n, c) * (n === 9 && j === 0 ? 1 : 2) ; e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(1, t + 0.02); e.gain.setValueAtTime(1, t + 0.32); e.gain.linearRampToValueAtTime(0, t + 0.4); o.connect(e); e.connect(out); o.start(t); o.stop(t + 0.42); os.push(o); } });
+      node = { stop() { os.forEach(o => { try { o.stop(); } catch (e) { /* not begun */ } }); out.disconnect(); lit = -1; } };
+      const mine = node; requestAnimationFrame(function go() { if (node !== mine) return; const j = Math.floor((a.currentTime - t0) / 0.42); lit = j >= 0 && j < TUNE.length ? TUNE[j] : -1; draw(); if (j < TUNE.length) requestAnimationFrame(go); });
+    }
+    $('tnA').onclick = () => play([NTSC]); $('tnB').onclick = () => play([PAL]); $('tnC').onclick = () => play([NTSC, PAL]);
+    draw(); window.FistTuning = { cents: c => F.map((_, i) => cents(i, c === 'pal' ? PAL : NTSC)) };
+  })();
+
+  /* the shouts */
+  (function () {
+    // each recording, with what the fighters do as it plays: [white's move, red's, the caption, when]
+    const S = [[0x0D, 0x16, 'A hit', 'when most forward blows land'], [0x0C, 0x1B, 'A hard hit', 'for a low or middle punch, a middle kick, a blow from behind, and the bull'], [0x0E, 1, 'An attack', 'as every blow begins'], [1, 0x16, 'A fall', 'as a fallen fighter hits the floor, and as the bull sets off']];
+    const box = $('spFigs'), sc = $('spCv'), sx = sc.getContext('2d'), zc = $('spZoom'), zx = zc.getContext('2d'), cyc = [0, 1, 2, 3].map(k => FIST.speechCycles(M, k));
+    const time = cyc.map(c => { const t = [0]; for (const q of c) t.push(t[t.length - 1] + q / PAL); return t; });
+    let cur = 2;
+    function draw(k, at) {
+      const c = cyc[k], t = time[k], total = t[t.length - 1], W = sc.width, H = sc.height, max = Math.ceil(Math.max(...c) * 1.08 / 250) * 250;
+      sx.fillStyle = '#000'; sx.fillRect(0, 0, W, H);
+      for (let i = 0; i < c.length; i++) { sx.fillStyle = t[i] / total < at ? '#ffd54a' : '#75cec8'; const h = c[i] / max * (H - 16); sx.fillRect(t[i] / total * W, H - 6 - h, Math.max(1, c[i] / PAL / total * W - 0.3), Math.max(1, h)); }
+      if (at > 0 && at < 1) { sx.fillStyle = '#ffd54a'; sx.fillRect(at * W, 0, 2, H); }
+      const span = 0.03, t0 = Math.max(0, Math.min(total - span, at * total)), Y = v => (v ? 16 : zc.height - 16);
+      zx.fillStyle = '#000'; zx.fillRect(0, 0, zc.width, zc.height); let i = 0; while (i < c.length && t[i + 1] <= t0) i++;
+      let l = i % 2 ? 1 : 0; zx.strokeStyle = '#75cec8'; zx.lineWidth = 2; zx.beginPath(); zx.moveTo(0, Y(l));
+      for (; i < c.length && t[i] < t0 + span; i++) { const x = (t[i + 1] - t0) / span * zc.width; zx.lineTo(Math.min(zc.width, x), Y(l)); l ^= 1; if (x <= zc.width) zx.lineTo(x, Y(l)); }
+      zx.lineTo(zc.width, Y(l)); zx.stroke(); zx.fillStyle = '#b2b2b2'; zx.font = '12px IBM Plex Mono, monospace'; zx.fillText('full', 4, 13); zx.fillText('silent', 4, zc.height - 3);
+      return total;
+    }
+    const mean = k => cyc[k].reduce((a, b) => a + b, 0) / cyc[k].length;
+    const caption = k => { $('spCap').innerHTML = `<b>${S[k][2]}</b>, ${S[k][3]}: ${cyc[k].length} bytes, ${time[k][time[k].length - 1].toFixed(2)} seconds, about ${Math.round(PAL / mean(k) / 10) * 10} clicks a second.`; };
+    const figs = [];
+    S.forEach(([a, b, name, when], k) => {
+      const f = make('figure', { className: 'fs-fig' }, box); f.innerHTML = `<canvas></canvas><button type="button" class="fx-btn" style="margin:0 0 4px"><b>▶ ${name}</b></button><span style="display:block">${when}</span>`;
+      const cv = f.querySelector('canvas'), g = cv.getContext('2d'); cv.width = 2 * 190; cv.height = 2 * 104;
+      const A = U.steps(M, a), B = U.steps(M, b); let t = -1;
+      const at = (l, n) => { let x = 0, y = 0; for (const s of l) for (let i = 0; i < s[0]; i++) { x += s[2]; y += s[3]; if (n-- <= 0) return [s[1], x, y]; } return [l[l.length - 1][1], x, y]; };
+      const F = { el: cv, near: false, paused: false, step() { if (t >= 0 && ++t > 90) t = -1; }, show() {
+        const n = Math.max(0, t), p = t < 0 && a !== 1 ? [0, 0, 0] : at(A, n), q = t < 0 ? (k === 3 ? [0x2C, 0, 0] : [0, 0, 0]) : k === 3 ? at(B, n) : k === 2 ? [0, 0, 0] : n < 8 ? [0, 0, 0] : at(B, n - 8);
+        g.fillStyle = '#edf171'; g.fillRect(0, 0, cv.width, cv.height); g.imageSmoothingEnabled = false;
+        g.drawImage(U.pose(M, q[0], 2, true), 2 * (92 - q[1] * 2), 2 * (34 + q[2] * 2), 144, 126); g.drawImage(U.pose(M, p[0], 1, false), 2 * (34 + p[1] * 2 - (k === 2 ? 20 : 0)), 2 * (34 + p[2] * 2), 144, 126); } };
+      F.go = () => { t = 0; }; figs.push(F); F.show(); U.live.push(F); new IntersectionObserver(es => { F.near = es.some(e => e.isIntersecting); }).observe(cv);
+      f.querySelector('button').onclick = () => play(k);
+    });
+    function play(k) {
+      const a = audio(), t = time[k], total = t[t.length - 1], rate = a.sampleRate, buf = a.createBuffer(1, Math.ceil(total * rate) + 1, rate), d = buf.getChannelData(0); let l = 1;
+      for (let i = 0; i + 1 < t.length; i++) { l ^= 1; for (let j = Math.floor(t[i] * rate); j < Math.floor(t[i + 1] * rate); j++) d[j] = l ? 0.3 : -0.3; }
+      const src = a.createBufferSource(), hp = a.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 40; src.buffer = buf; src.connect(hp); hp.connect(a.destination);
+      const start = a.currentTime + 0.04; src.start(start); node = src; cur = k; caption(k); figs[k].go();
+      requestAnimationFrame(function go() { if (node !== src) return; const at = (a.currentTime - start) / total; draw(k, Math.max(0, Math.min(1, at))); if (at < 1) requestAnimationFrame(go); });
+    }
+    draw(cur, 0.35); caption(cur); window.FistShouts = { mean, get current() { return cur; } };
+  })();
+}).catch(e => console.error(e));
+function make(tag, o, to) { return to.appendChild(Object.assign(document.createElement(tag), o)); }
 })();
 </script>
