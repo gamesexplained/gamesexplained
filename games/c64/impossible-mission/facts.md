@@ -247,7 +247,7 @@ At the start of each game `new_game_setup` (`$7236`) randomises:
   split by its own second mask); every piece also carries the picture's
   frame, the only part they share;
 - where the 36 pieces, 9 snooze passwords and 9 lift-init passwords are
-  hidden among the 128 searchable pieces of furniture (`hide_items`,
+  hidden among the 126 searchable pieces of furniture (`hide_items`,
   `$B26D`);
 - every room's lifting platforms back to their starting positions
   (`reset_room_platforms`, `$B045`).
@@ -347,9 +347,10 @@ adds two minutes to the clock (`add_minutes` `$83CC` with A = 2).
 ### The code rooms
 
 Searching the computer starts a musical puzzle (`code_room_puzzle`,
-`$A771`): a number of notes (2 the first time, one more after each
-success, up to 14; one level per code room) hidden among 32 squares must
-be pressed in rising pitch. Success gives a lift init when the level was
+`$A771`): a number of notes (3 the first time, one more after each
+success, up to 15; the level each code room keeps, `$75` and `$76`, is one
+less, since the loop at `$A7A6` counts it down through 0) hidden among 32
+squares must be pressed in rising pitch. Success gives a lift init when the level was
 even, a snooze when odd.
 
 ### Score
@@ -373,7 +374,7 @@ Each table is described in the listing; the main ones:
 | `$2232` | ball scripts (command, argument pairs) |
 | `$232C` | 27 furniture types: shape, size, search time |
 | `$2763` | 16 mask shapes of 144 bytes that cut the puzzles into pieces |
-| `$30F3` | the 128 searchable furniture slots |
+| `$30F3` | 128 pointers to the 126 pieces of furniture that hide things: `$11CD` and `$14D0` are in it twice |
 | `$7E6E` | the phone keypad's dual tones |
 | `$8D07`-`$8E22` | the agent's per-frame movement and bounding boxes |
 | `$A9F8` | the code rooms' eight notes |
@@ -523,6 +524,41 @@ on the page. `test_play.js` holds both to the game's own code.
   the lifting platform by the door he died at once, because the platform
   code calls `agent_death` itself.
 - The start-up speaks lines 2 and 3 after the map is made; the loader's `$DD03` = `$60` (`rts`) and its interrupt vector must be in place before `$3855` runs.
+
+## The live scenes
+
+`reference/mission-scene.js` runs the Play port in pieces for How it works,
+Discoveries, Map, Controls, and Sound. `test_scene.js` holds what those pages
+say to the game's own code, and `scenes-browser.js` drives the pages.
+
+- **Holding up holds off a kill, with the stick alone.** *Checked* on the
+  game's code: a robot with behaviour 5 touches him at frame 116. With up
+  held he still stands at frame 700; let go at 400, he dies at 401. A kill
+  stops the robots (`$47` = 0), for 1,020 frames.
+- **The ball is switched off when it touches a robot.** `agent_hit_check`
+  (`$9504`) measures 2 × the distance across (in half pixels) + the distance
+  down from the ball to the agent: at `$40` or more, or with a robot nearer,
+  it sets `$6D` to `$FF`. *Checked* on the game's code: room `$0C`, in by the
+  right-hand door and standing still, the ball meets a robot in about two
+  seconds, and he lives.
+- **A snooze does not make the ball safe.** With `$47` not `$FF` the check
+  keeps only bit 0 of `$D01E`, the ball's sprite. *Checked* on the game's
+  code: he walks through a sleeping robot, and dies on the sleeping ball.
+- **No robot fires in a room with the ball.** The zap and the ball are both
+  sprite 0. The 15 behaviours that fire are all among the first 16 of
+  `$2212`, and `randomise_robots` deals the six ball rooms (`$07`, `$0A`,
+  `$0C`, `$14`, `$1A`, `$1F`) only the second 16.
+- **The robots' scripts in words** (`reference/robot-script.js`): *checked*
+  against the port, 1,185 steps of the 32 behaviours, each one the words
+  allow. A robot sees him when he is in front of it and sprite 3 is less than
+  20 lines from its own (`robot_test`). 29 of the 32 behaviours differ.
+- The furniture table `$30F3` has 128 entries for 126 pieces: `$11CD` and
+  `$14D0` are in it twice. `hide_items` skips a place that is taken, so
+  nothing is lost.
+- The loading screen is the disk's `COL` (`$D800`) and `SCR` (`$0400`), in
+  the ROM's upper-case set, on black (`$02A7` stores 0 in `$D020` and
+  `$D021`). The Graphics tab carries both, with the 30 characters they use of
+  Commodore's 901225-01.
 
 ## Open questions
 
