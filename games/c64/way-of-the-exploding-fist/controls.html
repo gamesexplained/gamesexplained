@@ -8,13 +8,13 @@
 <header class="hero">
   <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
   <h1>{{title}}</h1>
-  <p class="sub">Eight directions and one button make 21 moves. Take the stick here and try all of them, and see how long to hold it for the one move that everybody gets wrong.</p>
+  <p class="sub">Eight directions and one button make 21 moves. Take the stick here and try all of them, and see how long to hold it for the one move that depends on letting go.</p>
 </header>
 <main class="wrap">
 <section id="moves">
   <p class="fig">01 · The stick</p>
   <h2 class="t">Eight directions and a button make every move</h2>
-  <p class="lede">Without fire the stick walks, crouches, jumps, somersaults, and punches. With fire held it kicks and sweeps. Nineteen of the 21 moves come from the stick, and the two blocks happen by themselves.</p>
+  <p class="lede">Without fire the stick walks, crouches, jumps, somersaults, and punches. With fire held it kicks and sweeps. Nineteen of the 21 moves come from the stick, and the two blocks happen by themselves. Standing still is one of the 21.</p>
   <div class="plate">
     <div class="fs" id="dojo"><canvas role="img" aria-label="The white fighter, moved by the stick. Click it to use the arrow keys and Space."></canvas></div>
     <div class="fs-split"><p class="fs-out" id="dojoOut" aria-live="polite"></p><div id="dojoPad"></div></div>
@@ -47,7 +47,7 @@
   <div class="plate">
     <div class="fs" id="keysStage"><canvas role="img" aria-label="Both fighters, moved by the keys below"></canvas></div>
     <div class="ct-board" id="board" data-own-look></div>
-    <p class="cap">Press the light keys for the white fighter and the red keys for the red one. SHIFT, S, and the colon are the fire keys: press one to hold it down, and again to let it go. On your own keyboard Q W E, A D, and Z X C work too, with S for fire, once you have clicked the picture.</p>
+    <p class="cap">These are the C64's own keys. Press the light ones for the white fighter and the red keys for the red one. SHIFT, S, and the colon are the fire keys: press one to hold it down, and again to let it go. On your own keyboard Q W E, A D, and Z X C work too, with S for fire, once you have clicked the picture.</p>
   </div>
   <p>A key gives its own diagonal, so two directions held together do not add up. The first one that the game finds pressed wins, and it looks at Q first (<code>key_dir_p1</code>).</p>
   <p>The function keys belong to the title screen, where the computer plays against itself (<code>poll_function_keys</code>). F1 starts a game, F3 chooses one or two players, F7 joystick or keyboard, and DEL turns the shouts off. F5 is the only one that also works during a fight, and it gives the game up.</p>
@@ -3510,7 +3510,7 @@ const make = (tag, o, to) => to.appendChild(Object.assign(document.createElement
       const live = P1[k] || P2[k] || FIRE[k], b = make(live ? 'button' : 'div', { className: 'ct-key' + (P1[k] || FIRE[k] === 1 ? ' ct-p1' : P2[k] || FIRE[k] === 2 ? ' ct-p2' : TELL[k] ? ' ct-fn' : ''), textContent: TELL[k] || (k.endsWith('SHIFT') ? 'SHIFT' : k) }, row);
       b.style.cssText = 'flex-grow:' + (WIDE[k] || 1) + (live ? '' : ';display:flex;align-items:center;justify-content:center;font-size:' + (TELL[k] ? 11 : 12) + 'px') + (k ? '' : ';background:none;flex-grow:.3');
       if (!live) continue;
-      b.type = 'button'; els.set(k, b);
+      b.type = 'button'; els.set(k, b); b.dataset.k = k; if (['P', 'L', ','].includes(k)) b.dataset.first = '1';
       const go = () => { if (!S.st) return; S.user(); if (FIRE[k]) set(k, !keys.has(k)); else set(k, true); };
       b.addEventListener('pointerdown', e => { b.setPointerCapture(e.pointerId); go(); });
       const up = () => { if (!FIRE[k]) set(k, false); };

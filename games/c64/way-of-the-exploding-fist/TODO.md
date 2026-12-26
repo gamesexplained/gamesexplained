@@ -11,7 +11,7 @@ copy `agent-draft`.
 
 Diamond is Platinum and Gold together.
 
-A human curates the How it works page section by section (`kit/START.md`):
+A human curates the pages section by section (`kit/START.md`):
 cut what is dull, expand what is interesting, rewrite what reads as
 agent-written, and set `copy` in `game.json` honestly.
 
@@ -38,8 +38,12 @@ cite code nothing calls (the clearing loop at `$12ED`).
 - Why `blow_reaction` tests CIA 2's timer A (`$2CAE`).
 - Whether a gap of exactly `$15` lines between the fighters makes a
   sprite row a frame late (`$32EA`, `$32FD`).
-- What the sprite images at `$D200`-`$D3BF` and `$E5C0`-`$E63F` are for;
-  nothing found points at them.
+- Who drew the board-breaking scene (`$4D`, `$4E`, `$D200`-`$D3BF`) out of
+  the game, and when: only its makers can say.
+- What plan 8's store into the first fighter's slot (`$2646`) looks like in
+  the demonstration.
+- The crash when CIA 2's timer A runs as a blow lands (`$2CAE`) has been
+  shown only with the timer started by hand, so it is on no page.
 - Whether the shouts on the Play tab sound right to someone who knows the
   C64's: their timing was measured, and nobody has listened.
 - The game has no `media.json`, which the kit asks of a Silver since the
@@ -48,8 +52,5 @@ cite code nothing calls (the clearing loop at `$12ED`).
 
 ## Article ideas
 
-- Shape frames `$4D` and `$4E`: a standing figure built from sprite
-  pointers `$40`-`$47` and `$4F` under the I/O chips, which no animation
-  list uses. Graphics left in the game and never shown, for Discoveries.
-- The bull round as a stepper: the bull's distance frame by frame, with
-  the one window where move 7 lands.
+- A tactics table for every blow and distance, from `port/test/tactics.js`:
+  two of the eleven were tried in full.

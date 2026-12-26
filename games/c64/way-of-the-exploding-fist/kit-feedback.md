@@ -102,3 +102,16 @@ it, so the brief's raster lines are right the first time.
 Ubuntu 24.04 in a cloud container, x86_64, two cores, node 22.24.0,
 Python 3 and the container's Chromium. No emulator was installed: the
 kit's C64 stood in for it.
+
+## 26 December 2026, the pages rebuilt
+
+- **Asks for a maintainer.** `check_listing.py` could warn about a gap that
+  the code reads: a load or store with an index from a labelled table whose
+  next bytes are typed Undefined, or a comment that gives more bytes than
+  its record holds. Exploding Fist's `judge_x_lo` was both, and its Play tab
+  shipped with a picture missing (`kit/lessons/2026-12-26-way-of-the-exploding-fist-pages.md`).
+- `port_pages.py` made it cheap to put the whole port on four pages. Files
+  that are not the port, such as the stage and the widgets' shared code,
+  go the same way.
+- The rule that a bug shown only by a poke gets no section took one off
+  the page and led to two better ones.

@@ -28,15 +28,15 @@
     <p class="cap">Drag either fighter. The strip on the floor is where the red fighter has to stand, by the small arrow under his feet: <span class="fs-key" style="background:#2a8a4a"></span>a whole point <span class="fs-key" style="background:#e08a1e"></span>a half point. It follows his pose, so it changes, and can vanish, as he crouches or leaves the ground. The fighters go back to their places after each blow, which the game does only after a hit.</p>
   </div>
   <p>Too close counts as well as too far. Every blow has one ideal distance, and it is the outer edge of its range: a step farther away is a miss. A few pixels nearer than that is still a whole point. Nearer again, the blow is cramped and gives a half. Closer than that, it passes the defender altogether.</p>
-  <p>The ideal distance also depends on what the defender's body is doing at that moment. For each blow the game keeps a table with one distance for each of 59 poses, and a second table for a defender who has turned away (<code>move_reach_ptr_facing</code>, <code>move_reach_ptr_same_facing</code>). Some entries say that this pose cannot be hit at all. The middle kick has one for a crouch, and the sweeps, the low punch, the low kick, and the middle kick have one for the top of a jump. Ducking and jumping work because of those entries: the test never compares heights.</p>
+  <p>The ideal distance also depends on what the defender's body is doing at that moment. For each blow the game keeps a table with one distance for each of 59 poses, and a second table for a defender who has turned away (<code>move_reach_ptr_facing</code>, <code>move_reach_ptr_same_facing</code>). Some entries say that this pose cannot be hit at all. A crouch has one for seven of the eleven blows: only the low punch, the low kick, and the two sweeps can touch a man who ducks. The sweeps, the low punch, the low kick, and the middle kick all have one for the top of a jump. Ducking and jumping work because of those entries: the test never compares heights.</p>
 </section>
 
 <section id="blows">
   <p class="fig">02 · The blows</p>
   <h2 class="t">The high punch is worth four low kicks and lands almost as fast</h2>
   <p class="lede">Eleven moves can score. The flying kick and the spinning kick are worth 1,000 points each and take close to half a second to land. The high punch is worth 800 and lands in seven frames, two more than the low kick, which is worth 200.</p>
-  <div class="plate fx-scroll"><table class="fs-tab" id="blowTab"></table>
-    <p class="cap">Each fighter plays the game's own animation at its own speed, and the red line under him marks the frame on which the blow is tested. The time is counted from the push of the stick in frames, fifty to the second, and includes the crouch that the low blows start from. The strip shows how far away a standing opponent has to be as you push the stick, green for a whole point and orange for a half. You are at the notch, and the blows that strike behind you have their range on the left.</p></div>
+  <div class="plate"><table class="fs-tab" id="blowTab"></table>
+    <p class="cap">Each fighter plays the game's own animation at its own speed, and the red line under him marks the frame on which the blow is tested. The time is counted from the push of the stick in frames, fifty to the second, and includes the crouch that the low blows start from. The strip shows how far away a standing opponent has to be as you push the stick, green for a whole point and orange for a half. You are at the notch, and the blows that strike behind you have their range on the left, for an opponent who is looking at your back.</p></div>
   <p>The flying kick is the odd one out, because it has two green patches. Its fighter hangs in the air with his leg out for two steps of the animation, and each step brings a test of its own. The second one is made four units farther on, and if it lands, its verdict replaces the first. Start a little too near and the kick connects perfectly, flies on, and is marked down to a half.</p>
   <p>Points and halves are two separate scores. In a one-player game four halves win the bout, whichever blows they came from, so a low kick is as good as a flying kick. The points (<code>move_points</code>) go to the high score, and they settle a bout when time runs out with the halves level.</p>
 </section>
@@ -53,14 +53,14 @@
     <p class="fs-out" id="guardOut" aria-live="polite"></p>
     <p class="cap">Red attacks at a random moment with a random blow. You are the white fighter: hold Pull back, or the left arrow key with the picture selected, and jump over the sweeps. It runs at two fifths of the game's speed until you press Full speed. The red fighter always starts from the distance where his blow would score a whole point.</p>
   </div>
-  <p>Two blocks cover nine blows (<code>move_block_answer</code>). The high block stops the high punch, the high kick, the flying kick, and the spinning kick. The low block stops the low and middle punches and kicks. The block code leaves the two sweeps out (<code>fighter_auto_block</code>), so a player who only retreats is swept off his feet. The answer to a sweep is to jump.</p>
+  <p>Two blocks cover eight blows (<code>move_block_answer</code>). The high block stops the high punch, the high kick, the flying kick, and the spinning kick. The low block stops the low and middle punches and kicks. The block code leaves the two sweeps out (<code>fighter_auto_block</code>), so a player who only retreats is swept off his feet. The answer to a sweep is to jump.</p>
   <p>The block also needs the blow to arrive at the front (<code>blow_in_reach</code>). A fighter caught with his back turned falls on his face, and holding the stick back does nothing for him. One blow slips past even a fighter who is looking straight at it, because of <a href="discoveries.html#backkick">a mistake in this check</a>.</p>
 </section>
 
 <section id="opponent">
   <p class="fig">04 · The opponent</p>
-  <h2 class="t">The computer holds a joystick like anyone else</h2>
-  <p class="lede">The computer opponent has no moves of its own and no special speed. Each time round the fight loop it picks a stick position, and from there its fighter obeys the same code as yours. All its character is in how it picks.</p>
+  <h2 class="t">The computer fights with the same moves as you</h2>
+  <p class="lede">The computer opponent has no moves of its own. Each time round the fight loop it asks for one of the moves that a stick can give, and from there its fighter obeys the same code as yours, blow for blow. Its character is in how it picks.</p>
   <div class="plate">
     <div class="fs" id="think"><canvas role="img" aria-label="The white fighter against the computer's red fighter. Click it to play with the arrow keys and Space."></canvas>
       <div class="fs-bar"><label for="thinkRank">Red's rank</label><select id="thinkRank"></select><label for="thinkBlow">White</label><select id="thinkBlow"></select><button type="button" class="fx-btn" id="thinkGo"><b>Throw it</b></button></div>
@@ -75,7 +75,8 @@
       <div id="thinkPad"></div></div>
     <p class="cap">The questions the computer asks each time round the loop, in order (<code>ai_think</code>). The one it stopped at is lit. Play the white fighter with the stick here, or click the picture and use the arrow keys with Space for fire. FIRE stays down until you press it again.</p>
   </div>
-  <p>Everything it decides comes down to a random number cut to size. One generator (<code>random_next</code>) steps through all 255 values, and the opponent's rank supplies a mask that says which bits of the number to keep (<code>ai_level_setup</code>). A small mask means a short wait, and a mask with its top bit missing means that one of the choices never comes up. Eight such masks are the whole difference between Novice and 10th Dan.</p>
+  <p>It does take two shortcuts. It asks for a block by name, where you have to pull back and hope. And it turns round faster: it changes sides the moment that the turn is drawn (<code>ai_no_threat</code>), in about eight frames, while the quickest turn on the stick takes fourteen.</p>
+  <p>Chance decides the rest. One generator (<code>random_next</code>) steps through all 255 values, and the opponent's rank supplies a mask that says which bits of the number to keep (<code>ai_level_setup</code>). A small mask means a short wait, and a mask with its top bit missing means that one of the choices never comes up. Eight such masks make most of the difference between Novice and 10th Dan. The code asks for the rank itself in only a few places.</p>
 </section>
 
 <section id="answers">
@@ -88,7 +89,7 @@
     <p class="cap">The share of each answer, counted over all 255 values of the random number (<code>ai_threat_in_range</code>). <span class="fs-key" style="background:#d04a3a"></span>counter-attack <span class="fs-key" style="background:#1f5fa8"></span>block <span class="fs-key" style="background:#c9a227"></span>somersault forward, or low kick <span class="fs-key" style="background:#2a8a4a"></span>plan</p>
   </div>
   <p>A plan is a fixed reply to one particular blow (<code>ai_plan_by_attack</code>). It answers a middle kick or a low punch with a foot sweep, a foot sweep with a somersault over it, and a low kick with a flying kick. Only the high kick has no plan, so there it falls back on the block.</p>
-  <p>Novice, the first three Dans, and the 5th Dan counter-attack half the time. The 4th Dan never does: he blocks seven blows in eight. So do the 6th, 8th, 9th, and 10th Dans, and for the eighth blow they go to a plan. The 7th Dan has no use for a block at all and plans nearly every time. A plan is always the same for the same blow, which makes these ranks predictable, and <a href="discoveries.html#lowkick">one of their plans is a bad one</a>.</p>
+  <p>Novice, the first three Dans, and the 5th Dan counter-attack half the time. The 4th Dan never does: he blocks seven blows in eight. So do the 6th, 8th, 9th, and 10th Dans, and for the eighth blow they go to a plan. The 7th Dan plans nearly every time, and blocks nothing but the high kick, for which he has no plan. The plan for most blows is always the same, which makes these ranks predictable, and <a href="discoveries.html#lowkick">one of their plans is a bad one</a>.</p>
 </section>
 
 <section id="attacks">
@@ -101,14 +102,14 @@
     <div class="fs-figs" id="atkFigs"></div>
     <p class="cap">Drag the white fighter, or move the slider. Below are the moves the computer's red fighter then makes, and how often (<code>ai_choose_attack</code>).</p>
   </div>
-  <p>Three rules sit on top of the table. Against a crouching opponent it swaps each blow for a low one (<code>ai_low_answer</code>). Against a block it picks among the four blows that the block does not stop. The rank has a say as well: below 2nd Dan it skips the foot sweep, and from 7th Dan it walks forward where the table says flying kick.</p>
+  <p>Three rules sit on top of the table. Against a crouching opponent it swaps nearly every blow for a low one (<code>ai_low_answer</code>). It forgets the flying kick, so below 7th Dan it will jump at a man who has ducked, and that kick cannot hit him. Against a block it picks among the four blows that the block does not stop. The rank has a say as well: below 2nd Dan it skips the foot sweep, and from 7th Dan it walks forward where the table says flying kick.</p>
 </section>
 
 <section id="ranks">
   <p class="fig">07 · The ladder</p>
   <h2 class="t">Two bouts to a rank, and no last opponent</h2>
   <p class="lede">A one-player game starts against Novice. Two bouts won take you to the next rank and the next backdrop, one bout lost ends the game, and after every fourth rank comes <a href="discoveries.html#bull">the bull</a>.</p>
-  <div class="plate fx-scroll"><table class="fs-tab" id="rankTab"></table>
+  <div class="plate"><table class="fs-tab" id="rankTab"></table>
     <p class="cap">The longest the computer can wait before it answers a blow, and before it attacks an opponent standing close. Both waits are drawn at random up to that length, in passes of the fight loop, which usually take a fiftieth of a second each.</p></div>
   <p>The reaction time runs out at 4th Dan: from there up the computer answers at once. After that the ladder is less even than it looks. The 6th Dan can stand for two and a half seconds before he attacks, as long as Novice, where the 5th Dan never waits more than a seventh of a second.</p>
   <p>The game has no ending. Beating the 10th Dan puts another opponent in front of the next backdrop, still marked 10TH DAN, and so on until you lose. <a href="discoveries.html#past-tenth">Those later opponents are often weaker ones.</a></p>
@@ -3487,7 +3488,8 @@ const profile = (M, m, f, same) => { const t = (same ? N.move_reach_ptr_same_fac
   const AUTO = [4, 0, -6, -14], m = () => +blow.value;
   const same = st => st.faces(0) === st.faces(1);
   function ideal(st, sm) { const a = profile(st.M, m(), red.value === 'crouch' ? 0x0C : 0, sm); return a === null ? 14 : a; }
-  function setAim(st, off) { const sm = red.value === 'turn', a = ideal(st, sm) + lead(st.M, m()), back = m() === 0x0F || m() === 0x10; pos = back ? [0x58, 0x58 + a - off] : [0x34, 0x34 + a + off]; }
+  const behind = () => m() === 0x0F || m() === 0x10;   // his back is to the red fighter, who looks at it
+  function setAim(st, off) { const sm = (red.value === 'turn') !== behind(), a = ideal(st, sm) + lead(st.M, m()), back = m() === 0x0F || m() === 0x10; pos = back ? [0x58, 0x58 + a - off] : [0x34, 0x34 + a + off]; }
   function strike(st) { if (st.busy(0)) return; msg = null; landed = 0; thrown = m(); st.act(0, thrown); }
   function tell(st, x, sm) {
     if (x !== 0) return;
@@ -3509,7 +3511,7 @@ const profile = (M, m, f, same) => { const t = (same ? N.move_reach_ptr_same_fac
       const g = st.P.fighter_grade_blow; st.P.fighter_grade_blow = x => { const sm = same(st), was = landed; landed = 0; g(x); if (landed || !was) tell(st, x, sm); else landed = was; };
     },
     each(st) {
-      const turned = red.value === 'turn' ? 0 : 1, hurt = st.down(1);
+      const turned = (red.value === 'turn') !== behind() ? 0 : 1, hurt = st.down(1);
       if (!st.busy(0) && !hurt) { st.place(0, pos[0]); if (st.move(1) === 1 || st.move(1) === 4) st.place(1, pos[1]); st.face(1, turned); }
       if (st.fresh) wait = 24;
       const mine = st.M[N.move_is_blow + st.move(0)] && !st.M[N.anim_reverse];
@@ -3520,7 +3522,7 @@ const profile = (M, m, f, same) => { const t = (same ? N.move_reach_ptr_same_fac
     draw(g, st, k) {
       const M = st.M, sm = same(st), b = m(), busy = st.busy(0) || st.down(1), y = (U.FLOOR + 5) * k, dir = st.faces(0) ? -1 : 1;
       const base = busy && st.move(0) !== 1 ? pos[0] : st.x(0), w = busy && thrown ? thrown : b;
-      for (let d = -42; d <= 42; d++) { const q = FIST.gradeFrom(M, w, st.frameOf(1), d, sm); if (q) { g.fillStyle = q === 2 ? GREEN : AMBER; g.fillRect((U.mid(base + d * dir) - 1) * k, y, 2 * k + 1, 7 * k); } }
+      for (let d = -58; d <= 58; d++) { const q = FIST.gradeFrom(M, w, st.frameOf(1), d, sm); if (q) { g.fillStyle = q === 2 ? GREEN : AMBER; g.fillRect((U.mid(base + d * dir) - 1) * k, y, 2 * k + 1, 7 * k); } }
       const x = U.mid(st.x(1)) * k; g.fillStyle = '#23262d'; g.beginPath(); g.moveTo(x, y - k); g.lineTo(x - 5 * k, y - 7 * k); g.lineTo(x + 5 * k, y - 7 * k); g.fill();
       if (msg && msg[2]-- > 0) U.say(g, msg[0], 160, 14, k, msg[1], 11);
     },
@@ -3549,10 +3551,11 @@ U.ram().then(M => {
       `<td><canvas width="252" height="34" style="width:252px;max-width:none"></canvas></td><td>${m === 0x0F ? '<a href="discoveries.html#backkick">nothing</a>' : STOP[M[N.move_block_answer + m]]}</td>`;
     const [fig, bar] = tr.querySelectorAll('canvas');
     U.figure(fig, M, U.seq(M, m), { w: 128, h: 88, mark: M[N.move_strike_frame + m] });
-    const g = bar.getContext('2d'), X = d => 126 + d * 3;
+    const g = bar.getContext('2d'), X = d => 126 + d * 2.5;
     g.fillStyle = '#edeae3'; g.fillRect(0, 8, 252, 16);
-    for (let d = -42; d <= 42; d++) { const q = FIST.gradeFrom(M, m, 0, d, false); if (q) { g.fillStyle = q === 2 ? GREEN : AMBER; g.fillRect(X(d), 8, 3, 16); } }
+    for (let d = -48; d <= 48; d++) { const q = FIST.gradeFrom(M, m, 0, d, !!back); if (q) { g.fillStyle = q === 2 ? GREEN : AMBER; g.fillRect(X(d), 8, 3, 16); } }
     g.fillStyle = '#23262d'; g.fillRect(126, 2, 3, 28);
+    ['', '', 'points', 'for a half', 'lands after', 'where to stand', 'stopped by'].forEach((l, i) => { tr.cells[i].dataset.l = l; });
   }
 });
 
@@ -3600,7 +3603,7 @@ U.ram().then(M => {
 })();
 
 /* the opponent's thoughts */
-const PLAN = { 1: 'crouch until you stand up, then sweep', 2: 'a foot sweep', 3: 'a flying kick', 4: 'a somersault over you', 5: 'crouch, then a low punch', 6: 'a high or a middle punch', 7: 'a sweep', 8: 'a punch, high, middle, or low', 9: 'crouch and wait, then sweep' };
+const PLAN = { 1: 'crouch until you stand up, then sweep', 2: 'a foot sweep', 3: 'a flying kick', 4: 'a somersault over you', 5: 'crouch, then a low punch', 6: 'a high or a middle punch, at random', 7: 'a sweep', 8: 'a punch, high, middle, or low', 9: 'crouch and wait, then sweep, or from 7th Dan up a high kick' };
 (function () {
   const sel = $('thinkRank'), blow = $('thinkBlow'), out = $('thinkOut'), items = [...$('thinkSteps').children];
   options(sel, Array.from({ length: 11 }, (_, i) => [i, rank(i)]), 0);
@@ -3699,14 +3702,15 @@ U.ram().then(M => {
   attacks();
 
   /* the ladder */
-  const tab = $('rankTab'), PLACE = ['Fuji', 'the lake', 'the dojo', 'the Buddha'], sec = n => n ? (n / 50).toFixed(n < 50 ? 2 : 1) + ' s' : 'at once';
-  const TRAIT = ['counter-attacks half the time', 'counter-attacks half the time', 'counter-attacks half the time; now sweeps too', 'counter-attacks half the time', 'blocks nearly everything', 'counter-attacks half the time, never blocks', 'blocks nearly everything', 'answers with a plan nearly every time', 'blocks nearly everything', 'blocks nearly everything', 'blocks nearly everything'];
+  const tab = $('rankTab'), LAB = (t, l) => { [...t.rows].forEach((r, i) => { if (i) [...r.cells].forEach((c, j) => { c.dataset.l = l[j] || ''; }); }); }, PLACE = ['Fuji', 'the lake', 'the dojo', 'the Buddha'], sec = n => n ? (n / 50).toFixed(n < 50 ? 2 : 1) + ' s' : 'at once';
+  const TRAIT = ['counter-attacks half the time', 'counter-attacks half the time', 'counter-attacks half the time; now sweeps too', 'counter-attacks half the time', 'blocks nearly everything', 'counter-attacks half the time, and blocks only the high kick', 'blocks nearly everything', 'answers with a plan nearly every time', 'blocks nearly everything', 'blocks nearly everything', 'blocks nearly everything'];
   tab.innerHTML = '<tr><th>Rank</th><th>Fought at</th><th>Longest reaction</th><th>Longest wait before attacking</th><th>When a blow comes, it mostly</th></tr>';
   for (let L = 0; L < 11; L++) {
     const tr = tab.insertRow(), re = M[N.ai_lvl_react_delay + L], cl = M[N.ai_lvl_close_wait + L], bar = v => `<span class="rk-bar"><i style="width:${Math.round(v / 127 * 120)}px"></i>${sec(v)}</span>`;
     tr.innerHTML = `<td><b>${rank(L)}</b></td><td><canvas width="320" height="96" style="width:150px;height:45px"></canvas>${(L & 3) === 3 ? '<br>then the bull' : ''}</td><td>${bar(L < 4 ? re : 0)}</td><td>${bar(cl)}</td><td>${TRAIT[L]}</td>`;
     U.scene(tr.querySelector('canvas'), M, L & 3); tr.querySelector('canvas').setAttribute('aria-label', PLACE[L & 3]);
   }
+  LAB(tab, ['', '', 'Longest reaction', 'Longest wait', 'Mostly']);
   const T = [[N.ai_lvl_hold_mask, 'hold a move'], [N.ai_lvl_attack_spread, 'attack spread'], [N.ai_lvl_close_wait, 'wait when close'], [N.ai_lvl_walk_time, 'walk'], [N.ai_lvl_pause_time, 'pause'], [N.ai_lvl_back_choice, 'move back'], [N.ai_lvl_defence, 'defence mix'], [N.ai_lvl_react_delay, 'reaction delay']];
   const hex = v => '$' + v.toString(16).toUpperCase().padStart(2, '0');
   $('maskTab').innerHTML = '<tr><th>mask</th>' + Array.from({ length: 12 }, (_, l) => `<th>${l === 0 ? 'Nov' : l < 11 ? l : '11'}</th>`).join('') + '</tr>' + T.map(([a, t]) => `<tr><td>${t}</td>` + Array.from({ length: 12 }, (_, l) => `<td>${hex(M[a + l])}</td>`).join('') + '</tr>').join('');
