@@ -249,3 +249,22 @@ Every one was the port's; no comment in the listing was found wrong.
 
 Two things about the game came out of it: the hang when the agent dies as
 a search begins, and the answer to the open question about holding up.
+
+## The other tabs brought up to date (26 December 2026)
+
+The contributor asked for every tab but the Overview and Play to meet the
+newer guidance on demonstrations (`70-minisite`, "Design the
+demonstrations"). The Play tab's port made that cheap: one script,
+`reference/mission-scene.js`, runs a room, the lift, or the pocket computer
+from any state, so each section shows the game itself where it had a table
+or a screenshot. Discoveries had held mostly notes on sources and a list of
+links. The leads in `facts.md` and the hit check's code gave it four new
+secrets, each played first by the game's own code with the stick alone.
+
+Three errors on the pages came out of the work: a code room's first puzzle
+has three notes, where the page said two; the table of hiding places names
+two pieces of furniture twice, so there are 126 and not 128 (corrected on
+the Overview too); and the code window on Discoveries was white on cream,
+because the page's own rule set only the background. The sections on the
+copy studied and the open questions left Discoveries: `orientation.md` has
+the first, and the About tab lists the second.

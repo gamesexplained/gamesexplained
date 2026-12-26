@@ -8,50 +8,89 @@
 <header class="hero">
   <p class="eyebrow">Commodore 64 · 1984 · Epyx</p>
   <h1>Impossible Mission</h1>
-  <p class="sub">How the puzzle pieces are cut, which of your own belong together, what the pocket computer's keys do, how a robot decides what to do next, and what the clock and the score count.</p>
+  <p class="sub">Thirty-two robot behaviours to try out in a real room, a pocket computer that solves puzzles, a solver for the pieces of your own game, and Elvin himself, who has the last word.</p>
 </header>
 <main class="wrap">
 
+<section id="robots">
+  <p class="fig">01 · The robots</p>
+  <h2 class="t">Every robot is dealt one of 32 behaviours, and a script to carry it out</h2>
+  <p class="lede">Pick a behaviour, and all four robots of this room take it. Pick the agent up and drop him in front of one, or on a floor of his own, and see what each robot does about him.</p>
+  <div class="plate">
+    <div class="ctl"><div class="pick ms-pick"><button type="button" class="step" id="rb-prev" aria-label="The behaviour before">‹</button><select id="rb-pick" aria-label="The robots' behaviour"></select><button type="button" class="step" id="rb-next" aria-label="The next behaviour">›</button></div>
+      <button type="button" id="rb-snooze">Use a snooze</button><button type="button" id="rb-sound" data-sound aria-pressed="false">🔊 Sound</button></div>
+    <div class="ms-lab">
+      <div><canvas id="rb-cv" class="ms-cv" width="960" height="600" aria-label="A room with four robots. The agent can be dragged, or walked with the arrow keys."></canvas><div id="rb-stick"></div></div>
+      <div><p class="ms-say" id="rb-say" role="status" data-scene></p><h3>The script of the robot in the yellow box</h3><ol id="rb-lines" class="ms-lines"></ol></div>
+    </div>
+    <p class="cap">Drag him with a mouse or a finger, or press the picture and use the arrow keys and the space bar. A press on another robot moves the yellow box to it.</p>
+  </div>
+  <p>A script is a list of one-byte commands (<code>$2112</code>), and the game carries out one command for each robot in every frame (<code>robots_run</code>). Some commands do something: turn, walk, wait, or fire. The others ask a question and pick the next line by the answer. A robot can ask whether it sees the agent, whether it has come to an edge, and what a coin toss says.</p>
+  <p>Seeing is the question to know about. A robot sees the agent when it faces him and their feet are less than 20 lines apart (<code>robot_test</code>). It does not matter how far away he is or what stands between them. A drop to the floor below therefore hides him at once. So does a somersault over the robot, until it turns round. A zap is shorter than the robot's sight: it reaches about as far as he is tall.</p>
+  <p>Before each game, a random number gives every robot its behaviour (<code>randomise_robots</code>). A robot that stood still in the last game can hunt him in this one, so the only way to know a robot is to watch it for a few seconds. A robot also stops where its floor ends (<code>robot_move</code>), so it never follows him to another one.</p>
+  <p>Touching a robot or its zap kills the agent (<code>agent_hit_check</code>). He starts the room again at the door, and the clock moves on ten minutes (<code>agent_death</code>). A snooze stops the robots for 764 frames, about 15 seconds.</p>
+  <h3>The floating ball has a script of its own</h3>
+  <p>Six of the rooms have a black ball. Its script has fewer commands: wait, take a step, and head for the agent (<code>ball_run</code>). In this room, the ball drops in from above and then heads for the middle of his body for the rest of the visit.</p>
+  <div class="plate">
+    <div class="ctl"><button type="button" id="bl-sound" data-sound aria-pressed="false">🔊 Sound</button></div>
+    <canvas id="bl-cv" class="ms-cv ms-mid" width="960" height="600" aria-label="A room with the floating ball. The agent can be dragged, or walked with the arrow keys."></canvas>
+    <div id="bl-stick"></div>
+    <p class="ms-say" id="bl-say" role="status" data-scene></p>
+  </div>
+  <p>The ball cannot pass through a floor, so a floor between the two holds it back. <a href="discoveries.html#ball">Discoveries</a> has the way to be rid of it.</p>
+</section>
+
 <section id="pieces">
-  <p class="fig">01 · The puzzle pieces</p>
-  <h2 class="t">Puzzle pieces are cut from the picture with masks</h2>
+  <p class="fig">02 · The puzzle pieces</p>
+  <h2 class="t">Each puzzle is one picture, cut into four with stencils</h2>
   <p class="lede">Each of the nine puzzles is a random picture, and each piece is that picture seen through two of sixteen stencils.</p>
   <div class="plate">
+    <canvas id="ta-cv" class="ms-cv ms-mid" width="1008" height="444" aria-label="A puzzle's picture comes apart into its four pieces, which turn over and go back together"></canvas>
+    <p class="ms-say" id="ta-say"></p>
     <div class="ctl">
-      <button id="proll">Roll a new puzzle</button>
+      <button type="button" id="proll">Roll a new puzzle</button>
       <label><input type="checkbox" id="pflip"> random flips, as the game deals them</label>
     </div>
     <div class="pieces" id="pgrid"></div>
-    <p class="cap">The puzzle's picture is made the way <code>$B0F3</code> makes it, and its four pieces are cut by a port of <code>build_piece</code>.</p>
+    <p class="cap">Above, the four pieces have a colour each to tell them apart. Below them are the same pieces with the stencils' numbers. A dash after a number means that the stencil is used inside out.</p>
   </div>
-  <p>A piece record is four bytes: the puzzle, a first mask, a second mask and a flags byte. Bits 0 and 1 of the flags say whether each mask is used as it is or inverted, so the four pieces of a puzzle are the picture cut along the first mask in both directions and along the second in both directions. Bits 2 and 3 flip the piece left to right or upside down.</p>
+  <p>The game keeps four bytes for each piece: which puzzle it belongs to, its two stencils, and a byte of switches. Two of the switches say whether each stencil is used as it is or inside out. The first stencil therefore cuts the picture into two halves, and each half is cut in two by a second stencil of its own.</p>
+  <p>The other two switches turn the piece left to right or upside down. They are set at random, so a piece can come out of a sofa in any of four positions.</p>
   <p>The four pieces divide the picture exactly, and only the frame, which every piece carries, is common to them. Descriptions of the game say the pieces overlap, so that three can fit before you find you must start again. In this copy they do not. The pocket computer refuses to drop a piece where any other part of it would land on something already there (IMAGES CAN'T OVERLAP, <code>test_overlap</code>), and the frame is the one part it lets through.</p>
   <p>A piece takes the background colour of the room it was found in (<code>search_result</code>). Pieces of different colours cannot be put together (COLORS MUST MATCH), which is what the colour keys are for.</p>
 </section>
-
 <section id="computer">
-  <p class="fig">02 · The pocket computer</p>
-  <h2 class="t">A keypad for flipping, recolouring and phoning</h2>
-  <p class="lede">Fire in a lift or a corridor opens the pocket computer. The joystick then moves a pointing hand, and fire presses the key under it.</p>
-  <div class="shots">
-    <figure><img src="reference/pocket-computer.png" width="384" height="272" alt="The pocket computer's screen with its keypad"><figcaption>The pocket computer.</figcaption></figure>
-    <figure><img src="reference/pocket-computer-map.png" width="384" height="272" alt="The pocket computer showing the map of rooms visited"><figcaption>Its map of the rooms and corridors visited so far.</figcaption></figure>
+  <p class="fig">03 · The pocket computer</p>
+  <h2 class="t">Solve a puzzle on the pocket computer</h2>
+  <p class="lede">Fire in a lift or a corridor opens the pocket computer. This one has the four pieces of one puzzle in its memory. Press its keys and its pieces, or watch it done.</p>
+  <div class="plate">
+    <div class="ctl"><button type="button" id="pc-solve">Show me a puzzle solved</button><button type="button" id="pc-phone">Call for help</button><button type="button" id="pc-new">Start again</button><button type="button" id="pc-sound" data-sound aria-pressed="false">🔊 Sound</button></div>
+    <canvas id="pc-cv" class="ms-cv" width="960" height="243" aria-label="The pocket computer. Press its keys, or press a piece and then a slot."></canvas>
+    <p class="ms-say" id="pc-say" role="status" data-scene>Four pieces of one puzzle are in the memory, two of them in the window. Press one to pick it up.</p>
+    <p class="cap">The hand flies to where you press. In the game the joystick moves it one dot a frame.</p>
   </div>
   <table class="d">
     <tr><th>Keys</th><th>What they do</th><th>Routine</th></tr>
-    <tr><td>Left keys</td><td>Scroll the memory of found pieces forward and back; the bottom one is the phone</td><td><code>$7A9F</code>, <code>$7B32</code>, <code>$7BC2</code></td></tr>
-    <tr><td>Top row</td><td>Flip the selected piece upside down, flip it left to right, clear the slot</td><td><code>$7901</code>, <code>$7968</code>, <code>$79E2</code></td></tr>
-    <tr><td>Middle row</td><td>Switch off, undo, pause (TIME IS SUSPENDED)</td><td><code>$3D94</code>, <code>$7A61</code>, <code>$3D78</code></td></tr>
-    <tr><td>Bottom row</td><td>Recolour the selected piece green, yellow or blue</td><td><code>recolour_piece</code></td></tr>
+    <tr><td>Left keys</td><td>The arrows move through the pieces found, and the bottom key is the phone.</td><td><code>memory_forward</code>, <code>memory_back</code>, <code>phone</code></td></tr>
+    <tr><td>Top row</td><td>Turn the chosen piece upside down, turn it left to right, or empty its slot</td><td><code>flip_piece_v</code>, <code>flip_piece_h</code>, <code>clear_slot</code></td></tr>
+    <tr><td>Middle row</td><td>Switch the computer off, take the last step back, or stop the clock (TIME IS SUSPENDED)</td><td><code>show_map</code>, <code>undo_piece</code>, <code>show_message</code></td></tr>
+    <tr><td>Bottom row</td><td>Colour the chosen piece green, yellow, or blue</td><td><code>recolour_piece</code></td></tr>
   </table>
-  <p>A puzzle is solved when the pieces dropped into a slot add up to one of the nine solution pictures exactly (<code>check_solution</code>). The game then writes that puzzle's letter of the password into the PSW line and removes its pieces from memory.</p>
-  <p>The phone calls for help, at two minutes of game time a call (<code>phone_ask_orient</code>). One number turns the two pieces in the memory window the right way up. The other counts the pieces of the leftmost piece's puzzle and answers A SOLUTION EXISTS when there are four, NEED MORE PIECES when there are fewer (<code>phone_answer_enough</code>). The tones it dials are on the <a href="music.html#phone">Sound</a> tab.</p>
-  <h3>The security terminals</h3>
-  <p>Stand in front of a security terminal and push up, and it offers to reset the room's lifting platforms or to disable its robots for a while, each for one password of the matching kind (<code>$9D16</code>, <code>$A0DE</code>). The pointer starts on LOG OFF.</p>
-  <div class="shots"><figure><img src="reference/security-terminal.png" width="384" height="272" alt="A security terminal screen with its menu"><figcaption>A security terminal. The number after SECURITY TERMINAL is the room's.</figcaption></figure></div>
+  <p>The game compares a slot with its nine pictures each time a piece lands in it or turns over in it (<code>check_solution</code>). When one of the pictures matches dot for dot, the puzzle is solved. Its letter of the password appears in the PSW line, and its four pieces leave the memory.</p>
+  <p>The phone calls for help, and each call costs two minutes of game time. One number turns the two pieces in the memory window the right way round. The other counts the pieces of the leftmost piece's puzzle. It answers A SOLUTION EXISTS when there are four, and NEED MORE PIECES when there are fewer (<code>phone_answer_enough</code>). The tones it dials are on the <a href="music.html#phone">Sound</a> tab.</p>
+  <h3 id="terminals">The security terminals</h3>
+  <p>The passwords found in the furniture are spent at a security terminal. A lift init puts the room's lifting platforms back where they started, and a snooze stops its robots. The agent here has three of each.</p>
+  <div class="plate">
+    <div class="ctl"><button type="button" id="st-on">Log on</button></div>
+    <canvas id="st-cv" class="ms-cv ms-mid" width="960" height="600" aria-label="A security terminal in room 28. The arrow keys move the pointer and the space bar chooses."></canvas>
+    <div id="st-stick"></div>
+    <p class="ms-say" id="st-say" role="status" data-scene></p>
+  </div>
+  <p>The number after SECURITY TERMINAL is the room's own (<code>terminal_menu</code>). Time stands still while the terminal is on, so nothing can reach the agent there (<code>security_terminal</code>).</p>
 </section>
+
 <section id="solver">
-  <p class="fig">03 · A puzzle solver</p>
+  <p class="fig">04 · A puzzle solver</p>
   <h2 class="t">Which pieces belong together?</h2>
   <p class="lede">Copy a few squares of a piece from your own game, on a real C64 or an emulator. The solver works out how the piece was cut, which way round it goes, and what its partner looks like.</p>
   <div class="plate" id="puzzle">
@@ -95,41 +134,48 @@
   <p>Two of a puzzle's pieces are cut with the same two masks, and the game never uses a pair of masks for a second puzzle (<code>mask_pair_free</code>). Those two are twins, and together they make one half of the picture. The other two pieces make the other half.</p>
   <p>To use an answer, drop each piece into an empty slot of its own and press the flip keys listed for it. Then carry the pieces into one slot. The flip keys turn everything in a slot, so flip a piece before it joins the others.</p>
 </section>
-
-<section id="robots">
-  <p class="fig">04 · The robots</p>
-  <h2 class="t">Each robot runs a script</h2>
-  <p class="lede">The robots' behaviour is a bytecode, interpreted once a frame from the raster interrupt.</p>
-  <p>Each robot has a pointer into a 256-byte script table at <code>$2112</code>, a current command with a count, and a mode (<code>robots_run</code>). The commands test which side of the robot the agent is on, whether he is on the same level (within 20 lines) or a random bit, and skip the next command or not. Others jump, wait, turn the robot one step at a time through seven sprite frames, walk it along its platform, or fire the zap. A robot stops where its floor ends (<code>robot_move</code>), so a robot can never walk off a ledge.</p>
-  <p>The 32 behaviours a game can give a robot are 32 starting points in that table (<code>$2212</code>). This is how one robot ignores the agent while another turns to face him and fires. The floating ball runs a second, simpler language from <code>$2232</code>: wait, step, home in on the agent, loop with a counter (<code>ball_run</code>).</p>
-  <p>Touching a robot or its zap kills the agent, through the sprite collision register (<code>agent_hit_check</code>). The room restarts with the agent at the door and ten minutes gone from the clock (<code>agent_death</code>). A snooze password stops the robots and the ball for 764 frames.</p>
-</section>
-
 <section id="clock">
   <p class="fig">05 · Time</p>
-  <h2 class="t">Six hours on the clock, 7 hours 12 minutes on a PAL machine</h2>
-  <p class="lede">The mission has until six o'clock, and the clock counts 60 frames to the second.</p>
-  <p>The clock starts at 12:00:00 and counts in decimal (<code>game_clock</code>). Its seconds are 60 interrupts long, which is a second on an American NTSC machine. A European PAL machine shows 50 frames a second, so there a game second lasts 1.2 real seconds, and the full six hours take 7 hours 12 minutes. The PAL patch at <code>$3FB9</code> corrects only the ending's lip-sync (<a href="#elvin">The ending</a>, below).</p>
+  <h2 class="t">European players get 72 minutes more than American ones</h2>
+  <p class="lede">The mission ends at six o'clock, and the game's clock counts 60 frames to the second on every machine.</p>
+  <div class="plate">
+    <div class="ctl"><button type="button" id="ck-hour">An hour later</button><button type="button" id="ck-die">He dies</button><button type="button" id="ck-phone">He phones for help</button><button type="button" id="ck-reset">Start again</button></div>
+    <div class="ms-lanes">
+      <div><h3>An American C64, 60 frames a second</h3><canvas id="ck-ntsc" class="ms-cv" width="960" height="144" aria-label="The agent runs at the American machine's speed"></canvas><p class="ms-clock"><b id="ck-ntsc-g">12:00:00</b> <span id="ck-ntsc-r"></span> <em id="ck-ntsc-o"></em></p><div class="ms-bar"><i id="ck-ntsc-bar"></i></div></div>
+      <div><h3>A European C64, 50 frames a second</h3><canvas id="ck-pal" class="ms-cv" width="960" height="144" aria-label="The agent runs at the European machine's speed"></canvas><p class="ms-clock"><b id="ck-pal-g">12:00:00</b> <span id="ck-pal-r"></span> <em id="ck-pal-o"></em></p><div class="ms-bar"><i id="ck-pal-bar"></i></div></div>
+    </div>
+    <p class="cap" data-scene>The same run on two machines, with the game's clock under each. The bar fills up at six o'clock.</p>
+  </div>
+  <p>The clock starts at 12:00:00, and each of its seconds is 60 frames long (<code>game_clock</code>). An American machine shows 60 frames in a second, so there the clock is right. A European machine shows 50. There a second of the game's lasts 1.2 real ones, and the six hours take 7 hours 12 minutes.</p>
+  <p>The robots and the agent slow down by the same amount, so a European player has more time but no more frames. The extra time is for thinking: watching a robot, or turning pieces in the pocket computer.</p>
   <table class="d">
-    <tr><th>Event</th><th>Cost</th><th>Evidence</th></tr>
-    <tr><td>Death</td><td>10 minutes</td><td><code>$96F9</code>; tested: 12:24:47 became 12:34:47</td></tr>
-    <tr><td>Phone call</td><td>2 minutes</td><td><code>$7D9D</code></td></tr>
-    <tr><td>Pause button</td><td>clock stopped</td><td><code>$83A2</code> checks <code>$D5</code></td></tr>
+    <tr><th>Event</th><th>What it does to the clock</th><th>Routine</th></tr>
+    <tr><td>He dies</td><td>10 minutes gone</td><td><code>agent_death</code></td></tr>
+    <tr><td>He phones for help</td><td>2 minutes gone</td><td><code>add_minutes</code></td></tr>
+    <tr><td>The pause key</td><td>The clock stops until fire is pressed.</td><td><code>game_clock</code></td></tr>
+    <tr><td>The three seconds in which he dies</td><td>The clock stands still.</td><td><code>agent_death</code></td></tr>
   </table>
 </section>
 
 <section id="score">
   <p class="fig">06 · The score</p>
   <h2 class="t">Time left is worth more than everything else together</h2>
-  <table class="d">
-    <tr><th>Item</th><th>Points</th></tr>
-    <tr><td>Puzzle piece found</td><td>100</td></tr>
-    <tr><td>Password found</td><td>100</td></tr>
-    <tr><td>Puzzle solved</td><td>500</td></tr>
-    <tr><td>Each second left before six o'clock, if the mission is complete</td><td>1</td></tr>
-    <tr><td>Mission complete</td><td>1,000</td></tr>
-  </table>
-  <p>Every piece, password and puzzle in the game add up to 9,900 points; finishing with five hours left earns 18,000 for the time alone (<code>compute_score</code>). The hall of fame keeps fifteen scores and five-letter names until the machine is switched off (<code>hall_of_fame</code>).</p>
+  <p class="lede">Move the sliders, and the game's own routine adds up the score on its last screen.</p>
+  <div class="plate">
+    <div class="ms-lab">
+      <div><canvas id="sc-cv" class="ms-cv" width="960" height="384" aria-label="The game's last screen, with the score for these settings"></canvas></div>
+      <div class="ms-sliders">
+        <label>Puzzle pieces found <b id="sc-pieces-n"></b><input type="range" id="sc-pieces" min="0" max="36" value="36"></label>
+        <label>Passwords found <b id="sc-words-n"></b><input type="range" id="sc-words" min="0" max="18" value="9"></label>
+        <label class="ms-tick"><input type="checkbox" id="sc-won" checked> The mission is complete</label>
+        <label>Time left <b id="sc-left-n"></b><input type="range" id="sc-left" min="1" max="359" value="180"></label>
+      </div>
+    </div>
+    <div class="ms-stack"><i id="sc-b-found" class="a"></i><i id="sc-b-solved" class="b"></i><i id="sc-b-time" class="c"></i><i id="sc-b-win" class="d"></i></div>
+    <p class="cap" data-scene><b id="sc-sum"></b> points. <span class="ms-key a"></span> pieces and passwords, 100 each <span class="ms-key b"></span> puzzles, 500 each <span class="ms-key c"></span> a point for each second left <span class="ms-key d"></span> 1,000 for the mission. The mission needs all 36 pieces, because each puzzle gives one letter of the password.</p>
+  </div>
+  <p>Every piece, password, and puzzle in the game adds up to 9,900 points. Two hours and three quarters on the clock are worth as much (<code>compute_score</code>). The time counts only when the mission is complete, so a player who runs out of time keeps the 9,900 and no more.</p>
+  <p>A death takes ten minutes off the clock, which is 600 points. That is more than a solved puzzle scores. The hall of fame keeps fifteen scores and five-letter names until the machine is switched off (<code>hall_of_fame</code>).</p>
 </section>
 
 <section id="elvin">
@@ -154,7 +200,15 @@
 </section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" aria-label="GitHub" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a href="https://discord.gg/3V9GWyRDWV" aria-label="Discord" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/collide.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
 <script src="reference/speech.js"></script>
+<script src="reference/mission-port.js"></script>
+<script src="reference/mission-play.js"></script>
+<script src="reference/mission-scene.js"></script>
+<script src="reference/robot-script.js"></script>
 <script src="reference/puzzle-solver.js"></script>
 <script src="reference/puzzle-page.js"></script>
 <script>
@@ -258,6 +312,7 @@ function drawImage(cv, img, colour) {
   for (let i = 0; i < 144; i++) { const g = i >> 3, row = Math.floor(g / 6) * 8 + (i & 7), x0 = (g % 6) * 8;
     for (let p = 0; p < 8; p++) if (img[i] & (0x80 >> p)) { c.fillStyle = PAL[colour]; c.fillRect(x0 + p, row, 1, 1); } }
 }
+let taking = null, cut = null;
 function rollPuzzle() {
   const sol = new Uint8Array(144);
   for (let b = 0; b < 18; b++) { const k = Math.floor(Math.random() * 16); for (let j = 0; j < 8; j++) sol[b * 8 + j] = M[PAT + k * 8 + j]; }
@@ -274,6 +329,8 @@ function rollPuzzle() {
     const p = buildPiece([0, r[1], r[2], f], () => sol, mask);
     const plain = buildPiece([0, r[1], r[2], r[3]], () => sol, mask); plain.forEach((v, j) => union[j] |= v);
     add(p, 5, `piece ${i}: masks ${r[1]}${r[3] & 2 ? '′' : ''} and ${r[2]}${r[3] & 1 ? '′' : ''}${f & 8 ? ', upside down' : ''}${f & 4 ? ', mirrored' : ''}`); });
+  cut = { pieces: recs.map(r => ({ img: buildPiece([0, r[1], r[2], r[3]], () => sol, mask), v: Math.random() < .5, h: Math.random() < .5 })) };
+  if (taking) taking.roll();
   add(union, 3, 'all four together');
   add(mask(ms[0]), 1, 'first mask ' + ms[0]);
 }
@@ -323,4 +380,11 @@ document.getElementById('eplay').onclick = () => {
   step();
 };
 drawElvin();
+let eShown = false, eLast = 0;                                     // his lights twinkle whenever he is on the screen
+new IntersectionObserver(e => { eShown = e[0].isIntersecting; }).observe(ecv);
+(function lights(t) { if (eShown && !eAnim && t - eLast >= 20) { eLast = t; twinkle(); drawElvin(); } requestAnimationFrame(lights); })(0);
+</script>
+<script src="reference/mechanics-demos.js"></script>
+<script>
+taking = missionTakeApart(document.getElementById('ta-cv'), { cut: () => cut, say: (p) => { const t = { whole: 'The four pieces lie on one another and make the whole picture.', moving: 'Each piece keeps the picture\'s frame, and a part of the picture that no other piece has.', apart: 'Four pieces, the right way round.', dealt: 'The game turns each of them at random before it hides them.' }[p], el = document.getElementById('ta-say'); if (el.textContent !== t) el.textContent = t; } });
 </script>

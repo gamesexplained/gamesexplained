@@ -11,13 +11,15 @@ Open questions (`facts.md`):
 - Does the hang when the agent dies as a search begins (`facts.md`, "The
   Play port") happen in VICE and on a C64? It was seen on the kit's C64
   model only.
-- Does the tape or disk show a picture while the game loads? The
-  Graphics tab would draw it (`70-minisite`, "Graphics"); `media.json`
-  has not been made for this game.
+- What is the disk's file `5IM-CASS`, 41,361 bytes at `$0800`? Its first
+  block is `main0800`'s, and it unpacks to the game's own program
+  (`orientation.md`). Whether the fast loader reads the program from it or
+  it is a second copy was not traced, so no page mentions it.
 
 Article ideas:
 
-- Two rooms for Discoveries: holding up in an empty spot holds off a kill
-  until you let go, and dying as a search begins can hang the game.
+- For Discoveries: dying as a search begins can hang the game. It turned up
+  in the Play port's lockstep, but 90 tries in room `$1C`, with up pressed
+  on each tick around the touch, did not repeat it (26 December 2026).
 - A room picker on the Play tab, so a reader can practise one room.
-- A levels page listing all 32 rooms with their contents.
+- `media.json` has not been made for this game.
