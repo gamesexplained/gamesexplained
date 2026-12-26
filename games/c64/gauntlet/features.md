@@ -35,7 +35,7 @@ Sources:
 | Demons shoot fireballs and bite | confirmed | fireballs take 10 health (shot_hits_player); demons fire once in four moves |
 | Lobbers throw rocks over walls and run away | confirmed | rock_path, rock_fly (3 health); monster_aim turns a lobber away nearer than `$18` |
 | Sorcerers flicker in and out of sight and cannot be hit while invisible | confirmed | bit 3 of `$0640`, skipped by shot_hits_monster |
-| Death takes up to 200 health, then dies; only magic kills it | confirmed | deaths_first: 50 touches of 4; blast_monster always kills Death; shots only score (death_points) |
+| Death takes up to 200 health, then dies; only magic kills it | confirmed | deaths_first: 50 touches of 4; blast_monster always kills Death; each shot that reaches it changes what a potion then scores, 1,000 to 8,000 (death_points) |
 | Potions: SPACE uses one; its effect scales with the hero's magic; a potion that is shot works too, but less | confirmed | magic_use, blast_monster (magic_vs_monsters by hero), potion_shot (blast_owner 1) |
 | Special potions: extra armour, magic power, shot speed, shot power, fight power, pickup power | differs | all six are picked up and announced (power_apply); the armour potion writes values nothing reads, and the fight-power potion's hand-to-hand half writes `$ACCC`, which nothing reads (*live*) |
 | Food: +100 health and +100 score | confirmed | food_eat, score_100 |
@@ -67,6 +67,11 @@ Found in the code, not in the manual.
 - The treasure-room tune's player is tuned for NTSC machines, so on a PAL machine the tune plays about 65 cents flat; the level jingle's player is tuned for PAL.
 - When a sound effect on voice 3 ends, the game clears the wrong two SID registers (`$D414`/`$D415`).
 - Monsters are characters, not sprites, and the three maze fonts are the monsters' animation frames: changing font animates every monster at once.
+
+- A Wizard or an Elf who pushes at a generator takes nothing off it and scores 10 points a blow, without end (fight_generator).
+- Shots at Death pick what a potion scores for it: 8,000 points after exactly two (death_points, death_scores).
+- "THE END IS NIGH" is in the title program and never printed (part front, str_unused).
+- The title picture on the disk has no title in it: the six sprites are the logo.
 
 ## Open questions
 

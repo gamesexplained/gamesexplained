@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Hold the Levels page's level builder against the game's own code. levels.html's gl-build block
-// runs level_build ($C625) and grid_draw ($CBC2) on the kit's 6502 simulator as the page loads it
-// (C64Cpu); this runs them on the simulator directly, over the committed listing, with each of
+// builds a level with the port's routines; this runs the game's (level_build at $C625 and the three
+// after it) on the kit's 6502 simulator, over the committed listing, with each of
 // the page's 128 level files at $0A00, and compares the tile grid ($0C00-$0FFF), the colour and
 // character maps ($2000-$3FFF), the three maze fonts' wall glyphs ($4808, $5008, $5808) and the
 // tile colours ($F600-$F7FF).
@@ -11,7 +11,7 @@ const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const { CPU } = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
 const g = game(__dirname), page = process.argv[2] ? path.resolve(process.argv[2]) : 'levels.html';
-g.lib('cpu6502');
+for (const f of ['core', 'names', 'g-maze', 'g-monsters']) require('./port/src/' + f + '.js');
 const { buildLevel } = g.run(page, 'gl-build', 'buildLevel');
 const html = g.read(page);
 const lm = html.match(/const LEVELS = (\[.*?\]);/);
@@ -35,5 +35,34 @@ files.forEach((f, i) => {
   for (let t = 0x0C00; t < 0x1000; t++) {}
   monsters += (m[0x824E] + 1) & 255;
 });
+// The page's gl-trace says which byte puts what in the maze: every square it names by a byte must be
+// what the built grid holds there, and every square of the grid that is neither floor nor one of the
+// walls that every maze has must have its byte.
+const { traceLevel } = g.run(page, 'gl-trace', 'traceLevel');
+const kinds = {};
+files.forEach((f, i) => {
+  const m = buildLevel(L.ram.slice(), f), t = traceLevel(L.ram, f), from = [];
+  t.forEach((b, k) => { kinds[b.kind] = (kinds[b.kind] || 0) + 1; if (b.kind === 'start') (kinds.pens = kinds.pens || {})[f[k] & 0xE0] = 1; for (const c of b.cells) from[c] = k; });
+  for (let c = 0; c < 1024; c++) {
+    const tile = m[0x0C00 + c] & 0x7F, k = from[c], edge = c < 32 || (!(f[1] & 0x80) && !(c & 31));
+    if (k === undefined) { if (tile && !edge) { fail('file', i + 1, 'no byte for square', c, 'tile', tile); break; } continue; }
+    if (t[k].kind === 'thing' && t[k].tile < 0x3F && tile !== t[k].tile) { fail('file', i + 1, 'square', c, 'holds', tile, 'and its byte says', t[k].tile); break; }
+  }
+});
+console.log('the bytes by kind:', JSON.stringify(kinds));
+// and gl-order chooses levels as level_start does: 1 to 7, five more, a treasure room, then three to six
+// levels from one room to the next, no file outside its range
+const flow = require('./port/src/g-flow.js') && g.run(page, 'gl-order', 'GauntletFlow').GauntletFlow, gaps = new Set();
+for (let r = 0; r < 60; r++) {
+  const M = L.ram.slice(), run = { M, P: flow.port(M) };
+  let last = 0, rooms = 0, gap = 0;
+  for (let n = 1; n < 120; n++) {
+    const { file, level } = flow.next(run);
+    if (file >= 118) { if (rooms++ === 0 && last !== 12) fail('the first room comes after level', last); if (rooms > 1) gaps.add(gap); gap = 0; continue; }
+    if (level !== last + 1 || (level < 8 ? file !== level : file < 8 || file > 117)) fail('level', level, 'after', last, 'from file', file);
+    last = level; gap++;
+  }
+}
+if ([...gaps].sort().join() !== '3,4,5,6') fail('levels from room to room:', [...gaps].sort().join());
 console.log(`128 level files, ${monsters} monsters placed, ${bad ? bad + ' differ' : 'every byte matches'}`);
 process.exit(bad ? 1 : 0);
