@@ -98,3 +98,15 @@ Not filed: the session had no GitHub login of its own.
 - `site/lib/c64.js`: let a page tell `videoMemory` of a write at its own
   cycle, so that ports whose handlers move sprite pointers under the beam
   need no list of their own.
+
+## The pages' demonstrations (26 December 2026)
+
+- `70-minisite`, "Show the thing the widget is about": every mechanic now runs
+  on the ported game, not on sliders. A port written for the Play tab is
+  most of a page's demonstrations already: without the cycle clock it is
+  fast enough to put a page in any stage in a third of a second.
+- `70-minisite`, "Discoveries", on a bug that only a forced setup has shown:
+  this sent the crash back for a game played with the joystick, and that game
+  corrected the explanation.
+- Counting an effect with each cause switched on by itself found the one wrong
+  claim, which had passed a reading of the code.

@@ -91,7 +91,8 @@ Found in the code, not in the sources read.
   cannot be destroyed, some turn into something else when their hits run
   out (`enemy_move_1` `$82CC`).
 - **Three kinds of enemy fire** within a budget: aimed shots, homing
-  bombs and eight-way bullets; owning the shield brings the bombs
+  bombs and eight-way bullets; owning the orbiter brings the bombs,
+  and the shield too makes them steer
   (`enemy_fire_decide` `$9208`, `enemy_fire_setup` `$9100`).
 - **All hits are found by reading the screen**: every shot is drawn with
   characters, and a sprite is hit when one of the cells under it holds a
