@@ -238,3 +238,25 @@ kit's C64 stops it after.
 **The disk.** Its programs are EORed with `$C7`. Undone, `GMA4` ran on the
 kit's C64 from 2064 to `$1770` and left the same bytes wherever the listing
 has code. No emulator was installed.
+
+## The pages brought up to the newer guidance (26 December 2026)
+
+The contributor asked for the Gameplay tab to become How it works, for
+Levels and Waves to be one tab, and for more demonstrations. Sixteen now
+run on the port. The wave player was moved as it was, without stage 29, as
+they asked.
+
+**One claim was wrong.** The pages said that the shield brings the bombs.
+Counting them with each weapon owned showed that it is the orbiter.
+
+**The random numbers** turned out to be a loop of eight, seen when their
+walk was drawn as a picture.
+
+**The crash** had been shown only with lives and credits set by hand. A
+player written for the purpose, looking ahead 75 frames on the port, earned
+the four credits with the joystick alone, and the C64 crashed. Most of its
+games did not, which showed that the title has to stop a four-frame counter
+at 0.
+
+Dropped from Discoveries: the copy studied and the open question, which
+About shows.
