@@ -18,7 +18,6 @@ a Silver game), the Play tab's text among them.
 
 - Try a Neos mouse on port 1 (`$FE86`, the `TAX` that replaces the port
   index).
-- Count Doh's hits live (23 by the code).
 - Play the title's drums on the Music tab too. The Play tab does, through
   the live queue in `site/lib/sid.js` with its `digi` level; the Music
   tab's player leaves them out.
@@ -26,5 +25,6 @@ a Silver game), the Play tab's text among them.
   chip were compared with the game's, and nobody has listened.
 - The game has no `media.json`, which the kit asks of a Silver since the
   October run.
-- Watch the Graphics tab's animations against the emulator, and the
-  black sprites 0 and 1 over the Vaus, which were read from the code.
+- A reader who wrote none of it should review the pages rebuilt on 26
+  December 2026 (`kit/skills/core/75-review`), and someone should listen to
+  their sound: only the writes to the chip were compared.
