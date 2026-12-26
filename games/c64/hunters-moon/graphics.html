@@ -124,7 +124,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="lede">The panels above and below the picture are two rows of eight sprites, stretched to double width. They are not text on the screen.</p>
   <div class="plate"><canvas id="g-top" class="hm-stage" width="384" height="21"></canvas><canvas id="g-low" class="hm-stage" width="384" height="21" style="margin-top:8px"></canvas>
   <div class="hm-deck"><div class="hm-bar" style="margin:0"><button type="button" id="p-score">Score 250</button><button type="button" id="p-coord">Earn a co-ordinate</button><button type="button" id="p-life">Lose a craft</button><button type="button" id="p-colour">Next colours</button></div></div>
-  <p class="cap">The upper panel shows the score and the high score. The lower one shows the radar, the player and the level, the four co-ordinates, the countdown, and the craft left.</p></div>
+  <p class="cap">The upper panel shows the score and the high score. The lower one shows the radar, the player and the level, the four co-ordinates, the countdown, and the craft left. The dot that blinks on the radar is the starcell that earns a co-ordinate, if the ship takes it before the countdown ends.</p></div>
   <p>The panels stay still while the city scrolls behind them, which text on the same screen could not do. To print a digit, the game copies its eight rows of pixels into the right bytes of a sprite (<code>panel_char</code>). The radar is one more sprite, and each starcell is a dot in it (<code>radar_plot</code>).</p>
 </section>
 
@@ -4036,7 +4036,7 @@ root.HunterParts = { button, press, wrap, pointer, small, stick, sound, tiles, l
       $('p-life').onclick = () => { M[N.lives] = M[N.lives] ? M[N.lives] - 1 : 5; P.lives_draw(); };
       $('p-colour').onclick = () => { set = (set + 1) % 3; };
       Lab.play($('g-low'), (n) => {
-        for (let i = 0; i < n; i++) { lab.interrupt(); P.starcells(); }
+        for (let i = 0; i < n; i++) { lab.interrupt(); Array.from(P.frame_wait()); }   // the panels every fourth frame, as while the game waits
         M[N.panel_colours] = set;
         Lab.panel(lab, $('g-top'), 'top'); Lab.panel(lab, $('g-low'), 'bottom');
       });

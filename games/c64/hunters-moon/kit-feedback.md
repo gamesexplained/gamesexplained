@@ -113,3 +113,13 @@ C64 only.
 
 - Tests of a page that act before its data has loaded, or while a widget is off
   the screen and so stands still.
+
+## A canvas that stands still can pass `pictures()`
+
+`pictures(canvas, ms) > 1` also counts the first drawing on an empty canvas. The panels on the
+Graphics page were drawn once and then stood still, because the demonstration never cleared the flag
+the game clears before each redraw (`starcells_done`). The browser check passed whenever its look
+began before that first drawing, and failed on CI in 1 slowed run of 8, which read as a timing
+fault. `pages-browser.js` now waits until the canvas has something on it, then asks for movement in
+two separate looks. `kit/scripts/play_browser.js` could do the same in `pictures()`, or offer a
+`moves()` that does.

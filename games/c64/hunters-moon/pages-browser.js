@@ -16,7 +16,17 @@ const { start, watchErrors, pictures } = require('../../../kit/scripts/play_brow
     const text = sel => page.locator(sel).textContent();
     const until = async (f, what) => { for (let i = 0; i < 600; i++) { if (await f()) return; await page.waitForTimeout(50); } assert.fail(what); };
     const see = sel => page.locator(sel).scrollIntoViewIfNeeded();
-    const moves = async sel => { await see(sel); for (let i = 0; i < 12; i++) if (await pictures(page.locator(sel), 700) > 1) return; assert.fail(sel + ' stands still'); };
+    // A canvas moves if, once it has been drawn, two looks at it each see more than one picture: the
+    // first drawing on an empty canvas is a second picture too, and a canvas that then stood still
+    // passed for a moving one.
+    const drawn = sel => page.locator(sel).evaluate(c => c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, i) => (i & 3) < 3 && v));
+    const moves = async sel => {
+      await see(sel);
+      await until(() => drawn(sel), sel + ' is empty');
+      let moved = 0;
+      for (let i = 0; i < 16 && moved < 2; i++) if (await pictures(page.locator(sel), 700) > 1) moved++;
+      assert.ok(moved === 2, sel + ' stands still');
+    };
 
     await open('how-it-works');
     await until(async () => /step \d/.test(await text('#c-say')), 'the city grows');
