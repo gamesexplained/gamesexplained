@@ -29,11 +29,11 @@ const { start, watchErrors, pictures } = require('../../../kit/scripts/play_brow
       await press('yk-duel', 'near'); await says('yk-duel', /Star, \d+ seconds: [1-9]\d* blows landed/);
       assert.strictEqual(await page.locator('#yk-list span').count(), 12);
       await page.locator('#yk-foe select').selectOption('9'); await says('yk-duel', /Blues/); assert.strictEqual(await page.locator('#yk-list span').count(), 16);
-      await press('yk-duel', 'far'); await says('yk-duel', /He leaps across/);
+      await press('yk-duel', 'far'); await says('yk-duel', /He leaps across/); await page.locator('#yk-foe select').selectOption('1'); await says('yk-duel', /[1-9]\d* blows? landed. She throws a star/);
       await see('yk-reachbox'); assert(await page.locator('#yk-reach .yk-meets').count() > 0);
       await page.locator('#yk-target select').selectOption('1'); assert.strictEqual(await page.locator('#yk-reach .yk-lands').count(), 4); assert.strictEqual(await page.locator('#yk-reach .yk-ignored').count(), 4);
 
-      await see('yk-ask'); await says('yk-ask', /the flying kick never comes/); await press('yk-ask', 'late'); await says('yk-ask', /starts at once/); await press('yk-ask', 'hold'); await says('yk-ask', /starts as soon as he is free/);
+      await see('yk-ask'); await says('yk-ask', /the flying kick never comes/); await press('yk-ask', 'late'); await says('yk-ask', /starts at once/); await press('yk-ask', 'hold'); await says('yk-ask', /starts as soon as he is free/); await press('yk-ask', 'same'); await says('yk-ask', /second roundhouse never comes/);
 
       await go('discoveries');
       await see('yk-dead'); await says('yk-dead', /it reaches Star, and nothing happens/); await press('yk-dead', '1'); await says('yk-dead', /it lands/); await press('yk-dead', 'swat'); await says('yk-dead', /knocks the star out/);

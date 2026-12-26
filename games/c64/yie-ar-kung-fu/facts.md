@@ -71,11 +71,15 @@ two-player store follow.
   wrong: fire with down and right gives `$12` where it should give `$16`,
   so facing left the ground kick comes out as a leg sweep, which lands
   (*live*; every other direction mirrors correctly).
-- Holding the stick does not repeat an attack (`attack_held`).
+- Holding the stick does not repeat one of the seven attacks from the ground
+  (`attack_held`). The three flying ones take off again every 18 passes, and
+  a plain jump every 45 (*machine*).
 - While an attack holds Oolong, 14 passes with the first, `read_stick`
   returns before it looks at the port. A flying kick asked for and let go
-  in that time never comes; one still held starts as he is free
-  (*machine*, `test_ports.js`).
+  in that time never comes; one still held starts as he is free. The same
+  attack asked for again and held never comes: `read_stick` did not see the
+  stick let go, so `attack_held` is still set (*machine*, `test_ports.js`).
+  A flying attack leaves the port unread for 16 passes, a plain jump for 43.
 
 | Stick, facing right | Move | Pose | Points | Manual's points | Lands on an opponent |
 |---|---|---|---|---|---|
@@ -194,8 +198,11 @@ way, down ducks, left and right walk.
   takes its first. The heights of thrown stars, fans and chains come from
   one fixed list of sixteen that the three share. Only `fixed_random` ever
   writes the place in it, `fixed_random_step`, so it is kept from bout to
-  bout and from game to game. Star throws only after a blow has landed,
-  hers or Oolong's: that is what sets `star_wait` running. Only the moment
+  bout and from game to game. Star throws only after a punch or a kick has
+  landed, hers or Oolong's: that is what sets `star_wait` running. A hit
+  from the star does not. Ducking clears her high and middle stars and the
+  Chain's high throw. `fly_star` leaves out its test while
+  Oolong jumps (*machine*, `test_ports.js`). Only the moment
   of Buchu's dive is random: about one chance in 32 on each pass.
 - **Buchu always dives at the same height.** `dive_heights` has three, 196,
   176 and 204, and `start_dive` asks `random_below` for one of them. The

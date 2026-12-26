@@ -115,13 +115,19 @@ function lands(move, n, d, fixed) {
   }
 }
 { // two kicks in a row: the stick is not read while the first lasts, and one frame is enough when it is over
-  for (const [when, want] of [['early', 0], ['late', 1], ['hold', 1]]) {
+  for (const [when, want] of [['early', 0], ['late', 1], ['hold', 1], ['same', 0]]) {
     const m = ask(ram, when); let flew = 0; for (let i = 0; i < 90; i++) { m.runFrames(1); flew |= m.flew; }
-    assert.strictEqual(flew, want, when);
+    assert.strictEqual(flew, want, when); if (when === 'same') assert.strictEqual(m.kicks, 1, 'the second roundhouse');
     if (when === 'early') { const read = m.log.map((f) => f.read); assert(read[10]); assert(read.slice(11, 24).every((x) => !x), 'read during the attack'); assert(read.slice(25, 60).every((x) => x), 'read after it'); }
   }
   const was = ASK.late; ASK.late = [28, 29]; const m = ask(ram, 'late'); let flew = 0; for (let i = 0; i < 90; i++) { m.runFrames(1); flew |= m.flew; } ASK.late = was;
   assert(flew, 'a tap of one frame');
+  for (const [, , move] of ATTACKS) {                             // held: only the flying ones go again
+    const h = yk.start(ram, 0); let took = 0; yk.skip(h, 0xB293); yk.skip(h, 0xA7C9);
+    h.hooks[0xBB99] = () => { if (h.cpu.a === move) took++; return false; };
+    yk.each(h, () => { yk.full(h); h.ram[0xA092] = 36; h.ram[0xA094] = 128; yk.stick(h, move); }); h.runFrames(100);
+    assert.strictEqual(took > 1, [0x11, 0x19, 0x06].includes(move), 'held, move ' + move);
+  }
 }
 { // the throws go down the list one by one, from the top, and Star waits for a blow
   for (const n of [1, 4, 6]) {
@@ -133,6 +139,29 @@ function lands(move, n, d, fixed) {
   const m = yk.start(ram, 1); yk.each(m, () => { const r = m.ram; r[0xA070] = r[0xA071] = 15; r[0xA092] = Math.max(11, Math.min(137, r[0xA094] + (r[0xA094] > 74 ? -46 : 46))); r[0xA068] = 0; });
   const at = m.ram[0xAC92]; for (let i = 0; i < 800; i++) m.runFrames(1); assert.strictEqual(m.ram[0xAC92], at, 'Star throws before any blow');
   const kept = ram.slice(); kept[0xAC92] = 7; assert.strictEqual(yk.start(kept, 1).ram[0xAC92], 7, 'a new game keeps the place in the list');
+}
+{ // what a duck does about each height of Star's and the Chain's throws, from three distances, and a jump about a star
+  const hit = (n, place, bits, apart) => {
+    const from = ram.slice(); from[0xAC92] = (place + 15) % 16;
+    const m = yk.start(from, n); let given = false, hurt = false, thrown = false;
+    m.hooks[0xB0DA] = () => { hurt = true; return false; };        // test_missile: the star is on him
+    yk.each(m, () => {
+      const r = m.ram; r[0xA070] = r[0xA071] = 15;
+      if (!r[0xA068] && !r[0xA07A] && !r[0xA045]) { r[0xA092] = 60; r[0xA094] = 60 + apart; }
+      if (n === 1 && !given && m.passes > 20) { given = true; r[0xA044] = 30; r[0xA067] = 1; }
+      if (r[0xAC92] === place) thrown = true;
+      if (n === 4 && thrown && r[0xA068]) hurt = true;             // his chain
+      yk.stick(m, bits !== 1 || thrown ? bits : 0);
+    });
+    for (let i = 0; i < 300 && !hurt && !(thrown && m.ram[0xAC92] !== place); i++) m.runFrames(1);
+    assert(thrown, `opponent ${n} threw`); return hurt;
+  };
+  for (const apart of [30, 46, 70]) for (const [n, ducked] of [[1, { high: false, middle: false, low: true }], [4, { high: false, middle: true, low: true }]])
+    for (const h of ['high', 'middle', 'low']) {
+      const place = (sixteen(ram, n).indexOf(h) + 1) % 16, what = `opponent ${n}, ${h}, ${apart} steps`;
+      assert.strictEqual(hit(n, place, 0, apart), true, what + ', standing'); assert.strictEqual(hit(n, place, 2, apart), ducked[h], what + ', ducking');
+      if (n === 1) assert.strictEqual(hit(n, place, 1, apart), false, what + ', jumping');
+    }
 }
 { // Buchu's flight: the game's own choice is always the first height; the page's scene flies at the line asked for
   const m = yk.start(ram, 0), at = {}; let flights = 0;

@@ -145,10 +145,11 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <div class="yk-bar"><button type="button" data-go="1" aria-pressed="false">Star</button><button type="button" data-go="4" aria-pressed="false">Chain</button><button type="button" data-go="6" aria-pressed="false">Fan</button><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div>
     <p class="yk-stat" aria-live="polite">Loading the game…</p>
     <div class="yk-throws" id="yk-sixteen"></div>
-    <p class="cap">The throw being made is marked in the list. Oolong is kept at a distance and never runs out of energy. Star throws only after a blow has landed, hers or yours, so here the game is told of one each time she is ready.</p>
+    <p class="cap">The throw being made is marked in the list. Oolong is kept at a distance and never runs out of energy. Star throws only after a punch or a kick has landed, hers or yours, so here the game is told of one each time she is ready.</p>
   </div>
-  <p>Star's sixteen are low, high, middle, low, high, low, middle, high, low, middle, high, middle, high, low, high, low, and then round again. The game keeps its place in the list from one fight to the next, so the Chain carries on from where Star stopped. Only loading the game again takes it back to the top. The Chain and the Fan read the same numbers from <code>fixed_random_list</code>, but a number that means low for Star means high for them.</p>
-  <p>Star has another habit worth knowing. She cannot throw at all until the first blow of the bout has landed, and after that each blow, yours or hers, gives her one star.</p>
+  <p>After the sixteenth throw the list goes round again. The game keeps its place in the list from one fight to the next, so the Chain carries on from where Star stopped. Only loading the game again takes it back to the top. The Chain and the Fan read the same numbers from <code>fixed_random_list</code>, but a number that means low for Star means high for them.</p>
+  <p>Star has another habit worth knowing. She cannot throw at all until the first punch or kick of the bout has landed. After that each one that lands, yours or hers, gives her one star. A hit from the star itself does not count.</p>
+  <p>Ducking gets you under Star's high and middle throws and the Chain's high one. An ordinary jump, without fire, is safe from every star, because the game does not test them against Oolong at all until he lands.</p>
 </section>
 <section id="dive">
   <p class="fig">06 · Buchu's flight</p>
@@ -199,7 +200,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <p class="cap">The game's own code, starting one blow from the end of a bout against Buchu, with 3,500 points on the board. The third button finishes with the leg sweep again, and empties the hundreds before the bonus is added.</p>
   </div>
   <p><code>add_points</code> adds three pairs of digits to the score: the lowest, the hundreds and the ten-thousands. A blow puts its points in the hundreds, <code>points_hundreds</code>. When the bout is over, <code>check_bout_end</code> puts the stage number in the ten-thousands and calls <code>add_points</code> again, but it never clears the hundreds. The last blow's points are still there, so they go in once more.</p>
-  <p>A leg sweep, a face punch or a roundhouse is worth 500 points extra that way. A flying kick is worth 2,000, so it is the one to finish with. The energy left over comes afterwards, at 200 points a unit, and is counted correctly.</p>
+  <p>A leg sweep, a face punch or a roundhouse is worth 500 points extra that way. A flying kick is worth 2,000, so it is the one to finish with, except against the Club, Tonfun and Blues. It <a href="how-it-works.html#blow">goes over their heads</a> while they stand. The energy left over comes afterwards, at 200 points a unit, and is counted correctly.</p>
 </section>
 <section id="leftovers">
   <p class="fig">10 · What the disk still carries</p>
@@ -384,7 +385,7 @@ function twice(ram, how) {
 // opponent has been within 34 steps for more than that many frames with no special move on.
 function duel(ram, n, far = null, miss = false) {
   const m = yk.start(ram, n);
-  let near = 0;
+  let near = 0, idle = 0;
   if (miss) for (const a of [0xA54B, 0xA5CE]) m.hooks[a] = () => {
     const c = m.cpu; c.sp = (c.sp + 2) & 0xFF; c.pc = ((m.ram[0x100 + c.sp] << 8 | m.ram[0x100 + ((c.sp - 1) & 0xFF)]) + 1) & 0xFFFF; c.c = 1; return true;
   };
@@ -394,6 +395,8 @@ function duel(ram, n, far = null, miss = false) {
     if (far !== null) {
       near = Math.abs(r[0xA094] - r[0xA092]) < 34 && !r[0xA07A] ? near + 1 : 0;
       if (near > far) { r[0xA092] = 24; r[0xA094] = 124; r[0xA04D] = 0; near = 0; }
+      idle = r[0xA045] || r[0xA044] || r[0xA07A] ? 0 : idle + 1;               // Star throws only after a blow: she is given one
+      if (n === 1 && idle > 40) { r[0xA044] = 30; r[0xA067] = 1; idle = 0; }
     }
     yk.stick(m, 0);
   });

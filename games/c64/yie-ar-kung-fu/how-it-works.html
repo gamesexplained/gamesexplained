@@ -111,7 +111,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section id="music">
   <p class="fig">03 · The music</p>
   <h2 class="t">Music: nine tunes for the game, and one for the tape</h2>
-  <p class="lede">The two arenas have a tune each. The rest are short ones, for a win, a defeat, a warning and the screens between. The last button is a tune that only people with the cassette heard.</p>
+  <p class="lede">The two arenas have a tune each. The others are for the title, a win, a defeat, a warning and the screens between. The last button is a tune that only people with the cassette heard.</p>
   <div class="plate"><div id="yk-tunes"></div><p class="cap">Martin Galway's own driver playing the game's scores, called once a frame as the game calls it. The title tune is an arrangement of Jean-Michel Jarre's "Magnetic Fields". The tape's tune comes with a small driver of its own, which kept it playing while the game loaded. It starts with two and a half minutes that are heard only once, and then goes round every four.</p></div>
   <p>The one to listen for is "Low on energy". When Oolong has 6 units left or fewer, it takes over from the arena's tune, so the danger is audible without a glance at the meter.</p>
 </section>
@@ -124,7 +124,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section id="blow">
   <p class="fig">05 · When a blow counts</p>
   <h2 class="t">A blow is tested once, as it begins</h2>
-  <p class="lede">An attack holds Oolong still for 14 frames, more than a quarter of a second. The game checks whether it hit on the first of them and never looks again.</p>
+  <p class="lede">An attack from the ground holds Oolong still for 14 frames, more than a quarter of a second. The game checks whether it hit on the first of them and never looks again.</p>
   <div class="plate" id="yk-reachbox">
     <div class="yk-bar" style="margin-top:0"><div class="pick" id="yk-target"><button type="button" class="step" data-step="-1" aria-label="The opponent before">‹</button><select aria-label="Opponent"></select><button type="button" class="step" data-step="1" aria-label="The next opponent">›</button></div></div>
     <div class="yk-reach" id="yk-reach"></div>
@@ -138,16 +138,18 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section id="stick">
   <p class="fig">06 · The joystick</p>
   <h2 class="t">While Oolong is kicking, the game stops reading the joystick</h2>
-  <p class="lede">For the 14 frames of an attack you can push the stick wherever you like. If you ask for the next move and let go before they are over, the game never finds out that you asked.</p>
+  <p class="lede">A kick or punch from the ground lasts 14 frames, and in that time you can push the stick wherever you like. If you ask for the next move and let go before they are over, the game never finds out that you asked.</p>
   <div class="plate" id="yk-ask">
     <div class="yk-view"><canvas width="320" height="208" role="img" aria-label="Oolong asked for two kicks in a row"></canvas></div>
-    <div class="yk-bar"><button type="button" data-go="early" aria-pressed="false">Ask too soon</button><button type="button" data-go="late" aria-pressed="false">Ask when he has finished</button><button type="button" data-go="hold" aria-pressed="false">Ask too soon, and hold</button><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div>
+    <div class="yk-bar"><button type="button" data-go="early" aria-pressed="false">Ask too soon</button><button type="button" data-go="late" aria-pressed="false">Ask when he has finished</button><button type="button" data-go="hold" aria-pressed="false">Ask too soon, and hold</button><button type="button" data-go="same" aria-pressed="false">The same kick again, held</button><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div>
     <p class="yk-stat" aria-live="polite">Loading the game…</p>
     <canvas class="yk-lanes" id="yk-lanes" role="img" aria-label="Frame by frame: where the stick is, and whether the game reads it"></canvas>
-    <p class="cap">Two kicks in a row, on the game's own code: a roundhouse, then a flying kick. In the strip each column is one frame. The top row is what the stick is doing, orange for the roundhouse and blue for the flying kick. The bottom row is green where the game reads it.</p>
+    <p class="cap">Two kicks in a row, on the game's own code: a roundhouse, then a flying kick, or for the last button a second roundhouse. In the strip each column is one frame. The top row is what the stick is doing, orange for the roundhouse and blue for the flying kick. The bottom row is green where the game reads it.</p>
   </div>
-  <p>In April 1986 a reviewer in <em>Zzap!64</em> complained that "sometimes Oolong seems to have a mind of his own and doesn't perform the move you want him to". This may well be what he had met. The cure is the third button: keep holding the stick, and the kick starts on the first frame that Oolong is free.</p>
-  <p>When he is free, the stick is obeyed on the very frame it moves. That can go wrong too, because brushing past a corner on the way to another direction is enough to set off the attack that lives there. <code>read_stick</code> has a counter that was meant to make it wait for up to five frames, but <code>stick_at_once</code> sets the counter to its end on every frame, so the wait never happens. Holding the stick does not repeat an attack either: it has to go somewhere else first.</p>
+  <p>Holding the stick until he is free gets you the flying kick. It does not get you the same kick twice, as the last button shows. The game wants to see the stick move away before it will repeat an attack, and it was not looking when you let go. So let the first kick finish, let go, and only then push again.</p>
+  <p>In April 1986 a reviewer in <em>Zzap!64</em> complained that "sometimes Oolong seems to have a mind of his own and doesn't perform the move you want him to". This may well be what he had met.</p>
+  <p>Once Oolong is free, the stick is obeyed on the very frame it moves. That can go wrong too, because brushing past a corner on the way to another direction is enough to set off the attack that lives there. <code>read_stick</code> has a counter that was meant to make it wait for up to five frames, but <code>stick_at_once</code> sets the counter to its end on every frame, so the wait never happens.</p>
+  <p>The three flying attacks are let off the rule about letting go. Hold the stick for one of those and Oolong takes off again every 18 frames.</p>
 </section>
 <section id="score">
   <p class="fig">07 · Winning a bout</p>
@@ -289,18 +291,19 @@ function swat(ram) {
 // end of yk-attacks
 /* yk-ask */
 // A roundhouse, then a flying kick asked for while the roundhouse still holds Oolong (early), after it
-// (late) or early and held. m.log has, for each frame of the turn, the stick and whether the game read it.
-const ASK = { early: [16, 21], late: [28, 33], hold: [16, 33] };
+// (late) or early and held; or the roundhouse again, early and held (same). m.log has, for each frame of the turn, the stick and whether the game read it.
+const ASK = { early: [16, 21], late: [28, 33], hold: [16, 33], same: [16, 45] };
 function ask(ram, when) {
-  const m = yk.start(ram, 0), [a, b] = ASK[when]; let t = 0;
+  const m = yk.start(ram, 0), [a, b] = ASK[when], second = when === 'same' ? 0x18 : 0x11; let t = 0;
   yk.skip(m, 0xB293); yk.skip(m, 0xA7C9);
   const read = () => { if (m.log.length) m.log[m.log.length - 1].read = true; return false; };
-  m.log = []; m.hooks[0xBB77] = read; m.hooks[0xBB89] = read;      // the two places read_stick looks at the port
+  m.log = []; m.kicks = 0; m.hooks[0xBB99] = () => { if (m.cpu.a === 0x18) m.kicks++; return false; };   // take_move
+  m.hooks[0xBB77] = read; m.hooks[0xBB89] = read;      // the two places read_stick looks at the port
   yk.each(m, () => {
     const r = m.ram, k = t++ % 90; yk.full(m);
-    if (!k) { r[0xA092] = 36; r[0xA094] = 128; r[0xA091] = 0xC4; m.log = []; m.flew = 0; }
+    if (!k) { r[0xA092] = 36; r[0xA094] = 128; r[0xA091] = 0xC4; m.log = []; m.flew = m.kicks = 0; }
     if (r[0xA03F] === 0x11 && r[0xA051]) m.flew = 1;
-    const bits = k >= 10 && k < 13 ? 0x18 : k >= a && k < b ? 0x11 : 0;
+    const bits = k >= 10 && k < 13 ? 0x18 : k >= a && k < b ? second : 0;
     m.log.push({ stick: bits, read: false }); m.at = k;
     yk.stick(m, bits);
   });
@@ -333,7 +336,7 @@ function reach(ram, move, n, theirs, up) {
 // opponent has been within 34 steps for more than that many frames with no special move on.
 function duel(ram, n, far = null, miss = false) {
   const m = yk.start(ram, n);
-  let near = 0;
+  let near = 0, idle = 0;
   if (miss) for (const a of [0xA54B, 0xA5CE]) m.hooks[a] = () => {
     const c = m.cpu; c.sp = (c.sp + 2) & 0xFF; c.pc = ((m.ram[0x100 + c.sp] << 8 | m.ram[0x100 + ((c.sp - 1) & 0xFF)]) + 1) & 0xFFFF; c.c = 1; return true;
   };
@@ -343,6 +346,8 @@ function duel(ram, n, far = null, miss = false) {
     if (far !== null) {
       near = Math.abs(r[0xA094] - r[0xA092]) < 34 && !r[0xA07A] ? near + 1 : 0;
       if (near > far) { r[0xA092] = 24; r[0xA094] = 124; r[0xA04D] = 0; near = 0; }
+      idle = r[0xA045] || r[0xA044] || r[0xA07A] ? 0 : idle + 1;               // Star throws only after a blow: she is given one
+      if (n === 1 && idle > 40) { r[0xA044] = 30; r[0xA067] = 1; idle = 0; }
     }
     yk.stick(m, 0);
   });
@@ -543,9 +548,9 @@ function again() {
 $('yk-apart').addEventListener('input', (e) => { apart = +e.target.value; again(); });
 fill($('yk-who').querySelector('select'), 1); steps($('yk-who'), (n) => { who = n; again(); });
 
-const ASKED = { early: 'Asked for while he was still busy, and let go: the flying kick never comes.', late: 'Asked for when he was free: the flying kick starts at once.', hold: 'Asked for too soon, but held: the flying kick starts as soon as he is free.' };
+const ASKED = { early: 'Asked for while he was still busy, and let go: the flying kick never comes.', late: 'Asked for when he was free: the flying kick starts at once.', hold: 'Asked for too soon, but held: the flying kick starts as soon as he is free.', same: 'The same kick, asked for too soon and held: the second roundhouse never comes.' };
 stage('yk-ask', { first: 'early', make: (ram, go) => ask(ram, go),
-  tell: (m, n, go) => { lanes(m); return m.at < 10 ? 'Oolong is about to kick.' : m.at < 16 ? 'The roundhouse.' : go === 'early' ? (m.at < 24 ? 'Fire and up, while the roundhouse is still out.' : ASKED.early) : m.flew ? ASKED[go] : go === 'late' ? 'The roundhouse.' : 'Fire and up, while the roundhouse is still out.'; } });
+  tell: (m, n, go) => { lanes(m); return m.at < 10 ? 'Oolong is about to kick.' : m.at < 16 ? 'The roundhouse.' : go === 'same' ? (m.at < 24 ? 'Fire and towards again, while the roundhouse is still out.' : ASKED.same) : go === 'early' ? (m.at < 24 ? 'Fire and up, while the roundhouse is still out.' : ASKED.early) : m.flew ? ASKED[go] : go === 'late' ? 'The roundhouse.' : 'Fire and up, while the roundhouse is still out.'; } });
 function lanes(m) {
   const cv = $('yk-lanes'), N = 60, ctx = cv.getContext('2d');
   if (cv.width !== 1280) { cv.width = 1280; cv.height = 128; }
@@ -576,7 +581,7 @@ const D = stage('yk-duel', { first: 'miss',
     const s = Math.floor(n / 50), what = go === 'far' ? FAR[foe] : go === 'miss' ? (foe === 4 ? 'One attack, every time.' : 'Round the list, one attack after another.') : 'A blow that lands comes again. In a real bout, eight and Oolong is beaten.';
     return `${NAMES[foe]}, ${s} seconds: ${blows} ${blows === 1 ? 'blow' : 'blows'} landed. ${what}`;
   } });
-const FAR = ['Now and then he flies across the whole screen.', 'She throws stars, at heights from the list.', 'He swings his nunchaku and then walks in.', 'He twirls his staff as he comes.', 'He throws his chain at one of three heights.',
+const FAR = ['Now and then he flies across the whole screen.', 'She throws a star for each blow that lands, so here the game is told of one when she is ready.', 'He swings his nunchaku and then walks in.', 'He twirls his staff as he comes.', 'He throws his chain at one of three heights.',
   'He has nothing to throw and has to walk.', 'She throws fans, which drift down in an S.', 'He has nothing to throw and has to walk.', 'He has nothing to throw and has to walk.', 'He leaps across.'];
 function strip(ram) {
   const box = $('yk-list'); box.textContent = '';

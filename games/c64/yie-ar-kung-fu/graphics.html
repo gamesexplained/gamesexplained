@@ -178,7 +178,7 @@ const yk = {
 // opponent has been within 34 steps for more than that many frames with no special move on.
 function duel(ram, n, far = null, miss = false) {
   const m = yk.start(ram, n);
-  let near = 0;
+  let near = 0, idle = 0;
   if (miss) for (const a of [0xA54B, 0xA5CE]) m.hooks[a] = () => {
     const c = m.cpu; c.sp = (c.sp + 2) & 0xFF; c.pc = ((m.ram[0x100 + c.sp] << 8 | m.ram[0x100 + ((c.sp - 1) & 0xFF)]) + 1) & 0xFFFF; c.c = 1; return true;
   };
@@ -188,6 +188,8 @@ function duel(ram, n, far = null, miss = false) {
     if (far !== null) {
       near = Math.abs(r[0xA094] - r[0xA092]) < 34 && !r[0xA07A] ? near + 1 : 0;
       if (near > far) { r[0xA092] = 24; r[0xA094] = 124; r[0xA04D] = 0; near = 0; }
+      idle = r[0xA045] || r[0xA044] || r[0xA07A] ? 0 : idle + 1;               // Star throws only after a blow: she is given one
+      if (n === 1 && idle > 40) { r[0xA044] = 30; r[0xA067] = 1; idle = 0; }
     }
     yk.stick(m, 0);
   });

@@ -85,3 +85,14 @@ agent's benefit. This is the only file that narrates; `facts.md` and
     out again here on the game's own code before they were written up. Our
     own replays had shown the PERFECT adding 22,000 on stage 2, and nobody
     had read the figure.
+  - A second reader, a fresh agent on `claude-opus-5-6`, read the pages
+    again on 26 December 2026 and ran the game's code. It found four wrong
+    statements, each reproduced here before it was changed: that holding
+    the stick never repeats an attack (the flying ones go again), that
+    holding is always the cure for a kick asked for too soon (the same kick
+    again never comes), that Star throws from a distance unprovoked, and
+    that a hit from her star earns her another. It also asked what to do
+    about each throw. Its answer for the fans did not hold from every
+    starting place, so the page leaves the fans out. Left as they are: the
+    list of throws is mentioned on two pages, and the reviewer's words are
+    quoted on two.
