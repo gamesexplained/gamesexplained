@@ -66,3 +66,18 @@ What fell short:
 Changed in the kit: a lesson only.
 
 Maintainer asks: none.
+
+## The other tabs (26 December 2026)
+
+What helped, by name: `70-minisite`, "Design the demonstrations": "lift the
+element out of the game, or a view the game never gives" led to the rooms seen
+from above. "A table of bare text is a flag" gave the things on the floor, the
+shapes and the sound effects their pictures. `port_pages.py` kept five pages'
+copies of fifteen files right through some thirty changes.
+
+What fell short: `70-minisite/play.md` ends at the Play tab. A port that runs
+the whole game can also run a level that the page makes up, and that is a
+quicker way to a demonstration than cutting out one routine and porting its
+surroundings. `kit/lessons/2026-12-26-gauntlet-pages.md` says how it was done.
+
+No kit change but the lesson, and nothing for a maintainer to decide.

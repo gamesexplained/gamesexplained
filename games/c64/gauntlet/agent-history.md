@@ -175,3 +175,39 @@ they were meant to do.
 The title's bars are timed in cycles. Drawn with their colour changes at
 the start of a line they differed from the C64's picture in every frame;
 16 cycles in, every frame of the title is the same in every pixel.
+
+## 26 December 2026: the other tabs rebuilt on the port
+
+Asked to bring every tab but the Overview and Play up to the kit's later
+guidance on demonstrations. Most sections were tables or a still picture with
+an address after every name. The Play tab's port offered something better: the
+whole game running in a room of the page's own. `port/page/stage.js` begins the
+game on a level laid out in letters, and `port/page/view.js` draws it from
+above and lets the reader walk a hero in it.
+
+Putting single rules in a room of their own showed things that play and the
+listing had not. A lane for each hero to break a generator by hand never ended
+for the Wizard and the Elf, whose scores went on rising: fight_generator adds
+the points whatever the blow does. Looking up what a shot at Death scores, for
+a caption, led to the eight prices and to the 8,000 points after two shots. The
+listing's comment had the table and not its use. Both were then shown on the
+game's own code (`test_slips.js`).
+
+Two claims on the old pages were wrong. Poison does its harm from 2000 health
+only until the clock's first tick, since 1999 has nothing to borrow; the case
+is a hundreds digit of zero, such as 2050. And Graphics said that the title's
+sprites lie over letters in the picture: drawn from its file, the picture has
+no letters.
+
+How it works lost its introduction and its section on the levels, which are the
+Overview's and the Levels tab's (`game.json`, "redirects"). `test_chase.js` and
+`test_poison.js` went with the widgets they held; `test_stages.js` and
+`pages-browser.js` hold the new ones. The rebuilt frame gave way to a live room
+that the reader takes apart.
+
+CI then failed `pages-browser.js` on 2 of its first 4 slowed runs, at "habits moves".
+The check counted pictures for 700 ms of real time, in which a slow machine fits
+too few looks, though the page was on Playwright's clock. It now holds that clock
+and counts a picture a step. Four of CI's loop at once on two cores also showed the
+rooms themselves were heavy: see the memory comparison in `stage.js`, and the 40 ms
+limit in `view.js`. After that ten of ten passed there.
