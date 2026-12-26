@@ -148,3 +148,30 @@ The handlers that place sprites now count their own cycles.
 `$3C61`, `$3F3F`, `$8769` and `$8EBD`. Six more were completed: `$2B9D`,
 `$35B6`, `$3ED7`, `$305A`, `$2C43` and `$08FA`. How it works said
 that a brick crumbles over five frames; it is six steps.
+
+## The pages again (26 December 2026)
+
+chunkypixel asked for every page but the Overview and the Play tab to be
+brought up to the guidance on demonstrations. `mechanics.html` became
+`how-it-works.html`.
+
+**One engine for all of them.** The Play tab's port runs without its clock in
+`port/page/lab.js`: the interrupt's routine four times a frame, then the main
+loop's routines once each. It draws the whole world, or any part of it, where
+the game shows 40 by 25 characters. The first whole-world pictures of all 128
+levels, side by side, showed what the listing had not: the heart of level 75,
+and sparkling gaps in the unbreakable walls of levels 30 and 86.
+
+**An error on the published pages.** The Levels and Graphics tabs drew the
+third colour the wrong way round, purple on ordinary levels and white on
+darkcell ones. The listing's comment was right. A frame of level 1 on How it
+works had shown the white all along; the level's picture beside it gave the
+difference away.
+
+**Darkcells** had been taken for a colour scheme. The characters they are laid
+with are blank in the listing, and stay blank while a level runs.
+
+**Wrong at first.** Level 128's third worker was going to be a secret about a
+spoilt level; run with `$F8` and with 0 it flies the same path. The starmap's
+fire did nothing in the first version, because the game reads it only while
+the stick is held.
