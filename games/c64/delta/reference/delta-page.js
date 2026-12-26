@@ -71,17 +71,6 @@ function starsStep(m) {            // m: memory (Uint8Array) holding $100A-$101C
   m[0x101C] ^= 1;
   if (m[0x101C]) roll(0x4978, 1, 0x100A, 0x100F); // slow layer, glyph $2F row 0, every second frame
 }
-// draw_enemy_shot_0 $25D5: the two glyphs of a shot at position p over glyphs g1, g2 (8 bytes each)
-function shotGlyphs(masks, g1, g2, p) {          // masks: the 128 bytes at $FF70
-  const a = new Uint8Array(8), b = new Uint8Array(8);
-  for (let y = 0; y < 8; y++) { a[y] = masks[p + y] & g1[y]; b[y] = masks[p + 8 + y] & g2[y]; }
-  return [a, b];
-}
-// shop_try_buy $2261: the outcome of touching shop icon k (1-7)
-function shopTouch(k, credits, shopUp, bought) {
-  if (!shopUp || bought || credits - k < 0) return { hit: true };
-  return { hit: false, change: credits - k, blinkIcon: k - 1, blinks: 14 };
-}
 // Stage data for the page: stage_banner_table $F880, stage_words $EB80, stage_hazard_table $F900,
 // and the difficulty rules of fire_rate_set $9BAA and enemy_fire_setup $9100 over difficulty_by_loop $FA20.
 const DELTA_ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ.© 0123456789';
@@ -112,39 +101,69 @@ const DELTA_FRAME = {"schema":1,"standard":"PAL","lines":312,"cycles":63,"about"
   const VIC = DELTA_FRAME.vic;
   const BG = [VIC[0x21] & 15, VIC[0x22] & 15, VIC[0x23] & 15, VIC[0x24] & 15];
 
-  /* 01 the frame and its bands */
+  /* one frame of stage 2, drawn as the beam goes down it: every use of each of the eight sprites */
   const BANDS = [
-    [45, 50, 'Top of the play area: 38 columns, extended colour on (D011 = $5C); seven sprites placed on line 50 for the top row of rocks.'],
-    [72, 77, 'The same seven sprites move down and change shape: the enemies.'],
-    [222, 224, 'Again, for the bottom row of rocks on line 224.'],
-    [245, 247, 'The icon row along the bottom: eight new shapes and positions.'],
-    [249, 249, 'Screen blanked (D011 = $40) while the frame’s game logic runs.'],
-    [251, 253, 'Sprite colours for the score panel.'],
-    [283, 285, 'In the bottom border: all eight sprites to line 22, the score panel at the top of the next frame.'],
+    [45, 71, 'The top row of rocks: the sprites are placed on line 50, and the screen is switched on.'],
+    [72, 221, 'The same sprites move down and change shape: the enemies.'],
+    [222, 244, 'Again, for the bottom row of rocks.'],
+    [245, 248, 'The row of icons along the bottom: eight new shapes and places.'],
+    [249, 282, 'The picture is over. The rest of the frame is the game’s own work: enemies, shots, stars.'],
+    [283, 311, 'In the bottom border, all eight go to the score panel at the top of the next frame.'],
   ];
-  if ($('frameCv')) {
-  let frameR = null, showBands = false, hlBand = -1;
-  function drawFrameAll() {
-    if (!window.C64) { $('frameMsg').textContent = needSite; return; }
-    const cv = $('frameCv');
-    frameR = C64.drawFrame(cv, DELTA_FRAME, 2);
-    if (!showBands) return;
-    const ctx = cv.getContext('2d');
-    BANDS.forEach((b, i) => {
-      const y0 = (b[0] - frameR.line0) * 2, y1 = (b[1] - frameR.line0 + 1) * 2;
-      ctx.fillStyle = i === hlBand ? 'rgba(255,200,40,.75)' : 'rgba(255,200,40,.4)';
-      ctx.fillRect(0, y0, cv.width, Math.max(2, y1 - y0));
+  // [sprite, x, first line, picture] for every time a sprite starts to be drawn
+  function spriteUses(F) {
+    const r = F.vic.slice(), out = [], ws = F.writes.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    let i = 0; const busy = new Array(8).fill(-1);
+    for (let L = 0; L < 312; L++) {
+      while (i < ws.length && (ws[i][0] < L || (ws[i][0] === L && ws[i][1] < 55))) { const [, , a, v] = ws[i++]; if (a >= 0xD000 && a < 0xD02F) r[a - 0xD000] = v; }
+      for (let n = 0; n < 8; n++) if (busy[n] < L && (r[0x15] >> n & 1) && r[2 * n + 1] === (L & 255)) { busy[n] = L + 21; out.push([n, null, L + 1]); }
+      for (const u of out) if (u[2] === L) u[1] = r[2 * u[0]] | (r[16] >> u[0] & 1) << 8;
+    }
+    return out.filter(u => u[1] !== null);
+  }
+  if ($('frameCv')) (function () {
+    const out = $('beamOut');
+    if (!window.C64) { out.innerHTML = '<span class="msg">' + needSite + '</span>'; return; }
+    const cv = $('frameCv'), ctx = cv.getContext('2d'), pic = document.createElement('canvas');
+    const R = C64.drawFrame(pic, DELTA_FRAME, 1), S = 2, line0 = R.line0, H = R.h;
+    cv.width = R.w * S; cv.height = H * S; cv.style.width = '100%'; ctx.imageSmoothingEnabled = false;
+    const COL = ['#ffffff', '#ffd84d', '#ff8f6b', '#9dff8a', '#58d8ff', '#e39bff', '#ff6b9e', '#8fb4ff'];
+    const uses = spriteUses(DELTA_FRAME).filter(u => u[1] > 0 && u[1] < 344 && u[2] + 21 > line0 && u[2] < line0 + H);
+    let line = 0, run = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), boxes = true, seen = false, last = 0;
+    const list = $('bandList');
+    list.innerHTML = BANDS.map((b, i) => `<li data-i="${i}">line ${b[0]} · ${b[2]}</li>`).join('');
+    list.addEventListener('click', e => { const li = e.target.closest('li'); if (!li) return; set(false); line = Math.max(0, Math.min(H - 1, BANDS[+li.dataset.i][0] - line0)); draw(); });
+    function draw() {
+      ctx.drawImage(pic, 0, 0, cv.width, cv.height);
+      ctx.fillStyle = 'rgba(12,14,20,.78)'; ctx.fillRect(0, (line + 1) * S, cv.width, cv.height);
+      const drawn = uses.filter(u => u[2] - line0 <= line);
+      if (boxes) for (const [n, x, y] of drawn) {
+        const X = (x + 8) * S, Y = (y - line0) * S, h = Math.min(21, line - (y - line0) + 1) * S;
+        ctx.strokeStyle = COL[n]; ctx.lineWidth = 2; ctx.strokeRect(X + 1, Y + 1, 24 * S - 2, Math.max(1, h - 2));
+        if (h > 24) { ctx.font = '600 15px IBM Plex Mono, monospace'; ctx.lineWidth = 4; ctx.strokeStyle = '#000'; ctx.strokeText(n, X + 5, Y + 16); ctx.fillStyle = COL[n]; ctx.fillText(n, X + 5, Y + 16); }
+      }
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, line * S, cv.width, 2);
+      const L = line + line0; let b = -1; BANDS.forEach((q, i) => { if (q[0] <= L) b = i; });
+      list.querySelectorAll('li').forEach((li, i) => li.classList.toggle('hl', i === b));
+      out.innerHTML = `Line ${L}: ${drawn.length} pictures drawn so far, with eight sprites.`;
+      $('beamLine').value = line;
+    }
+    function set(v) { run = v; $('beamPlay').textContent = v ? 'Pause' : 'Play'; $('beamPlay').classList.toggle('on', v); }
+    $('beamLine').max = H - 1;
+    $('beamPlay').onclick = () => { if (!run && line >= H - 1) line = 0; set(!run); };
+    $('beamBoxes').onclick = () => { boxes = !boxes; $('beamBoxes').classList.toggle('on', boxes); $('beamBoxes').setAttribute('aria-pressed', String(boxes)); draw(); };
+    $('beamLine').oninput = e => { set(false); line = +e.target.value; draw(); };
+    if (window.IntersectionObserver) new IntersectionObserver(es => { for (const e of es) seen = e.isIntersecting; }).observe(cv); else seen = true;
+    let hold = 0;
+    requestAnimationFrame(function f(t) {
+      requestAnimationFrame(f);
+      const d = Math.min(60, t - last); last = t;
+      if (!run || !seen || document.hidden) return;
+      if (line >= H - 1) { hold += d; if (hold > 2500) { hold = 0; line = 0; } else return; }
+      line = Math.min(H - 1, line + d * 0.055); const k = Math.floor(line); const keep = line; line = k; draw(); line = keep;
     });
-  }
-  const list = $('bandList');
-  list.innerHTML = BANDS.map((b, i) => {
-    const w = DELTA_FRAME.writes.filter(x => x[0] >= b[0] && x[0] <= b[1]).length;
-    return `<li data-i="${i}">lines ${b[0]}${b[1] > b[0] ? '-' + b[1] : ''} · ${w} writes · ${b[2]}</li>`;
-  }).join('');
-  list.addEventListener('mouseover', e => { const li = e.target.closest('li'); if (!li) return; hlBand = +li.dataset.i; list.querySelectorAll('li').forEach(x => x.classList.toggle('hl', x === li)); drawFrameAll(); });
-  $('bandsBtn').onclick = () => { showBands = !showBands; list.hidden = !showBands; $('bandsBtn').classList.toggle('on', showBands); $('bandsBtn').textContent = showBands ? 'Hide the raster bands' : 'Show the raster bands'; drawFrameAll(); };
-  drawFrameAll();
-  }
+    set(run); if (!run) line = H - 1; draw();
+  })();
 
   /* 02 music */
   function mountMusic(root, ram) {
@@ -227,34 +246,6 @@ const DELTA_FRAME = {"schema":1,"standard":"PAL","lines":312,"cycles":63,"about"
     draw();
   }
 
-  /* 04 shots */
-  function shotWidget(ram) {
-    const masks = ram.subarray(0xFF70, 0xFFF0);
-    const ctx = $('shotCv').getContext('2d');
-    let p = 0, under = [0x2E, 0x2E];
-    function g(code) { return ram.subarray(0x4800 + code * 8, 0x4808 + code * 8); }
-    function draw() {
-      const [a, b] = shotGlyphs(masks, g(under[0]), g(under[1]), p * 16);
-      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 256, 128);
-      [a, b].forEach((gl, k) => {
-        for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
-          ctx.fillStyle = gl[y] & (0x80 >> x) ? '#000' : PAL[7];
-          ctx.fillRect(k * 128 + x * 15 + 4, y * 15 + 4, 14, 14);
-        }
-      });
-      $('shotPosLab').textContent = p + ' of 7';
-      const m1 = Array.from(masks.subarray(p * 16, p * 16 + 8)), m2 = Array.from(masks.subarray(p * 16 + 8, p * 16 + 16));
-      $('shotOut').innerHTML = 'masks ' + hex(0xFF70 + p * 16, 4) + ': ' + m1.map(v => hex(v).slice(1)).join(' ') + '<br>' +
-        '      ' + hex(0xFF78 + p * 16, 4) + ': ' + m2.map(v => hex(v).slice(1)).join(' ') + '<br>glyphs underneath ' + hex(under[0]) + ', ' + hex(under[1]);
-    }
-    $('shotPos').oninput = e => { p = +e.target.value; draw(); };
-    document.querySelectorAll('[data-under]').forEach(btn => btn.onclick = () => {
-      const u = btn.dataset.under; under = [parseInt(u.slice(0, 2), 16), parseInt(u.slice(2), 16)];
-      document.querySelectorAll('[data-under]').forEach(x => x.classList.toggle('on', x === btn)); draw();
-    });
-    draw();
-  }
-
   /* the game's font, for the shop's digits and the banners */
   function fontGlyph(ram, ctx, code, px, py, s, cols) {
     const o = 0xFC60 + 20 * code;
@@ -315,57 +306,24 @@ const DELTA_FRAME = {"schema":1,"standard":"PAL","lines":312,"cycles":63,"about"
     });
   }
 
-  /* 05 shop */
-  function shopWidget(ram) {
-    const ctx = $('shopCv').getContext('2d');
-    const WEAP = ['speed', 'fire rate', 'extra weapon', 'double laser', 'orbiter', 'slow-down', 'shield'];
-    let credits = 3, bought = false, points = 0, blink = -1, blinkN = 0, lost = false;
-    function draw() {
-      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 560, 64);
-      for (let k = 1; k <= 7; k++) {
-        const x = (k - 1) * 80 + 8, afford = k <= credits && !bought;
-        const on = !(blink === k && blinkN % 2);
-        ctx.fillStyle = PAL[afford ? 14 : 12]; if (on) ctx.fillRect(x, 8, 64, 48);
-        fontGlyph(ram, ctx, 0x1D + k, x + 14, 12, 3, [null, '#000', '#000', '#000']);
-      }
-    }
-    function credBtns() {
-      $('credBtns').innerHTML = '';
-      for (let c = 0; c <= 7; c++) {
-        const b = document.createElement('button'); b.textContent = c; b.className = c === credits ? 'on' : '';
-        b.onclick = () => { credits = c; bought = false; lost = false; points = 0; credBtns(); draw(); $('shopOut').textContent = 'Click an icon to fly into it.'; };
-        $('credBtns').appendChild(b);
-      }
-    }
-    $('shopCv').onclick = e => {
-      const r = e.target.getBoundingClientRect(), x = (e.clientX - r.left) * 560 / r.width;
-      const k = Math.floor(x / 80) + 1; if (k < 1 || k > 7) return;
-      const res = shopTouch(k, credits, true, bought);
-      if (res.hit) {
-        $('shopOut').textContent = 'Icon ' + k + ': ' + (bought ? 'a second icon in the same shop' : 'costs ' + k + ', only ' + credits + ' credit' + (credits === 1 ? '' : 's')) + '. The ship is hit and a life is lost.';
-      } else {
-        bought = true; points = res.change * 100;
-        $('shopOut').textContent = 'Icon ' + k + ' (' + WEAP[k - 1] + ') bought for ' + k + '. ' + res.change + ' credit' + (res.change === 1 ? '' : 's') + ' left over: +' + points + ' points, credits now 0. The icon blinks 14 times, then the ' + WEAP[k - 1] + ' takes effect.';
-        blink = k; blinkN = 0;
-        const t = setInterval(() => { blinkN++; draw(); if (blinkN >= 28) { clearInterval(t); blink = -1; credits = 0; credBtns(); draw(); } }, 160);
-      }
-      draw();
-    };
-    $('shopNew').onclick = () => { bought = false; draw(); $('shopOut').textContent = 'A new shop: one purchase allowed.'; };
-    credBtns(); draw();
-  }
-
   /* 06 stages */
   function stageWidget(ram) {
     const ctx = $('bannerCv').getContext('2d');
-    let stage = 1, pass = 0;
+    let stage = 0, pass = 0;
     const strip = $('stageStrip');
     for (let s = 0; s < 32; s++) {
       const b = document.createElement('button'); b.textContent = s + 1;
       if (stageInfo(ram, s, 0).hazards) b.classList.add('hz');
-      b.onclick = () => { stage = s; draw(); };
+      b.setAttribute('aria-label', 'Stage ' + (s + 1)); b.onclick = () => { stage = s; draw(); waves(); };
       strip.appendChild(b);
     }
+    // the wave player below follows the stage chosen here
+    function waves() {
+      const b = $('wvStages') && $('wvStages').children[stage]; if (!b) return;
+      $('wvAll').hidden = b.disabled; $('wvNone').hidden = !b.disabled;
+      if (b.disabled) $('wvNone').textContent = 'There is no recording of the waves of stage ' + (stage + 1) + '.'; else b.click();
+    }
+    stageWidget.go = s => { stage = s; draw(); waves(); strip.scrollIntoView({ block: 'center' }); };
     function draw() {
       const I = stageInfo(ram, stage, pass);
       ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 400, 200);
@@ -379,10 +337,9 @@ const DELTA_FRAME = {"schema":1,"standard":"PAL","lines":312,"cycles":63,"about"
       });
       strip.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === stage));
       const words = I.lines.map(l => stageWordText(ram, l)).join(' ');
-      $('stageOut').innerHTML = `Stage ${stage + 1}: ${words}<br>` +
-        `banner bytes ${hex(0xF880 + 2 * stage, 4)}: ${hex(ram[0xF880 + 2 * stage]).slice(1)} ${hex(ram[0xF880 + 2 * stage + 1]).slice(1)} → words ${I.lines.join(', ')}<br>` +
-        (I.hazards ? `scenery rows: yes, colours ${I.hazardColours.join(' and ')} (${hex(0xF900 + 4 * stage, 4)}: ${I.hazardBytes.map(v => hex(v).slice(1)).join(' ')})` : 'scenery rows: none') + '<br>' +
-        `enemy fire rate ${I.rate} (lower fires sooner), fire budget ${I.budget}`;
+      $('stageOut').innerHTML = `<b>Stage ${stage + 1}: ${words}</b><br>` +
+        (I.hazards ? 'Rows of scenery along the edges.' : 'No scenery.') + '<br>' +
+        `An enemy fires at every ${I.rate === 1 ? '' : ['', '', 'second', 'third', 'fourth', 'fifth', 'sixth'][I.rate] + ' '}turn, with a budget of ${I.budget} for what is in the air.`;
     }
     document.querySelectorAll('[data-pass]').forEach(b => b.onclick = () => {
       pass = +b.dataset.pass; document.querySelectorAll('[data-pass]').forEach(x => x.classList.toggle('on', x === b)); draw();
@@ -394,17 +351,40 @@ const DELTA_FRAME = {"schema":1,"standard":"PAL","lines":312,"cycles":63,"about"
   function stageTable(ram) {
     let pass = 0;
     function draw() {
-      let h = '<tr><th>Stage</th><th>Banner</th><th>Scenery rows</th><th>Fire rate</th><th>Fire budget</th></tr>';
+      let h = '<tr><th>Stage</th><th>Banner</th><th>Scenery</th><th>Turns between shots</th><th>Fire allowed in the air</th></tr>';
+      const bar = (n, k, c) => `<span class="lv-bar"><i style="width:${n * k}px;background:var(--${c})"></i>${n}</span>`;
       for (let s = 0; s < 32; s++) {
         const I = stageInfo(ram, s, pass);
         const sw = c => `<span class="sw" style="background:${PAL[c]}"></span>`;
-        h += `<tr><td>${s + 1}</td><td>${I.lines.map(l => stageWordText(ram, l)).join(' ')}</td>` +
-          `<td>${I.hazards ? sw(I.hazardColours[0]) + sw(I.hazardColours[1]) + ' yes' : '-'}</td><td>${I.rate}</td><td>${I.budget}</td></tr>`;
+        h += `<tr><td><button type="button" data-goto="${s}" aria-label="Show stage ${s + 1}">${s + 1}</button></td><td>${I.lines.map(l => stageWordText(ram, l)).join(' ')}</td>` +
+          `<td>${I.hazards ? sw(I.hazardColours[0]) + sw(I.hazardColours[1]) + '' : ''}</td><td>${bar(I.rate, 22, 'amber')}</td><td>${bar(I.budget, 4, 'accent')}</td></tr>`;
       }
       $('stageTable').innerHTML = h;
+      $('stageTable').querySelectorAll('[data-goto]').forEach(b => { b.onclick = () => stageWidget.go(+b.dataset.goto); });
     }
     document.querySelectorAll('[data-tpass]').forEach(b => b.onclick = () => {
       pass = +b.dataset.tpass; document.querySelectorAll('[data-tpass]').forEach(x => x.classList.toggle('on', x === b)); draw();
+    });
+    draw();
+  }
+
+  /* a stage name put together from the game's words: the first of 16, the second of 16 from the fifth on, the third of the rest */
+  function wordWidget(ram) {
+    const cv = $('wordCv'), ctx = cv.getContext('2d'), box = $('wordPick');
+    const range = (a, n) => Array.from({ length: n }, (_, i) => a + i).filter(i => stageWordText(ram, i));
+    const pick = [1, 13, 28], lists = [range(0, 16), range(4, 16), range(17, 12)];
+    function draw() {
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 400, 150);
+      pick.forEach((l, r) => {
+        const codes = stageWordCodes(ram, l), n = 8 - codes.slice().reverse().findIndex(c => c !== 0x1C), used = codes.slice(0, n);
+        const x0 = (400 - used.length * 12 * 3.4) / 2 + 2;
+        used.forEach((c, i) => fontGlyph(ram, ctx, c, x0 + i * 12 * 3.4, 14 + r * 44, 3.4, BANNER_COLS));
+      });
+    }
+    lists.forEach((l, k) => {
+      const s = document.createElement('select'); s.setAttribute('aria-label', ['First', 'Second', 'Third'][k] + ' word');
+      l.forEach(i => { const o = document.createElement('option'); o.value = i; o.textContent = stageWordText(ram, i) + (i === 13 || i === 28 ? ' (never used)' : ''); s.append(o); });
+      s.value = pick[k]; s.onchange = () => { pick[k] = +s.value; draw(); }; box.append(s);
     });
     draw();
   }
@@ -442,7 +422,7 @@ const DELTA_FRAME = {"schema":1,"standard":"PAL","lines":312,"cycles":63,"about"
         div.insertAdjacentHTML('beforeend', `<b>Enemy ${i + 1}</b> · ${list(k.points.map(p => p * 10))} points<br>` +
           `${hits(k.hits)}; ${k.fires ? 'may fire' : 'never fires'}` +
           (note ? `<br><i>${note}</i>` : '') +
-          `<br>stage${k.stages.length > 1 ? 's' : ''} ${stages(k.stages)} · ${k.count} in the recordings` +
+          `<br>stage${k.stages.length > 1 ? 's' : ''} ${stages(k.stages)} · ${k.count} in all` +
           `<br>${k.colours.map(c => `<span class="sw" style="background:${PAL[c]}"></span>`).join('')}` +
           `<br><span class="k">${k.anim == null ? 'records ' + k.records.map(r => hex(r)).join(' ') : 'list ' + hex(0x1300 + k.anim, 4)} · frames ${frames.map(f => hex(f)).join(' ')}</span>`);
         box.appendChild(div);
@@ -497,7 +477,7 @@ const DELTA_FRAME = {"schema":1,"standard":"PAL","lines":312,"cycles":63,"about"
       for (const o of ANIM) {
         const fr = list(o); fr.forEach(f => animated.add(f));
         const e = byList[o], [c, mc] = e ? [e[1].colour, e[1].mc] : PLAY;
-        const who = NAME[o] || (e ? `enemy ${e[0]} on <a href="gameplay.html#enemies">Gameplay</a>` : 'no wave in the 31 recorded stages flies it');
+        const who = NAME[o] || (e ? `enemy ${e[0]}` : 'no wave in the 31 recorded stages flies it');
         const ctx = card($('gfxAnims'), `<b>List ${hex(0x1300 + o, 4)}</b><br>${who}<br><span class="k">frames ${fr.map(f => hex(f)).join(' ')}</span>`, 104, 92);
         players.push({ ctx, fr, cl: cols(c, mc) });
       }
@@ -561,7 +541,7 @@ const DELTA_FRAME = {"schema":1,"standard":"PAL","lines":312,"cycles":63,"about"
     });
   }
 
-  const need = ['music', 'sfx', 'stageOut', 'stageTable', 'shopOut', 'iconCards', 'shotOut', 'starLab', 'gfxAnims'].filter(id => $(id));
+  const need = ['music', 'sfx', 'stageOut', 'stageTable', 'wordPick', 'iconCards', 'starLab', 'gfxAnims'].filter(id => $(id));
   if (!need.length) return;
   if (!window.C64) {
     need.forEach(id => { $(id).innerHTML = '<span class="msg">' + needSite + '</span>'; });
@@ -572,8 +552,7 @@ const DELTA_FRAME = {"schema":1,"standard":"PAL","lines":312,"cycles":63,"about"
     if ($('music')) mountMusic($('music'), ram);
     if ($('sfx')) mountSfx($('sfx'), ram);
     if ($('starCv')) starsWidget(ram);
-    if ($('shotCv')) shotWidget(ram);
-    if ($('shopCv')) shopWidget(ram);
+    if ($('wordCv')) wordWidget(ram);
     if ($('iconCards')) iconCards(ram);
     if ($('bannerCv')) stageWidget(ram);
     if ($('stageTable')) stageTable(ram);

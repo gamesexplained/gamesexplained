@@ -8,81 +8,126 @@
 <header class="hero">
   <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
   <h1>{{title}}</h1>
-  <p class="sub">A crash that starts in the shop, enemies that aim at the wrong place, waves that cost you money, a cheat left in the code, a store one page off, randomness read from instructions, leftovers in memory, and the questions still open.</p>
+  <p class="sub">A crash that starts in the shop, eight numbers that stand in for chance, and waves that cost you money.</p>
 </header>
 <main class="wrap">
 <section id="shop-crash">
   <p class="fig">01 · A crash in the shop</p>
-  <h2 class="t">Bug: a game over in the shop can crash the next game</h2>
-  <p>Fly into an icon that you cannot afford and the ship is lost. If that was the last life and you still hold four credits or more, the next game can crash the C64.</p>
+  <h2 class="t">Bug: losing your last life in the shop can crash the next game</h2>
+  <p class="lede">Save up four credits, lose your last life on an icon you cannot afford, and start again at once. The new game may begin with more than 200 credits, and it stops dead at the first shop.</p>
+  <div class="plate">
+    <div class="dm" id="dm-crash"></div>
+    <p class="cap"><b>A recorded game of just over a minute, played with the joystick alone.</b> It loses its last life in the first shop of stage 2 with four credits in hand, then starts another game. The number is the credits.</p>
+  </div>
   <ol>
-    <li>The shop's icons stay in memory during the game over, and the game still checks whether the ship touches one (<code>ship_touch_icons</code>). The game-over sequence moves the sprites about, the ship touches an icon that the credits can pay for, and the game buys it.</li>
-    <li>The game takes the price away one credit every four frames, and stops when the count is exactly 0. About a second later the title screen sets the credits to 0 itself, in the middle of the payment.</li>
-    <li>The payment does not know that. It takes one more credit away, and in a single byte 0 less 1 is 255. The count now runs down from there.</li>
-    <li>Press fire within a few seconds and the new game stops the payment but keeps the credits. In our test it began with 239.</li>
-    <li>In the first shop the game lights one icon for each credit you hold (<code>icons_update</code>). There are seven icons. With 239 credits it writes far past them and changes the byte at <code>$01</code>, which tells the processor whether it sees memory or the built-in ROMs. The game's own code disappears from under it, and the machine stops.</li>
+    <li>The shop's icons stay on the screen after the last life has gone, and the game still checks whether the ship touches one (<code>ship_touch_icons</code>). As it moves the sprites about for GAME OVER, the ship touches an icon that the credits can pay for, and the game sells it.</li>
+    <li>The game takes the price one credit at a time and stops when the count is exactly 0 (<code>shop_spend_step</code>). About a quarter of a second later the title screen sets the credits to 0 itself, in the middle of the payment.</li>
+    <li>The payment then takes one more. The count is a single byte, and in a byte 0 less 1 is 255. From there it runs down by one every frame.</li>
+    <li>Press fire within five seconds and the new game stops the payment, but keeps whatever is left.</li>
+    <li>In a shop the game lights one icon for each credit (<code>icons_update</code>). There are seven icons. With 239 credits it goes on writing far past them, and changes the byte at <code data-address>$01</code>, which tells the processor whether it sees memory or the built-in ROMs. The game's own code disappears from under it.</li>
   </ol>
-  <p>We ran the game's own code on a simulated C64 with one life and four, five or six credits left, put the ship on the shield's icon, which costs seven, and pressed only fire from then on. It crashed one frame into the next shop each time. With three credits or fewer the payment ends in time, and after eight seconds on the title the count has run down to 0 and the next game is safe.</p>
-</section>
-
-<section id="aim">
-  <p class="fig">02 · Two slips in the aim</p>
-  <h2 class="t">Bug: enemies misjudge a ship that is far above or below them</h2>
-  <p>To send a bomb towards the ship, an enemy measures how many columns and how many rows away the ship is, and halves both until the larger is small enough to use as a speed (<code>enemy_fire_aim</code>). When the ship is further away in rows, one instruction loads the number of columns where the number of rows should be. The bomb then climbs or falls no faster than it moves across, so it never sets off steeper than 45 degrees, however steep the way to the ship is.</p>
-  <p>The second slip is a few instructions earlier. A few enemies can fire bullets as well, and the game looks up a flag to see whether the enemy that is about to fire is one of them. The routine it called just before has changed the register that held the enemy's number, so the game reads the flag of the first enemy in the group instead, or of the second when the enemy is at the right edge of the screen.</p>
-</section>
-
-<section id="trainer">
-  <p class="fig">03 · Left in the code</p>
-  <h2 class="t">Secret: a trainer the game never calls</h2>
-  <p>At <code>$BA00</code> sits a routine that the game never reaches. It was written to run in place of the jump to the ship's movement: holding F3 sets the lives back to 3, and F5 toggles two patches, one making the enemies' fire harmless (<code>$2BC9</code>) and one switching off the collision with the shop's icons (<code>$2BDA</code>). It ends by jumping to the ship's movement, so hooking it in would be a single changed address. It is probably the developer's own cheat for testing, left in the finished game.</p>
-</section>
-
-<section id="credit-loss">
-  <p class="fig">04 · Waves that cost</p>
-  <h2 class="t">Secret: shooting some waves down costs you a credit</h2>
-  <p>Most waves pay a credit when you shoot every enemy in them. A few do the opposite. Their record in <code>wave_records</code> has a mark that takes a credit away when no enemy escapes, with a sound of its own (<code>credit_lose</code>). They come in stages 4, 9, 10, 13, 16, 18, 21, 23, 24, 26 and 28, so in those stages a player who is saving up for the shop does better to let one enemy through.</p>
-</section>
-
-<section id="timer">
-  <p class="fig">05 · A store one page off</p>
-  <h2 class="t">Bug: the code meant to clear the wave timer writes to the wrong address</h2>
-  <p>The wave routine at <code>$9024</code> keeps a wave timer at <code>$129E</code>. At <code>$9057</code> it clears a timer with <code>STY $029E</code>, one page below, an address that the game reads or writes nowhere else. The neighbouring code uses <code>$129E</code> throughout, so the store was almost certainly meant for it: the timer is not cleared there. The next instruction writes <code>$129F</code>, which the game never reads either.</p>
+  <p>It does not happen every time. The payment takes a credit only when a counter that goes round every four frames is at 0, and the title screen stops that counter wherever it is. If it stops at another number the payment stands still, and the next game is safe. So is a game that ended with three credits or fewer, because its payment is over in time.</p>
 </section>
 
 <section id="random">
-  <p class="fig">06 · Randomness</p>
-  <h2 class="t">Secret: the random numbers are the game's own code</h2>
-  <p>Delta has no random number generator. When it needs a random choice for the enemies' fire or the boss's aim, <code>enemy_ai_step</code> walks through the bytes at <code>$3000</code>, using each one to find the next. Those bytes are the game's own code: the routines that move the enemies' bullets and shots. Any change to that code would change how the enemies fire.</p>
+  <p class="fig">02 · Chance</p>
+  <h2 class="t">Secret: the enemies' random numbers are the same eight, over and over</h2>
+  <p class="lede">Delta has no random number generator. It walks through a piece of its own code and uses the bytes as numbers, and the walk goes in a circle.</p>
+  <div class="plate">
+    <div class="dm" id="dm-random"></div>
+    <p class="cap"><b>The 128 bytes that the walk can reach.</b> Half of each byte says which one to read next. The blue ones are the circle.</p>
+  </div>
+  <p>Every second frame <code>enemy_ai_step</code> reads the byte that the last number points to, halves it, and keeps the result as the next number. The bytes are the instructions that move the enemies' bullets and shots. From 126 of the 128 places the walk ends in one circle of eight numbers, and the other two lead to a place that points at itself.</p>
+  <p>The game loads with the walk already on the circle, so it never uses any other number. The pattern repeats every 16 frames, three times a second, from the title screen to the last boss. An enemy uses it to choose between a shot and a bomb, or whether to fire a bullet. It feels random because the enemies come to ask at irregular moments.</p>
+</section>
+
+<section id="orbiter">
+  <p class="fig">03 · What the enemies know</p>
+  <h2 class="t">Secret: buying the orbiter is what makes the enemies throw bombs</h2>
+  <p>Before it lets an enemy fire, the game looks at what you own (<code>enemy_fire_setup</code>). If you do not have the orbiter, every enemy fires along its own row, and you are safe as long as you are not level with it. Buy the orbiter, and some of that fire turns into bombs thrown at you.</p>
+  <p>The shield on its own changes nothing. Own both, and the bombs steer after you, and there are about twice as many. One boss breaks the rule: the one in stages 19 and 30 sends bombs that steer whatever you own. You can switch both weapons on and off under <a href="how-it-works.html#fire">enemy fire</a>.</p>
+</section>
+
+<section id="leader">
+  <p class="fig">04 · The weak one</p>
+  <h2 class="t">Secret: a boss's escort cannot be shot, but it dies with the boss</h2>
+  <p class="lede">Stage 1 ends with seven enemies in a ring. Six of them shrug off every shot. The seventh takes eight hits, and takes the others with it.</p>
+  <div class="plate">
+    <div class="dm" id="dm-leader"></div>
+    <p class="cap"><b>The last wave of stage 1.</b> The number is the hits the boss has left. The ship aims for the boss until you take over. It has the double laser and three bolts, and cannot be hurt.</p>
+  </div>
+  <p>A bit in the wave's record says that its enemies go together. For such a wave <code>enemies_wave_timers</code> watches the enemy in the last of the seven places. When that one has no hits left, the game marks all seven as shot. Stage 1 cannot end any other way, because its last wave never leaves the screen.</p>
+  <p>Seven waves have the same bit and no weak enemy. The game counts their hits together instead: 16 or 32 hits, on any of the seven, bring all of them down at once.</p>
+</section>
+
+<section id="credit-loss">
+  <p class="fig">05 · Waves that cost</p>
+  <h2 class="t">Secret: shooting down some waves costs you a credit</h2>
+  <p class="lede">Most waves give a credit when you shoot every enemy in them. Eleven take one away.</p>
+  <div class="plate">
+    <div class="dm" id="dm-costs"></div>
+    <p class="cap"><b>The waves that cost a credit.</b> The enemies here are shot by the page, one after another, so that you can watch the credits in the bottom row.</p>
+  </div>
+  <p>These waves have a mark in their record that takes a credit when no enemy escapes, and plays a sound of its own (<code>credit_lose</code>). They come in stages 4, 9, 10, 13, 16, 18, 21, 23, 24, 26, and 28, often just after a wave of the same shape that gives one. If you are saving for the shop, let one enemy through.</p>
+</section>
+
+<section id="aim">
+  <p class="fig">06 · A lost number</p>
+  <h2 class="t">Bug: enemies misjudge a ship that is far above or below them</h2>
+  <p class="lede">A bomb should head for the ship. If the ship is further away up or down than it is across, the bomb goes off no steeper than 45 degrees and passes it.</p>
+  <div class="plate">
+    <div class="dm" id="dm-aim"></div>
+    <p class="cap"><b>Where the game sends a bomb, and where it would go if the number were kept.</b> Drag the ship round the enemy. The two lines part when the ship is nearer to straight above or below.</p>
+  </div>
+  <p>The enemy counts how many columns and how many rows away the ship is, and halves both until the larger is small enough to use as a speed (<code>enemy_fire_aim</code>). When the rows are the larger, one instruction then loads the number of columns where it should have kept the number of rows. So the bomb never moves further up or down than it moves across. Only when the ship is almost straight above or below does the bomb go straight up or down.</p>
+  <p>Another slip sits a few instructions earlier. Some enemies can fire bullets as well, and the game looks up a flag to see whether this enemy is one of them. The routine it has just called has changed the register that held the enemy's number, so the game reads the flag of the first enemy in the wave instead, or of the second when the enemy is at the right edge of the screen.</p>
+</section>
+
+<section id="speed-wrap">
+  <p class="fig">07 · Too much of a good thing</p>
+  <h2 class="t">Secret: buying speed a fourth time makes the ship slow again</h2>
+  <p>The ship starts at one pixel a frame, and each speed icon doubles that, to two, four, and eight. A fourth icon takes your credit and puts you back to one. The level goes round from 3 to 0 (<code>icons_update</code>), while the fire rate, which has the same kind of levels, stays at its best. In the <a href="how-it-works.html#shop">shop</a> you can buy speed with one credit until it happens.</p>
+</section>
+
+<section id="words">
+  <p class="fig">08 · Stages that never were</p>
+  <h2 class="t">Secret: two words for stage names are never used</h2>
+  <p class="lede">The list that the stage names are built from holds LOST and DRAGONS. None of the 32 stages uses either.</p>
+  <div class="plate">
+    <canvas id="wordCv" width="400" height="150" style="width:100%;max-width:640px" role="img" aria-label="A stage name built from the game's words"></canvas>
+    <div class="row" id="wordPick"></div>
+    <p class="cap"><b>Any name the game could show, in its own lettering.</b> The three lists are what the two bytes of a stage's name can choose from.</p>
+  </div>
+</section>
+
+<section id="trainer">
+  <p class="fig">09 · Left in the code</p>
+  <h2 class="t">Secret: a cheat for testers is still in the game</h2>
+  <p>A routine that the game never calls (<code>unreached_cheat</code>) reads two of the function keys. F3 sets the lives back to 3. F5 switches two changes on and off: the enemies' fire does no harm, and the ship can touch an enemy or an icon without being lost, though the rocks still kill it. The routine ends by jumping to the code that moves the ship, so it was made to stand in front of that code. Changing one address would bring it back.</p>
+</section>
+
+<section id="timer">
+  <p class="fig">10 · One page off</p>
+  <h2 class="t">Bug: a wave's shared hit count is never cleared, because of one wrong digit</h2>
+  <p>When a boss goes and takes its escort along, the game means to clear the count of hits that such a wave shares. The count is at <code>$129E</code>, but the instruction writes to <code data-address>$029E</code>, which the game uses nowhere else. The mistake does little harm, because the game clears the count anyway when it sends the next wave.</p>
 </section>
 
 <section id="leftovers">
-  <p class="fig">07 · Leftovers</p>
-  <h2 class="t">Secret: 1986 and a disk command in memory</h2>
+  <p class="fig">11 · Leftovers</p>
+  <h2 class="t">Secret: the game still says 1986 inside</h2>
   <ul>
-    <li>The title texts stored in the game say "(c)MCMLXXXVI" and "(c)1986 THALAMUS" (<code>title_texts</code>). The title screen the player sees is a picture saying MCMLXXXVII and 1987.</li>
-    <li><code>$9FF4</code> holds the text <code>S:DEMO DELTA</code>, a disk-drive command to delete a file called DEMO DELTA, left in memory by the developer's tools.</li>
-    <li>Code the game never reaches: <code>$175E</code> (switches the ROMs back in and restarts BASIC), <code>$3D13</code>, and a test of a stage flag at <code>$9D77</code> padded out with sixteen <code>NOP</code>s.</li>
+    <li>The title texts stored in the game say "(c)MCMLXXXVI" and "(c)1986 THALAMUS" (<code>title_texts</code>). The title screen shows a picture instead, which says MCMLXXXVII and 1987.</li>
+    <li>At <code>$9FF4</code> is <code data-nolink>S:DEMO DELTA</code>, a command that tells a disk drive to delete a file called DEMO DELTA. The developer's tools left it in memory.</li>
+    <li>Thalamus's own disk offers three more programs beside Delta: <i>Nostalga Trip</i>, <i>Xmas 'Roids</i>, and <i>Delta Demo</i>.</li>
   </ul>
 </section>
-
-<section id="copy">
-  <p class="fig">08 · The copy studied</p>
-  <h2 class="t">A cracked single file, with the loader gone</h2>
-  <p>These pages were written from one program file, a crack by the Reflex Cracking Squad. Its own depacker and intro run first, then two unpacking layers, and the game starts at <code>$1770</code> (<a href="about.html">About</a> has the steps). The crack replaced the original loader, so Mix-E-Load is not in it, and nothing in it says <i>Delta Patrol</i>.</p>
-  <p>The game itself is untouched. We unpacked the game from an image of Thalamus's own disk and compared the two: every byte of code is the same. The disk's menu offers Delta beside three other programs, <i>Nostalga Trip</i>, <i>Xmas 'Roids</i> and <i>Delta Demo</i>.</p>
-  <p>The game itself fills the whole of the C64's memory, from the sound effects at <code>$0400</code> to the vectors at <code>$FFFA</code>, including the RAM under the I/O chips. Every byte is described on the <a href="source.html">Source code</a> tab.</p>
-</section>
-
-<section id="open">
-  <p class="fig">09 · Open questions</p>
-  <h2 class="t">What we have not settled</h2>
-  <ul>
-    <li><b><i>Delta Patrol</i>.</b> Whether the American release differs from this one in code is not known: the copy studied says nothing about it.</li>
-  </ul>
-</section>
-
 </main>
+
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" aria-label="GitHub" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a href="https://discord.gg/3V9GWyRDWV" aria-label="Discord" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c64.js"></script>
+<script src="../../lib/collide.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
 <script src="reference/delta-page.js"></script>
+<script src="reference/delta-port.js"></script>
+<script src="reference/delta-demos.js"></script>
