@@ -1,28 +1,49 @@
 # Who the pages are for
 
-The audience is adults: technical gamers who love game design and want
-to know how a game works, and who are not assembly programmers. Picture
-a clever reader of 45 who knows games well and has never read this
-game's code, and never talk down to them. Assembly is evidence, not the
-deliverable. The tone is Hacker News, not Buzzfeed: quiet, precise,
-generous with the interesting detail, never breathless.
+Imagine showing a friend something you just found in a game. They
+know games well, love finding out how they work and may never have
+read a line of assembly. Let them share the pleasure of figuring it
+out. Be precise about what happens and generous with the details
+that make it interesting.
 
-Article copy is written as a separate, final pass, after the analysis is
-done, from the verified findings and the working pages
-(`kit/skills/core/70-minisite`, "Copy"). The reader review
-(`kit/skills/core/75-review`) then checks the finished pages.
+Use this guide while planning the minisite and building its examples.
+Write the article copy last, following [copy.md](copy.md). A fresh
+reader uses [reader.md](reader.md) alongside the shared review.
 
 ## What copy is for
 
-- Explain the mechanic, then show the evidence beside it: the bytes, the
-  table, the screenshot, the register.
-- Lead with what a player would notice; the implementation is the
-  explanation of it.
-- Secrets, quirks and bugs are the best part. Give them room. The
-  unintended corner case, reachable by a player who knows the code, is
-  the pick of them.
-- Interactivity lets the reader try the rule and see its consequences.
-  Choose controls for the experiment they enable.
+Give someone who has never played the game enough of the ordinary
+experience to appreciate the surprise. What do you spend your time
+doing? Which decisions matter? On a page about a whole game world,
+help the reader find their bearings before explaining an exception
+in one corner of it.
+
+In the Overview, follow the people as well as the program. Look for
+the story behind a credit, where contemporary accounts disagree, or
+a trick players worked out for themselves. Follow the strongest leads
+back to their sources. A constraint the makers remember may explain
+something still visible on screen. A player's suspicion may suggest
+a question you can put to the game. Link to the example where the
+reader can see the answer.
+
+## Plan the demonstration
+
+What would you point to if your friend were sitting beside you? Put
+that on screen. When explaining how a picture is made, keep the
+finished picture in view as you show its parts. When comparing
+choices, show the difference that matters to someone playing.
+
+Where movement tells the story, let the reader see it as the example
+comes into view, even in a table. Make the telling moment easy to
+catch again. Let readers pause or step through it where useful.
+Respect reduced motion and leave sound to the reader. A still
+comparison can be the clearest way to show a difference that lasts
+an instant.
+
+Let the reader change something in the game and see it respond.
+What might they want to try next? If a small change has a surprising
+effect, consider showing both outcomes together under the same
+conditions. Label any change you made to the original game.
 
 ## Depth
 
@@ -32,12 +53,18 @@ boundary or exception when it changes what the player can do. The reader
 should be able to predict another case after reading the section and
 using its widget.
 
-A counter value or a table entry is the beginning of an explanation.
-Work out what it means during play: how often an enemy moves, how long
-a resource lasts, which choice earns more, or why a familiar tactic
-fails. Check that consequence against the code or a live observation
-before publishing it. What the evidence does not settle stays in
-`facts.md` as a lead, and the page states what was shown.
+Follow a promising finding all the way to its consequence in play.
+An option can appear in a menu, have a value in a table and play its
+animation without ever doing what it promises. Check the outcome
+itself. For a claim about a whole set, check each member or show why
+the same rule covers them all.
+
+Before calling something impossible or broken, try it in the original
+game. Reproduce a known success in the demonstration under the same
+conditions. Two tests that use the same extracted data can share the
+same omission. If the demonstration disagrees with the game, find out
+why before treating the result as a discovery. Keep unresolved leads
+in `facts.md` and limit the claim to what the evidence supports.
 
 Give a discovery room in proportion to what it teaches, with the
 context, causal steps and examples a reader new to the game needs.
