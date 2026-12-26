@@ -70,3 +70,18 @@ agent's benefit. This is the only file that narrates; `facts.md` and
     (two frames on the picture mark it instead). The tape's loading tune
     and the American title picture, which need the tape and the American
     disk; this session had only the European disk (`TODO.md`).
+- 26 December 2026, a third session, same model. Two other sets of pages had
+  been made for this game, one from the same notes and one a full analysis
+  by another model, `gpt-6.3-astra` with a `gpt-6` host. This version was
+  chosen, corrected and given the best of theirs.
+  - Wrong here until then: the wait of a tenth of a second before the stick
+    is obeyed (one frame is enough), Buchu flying at three heights (always
+    the first) and the waterfall's ten rows a second (twelve).
+  - From the first set: the tape's tune, the list of throws and Buchu's
+    flight. It said the list starts again in every bout. Looking for the
+    writers of `fixed_random_step` showed that it never does.
+  - From the other analysis: the last blow's points counted twice in a
+    PERFECT, and the stick going unread during an attack. Both were worked
+    out again here on the game's own code before they were written up. Our
+    own replays had shown the PERFECT adding 22,000 on stage 2, and nobody
+    had read the figure.

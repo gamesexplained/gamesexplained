@@ -33,12 +33,17 @@ const { start, watchErrors, pictures } = require('../../../kit/scripts/play_brow
       await see('yk-reachbox'); assert(await page.locator('#yk-reach .yk-meets').count() > 0);
       await page.locator('#yk-target select').selectOption('1'); assert.strictEqual(await page.locator('#yk-reach .yk-lands').count(), 4); assert.strictEqual(await page.locator('#yk-reach .yk-ignored').count(), 4);
 
+      await see('yk-ask'); await says('yk-ask', /the flying kick never comes/); await press('yk-ask', 'late'); await says('yk-ask', /starts at once/); await press('yk-ask', 'hold'); await says('yk-ask', /starts as soon as he is free/);
+
       await go('discoveries');
       await see('yk-dead'); await says('yk-dead', /it reaches Star, and nothing happens/); await press('yk-dead', '1'); await says('yk-dead', /it lands/); await press('yk-dead', 'swat'); await says('yk-dead', /knocks the star out/);
       assert.strictEqual(await page.locator('#yk-lookup tr').count(), 11);
       await see('yk-overbox'); await says('yk-overbox', /passes over the Chain/); await press('yk-overbox', '17'); await says('yk-overbox', /it lands/);
       await see('yk-side'); await says('yk-side', /goes through her/); await press('yk-side', 'left'); await says('yk-side', /leg sweep, and it lands/);
       await see('yk-meet'); await says('yk-meet', /the kick lands/); await press('yk-meet', '1'); await says('yk-meet', /A white star/);
+      await see('yk-throwing'); await says('yk-throwing', /^Star throws low. Next: high, middle, low/); assert.strictEqual(await page.locator('#yk-sixteen .yk-on').count(), 1); await press('yk-throwing', '6'); await says('yk-throwing', /^Fan throws/);
+      await see('yk-dive'); await says('yk-dive', /line 196 every time/); await moves('yk-dive', 'Buchu flies'); await press('yk-dive', '176'); await says('yk-dive', /twenty lines higher/);
+      await see('yk-twice'); await says('yk-twice', /PERFECT adds 10,500. With the energy left: 17,700/); await press('yk-twice', 'flying'); await says('yk-twice', /adds 12,000. With the energy left: 20,700/); await press('yk-twice', 'fixed'); await says('yk-twice', /adds 10,000. With the energy left: 17,200/);
       await see('yk-rounds'); await page.waitForFunction(() => { const m = document.querySelector('#yk-rounds .yk-stat').textContent.match(/: (\d+) blows .* (\d+) on/); return m && +m[1] > 1 && m[1] === m[2]; }, null, { timeout: 90000 });
       await see('yk-life'); await says('yk-life', /no life came/); await press('yk-life', 'low'); await says('yk-life', /extra life has arrived/);
       await press('yk-life', 'even'); await says('yk-life', /no life came/); await press('yk-life', 'zero'); await says('yk-life', /extra life has arrived/);

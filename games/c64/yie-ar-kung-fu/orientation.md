@@ -12,8 +12,9 @@ SYSTEM BELG", "TEQUILA SUNRISE", "KUNG FU C64/128"); the one that starts
 the game is `KUNG`.
 
 Two other releases were read beside it: the 1986 American disk (a G64,
-NTSC, with Konami's name on the title picture) and the tape release, from
-the memory of Remember's crack of it.
+NTSC, with Konami's name on the title picture) and the original 1985 tape
+(a TAP from the Internet Archive), which has to be loaded with the disk
+drive switched off.
 
 ## From power-on to play
 

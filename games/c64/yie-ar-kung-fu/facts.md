@@ -61,18 +61,26 @@ two-player store follow.
 ## Controls
 
 - `read_stick`: joystick port 2 in the fight, both ports on the title and
-  the menu. A new position must hold for five passes, a tenth of a second,
-  before it is obeyed. Left and right are swapped when Oolong faces left,
+  the menu. A new position is obeyed on the pass in which it is first seen
+  (*live*: fire + right for one, two, three and five passes, a roundhouse in
+  the first pass each time). `read_stick` has a wait: it takes the position
+  only when `stick_steady` has counted to 4, up to five passes. But
+  `fly_player` runs on the ground too, and there it ends at `stick_at_once`,
+  which sets the counter to 4 and calls `read_stick` a second time. Left and right are swapped when Oolong faces left,
   so moves are "towards" and "away". One entry of `mirrored_moves` is
   wrong: fire with down and right gives `$12` where it should give `$16`,
   so facing left the ground kick comes out as a leg sweep, which lands
   (*live*; every other direction mirrors correctly).
 - Holding the stick does not repeat an attack (`attack_held`).
+- While an attack holds Oolong, 14 passes with the first, `read_stick`
+  returns before it looks at the port. A flying kick asked for and let go
+  in that time never comes; one still held starts as he is free
+  (*machine*, `test_ports.js`).
 
 | Stick, facing right | Move | Pose | Points | Manual's points | Lands on an opponent |
 |---|---|---|---|---|---|
 | fire + up | flying kick | 9 | 2000 | 2000 | yes |
-| fire + up-right | rising kick | 5 | 1500 | 1500 | never seen to |
+| fire + up-right | rising kick | 5 | 1500 | 1500 | never |
 | fire + right | roundhouse kick | 4 | 500 | 500 | yes |
 | fire + down-right | ankle kick | 6 | 1500 | 1000 | never |
 | fire + down | leg sweep | 2 | 500 | 500 | yes |
@@ -101,8 +109,8 @@ way, down ducks, left and right walk.
   line `$F2`, by `band_arrow`: it shows the direction of the stick.
 - The Chain's chain is drawn in the background: `draw_chain` swaps each
   floor character on its row for the same character with a chain across.
-- The waterfall is characters rotated a row at every fifth interrupt
-  (`run_waterfall`).
+- The waterfall is characters rotated a row at every fourth frame
+  (`run_waterfall`; 12 moves in 50 frames, *machine*).
 - Shapes no pose uses: `$3E` (Buchu's body turned sideways), `$44` (test
   stripes), `$50` and `$51` (a pair of legs lying), and two empty ones.
 - Pose 7 of Fan, Sword and Tonfun, shapes `$61` to `$63` of the second
@@ -181,11 +189,20 @@ way, down ducks, left and right walk.
   his blows walks back to about 48 and swings again (*machine*).
 - **Opponents.** Each walks in until within its own `reach`, attacks,
   waits, keeps away for a while and comes again. The attacks come from
-  fixed lists, `attack_order` for nine of them and `blues_attack_order`,
+  fixed lists, `attack_order` for the first nine and `blues_attack_order`,
   and an attack that landed is used again next time. The Chain always
   takes its first. The heights of thrown stars, fans and chains come from
-  one fixed list of sixteen that the three share. Only Buchu's dive is
-  random: about one chance in 32 on each pass, at one of three heights.
+  one fixed list of sixteen that the three share. Only `fixed_random` ever
+  writes the place in it, `fixed_random_step`, so it is kept from bout to
+  bout and from game to game. Star throws only after a blow has landed,
+  hers or Oolong's: that is what sets `star_wait` running. Only the moment
+  of Buchu's dive is random: about one chance in 32 on each pass.
+- **Buchu always dives at the same height.** `dive_heights` has three, 196,
+  176 and 204, and `start_dive` asks `random_below` for one of them. The
+  generator moves on by a single bit a call. The dive begins only when the
+  number before was below 8, so the next is below 16, and 16 times 3 is
+  less than 256: the choice is always 0, line 196, where he walks.
+  *Machine*: 2,128 dives of 2,128. *Live*: 16 of 16.
 - **The difficulty never rises.** `next_opponent` counts the rounds won in
   `rounds_won` and nothing else reads it, so after Blues the same ten come
   back the same. `unused_skill_ramp` works out a number from 0 to 7 from
@@ -193,15 +210,22 @@ way, down ducks, left and right walk.
   it stores. A search of every operand that can reach the four addresses
   found no other reader, and a watch on them in play saw only the
   routine's own reads (*live*).
-- **PERFECT** gives the stage number times 10,000 and is added in one go.
+- **PERFECT** gives the stage number times 10,000 and is added in one go,
+  with the points of the last blow a second time. `check_bout_end` writes
+  only `points_ten_thousands` before it calls `add_points`, which clears
+  only `points_to_add`, so `points_hundreds` still holds what the last blow
+  scored. *Machine*, against Buchu from 3,500 points: a leg sweep makes
+  4,000, 14,500 after the bonus and 17,700 with the energy; a flying kick
+  5,500, 17,500 and 20,700. With the stick alone from the first bout,
+  PERFECTs add 20,500 and 22,000 on stage 2 and 42,000 on stage 4.
   The bonus life at every 20,000 is worked out separately for it, at
   `$A19F`: half the opponent's number, plus one when the score's
   ten-thousands digit is even afterwards. On stages 2, 4, 6, 8 and 10 that
   is one life short when the score's ten-thousands were odd. *Live*: a
   PERFECT on stage 2 from 10,000 gives no life though it passes 20,000; on
   stage 4 from 10,000 it gives one and should give two. *Machine*, with the
-  stick alone from the first bout: a PERFECT on stage 4 takes 114,600 to
-  154,600, past two multiples, and gives one life.
+  stick alone from the first bout: a PERFECT on stage 4 takes 88,700 to
+  130,700, past two multiples, and gives one life.
 - **No bonus life at 100,000.** `award_bonus_life` compares one bit of the
   score's ten-thousands digit with the last value it saw. The bit changes
   at 20,000, 40,000, 60,000 and 80,000, but 8, 9 and 0 all have it clear, so
@@ -239,7 +263,7 @@ way, down ducks, left and right walk.
   the fighting history, a win, the name entry, the end of the game and the
   title.
 - The tape has one more, played by its loader from `$A000` with a driver
-  of its own.
+  of its own. The loader sets the chip's volume; the driver never does.
 
 - No tune or effect sends a voice through the filter: routing and cutoff
   stay 0.
@@ -250,7 +274,9 @@ way, down ducks, left and right walk.
 code: the reach of ten attacks against four opponents at the edges of each
 window, as released and with the four bytes set; the two that pass over,
 against every move an opponent makes; the clash; the mirrored kick; the
-four bonus-life cases; 500 frames of all ten opponents in the first and
+four bonus-life cases; two kicks in a row; the list of throws; the height
+of Buchu's flight; the points of a PERFECT; the tape's tune against its own
+driver; 500 frames of all ten opponents in the first and
 second round; the ten times to defeat; and every register write of 20
 tunes and effects. `pages-browser.js` works the pages in a browser.
 
@@ -279,6 +305,8 @@ audit.
 | PERFECT on stage 2 from 10,000 and from 0, stage 4 from 10,000 | +0, +1 and +1 lives |
 | Score 19,900, 99,900 and 119,900, then a blow | +1, +0 and +1 lives |
 | The four dead attacks with their bytes set to 1 | each lands |
+| Fire + right for 1, 2, 3 and 5 passes, standing | a roundhouse in the first pass, each time |
+| The height of sixteen of Buchu's dives | 196 each time |
 | Ten attacks facing left | nine mirror; the ground kick becomes the leg sweep |
 | Roundhouse against Buchu's attack at 25 steps, as released and with `$A64D` changed | -2 and 0 units |
 | The original tape with a disk drive on | crashes from the title |

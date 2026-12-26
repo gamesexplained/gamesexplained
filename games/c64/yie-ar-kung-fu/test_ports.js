@@ -5,6 +5,7 @@
 // - The leaping punch and the rising kick are tested 17 and 18 lines up, and at that height touch
 //   nobody in any pose an opponent takes on the ground; the leaping punch would at 16.
 // - The mirrored ground kick, the bonus lives, the second round and the times on the Stages page.
+// - Two kicks in a row, the list of throws, Buchu's flight and the points of a PERFECT.
 // - yk-sound: the register writes of every tune and effect against sound_call, called as the game does.
 //   node games/c64/yie-ar-kung-fu/test_ports.js
 'use strict';
@@ -21,7 +22,8 @@ const HOW = 'how-it-works.html', DIS = 'discoveries.html';
 const run = (page, block, ...ids) => Object.assign(globalThis, g.run(page, block, ...ids));
 run(HOW, 'yk-game', 'yk'); run(HOW, 'yk-attacks', 'ATTACKS', 'DEAD', 'practice', 'away'); run(HOW, 'yk-reach', 'reach');
 run(HOW, 'yk-verdict', 'verdict', 'contact'); run(HOW, 'yk-duel', 'duel'); run(DIS, 'yk-life', 'life', 'score');
-run(HOW, 'yk-sound', 'createDriver'); run(HOW, 'yk-tunes', 'TUNES', 'EFFECTS');
+run(HOW, 'yk-sound', 'createDriver'); run(HOW, 'yk-tunes', 'TUNES', 'EFFECTS', 'TAPE', 'LOOPS');
+run(HOW, 'yk-ask', 'ask', 'ASK'); run(DIS, 'yk-throwing', 'throwing', 'sixteen'); run(DIS, 'yk-dive', 'dive'); run(DIS, 'yk-twice', 'twice');
 
 // does an attack land from this distance, on the running game
 function lands(move, n, d, fixed) {
@@ -112,8 +114,58 @@ function lands(move, n, d, fixed) {
     assert(miss ? moves > 1 : moves < 2, `opponent ${n}: ${moves}`);
   }
 }
+{ // two kicks in a row: the stick is not read while the first lasts, and one frame is enough when it is over
+  for (const [when, want] of [['early', 0], ['late', 1], ['hold', 1]]) {
+    const m = ask(ram, when); let flew = 0; for (let i = 0; i < 90; i++) { m.runFrames(1); flew |= m.flew; }
+    assert.strictEqual(flew, want, when);
+    if (when === 'early') { const read = m.log.map((f) => f.read); assert(read[10]); assert(read.slice(11, 24).every((x) => !x), 'read during the attack'); assert(read.slice(25, 60).every((x) => x), 'read after it'); }
+  }
+  const was = ASK.late; ASK.late = [28, 29]; const m = ask(ram, 'late'); let flew = 0; for (let i = 0; i < 90; i++) { m.runFrames(1); flew |= m.flew; } ASK.late = was;
+  assert(flew, 'a tap of one frame');
+}
+{ // the throws go down the list one by one, from the top, and Star waits for a blow
+  for (const n of [1, 4, 6]) {
+    const m = throwing(ram, n), seen = [m.ram[0xAC92]];
+    for (let i = 0; i < 4500; i++) { m.runFrames(1); if (m.ram[0xAC92] !== seen[seen.length - 1]) seen.push(m.ram[0xAC92]); }
+    assert(seen.length > 18, `${n}: ${seen.length}`); seen.forEach((v, i) => assert.strictEqual(v, (seen[0] + i) % 16));
+  }
+  assert.strictEqual(sixteen(ram, 1).join(), 'low,high,middle,low,high,low,middle,high,low,middle,high,middle,high,low,high,low');
+  const m = yk.start(ram, 1); yk.each(m, () => { const r = m.ram; r[0xA070] = r[0xA071] = 15; r[0xA092] = Math.max(11, Math.min(137, r[0xA094] + (r[0xA094] > 74 ? -46 : 46))); r[0xA068] = 0; });
+  const at = m.ram[0xAC92]; for (let i = 0; i < 800; i++) m.runFrames(1); assert.strictEqual(m.ram[0xAC92], at, 'Star throws before any blow');
+  const kept = ram.slice(); kept[0xAC92] = 7; assert.strictEqual(yk.start(kept, 1).ram[0xAC92], 7, 'a new game keeps the place in the list');
+}
+{ // Buchu's flight: the game's own choice is always the first height; the page's scene flies at the line asked for
+  const m = yk.start(ram, 0), at = {}; let flights = 0;
+  yk.each(m, () => { const r = m.ram; r[0xA070] = r[0xA071] = 15; if (!r[0xA07A]) { r[0xA092] = 50; r[0xA094] = 130; r[0xA048] = 9; r[0xA068] = 0; } else r[0xA052] = 1; });
+  m.hooks[0xB1F5] = () => { at[m.cpu.a] = 1; flights++; return false; };
+  for (let i = 0; i < 8000; i++) m.runFrames(1);
+  assert(flights > 100, flights + ' flights'); assert.deepStrictEqual(Object.keys(at), ['196']);
+  for (const line of [196, 176, 204]) { const d = dive(ram, line); let seen = 0; for (let i = 0; i < 90; i++) { d.runFrames(1); if (d.ram[0xA07A] && d.ram[0xA093] === line) seen++; } assert(seen > 5, 'line ' + line); }
+}
+{ // the last blow's points go in twice
+  for (const [how, blow, bonus, total] of [['sweep', 500, 10500, 17700], ['flying', 2000, 12000, 20700], ['fixed', 500, 10000, 17200]]) {
+    const m = twice(ram, how); for (let i = 0; i < 700 && !m.over; i++) m.runFrames(1);
+    assert.deepStrictEqual([m.blow, m.bonus, score(m)], [blow, bonus, total], how);
+  }
+}
+{ // the tape's tune, against its own driver called as the loader calls it, and the tunes that go round
+  const tape = Uint8Array.from(Buffer.from(TAPE, 'base64')); assert.strictEqual(tape.length, 0xD00);
+  TUNES.forEach(([name, call], t) => {
+    const loop = LOOPS[call[0]]; if (!loop) return;
+    const E = createDriver({ bytes: ram.slice(0x8000, 0x9E00), tape, calls: TUNES.map((x) => x[1]) }, C64Cpu); E.init(t);
+    const mem = new Uint8Array(65536); mem.set(tape, 0xA000); let log = [];
+    const cpu = new C64Cpu.CPU(mem, { port: 0x35, io: { read: (a) => mem[a], write: (a, v) => { if (a >= 0xD400 && a < 0xD419) log.push(a - 0xD400, v); } } });
+    if (call[0] === 'tape') { log.push(24, 15); cpu.call(0xA000, {}); }
+    const heard = [];
+    for (let f = 0; f < loop.from + 2 * loop.period; f++) {
+      E.play(); heard.push(E.writes.join());
+      if (call[0] === 'tape') { cpu.call(0xA04E, {}); assert.deepStrictEqual(E.writes, log, `the tape, frame ${f}`); log = []; }
+    }
+    for (let f = loop.from; f < loop.from + loop.period; f++) assert.strictEqual(heard[f], heard[f + loop.period], `${name} goes round at ${f}`);
+  });
+}
 { // the sound
-  const calls = [...TUNES, ...EFFECTS].map((t) => t[1]), D = { bytes: ram.slice(0x8000, 0x9E00), calls };
+  const calls = [...TUNES, ...EFFECTS].map((t) => t[1]).filter((c) => c[0] !== 'tape'), D = { bytes: ram.slice(0x8000, 0x9E00), calls };
   calls.forEach(([cmd, every], t) => {
     const mem = ram.slice(), log = [];
     const cpu = new C64Cpu.CPU(mem, { port: 0x35, io: { read: (a) => mem[a], write: (a, v) => { if (a >= 0xD400 && a < 0xD419) log.push(a - 0xD400, v); } } });

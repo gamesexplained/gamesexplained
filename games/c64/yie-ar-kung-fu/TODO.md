@@ -8,11 +8,13 @@ section and change, cut or keep it.
 - An audit of the listing's comments is recommended: `facts.md`, "The
   listing's error rate", has what the sample found.
 
-- The tape plays a tune while it loads, which the disk does not hold. The
-  Music section says so and has no player for it: that needs the original
-  tape (`features.md`, Sources).
 - The American disk's title picture beside the European one, on the
   Graphics page: that needs the American disk.
+
+## For the maintainer
+
+- The three copy traps, one in each release, are in `facts.md` only,
+  because the kit keeps protection off the pages.
 
 ## Article ideas
 

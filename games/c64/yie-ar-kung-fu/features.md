@@ -38,13 +38,15 @@ Sources:
 
 Found in the code, not in the manual.
 
-- Buchu flies across the screen at random; the others follow fixed lists.
+- Buchu flies across the screen at random moments, always at the same height;
+  the others follow fixed lists.
 - An attack that lands is repeated by the opponent.
 - The four attacks that miss opponents do knock stars and fans away.
 - A blow that meets the opponent's own should score points and take no
   energy; against the first four opponents it lands instead.
 - Facing left, the ground kick is a leg sweep.
-- The stick has to hold still for a tenth of a second.
+- The stick is obeyed at once, except during an attack, when it is not read.
+- A PERFECT scores the last blow's points a second time.
 - 20 seconds a letter for the name in the high-score table.
 - Code that worked out a difficulty, disconnected.
 - Three releases, three different traps for copies.

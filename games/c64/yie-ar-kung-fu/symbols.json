@@ -11101,9 +11101,9 @@
   },
   {
    "address": 47488,
-   "name": "b_B980",
+   "name": "stick_at_once",
    "type": "Branch",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 47496,
@@ -17088,7 +17088,7 @@
   {
    "address": 41016,
    "type": "line",
-   "text": "Counts the interrupts between moves of the waterfall"
+   "text": "Counts the frames between moves of the waterfall, 1 to 4"
   },
   {
    "address": 41017,
@@ -17148,7 +17148,7 @@
   {
    "address": 41028,
    "type": "line",
-   "text": "Passes before Star may throw again"
+   "text": "Passes before Star may throw again. Only a blow that lands, hers or Oolong's, sets it running, so she throws after each and never otherwise"
   },
   {
    "address": 41029,
@@ -17648,7 +17648,7 @@
   {
    "address": 42261,
    "type": "line",
-   "text": "Tests Oolong's blow against the opponent. Bug: $A528 looks up pose_attacks by the move's number where start_attack rightly uses the pose's, and for moves $14, $15, $16 and $1A the byte it finds is 0, so the test ends there: those four attacks never land on an opponent"
+   "text": "Tests Oolong's blow against the opponent. Bug: $A528 looks up pose_attacks by the move's number where start_attack rightly uses the pose's, and for moves $14, $15, $16 and $1A the byte it finds is 0, so the test ends there: those four attacks never land on an opponent. The rising kick and the leaping punch pass, but strike at lines 187 and 191, over any opponent on the ground"
   },
   {
    "address": 42303,
@@ -18133,12 +18133,12 @@
   {
    "address": 45545,
    "type": "line",
-   "text": "Starts the dive at a random one of three heights, for as long as takes him across"
+   "text": "Starts the dive for as long as takes him across. It asks random_below for one of three heights, but always gets the first: the dive starts only when the number before was below 8, and the generator moves on one bit a call, so this one is below 16 and times 3 stays under 256"
   },
   {
    "address": 45608,
    "type": "line",
-   "text": "The heights Buchu dives at"
+   "text": "The heights Buchu dives at. Only the first, 196, is ever used"
   },
   {
    "address": 45612,
@@ -18203,7 +18203,7 @@
   {
    "address": 46115,
    "type": "line",
-   "text": "The attacks of the first nine opponents in order, as numbers into attack_moves; $FF goes back to the start. Its first byte, 0, is reached only by Chain and at the start of a bout"
+   "text": "The attacks of the first nine opponents in order (Chain uses only the first entry), as numbers into attack_moves; $FF goes back to the start. A bout begins at the second entry, for next_attack moves on before it reads; the first comes round with the rest"
   },
   {
    "address": 46128,
@@ -18486,6 +18486,11 @@
    "text": "A flying kick, moves 6, $11 and $19: up along flight_curve, the attack two steps from the top, with its one hit test, and down again; one step forward a pass, or two back after a blow that landed"
   },
   {
+   "address": 47488,
+   "type": "line",
+   "text": "Sets the count of read_stick to its last step and reads the stick again. Meant for the end of a jump, it seems, but a fighter on the ground comes here on every pass too, so the wait in read_stick never has any effect"
+  },
+  {
    "address": 47560,
    "type": "line",
    "text": "The flying kick's height: how far below the top at each of ten steps"
@@ -18538,12 +18543,12 @@
   {
    "address": 47975,
    "type": "line",
-   "text": "Reads joystick port 2 for the fight. A new position must hold for five passes before it becomes player_move, and nothing is taken in the air, during an attack or while shaking. While attack_held is set it only waits for the stick to change"
+   "text": "Reads joystick port 2 for the fight. On its own it would take a position only when stick_steady has counted to 4, up to five passes; but fly_player calls it a second time in every pass with the count already at 4, so a new position becomes player_move in the pass it is first seen. Nothing is taken in the air, during an attack or while shaking. While attack_held is set it only waits for the stick to change"
   },
   {
    "address": 48009,
    "type": "line",
-   "text": "Counts the passes the position has held"
+   "text": "Counts passes; the count is not started again when the position changes"
   },
   {
    "address": 48025,
@@ -18833,7 +18838,7 @@
   {
    "address": 49479,
    "type": "line",
-   "text": "For the mountains only: every fifth interrupt moves the characters of the waterfall down a row, the last row coming back at the top, one column of five and two of seven"
+   "text": "For the mountains only: every fourth frame moves the characters of the waterfall down a row, the last row coming back at the top, one column of five and two of seven"
   },
   {
    "address": 49588,
@@ -18893,7 +18898,7 @@
   {
    "address": 50154,
    "type": "line",
-   "text": "The handlers: five for the mountains, nine for the temple, three for the history screen"
+   "text": "The handlers: five for the mountains, nine for the temple, three for the history screen, and one more, band_temple_roof, that no list reaches"
   },
   {
    "address": 50155,
@@ -18938,7 +18943,7 @@
   {
    "address": 50369,
    "type": "line",
-   "text": "Temple: the roof's colours"
+   "text": "Never runs: colours for the temple's roof, a handler that stands in the table after the last list, with none of the three lists reaching it"
   },
   {
    "address": 50390,
