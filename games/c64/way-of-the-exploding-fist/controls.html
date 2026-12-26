@@ -8,35 +8,3532 @@
 <header class="hero">
   <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
   <h1>{{title}}</h1>
-  <p class="sub">A joystick each, or a block of nine keys each on one keyboard: sixteen stick positions make the moves, and the function keys set up the game.</p>
+  <p class="sub">Eight directions and one button make 21 moves. Take the stick here and try all of them, and see how long to hold it for the one move that everybody gets wrong.</p>
 </header>
 <main class="wrap">
 <section id="moves">
   <p class="fig">01 · The stick</p>
-  <h2 class="t">Sixteen stick positions, 21 moves</h2>
-  <p class="lede">Every move but the two blocks comes from the stick, with or without fire. The blocks happen on their own when a fighter pulls back as a blow comes in reach.</p>
-  <p>Each fighter has 21 moves, numbered as the game numbers them. Nineteen come from the stick, with or without fire: down-forward gives one punch from standing and another from a crouch, and back with fire gives the turn round and then, held, the spinning kick.</p>
-  <p>Sixteen stick positions give sixteen moves, in the table at <code>$286C</code>. Down-forward from standing is the middle punch (move <code>$18</code>), and from a crouch the low punch (move 7). Fire with back from standing becomes the turn round (<code>$12</code>), and only a fighter still holding it there gets the spinning kick (<code>$11</code>, <code>fighter_choose_move</code>).</p>
-  <p>Pulling back while the opponent's blow is in reach turns into the block that stops it (<code>fighter_auto_block</code>), so a player defends by retreating.</p>
+  <h2 class="t">Eight directions and a button make every move</h2>
+  <p class="lede">Without fire the stick walks, crouches, jumps, somersaults, and punches. With fire held it kicks and sweeps. Nineteen of the 21 moves come from the stick, and the two blocks happen by themselves.</p>
   <div class="plate">
-    <div class="fx-moves" id="moveCards"></div>
-    <p class="cap">Each card is the move's key frame, built from the game's tables like the step cards on the Graphics tab: the frame a blow is tested on (<code>move_strike_frame</code>), or a typical pose for the other moves. The stick is shown for a fighter facing right, so → is towards the opponent; facing left swaps left and right (<code>$2857</code>). Points are for a whole point, in the game's own table (<code>move_points</code>). The game stores no names, so the names describe what each move's frames show. The block each blow meets confirms its height (<code>move_block_answer</code>): the high block answers the high punch and the high, flying, back and spinning kicks, and the low block answers the low and middle punches and the low and middle kicks. A pull-back never blocks a sweep (<code>fighter_auto_block</code>); the computer opponent jumps it instead. The other tabs refer to the moves by these numbers. Click a card to see its animation step by step on the <a href="graphics.html#animations">Graphics</a> tab.</p>
+    <div class="fs" id="dojo"><canvas role="img" aria-label="The white fighter, moved by the stick. Click it to use the arrow keys and Space."></canvas></div>
+    <div class="fs-split"><p class="fs-out" id="dojoOut" aria-live="polite"></p><div id="dojoPad"></div></div>
+    <div class="ct-moves" id="moveCards"></div>
+    <p class="cap">Press a direction, with FIRE lit or not, or click the picture and use the arrow keys and Space. Or press a card, and the white fighter makes that move. The arrows are for a fighter who faces right; for one who faces left, the game swaps left and right. The game stores no names for its moves, so these describe what the fighter does.</p>
   </div>
+  <p>Down and forward gives two different punches. From a standing start it is the middle punch. Crouch first, and the same push gives the low punch (<code>fighter_remap_req7</code>), which is worth 200 points more and is the only blow that <a href="discoveries.html#bull">stops the bull</a>. The two sweeps need a crouch too, but there the game does it for you: hold the stick, and the fighter goes down first and then sweeps.</p>
+  <p>Most moves are held for as long as the stick is. The fighter freezes with his leg out, and brings it back when you let go. A frozen blow does no harm, because a blow is tested only as it arrives. <a href="mechanics.html#scoring">How it works</a> shows the test.</p>
+</section>
+
+<section id="turn">
+  <p class="fig">02 · Turning round</p>
+  <h2 class="t">Secret: turning round is a spinning kick that you let go early</h2>
+  <p class="lede">There is no stick position for turning round. Back with fire starts a spinning kick, and what you get depends on how long you hold it.</p>
+  <div class="plate">
+    <div class="fs" id="spin"><canvas role="img" aria-label="The white fighter begins a spinning kick, turns round, or kicks."></canvas>
+      <div class="fs-bar"><button type="button" class="fx-btn" id="spinGo"><b>Hold back and fire</b></button></div></div>
+    <div class="ct-gauge" id="spinGauge" aria-hidden="true"><div style="flex:7;background:#80838a">nothing</div><div style="flex:20;background:#2a8a4a">turns round</div><div style="flex:23;background:#c25a00">a spinning kick, no turn</div><div class="ct-now" id="spinNow"></div></div>
+    <p class="fs-out" id="spinOut" aria-live="polite"></p>
+    <p class="cap">Press the button, keep it down, and let go. The scale is one second long. It runs at half the game's speed.</p>
+  </div>
+  <p>Let go within a seventh of a second and he only twitches. From there up to just over half a second he completes the turn and stays turned. Hold it any longer and the leg flies out. When that kick is over he comes back the way he went (<code>fighter_choose_move</code>), so a full spinning kick never leaves you facing the other way.</p>
+  <p>The other way to face about is to go over the top. A somersault forward from close by carries you past your opponent, and now both of you have your backs to each other.</p>
 </section>
 
 <section id="keyboard">
-  <p class="fig">02 · The keyboard</p>
-  <h2 class="t">Two joysticks, or two halves of the keyboard</h2>
-  <p class="lede">The white fighter reads joystick port 2 and the red fighter port 1 (<code>$2851</code>). F7 in the attract mode swaps both to the keyboard, with a block of nine keys for each player.</p>
-  <table class="fx-tab">
-    <tr><th></th><th>Directions</th><th>Fire</th><th>Read at</th></tr>
-    <tr><td>Player 1 (white)</td><td>Q W E · A D · Z X C</td><td>S or left SHIFT</td><td><code>$28B2</code></td></tr>
-    <tr><td>Player 2 (red)</td><td>P @ * · L ; · , . /</td><td>: or right SHIFT</td><td><code>$2931</code></td></tr>
-  </table>
-  <p>Each block is the stick's eight directions around its fire key, S or :, and the first direction held wins. The function keys work only between games (<code>poll_function_keys</code>): F1 or fire starts one, F3 switches between one and two players, F7 between joystick and keyboard, DEL switches the shouts off, and F5 abandons a game at any time.</p>
+  <p class="fig">03 · The keyboard</p>
+  <h2 class="t">Two players can share one keyboard</h2>
+  <p class="lede">The white fighter reads the joystick in port 2, and the red one the joystick in port 1. F7 on the title screen switches both to the keyboard, where each player gets a block of nine keys: eight directions around a fire key.</p>
+  <div class="plate">
+    <div class="fs" id="keysStage"><canvas role="img" aria-label="Both fighters, moved by the keys below"></canvas></div>
+    <div class="ct-board" id="board" data-own-look></div>
+    <p class="cap">Press the light keys for the white fighter and the red keys for the red one. SHIFT, S, and the colon are the fire keys: press one to hold it down, and again to let it go. On your own keyboard Q W E, A D, and Z X C work too, with S for fire, once you have clicked the picture.</p>
+  </div>
+  <p>A key gives its own diagonal, so two directions held together do not add up. The first one that the game finds pressed wins, and it looks at Q first (<code>key_dir_p1</code>).</p>
+  <p>The function keys belong to the title screen, where the computer plays against itself (<code>poll_function_keys</code>). F1 starts a game, F3 chooses one or two players, F7 joystick or keyboard, and DEL turns the shouts off. F5 is the only one that also works during a fight, and it gives the game up.</p>
 </section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" aria-label="GitHub" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a href="https://discord.gg/3V9GWyRDWV" aria-label="Discord" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c64.js"></script>
 <script src="../../lib/sid.js"></script>
-<script src="reference/fist-page.js"></script>
+<script src="../../lib/collide.js"></script>
+<script src="../../lib/sound.js"></script>
+<script>
+/* port/src/core.js */
+// The Way of the Exploding Fist's port: P, the game's routines on the game's memory. Each group of
+// routines is a file of its own that adds its functions to P (FistGroups); this makes P and installs
+// them. The names of the game's variables and tables are the listing's (FistNames, port/src/names.js).
+//
+// The conventions every routine keeps:
+// - P.M is the game's 64 KB, read and written at the game's addresses, self-modified operands
+//   included. In play the processor port shows the chips at $D000-$DFFF and RAM everywhere else;
+//   P.rd and P.wr reach the chips where a routine walks a pointer over them, and P.io
+//   (kit/c64/lockstep.js lists its functions) is used where it names a register.
+// - A routine is P.<its listing label>, a function of what the game hands it in registers (x, the
+//   fighter, 0 or 1, for most) that returns what its caller reads from them.
+// - A routine that waits for the raster, or calls one that does, is a generator, called with yield*:
+//   it yields { cp: a } where the game's program counter has reached a (kit/c64/lockstep.js), with
+//   the line it waited for if it did (P.beam). GEN lists them.
+// - F5 leaves a game from the middle of an exchange by a JMP to main_loop: the port throws
+//   P.jump('main_loop'), and P.main starts the loop again. The game leaves the return addresses on
+//   the stack, which goes round its page and never returns to them.
+// - The interrupt handlers are plain functions, one for each address the game puts in $FFFE,
+//   started by P.interrupt, which does what each of the game's does first: looks whether the speech
+//   timer is due, and hands over to speech_irq if so, with interrupts let in (P.cli). They count
+//   their instructions' cycles as they go (P.tick).
+// - A byte the interrupt writes and the main program reads (IRQ_BYTES) is read through P.irqByte,
+//   and one both write is written by the main program through P.store.
+(function (root) {
+'use strict';
+const G = root.FistGroups = root.FistGroups || {};
+const GEN = new Set(`
+  main main_loop attract_mode one_player_game two_player_game one_player_bout two_player_bout
+  demo_bout run_exchange fighter_update play_end_animation play_both_end_animations bull_round
+  wait_y_frames wait_6x_frames time_bonus_count hiscore_after_game hiscore_type_name
+`.trim().split(/\s+/));
+// speech_state, which speech_irq sets when a sample has ended and the bull round reads
+const IRQ_BYTES = [0x33];
+// where the main program stops: after each raster wait, at the start of a pass of the exchange loop
+// ($1AA3), and after the read of the sprite collisions ($281D)
+const CHECKPOINTS = [0x1A9D, 0x1AA3, 0x281D, 0x1E3F, 0x1E5F, 0x1368, 0x21D8, 0x14EE];
+const JUMP = function Jump(go) { this.go = go; };
+function makePort(M, io) {
+  const P = { M, GEN, IRQ_BYTES, CHECKPOINTS, rc: 0 };
+  // work whose length varies, counted for the page's pacing (port/scripts/time-routines.js)
+  P.N = {};
+  P.count = (k, n = 1) => { P.N[k] = (P.N[k] || 0) + n; };
+  // P.io is one object for good, so that a routine may keep it: giving P a new set of chips (the
+  // lockstep does) replaces its members
+  const IO = Object.assign({}, io);
+  Object.defineProperty(P, 'io', { enumerable: true, get: () => IO,
+    set: v => { for (const k of Object.keys(IO)) delete IO[k]; Object.assign(IO, v); } });
+  P.irqByte = a => (IO.irqByte ? IO.irqByte(a) : M[a]);
+  P.store = (a, v) => { if (IO.store) IO.store(a, v & 255); else M[a] = v & 255; };
+  // the processor's interrupt flag, which the page's clock keeps and the lockstep does not need
+  P.sei = () => { if (IO.sei) IO.sei(); };
+  P.cli = () => { if (IO.cli) IO.cli(); };
+  // n cycles of the processor's time, in an interrupt handler: the page's clock moves on by them,
+  // so that each write to a chip falls where the game's does. The lockstep has no use for them.
+  P.tick = n => { if (IO.tick) IO.tick(n); };
+  // the page's clock brought up to the work done so far, inside a routine whose work shows on the
+  // screen as it goes
+  P.pace = () => { if (IO.pace) IO.pace(); };
+  P.jump = go => new JUMP(go);
+  P.isJump = e => e instanceof JUMP;
+  P.rd = a => (a >= 0xD000 && a < 0xE000 ? IO.read(a) : M[a]);
+  P.wr = (a, v) => { if (a >= 0xD000 && a < 0xE000) IO.write(a, v & 255); else M[a] = v & 255; };
+  // a 16-bit pointer kept in two bytes, low first
+  P.word = a => M[a] | M[(a + 1) & 0xFFFF] << 8;
+  P.setWord = (a, v) => { M[a] = v & 255; M[(a + 1) & 0xFFFF] = (v >> 8) & 255; };
+  // A loop that polls the raster's low byte, and at, the instruction it lets the game on to: once
+  // the beam is on line or later, up to 255 (the byte reads 0 on line 256), at once if it is there
+  // already; or with next, when it next comes to line. The lockstep only needs at; the page's clock
+  // waits for the line.
+  P.beam = function* (at, line, next = false) { yield { cp: at, line, next }; };
+  for (const name of Object.keys(G)) G[name](P);
+  return P;
+}
+root.FistPort = { makePort, GEN, IRQ_BYTES, CHECKPOINTS };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/names.js */
+// Made by port/scripts/names.js from symbols.json: the listing's names the port uses, by address.
+(function (root) {
+'use strict';
+root.FistNames = Object.freeze({
+  cpu_port: 0x01,
+  fighter_ptr_r1c1: 0x02,
+  fighter_ptr_r2c1: 0x08,
+  fighter_ptr_r3c1: 0x0E,
+  fighter_spr_x: 0x14,
+  fighter_spr_y: 0x16,
+  fighter_spr_y_f1: 0x17,
+  fighter_spr_x_hi: 0x18,
+  mux_a_x: 0x1A,
+  mux_b_x: 0x1B,
+  mux_a_y: 0x1C,
+  mux_b_y: 0x1D,
+  mux_a_xhi: 0x1E,
+  mux_b_xhi: 0x1F,
+  mux_a_fighter: 0x20,
+  mux_b_fighter: 0x21,
+  fighter_colour: 0x22,
+  fighter_colour_f1: 0x23,
+  spr012_fighter: 0x24,
+  after_mux_irq: 0x25,
+  after_mux_irq_hi: 0x26,
+  fighter_row4_ptr_c1: 0x27,
+  fighter_row4_ptr_c2: 0x29,
+  fighter_row4_ptr_c3: 0x2B,
+  speech_ptr: 0x2D,
+  speech_ptr_hi: 0x2E,
+  speech_volume: 0x2F,
+  speech_end: 0x31,
+  speech_end_hi: 0x32,
+  speech_state: 0x33,
+  unpack_src: 0x34,
+  unpack_dst: 0x36,
+  unpack_count: 0x38,
+  speech_save_x: 0x3E,
+  colour_src: 0x3F,
+  colour_nybble: 0x41,
+  colour_read_mask: 0x42,
+  colour_write_mask: 0x43,
+  colour_scratch: 0x44,
+  anim_request: 0x45,
+  anim_request_f1: 0x46,
+  anim_loaded: 0x47,
+  anim_loaded_f1: 0x48,
+  anim_timer: 0x49,
+  anim_reverse: 0x4B,
+  anim_reverse_f1: 0x4C,
+  anim_offset: 0x4D,
+  anim_list_ptr: 0x4F,
+  fighter_frame: 0x51,
+  fighter_frame_f1: 0x52,
+  fighter_facing: 0x53,
+  fighter_facing_f1: 0x54,
+  anim_dx: 0x55,
+  anim_dy: 0x57,
+  anim_ended: 0x59,
+  anim_ended_f1: 0x5A,
+  anim_length: 0x5B,
+  shape_direct: 0x5D,
+  knockdown_result: 0x5E,
+  hit_state: 0x5F,
+  hit_state_f1: 0x60,
+  fighter_move: 0x61,
+  move_request: 0x63,
+  is_computer: 0x65,
+  is_computer_f1: 0x66,
+  fighter_flag_67: 0x67,
+  opponent: 0x69,
+  fighter_x: 0x6A,
+  fighter_x_f1: 0x6B,
+  fighter_y: 0x6C,
+  fighter_y_f1: 0x6D,
+  blow_value: 0x6E,
+  blow_value_f1: 0x6F,
+  reach_ptr: 0x70,
+  reach_aim: 0x72,
+  fighter_distance: 0x73,
+  move_hold: 0x74,
+  sprite_buffer: 0x76,
+  sprite_buffer_f1: 0x77,
+  build_dst: 0x78,
+  build_ptr_0: 0x7A,
+  build_save_x: 0x83,
+  reaction_delay: 0x86,
+  reaction_delay_f1: 0x87,
+  anim_new_step: 0x88,
+  halves: 0x8A,
+  halves_f1: 0x8B,
+  scoring_move: 0x8C,
+  ai_hold_mask: 0x8D,
+  ai_hold_timer: 0x8E,
+  ai_hold_timer_f1: 0x8F,
+  ai_chosen_move: 0x90,
+  ai_chosen_move_f1: 0x91,
+  ai_scratch: 0x93,
+  ai_attack_spread: 0x94,
+  ai_close_timer: 0x95,
+  ai_close_timer_f1: 0x96,
+  ai_close_mask: 0x97,
+  random_state: 0x98,
+  random_frame: 0x99,
+  ai_turning: 0x9A,
+  ai_turning_f1: 0x9B,
+  ai_defence_mask: 0x9C,
+  ai_plan: 0x9D,
+  ai_plan_f1: 0x9E,
+  ai_plan_vector: 0x9F,
+  ai_forced_wait: 0xA1,
+  ai_forced_wait_f1: 0xA2,
+  ai_back_mask: 0xA3,
+  ai_walk_timer: 0xA4,
+  ai_walk_timer_f1: 0xA5,
+  ai_pause_mask: 0xA6,
+  ai_walk_mask: 0xA8,
+  ai_react_timer: 0xAA,
+  ai_react_mask: 0xAC,
+  panel_bg: 0xAD,
+  players_minus_one: 0xAE,
+  stage: 0xAF,
+  game_running: 0xB0,
+  clock_frames: 0xB1,
+  clock_seconds: 0xB2,
+  fighter_level: 0xB3,
+  fighter_level_f1: 0xB4,
+  wins_to_rank: 0xB5,
+  backdrop_shown: 0xB6,
+  last_key_row: 0xBB,
+  time_up: 0xBC,
+  bout_points: 0xBD,
+  bout_points_f1: 0xBE,
+  text_ptr: 0xBF,
+  bull_state: 0xC2,
+  key_scratch: 0xC4,
+  key_fire: 0xC5,
+  keyboard_mode: 0xC6,
+  last_key: 0xC7,
+  hiscore_index: 0xC8,
+  hiscore_rank: 0xC9,
+  rank_text_col: 0xCA,
+  hiscore_place: 0xCB,
+  colour_ptr: 0xCC,
+  scratch_ce: 0xCE,
+  speech_off: 0xCF,
+  music_order_ptr: 0xF9,
+  zp_music_order_hi: 0xFA,
+  music_pattern_ptr: 0xFB,
+  zp_music_pattern_hi: 0xFC,
+  music_vector: 0xFD,
+  song: 0xFF,
+  speech_period_lo: 0x0200,
+  speech_period_hi: 0x0300,
+  music_play: 0x09A5,
+  music_start_song: 0x09CF,
+  music_play_frame: 0x0A51,
+  music_order_dispatch: 0x0A77,
+  music_cmd_play_pattern: 0x0AC6,
+  music_sid_write_voice: 0x0BB3,
+  music_sid_clear: 0x0BDE,
+  music_voice_reset: 0x0BFD,
+  music_reset_voices: 0x0C46,
+  music_target_freq_lo: 0x0C8C,
+  music_target_freq_hi: 0x0C8F,
+  music_pulse_base_lo: 0x0C92,
+  music_pulse_base_hi: 0x0C95,
+  music_voice_control: 0x0C98,
+  music_voice_ad: 0x0C9B,
+  music_voice_sr: 0x0C9E,
+  music_voice_active: 0x0CA1,
+  music_order_ptr_lo: 0x0CA4,
+  music_order_ptr_hi: 0x0CA7,
+  music_pattern_ptr_lo: 0x0CAA,
+  music_pattern_ptr_hi: 0x0CAD,
+  music_order_index: 0x0CB0,
+  music_pattern_start_flag: 0x0CB3,
+  music_pattern_index: 0x0CB6,
+  music_note_timer: 0x0CB9,
+  music_release_flag: 0x0CBC,
+  music_transpose: 0x0CBF,
+  music_filter_cutoff_lo: 0x0CC2,
+  music_filter_cutoff_hi: 0x0CC3,
+  music_filter_mod_source: 0x0CC4,
+  music_filter_mod_shift: 0x0CC5,
+  music_filter_mod_direction: 0x0CC6,
+  music_note_flags: 0x0CC7,
+  music_note_octave: 0x0CCA,
+  music_note_semitone: 0x0CCD,
+  music_tempo_counter: 0x0CD0,
+  music_tempo_reload: 0x0CD3,
+  music_scratch_hi: 0x0CD6,
+  music_scratch_lo: 0x0CD7,
+  music_lfo_value: 0x0CDB,
+  music_voice3_env_sample: 0x0CDE,
+  music_voice3_osc_sample: 0x0CDF,
+  music_lfo_rate: 0x0CE0,
+  music_lfo_direction: 0x0CE3,
+  music_pwm_source: 0x0CE6,
+  music_pwm_shift: 0x0CE9,
+  music_pulse_lo: 0x0CEC,
+  music_pulse_hi: 0x0CEF,
+  music_freq_lo: 0x0CF2,
+  music_freq_hi: 0x0CF5,
+  music_slide_enable: 0x0CF8,
+  music_slide_rate_lo: 0x0CFB,
+  music_slide_rate_hi: 0x0CFE,
+  music_repeat_counter: 0x0D01,
+  music_bit_clear_masks: 0x0D04,
+  music_bit_set_masks: 0x0D0C,
+  music_note_freq_table: 0x0D14,
+  music_duration_table: 0x0D21,
+  music_order_commands: 0x0D31,
+  music_volume_mode: 0x0D39,
+  music_current_song: 0x0D3A,
+  music_filter_route: 0x0D3B,
+  music_select_instrument: 0x0D3C,
+  music_lfo_update: 0x0DFC,
+  music_pwm_update: 0x0E3E,
+  music_filter_sweep: 0x0E6D,
+  music_pitch_slide: 0x0EB3,
+  music_song_base: 0x0F52,
+  song_base_table: 0x0F54,
+  song_offsets_table: 0x0F5E,
+  song_orders_v1: 0x0F68,
+  song_orders_v2: 0x0F72,
+  song_orders_v3: 0x0F7C,
+  music_instrument_table: 0x0F86,
+  song_volume_table: 0x0FB8,
+  song_tempo_table: 0x0FBD,
+  move_end_kind: 0x115D,
+  move_is_blow: 0x1176,
+  move_block_answer: 0x118F,
+  move_reach_reversed: 0x11A8,
+  move_full_window: 0x11BD,
+  move_half_window: 0x11D6,
+  move_strike_frame: 0x1204,
+  move_reach_ptr_facing: 0x121D,
+  move_reach_ptr_same_facing: 0x124F,
+  hiscore_1p: 0x1299,
+  hiscore_2p: 0x129F,
+  move_points: 0x12A5,
+  str_1_player: 0x12BE,
+  str_2_player: 0x12C6,
+  yinyang_column: 0x12CE,
+  ai_low_answer: 0x12D0,
+  x_min_by_facing: 0x12E9,
+  x_max_by_facing: 0x12EB,
+  bull_round_player_step: 0x12F8,
+  bull_round_place_player: 0x130E,
+  bull_round: 0x132C,
+  bull_round_bull_step: 0x13CB,
+  bull_hit_reach: 0x142F,
+  hiscore_after_game: 0x146A,
+  keyboard_scan: 0x150F,
+  kbd_row_select: 0x1542,
+  kbd_row_base: 0x154A,
+  kbd_ignore_mask: 0x1552,
+  key_read_new: 0x155A,
+  key_ascii: 0x156F,
+  hiscore_draw: 0x15AF,
+  hiscore_copy_column: 0x15F1,
+  hiscore_draw_names: 0x160E,
+  hiscore_draw_scores: 0x1624,
+  hiscore_insert: 0x163A,
+  hiscore_shift_names: 0x1692,
+  hiscore_shift_scores: 0x16BC,
+  clear_top_rows: 0x16E6,
+  hiscore_insert_rank: 0x16F3,
+  hiscore_names: 0x1715,
+  hiscore_scores: 0x1733,
+  hiscore_ranks: 0x1751,
+  hiscore_blank_name: 0x1756,
+  hiscore_type_name: 0x1762,
+  hiscore_put_char: 0x17AD,
+  colour_fill_24: 0x17B3,
+  bitmap_unpack: 0x17BB,
+  unpack_bitmap_run: 0x1800,
+  unpack_dest_back: 0x181D,
+  unpack_src_back: 0x182B,
+  backdrop_bitmap_ptrs: 0x1839,
+  backdrop_colour_ptrs: 0x1841,
+  unpack_backdrop_colours: 0x1849,
+  unpack_nibble_pass: 0x188B,
+  read_packed_nibble: 0x18AE,
+  write_packed_nibble: 0x18CB,
+  machine_setup: 0x18E8,
+  colour_panel_rows: 0x1915,
+  clear_panel_rows: 0x1922,
+  colour_floor_rows: 0x192F,
+  install_vectors: 0x1943,
+  setup_vic: 0x1991,
+  init_exchange: 0x1A22,
+  init_fighter_state: 0x1A6F,
+  run_exchange: 0x1A7C,
+  clear_sprite_block0: 0x1AF4,
+  step_random: 0x1AFF,
+  two_player_game: 0x1B09,
+  two_player_bout: 0x1B7A,
+  one_player_game: 0x1BA7,
+  rank_past_tenth_dan: 0x1C5B,
+  one_player_bout: 0x1C72,
+  attract_mode: 0x1CD2,
+  demo_bout: 0x1D33,
+  add_yinyang: 0x1D5F,
+  draw_whole_yinyang: 0x1DDE,
+  draw_half_yinyang: 0x1DF3,
+  clear_yinyang: 0x1E08,
+  reset_fighter_pose: 0x1E23,
+  play_end_animation: 0x1E32,
+  play_both_end_animations: 0x1E44,
+  poll_function_keys: 0x1E64,
+  main_loop: 0x1EE1,
+  clear_backdrop_bitmap: 0x1F1E,
+  select_backdrop: 0x1F3A,
+  clear_score_field: 0x1F5D,
+  compare_scores: 0x1F74,
+  show_judge_decision: 0x1F93,
+  judge_sprite_ptrs: 0x1FFA,
+  judge_x_lo: 0x1FFE,
+  scene_sprite67_xmsb: 0x2002,
+  scene_sprite6_y: 0x2006,
+  hiscore_update: 0x200A,
+  score_compare6: 0x2049,
+  score_copy6: 0x205E,
+  score_add_award: 0x206C,
+  score_add_100: 0x2095,
+  panel_show_hiscore: 0x2115,
+  bout_clock_tick: 0x212F,
+  bout_points_add: 0x2169,
+  bout_clock_reset: 0x217B,
+  panel_show_players: 0x2186,
+  panel_clear_labels: 0x21A5,
+  panel_show_demo: 0x21B3,
+  wait_6x_frames: 0x21C8,
+  wait_y_frames: 0x21CA,
+  time_bonus_count: 0x21DF,
+  rank_text_draw: 0x21FB,
+  panel_clear_rank: 0x227F,
+  panel_show_controls: 0x228A,
+  text_joystick: 0x22A4,
+  text_keyboard: 0x22AC,
+  text_novice: 0x22B4,
+  text_10th_dan: 0x22BB,
+  level_rank_table: 0x22C3,
+  ai_think: 0x22CF,
+  ai_threat_in_range: 0x235E,
+  ai_no_threat: 0x23BD,
+  ai_measure: 0x241A,
+  ai_approach: 0x2444,
+  ai_turn_round: 0x246C,
+  ai_close_range: 0x249B,
+  ai_choose_attack: 0x24B1,
+  ai_crouch_then_plan5: 0x2539,
+  ai_attack_behind: 0x2544,
+  ai_back_attack: 0x2567,
+  random_next: 0x2589,
+  ai_level_setup: 0x2593,
+  ai_plan_crouch_wait: 0x25E8,
+  ai_plan_move_0e: 0x2612,
+  ai_plan_move_09: 0x261D,
+  ai_plan_crouch_spring: 0x2628,
+  ai_plan_mixed: 0x263E,
+  ai_plan_move_06_or_18: 0x264D,
+  ai_plan_0a_or_10: 0x2661,
+  ai_plan_move_0a: 0x2677,
+  ai_plan_dispatch: 0x2689,
+  ai_lower_if_opponent_low: 0x2698,
+  ai_plan_level_choice: 0x26B8,
+  ai_attack_facing: 0x26D5,
+  ai_attack_behind_table: 0x2725,
+  ai_plan_handlers: 0x2774,
+  ai_plan_by_attack: 0x2788,
+  ai_beat_block_13: 0x27A1,
+  ai_beat_block_14: 0x27A5,
+  ai_lvl_hold_mask: 0x27A9,
+  ai_lvl_attack_spread: 0x27B5,
+  ai_lvl_close_wait: 0x27C1,
+  ai_lvl_walk_time: 0x27CD,
+  ai_lvl_pause_time: 0x27D8,
+  ai_lvl_back_choice: 0x27E4,
+  ai_lvl_defence: 0x27F0,
+  ai_lvl_react_delay: 0x27FC,
+  fighter_update: 0x2808,
+  fighter_read_control: 0x2834,
+  joy_read: 0x284C,
+  joy_to_move: 0x2856,
+  joy_move_table: 0x286C,
+  key_read: 0x288C,
+  key_fire_p1: 0x28B2,
+  key_dir_p1: 0x28CA,
+  key_fire_p2: 0x2931,
+  key_dir_p2: 0x2953,
+  fighter_choose_move: 0x29B4,
+  fighter_anim_ended: 0x2A8F,
+  fighter_auto_block: 0x2AF2,
+  fighter_remap_req7: 0x2B33,
+  fighter_start_anim: 0x2B46,
+  fighter_hit_test: 0x2B70,
+  fighter_grade_blow: 0x2B8E,
+  blow_whole_point: 0x2C1E,
+  blow_half_point: 0x2C31,
+  blow_reaction: 0x2CA8,
+  blow_in_reach: 0x2D00,
+  irq_spr012_row2: 0x2D62,
+  irq_spr012_row3: 0x2D9C,
+  irq_spr345_row2: 0x2DD6,
+  irq_spr345_row3: 0x2E11,
+  irq_all_row2: 0x2E4C,
+  irq_all_row3: 0x2EA7,
+  irq_spr345_row2_spr012_row3: 0x2F02,
+  irq_spr012_row2_spr345_row3: 0x2F59,
+  irq_line90_bitmap: 0x2FB0,
+  nmi_bg_yellow: 0x2FF2,
+  irq_shadow_spr012: 0x2FFF,
+  irq_row4_back: 0x3039,
+  irq_row4_both: 0x3073,
+  irq_row4_none: 0x30C5,
+  irq_frame_end: 0x30E5,
+  speech_irq: 0x311A,
+  speech_say_0: 0x3158,
+  speech_say_1: 0x315E,
+  speech_say_2: 0x3164,
+  speech_say_3: 0x316A,
+  speech_start: 0x3186,
+  irq_frame_top: 0x31F2,
+  mux_pick_row4_handler: 0x3253,
+  mux_copy_row4_ptrs: 0x328D,
+  mux_pick_chain: 0x32CD,
+  mux_same_y: 0x3307,
+  mux_back_low_near: 0x3355,
+  mux_front_low_near: 0x33CB,
+  mux_back_low_14: 0x3441,
+  mux_front_low_14: 0x34A3,
+  mux_back_low_far: 0x3505,
+  mux_front_low_far: 0x357B,
+  mux_set_row1: 0x35F1,
+  xmsb_bits_spr012: 0x369B,
+  xmsb_bits_spr345: 0x369F,
+  patch_ptrs_front_row2: 0x36A3,
+  patch_ptrs_front_row3: 0x36B5,
+  patch_ptrs_back_row2: 0x36C7,
+  patch_ptrs_back_row3: 0x36D9,
+  patch_ptrs_both_row2: 0x36EB,
+  patch_ptrs_both_row3: 0x370E,
+  patch_ptrs_mixed_a: 0x3731,
+  patch_ptrs_mixed_b: 0x3777,
+  fighter_animate: 0x37BD,
+  anim_tick: 0x37CC,
+  anim_next_step: 0x37D8,
+  anim_apply_motion: 0x3837,
+  anim_start: 0x3885,
+  cell_lo_offsets: 0x38B0,
+  preset_addr_lo: 0x38FC,
+  preset_addr_hi: 0x3900,
+  sprite_buf_lo: 0x390C,
+  sprite_buf_hi: 0x3910,
+  build_fighter_sprites: 0x3914,
+  fighter_store_ptrs: 0x3B13,
+  row4_frames: 0x3B5D,
+  row4_ptr_col0: 0x3B65,
+  row4_ptr_col1: 0x3B75,
+  row4_ptr_col2: 0x3B85,
+  fighter_ptrs_direct: 0x3B95,
+  build_fighter_sprites_mirror: 0x3BC5,
+  copy_cell_mirrored: 0x3E3D,
+  anim_list_table: 0x7720,
+  frame_cells_slot0: 0x7AE0,
+  mirror_pairs: 0x7E00,
+  cell_page_table: 0x7F00,
+  speech_sample_table: 0xF540,
+  speech_sample_table_2: 0xF542,
+});
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-ai.js */
+// The computer's fighter ($22CF-$27FF): what it asks for (move_request) each pass. x is its own
+// number; most of its state is kept for each fighter, but the masks its level sets are shared.
+(function (root) {
+'use strict';
+const N = root.FistNames;
+root.FistGroups.ai = function (P) {
+  const M = P.M;
+  const mine = x => M[N.fighter_move + x], theirs = () => M[N.fighter_move + M[N.opponent]];
+  const ask = (x, m) => { M[N.ai_chosen_move + x] = m; M[N.move_request + x] = m; };
+  const again = x => { M[N.move_request + x] = M[N.ai_chosen_move + x]; };
+  const low = m => m === 0x0A || m === 0x10 || m === 4 || m === 7;
+  const walks = m => m === 1 || m === 2 || m === 3;
+  const rnd = mask => P.random_next() & mask;
+  const together = x => M[N.fighter_facing + x] === M[N.fighter_facing + M[N.opponent]];
+  // how far ahead of x its opponent is, as x faces
+  const distance = x => {
+    const o = M[N.opponent], d = M[N.fighter_x + o] - M[N.fighter_x + x];
+    return M[N.fighter_distance] = (M[N.fighter_facing + x] ? -d : d) & 255;
+  };
+  P.ai_level_setup = x => {
+    const l = M[N.fighter_level + x], shared = (a, t) => { M[a] = M[t + l]; };
+    shared(N.ai_hold_mask, N.ai_lvl_hold_mask); shared(N.ai_forced_wait, N.ai_lvl_hold_mask); shared(N.ai_forced_wait_f1, N.ai_lvl_hold_mask);
+    shared(N.ai_attack_spread, N.ai_lvl_attack_spread);
+    shared(N.ai_back_mask, N.ai_lvl_back_choice);
+    M[N.ai_hold_timer] = 0x80; M[N.ai_hold_timer_f1] = 0x80;
+    M[N.ai_chosen_move] = 1; M[N.ai_chosen_move_f1] = 1;
+    shared(N.ai_close_mask, N.ai_lvl_close_wait);
+    M[N.ai_close_timer] = 0x80; M[N.ai_close_timer_f1] = 0x80;
+    M[N.ai_turning] = 0; M[N.ai_turning_f1] = 0; M[N.ai_plan] = 0; M[N.ai_plan_f1] = 0;
+    shared(N.ai_defence_mask, N.ai_lvl_defence);
+    shared(N.ai_walk_mask + x, N.ai_lvl_walk_time);
+    shared(N.ai_pause_mask + x, N.ai_lvl_pause_time);
+    M[N.ai_walk_timer] = 1; M[N.ai_walk_timer_f1] = 1;
+    M[N.ai_react_timer + x] = 0x80;
+    shared(N.ai_react_mask, N.ai_lvl_react_delay);
+  };
+
+  P.ai_think = x => {
+    const o = M[N.opponent], m = mine(x);
+    if (M[N.hit_state + o]) {                      // the opponent is down: stand up after a while
+      if (m === 0x0E || --M[N.ai_forced_wait + x] === 0) M[N.move_request + x] = 1;
+      return;
+    }
+    if (M[N.ai_plan + x]) { P.ai_plan_dispatch(x); return; }
+    const blow = theirs();
+    if (M[N.anim_reverse + o] || !M[N.move_is_blow + blow]) { P.ai_no_threat(x); return; }
+    if (m === 0x13 || m === 0x14) {                // blocking already: hold it if it answers this blow
+      const b = M[N.move_block_answer + blow];
+      if (b) { if (b === m) again(x); else ask(x, 1); return; }
+    }
+    if (m === 0x12) { P.ai_no_threat(x); return; }
+    if (walks(m)) { P.ai_threat_in_range(x); return; }
+    if (M[N.move_hold + x] || M[N.anim_reverse + x]) { ask(x, 1); return; }
+    if ((blow === 0x0A || blow === 0x10) && !low(m) && m !== 0x0B) ask(x, 1); else again(x);
+  };
+  // a blow is coming: wait the level's time, then counter, block, dodge or start a plan
+  P.ai_threat_in_range = x => {
+    const t = N.ai_react_timer + x;
+    if (!P.blow_in_reach(x)) { P.ai_no_threat(x); return; }
+    if (M[t] & 0x80) {
+      const r = rnd(M[N.ai_react_mask]);
+      if (r) { M[t] = r; P.ai_no_threat(x); return; }
+    } else if (M[t]) {
+      if (--M[t]) { P.ai_no_threat(x); return; }
+      M[t] = 0x80;
+    }
+    const r = rnd(M[N.ai_defence_mask]), blow = theirs();
+    if (r & 0x80) { P.ai_choose_attack(x); return; }
+    if (!(r & 0x70)) {
+      if (!(r & 0x0F)) { ask(x, P.random_next() & 0x80 ? 9 : 0x0B); return; }
+      const plan = M[N.ai_plan_by_attack + blow];
+      if (plan) { M[N.ai_plan + x] = plan; return; }
+    }
+    ask(x, M[N.move_block_answer + blow]);
+  };
+  P.ai_no_threat = x => {
+    const m = mine(x), t = N.ai_hold_timer + x;
+    if (M[N.anim_reverse + x]) { again(x); return; }
+    if (!M[N.move_hold + x]) { if (walks(m)) P.ai_measure(x); else again(x); return; }
+    if (m === 4) { again(x); return; }
+    if (m === 0x12) {                              // the turn is done
+      if (!M[N.ai_turning + x]) { again(x); return; }
+      ask(x, 1);
+      M[N.fighter_move + x] = 1; M[N.fighter_facing + x] ^= 1;
+      M[N.move_hold + x] = 0; M[N.ai_turning + x] = 0;
+      return;
+    }
+    if (M[t] & 0x80) { M[t] = rnd(M[N.ai_hold_mask]) + 5 + P.rc; again(x); return; }
+    if (--M[t]) { again(x); return; }
+    ask(x, 1);
+    M[t] = 0x80;
+  };
+  P.ai_measure = x => {
+    const d = distance(x);
+    if (!together(x)) {
+      if (d >= 0xD5 || d < 0x15) P.ai_close_range(x);
+      else if (d >= 0x80) P.ai_turn_round(x);
+      else P.ai_approach(x);
+      return;
+    }
+    // facing the same way: the distance the other way round
+    const e = M[N.fighter_distance] = -d & 255;
+    if (e >= 0xDF || e < 0x1F) P.ai_close_range(x);
+    else if (e >= 0x80) P.ai_approach(x);
+    else P.ai_turn_round(x);
+  };
+  P.ai_approach = x => {
+    const t = N.ai_walk_timer + x;
+    if (--M[t]) { again(x); return; }
+    if (mine(x) === 2) {
+      const pause = rnd(M[N.ai_pause_mask + x]);
+      if (pause) { M[t] = pause; ask(x, 1); return; }
+    }
+    M[t] = rnd(M[N.ai_walk_mask + x]);
+    ask(x, 2);
+  };
+  P.ai_turn_round = x => { ask(x, 0x12); M[N.ai_turning + x] = 1; };
+  P.ai_close_range = x => {
+    const t = N.ai_close_timer + x;
+    if (M[t] & 0x80) M[t] = rnd(M[N.ai_close_mask]);
+    else if (--M[t] === 0) { M[t] = 0x80; P.ai_choose_attack(x); return; }
+    ask(x, 1);
+  };
+  // the attack from a table by distance, with the level's spread
+  const by_distance = (table, plus) => {
+    M[N.ai_scratch] = M[N.fighter_distance] + plus;
+    return M[table + ((rnd(M[N.ai_attack_spread]) + M[N.ai_scratch]) & 255)];
+  };
+  P.ai_choose_attack = x => {
+    if (together(x)) { P.ai_attack_behind(x); return; }
+    const block = theirs();
+    if (block === 0x13) { ask(x, M[N.ai_beat_block_13 + rnd(3)]); return; }
+    if (block === 0x14) {
+      const a = M[N.ai_beat_block_14 + rnd(3)];
+      if (a === 7) P.ai_crouch_then_plan5(x); else ask(x, a);
+      return;
+    }
+    let a = by_distance(N.ai_attack_facing, 0x33);
+    if (a === 0x0E) { ask(x, M[N.fighter_level + x] < 7 ? a : 2); return; }
+    a = P.ai_lower_if_opponent_low(a);
+    if (a === 0x0A) { if (M[N.fighter_level + x] >= 2) ask(x, a); }
+    else if (a === 7) P.ai_crouch_then_plan5(x);
+    else if (a === 0x0F || a === 0x10) P.ai_back_attack(x, a);
+    else ask(x, a);
+  };
+  P.ai_crouch_then_plan5 = x => { M[N.ai_plan + x] = 5; ask(x, 4); };
+  P.ai_attack_behind = x => {
+    const a = P.ai_lower_if_opponent_low(by_distance(N.ai_attack_behind_table, 0x29));
+    if (a === 0x0F || a === 0x10) P.ai_back_attack(x, a); else ask(x, a);
+  };
+  P.ai_back_attack = (x, a) => {
+    const r = rnd(M[N.ai_back_mask]);
+    if (r & 0x80) P.ai_turn_round(x);
+    else ask(x, r >= 0x40 ? 3 : r >= 0x20 ? 8 : a);
+  };
+  P.ai_lower_if_opponent_low = a => { M[N.scratch_ce] = a; return low(theirs()) ? M[N.ai_low_answer + a] : a; };
+
+  // --- the plans, by their number in ai_plan; each ends by clearing it
+  const PLANS = ['', 'ai_plan_crouch_wait', 'ai_plan_move_0a', 'ai_plan_move_0e', 'ai_plan_move_09', 'ai_plan_crouch_spring',
+    'ai_plan_move_06_or_18', 'ai_plan_0a_or_10', 'ai_plan_mixed', 'ai_plan_level_choice'];
+  const last = (x, m) => { ask(x, m); M[N.ai_plan + x] = 0; };
+  P.ai_plan_dispatch = x => {
+    const plan = M[N.ai_plan + x];
+    P.setWord(N.ai_plan_vector, P.word(N.ai_plan_handlers + 2 * plan));
+    P[PLANS[plan]](x);
+  };
+  // crouch until the blow is spent, then sweep
+  P.ai_plan_crouch_wait = x => {
+    const o = M[N.opponent];
+    const now = M[N.fighter_level + x] >= 7 ? M[N.fighter_frame + o] === 0x19 : M[N.fighter_move + o] === 1;
+    if (now) last(x, 0x0A); else ask(x, 4);
+  };
+  P.ai_plan_move_0e = x => last(x, 0x0E);
+  P.ai_plan_move_09 = x => last(x, 9);
+  P.ai_plan_crouch_spring = x => { if (M[N.move_hold + x]) last(x, 7); else ask(x, 4); };
+  P.ai_plan_mixed = x => {
+    if (P.random_next() & 0x80) { M[N.ai_plan] = 5; P.ai_plan_crouch_spring(x); }   // fighter 0's plan, whoever's this is
+    else P.ai_plan_move_06_or_18(x);
+  };
+  P.ai_plan_move_06_or_18 = x => last(x, P.random_next() & 0x80 ? 0x18 : 6);
+  // the game compares with the byte 14 past fighter_facing (Y still holds the plan's offset), which
+  // is fighter 0's move
+  P.ai_plan_0a_or_10 = x => last(x, M[N.fighter_facing + x] === M[N.fighter_facing + 14] ? 0x0A : 0x10);
+  P.ai_plan_move_0a = x => { if (mine(x) === 0x0A) M[N.ai_plan + x] = 0; else ask(x, 0x0A); };
+  P.ai_plan_level_choice = x => {
+    if (M[N.fighter_level + x] >= 7 && !(P.random_next() & 0x80)) { last(x, 0x0D); return; }
+    M[N.ai_plan + x] = 1;
+    P.ai_plan_crouch_wait(x);
+  };
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-anim.js */
+// The animations and the software sprites the fighters are built in ($37BD-$3E7F).
+(function (root) {
+'use strict';
+const N = root.FistNames;
+root.FistGroups.anim = function (P) {
+  const M = P.M;
+  P.fighter_animate = x => {
+    if (!M[N.anim_request + x]) return;
+    if (!M[N.anim_loaded + x]) P.anim_start(x);
+    P.anim_tick(x);
+  };
+  P.anim_tick = x => {
+    if (--M[N.anim_timer + x]) { M[N.anim_new_step + x] = 0; P.anim_apply_motion(x); }
+    else P.anim_next_step(x);
+  };
+  // the next four bytes of the list, forwards or back: ticks, frame, X step, Y step
+  P.anim_next_step = x => {
+    const back = M[N.anim_reverse + x], at = M[N.anim_offset + x], next = (at + 4) & 255;
+    M[N.anim_new_step + x] = 1;
+    if (back ? !at : next === M[N.anim_length + x]) {       // the end
+      M[N.anim_offset + x] = back ? at : next;
+      M[N.anim_request + x] = 0; M[N.anim_new_step + x] = 0;
+      M[N.anim_ended + x] = 1; M[N.anim_timer + x] = 1;
+      return;
+    }
+    const y = M[N.anim_offset + x] = back ? (at - 4) & 255 : next;
+    const list = P.word(N.anim_list_table + 2 * M[N.anim_request + x]);
+    P.setWord(N.anim_list_ptr, list);
+    M[N.anim_timer + x] = M[list + y];
+    M[N.fighter_frame + x] = M[list + ((y + 1) & 255)];
+    M[N.anim_dx + x] = M[list + ((y + 2) & 255)];
+    M[N.anim_dy + x] = M[list + ((y + 3) & 255)];
+    P.build_fighter_sprites(x);
+    P.anim_apply_motion(x);
+  };
+  P.anim_apply_motion = x => {
+    M[N.fighter_y + x] += M[N.anim_dy + x];
+    M[N.fighter_spr_y + x] = M[N.fighter_y + x] << 1;
+    const facing = M[N.fighter_facing + x], dx = M[N.anim_dx + x];
+    let at = (M[N.fighter_x + x] + (facing === M[N.anim_reverse + x] ? dx : -dx)) & 255;
+    if (M[N.fighter_frame + x] < 0x3B) {                    // a fighter, not the bull, keeps to the screen
+      const min = M[N.x_min_by_facing + facing], max = M[N.x_max_by_facing + facing];
+      if (at >= 0xC8 || at < min) at = min;
+      if (at >= max) at = max;
+    }
+    M[N.fighter_x + x] = at;
+    M[N.fighter_spr_x + x] = at << 1;
+    M[N.fighter_spr_x_hi + x] = at >> 7;
+  };
+  P.anim_start = x => {
+    const a = N.anim_list_table + 2 * M[N.anim_request + x];
+    M[N.anim_ended + x] = 0; M[N.anim_dx + x] = 0; M[N.anim_dy + x] = 0;
+    M[N.anim_timer + x] = 1;
+    M[N.anim_loaded + x] = M[N.anim_request + x];
+    M[N.anim_length + x] = M[a + 2] - M[a];
+    M[N.anim_offset + x] = M[N.anim_reverse + x] ? M[N.anim_length + x] : 0xFC;
+  };
+
+  // --- a pose: nine cells of 64 bytes copied into the buffer not on the screen
+  const SLOT = i => N.frame_cells_slot0 + 0x4F * i;         // a cell for each frame, a table a slot
+  const cellAt = c => ((M[N.cell_page_table + c] + M[N.shape_direct]) & 255) << 8 | M[N.cell_lo_offsets + (c & 3)];
+  P.build_fighter_sprites = x => {
+    if (M[N.shape_direct]) { P.fighter_ptrs_direct(x); return; }
+    const y = M[N.sprite_buffer + x] ^= 1;
+    if (M[N.fighter_facing + x]) { P.build_fighter_sprites_mirror(x, y); return; }
+    let to = M[N.sprite_buf_hi + y] << 8 | M[N.sprite_buf_lo + y];
+    const preset = M[N.preset_addr_hi + y] << 8 | M[N.preset_addr_lo + y];
+    P.setWord(0x3942, preset);
+    for (let i = 0; i < 9; i++) M[N.build_ptr_0 + i] = M[preset + i];
+    for (let i = 0; i < 9; i++) {
+      const c = M[SLOT(i) + M[N.fighter_frame + x]];
+      if (!c) M[N.build_ptr_0 + i] = 0;                     // nothing there: the blank sprite
+      else {
+        const from = cellAt(c);
+        P.setWord(0x396C + 0x34 * i, from);                 // the address in the slot's LDA
+        P.count('cell');
+        M.copyWithin(to, from, from + 64);
+      }
+      if (i < 8) to += 64;
+    }
+    P.setWord(N.build_dst, to);
+    P.fighter_store_ptrs(x);
+  };
+  P.fighter_store_ptrs = x => {
+    for (let i = 0; i < 9; i++) M[N.fighter_ptr_r1c1 + 2 * i + x] = M[N.build_ptr_0 + i];
+    // the fourth row, a shadow or the lowest part of a pose, for the eight frames that have one
+    for (let y = 7; y >= 0; y--) {
+      if (M[N.row4_frames + y] !== M[N.fighter_frame + x]) continue;
+      if (M[N.fighter_facing + x]) y += 8;
+      M[N.fighter_row4_ptr_c1 + x] = M[N.row4_ptr_col0 + y];
+      M[N.fighter_row4_ptr_c2 + x] = M[N.row4_ptr_col1 + y];
+      M[N.fighter_row4_ptr_c3 + x] = M[N.row4_ptr_col2 + y];
+      return;
+    }
+  };
+  // the bull: its cells are the sprites' pointers as they stand
+  P.fighter_ptrs_direct = x => {
+    for (let i = 0; i < 9; i++) M[N.fighter_ptr_r1c1 + 2 * i + x] = M[SLOT(i) + M[N.fighter_frame + x]];
+  };
+  // Facing left: each row's cells in the other order, and each row of three bytes turned round,
+  // through a table that reverses a byte's four pixels. The three STAs' addresses are the buffer's
+  // two bytes back, as it is and two bytes on.
+  P.build_fighter_sprites_mirror = (x, y) => {
+    let to = M[N.sprite_buf_hi + y] << 8 | M[N.sprite_buf_lo + y];
+    const preset = M[N.preset_addr_hi + y] << 8 | M[N.preset_addr_lo + y];
+    P.setWord(0x3C00, preset);
+    for (let i = 0; i < 9; i++) M[N.build_ptr_0 + i] = M[preset + i];
+    M[N.build_save_x] = x;
+    [2, 1, 0, 5, 4, 3, 8, 7, 6].forEach((slot, i) => {
+      P.setWord(0x3E66, to - 2); P.setWord(0x3E70, to); P.setWord(0x3E7A, to + 2);
+      const c = M[SLOT(slot) + M[N.fighter_frame + x]];
+      if (c) P.copy_cell_mirrored(c); else M[N.build_ptr_0 + i] = 0;
+      to += 64;
+    });
+    P.fighter_store_ptrs(x);
+  };
+  P.copy_cell_mirrored = c => {
+    const from = cellAt(c), to = P.word(0x3E70);
+    for (const a of [0x3E60, 0x3E6A, 0x3E74]) P.setWord(a, from);
+    for (let i = 0; i < 63; i++) M[to + i - i % 3 + 2 - i % 3] = M[N.mirror_pairs + M[from + i]];
+  };
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-backdrop.js */
+// The four backdrops, unpacked over the bitmap and its colours ($17BB-$18E7, $1F1E-$1F5C).
+(function (root) {
+'use strict';
+const N = root.FistNames;
+root.FistGroups.backdrop = function (P) {
+  const M = P.M, io = P.io;
+  P.select_backdrop = () => {
+    io.vicWrite(0x15, 0x3F);
+    const b = M[N.stage] & 3;
+    if (b === M[N.backdrop_shown]) return;
+    M[N.backdrop_shown] = b;
+    M[0x2FEC] = 3;                                 // the background colour irq_line90_bitmap sets
+    P.clear_backdrop_bitmap();
+    P.unpack_backdrop_colours();
+    P.bitmap_unpack();
+    M[0x2FEC] = 1;
+  };
+  P.clear_backdrop_bitmap = () => {
+    for (let a = 0xE640; a < 0xF540; a += 256) { P.count('clear_page'); P.pace(); M.fill(0, a, a + 256); }
+    P.setWord(0x1F2E, 0xF540);
+  };
+  // Backwards from the end of the stream, whose length is its first word: a count below $80 and as
+  // many bytes, or $80 + a count and one byte for all of them; 0 ends it
+  P.bitmap_unpack = () => {
+    const head = P.word(N.backdrop_bitmap_ptrs + 2 * (M[N.stage] & 3));
+    P.setWord(N.unpack_src, head + P.word(head));
+    P.setWord(N.unpack_dst, 0xF53F);
+    for (;;) {
+      const c = M[P.word(N.unpack_src)];
+      if (!c) return;
+      if (c & 0x80) { P.unpack_bitmap_run(c & 0x7F); continue; }
+      M[N.unpack_count] = c;
+      P.unpack_dest_back(); P.unpack_src_back();
+      const s = P.word(N.unpack_src), d = P.word(N.unpack_dst);
+      P.count('unpack_literal'); P.count('unpack_byte', c);
+      for (let y = c; y; y--) M[d + y] = M[s + y];
+    }
+  };
+  P.unpack_bitmap_run = n => {
+    M[N.unpack_count] = 1; P.unpack_src_back();
+    M[N.unpack_count] = n; P.unpack_dest_back();
+    const v = M[P.word(N.unpack_src) + 1], d = P.word(N.unpack_dst);
+    P.count('unpack_run'); P.count('run_byte', n);
+    for (let y = n; y; y--) M[d + y] = v;
+  };
+  P.unpack_dest_back = () => P.setWord(N.unpack_dst, P.word(N.unpack_dst) - M[N.unpack_count]);
+  P.unpack_src_back = () => P.setWord(N.unpack_src, P.word(N.unpack_src) - M[N.unpack_count] - 1);
+
+  // The colours, as nybbles, in three passes: colour RAM, the screen's high nybbles, its low ones
+  P.unpack_backdrop_colours = () => {
+    P.setWord(N.colour_src, P.word(N.backdrop_colour_ptrs + 2 * (M[N.stage] & 3)));
+    M[N.colour_read_mask] = 0x0F;
+    for (const [mask, to] of [[0xF0, 0xD8C8], [0x0F, 0xCCC8], [0xF0, 0xCCC8]]) {
+      M[N.colour_write_mask] = mask;
+      P.setWord(N.unpack_dst, to);
+      P.unpack_nibble_pass();
+    }
+  };
+  P.unpack_nibble_pass = () => {
+    for (;;) {
+      const c = P.read_packed_nibble();
+      let n = c & 7;
+      if (!n) return;
+      if (n === c) while (n--) { P.read_packed_nibble(); P.write_packed_nibble(); }
+      else { P.read_packed_nibble(); while (n--) P.write_packed_nibble(); }
+    }
+  };
+  P.read_packed_nibble = () => {
+    const s = P.word(N.colour_src);
+    let v = M[s] & M[N.colour_read_mask], mask = 0xF0;
+    if (M[N.colour_read_mask] & 0x80) { v >>= 4; mask = 0x0F; P.setWord(N.colour_src, s + 1); }
+    M[N.colour_read_mask] = mask;
+    return M[N.colour_nybble] = v;
+  };
+  // the mask is the nybble of the destination kept
+  P.write_packed_nibble = () => {
+    const d = P.word(N.unpack_dst), mask = M[N.colour_write_mask];
+    M[N.colour_scratch] = P.rd(d) & mask;
+    P.wr(d, M[N.colour_scratch] | (mask & 0x80 ? M[N.colour_nybble] : (M[N.colour_nybble] << 4) & 255));
+    P.setWord(N.unpack_dst, d + 1);
+  };
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-bull.js */
+// The bull ($12F8-$1469): fighter 1's place taken by the bull, and one low punch to fell it.
+(function (root) {
+'use strict';
+const N = root.FistNames;
+root.FistGroups.bull = function (P) {
+  const M = P.M, io = P.io;
+  P.bull_round_player_step = () => {
+    M[N.shape_direct] = 0;
+    P.fighter_read_control(0);
+    P.fighter_remap_req7(0);
+    P.fighter_choose_move(0);
+    P.fighter_start_anim(0);
+    P.fighter_anim_ended(0);
+  };
+  P.bull_round_place_player = () => {
+    M[N.fighter_x] = 0x3E; M[N.fighter_y] = 0x50;
+    M[N.fighter_facing] = 0; M[N.anim_reverse] = 0; M[N.move_hold] = 0; M[N.anim_loaded] = 0;
+    M[N.anim_request] = 1; M[N.fighter_move] = 1;
+    P.fighter_animate(0);
+  };
+  const points = hundreds => { while (hundreds--) P.score_add_100(9); };
+  P.bull_round = function* () {
+    io.vicWrite(0x15, 0x3F);
+    P.bull_round_place_player();
+    M[N.spr012_fighter] = 1;
+    M[N.shape_direct] = 0x40;
+    M[N.fighter_y_f1] = 0x50; M[N.fighter_x_f1] = 0xB0;
+    M[N.anim_request_f1] = 0x1C;
+    P.store(N.speech_state, 0x7F);
+    M[N.knockdown_result] = 0; M[N.bull_state] = 0; M[N.anim_loaded_f1] = 0; M[N.anim_reverse_f1] = 0; M[N.fighter_facing_f1] = 0;
+    M[N.fighter_colour_f1] = 9;
+    P.fighter_animate(1);
+    do {
+      yield* P.beam(0x1368, 0xFD);
+      if (!M[N.bull_state]) P.bull_meets_player();
+      if (!M[N.knockdown_result]) P.bull_round_player_step();
+    } while (P.bull_round_bull_step());
+  };
+  // the part of the loop from $136C: the low punch as it lands, with the bull $19-$1D ahead, fells
+  // it; otherwise the bull floors a player within its reach
+  P.bull_meets_player = () => {
+    const d = (M[N.fighter_x_f1] - M[N.fighter_x]) & 255;
+    if (M[N.fighter_frame] === 0x0D && M[N.anim_new_step] && d >= 0x19 && d <= 0x1D) {
+      points(0x1E);
+      M[N.bull_state] = 0x80;
+      M[N.anim_request_f1] = 0x1D; M[N.anim_loaded_f1] = 0; M[N.anim_ended_f1] = 0;
+      return;
+    }
+    if (M[N.fighter_x_f1] < M[N.fighter_x]) return;
+    M[N.fighter_distance] = d;
+    const reach = M[N.bull_hit_reach + M[N.fighter_frame]];
+    if (reach & 0x80 || reach < d) return;
+    M[N.hit_state] = 0x16;
+    P.speech_say_1(1);
+    M[N.bull_state] = 1;
+  };
+  // 0 once the round is over
+  P.bull_round_bull_step = () => {
+    M[N.shape_direct] = 0x40;
+    P.fighter_animate(1);
+    if (M[N.bull_state] & 0x80) return M[N.anim_ended_f1] ^ 1;
+    if (!M[N.anim_ended_f1]) return 1;
+    let run = 0x1C;
+    switch (M[N.fighter_x_f1]) {                   // the charge, and two shorter ones at the left edge
+      case 0: M[N.fighter_x_f1] = 0x0C; run = 0x1E; break;
+      case 2: M[N.fighter_x_f1] = 0x0E; run = 0x1F; break;
+      case 1:                                      // gone by: 500 points if the player is still up
+        P.store(N.mux_b_x, 0);
+        if (!M[N.hit_state] && !M[N.knockdown_result]) points(5);
+        return 0;
+    }
+    M[N.anim_request_f1] = run; M[N.anim_loaded_f1] = 0;
+    if (P.irqByte(N.speech_state)) P.speech_say_3(1);
+    return 1;
+  };
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-fighters.js */
+// The fighters: the controls, what each control makes of the move under way, the automatic block,
+// the hit test and what a blow does ($2808-$2D61). x is the fighter, 0 or 1; opponent the other.
+(function (root) {
+'use strict';
+const N = root.FistNames;
+root.FistGroups.fighters = function (P) {
+  const M = P.M, io = P.io;
+  const other = () => M[N.opponent];
+  // how far a is ahead of b, modulo 256
+  const ahead = (a, b) => (M[N.fighter_x + a] - M[N.fighter_x + b]) & 255;
+  const LOW = m => m === 0x0A || m === 0x10;                // the sweeps
+  P.fighter_update = function* (x) {
+    P.fighter_hit_test(x);
+    P.fighter_read_control(x);
+    P.fighter_auto_block(x);
+    P.fighter_choose_move(x);
+    P.fighter_start_anim(x);
+    P.fighter_anim_ended(x);
+    // the sprites that touched since the last look: clear, and a striking fighter comes to the front
+    yield { cp: 0x281D };
+    if (io.vicRead(0x1E) & 7) return;
+    const m = M[N.fighter_move + x];
+    if (m === 0x11) M[N.spr012_fighter] = other();
+    else if (M[N.move_is_blow + m]) M[N.spr012_fighter] = x;
+  };
+  P.fighter_read_control = x => {
+    if (M[N.hit_state + x]) M[N.move_request + x] = M[N.hit_state + x];
+    else if (M[N.is_computer + x]) P.ai_think(x);
+    else if (M[N.keyboard_mode]) P.key_read(x);
+    else P.joy_read(x);
+  };
+  P.joy_read = x => { io.ciaWrite(2, 0); P.joy_to_move(x, io.ciaRead(x) & 0x1F); };
+  // the five port bits, left and right swapped for a fighter facing left, as a move
+  P.joy_to_move = (x, bits) => {
+    if (M[N.fighter_facing + x] && (bits & 0x0C) !== 0x0C) bits ^= 0x0C;
+    M[N.move_request + x] = M[N.joy_move_table + bits];
+  };
+  P.key_read = x => {
+    io.ciaWrite(2, 0xFF); io.ciaWrite(3, 0);
+    const dir = x ? (P.key_fire_p2(), P.key_dir_p2()) : (P.key_fire_p1(), P.key_dir_p1());
+    P.joy_to_move(x, dir + M[N.key_fire]);
+  };
+  const row = v => { io.ciaWrite(0, v); return io.ciaRead(1); };
+  P.key_fire_p1 = () => { M[N.key_fire] = (row(0xFD) & 0xA0) === 0xA0 ? 0x10 : 0; };          // S, left SHIFT
+  P.key_dir_p1 = () => {
+    if (!(row(0x7F) & 0x40)) return 0x0A;                                                     // Q
+    let v = M[N.key_scratch] = row(0xFD);
+    if (!(v & 0x40)) return 0x06;                                                             // E
+    if (!(v & 0x10)) return 0x09;                                                             // Z
+    if (!(v & 0x02)) return 0x0E;                                                             // W
+    v = M[N.key_scratch] = row(0xFB);
+    if (!(v & 0x10)) return 0x05;                                                             // C
+    if (!(v & 0x80)) return 0x0D;                                                             // X
+    if (!(v & 0x04)) return 0x07;                                                             // D
+    return row(0xFD) & 0x04 ? 0x0F : 0x0B;                                                    // A
+  };
+  P.key_fire_p2 = () => { M[N.key_fire] = !(row(0xBF) & 0x10) || !(row(0xDF) & 0x20) ? 0 : 0x10; };   // right SHIFT, :
+  P.key_dir_p2 = () => {
+    let v = M[N.key_scratch] = row(0xBF);
+    if (!(v & 0x80)) return 0x05;                                                             // /
+    if (!(v & 0x02)) return 0x06;                                                             // *
+    v = M[N.key_scratch] = row(0xDF);
+    if (!(v & 0x02)) return 0x0A;                                                             // P
+    if (!(v & 0x40)) return 0x0E;                                                             // @
+    if (!(v & 0x80)) return 0x09;                                                             // ,
+    if (!(v & 0x10)) return 0x0D;                                                             // .
+    if (!(v & 0x04)) return 0x0B;                                                             // L
+    return row(0xBF) & 0x04 ? 0x0F : 0x07;                                                    // ;
+  };
+
+  // The move asked for (move_request) against the one under way
+  P.fighter_choose_move = x => {
+    const want = M[N.move_request + x], m = M[N.fighter_move + x], hold = N.move_hold + x;
+    const take = v => { M[N.fighter_move + x] = v; };
+    if (want === 0x1A || want === 0x1B || want === 0x16) {  // a fall, eight passes after the blow
+      if (M[N.reaction_delay + x]) { M[N.reaction_delay + x]--; M[hold] = 1; return; }
+      take(want);
+      M[N.fighter_y + x] = 0x50; M[hold] = 0; M[N.anim_reverse + x] = 0;
+      if (M[N.anim_new_step + x] && (M[N.fighter_frame + x] === 0x2C || M[N.fighter_frame + x] === 0x28)) P.speech_say_3(x);
+      return;
+    }
+    if (want === m) return;
+    if (m === 1) { take(want === 0x11 ? 0x12 : want === 7 || LOW(want) ? 4 : want); return; }   // from standing
+    if (LOW(want) || want === 7) {                          // the low blows, from a held crouch
+      if (m === 4) { if (M[hold]) take(want); }
+      else if (m === 0x12) M[N.anim_reverse + x] = 1;
+      return;
+    }
+    if (m === 0x12 && want === 0x11) { if (M[hold]) take(want); return; }   // the spinning kick, from a held turn
+    if (m === 0x11 && M[hold]) {
+      take(0x15);
+      M[N.anim_reverse + x] = 1; M[N.fighter_flag_67 + x] = 0; M[N.anim_loaded + x] = 0; M[hold] = 0;
+      return;
+    }
+    const kind = M[N.move_end_kind + m];
+    M[hold] = 0;
+    if (kind & 0x80) take(want === 0x11 ? 0x12 : want);     // walking: straight to the new move
+    else if (!kind) M[N.anim_reverse + x] = 1;              // a held pose: back out of it
+  };
+  P.fighter_anim_ended = x => {
+    if (!M[N.anim_ended + x]) return;
+    M[N.anim_ended + x] = 0;
+    if (M[N.hit_state + x]) { M[N.knockdown_result] = M[N.hit_state + x]; return; }
+    const m = M[N.fighter_move + x];
+    if (!M[N.anim_reverse + x]) {
+      if (!M[N.move_end_kind + m]) { M[N.move_hold + x] = 1; return; }
+      M[N.fighter_move + x] = 1; M[N.ai_chosen_move + x] = 1;
+      M[N.fighter_flag_67 + x] = 0; M[N.anim_loaded + x] = 0;
+      return;
+    }
+    if (m === 0x11) M[N.fighter_facing + x] ^= 1;
+    M[N.anim_reverse + x] = 0; M[N.move_hold + x] = 0; M[N.fighter_flag_67 + x] = 0; M[N.anim_loaded + x] = 0;
+    if (LOW(m) || m === 7) {                                // back to the crouch, at its last step
+      M[N.fighter_move + x] = 4; M[N.anim_request + x] = 4;
+      P.anim_start(x);
+      M[N.anim_offset + x] = 8;
+    } else M[N.fighter_move + x] = 1;
+  };
+  // pulling back while a blow is in reach becomes the block that answers it
+  P.fighter_auto_block = x => {
+    if (M[N.move_request + x] !== 3) { P.fighter_remap_req7(x); return; }
+    const m = M[N.fighter_move + x], o = other();
+    if (m === 0x13 || m === 0x14) { M[N.move_request + x] = m; return; }
+    if (M[N.anim_reverse + o] || M[N.move_hold + o]) return;
+    const blow = M[N.fighter_move + o];
+    if (LOW(blow) || !M[N.move_is_blow + blow] || !P.blow_in_reach(x)) return;
+    M[N.move_request + x] = M[N.move_block_answer + blow];
+  };
+  // down-forward is the low punch 7 from a crouch, the middle punch $18 from anything else
+  P.fighter_remap_req7 = x => {
+    const m = M[N.fighter_move + x];
+    if (M[N.move_request + x] === 7 && m !== 4 && m !== 7) M[N.move_request + x] = 0x18;
+  };
+  P.fighter_start_anim = x => {
+    const m = M[N.fighter_move + x];
+    if (m !== M[N.anim_loaded + x]) {
+      M[N.anim_request + x] = m;
+      if (M[N.move_is_blow + m]) P.speech_say_2(x);
+      M[N.anim_loaded + x] = 0; M[N.move_hold + x] = 0;
+    } else M[N.anim_request + x] = M[N.move_hold + x] ? 0 : m;
+    P.fighter_animate(x);
+  };
+
+  // --- blows
+  P.fighter_hit_test = x => {
+    const m = M[N.fighter_move + x];
+    if (M[N.move_is_blow + m] && M[N.anim_new_step + x] && !M[N.anim_reverse + x] && !M[N.move_hold + x] &&
+      M[N.move_strike_frame + m] === M[N.fighter_frame + x]) P.fighter_grade_blow(x);
+  };
+  // The fighters' distance against the reach profile of the blow, for the defender's frame: at the
+  // aim or a little nearer a whole point, nearer still a half
+  P.fighter_grade_blow = x => {
+    const m = M[N.fighter_move + x], o = other(), same = M[N.fighter_facing + x] === M[N.fighter_facing + o];
+    P.setWord(N.reach_ptr, P.word((same ? N.move_reach_ptr_same_facing : N.move_reach_ptr_facing) + 2 * m));
+    const reach = M[P.word(N.reach_ptr) + M[N.fighter_frame + o]];
+    if (reach === 0x80) return;                             // that frame cannot be hit
+    const aim = M[N.reach_aim] = (reach + 0x80) & 255;
+    const d = !M[N.fighter_facing + x] !== same ? ahead(o, x) : ahead(x, o);
+    const at = M[N.fighter_distance] = (d + 0x80) & 255;
+    const whole = M[N.move_full_window + m], half = M[N.move_half_window + m];
+    if (at === aim) { P.blow_whole_point(x); return; }
+    if (!M[N.move_reach_reversed + m] !== same) {
+      if (at > aim) return;
+      if (((at + whole) & 255) >= aim) P.blow_whole_point(x);
+      else if (((at + half) & 255) >= aim) P.blow_half_point(x);
+    } else {
+      if (at < aim) return;
+      if (((at - whole) & 255) < aim) P.blow_whole_point(x);
+      else if (((at - half) & 255) < aim) P.blow_half_point(x);
+    }
+  };
+  P.blow_whole_point = x => {
+    M[N.blow_value + x] = 2;
+    if (M[N.players_minus_one] === 1) P.draw_whole_yinyang(M[N.yinyang_column + x]);
+    P.blow_reaction(x);
+  };
+  P.blow_half_point = x => {
+    M[N.blow_value + x] = 1;
+    if (M[N.players_minus_one] === 1) P.draw_half_yinyang(M[N.yinyang_column + x]);
+    P.blow_reaction(x);
+  };
+  // the fall the defender takes, and his cry
+  P.blow_reaction = x => {
+    const m = M[N.fighter_move + x], o = other();
+    M[N.scoring_move] = m;
+    // the game crashes here if CIA 2's timer A was ever started; nothing in it starts the timer
+    if (io.cia2Read(14)) throw new Error('CIA 2 timer A is running, which crashes the game at $2CAE');
+    const same = M[N.fighter_facing + x] === M[N.fighter_facing + o];
+    if (!M[N.move_reach_reversed + m] === same) { M[N.hit_state + o] = 0x1A; P.speech_say_1(x); }   // on his back
+    else if (!same && (m === 0x18 || m === 7 || m === 0x0C)) { M[N.hit_state + o] = 0x1B; P.speech_say_1(x); }
+    else { M[N.hit_state + o] = 0x16; P.speech_say_0(x); }
+  };
+  // is the opponent's blow near enough, and from the front, for x to block it?
+  P.blow_in_reach = x => {
+    const o = other(), same = M[N.fighter_facing + x] === M[N.fighter_facing + o];
+    const d = M[N.fighter_distance] = !M[N.fighter_facing + x] !== same ? ahead(o, x) : ahead(x, o);
+    const back = M[N.move_reach_reversed + M[N.fighter_move + o]] !== 0;
+    return same ? back && d >= 3 && d < 0x20 : !back && (d >= 0xEF || d < 0x14);
+  };
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-flow.js */
+// Set-up, the title loop, the three kinds of game, the exchange loop, the judge ($18E8-$1FF9).
+(function (root) {
+'use strict';
+const N = root.FistNames;
+root.FistGroups.flow = function (P) {
+  const M = P.M, io = P.io;
+  const NOVICE_X = 0x19;
+  // The whole program, from the hand-over ($1AED): F5 comes back to main_loop from anywhere
+  P.main = function* () {
+    P.machine_setup();
+    for (;;) {
+      try { yield* P.main_loop(); } catch (e) { if (!P.isJump(e)) throw e; }
+    }
+  };
+  P.machine_setup = () => {
+    P.sei();
+    M[N.speech_off] = 0; M[N.song] = 0; M[N.spr012_fighter] = 0; M[N.shape_direct] = 0; M[N.keyboard_mode] = 0;
+    P.install_vectors();
+    for (let i = 0; i < 0x200; i++) M[N.speech_period_lo + i] = M[0xC700 + i];
+    P.setup_vic();
+    M[N.random_frame] = 0x53;
+    M[N.backdrop_shown] = 1;
+  };
+  P.colour_panel_rows = () => { for (let i = 0; i < 0xC8; i++) io.colourWrite(i, 6); };
+  P.clear_panel_rows = () => { M.fill(0x20, 0xCC00, 0xCCC8); };
+  // the floor, rows 17-24: every colour yellow
+  P.colour_floor_rows = () => {
+    for (let i = 0; i < 256; i++) { io.colourWrite(0x2A8 + i, 7); io.colourWrite(0x300 + i, 7); }
+    M.fill(0x77, 0xCEA8, 0xD000);
+  };
+  P.install_vectors = () => {
+    M[N.cpu_port] = 7;
+    io.ciaWrite(13, 0x7F);
+    io.vicWrite(0x1A, 1);
+    M[N.cpu_port] = 5;
+    P.vector(0x31F2);
+    P.setWord(0xFFFC, 0x1990);
+    io.cia2Write(13, 0x7F);
+    P.setWord(0xFFFA, 0x2FF2);
+    io.cia2Write(13, 0x82);
+    io.cia2Write(6, 0xBC); io.cia2Write(7, 0x16);
+    io.ciaWrite(2, 0);
+  };
+  P.clear_sprite_block0 = () => { M.fill(0, 0xC000, 0xC03F); };
+  P.setup_vic = () => {
+    io.cia2Write(0, 0);
+    io.vicWrite(0x18, 0x38);
+    P.clear_sprite_block0();
+    io.vicWrite(0x21, 1); io.vicWrite(0x20, 3);
+    M[N.panel_bg] = 3;
+    io.vicWrite(0x11, 0x3B); io.vicWrite(0x12, 0xFF); io.vicWrite(0x16, 0x18);
+    io.vicWrite(0x25, 0); io.vicWrite(0x26, 0x0A);
+    M[N.fighter_colour] = 1; M[N.fighter_colour_f1] = 2;
+    io.vicWrite(0x1C, 0xFF); io.vicWrite(0x15, 0x3F);
+    P.colour_floor_rows(); P.colour_panel_rows(); P.clear_panel_rows();
+    io.vicWrite(0x1B, 0); io.vicWrite(0x22, 0); io.vicWrite(0x23, 1);
+    // the cells the yin-yang symbols are drawn in, multicolour
+    for (const i of [3, 4, 6, 7, 0x2B, 0x2C, 0x2E, 0x2F, 0x20, 0x21, 0x23, 0x24, 0x48, 0x49, 0x4B, 0x4C]) io.colourWrite(i, 0x0E);
+  };
+
+  // --- the exchange: from the bow until a fighter is down, the clock runs out or fire is pressed
+  P.init_exchange = () => {
+    M[N.fighter_x] = 0x3E; M[N.fighter_x_f1] = 0x5A;
+    M[N.fighter_y] = 0x50; M[N.fighter_y_f1] = 0x50;
+    M[N.anim_reverse] = 0; M[N.anim_reverse_f1] = 0;
+    M[N.fighter_facing] = 0; M[N.fighter_facing_f1] = 1;
+    M[N.anim_request] = 0x17; M[N.anim_request_f1] = 0x17;
+    M[N.anim_loaded] = 0; M[N.anim_loaded_f1] = 0;
+    M[N.knockdown_result] = 0;
+    P.init_fighter_state(0); P.init_fighter_state(1);
+    M[N.sprite_buffer] = 0; M[N.sprite_buffer_f1] = 2;
+    M[N.fighter_colour_f1] = 2;
+    M[N.reaction_delay] = 8; M[N.reaction_delay_f1] = 8;
+    P.ai_level_setup(0); P.ai_level_setup(1);
+  };
+  P.init_fighter_state = x => {
+    M[N.hit_state + x] = 0; M[N.fighter_flag_67 + x] = 0; M[N.move_hold + x] = 0;
+    M[N.fighter_move + x] = 0x17;
+  };
+  // Returns A as the game leaves it: bit 7 set when the player stopped the demonstration, the
+  // reaction of the fighter floored, or 1 when the clock ran out
+  P.run_exchange = function* () {
+    M[N.shape_direct] = 0;
+    P.init_exchange();
+    P.fighter_animate(0); P.fighter_animate(1);
+    P.cli();
+    io.vicWrite(0x15, io.vicRead(0x15) | 0x3F);
+    do {
+      yield* P.beam(0x1A9D, 0xFD);
+      M[N.opponent] = 0;
+      yield { cp: 0x1AA3 };
+      yield* P.fighter_update(1);
+      M[N.opponent] = 1;
+      yield* P.fighter_update(0);
+      P.step_random();
+      const key = P.poll_function_keys();
+      if (key & 0x80) return key;
+      if (M[N.knockdown_result]) return M[N.knockdown_result];
+      if (!M[N.hit_state] && !M[N.hit_state_f1] && M[N.fighter_move] !== 0x17) P.bout_clock_tick();
+    } while (!M[N.time_up]);
+    // time: both stand to attention where they are
+    M[N.fighter_frame] = 0x37; M[N.fighter_frame_f1] = 0x37;
+    M[N.fighter_y] = 0x50; M[N.fighter_y_f1] = 0x50;
+    M[N.fighter_spr_y] = 0xA0; M[N.fighter_spr_y_f1] = 0xA0;
+    P.build_fighter_sprites(0); P.build_fighter_sprites(1);
+    return 1;
+  };
+  const lfsr = v => ((v << 1) & 255) ^ (v & 0x80 ? 0x1D : 0);
+  P.step_random = () => { M[N.random_frame] = lfsr(M[N.random_frame]); };
+  // the computer's random numbers; P.rc, the carry its shift leaves, which two callers add
+  P.random_next = () => { P.rc = M[N.random_state] >> 7; return M[N.random_state] = lfsr(M[N.random_state]); };
+
+  const start_bout_clock = () => {
+    M[N.clock_frames] = 0x32; M[N.clock_seconds] = 0x1E; M[N.time_up] = 0;
+    P.bout_clock_reset();
+    P.select_backdrop();
+  };
+  const clear_halves = () => {
+    M[N.halves] = 0; M[N.halves_f1] = 0; M[N.bout_points] = 0; M[N.bout_points_f1] = 0;
+    P.clear_yinyang(0); P.clear_yinyang(0x1D);
+  };
+  const one_landed = () => ((M[N.hit_state] ^ M[N.hit_state_f1]) & 0x10) !== 0;
+
+  // --- two players: four bouts, one a backdrop, on points
+  P.two_player_game = function* () {
+    M[N.stage] = 0; M[N.is_computer] = 0; M[N.is_computer_f1] = 0;
+    P.panel_clear_labels(); P.panel_clear_rank();
+    P.clear_yinyang(0); P.clear_yinyang(0x1D);
+    M[N.game_running] = 1;
+    P.clear_score_field(9); P.clear_score_field(0x19);
+    M[N.song] = 3;
+    for (;;) {
+      start_bout_clock();
+      const a = yield* P.two_player_bout();
+      if (a & 0x80) return a;
+      M[N.stage] = (M[N.stage] + 1) & 255;
+      if (M[N.stage] === 4) break;
+      yield* P.wait_6x_frames(0x0F);
+    }
+    M[N.stage]--;
+    let x = P.compare_scores();
+    if (x & 0x80) { yield* P.play_both_end_animations(); x = 0; }
+    else { P.show_judge_decision(x); yield* P.play_end_animation(x); }
+    P.hiscore_update(x);
+    yield* P.wait_6x_frames(0x14);
+    return 0;
+  };
+  P.two_player_bout = function* () {
+    for (;;) {
+      const a = yield* P.run_exchange();
+      if (a & 0x80) return a;
+      if (one_landed()) P.score_add_award(M[N.hit_state] ? NOVICE_X : 9);
+      P.clear_yinyang(0); P.clear_yinyang(0x1D);
+      if (M[N.time_up]) return M[N.time_up];
+    }
+  };
+
+  // --- one player: two bouts to a rank, the bull after every fourth backdrop
+  P.one_player_game = function* () {
+    M[N.rank_text_col] = 0; M[N.stage] = 0; M[N.is_computer] = 0; M[N.fighter_level_f1] = 0;
+    P.panel_clear_labels(); P.panel_clear_rank();
+    M[N.is_computer_f1] = 1; M[N.game_running] = 1;
+    M[N.wins_to_rank] = 2;
+    P.clear_score_field(9); P.clear_score_field(0x19);
+    M[0xCC2D + 0x19] = 0x20;                       // player 2 has no score: its nought goes too
+    M[N.random_state] = M[N.random_frame];
+    P.setWord(N.text_ptr, 0xCCA0);
+    M[N.hiscore_rank] = 0;
+    P.rank_text_draw(0);
+    M[N.song] = 2;
+    for (;;) {
+      clear_halves();
+      start_bout_clock();
+      const a = yield* P.one_player_bout();
+      if (a === 0x81) { yield* P.play_both_end_animations(); continue; }
+      if (a & 0x80 || a === 0) break;
+      M[N.wins_to_rank]--;
+      if (M[N.wins_to_rank]) continue;
+      M[N.wins_to_rank] = 2;
+      if ((M[N.stage] & 3) === 3) yield* P.bull_round();
+      if (M[N.stage] >= 0x0A) { P.rank_past_tenth_dan(); continue; }
+      M[N.fighter_level_f1]++; M[N.stage]++;
+      P.setWord(N.text_ptr, 0xCCA0);
+      const rank = M[N.level_rank_table + M[N.fighter_level_f1]];
+      M[N.hiscore_rank] = rank;
+      P.rank_text_draw(rank);
+    }
+    P.hiscore_update(0);
+    P.panel_show_hiscore();
+    return 0;
+  };
+  P.rank_past_tenth_dan = () => {
+    M[N.stage]++;
+    M[N.stage] = (M[N.stage] & 3) | 0x20;
+    M[N.fighter_level_f1] = (P.random_next() & 3) + 7;
+  };
+  // Returns 1 for a bout won, 0 for one lost, $81 for a tie, or bit 7 alone as run_exchange does
+  P.one_player_bout = function* () {
+    const won = function* () { yield* P.play_end_animation(0); yield* P.time_bonus_count(); return 1; };
+    const lost = function* () { yield* P.play_end_animation(1); return 0; };
+    do {
+      const a = yield* P.run_exchange();
+      if (a & 0x80) return a;
+      if (one_landed()) {
+        if (M[N.hit_state]) { P.bout_points_add(1); if (P.add_yinyang(1)) return yield* lost(); }
+        else { P.score_add_award(9); P.bout_points_add(0); if (P.add_yinyang(0)) return yield* won(); }
+      }
+    } while (!M[N.time_up]);
+    let d = M[N.halves] - M[N.halves_f1];
+    if (d === 0) d = M[N.bout_points] - M[N.bout_points_f1];
+    if (d === 0) return 0x81;
+    P.show_judge_decision(d > 0 ? 0 : 1);
+    return d > 0 ? yield* won() : yield* lost();
+  };
+
+  // --- the demonstration: two computer fighters, a bout on each backdrop
+  P.attract_mode = function* () {
+    M[N.stage] = 0;
+    M[N.random_state] = M[N.random_frame];
+    M[N.fighter_level] = (P.random_next() & 7) + 3 + P.rc;
+    M[N.fighter_level_f1] = (P.random_next() & 7) + 3 + P.rc;
+    P.panel_clear_rank(); P.panel_show_demo();
+    M[N.is_computer] = 1; M[N.is_computer_f1] = 1;
+    M[N.song] = 1;
+    M[0x04F0] = 0xFF;                              // the end of pattern 4 of the title tune
+    do {
+      clear_halves();
+      start_bout_clock();
+      const a = yield* P.demo_bout();
+      if (a & 0x80) return a;
+      M[N.stage]++;
+    } while (M[N.stage] !== 4);
+    return 4;
+  };
+  P.demo_bout = function* () {
+    do {
+      const a = yield* P.run_exchange();
+      if (a & 0x80) return a;
+      if (one_landed()) {
+        const x = M[N.hit_state] ? 1 : 0;
+        if (P.add_yinyang(x)) { yield* P.play_end_animation(x); return 0; }
+      }
+    } while (!M[N.time_up]);
+    return 0;
+  };
+
+  // --- the yin-yang symbols: x's halves go up by the blow's, and the panel shows them, the first
+  // whole one outermost. True when four halves win the bout
+  P.add_yinyang = x => {
+    const n = M[N.halves + x] = (M[N.halves + x] + M[N.blow_value + x]) & 255;
+    const first = x ? 0x1D : 3, second = x ? 0x20 : 0;
+    if (n === 1) P.draw_half_yinyang(first);
+    else {
+      P.draw_whole_yinyang(first);
+      if (n === 3) P.draw_half_yinyang(second);
+      else if (n !== 2) P.draw_whole_yinyang(second);
+    }
+    return n >= 4;
+  };
+  const symbol = (y, c) => { M[0xCC03 + y] = c; M[0xCC04 + y] = c + 1; M[0xCC2B + y] = c + 2; M[0xCC2C + y] = c + 3; };
+  P.draw_whole_yinyang = y => symbol(y, 0x21);
+  P.draw_half_yinyang = y => symbol(y, 0x25);
+  P.clear_yinyang = y => { for (const a of [3, 4, 6, 7]) { M[0xCC00 + a + y] = 0x20; M[0xCC28 + a + y] = 0x20; } };
+
+  // --- the bows at a bout's end
+  P.reset_fighter_pose = x => {
+    M[N.anim_request + x] = 0x19; M[N.fighter_y + x] = 0x50;
+    M[N.anim_loaded + x] = 0; M[N.anim_reverse + x] = 0;
+  };
+  P.play_end_animation = function* (x) {
+    P.reset_fighter_pose(x);
+    do {
+      P.fighter_animate(x);
+      yield* P.beam(0x1E3F, 0xFE);
+    } while (!M[N.anim_ended + x]);
+  };
+  P.play_both_end_animations = function* () {
+    P.reset_fighter_pose(0); P.reset_fighter_pose(1);
+    do {
+      P.fighter_animate(0); P.fighter_animate(1);
+      yield* P.beam(0x1E5F, 0xFE);
+    } while (!M[N.anim_ended_f1]);
+  };
+
+  // --- the function keys, once a pass: $80 to start a game from the demonstration, else 0
+  P.poll_function_keys = () => {
+    io.ciaWrite(2, 0xFF); io.ciaWrite(3, 0); io.ciaWrite(0, 0xFE);
+    const row = io.ciaRead(1);
+    if (row !== M[N.last_key_row]) {
+      M[N.last_key_row] = row;
+      const idle = !M[N.game_running];
+      if (row === 0xEF) { if (idle) return 0x80; }                       // F1
+      else if (row === 0xDF) {                                           // F3
+        if (idle) {
+          M[N.players_minus_one]++;
+          if (M[N.players_minus_one] === 2) M[N.players_minus_one] = 0;
+          P.panel_show_players(); P.panel_show_hiscore();
+        }
+        return 0;
+      } else if (row === 0xBF) throw P.jump('main_loop');                // F5
+      else if (row === 0xF7) {                                           // F7
+        if (idle) { M[N.keyboard_mode] ^= 1; P.panel_show_controls(); }
+        return 0;
+      } else if (row === 0xFE) {                                         // DEL
+        if (idle) M[N.speech_off] ^= 1;
+        return 0;
+      }
+    }
+    return !M[N.game_running] && !(io.ciaRead(0) & 0x10) ? 0x80 : 0;     // fire on port 2
+  };
+  P.main_loop = function* () {
+    M[N.players_minus_one] = 0;
+    for (;;) {
+      P.panel_show_hiscore(); P.panel_show_players(); P.panel_show_controls();
+      M[N.game_running] = 0;
+      P.clear_score_field(9); P.clear_score_field(0x19);
+      if (!((yield* P.attract_mode()) & 0x80)) continue;
+      if (M[N.players_minus_one] === 0) {
+        yield* P.one_player_game();
+        yield* P.hiscore_after_game();
+        P.clear_top_rows();
+      } else while ((yield* P.two_player_game()) & 0x80);
+    }
+  };
+
+  // --- the judge: sprites 6 and 7 over the judge drawn into the backdrop, his flag in the
+  // winner's colour
+  P.show_judge_decision = x => {
+    const rd = r => io.vicRead(r), wr = (r, v) => io.vicWrite(r, v & 255);
+    wr(0x2D, 0x0C); wr(0x2E, x + 1);
+    M[0xCFFF] = 0x51;
+    const y = M[N.stage] & 3;
+    M[0xCFFE] = M[N.judge_sprite_ptrs + y];
+    wr(0x0C, M[N.judge_x_lo + y]);
+    wr(0x10, (rd(0x10) & 0x3F) | M[N.scene_sprite67_xmsb + y]);
+    wr(0x0D, M[N.scene_sprite6_y + y]);
+    if (M[0xCFFE] === 0x5C) { wr(0x0E, rd(0x0C) - 2); wr(0x0F, rd(0x0D) + 6); }
+    else { wr(0x0E, rd(0x0C) + 4); wr(0x0F, rd(0x0D)); }
+    wr(0x15, rd(0x15) | 0xC0);
+  };
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-irq.js */
+// The raster interrupts ($2D62-$3119, $31F2-$37BC): six sprites used again down the picture for
+// two fighters of three by three, with a fourth row on line $DA; the bitmap's top edge; the panel
+// and the music at the bottom.
+(function (root) {
+'use strict';
+const N = root.FistNames;
+root.FistGroups.irq = function (P) {
+  const M = P.M, io = P.io;
+  const vic = (r, v) => io.vicWrite(r, v);
+  const A = [0, 1, 2], B = [3, 4, 5], BOTH = [0, 1, 2, 3, 4, 5];
+  const PTR = 0xCFF8;
+  P.vector = a => { M[0xFFFE] = a & 255; M[0xFFFF] = a >> 8; };
+  // The address the game's STAs hold are the handlers' own operands: the port keeps its numbers in
+  // the same bytes. [y operand, line operand, next handler's low and high, the sprites' pointers]
+  // The cycles: LDA # 2, STA of a chip, a pointer or the vector 4, its write on the last of them;
+  // PLA and RTI 10
+  const t = P.tick, END = 10;
+  const setY = (sprites, v) => { if (sprites.length) t(2); for (const s of sprites) { t(4); vic(1 + 2 * s, v); } };
+  const setPtrs = (sprites, ops) => sprites.forEach((s, i) => { t(6); M[PTR + s] = M[ops[i]]; });
+  const ack = line => { t(6); vic(0x19, 1); t(6); vic(0x12, M[line]); };
+  const next = (line, lo, hi) => { ack(line); t(12); M[0xFFFE] = M[lo]; M[0xFFFF] = M[hi]; };
+  const nextIs = (line, at) => { t(6); vic(0x19, 1); t(6); vic(0x12, line); t(12); P.vector(at); };
+  const untilLine = line => { t(2); for (;;) { t(4); if (io.vicRead(0x12) === line) break; t(3); } t(2); };
+  // An interrupt, by its handler's name: seven cycles to take it and BIT $DC0D. The speech goes
+  // first if its timer has run out, with the other interrupts let in
+  P.interrupt = name => {
+    t(11);
+    if (io.ciaRead(13) & 0x80) { t(4); P.cli(); t(3); P.speech_irq(); } else P[name]();
+  };
+
+  // one row of one fighter
+  const row = (sprites, y, line, lo, hi, ptrs) => () => {
+    t(6);                                          // BPL, PHA
+    setY(sprites, M[y]);
+    ack(line);
+    t(sprites === B ? 8 : 6); M[0xFFFE] = M[lo];   // a NOP more for sprites 3-5
+    setPtrs(sprites, ptrs);
+    t(6); M[0xFFFF] = M[hi];
+    t(END);
+  };
+  P.irq_spr012_row2 = row(A, 0x2D6D, 0x2D7D, 0x2D82, 0x2D96, [0x2D87, 0x2D8C, 0x2D91]);
+  P.irq_spr012_row3 = row(A, 0x2DA7, 0x2DB7, 0x2DBC, 0x2DD0, [0x2DC1, 0x2DC6, 0x2DCB]);
+  P.irq_spr345_row2 = row(B, 0x2DE1, 0x2DF1, 0x2DF6, 0x2E0B, [0x2DFC, 0x2E01, 0x2E06]);
+  P.irq_spr345_row3 = row(B, 0x2E1C, 0x2E2C, 0x2E31, 0x2E46, [0x2E37, 0x2E3C, 0x2E41]);
+  // both fighters' rows on the same lines
+  const both = (wait, y, line, lo, hi, ptrs) => () => {
+    t(6);
+    untilLine(M[wait]);
+    setY(BOTH, M[y]);
+    ack(line);
+    t(4);                                          // two NOPs
+    setPtrs(BOTH, ptrs);
+    t(12); M[0xFFFE] = M[lo]; M[0xFFFF] = M[hi];
+    t(END);
+  };
+  P.irq_all_row2 = both(0x2E57, 0x2E5E, 0x2E77, 0x2E9C, 0x2EA1, [0x2E7E, 0x2E83, 0x2E88, 0x2E8D, 0x2E92, 0x2E97]);
+  P.irq_all_row3 = both(0x2EB2, 0x2EB9, 0x2ED2, 0x2EF7, 0x2EFC, [0x2ED9, 0x2EDE, 0x2EE3, 0x2EE8, 0x2EED, 0x2EF2]);
+  // one fighter's second row a line above the other's third
+  P.irq_spr345_row2_spr012_row3 = () => {
+    t(6);
+    setY(B, M[0x2F0D]); setY(A, M[0x2F18]);
+    next(0x2F28, 0x2F2D, 0x2F32);
+    setPtrs(B, [0x2F37, 0x2F3C, 0x2F41]); t(6); setPtrs(A, [0x2F49, 0x2F4E, 0x2F53]);
+    t(END);
+  };
+  P.irq_spr012_row2_spr345_row3 = () => {
+    t(6);
+    setY(A, M[0x2F64]); setY(B, M[0x2F6F]);
+    next(0x2F7F, 0x2F84, 0x2F89);
+    setPtrs(A, [0x2F8E, 0x2F93, 0x2F98]); t(6); setPtrs(B, [0x2FA0, 0x2FA5, 0x2FAA]);
+    t(END);
+  };
+  // the fourth row, or none, then the bottom of the picture
+  const row4 = (sprites, ptrs) => () => {
+    t(6);
+    setY(sprites, 0xDA);
+    setPtrs(sprites, ptrs);
+    nextIs(0xFF, 0x30E5);
+    t(END);
+  };
+  P.irq_shadow_spr012 = row4(A, [0x3015, 0x301A, 0x301F]);
+  P.irq_row4_back = row4(B, [0x304F, 0x3054, 0x3059]);
+  P.irq_row4_both = row4(BOTH, [0x3092, 0x3097, 0x309C, 0x30A1, 0x30A6, 0x30AB]);
+  P.irq_row4_none = row4([], []);
+  // line 90: the bitmap on under the panel, and CIA 2's timer started for the floor's colour
+  P.irq_line90_bitmap = () => {
+    t(6);
+    untilLine(0x5A);
+    next(0x2FC7, 0x2FCC, 0x2FD1);
+    t(6); io.cia2Write(7, 0x16); t(6); io.cia2Write(6, 0xBC); t(6); io.cia2Write(15, 9);
+    t(10); vic(0x11, 0x3B); t(6); vic(0x21, M[0x2FEC]);
+    t(END);
+  };
+  P.nmi_bg_yellow = () => {
+    t(11);
+    if (io.cia2Read(13) & 0x80) { t(11); vic(0x21, 7); t(4); } else t(3);
+    t(6);
+  };
+  P.irq_frame_end = () => {
+    t(6);
+    nextIs(0, 0x31F2);
+    t(6); vic(0x11, 0x1B); t(7); vic(0x21, M[N.panel_bg]);
+    t(16);
+    P.music_play();
+    t(22);
+  };
+
+  // --- line 0: the frame's chain of handlers, for the fighters where they stand. Sprites 0-2 are
+  // the fighter in front, 3-5 the other
+  P.irq_frame_top = () => {
+    vic(0x19, 1);
+    P.vector(0x2FB0);
+    vic(0x12, 0x59);
+    const window_ = () => { P.cli(); P.sei(); };           // CLI, SEI: the speech, if it is due
+    window_();
+    vic(0x25, 0); vic(0x26, 0x0A);
+    const a = M[N.spr012_fighter] ? 1 : 0, b = 1 - a;
+    M[N.mux_a_fighter] = a; M[N.mux_b_fighter] = b;
+    M[N.mux_a_y] = M[N.fighter_spr_y + a]; M[N.mux_a_x] = M[N.fighter_spr_x + a]; M[N.mux_a_xhi] = M[N.fighter_spr_x_hi + a];
+    M[N.mux_b_y] = M[N.fighter_spr_y + b]; M[N.mux_b_x] = M[N.fighter_spr_x + b]; M[N.mux_b_xhi] = M[N.fighter_spr_x_hi + b];
+    P.mux_pick_row4_handler();
+    P.mux_pick_chain();
+    P.mux_set_row1(window_);
+  };
+  // the fourth row is there for a fighter off the ground
+  P.mux_pick_row4_handler = () => {
+    const upA = M[N.mux_a_y] !== 0xA0, upB = M[N.mux_b_y] !== 0xA0;
+    P.setWord(N.after_mux_irq, upA ? (upB ? 0x3073 : 0x2FFF) : upB ? 0x3039 : 0x30C5);
+    if (upA || upB) P.mux_copy_row4_ptrs();
+  };
+  // three pointers of fighter f, two bytes apart from from, into the operands to
+  const three = (f, from, to) => to.forEach((t, i) => { M[t] = M[from + 2 * i + f]; });
+  P.mux_copy_row4_ptrs = () => {
+    const a = M[N.mux_a_fighter], b = M[N.mux_b_fighter], from = N.fighter_row4_ptr_c1;
+    three(a, from, [0x3015, 0x301A, 0x301F]); three(a, from, [0x3092, 0x3097, 0x309C]);
+    three(b, from, [0x30A1, 0x30A6, 0x30AB]); three(b, from, [0x304F, 0x3054, 0x3059]);
+  };
+  const ROW2 = N.fighter_ptr_r2c1, ROW3 = N.fighter_ptr_r3c1;
+  const front = () => M[N.mux_a_fighter], back = () => M[N.mux_b_fighter];
+  P.patch_ptrs_front_row2 = () => three(front(), ROW2, [0x2D87, 0x2D8C, 0x2D91]);
+  P.patch_ptrs_front_row3 = () => three(front(), ROW3, [0x2DC1, 0x2DC6, 0x2DCB]);
+  P.patch_ptrs_back_row2 = () => three(back(), ROW2, [0x2DFC, 0x2E01, 0x2E06]);
+  P.patch_ptrs_back_row3 = () => three(back(), ROW3, [0x2E37, 0x2E3C, 0x2E41]);
+  P.patch_ptrs_both_row2 = () => { three(front(), ROW2, [0x2E7E, 0x2E83, 0x2E88]); three(back(), ROW2, [0x2E8D, 0x2E92, 0x2E97]); };
+  P.patch_ptrs_both_row3 = () => { three(front(), ROW3, [0x2ED9, 0x2EDE, 0x2EE3]); three(back(), ROW3, [0x2EE8, 0x2EED, 0x2EF2]); };
+  P.patch_ptrs_mixed_a = () => { three(front(), ROW3, [0x2F49, 0x2F4E, 0x2F53]); three(back(), ROW2, [0x2F37, 0x2F3C, 0x2F41]); };
+  P.patch_ptrs_mixed_b = () => { three(front(), ROW2, [0x2F8E, 0x2F93, 0x2F98]); three(back(), ROW3, [0x2FA0, 0x2FA5, 0x2FAA]); };
+
+  // which fighter is lower and by how much picks the order the rows come in
+  P.mux_pick_chain = () => {
+    const a = M[N.mux_a_y], b = M[N.mux_b_y];
+    if (a === b) P.mux_same_y();
+    else if (a < b) (b - a >= 0x16 ? P.mux_back_low_far : b - a === 0x14 ? P.mux_back_low_14 : P.mux_back_low_near)();
+    else (a - b >= 0x16 ? P.mux_front_low_far : a - b === 0x14 ? P.mux_front_low_14 : P.mux_front_low_near)();
+  };
+  // The handlers' operands, for the chains: each row's [y, line, next low, next high]
+  const LINE90 = [0, 0x2FC7, 0x2FCC, 0x2FD1];
+  const A2 = [0x2D6D, 0x2D7D, 0x2D82, 0x2D96, 0x2D62], A3 = [0x2DA7, 0x2DB7, 0x2DBC, 0x2DD0, 0x2D9C];
+  const B2 = [0x2DE1, 0x2DF1, 0x2DF6, 0x2E0B, 0x2DD6], B3 = [0x2E1C, 0x2E2C, 0x2E31, 0x2E46, 0x2E11];
+  const to = (row, handler) => { M[row[2]] = handler & 255; M[row[3]] = handler >> 8; };
+  // The rows in the order the beam meets them, each handler naming the next. A row is set by the
+  // handler that comes in on its last line, and that line is the operand of the handler before
+  const chain = (...rows) => {
+    let before = LINE90;
+    for (const r of rows) { to(before, r[4]); before = r; }
+    M[before[2]] = M[N.after_mux_irq]; M[before[3]] = M[N.after_mux_irq_hi];
+    M[before[1]] = 0xD9;
+    before = LINE90;
+    for (const r of rows) {
+      const y = (r === A2 || r === A3 ? M[N.mux_a_y] : M[N.mux_b_y]) + (r === A2 || r === B2 ? 0x14 : 0x29);
+      M[before[1]] = y; M[r[0]] = y + 1;
+      before = r;
+    }
+  };
+  const patch4 = () => { P.patch_ptrs_front_row2(); P.patch_ptrs_back_row2(); P.patch_ptrs_front_row3(); P.patch_ptrs_back_row3(); };
+  P.mux_back_low_near = () => { patch4(); chain(A2, B2, A3, B3); };
+  P.mux_front_low_near = () => { patch4(); chain(B2, A2, B3, A3); };
+  P.mux_back_low_far = () => { patch4(); chain(A2, A3, B2, B3); };
+  P.mux_front_low_far = () => { patch4(); chain(B2, B3, A2, A3); };
+  P.mux_same_y = () => {
+    P.patch_ptrs_both_row2(); P.patch_ptrs_both_row3();
+    to(LINE90, 0x2E4C);
+    M[0x2E9C] = 0xA7; M[0x2EA1] = 0x2E;
+    M[0x2EF7] = M[N.after_mux_irq]; M[0x2EFC] = M[N.after_mux_irq_hi];
+    const y = M[N.mux_a_y];
+    M[0x2FC7] = y + 0x12; M[0x2E57] = y + 0x14; M[0x2E5E] = y + 0x15;
+    M[0x2E77] = y + 0x27; M[0x2EB2] = y + 0x29; M[0x2EB9] = y + 0x2A;
+    M[0x2ED2] = 0xD9;
+  };
+  // the two fighters $14 lines apart: the second row of the lower and the third of the higher in one
+  P.mux_back_low_14 = () => {
+    P.patch_ptrs_front_row2(); P.patch_ptrs_mixed_a(); P.patch_ptrs_back_row3();
+    to(LINE90, A2[4]); to(A2, 0x2F02);
+    M[0x2F2D] = 0x11; M[0x2F32] = 0x2E;
+    M[B3[2]] = M[N.after_mux_irq]; M[B3[3]] = M[N.after_mux_irq_hi];
+    const y = M[N.mux_a_y], z = M[N.mux_b_y] + 0x29;
+    M[LINE90[1]] = y + 0x14; M[A2[0]] = y + 0x15;
+    M[A2[1]] = y + 0x28; M[0x2F0D] = y + 0x29; M[0x2F18] = y + 0x2A;
+    M[0x2F28] = z; M[B3[0]] = z + 1;
+    M[B3[1]] = 0xD9;
+  };
+  P.mux_front_low_14 = () => {
+    P.patch_ptrs_back_row2(); P.patch_ptrs_mixed_b(); P.patch_ptrs_front_row3();
+    to(LINE90, B2[4]); to(B2, 0x2F59);
+    M[0x2F84] = 0x9C; M[0x2F89] = 0x2D;
+    M[A3[2]] = M[N.after_mux_irq]; M[A3[3]] = M[N.after_mux_irq_hi];
+    const y = M[N.mux_b_y], z = M[N.mux_a_y] + 0x29;
+    M[LINE90[1]] = y + 0x14; M[B2[0]] = y + 0x15;
+    M[B2[1]] = y + 0x28; M[0x2F64] = y + 0x29; M[0x2F6F] = y + 0x2A;
+    M[0x2F7F] = z; M[A3[0]] = z + 1;
+    M[A3[1]] = 0xD9;
+  };
+  // the first row: pointers, lines, colours, and each fighter's three sprites side by side
+  P.mux_set_row1 = speechWindow => {
+    const a = M[N.mux_a_fighter], b = M[N.mux_b_fighter];
+    speechWindow();
+    for (let i = 0; i < 3; i++) M[PTR + i] = M[N.fighter_ptr_r1c1 + 2 * i + a];
+    for (let i = 0; i < 3; i++) M[PTR + 3 + i] = M[N.fighter_ptr_r1c1 + 2 * i + b];
+    speechWindow();
+    setY(B, M[N.mux_b_y]); setY(A, M[N.mux_a_y]);
+    for (const s of A) vic(0x27 + s, M[N.fighter_colour + a]);
+    for (const s of B) vic(0x27 + s, M[N.fighter_colour + b]);
+    // three across from x; how many of them are past 255, as an index into the bits for $D010
+    const across = (sprites, x, far) => {
+      vic(2 * sprites[0], x);
+      if (x + 0x18 > 255) far = 2;
+      x = (x + 0x18) & 255; vic(2 * sprites[1], x);
+      if (x + 0x18 > 255) far = 3;
+      vic(2 * sprites[2], (x + 0x18) & 255);
+      return far;
+    };
+    speechWindow();
+    const fa = across(A, M[N.mux_a_x], M[N.mux_a_xhi]);
+    vic(0x10, (io.vicRead(0x10) & 0xC0) | M[N.xmsb_bits_spr012 + fa]);
+    speechWindow();
+    const fb = across(B, M[N.mux_b_x], M[N.mux_b_xhi]);
+    vic(0x10, io.vicRead(0x10) | M[N.xmsb_bits_spr345 + fb]);
+  };
+  // the handlers by the address the game puts in its vector
+  P.IRQS = { 0x2D62: 'irq_spr012_row2', 0x2D9C: 'irq_spr012_row3', 0x2DD6: 'irq_spr345_row2', 0x2E11: 'irq_spr345_row3',
+    0x2E4C: 'irq_all_row2', 0x2EA7: 'irq_all_row3', 0x2F02: 'irq_spr345_row2_spr012_row3', 0x2F59: 'irq_spr012_row2_spr345_row3',
+    0x2FB0: 'irq_line90_bitmap', 0x2FFF: 'irq_shadow_spr012', 0x3039: 'irq_row4_back', 0x3073: 'irq_row4_both',
+    0x30C5: 'irq_row4_none', 0x30E5: 'irq_frame_end', 0x31F2: 'irq_frame_top', 0x2FF2: 'nmi_bg_yellow' };
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-music.js */
+// Neil Brennan's music driver ($09A5-$0F4F), once a frame: three voices, each following a list of
+// commands (stop, play a pattern, jump, repeat) and a pattern's notes. v is the voice, 0-2.
+(function (root) {
+'use strict';
+const N = root.FistNames;
+root.FistGroups.music = function (P) {
+  const M = P.M, io = P.io, sid = (r, v) => io.sidWrite(r, v & 255);
+  const FREQ = [N.music_freq_lo, N.music_freq_hi], TARGET = [N.music_target_freq_lo, N.music_target_freq_hi];
+  // sixteen bits kept in two tables, a byte a voice in each
+  const get = (t, v) => M[t[0] + v] | M[t[1] + v] << 8;
+  const set = (t, v, n) => { M[t[0] + v] = n & 255; M[t[1] + v] = (n >> 8) & 255; };
+  // lo shifted left n times into music_scratch_hi, which starts at hi
+  const shifted = (lo, hi, n) => {
+    const x = n > 15 ? 0 : ((lo | hi << 8) << n) & 0xFFFF;
+    M[N.music_scratch_hi] = x >> 8;
+    return x & 255;
+  };
+  P.music_play = () => {
+    const song = M[N.song];
+    if (!song) { sid(0x18, 0); return; }
+    if (song !== M[N.music_current_song]) { P.music_start_song(song); return; }
+    sid(0x18, M[N.music_volume_mode]); sid(0x17, M[N.music_filter_route]);
+    sid(0x15, M[N.music_filter_cutoff_lo]); sid(0x16, M[N.music_filter_cutoff_hi]);
+    P.music_play_frame();
+  };
+  P.music_start_song = song => {
+    M[N.music_current_song] = song;
+    P.music_sid_clear();
+    P.music_reset_voices();
+    for (let v = 0; v < 3; v++) M[N.music_voice_active + v] = 0x81;
+    M[N.music_volume_mode] = M[N.song_volume_table + song];
+    sid(0x18, M[N.music_volume_mode]);
+    M.fill(M[N.song_tempo_table + song], N.music_tempo_counter, N.music_tempo_counter + 6);
+    P.setWord(N.music_song_base, P.word(N.song_base_table + 2 * song));
+    // the song's table of patterns, in the operands of the two loads that read it
+    const table = P.word(N.song_offsets_table + 2 * song);
+    P.setWord(0x0AD1, table); P.setWord(0x0ADD, table + 1);
+    [N.song_orders_v1, N.song_orders_v2, N.song_orders_v3].forEach((t, v) =>
+      set([N.music_order_ptr_lo, N.music_order_ptr_hi], v, P.word(t + 2 * song)));
+  };
+  P.music_play_frame = () => {
+    for (let v = 2; v >= 0; v--) if (M[N.music_voice_active + v]) P.music_voice(v);
+    P.music_lfo_update(); P.music_pwm_update(); P.music_filter_sweep();
+    for (let v = 2; v >= 0; v--) if (M[N.music_voice_active + v] & 0x80) P.music_sid_write_voice(v);
+  };
+  // a voice's part of the frame ($0A53): its next note when its time has come, then its pitch
+  P.music_voice = v => {
+    if (--M[N.music_tempo_counter + v] === 0) {
+      M[N.music_tempo_counter + v] = M[N.music_tempo_reload + v];
+      M[N.music_order_ptr] = M[N.music_order_ptr_lo + v]; M[N.zp_music_order_hi] = M[N.music_order_ptr_hi + v];
+      M[N.music_pattern_ptr] = M[N.music_pattern_ptr_lo + v]; M[N.zp_music_pattern_hi] = M[N.music_pattern_ptr_hi + v];
+      if (P.music_order_dispatch(v)) return;
+    }
+    if (M[N.music_slide_enable + v]) P.music_pitch_slide(v);
+    else set(FREQ, v, get(TARGET, v));
+  };
+  // The orders until one leaves the voice playing: true if it stopped
+  P.music_order_dispatch = v => {
+    const list = P.word(N.music_order_ptr), at = N.music_order_index + v;
+    for (;;) {
+      const y = M[at], cmd = M[list + y];
+      P.setWord(N.music_vector, P.word(N.music_order_commands + 2 * cmd));
+      P.count('order');
+      if (cmd === 0) { P.music_voice_reset(v); return true; }
+      else if (cmd === 1) { if (P.music_cmd_play_pattern(v, list, y)) return false; }
+      else if (cmd === 2) M[at] = M[list + y + 1];
+      else if (cmd === 3) {                        // back to an order, so many times
+        const left = N.music_repeat_counter + v;
+        if (!M[left]) { M[at] = M[list + y + 1]; M[left] = M[list + y + 2]; }
+        else if (--M[left]) M[at] = M[list + y + 1];
+        else M[at] += 3;
+      } else throw new Error('music order ' + cmd);
+    }
+  };
+  // true when the frame's done with the pattern, false at its end
+  P.music_cmd_play_pattern = (v, list, y) => {
+    const timer = N.music_note_timer + v, index = N.music_pattern_index + v, rest = N.music_release_flag + v;
+    if (M[N.music_pattern_start_flag + v]) {
+      const t = (M[list + y + 1] * 2) & 255;
+      const p = (M[P.word(0x0AD1) + t] | M[P.word(0x0ADD) + t] << 8) + P.word(N.music_song_base);
+      set([N.music_pattern_ptr_lo, N.music_pattern_ptr_hi], v, p);
+      P.setWord(N.music_pattern_ptr, p);
+      M[index] = 0; M[N.music_pattern_start_flag + v] = 0;
+    } else {
+      if (--M[timer]) return true;
+      if (!M[rest]) {                              // a frame of release before the next note
+        M[rest] = 1; M[timer] = 1;
+        if (!(M[N.music_note_flags + v] & 0x40)) M[N.music_voice_control + v] &= 0xFE;
+        return true;
+      }
+      M[index]++;
+    }
+    const pattern = P.word(N.music_pattern_ptr);
+    for (;;) {
+      const a = M[pattern + M[index]];
+      if (a === 0xFF) { M[N.music_pattern_start_flag + v] = 1; M[N.music_order_index + v] += 2; return false; }
+      if (a & 0x80) { P.music_select_instrument(v, a & 0x7F); M[index]++; continue; }
+      // a note: the semitone (0 a rest) and the octave, then the length and how it joins the next
+      const semitone = M[N.music_note_semitone + v] = a & 0x0F;
+      if (semitone) {
+        const octave = M[N.music_note_octave + v] = (a >> 4) + M[N.music_transpose + v];
+        const o = octave & 255;
+        set(TARGET, v, o > 15 ? 0 : (M[N.music_note_freq_table + semitone] | 0x100) << o);
+      }
+      M[rest] = 0;
+      const b = M[pattern + ++M[index]], len = b & 0x0F;
+      M[timer] = M[N.music_duration_table + len];
+      if (len === 0x0E) M[rest] = len;
+      if (!M[N.music_note_flags + v]) set(FREQ, v, get(TARGET, v));
+      M[N.music_note_flags + v] = b & 0xC0;
+      if (semitone) M[N.music_voice_control + v] |= 1;
+      return true;
+    }
+  };
+  P.music_sid_write_voice = v => {
+    const y = 7 * v;
+    sid(y, M[N.music_freq_lo + v]); sid(y + 1, M[N.music_freq_hi + v]);
+    sid(y + 2, M[N.music_pulse_lo + v]); sid(y + 3, M[N.music_pulse_hi + v]);
+    sid(y + 5, M[N.music_voice_ad + v]); sid(y + 6, M[N.music_voice_sr + v]);
+    sid(y + 4, M[N.music_voice_control + v]);
+  };
+  P.music_sid_clear = () => {
+    for (let r = 0x18; r >= 0; r--) sid(r, 0);
+    for (const a of [N.music_filter_route, N.music_volume_mode, N.music_filter_mod_shift, N.music_filter_mod_direction, N.music_filter_cutoff_lo]) M[a] = 0;
+    M[N.music_filter_cutoff_hi] = 0x64;
+  };
+  P.music_voice_reset = v => {
+    for (const t of [N.music_voice_active, N.music_repeat_counter, N.music_order_index, N.music_transpose, N.music_note_flags,
+      N.music_voice_control, N.music_lfo_value, N.music_lfo_rate, N.music_lfo_direction, N.music_pwm_shift, N.music_pulse_base_lo,
+      N.music_pulse_base_hi, N.music_pulse_lo, N.music_pulse_hi, N.music_slide_enable, N.music_slide_rate_lo, N.music_slide_rate_hi]) M[t + v] = 0;
+    for (const t of [N.music_pattern_start_flag, N.music_tempo_reload, N.music_tempo_counter]) M[t + v] = 1;
+    M[N.music_pwm_source + v] = 0x80; M[N.music_filter_mod_source] = 0x80;
+  };
+  P.music_reset_voices = () => { for (let v = 2; v >= 0; v--) P.music_voice_reset(v); };
+  // An instrument's bytes: the control register; for a pulse its width and what moves it; the
+  // envelope, the slide, the transposition; and the filter's, for one that uses it
+  P.music_select_instrument = (v, n) => {
+    let p = P.word(N.music_instrument_table + ((2 * n) & 255));
+    P.setWord(N.music_vector, p);
+    const take = () => M[p++];
+    const control = M[N.music_voice_control + v] = (M[N.music_voice_control + v] & 1) | take();
+    if (control === 0x40) {
+      M[N.music_pulse_base_lo + v] = M[N.music_pulse_lo + v] = take();
+      M[N.music_pulse_base_hi + v] = M[N.music_pulse_hi + v] = take();
+      const source = take();
+      M[N.music_pwm_source + v] = source & 0x80 ? source : v;
+      M[N.music_pwm_shift + v] = take();
+      M[N.music_lfo_rate + v] = take();
+    }
+    M[N.music_voice_ad + v] = take(); M[N.music_voice_sr + v] = take();
+    M[N.music_slide_rate_lo + v] = M[N.music_slide_enable + v] = take();
+    M[N.music_transpose + v] = take();
+    if (!take()) {
+      M[N.music_filter_route] &= M[N.music_bit_clear_masks + v];
+      sid(0x17, M[N.music_filter_route]);
+      return;
+    }
+    M[N.music_filter_route] |= M[N.music_bit_set_masks + v];
+    M[N.music_volume_mode] = (M[N.music_volume_mode] & 0x0F) | take();
+    M[N.music_filter_route] = (M[N.music_filter_route] & 0x0F) | take();
+    M[N.music_filter_cutoff_lo] = take(); sid(0x15, M[N.music_filter_cutoff_lo]);
+    M[N.music_filter_cutoff_hi] = take(); sid(0x16, M[N.music_filter_cutoff_hi]);
+    M[N.music_filter_mod_source] = take(); M[N.music_filter_mod_shift] = take(); M[N.music_filter_mod_direction] = take();
+    sid(0x17, M[N.music_filter_route]); sid(0x18, M[N.music_volume_mode]);
+  };
+  // three triangle waves, and voice 3's own envelope and oscillator after them as two more sources
+  P.music_lfo_update = () => {
+    M[N.music_voice3_env_sample] = io.sidRead(0x1C); M[N.music_voice3_osc_sample] = io.sidRead(0x1B);
+    for (let i = 2; i >= 0; i--) {
+      const at = N.music_lfo_value + i, down = N.music_lfo_direction + i, rate = M[N.music_lfo_rate + i];
+      const n = M[at] + (M[down] ? -rate : rate);
+      if (n > 255) { M[at] = 255; M[down] = 255; }
+      else if (n < 0) { M[at] = 0; M[down] = 0; }
+      else M[at] = n;
+    }
+  };
+  P.music_pwm_update = () => {
+    for (let v = 2; v >= 0; v--) {
+      const source = M[N.music_pwm_source + v];
+      if (source & 0x80) continue;
+      const lo = shifted(M[N.music_lfo_value + source], 0, M[N.music_pwm_shift + v]);
+      set([N.music_pulse_lo, N.music_pulse_hi], v, (M[N.music_scratch_hi] << 8 | lo) + get([N.music_pulse_base_lo, N.music_pulse_base_hi], v));
+    }
+  };
+  P.music_filter_sweep = () => {
+    const source = M[N.music_filter_mod_source];
+    if (source & 0x80) return;
+    const lo = shifted(M[N.music_lfo_value + source], 0, M[N.music_filter_mod_shift]);
+    M[N.music_vector] = lo;
+    const by = M[N.music_scratch_hi] << 8 | lo, base = P.word(N.music_filter_cutoff_lo);
+    const to = M[N.music_filter_mod_direction] ? base - by : base + by;
+    sid(0x15, to); sid(0x16, to >> 8);
+  };
+  // the pitch towards the note's, by the instrument's rate an octave up for each octave of the note
+  P.music_pitch_slide = v => {
+    const target = get(TARGET, v), from = get(FREQ, v);
+    if (from === target) return;
+    const lo = shifted(M[N.music_slide_rate_lo + v], M[N.music_slide_rate_hi + v], M[N.music_note_octave + v]);
+    const by = M[N.music_scratch_hi] << 8 | lo;
+    if (from > target) M[N.music_scratch_lo] = lo;
+    const n = (from < target ? from + by : from - by) & 0xFFFF;
+    set(FREQ, v, (from < target ? n >= target : n < target) ? target : n);
+  };
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-panel.js */
+// The panel: scores, the bout clock, ranks, labels; and the waits by the frame ($1F5D-$1F92,
+// $200A-$22CE).
+(function (root) {
+'use strict';
+const N = root.FistNames;
+root.FistGroups.panel = function (P) {
+  const M = P.M;
+  // a score's six digits start at $CC28 + x: 9 for player 1, $19 for player 2
+  const DIGITS = 0xCC28, SPACE = 0x20, ZERO = 0x30;
+  P.clear_score_field = x => { M.fill(SPACE, DIGITS + x, DIGITS + x + 5); M[DIGITS + 5 + x] = ZERO; };
+  // 0 or 1, the player ahead, or $80 for a tie
+  P.compare_scores = () => {
+    for (let i = 0; i < 6; i++) {
+      const a = M[DIGITS + 9 + i], b = M[DIGITS + 0x19 + i];
+      if (a !== b) return a > b ? 0 : 1;
+    }
+    return 0x80;
+  };
+  // the game's best score in the panel, for one player or two
+  P.hiscore_update = x => {
+    const two = M[N.players_minus_one] !== 0;
+    P.setWord(N.text_ptr, two ? N.hiscore_2p : N.hiscore_1p);
+    const at = two && x ? 0x19 : 9;
+    if (!P.score_compare6(at)) P.score_copy6(at);
+  };
+  // true when the score at text_ptr is the panel's or higher
+  P.score_compare6 = x => {
+    const p = P.word(N.text_ptr);
+    for (let i = 0; i < 6; i++) if (M[p + i] !== M[DIGITS + x + i]) return M[p + i] > M[DIGITS + x + i];
+    return true;
+  };
+  P.score_copy6 = x => { const p = P.word(N.text_ptr); for (let i = 0; i < 6; i++) M[p + i] = M[DIGITS + x + i]; };
+  // the points of the blow that landed, halved for a half point
+  P.score_add_award = x => {
+    const pts = M[N.move_points + M[N.scoring_move]], value = M[(x === 9 ? N.blow_value : N.blow_value_f1)];
+    if (M[DIGITS + 4 + x] === SPACE) M[DIGITS + 4 + x] = ZERO;
+    let n = value === 2 ? pts : pts >> 1;
+    do { P.score_add_100(x); n = (n - 1) & 255; } while (n);
+  };
+  P.score_add_100 = x => {
+    for (let d = 3; d >= 0; d--) {
+      const a = DIGITS + d + x;
+      if (M[a] === SPACE) { M[a] = ZERO + 1; return; }
+      if (++M[a] !== 0x3A) return;
+      M[a] = ZERO;
+    }
+    M.fill(ZERO, DIGITS + x, DIGITS + x + 6);
+  };
+  P.panel_show_hiscore = () => {
+    const from = M[N.players_minus_one] ? N.hiscore_2p : N.hiscore_1p;
+    for (let i = 0; i < 6; i++) M[0xCCB1 + i] = M[from + i];
+  };
+  // one unit of the clock every 50 passes of the exchange loop, and time_up at the last
+  P.bout_clock_tick = () => {
+    if (--M[N.clock_frames]) return;
+    M[N.clock_frames] = 0x32;
+    if (M[0xCC3C] === ZERO) {
+      if (M[0xCC3B] === ZERO + 1) M[0xCC3B] = SPACE; else M[0xCC3B]--;
+      M[0xCC3C] = 0x39;
+    } else M[0xCC3C]--;
+    if (--M[N.clock_seconds] === 0) M[N.time_up] = 1;
+  };
+  P.bout_points_add = x => {
+    const pts = M[N.move_points + M[N.scoring_move]];
+    M[N.bout_points + x] += M[N.blow_value] === 2 ? pts : pts >> 1;
+  };
+  P.bout_clock_reset = () => { M[0xCC3B] = 0x33; M[0xCC3C] = ZERO; };
+  const text = (from, to, n) => { for (let i = 0; i < n; i++) M[to + i] = M[from + i]; };
+  P.panel_show_players = () => {
+    if (M[N.players_minus_one] < 2) text(M[N.players_minus_one] ? N.str_2_player : N.str_1_player, 0xCCBF, 8);
+  };
+  P.panel_clear_labels = () => { M.fill(SPACE, 0xCCA0, 0xCCA8); M.fill(SPACE, 0xCC97, 0xCC9F); };
+  P.panel_show_demo = () => { M.set([0x44, 0x45, 0x4D, 0x4F], 0xCCA0); };
+  P.panel_clear_rank = () => { M.fill(SPACE, 0xCCA0, 0xCCA8); };
+  P.panel_show_controls = () => text(M[N.keyboard_mode] ? N.text_keyboard : N.text_joystick, 0xCC97, 8);
+
+  // n times y frames, each to the bottom of the picture (line 255)
+  P.wait_y_frames = function* (x, y) {
+    for (;;) {
+      do yield* P.beam(0x21D8, 0xFF, true); while (--y);
+      if (!--x) return;
+      y = 6;
+    }
+  };
+  P.wait_6x_frames = function* (x) { yield* P.wait_y_frames(x, 6); };
+  // the seconds left on the clock, 100 points each
+  P.time_bonus_count = function* () {
+    while (!M[N.time_up]) {
+      do P.bout_clock_tick(); while (M[N.clock_frames] !== 0x32);
+      P.score_add_100(9);
+      yield* P.wait_6x_frames(1);
+    }
+  };
+  // a rank at text_ptr: 0 NOVICE, 1-9 1ST DAN to 9TH DAN, 10 10TH DAN
+  P.rank_text_draw = rank => {
+    const p = P.word(N.text_ptr), col = M[N.rank_text_col];
+    if (rank === 0) { text(N.text_novice, p + 2 * col, 7); return; }
+    if (rank === 0x0A) { text(N.text_10th_dan, p, 8); return; }
+    const say = [...(['ST', 'ND', 'RD'][rank - 1] || 'TH') + ' DAN'];
+    M[p + col] = ZERO + rank;
+    say.forEach((c, i) => { M[p + col + 1 + i] = c.charCodeAt(0); });
+  };
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-scores.js */
+// The high-score table: its place for a new score, the table on the screen, the name typed on the
+// keyboard ($146A-$17BA).
+(function (root) {
+'use strict';
+const N = root.FistNames;
+root.FistGroups.scores = function (P) {
+  const M = P.M, io = P.io;
+  const ROW = 0x28;
+  const move = (a, n) => P.setWord(a, P.word(a) + n);
+  const fire = () => { io.ciaWrite(2, 0); return !(io.ciaRead(0) & 0x10); };
+  P.hiscore_after_game = function* () {
+    P.hiscore_insert();
+    if (fire()) return;
+    if (M[N.hiscore_place] === 5) {                // no place: the table for 250 frames, or until fire or F1
+      P.hiscore_draw(); P.hiscore_draw_names(); P.hiscore_draw_scores();
+      for (let x = 0xFA; x; x--) {
+        yield* P.beam(0x14EE, 0xFE, true);
+        if (fire()) return;
+        io.ciaWrite(2, 0xFF); io.ciaWrite(0, 0xFE);
+        if (!(io.ciaRead(1) & 0x10)) return;
+      }
+      return;
+    }
+    const name = P.word(N.text_ptr);
+    P.hiscore_draw(); P.hiscore_draw_names(); P.hiscore_draw_scores();
+    P.setWord(N.text_ptr, name);
+    M[N.last_key] = 0x40;
+    const at = 0xCC13 + ROW * M[N.hiscore_place];
+    P.setWord(0x17B0, at);                         // the screen address in hiscore_put_char's STA
+    P.setWord(N.colour_ptr, at - 0x0B + 0x0C00);
+    P.colour_fill_24(0);
+    yield* P.hiscore_type_name();
+    P.colour_fill_24(6);
+  };
+  // the key held, by its number in the matrix, or $40
+  P.keyboard_scan = () => {
+    io.ciaWrite(2, 0xFF); io.ciaWrite(3, 0);
+    for (let y = 7; y >= 0; y--) {
+      io.ciaWrite(0, M[N.kbd_row_select + y]);
+      const v = io.ciaRead(1) | M[N.kbd_ignore_mask + y];
+      for (let b = 7; b >= 0; b--) if (!(v >> b & 1)) { M[N.key_scratch] = M[N.kbd_row_base + y]; return b | M[N.key_scratch]; }
+    }
+    return 0x40;
+  };
+  // a key newly down, as ASCII, or $40
+  P.key_read_new = () => {
+    const k = P.keyboard_scan();
+    if (k === 0x40) return M[N.last_key] = 0x40;
+    const c = M[N.key_ascii + k];
+    if (c === M[N.last_key]) return 0x40;
+    return M[N.last_key] = c;
+  };
+  P.hiscore_draw = () => {
+    P.clear_top_rows();
+    for (let i = 0; i < 5; i++) M[0xCC08 + ROW * i] = 0x31 + i;
+    P.setWord(N.text_ptr, 0xCCAA);
+    M[N.rank_text_col] = 1;
+    for (let i = 4; i >= 0; i--) {
+      M[N.hiscore_index] = i;
+      const rank = M[N.hiscore_ranks + i];
+      if (!(rank & 0x80)) P.rank_text_draw(rank);
+      move(N.text_ptr, -ROW);
+    }
+    M[N.hiscore_index] = 0xFF;
+  };
+  // thirty characters, six a row, up from the row at text_ptr; from the address in the LDA at $15F5
+  P.hiscore_copy_column = () => {
+    const from = P.word(0x15F6);
+    for (let x = 0x1D; x >= 0; x -= 6) {
+      const p = P.word(N.text_ptr);
+      for (let y = 5; y >= 0; y--) M[p + y] = M[from + x - 5 + y];
+      move(N.text_ptr, -ROW);
+    }
+  };
+  P.hiscore_draw_names = () => { P.setWord(N.text_ptr, 0xCCB3); P.setWord(0x15F6, N.hiscore_names); P.hiscore_copy_column(); };
+  P.hiscore_draw_scores = () => { P.setWord(N.text_ptr, 0xCCBA); P.setWord(0x15F6, N.hiscore_scores); P.hiscore_copy_column(); };
+  // player 1's score's place among the five, 5 for none; an equal score stays above it
+  P.hiscore_insert = () => {
+    P.setWord(N.text_ptr, N.hiscore_scores + 24);
+    let i = 4;
+    for (; i >= 0; i--) {
+      if (P.score_compare6(9)) break;
+      move(N.text_ptr, -6);
+    }
+    i++;
+    M[N.hiscore_index] = i;
+    move(N.text_ptr, 6);
+    M[N.hiscore_place] = i;
+    if (i === 5) return;
+    if (i !== 4) { P.hiscore_shift_names(i); P.hiscore_shift_scores(i); }
+    P.hiscore_insert_rank(i);
+    P.score_copy6(9);
+    move(N.text_ptr, -0x1E);
+    P.hiscore_blank_name();
+  };
+  // rows place to 3 one row down
+  const shift = (base, place) => { for (let r = 3; r >= place; r--) for (let i = 0; i < 6; i++) M[base + 6 * (r + 1) + i] = M[base + 6 * r + i]; };
+  P.hiscore_shift_names = place => shift(N.hiscore_names, place);
+  P.hiscore_shift_scores = place => shift(N.hiscore_scores, place);
+  P.hiscore_insert_rank = place => {
+    M[N.hiscore_index] = place;
+    for (let r = 3; r >= place; r--) M[N.hiscore_ranks + r + 1] = M[N.hiscore_ranks + r];
+    M[N.hiscore_ranks + place] = M[N.hiscore_rank];
+  };
+  P.clear_top_rows = () => { M.fill(0x20, 0xCC00, 0xCCC8); };
+  P.hiscore_blank_name = () => { const p = P.word(N.text_ptr); M.fill(0x2E, p, p + 6); };
+  P.hiscore_type_name = function* () {
+    M[N.song] = 4;
+    let y = 0;
+    while (!fire()) {
+      M[N.fighter_distance] = y;                   // the game keeps the letter's place there
+      yield* P.wait_y_frames(1, 2);
+      const c = P.key_read_new();
+      if (c === 0x40) continue;
+      if (c === 0x0D) break;
+      if (c === 0x14) { if (y) { y--; P.hiscore_put_char(0x20, y); } continue; }
+      P.hiscore_put_char(c, y);
+      if (++y === 6) return;
+    }
+    do P.hiscore_put_char(0x20, y); while (++y !== 6);
+  };
+  P.hiscore_put_char = (c, y) => { M[P.word(N.text_ptr) + y] = c; M[P.word(0x17B0) + y] = c; };
+  P.colour_fill_24 = c => { const p = P.word(N.colour_ptr); for (let y = 0x17; y >= 0; y--) P.wr(p + y, c); };
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-speech.js */
+// The speech: four samples of one bit, played by switching the SID's volume between 15 and 0 each
+// time CIA 1's timer B runs out ($311A-$31F1). The timer counts timer A's nine-cycle turns.
+(function (root) {
+'use strict';
+const N = root.FistNames;
+root.FistGroups.speech = function (P) {
+  const M = P.M, io = P.io;
+  P.speech_irq = () => {
+    const t = P.tick;                              // the game's cycles between its writes
+    M[N.speech_volume] ^= 0x0F;
+    t(17); io.sidWrite(0x18, M[N.speech_volume]);
+    const v = M[P.word(N.speech_ptr)];
+    t(20); io.ciaWrite(7, M[N.speech_period_hi + v]); t(8); io.ciaWrite(6, M[N.speech_period_lo + v]);
+    P.setWord(N.speech_ptr, P.word(N.speech_ptr) + 1);
+    t(20);
+    if (P.word(N.speech_end) >= P.word(N.speech_ptr)) { t(15); io.ciaWrite(15, 0x59); t(10); }   // one more turn
+    else { M[N.speech_state] = 0xFF; t(21); }
+  };
+  // sample n, from its start and end in the table at $F540, both counted from there
+  P.speech_start = n => {
+    if (M[N.speech_off]) return;
+    io.ciaWrite(13, 0x7F);
+    io.ciaWrite(14, 0x28); io.ciaWrite(15, 0x28);
+    const from = 0xF540 + P.word(N.speech_sample_table + 4 * n), to = 0xF540 + P.word(N.speech_sample_table_2 + 4 * n);
+    P.store(N.speech_ptr, from & 255); P.store(N.speech_ptr_hi, from >> 8);
+    P.store(N.speech_end, to & 255); P.store(N.speech_end_hi, to >> 8);
+    io.ciaWrite(4, 8); io.ciaWrite(5, 0);
+    P.store(N.speech_state, 0);
+    for (let r = 0x1C; r >= 0; r--) io.sidWrite(r, 0);
+    P.store(N.speech_volume, 0x0F);
+    io.ciaWrite(13, 0x82);
+    io.ciaWrite(14, 0x51);
+    io.ciaWrite(6, 0x40); io.ciaWrite(7, 0);
+    io.ciaWrite(15, 0x59);
+    io.ciaRead(13);
+  };
+  // x is the fighter the caller was at work on, which the game keeps here meanwhile
+  [0, 1, 2, 3].forEach(n => { P['speech_say_' + n] = x => { M[N.speech_save_x] = x; P.speech_start(n); }; });
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/page/runtime.js */
+// The Play page's machine: the port (src/) run as the C64 would run the game, on chips of its own.
+// It runs in the browser and in node (../test_play.js), and refers to nothing but FistPort, the
+// port's groups, site/lib/c64.js (the frames), site/lib/sid.js (the SID as the game reads it) and
+// site/lib/collide.js (the sprite collisions).
+//
+//   const rt = FistPage.create({ data, cost })
+//     data     the machine at the hand-over ($1AED), in the form kit/c64/machine.js saves one;
+//              scripts/pack-data.js makes it from the listing, the game's code left out
+//     cost     the pacing, measured on the game (scripts/time-routines.js, cost.json): { call:
+//              { routine or '#count': cycles }, seg: { 'from>to': cycles } }
+//   rt.runFrame()      one frame of time: the program runs until the clock reaches the frame's end;
+//                      returns the frame that ends there, for C64.renderFrame
+//   rt.shown           that frame's number: the clock can be ahead of it
+//   rt.input           { keys: Set of key names (kit/c64/machine.js's), joy, joy1: the joysticks in
+//                      ports 2 and 1, active low }
+//   rt.onSid(f)        f(register, value, cycle) for every write to the SID
+//   rt.frameAt(n)      frame n, under way or among the last finished, with its memory as it began
+//
+// The clock. A PAL machine: 312 lines of 63 cycles. The main program's work moves it on by what the
+// same work cost the game: each stretch between two checkpoints its own cycles (seg), and each
+// routine the port calls the cycles of that routine (call), with the bytes it unpacks and the
+// cells it copies counted (P.N). It moves as the routines are called, so an interrupt due in the
+// middle of a stretch comes between two of them. A checkpoint reached by waiting for the raster
+// ({ cp, line }) comes when the beam is there. The video chip takes its cycles on top, as the beam
+// passes the lines it takes them on (kit/c64/machine.js's rule, dma).
+//
+// The interrupts: the raster's, through the vector the game keeps at $FFFE; CIA 1's timer B for the
+// speech, which counts timer A; and CIA 2's timer B, whose NMI turns the floor yellow. A handler's
+// time passes as it runs: it counts its own cycles (P.tick), and the routines it calls cost theirs.
+// Where it lets the others in (CLI), the one due runs inside it, as on the machine.
+(function (root) {
+'use strict';
+const LINE = 63, LINES = 312, FRAME = LINE * LINES;
+// the keys by the KERNAL's numbers (row x 8 + column), as kit/c64/machine.js names them
+const KEY = {
+  DEL: 0x00, RETURN: 0x01, RIGHT: 0x02, F7: 0x03, F1: 0x04, F3: 0x05, F5: 0x06, DOWN: 0x07,
+  '3': 0x08, W: 0x09, A: 0x0A, '4': 0x0B, Z: 0x0C, S: 0x0D, E: 0x0E, LSHIFT: 0x0F,
+  '5': 0x10, R: 0x11, D: 0x12, '6': 0x13, C: 0x14, F: 0x15, T: 0x16, X: 0x17,
+  '7': 0x18, Y: 0x19, G: 0x1A, '8': 0x1B, B: 0x1C, H: 0x1D, U: 0x1E, V: 0x1F,
+  '9': 0x20, I: 0x21, J: 0x22, '0': 0x23, M: 0x24, K: 0x25, O: 0x26, N: 0x27,
+  '+': 0x28, P: 0x29, L: 0x2A, '-': 0x2B, '.': 0x2C, ':': 0x2D, '@': 0x2E, ',': 0x2F,
+  '£': 0x30, '*': 0x31, ';': 0x32, HOME: 0x33, RSHIFT: 0x34, '=': 0x35, UP: 0x36, '/': 0x37,
+  '1': 0x38, LEFT: 0x39, CTRL: 0x3A, '2': 0x3B, SPACE: 0x3C, CBM: 0x3D, Q: 0x3E, STOP: 0x3F,
+};
+const LATENCY = 2;
+const AHEAD = 30;                                  // the frames kept behind the clock: more than a backdrop takes
+
+function create(o) {
+  const FP = root.FistPort;
+  const M = new Uint8Array(new ArrayBuffer(0x10000)), colour = new Uint8Array(new ArrayBuffer(0x400));
+  const vic = new Uint8Array(0x40), sidw = new Uint8Array(0x20), sidListeners = [];
+  let cmp = 0, latch = 0, enable = 0;
+  let pra = 0x7F, ddra = 0xFF, ddrb = 0, pra2 = 0x3F, ddra2 = 0x3F;
+  const input = { keys: new Set(), joy: 0x1F, joy1: 0x1F };
+
+  // ---- the clock, and the frames as the beam draws them
+  let t = 0, lastLine = -1, irqsOn = false, depth = 0;
+  let dma = { at: -1, holds: [], bad: false, rows: [0, 0, 0, 0, 0, 0, 0, 0] };
+  const bank = () => 3 - ((pra2 | ~ddra2) & 3);
+  const keep = {};
+  const vm = root.C64.videoMemory(M, colour, { keep, frames: AHEAD + 2 });
+  let frameIdx = 0, cur = null;
+  const done = [];
+  function begin() {
+    const f = vm.begin();
+    cur = { frame: frameIdx, vic: Array.from(vic.subarray(0, 47)), cia2: [pra2, ddra2], writes: [], mem: f.mem, colourMem: f.colour, keep };
+  }
+  // the sprites that touch: the site's model, which reads memory as the beam goes
+  let moved = false, looked = 0, bands = 0;       // bands: the raster's handlers under way
+  const collide = root.C64Collide.create(vic, a => M[bank() * 0x4000 + a], i => colour[i]);
+  // the lines the clock has passed (the raster latch set on the compare's) and the frames it has
+  // finished
+  function roll() {
+    const ln = Math.floor(t / LINE);
+    if (lastLine < ln) {
+      while (lastLine < ln) { lastLine++; if (lastLine % LINES === cmp) latch |= 1; }
+      collide.to(t);
+      // the changes to what the video chip reads: at once after a handler, which moves the
+      // sprites' pointers under the beam; what the main program changes can wait eight lines
+      if (moved || ln - looked >= 8 || t >= (frameIdx + 1) * FRAME) { vm.at(t, cur.writes, bank()); looked = ln; moved = bands > 0; }
+    }
+    while (t >= (frameIdx + 1) * FRAME) {
+      done.push(cur); if (done.length > AHEAD) done.shift();
+      frameIdx++;
+      begin();
+    }
+  }
+  // The video chip's next look at its registers or the start of its next hold, as a cycle
+  function dmaNext() {
+    const d = dma;
+    if (d.at < 0) {
+      const off = t % LINE;
+      d.at = t - off + (off <= 11 ? 11 : off <= 54 ? 54 : LINE + 11);
+      d.bad = (vic[0x11] & 0x10) !== 0;
+    }
+    return d.holds.length ? Math.min(d.at, d.holds[0][0]) : d.at;
+  }
+  // the hold or the look due by now: a hold moves the clock on by its length
+  function dmaEvent() {
+    const d = dma;
+    if (d.holds.length && d.holds[0][0] === dmaNext()) { const [first, last] = d.holds.shift(); t = Math.max(t, last + 1); return; }
+    const ls = d.at - d.at % LINE, ln = (ls / LINE) % LINES;
+    if (d.at % LINE === 11) {
+      if (ln === 0) d.bad = false;
+      if (ln === 48 && (vic[0x11] & 0x10)) d.bad = true;
+      if (d.bad && ln >= 48 && ln <= 247 && (ln & 7) === (vic[0x11] & 7)) d.holds.push([ls + 11, ls + 53]);
+      d.at = ls + 54;
+    } else {
+      let hold = null;
+      for (let n = 0; n < 8; n++) {
+        if (!d.rows[n] && (vic[0x15] >> n & 1) && vic[1 + 2 * n] === (ln & 255)) d.rows[n] = vic[0x17] >> n & 1 ? 42 : 21;
+        if (!d.rows[n]) continue;
+        d.rows[n]--;
+        const first = ls + 54 + 2 * n, last = first + 4;
+        if (hold && first <= hold[1]) hold[1] = last;
+        else { if (hold) d.holds.push(hold); hold = [first, last]; }
+      }
+      if (hold) d.holds.push(hold);
+      d.at = ls + LINE + 11;
+    }
+  }
+  // The processor's own cycles, at most own of them, until the clock reaches limit: the video
+  // chip's holds on the way are added. Returns the own cycles left.
+  function spend(own, limit) {
+    for (;;) {
+      const e = dmaNext();
+      if (e <= t) { dmaEvent(); continue; }
+      if (own <= 0 || t >= limit) return own;
+      const s = Math.min(own, e - t, limit - t);
+      t += s; own -= s;
+    }
+  }
+
+  // ---- the CIAs' timers, counting the clock's cycles as kit/c64/machine.js has them; timer B
+  // counts timer A's underflows where its control register says so (the speech)
+  const timers = () => ({ lat: [0xFFFF, 0xFFFF], cnt: [0xFFFF, 0xFFFF], cr: [0, 0], icr: 0, mask: 0 });
+  let cia = [timers(), timers()], ciaAt = 0, nmiDue = false;
+  const chained = c => (c.cr[1] & 0x60) === 0x40;
+  function ciaCatchUp() {
+    const dt = t - ciaAt;
+    if (dt <= 0) return;
+    ciaAt = t;
+    for (let n = 0; n < 2; n++) {
+      const c = cia[n];
+      let under = 0;
+      for (let k = 0; k < 2; k++) {
+        if (!(c.cr[k] & 1)) continue;
+        let left = k && chained(c) ? under : dt;
+        while (left > 0) {
+          if (c.cnt[k] >= left) { c.cnt[k] -= left; break; }
+          left -= c.cnt[k] + 1; c.cnt[k] = c.lat[k]; c.icr |= 1 << k;
+          if (k === 0) under++;
+          if (n === 1 && (c.mask & (1 << k))) nmiDue = true;
+          if (c.cr[k] & 8) { c.cr[k] &= ~1; break; }
+        }
+      }
+    }
+  }
+  // the clock at the next underflow that interrupts, or Infinity
+  function ciaNext() {
+    let best = Infinity;
+    for (const c of cia) for (let k = 0; k < 2; k++) {
+      if (!(c.cr[k] & 1) || !(c.mask & (1 << k))) continue;
+      if (!k || !chained(c)) best = Math.min(best, c.cnt[k] + 1);
+      else if ((c.cr[0] & 1) && (c.cnt[1] === 0 || !(c.cr[0] & 8))) best = Math.min(best, c.cnt[0] + 1 + c.cnt[1] * (c.lat[0] + 1));
+    }
+    return ciaAt + best;
+  }
+  function ciaTimerRead(n, r) {
+    ciaCatchUp();
+    const c = cia[n];
+    if (r >= 4 && r <= 7) { const k = (r - 4) >> 1; return r & 1 ? c.cnt[k] >> 8 : c.cnt[k] & 255; }
+    if (r === 13) { const v = c.icr | ((c.icr & c.mask) ? 0x80 : 0); c.icr = 0; return v; }
+    if (r === 14 || r === 15) return c.cr[r - 14];
+    return 0;
+  }
+  function ciaTimerWrite(n, r, v) {
+    ciaCatchUp();
+    const c = cia[n];
+    if (r >= 4 && r <= 7) {
+      const k = (r - 4) >> 1;
+      c.lat[k] = r & 1 ? (c.lat[k] & 255) | (v << 8) : (c.lat[k] & 0xFF00) | v;
+      if ((r & 1) && !(c.cr[k] & 1)) c.cnt[k] = c.lat[k];
+    } else if (r === 13) { if (v & 0x80) c.mask |= v & 0x1F; else c.mask &= ~v & 0x1F; }
+    else if (r === 14 || r === 15) { const k = r - 14; if (v & 0x10) c.cnt[k] = c.lat[k]; c.cr[k] = v & 0xEF; }
+  }
+
+  // ---- the SID as the game reads it: the music moves its filter by voice 3's envelope and wave
+  const sid = root.C64Sid.engine().createSID(44100);
+  let sidAt = 0;
+  function sidTo() { if (t > sidAt) { sid.skip(t - sidAt); sidAt = t; } }
+
+  // ---- the chips, by address
+  function ioRead(a) {
+    if (a < 0xD400) {
+      const r = a & 0x3F, ln = Math.floor(t / LINE) % LINES;
+      if (r === 0x12) return ln & 255;
+      if (r === 0x11) return (vic[0x11] & 0x7F) | ((ln >> 8) << 7);
+      if (r === 0x19) { roll(); return latch | 0x70 | ((latch & enable) ? 0x80 : 0); }
+      if (r === 0x1A) return enable | 0xF0;
+      if (r === 0x1E || r === 0x1F) return collide.read(r, t);
+      return vic[r];
+    }
+    if (a < 0xD800) { sidTo(); return (a & 0x1F) === 0x19 || (a & 0x1F) === 0x1A ? 0xFF : sid.read(a & 0x1F); }
+    if (a < 0xDC00) return colour[a - 0xD800] | 0xF0;
+    const r = a & 15;
+    if (a < 0xDD00) {
+      if (r === 0) return (ddra ? (pra | ~ddra) & 0xFF : 0xFF) & (0xE0 | input.joy);
+      if (r === 1) {
+        let v = 0xFF;
+        const rows = ddra ? pra & ddra : 0xFF;
+        for (const name of input.keys) { const k = KEY[name]; if (k !== undefined && !(rows & (1 << (k >> 3)))) v &= ~(1 << (k & 7)); }
+        return v & (0xE0 | input.joy1);
+      }
+      if (r === 2) return ddra;
+      if (r === 3) return ddrb;
+      return ciaTimerRead(0, r);
+    }
+    if (r === 0) return (pra2 | ~ddra2) & 0xFF;
+    if (r === 2) return ddra2;
+    return ciaTimerRead(1, r);
+  }
+  const note = (a, v) => { roll(); cur.writes.push([Math.floor(t / LINE) % LINES, t % LINE + 1, a, v]); };
+  function ioWrite(a, v) {
+    v &= 255;
+    if (a < 0xD400) {
+      const r = a & 0x3F;
+      collide.to(t);
+      if (r < 47 && r !== 0x19 && r !== 0x1A) note(0xD000 + r, v);
+      if (r === 0x12) cmp = (cmp & 0x100) | v;
+      else if (r === 0x11) {
+        cmp = (cmp & 0xFF) | ((v & 0x80) << 1); vic[r] = v;
+        if ((v & 0x10) && Math.floor(t / LINE) % LINES === 48) dma.bad = true;
+      }
+      else if (r === 0x19) { roll(); latch &= ~v & 0x0F; }
+      else if (r === 0x1A) enable = v & 0x0F;
+      else vic[r] = v;
+    } else if (a < 0xD800) {
+      const r = a & 0x1F;
+      sidTo(); sid.write(r, v); sidw[r] = v;
+      for (const f of sidListeners) f(r, v, t);
+    } else if (a < 0xDC00) colour[a - 0xD800] = v & 15;
+    else {
+      const r = a & 15;
+      if (a < 0xDD00) { if (r === 0) pra = v; else if (r === 2) ddra = v; else if (r === 3) ddrb = v; else ciaTimerWrite(0, r, v); }
+      else if (r === 0 || r === 2) { collide.to(t); note(a, v); if (r === 0) pra2 = v; else ddra2 = v; }
+      else ciaTimerWrite(1, r, v);
+    }
+  }
+  const io = {
+    read: ioRead, write: ioWrite,
+    vicRead: r => ioRead(0xD000 | (r & 0x3F)), vicWrite: (r, v) => ioWrite(0xD000 | (r & 0x3F), v),
+    sidRead: r => ioRead(0xD400 | (r & 0x1F)), sidWrite: (r, v) => ioWrite(0xD400 | (r & 0x1F), v),
+    colourRead: i => colour[i & 0x3FF], colourWrite: (i, v) => ioWrite(0xD800 | (i & 0x3FF), v),
+    ciaRead: r => ioRead(0xDC00 | (r & 0x0F)), ciaWrite: (r, v) => ioWrite(0xDC00 | (r & 0x0F), v),
+    cia2Read: r => ioRead(0xDD00 | (r & 0x0F)), cia2Write: (r, v) => ioWrite(0xDD00 | (r & 0x0F), v),
+    irqByte: a => { payCalls(); return M[a]; },
+    sei: () => flag(false), cli: () => flag(true), pace: payCalls, tick: n => { if (depth) advance(n); },
+  };
+
+  // ---- the program, and what its work costs
+  const P = FP.makePort(M, io);
+  const model = o.cost || { call: {}, seg: {} };
+  let owed = 0;
+  for (const name of Object.keys(model.call)) {
+    const f = P[name], c = model.call[name];
+    if (typeof f !== 'function' || FP.GEN.has(name)) continue;
+    P[name] = function (...a) {
+      owed += c;
+      if (depth || owed >= LINE) payCalls();
+      return f.apply(this, a);
+    };
+  }
+  // the routines called and the work counted since the clock last moved. In a handler, before the
+  // routine runs; in the main program, once they come to a line's time
+  function callsCost() {
+    let c = owed;
+    owed = 0;
+    for (const k in P.N) { if (P.N[k]) { c += (model.call['#' + k] || 0) * P.N[k]; P.N[k] = 0; } }
+    return c;
+  }
+  function payCalls() { const c = callsCost(); if (c >= 1) advance(Math.round(c)); else owed += c; }
+  // the interrupt flag, changed once what the work so far has cost is paid
+  function flag(on) {
+    if (depth) { irqsOn = on; if (on) advance(0); return; }
+    payCalls();
+    irqsOn = on;
+  }
+
+  // ---- the interrupts
+  const irqDue = () => { ciaCatchUp(); return (latch & enable & 1) !== 0 || (cia[0].icr & cia[0].mask) !== 0; };
+  function handler(run) {
+    const was = irqsOn, owes = owed;               // the main program's debt waits outside
+    const work = P.N; P.N = {};
+    irqsOn = false; owed = 0; depth++;
+    try { run(); payCalls(); } finally { depth--; irqsOn = was; owed = owes; P.N = work; }
+  }
+  function runIrq() {
+    const at = M[0xFFFE] | M[0xFFFF] << 8, name = P.IRQS[at];
+    if (!name) throw new Error('no handler at $' + at.toString(16));
+    // the processor finishes the instruction under way first, two cycles or so
+    const raster = (latch & enable & 1) !== 0;
+    if (raster) { bands++; moved = true; }
+    try { handler(() => { advance(LATENCY); P.interrupt(name); }); } finally { if (raster) bands--; }
+  }
+  // the clock at which the beam next reaches the compare's line, or Infinity
+  function nextRaster() {
+    if (!(enable & 1) || cmp >= LINES) return Infinity;
+    let L = Math.floor((lastLine + 1) / LINES) * LINES + cmp;
+    if (L <= lastLine) L += LINES;
+    return L * LINE;
+  }
+  // dt of the processor's cycles: the interrupts that fall due and the video chip's holds take
+  // their time on top; but for a wait (to), dt on the clock, which ends there whatever runs on the
+  // way. No further than the clock's limit: returns what is left of dt
+  function advance(dt, to = false, limit = Infinity) {
+    let own = to ? Infinity : dt;
+    const end = Math.min(to ? t + dt : Infinity, limit);
+    for (;;) {
+      roll();
+      const due = irqDue();
+      if (nmiDue) { nmiDue = false; handler(() => P.nmi_bg_yellow()); continue; }
+      if (irqsOn && due) { runIrq(); continue; }
+      if (own <= 0 || t >= end) return own;
+      own = spend(own, Math.min(nextRaster(), ciaNext(), end));
+    }
+  }
+
+  // ---- the program's checkpoints. debt: the stretch's cycles still to pay; wait: the line then
+  // waited for. Both are paid up to the end of the frame, and the rest in the next, before the
+  // program goes on, so it reads the controls as they are then
+  let it = null, lastCp = null, debt = 0, wait = null, target = null;
+  function pay(limit) {
+    if (debt > 0) { debt = advance(debt, false, limit); if (debt > 0) return false; }
+    if (!wait) return true;
+    if (wait.line !== undefined) {
+      const ln = Math.floor(t / LINE), here = ln % LINES;
+      if (!wait.next && here >= wait.line && here <= 255) { wait = null; return true; }
+      let L = ln - here + wait.line;
+      if (L <= ln) L += LINES;
+      wait = { clock: L * LINE };
+    }
+    if (wait.clock > limit) { if (limit > t) advance(limit - t, true); return false; }
+    if (wait.clock > t) advance(wait.clock - t, true);
+    wait = null;
+    return true;
+  }
+  function step(limit) {
+    if (!pay(limit)) return;
+    const r = it.next();
+    if (r.done) throw new Error('the program ended');
+    const y = r.value;
+    debt = Math.max(1, Math.round((lastCp === null ? 0 : model.seg[lastCp.toString(16) + '>' + y.cp.toString(16)] || 0) + callsCost()));
+    lastCp = y.cp;
+    wait = y.line === undefined ? null : { line: y.line, next: y.next };
+    pay(limit);
+  }
+  function runUntil(until) {
+    let guard = 0;
+    while (t < until) { step(until); if (++guard > 2e6) throw new Error('runUntil: no progress'); }
+  }
+  // the finished frame numbered n, or the nearest kept
+  function frameAt(n) {
+    if (n === frameIdx) return cur;
+    return done.length ? done[Math.max(0, Math.min(done.length - 1, n - done[0].frame))] : undefined;
+  }
+  function runFrame() {
+    if (target === null) target = t;
+    target += FRAME;
+    if (t < target) runUntil(target);
+    return frameAt(Math.floor(target / FRAME) - 1);
+  }
+
+  const b64 = s => typeof Buffer !== 'undefined' ? new Uint8Array(Buffer.from(s, 'base64')) : Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  {
+    const s = o.data;
+    M.set(b64(s.ram)); colour.set(b64(s.colour).subarray(0, 0x400));
+    M[0] = s.cpu.pdir; M[1] = s.cpu.pdata;
+    for (let r = 0; r < 0x40; r++) vic[r] = s.vic[r];
+    cmp = s.cmp; latch = s.latch; enable = s.enable;
+    pra = s.pra; ddra = s.ddra; ddrb = s.ddrb; pra2 = s.pra2; ddra2 = s.ddra2;
+    cia = s.cia.map(c => ({ lat: c.lat.slice(), cnt: c.cnt.slice(), cr: c.cr.slice(), icr: c.icr, mask: c.mask }));
+    t = ciaAt = sidAt = s.cpu.cycles; lastLine = s.lastLine;
+    irqsOn = !(s.cpu.p & 4);
+    frameIdx = Math.floor(t / FRAME);
+    vm.at(-1, [], 0);
+    collide.at(t);
+    begin();
+    it = P.main();
+  }
+  return {
+    M, colour, vic, sidw, input, KEY, P,
+    get t() { return t; }, get frame() { return frameIdx; },
+    get shown() { return target === null ? frameIdx - 1 : Math.floor(target / FRAME) - 1; },
+    runFrame, runUntil, frameAt, lastFrame: () => (target === null ? done[done.length - 1] : frameAt(Math.floor(target / FRAME) - 1)),
+    onSid: f => sidListeners.push(f),
+  };
+}
+root.FistPage = { create, LINE, LINES, FRAME, KEY };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/page/state.js */
+// Written by port/scripts/state.js: the chips at the hand-over ($1AED) and the measured pacing.
+globalThis.FIST_STATE = {"vic":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"cmp":0,"latch":0,"enable":0,"pra":127,"ddra":255,"ddrb":0,"pra2":63,"ddra2":63,"lastLine":0,"cpu":{"pdir":47,"pdata":54,"p":36,"cycles":0},"cia":[{"lat":[65535,65535],"cnt":[65535,65535],"cr":[0,0],"icr":0,"mask":0},{"lat":[65535,65535],"cnt":[65535,65535],"cr":[0,0],"icr":0,"mask":0}]};
+globalThis.FIST_COST = {"call":{"install_vectors":100,"clear_sprite_block0":639,"colour_floor_rows":6409,"colour_panel_rows":2409,"clear_panel_rows":2409,"setup_vic":195,"machine_setup":6191,"panel_show_hiscore":96.8,"panel_show_players":125.8,"panel_show_controls":124.1,"clear_score_field":40,"random_next":17.5,"panel_clear_rank":89,"panel_show_demo":30,"clear_yinyang":48,"bout_clock_reset":18,"clear_backdrop_bitmap":23,"read_packed_nibble":38.5,"write_packed_nibble":47.4,"unpack_nibble_pass":9949.6,"unpack_backdrop_colours":97,"unpack_src_back":25,"unpack_dest_back":25,"bitmap_unpack":95,"select_backdrop":35.3,"init_fighter_state":26,"ai_level_setup":126.7,"init_exchange":112,"anim_start":68,"anim_tick":14,"build_fighter_sprites":39.2,"fighter_store_ptrs":188.6,"anim_next_step":87.7,"anim_apply_motion":100.4,"fighter_animate":25.1,"copy_cell_mirrored":1060,"build_fighter_sprites_mirror":939.3,"mux_pick_row4_handler":26,"mux_pick_chain":17.1,"patch_ptrs_both_row2":60,"patch_ptrs_both_row3":60,"mux_same_y":110,"mux_set_row1":228.6,"irq_frame_top":139.2,"fighter_hit_test":18.8,"fighter_read_control":19.5,"ai_think":45.8,"music_play":47,"music_sid_clear":285,"music_voice_reset":121,"music_reset_voices":40,"music_start_song":181,"ai_no_threat":33.4,"fighter_auto_block":12,"fighter_remap_req7":11.4,"fighter_choose_move":58.5,"fighter_start_anim":30.6,"fighter_anim_ended":20.4,"step_random":17.5,"poll_function_keys":44.2,"music_lfo_update":112,"music_pwm_update":113.9,"music_filter_sweep":66.3,"music_sid_write_voice":69,"music_play_frame":118.8,"music_cmd_play_pattern":144.1,"music_select_instrument":159.8,"bout_clock_tick":14.6,"ai_measure":43.1,"ai_approach":24.4,"ai_close_range":32.8,"ai_lower_if_opponent_low":34.7,"ai_choose_attack":79.8,"speech_say_2":8,"speech_start":422,"fighter_grade_blow":109.5,"blow_in_reach":61.6,"ai_threat_in_range":17.5,"ai_plan_dispatch":23,"ai_plan_move_09":22,"mux_copy_row4_ptrs":102,"patch_ptrs_back_row2":33,"patch_ptrs_front_row2":33,"patch_ptrs_back_row3":33,"patch_ptrs_front_row3":33,"mux_front_low_near":165,"patch_ptrs_mixed_b":60,"mux_front_low_14":137,"mux_front_low_far":165,"ai_plan_move_06_or_18":32.1,"blow_half_point":15.7,"speech_say_1":8,"blow_reaction":67.8,"draw_half_yinyang":34,"add_yinyang":55.8,"ai_plan_level_choice":26.5,"mux_back_low_near":165,"ai_plan_move_0e":22,"patch_ptrs_mixed_a":60,"mux_back_low_14":137,"music_pitch_slide":40.3,"ai_back_attack":31,"mux_back_low_far":165,"ai_turn_round":22,"ai_attack_behind":53.6,"blow_whole_point":17,"speech_say_0":8,"speech_say_3":8,"draw_whole_yinyang":34,"ai_plan_crouch_wait":39.7,"reset_fighter_pose":28,"panel_clear_labels":129,"rank_text_draw":127.1,"joy_read":12,"joy_to_move":25.3,"bout_points_add":31.7,"score_add_100":35,"score_add_award":90,"show_judge_decision":118,"key_fire_p2":36.4,"key_dir_p2":63.7,"key_read":36.5,"key_fire_p1":27.5,"key_dir_p1":70.8,"score_compare6":86.3,"score_copy6":121,"hiscore_update":35.5,"hiscore_shift_names":325,"hiscore_shift_scores":325,"hiscore_insert_rank":97,"hiscore_blank_name":87,"hiscore_insert":156.5,"clear_top_rows":2409,"hiscore_draw":222.5,"hiscore_copy_column":620,"hiscore_draw_names":34,"hiscore_draw_scores":34,"colour_fill_24":271,"keyboard_scan":223.2,"key_read_new":23.6,"hiscore_put_char":17,"ai_plan_crouch_spring":23.4,"ai_plan_0a_or_10":35,"ai_plan_mixed":11,"bull_round_place_player":46,"fighter_ptrs_direct":84,"bull_round_player_step":45,"bull_round_bull_step":32.4,"#unpack_literal":34,"#unpack_byte":16,"#unpack_run":48,"#run_byte":11,"#cell":1057.56,"#order":36.2,"#clear_page":2570},"seg":{"1a9d>1aa3":7,"1aa3>281d":46,"281d>281d":75.7,"281d>1a9d":70.4,"281d>1e3f":124.2,"1e3f>1e3f":13,"1e3f>1a9d":149,"281d>21d8":185.3,"21d8>21d8":100.6,"21d8>1a9d":164.3,"1e3f>21d8":688.1,"281d>1e5f":211.8,"1e5f>1e5f":23,"1e5f>1a9d":123,"21d8>1368":136,"1368>1368":45.6,"1368>1a9d":185,"1e3f>14ee":101,"14ee>14ee":40,"14ee>1a9d":272}};
+</script>
+<script>
+/* port/page/stage.js */
+// The stage the demonstrations play on: the port (port/src) on the Play page's machine
+// (port/page/runtime.js), started from the listing's memory, with its picture cropped to the
+// fighters and drawn large. It runs in a page and in node (../../test_stage.js), without the DOM until mount.
+//
+//   const st = FistStage.create(ram, { flow, level, backdrop, each, over })
+//     ram       the listing's 64 KB (C64.load('listing.json').ram)
+//     flow      'spar' (default): exchange after exchange, each from the start positions, the clock
+//               held; 'bull': bull round after bull round
+//     level     the computer's level, 0-11, for the red fighter; none, and both are moved by the page
+//     backdrop  0-3
+//     clock     true: the bow stays and the clock runs, as in a bout; timeUp(st) as it ends
+//     white     true: the computer moves the white fighter too, at the same level
+//     each(st)  before each frame: the place to move the fighters
+//     ended(st) as an exchange or a round ends
+//   st.frame()          one frame of the game: the frame drawn, for C64.renderFrame
+//   st.stick[x]         fighter x's joystick, active low, set by the page or by st.act
+//   st.act(x, m)        makes the stick moves for move m, once: held until the blow has struck or
+//                       the pose is reached, then let go. st.busy(x) until the fighter stands again
+//   st.hold(x, m)       holds the stick for move m until st.hold(x, 0)
+//   st.place(x, at), st.face(x, f)   puts a fighter somewhere, turned right (0) or left (1)
+//   st.on(name, f)      calls f(args, result) after the port's routine of that name
+//
+// The bow at the start of an exchange is left out, and the clock never runs down.
+(function (root) {
+'use strict';
+const FP = () => root.FistPort, N = root.FistNames;
+// each move's stick, facing right: up 1, down 2, left 4, right 8, fire 16
+const STICK = { 1: 0, 2: 8, 3: 4, 4: 2, 5: 1, 6: 9, 0x18: 10, 7: 10, 8: 6, 9: 5, 0x0A: 18, 0x0B: 26, 0x0C: 24, 0x0D: 25, 0x0E: 17, 0x0F: 21, 0x10: 22, 0x11: 20, 0x12: 20 };
+const b64 = a => { if (typeof Buffer !== 'undefined') return Buffer.from(a).toString('base64'); let s = ''; for (let i = 0; i < a.length; i += 8192) s += String.fromCharCode.apply(null, a.subarray(i, i + 8192)); return btoa(s); };
+
+function create(ram, o = {}) {
+  const mem = Uint8Array.from(ram);
+  mem.copyWithin(0xC700, 0x0200, 0x0400);          // the speech periods, where the loader leaves them
+  const rt = root.FistPage.create({ data: Object.assign({ ram: b64(mem), colour: b64(new Uint8Array(0x400)) }, root.FIST_STATE), cost: root.FIST_COST });
+  const { M, P } = rt, scripts = [null, null], holds = [0, 0];
+  const st = {
+    rt, M, P, N, o, stick: [0x1F, 0x1F], keys: rt.input.keys, exchanges: 0, passes: 0, fresh: false, last: null,
+    get level() { return M[N.fighter_level_f1]; },
+    set level(v) { o.level = v; M[N.fighter_level_f1] = v; P.ai_level_setup(1); },
+    computer(x, on) { M[N.is_computer + x] = on ? 1 : 0; },
+    move: x => M[N.fighter_move + x], frameOf: x => M[N.fighter_frame + x], x: x => M[N.fighter_x + x],
+    faces: x => M[N.fighter_facing + x], down: x => M[N.hit_state + x],
+    // how far x's opponent stands ahead of x, along x's facing
+    ahead: x => (M[N.fighter_x + (x ^ 1)] - M[N.fighter_x + x]) * (M[N.fighter_facing + x] ? -1 : 1),
+    place(x, at) {
+      at = Math.max(4, Math.min(0x90, Math.round(at)));
+      M[N.fighter_x + x] = at; M[N.fighter_spr_x + x] = at << 1; M[N.fighter_spr_x_hi + x] = at >> 7;
+    },
+    face(x, f) { if (M[N.fighter_facing + x] === f) return; M[N.fighter_facing + x] = f; P.build_fighter_sprites(x); },
+    act(x, m) { scripts[x] = { m, n: 0 }; },
+    hold(x, m) { holds[x] = m; },
+    busy: x => !!scripts[x] || M[N.fighter_move + x] !== 1,
+    acting: x => (scripts[x] ? scripts[x].m : 0),
+    on(name, f) { const g = P[name]; P[name] = function (...a) { const r = g.apply(this, a); f(a, r); return r; }; },
+    backdrop(n) { M[N.stage] = n; P.select_backdrop(); },
+  };
+  // the stick for move m as fighter x stands now: the low punch starts from a crouch
+  const bits = (x, m) => {
+    let b = STICK[m] || 0;
+    if (m === 7 && ![4, 7].includes(st.move(x))) b = 2;
+    if (M[N.fighter_facing + x] && ((b & 12) === 4 || (b & 12) === 8)) b ^= 12;
+    return 0x1F ^ b;
+  };
+  st.bits = bits;
+  function drive(x) {
+    const s = scripts[x];
+    if (!s) return holds[x] ? bits(x, holds[x]) : null;
+    if (M[N.hit_state + x] || ++s.n > 160) { scripts[x] = null; return 0x1F; }
+    const m = st.move(x);
+    // a turn round is a spinning kick let go before it lands
+    if (s.m === 0x12) { if (m === 0x11) { scripts[x] = null; return 0x1F; } return bits(x, 0x12); }
+    if (m === s.m) {
+      s.seen = true;
+      if (M[N.move_hold + x] || M[N.anim_reverse + x] || (M[N.move_end_kind + m] && s.n > 8)) { scripts[x] = null; return 0x1F; }
+    } else if (s.seen) { scripts[x] = null; return 0x1F; }
+    return bits(x, s.m);
+  }
+  const exchange = function* () {
+    if (!o.clock || M[N.time_up] || !st.exchanges) { P.bout_clock_reset(); M[N.clock_frames] = 0x32; M[N.clock_seconds] = 0x1E; M[N.time_up] = 0; }
+    st.fresh = true;
+    const a = yield* P.run_exchange();
+    st.last = { red: M[N.hit_state_f1], white: M[N.hit_state], value: [M[N.blow_value], M[N.blow_value_f1]], move: M[N.scoring_move] };
+    st.exchanges++; scripts[0] = scripts[1] = null;
+    if (o.ended) o.ended(st);
+    if (o.timeUp && M[N.time_up]) o.timeUp(st);
+    return a;
+  };
+  P.two_player_game = function* () {               // the page's own order of play in place of the four bouts
+    M[N.is_computer] = o.white ? 1 : 0; M[N.is_computer_f1] = o.level === undefined ? 0 : 1;
+    M[N.fighter_level] = o.white ? o.level : 0; M[N.fighter_level_f1] = o.level || 0;
+    P.panel_clear_labels(); P.panel_clear_rank();
+    M[N.game_running] = 1; M[N.song] = 0;
+    M[N.random_state] = o.seed || 0x35;
+    M[N.stage] = o.backdrop || 0;
+    P.select_backdrop();
+    st.ready = true;
+    for (;;) {
+      if (o.flow === 'bull') {
+        st.exchanges++; st.fresh = true;
+        yield* P.bull_round();
+        st.last = { felled: M[N.bull_state] === 0x80, white: M[N.hit_state] };
+        if (o.ended) o.ended(st);
+        yield* P.wait_6x_frames(8);
+      } else yield* exchange();
+    }
+  };
+  P.play_end_animation = function* () {};
+  st.on('fighter_read_control', a => { if (a[0] === 0) st.passes++; });
+  st.pre = () => {
+    if (!st.ready) { M[N.players_minus_one] = 1; rt.input.joy = 0x0F; return; }
+    if (o.flow !== 'bull' && !o.clock) {
+      M[N.clock_seconds] = 0x1E;
+      for (const x of [0, 1]) if (M[N.fighter_move + x] === 0x17) { M[N.fighter_move + x] = 1; M[N.anim_loaded + x] = 0; }
+    }
+    if (o.each) o.each(st);
+    st.fresh = false;
+    for (const x of [0, 1]) { const d = drive(x); if (d !== null) st.stick[x] = d; else if (!st.free || !st.free[x]) st.stick[x] = 0x1F; }
+    rt.input.joy = st.stick[0]; rt.input.joy1 = st.stick[1];
+  };
+  st.frame = () => { st.pre(); return rt.runFrame(); };
+  // the way to the first exchange: the set-up and two backdrops, none of it shown
+  st.boot = () => { for (let i = 0; i < 400 && !(st.ready && M[N.backdrop_shown] === (o.backdrop || 0) && M[N.game_running] && st.passes > 2); i++) st.frame(); return st; };
+  return st;
+}
+root.FistStage = { create, STICK };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/page/rules.js */
+// The game's rules as the pages' tables and pictures ask for them: a blow's grade, the computer's
+// odds, the backdrops' unpackers, the shouts' timing. Each is held to the port, which is in lockstep
+// with the game, by ../../test_stage.js. ram: a Uint8Array(65536) of the game's bytes.
+globalThis.FIST = (function () {
+  'use strict';
+  const w16 = (m, a) => m[a] | m[a + 1] << 8;
+
+  // bitmap_unpack $17BB: backdrop i's packed bitmap, read backwards, written downwards from $F53F.
+  // Returns the list of writes in the order the game makes them, so the page can replay it.
+  function unpackBitmap(ram, i, out) {
+    const head = w16(ram, 0x1839 + 2 * i);
+    let src = (head + w16(ram, head)) & 0xFFFF, dst = 0xF53F;
+    const order = [];
+    for (;;) {
+      const c = ram[src];
+      if (c === 0) break;
+      if (c < 0x80) {
+        dst -= c; src -= c + 1;
+        for (let y = c; y > 0; y--) { out[dst + y] = ram[src + y]; order.push(dst + y); }
+      } else {
+        const n = c & 0x7F, v = ram[src - 1];
+        src -= 2; dst -= n;
+        for (let y = n; y > 0; y--) { out[dst + y] = v; order.push(dst + y); }
+      }
+    }
+    return order;
+  }
+
+  // colour_unpack $1849/$188B: backdrop i's colours, a nybble stream (low nybble first) in three
+  // passes: colour RAM low nybbles from $D8C8, screen high and low nybbles from $CCC8.
+  // out[$D800...] stands for colour RAM.
+  function unpackColour(ram, i, out) {
+    let p = w16(ram, 0x1841 + 2 * i), lowNext = true;
+    const nyb = () => {
+      const b = ram[p];
+      if (lowNext) { lowNext = false; return b & 15; }
+      lowNext = true; p++; return b >> 4;
+    };
+    for (const [start, keep] of [[0xD8C8, 0xF0], [0xCCC8, 0x0F], [0xCCC8, 0xF0]]) {
+      let dst = start;
+      const put = v => { out[dst] = (out[dst] & keep) | (keep === 0xF0 ? v : v << 4); dst++; };
+      for (;;) {
+        const n = nyb(), x = n & 7;
+        if (x === 0) break;
+        if (n & 8) { const v = nyb(); for (let k = 0; k < x; k++) put(v); }
+        else for (let k = 0; k < x; k++) put(nyb());
+      }
+    }
+  }
+
+  // The sprite builder $3914 (plain) and $3BC5/$3E3D (mirrored): the nine 64-byte sprites of a
+  // shape frame, slot 0-8 in rows of three. A cell of 0 leaves the slot empty (null). With
+  // direct (the bull, $5D = $40) the frame byte is the sprite pointer itself.
+  function pose(ram, frame, mirrored, direct) {
+    const slots = [];
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+      const col = mirrored ? 2 - c : c;
+      const cell = ram[0x7AE0 + (3 * r + col) * 79 + frame];
+      if (!cell) { slots.push(null); continue; }
+      const base = direct ? 0xC000 + 64 * cell
+                          : (ram[0x7F00 + cell] << 8) | ram[0x38B0 + (cell & 3)];
+      const s = new Uint8Array(64);
+      if (!mirrored) for (let k = 0; k < 64; k++) s[k] = ram[base + k];
+      else for (let x = 62; x >= 0; x -= 3)
+        for (let k = 0; k < 3; k++) s[x - 2 + k] = ram[0x7E00 + ram[base + x - k]];
+      slots.push(s);
+    }
+    return slots;
+  }
+
+  // anim_list_table $7720: the steps of animation (= move) n: [ticks, frame, dx, dy] each.
+  function anim(ram, n) {
+    const s = w16(ram, 0x7720 + 2 * n), e = w16(ram, 0x7722 + 2 * n), out = [];
+    for (let a = s; a < e; a += 4) out.push([ram[a], ram[a + 1], ram[a + 2], ram[a + 3]]);
+    return out;
+  }
+
+  // The hit test $2B8E-$2C1D for fighters facing each other: move m, defender frame f, distance d
+  // (signed, along the attacker's facing). 2 whole point, 1 half, 0 miss.
+  function grade(ram, m, f, d, same) {
+    // d: how far the defender stands ahead of the attacker, along the attacker's facing.
+    // same: both face the same way, so the blow lands on the defender's back: the profile comes
+    // from $124F instead of $121D ($2BA8), the distance is taken the other way round ($2C55-$2C6D)
+    // and the forward and backward comparisons swap places ($2C76, $2C8F).
+    const p = ram[w16(ram, (same ? 0x124F : 0x121D) + 2 * m) + f];
+    if (p === 0x80) return 0;
+    const aim = (p + 0x80) & 255, dist = ((same ? -d : d) + 0x80) & 255;
+    const full = ram[0x11BD + m], half = ram[0x11D6 + m];
+    if (!ram[0x11A8 + m] === !same) {              // $2BEB-$2C04, and $2C8F-$2CA7 from behind
+      if (dist === aim) return 2;
+      if (dist > aim) return 0;
+      if (((dist + full) & 255) >= aim) return 2;
+      if (((dist + half) & 255) >= aim) return 1;
+      return 0;
+    }
+    if (dist === aim) return 2;                   // $2C05-$2C1D, and $2C76-$2C8E from behind
+    if (dist < aim) return 0;
+    if (((dist - full) & 255) < aim) return 2;
+    if (((dist - half) & 255) < aim) return 1;
+    return 0;
+  }
+
+  // How far move m has carried the attacker each time it is tested: at the start of every step that shows
+  // its strike frame ($1204). The flying kick's list has two such steps, one after the other; every other
+  // blow has one.
+  function tests(ram, m) {
+    const out = [], s8 = v => (v << 24) >> 24; let x = 0;
+    for (const [t, f, dx] of anim(ram, m)) { if (f === ram[0x1204 + m]) out.push(x + s8(dx)); x += t * s8(dx); }
+    return out;
+  }
+  // The points a blow ends up with, begun with the defender d ahead: each test that lands writes its
+  // grade over the last one's
+  function gradeFrom(ram, m, f, d, same) {
+    let r = 0;
+    for (const x of tests(ram, m)) { const q = grade(ram, m, f, d - x, same); if (q) r = q; }
+    return r;
+  }
+
+  // The speech player $311A: sample k as a list of half-wave lengths in seconds. Each byte picks
+  // a timer B period from $0200/$0300; measured live, the time to the next volume flip is
+  // 9 x period + 108 cycles of the PAL clock (timer A underflows every 9 cycles).
+  function speech(ram, k) {
+    const s = 0xF540 + w16(ram, 0xF540 + 4 * k), e = 0xF540 + w16(ram, 0xF542 + 4 * k), out = [];
+    for (let a = s; a < e; a++) {
+      const per = ram[0x0200 + ram[a]] | ram[0x0300 + ram[a]] << 8;
+      out.push((9 * per + 108) / 985248);
+    }
+    return out;
+  }
+
+  // The same sample as the cycles between flips, for any clock: 9 x period + 108.
+  function speechCycles(ram, k) {
+    const s = 0xF540 + w16(ram, 0xF540 + 4 * k), e = 0xF540 + w16(ram, 0xF542 + 4 * k), out = [];
+    for (let a = s; a < e; a++) out.push(9 * (ram[0x0200 + ram[a]] | ram[0x0300 + ram[a]] << 8) + 108);
+    return out;
+  }
+
+  // The computer opponent's two choices, each tried with every one of the 255 states of the random
+  // number ($2589: $98 shifted left, XOR $1D when a bit falls out), so the counts are its odds.
+  // L is the computer's level, 0-11: ai_level_setup ($2593) loads the masks from the tables at $27A9.
+  const rnd = v => ((v << 1) & 255) ^ (v & 0x80 ? 0x1D : 0);
+  const tally = (f) => { const n = {}; for (let s = 1; s < 256; s++) { const k = f(s); n[k] = (n[k] || 0) + 1; } return n; };
+
+  // Answering a blow in reach, $237D (after the reaction delay): random AND $9C. Bit 7 counter-attacks,
+  // bits 4-6 block with $118F, a low nibble of 0 is move 9 or $0B on a second number, anything else
+  // starts the plan $2788[blow], or blocks when the blow has none. Keys: 'counter', 'block <move>',
+  // 'move <move>', 'plan <n>'.
+  function aiAnswer(ram, L, blow) {
+    const mask = ram[0x27F0 + L];
+    return tally(s => {
+      const r = rnd(s), v = r & mask;
+      if (v & 0x80) return 'counter';
+      const block = 'block ' + ram[0x118F + blow];
+      if (v & 0x70) return block;
+      if (!(v & 0x0F)) return 'move ' + (rnd(r) & 0x80 ? 9 : 0x0B);
+      const plan = ram[0x2788 + blow];
+      return plan ? 'plan ' + plan : block;
+    });
+  }
+
+  // Choosing an attack, $24B1, at distance d ($73: the opponent ahead along the computer's facing when
+  // they face each other, behind it when they face the same way), against an opponent in move opp.
+  // Keys: 'move <m>' (the request), 'plan5' (crouch, then the low punch 7), 'turn' (move $12),
+  // 'none' (no request made: the foot sweep below level 2).
+  function aiAttack(ram, L, d, same, opp) {
+    const spread = ram[0x27B5 + L], back = ram[0x27E4 + L];
+    const lower = m => [0x0A, 0x10, 4, 7].includes(opp) ? ram[0x12D0 + m] : m;      // $2698
+    const backAttack = (m, r) => { const v = rnd(r) & back;                          // $2567
+      return v & 0x80 ? 'turn' : v >= 0x40 ? 'move 3' : v >= 0x20 ? 'move 8' : 'move ' + m; };
+    return tally(s => {
+      const r = rnd(s);
+      if (same) {                                                                   // $2544
+        const m = lower(ram[0x2725 + (((d + 0x29) & 255) + (r & spread) & 255)]);
+        return m === 0x0F || m === 0x10 ? backAttack(m, r) : 'move ' + m;
+      }
+      if (opp === 0x14) { const m = ram[0x27A5 + (r & 3)]; return m === 7 ? 'plan5' : 'move ' + m; }
+      if (opp === 0x13) return 'move ' + ram[0x27A1 + (r & 3)];
+      let m = ram[0x26D5 + (((d + 0x33) & 255) + (r & spread) & 255)];
+      if (m === 0x0E) return 'move ' + (L < 7 ? 0x0E : 2);                          // $2521
+      m = lower(m);
+      if (m === 0x0A) return L < 2 ? 'none' : 'move 10';                           // $252B
+      if (m === 7) return 'plan5';
+      if (m === 0x0F || m === 0x10) return backAttack(m, r);
+      return 'move ' + m;
+    });
+  }
+
+  return { unpackBitmap, unpackColour, pose, anim, grade, tests, gradeFrom, speech, speechCycles, aiAnswer, aiAttack };
+})();
+</script>
+<script>
+/* port/page/ui.js */
+// What the pages' demonstrations share, on top of port/page/stage.js: the loop that runs each stage
+// while it is on the screen, its picture drawn large with the page's own marks over it, its sound,
+// an on-screen joystick, and the fighters' animations played as small figures. No page's own text.
+//
+//   FistUI.stage(el, opts)   a stage in <div class="fs" id=...>: opts as FistStage.create's, with
+//     draw(g, st, k)   the page's marks, over the picture; k pixels to one of the C64's
+//     drag(st, x, at)  a fighter dragged: x the fighter, at its place. Without it none can be
+//     keys: true       the arrow keys and Space are the white fighter's stick while the picture has
+//                      the focus; user(st) is called at the first press, or at a drag
+//     start(st)        once, as it is ready
+//   Returns { st, el, cv, slow } once it has been near the screen, through start.
+//   FistUI.figure(cv, seq, { colour, left, direct })   an animation played in place, round and round
+//   FistUI.seq(ram, m)       the way the game plays move m and comes back from it
+//   FistUI.pad(el, S)        the joystick: nine directions and fire
+(function (root) {
+'use strict';
+const PAL = root.C64 ? C64.PAL : [], RGB = PAL.map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)));
+const LEFT = 32, TOP = 75, W = 320, H = 160, FRAME_MS = 1000 * 19656 / 985248;
+const still = root.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const live = [];
+const near = root.IntersectionObserver ? new IntersectionObserver(es => { for (const e of es) for (const v of live) if (v.el === e.target) v.near = e.isIntersecting; }, { rootMargin: '60px' }) : null;
+function watch(v) { live.push(v); v.near = !near; if (near) near.observe(v.el); }
+
+// ---- the loop: everything on the screen, a C64 frame at a time
+let last = 0;
+function tick(now) {
+  requestAnimationFrame(tick);
+  const dt = Math.min(100, now - (last || now)); last = now;
+  for (const v of live) {
+    if (!v.near || v.paused || document.hidden) continue;
+    v.acc = (v.acc || 0) + dt / (v.slow || 1);
+    let n = 0;
+    while (v.acc >= FRAME_MS && n < 4) { v.acc -= FRAME_MS; n++; v.step(); }
+    if (n === 4) v.acc = 0;
+    if (n) v.show();
+  }
+}
+if (root.requestAnimationFrame) requestAnimationFrame(tick);
+
+// ---- the sound: one stage at a time, its writes to the SID through the site's live queue
+const SLICES = 156, SLICE = 19656 / SLICES;
+const sound = { host: null, on: null, sent: 0, pending: new Map() };
+async function soundFor(S, want) {
+  if (!want) { if (sound.on === S) { sound.on = null; if (sound.host) sound.host.ctx.suspend(); } return false; }
+  if (!root.C64Sid || !S.st) return false;
+  if (sound.on && sound.on !== S && sound.on.sw) { const o = sound.on; sound.on = null; o.sw.set(false); }
+  sound.pending.clear(); sound.sent = S.st.rt.shown + 1; sound.on = S;
+  if (!sound.host) sound.host = await C64Sid.host({ live: true, gain: 0.5, filter: '6581', digi: 2, period: SLICE });
+  await sound.host.ctx.resume();
+  return true;
+}
+function hear(S) {
+  S.st.rt.onSid((r, v, t) => {
+    if (sound.on !== S) return;
+    const at = Math.floor(t / 19656), f = Math.max(sound.sent, at);
+    let w = sound.pending.get(f); if (!w) sound.pending.set(f, w = Array.from({ length: SLICES }, () => []));
+    w[f === at ? Math.floor(t % 19656 / SLICE) : 0].push(r, v);
+  });
+}
+function send(S) {
+  if (sound.on !== S || !sound.host) return;
+  for (; sound.sent <= S.st.rt.shown; sound.sent++) { sound.host.push(sound.pending.get(sound.sent) || Array.from({ length: SLICES }, () => [])); sound.pending.delete(sound.sent); }
+}
+
+// ---- a stage
+const need = 'This demonstration reads the game’s bytes and the site’s shared scripts: open the page from the built site.';
+let ramP = null;
+const ram = () => ramP || (ramP = C64.load('listing.json').then(G => G.ram));
+function stage(el, o) {
+  const cv = el.querySelector('canvas') || el.insertBefore(document.createElement('canvas'), el.firstChild);
+  const k = o.k || 3, top = o.top === undefined ? TOP : o.top, h = o.h || H;
+  cv.width = W * k; cv.height = h * k; cv.className = 'fs-cv';
+  const S = { el, cv, k, st: null, slow: 1, paused: true, sw: null, F: null };
+  if (typeof C64 === 'undefined' || typeof FistPort === 'undefined') { el.insertAdjacentHTML('beforeend', '<p class="fx-need">' + need + '</p>'); return S; }
+  const g = cv.getContext('2d'), off = document.createElement('canvas'); off.width = W; off.height = h;
+  const og = off.getContext('2d'), img = og.createImageData(W, h);
+  S.show = () => {
+    if (!S.F) return;
+    const p = C64.renderFrame(S.F).px, d = img.data;
+    for (let y = 0, q = 0; y < h; y++) for (let x = 0, i = (y + top) * 384 + LEFT; x < W; x++, i++, q += 4) { const c = RGB[p[i]]; d[q] = c[0]; d[q + 1] = c[1]; d[q + 2] = c[2]; d[q + 3] = 255; }
+    og.putImageData(img, 0, 0);
+    g.imageSmoothingEnabled = false; g.drawImage(off, 0, 0, W * k, h * k);
+    if (o.draw) o.draw(g, S.st, k);
+  };
+  S.step = () => { S.F = S.st.frame(); send(S); };
+  const bar = el.querySelector('.fs-bar') || el.appendChild(Object.assign(document.createElement('div'), { className: 'fs-bar' }));
+  const pause = bar.appendChild(Object.assign(document.createElement('button'), { type: 'button', className: 'fx-btn fs-pause', textContent: 'Pause' }));
+  const setPause = p => { S.paused = p; pause.textContent = p ? 'Run' : 'Pause'; pause.setAttribute('aria-pressed', String(p)); if (p) soundFor(S, false), S.sw && S.sw.on && S.sw.set(false); };
+  pause.onclick = () => setPause(!S.paused);
+  if (o.sound !== false && root.Sound) {
+    const b = bar.appendChild(Object.assign(document.createElement('button'), { type: 'button', className: 'fx-btn', textContent: '🔊 Sound' }));
+    b.setAttribute('data-sound', ''); b.setAttribute('aria-pressed', 'false');
+    S.sw = Sound.attach(b, on => soundFor(S, on), { widget: true });
+  }
+  // the machine is made as the picture comes near the screen
+  const io = near ? new IntersectionObserver(async es => {
+    if (!es.some(e => e.isIntersecting)) return;
+    io.disconnect(); await go();
+  }, { rootMargin: '500px' }) : null;
+  async function go() {
+    try {
+      S.st = FistStage.create(await ram(), o).boot();
+      hear(S);
+      if (o.start) o.start(S.st, S);
+      S.F = S.st.frame(); S.show();
+      setPause(!!still);
+      watch(S);
+      el.dataset.ready = '1';
+    } catch (e) { console.error(e); el.insertAdjacentHTML('beforeend', '<p class="fx-need">' + need + '</p>'); }
+  }
+  if (io) io.observe(el); else go();
+  S.touched = false;
+  const user = () => { if (S.paused && S.st) setPause(false); if (!S.touched) { S.touched = true; if (o.user) o.user(S.st, S); } };
+  S.user = user;
+  if (o.drag) {
+    let who = -1, dx = 0;
+    const at = e => { const r = cv.getBoundingClientRect(); return ((e.clientX - r.left) / r.width * W - 12) / 2; };
+    cv.style.touchAction = 'pan-y'; cv.style.cursor = 'grab';
+    cv.addEventListener('pointerdown', e => {
+      if (!S.st) return;
+      const x = at(e), d = [0, 1].map(i => Math.abs(S.st.x(i) - x));
+      who = d[0] < d[1] ? 0 : 1; if (d[who] > 26) { who = -1; return; }
+      dx = S.st.x(who) - x; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; user();
+    });
+    cv.addEventListener('pointermove', e => { if (who >= 0) o.drag(S.st, who, Math.max(4, Math.min(0x90, at(e) + dx))); });
+    const drop = () => { who = -1; cv.style.cursor = 'grab'; };
+    cv.addEventListener('pointerup', drop); cv.addEventListener('pointercancel', drop);
+  }
+  if (o.keys) {
+    cv.tabIndex = 0;
+    const KEYS = { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 8, ' ': 16, x: 16, X: 16 };
+    let held = 0;
+    S.setStick = v => { held = v; if (!S.st) return; S.st.free = S.st.free || []; S.st.free[0] = held !== 0; S.st.stick[0] = 0x1F ^ held; if (held) user(); if (S.onStick) S.onStick(held); };
+    cv.addEventListener('keydown', e => { const b = KEYS[e.key]; if (!b || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); if (!(held & b)) S.setStick(held | b); });
+    cv.addEventListener('keyup', e => { const b = KEYS[e.key]; if (b) { e.preventDefault(); S.setStick(held & ~b); } });
+    cv.addEventListener('blur', () => S.setStick(0));
+    cv.addEventListener('pointerdown', () => cv.focus({ preventScroll: true }));
+  }
+  return S;
+}
+// the middle of a fighter standing at place x, and the floor under his feet, in the picture's pixels
+const mid = x => 2 * x + 12, FLOOR = 134;
+// words over the picture, in a box dark enough to read them on any backdrop
+function say(g, text, x, y, k, colour, size) {
+  g.font = '700 ' + Math.round((size || 9) * k) + 'px Lato, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const w = g.measureText(text).width / 2 + 5 * k, h = (size || 9) * k * 0.85;
+  x = Math.max(w + 2, Math.min(g.canvas.width - w - 2, x * k)); y *= k;
+  g.fillStyle = 'rgba(35,38,45,.86)'; g.beginPath(); if (g.roundRect) g.roundRect(x - w, y - h, 2 * w, 2 * h, 3 * k); else g.rect(x - w, y - h, 2 * w, 2 * h); g.fill();
+  g.fillStyle = colour || '#fff'; g.fillText(text, x, y + k * 0.4);
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+}
+
+// ---- the figures: poses put together from the game's cells as its sprite builder does it
+const poses = new Map();
+function pose(M, f, colour, left, direct) {
+  const key = [f, colour, left ? 1 : 0, direct ? 1 : 0].join();
+  let c = poses.get(key);
+  if (c) return c;
+  c = document.createElement('canvas'); c.width = 72; c.height = 63;
+  const g = c.getContext('2d'), im = g.createImageData(72, 63), col = [null, RGB[0], RGB[colour], RGB[10]];
+  for (let s = 0; s < 9; s++) {
+    const cell = M[0x7AE0 + s * 79 + f];
+    if (!cell) continue;
+    const base = (direct ? 0xC000 : 0x8000) + 64 * cell, sx = (s % 3) * 24, sy = Math.floor(s / 3) * 21;
+    dot(im, 72, M, base, sx, sy, col, left ? 71 : -1);
+  }
+  g.putImageData(im, 0, 0); poses.set(key, c);
+  return c;
+}
+// one multicolour sprite into an image w wide; turn, the column its picture is turned round, or -1
+function dot(im, w, M, base, sx, sy, col, turn) {
+  for (let r = 0; r < 21; r++) for (let q = 0; q < 12; q++) {
+    const v = (M[base + r * 3 + (q >> 2)] >> (6 - 2 * (q & 3))) & 3;
+    if (!v) continue;
+    for (let i = 0; i < 2; i++) { let x = sx + q * 2 + i; if (turn >= 0) x = turn - x; const o = ((sy + r) * w + x) * 4; im.data[o] = col[v][0]; im.data[o + 1] = col[v][1]; im.data[o + 2] = col[v][2]; im.data[o + 3] = 255; }
+  }
+}
+function sprite(M, base, colour) {
+  const c = document.createElement('canvas'); c.width = 24; c.height = 21;
+  const g = c.getContext('2d'), im = g.createImageData(24, 21);
+  dot(im, 24, M, base, 0, 0, [null, RGB[0], RGB[colour], RGB[10]], -1); g.putImageData(im, 0, 0);
+  return c;
+}
+const s8 = v => (v << 24) >> 24;
+function steps(M, m) {
+  const w = a => M[a] | M[a + 1] << 8, out = [];
+  for (let a = w(0x7720 + 2 * m); a < w(0x7722 + 2 * m); a += 4) out.push([M[a], M[a + 1], s8(M[a + 2]), s8(M[a + 3])]);
+  return out;
+}
+// A move as [ticks, frame, dx, dy] from standing and back to it: a held pose is held and then
+// played backwards, the low moves start from the crouch and go back to it
+function seq(M, m) {
+  const f = steps(M, m), back = s => s.slice().reverse().map(([t, p, x, y]) => [t, p, -x, -y]), rest = [[26, 0, 0, 0]];
+  if (m === 1) return [[50, 0, 0, 0]];
+  const held = M[N().move_end_kind + m] === 0, pause = [[14, f[f.length - 1][1], 0, 0]];
+  const body = m === 0x15 ? back(f) : held && m < 0x19 ? f.concat(pause, back(f)) : f;
+  if ([7, 0x0A, 0x10].includes(m)) { const c = steps(M, 4); return rest.concat(c, body, back(c)); }
+  if (m === 0x11) { const t = steps(M, 0x12); return rest.concat(t, f, pause, back(steps(M, 0x15))); }
+  if (m >= 0x16) return rest.concat(body, [[36, f[f.length - 1][1], 0, 0]]);
+  return m === 2 || m === 3 ? body : rest.concat(body);
+}
+const N = () => root.FistNames;
+function figure(cv, M, list, o = {}) {
+  const k = o.k || 2, w = cv.width = (o.w || 148) * k, h = cv.height = (o.h || 102) * k, g = cv.getContext('2d');
+  const total = list.reduce((a, s) => a + s[0], 0);
+  let xs = [0], ys = [0], x = 0, y = 0;
+  for (const s of list) { x += s[0] * s[2]; y += s[0] * s[3]; xs.push(x); ys.push(y); }
+  const lo = Math.min(...xs), hi = Math.max(...xs), wrap = o.wrap, sgn = o.left ? -1 : 1;
+  const F = { el: cv, t: 0, i: 0, n: 0, x: 0, y: 0, paused: !!still };
+  F.step = () => { const s = list[F.i]; F.x += s[2]; F.y += s[3]; if (++F.n >= s[0]) { F.n = 0; F.i++; if (F.i >= list.length) { F.i = 0; if (!wrap) F.x = F.y = 0; if (o.end) o.end(); } } F.t++; };
+  F.show = () => {
+    g.fillStyle = o.bg || '#edf171'; g.fillRect(0, 0, w, h); g.imageSmoothingEnabled = false;
+    const mx = wrap ? 0 : -(lo + hi);
+    let px = (w / k - 72) / 2 + sgn * (F.x * 2 + mx); const py = h / k - 70 + F.y * 2;
+    if (wrap) { const r = w / k + 72; px = ((px + 72) % r + r) % r - 72; }
+    const f = list[F.i][1], im = pose(M, f, o.colour === undefined ? 1 : o.colour, o.left, o.direct);
+    g.drawImage(im, Math.round(px) * k, py * k, 72 * k, 63 * k);
+    if (o.mark && f === o.mark) { g.fillStyle = '#d04a3a'; g.fillRect(0, h - 4 * k, w, 4 * k); }
+    if (o.after) o.after(g, F, k);
+  };
+  F.total = total; F.show();
+  watch(F);
+  return F;
+}
+
+// ---- a backdrop, unpacked from the game's bytes by its own two unpackers (port/page/rules.js), 320 x 96
+function scene(cv, M, n, upTo) {
+  const m = new Uint8Array(65536), order = FIST.unpackBitmap(M, n, m), g = cv.getContext('2d'), im = g.createImageData(320, 96);
+  FIST.unpackColour(M, n, m);
+  let seen = null;
+  if (upTo !== undefined && upTo < order.length) { seen = new Uint8Array(65536); for (let i = 0; i < upTo; i++) seen[order[i]] = 1; }
+  for (let y = 0; y < 96; y++) for (let x = 0; x < 160; x++) {
+    const row = 5 + (y >> 3), col = x >> 2, a = 0xE000 + row * 320 + col * 8 + (y & 7), sc = m[0xCC00 + row * 40 + col];
+    const v = (m[a] >> (6 - 2 * (x & 3))) & 3, c = seen && !seen[a] ? RGB[12] : RGB[v === 0 ? 1 : v === 1 ? sc >> 4 : v === 2 ? sc & 15 : m[0xD800 + row * 40 + col] & 15];
+    for (let i = 0; i < 2; i++) { const o = (y * 320 + x * 2 + i) * 4; im.data[o] = c[0]; im.data[o + 1] = c[1]; im.data[o + 2] = c[2]; im.data[o + 3] = 255; }
+  }
+  g.putImageData(im, 0, 0);
+  return order.length;
+}
+
+// The judge drawn into backdrop n, with the two sprites that raise his flag for the winner (0 white,
+// 1 red, none: null), as show_judge_decision puts them there; a crop of w x h round him, on g at 0, 0
+function judge(g, M, n, winner, k, w, h) {
+  const c = document.createElement('canvas'); c.width = 320; c.height = 160;
+  const q = c.getContext('2d'), sc = document.createElement('canvas'); sc.width = 320; sc.height = 96; scene(sc, M, n);
+  q.fillStyle = '#edf171'; q.fillRect(0, 0, 320, 160); q.drawImage(sc, 0, 0);
+  const N_ = N(), ptr = M[N_.judge_sprite_ptrs + n], x = (M[N_.judge_x_lo + n] | (M[N_.scene_sprite67_xmsb + n] & 0x40 ? 256 : 0)) - 24, y = M[N_.scene_sprite6_y + n] + 1 - 91;
+  if (winner !== null) {
+    const low = ptr === 0x5C;
+    q.drawImage(sprite(M, 0xC000 + 0x51 * 64, winner + 1), x + (low ? -2 : 4), y + (low ? 6 : 0));
+    q.drawImage(sprite(M, 0xC000 + ptr * 64, 12), x, y);
+  }
+  const cx = Math.max(0, Math.min(320 - w, x + 12 - w / 2)), cy = Math.max(0, Math.min(160 - h, y + 14 - h / 2));
+  g.imageSmoothingEnabled = false; g.drawImage(c, cx, cy, w, h, 0, 0, w * k, h * k);
+}
+
+// ---- the joystick
+function pad(el, S) {
+  const D = [['↖', 5], ['↑', 1], ['↗', 9], ['←', 4], ['●', 0], ['→', 8], ['↙', 6], ['↓', 2], ['↘', 10]];
+  const NAME = { 5: 'up and left', 1: 'up', 9: 'up and right', 4: 'left', 0: 'centre', 8: 'right', 6: 'down and left', 2: 'down', 10: 'down and right' };
+  el.setAttribute('data-own-look', ''); el.classList.add('fs-pad');
+  let dir = 0, fire = false;
+  const grid = el.appendChild(Object.assign(document.createElement('div'), { className: 'fs-dirs' })), bs = [];
+  for (const [a, b] of D) {
+    const e = grid.appendChild(Object.assign(document.createElement('button'), { type: 'button', textContent: a }));
+    e.setAttribute('aria-label', 'Stick ' + NAME[b]); bs.push([e, b]);
+    const down = ev => { ev.preventDefault(); if (e.setPointerCapture && ev.pointerId !== undefined) e.setPointerCapture(ev.pointerId); dir = b; send_(); };
+    const up = () => { if (dir === b) { dir = 0; send_(); } };
+    e.addEventListener('pointerdown', down); e.addEventListener('pointerup', up); e.addEventListener('pointercancel', up);
+    e.addEventListener('keydown', ev => { if ((ev.key === 'Enter' || ev.key === ' ') && !ev.repeat) down(ev); });
+    e.addEventListener('keyup', ev => { if (ev.key === 'Enter' || ev.key === ' ') up(); });
+    e.addEventListener('contextmenu', ev => ev.preventDefault());
+  }
+  const f = el.appendChild(Object.assign(document.createElement('button'), { type: 'button', className: 'fs-fire', textContent: 'FIRE' }));
+  f.setAttribute('aria-pressed', 'false');
+  f.onclick = () => { fire = !fire; send_(); };
+  function send_() { S.setStick(dir | (fire && dir ? 16 : 0)); show(dir | (fire ? 16 : 0)); }
+  function show(v) { for (const [e, b] of bs) e.classList.toggle('on', b === (v & 15)); const on = !!(v & 16) || fire; f.classList.toggle('on', on); f.setAttribute('aria-pressed', String(on)); }
+  S.onStick = v => show(v | (fire ? 16 : 0));
+  show(0);
+}
+const MOVES = { 1: 'stand', 2: 'walk forward', 3: 'walk back', 4: 'crouch', 5: 'jump', 6: 'high punch', 7: 'low punch', 8: 'somersault back', 9: 'somersault forward',
+  0x0A: 'foot sweep', 0x0B: 'low kick', 0x0C: 'middle kick', 0x0D: 'high kick', 0x0E: 'flying kick', 0x0F: 'back kick', 0x10: 'back sweep', 0x11: 'spinning kick', 0x12: 'turn round',
+  0x13: 'low block', 0x14: 'high block', 0x15: 'back from the spinning kick', 0x16: 'fall backwards', 0x17: 'bow', 0x18: 'middle punch', 0x19: 'winner’s bow', 0x1A: 'fall forwards', 0x1B: 'double over' };
+const cap = s => s[0].toUpperCase() + s.slice(1);
+root.FistUI = { stage, figure, seq, steps, pose, sprite, scene, judge, pad, say, mid, FLOOR, MOVES, cap, ram, PAL, BLOWS: [0x0E, 0x11, 6, 7, 0x0D, 0x0F, 0x10, 0x18, 0x0A, 0x0B, 0x0C], live };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* the page's own demonstrations */
+(function () {
+'use strict';
+const $ = id => document.getElementById(id), U = window.FistUI;
+if (typeof C64 === 'undefined') return;
+const N = FistNames, { MOVES, cap } = U;
+const make = (tag, o, to) => to.appendChild(Object.assign(document.createElement(tag), o));
+
+/* the stick */
+(function () {
+  // move, arrow, fire, and how it is reached
+  const CARDS = [[2, '→', 0], [3, '←', 0], [4, '↓', 0], [5, '↑', 0], [8, '↙', 0], [9, '↖', 0], [6, '↗', 0], [0x18, '↘', 0, 'from standing'], [7, '↘', 0, 'from a crouch'],
+    [0x0B, '↘', 1], [0x0C, '→', 1], [0x0D, '↗', 1], [0x0E, '↑', 1], [0x0A, '↓', 1], [0x10, '↙', 1, 'strikes behind'], [0x0F, '↖', 1, 'strikes behind'], [0x11, '←', 1, 'held down'], [0x12, '←', 1, 'let go early'],
+    [0x13, '←', 0, 'as a low blow comes'], [0x14, '←', 0, 'as a high blow comes']];
+  const out = $('dojoOut'), box = $('moveCards'), cards = new Map();
+  let S = null, turn = 0, wait = 20, shown = 0, foe = 0, asked = 0;
+  function perform(st, m) {
+    if (m === 0x13 || m === 0x14) { st.place(0, 0x3C); st.face(0, 0); st.place(1, 0x3C + 13); foe = m === 0x13 ? 0x0C : 0x0D; st.act(1, foe); asked = m; }
+    else if (m === 2 || m === 3) { asked = m; wait = 60; }
+    else st.act(0, m);
+  }
+  S = U.stage($('dojo'), {
+    backdrop: 3, keys: true,
+    each(st) {
+      if (st.fresh) { asked = foe = 0; }
+      if (!asked && !st.down(1) && !st.busy(1)) st.place(1, st.x(0) < 0x50 ? Math.max(0x74, st.x(1)) : Math.min(0x18, st.x(1)));
+      if (!st.busy(1)) st.face(1, st.x(1) > st.x(0) ? 1 : 0);
+      if (asked === 0x13 || asked === 0x14) { st.hold(0, st.M[N.move_is_blow + st.move(1)] && !st.M[N.anim_reverse_f1] ? 3 : 0); if (!st.busy(1)) asked = 0; }
+      else if (asked) { st.hold(0, asked); if (--wait <= 0) asked = 0; } else st.hold(0, 0);
+      if (!S.touched && !st.busy(0) && !asked && --wait <= 0) {
+        wait = 22; const m = CARDS[turn++ % CARDS.length][0];
+        if (st.x(0) < 0x18 || st.x(0) > 0x60) st.place(0, 0x3E);
+        st.face(0, 0); perform(st, m);
+      }
+      if (!S.touched && S.onStick) S.onStick(0x1F ^ st.stick[0]);
+    },
+    draw(g, st) {
+      const m = st.move(0);
+      if (m === shown) return; shown = m;
+      for (const [k, c] of cards) c.classList.toggle('on', k === m);
+      out.innerHTML = '<b>' + cap(MOVES[m] || '') + '</b>' + (st.M[N.move_is_blow + m] ? ', ' + st.M[N.move_points + m] * 100 + ' points for a whole point' : '');
+    },
+    user(st) { asked = 0; st.hold(0, 0); },
+  });
+  U.pad($('dojoPad'), S);
+  U.ram().then(M => {
+    for (const [m, a, fire, how] of CARDS) {
+      const b = make('button', { type: 'button', className: 'ct-move' }, box);
+      b.innerHTML = `<canvas></canvas><b>${cap(MOVES[m])}</b><span class="ct-in"><i>${a}</i>${fire ? 'with fire' : ''}${fire && how ? ', ' : ''}${how || ''}</span>`;
+      U.figure(b.querySelector('canvas'), M, U.seq(M, m), { wrap: m === 2 || m === 3 });
+      b.onclick = () => { if (!S.st) return; S.user(); if (S.st.busy(0)) return; const st = S.st; if (st.x(0) < 0x18 || st.x(0) > 0x60) st.place(0, 0x3E); perform(st, m); S.cv.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+      cards.set(m, b);
+    }
+  }).catch(e => console.error(e));
+  window.FistDojo = S;
+})();
+
+/* the turn */
+(function () {
+  const out = $('spinOut'), now = $('spinNow'), go = $('spinGo');
+  let S = null, held = 0, down = false, was = 0, wait = 40, auto = 0, from = 0, told = true;
+  const AUTO = [4, 16, 40];
+  S = U.stage($('spin'), {
+    backdrop: 2,
+    start(st, S) { S.slow = 2; },
+    each(st) {
+      st.place(1, 0x84); if (!st.busy(0)) st.place(0, 0x40);
+      if (!S.touched) {
+        if (down) { if (held >= AUTO[auto % 3]) { down = false; auto++; } }
+        else if (!st.busy(0) && told && --wait <= 0) { wait = 45; down = true; }
+      }
+      st.free = [down];
+      if (down) { if (!held) { from = st.faces(0); told = false; } held++; st.stick[0] = st.bits(0, 0x12); }
+      else { if (held) was = held; held = 0; }
+      if (!down && !told && !st.busy(0)) {
+        told = true;
+        const turned = st.faces(0) !== from, t = (was / 50).toFixed(2);
+        out.innerHTML = `<b>Held for ${t} seconds: ${turned ? 'he has turned round.' : was < 8 ? 'too short, nothing.' : 'a spinning kick, and he faces the way he did before.'}</b>`;
+      }
+      now.style.left = 'calc(' + Math.min(100, (down ? held : was) * 2) + '% - 2px)';
+    },
+    user() { down = false; },
+  });
+  const press = v => { if (!S.st) return; S.user(); down = v; };
+  go.addEventListener('pointerdown', e => { go.setPointerCapture(e.pointerId); press(true); });
+  for (const t of ['pointerup', 'pointercancel']) go.addEventListener(t, () => press(false));
+  go.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); if (!e.repeat) press(true); } });
+  go.addEventListener('keyup', () => press(false)); go.addEventListener('contextmenu', e => e.preventDefault());
+  window.FistSpin = S;
+})();
+
+/* the keyboard */
+(function () {
+  const board = $('board'), P1 = { Q: 1, W: 1, E: 1, A: 1, D: 1, Z: 1, X: 1, C: 1 }, P2 = { P: 1, '@': 1, '*': 1, L: 1, ';': 1, ',': 1, '.': 1, '/': 1 }, FIRE = { S: 1, LSHIFT: 1, ':': 2, RSHIFT: 2 };
+  const ROWS = [['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '+', '-', '£', 'HOME', 'DEL', '', 'F1'], ['CTRL', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '@', '*', '↑', 'RESTORE', '', 'F3'],
+    ['STOP', 'LOCK', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ':', ';', '=', 'RETURN', '', 'F5'], ['C=', 'LSHIFT', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'RSHIFT', '↕', '↔', '', 'F7']];
+  const WIDE = { RETURN: 1.8, RESTORE: 1.6, LSHIFT: 1.4, RSHIFT: 1.4, CTRL: 1.4, F1: 1.3, F3: 1.3, F5: 1.3, F7: 1.3 }, TELL = { F1: 'F1 start', F3: 'F3 players', F5: 'F5 give up', F7: 'F7 keys', DEL: 'DEL' };
+  const els = new Map(), keys = new Set();
+  let S = null, turn = 0, wait = 20, hold = 0;
+  const show = () => { for (const [k, e] of els) e.classList.toggle('ct-down', keys.has(k)); if (S.st) { S.st.keys.clear(); for (const k of keys) S.st.keys.add(k); } };
+  const set = (k, v) => { if (v) keys.add(k); else keys.delete(k); show(); };
+  for (const r of ROWS) {
+    const row = make('div', { className: 'ct-row' }, board);
+    for (const k of r) {
+      const live = P1[k] || P2[k] || FIRE[k], b = make(live ? 'button' : 'div', { className: 'ct-key' + (P1[k] || FIRE[k] === 1 ? ' ct-p1' : P2[k] || FIRE[k] === 2 ? ' ct-p2' : TELL[k] ? ' ct-fn' : ''), textContent: TELL[k] || (k.endsWith('SHIFT') ? 'SHIFT' : k) }, row);
+      b.style.cssText = 'flex-grow:' + (WIDE[k] || 1) + (live ? '' : ';display:flex;align-items:center;justify-content:center;font-size:' + (TELL[k] ? 11 : 12) + 'px') + (k ? '' : ';background:none;flex-grow:.3');
+      if (!live) continue;
+      b.type = 'button'; els.set(k, b);
+      const go = () => { if (!S.st) return; S.user(); if (FIRE[k]) set(k, !keys.has(k)); else set(k, true); };
+      b.addEventListener('pointerdown', e => { b.setPointerCapture(e.pointerId); go(); });
+      const up = () => { if (!FIRE[k]) set(k, false); };
+      for (const t of ['pointerup', 'pointercancel']) b.addEventListener(t, up);
+      b.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); go(); } }); b.addEventListener('keyup', up); b.addEventListener('contextmenu', e => e.preventDefault());
+    }
+  }
+  const SHOW = [['D'], ['D', 'S'], ['L'], ['L', ':'], ['Z'], ['*'], ['C', 'S'], ['@', 'RSHIFT'], ['E', 'LSHIFT'], ['P']];
+  S = U.stage($('keysStage'), {
+    backdrop: 0,
+    each(st) {
+      st.M[N.keyboard_mode] = 1;
+      if (S.touched) return;
+      if (hold > 0) { if (--hold === 0) { keys.clear(); show(); wait = 26; } }
+      else if (!st.busy(0) && !st.busy(1) && --wait <= 0) { keys.clear(); for (const k of SHOW[turn++ % SHOW.length]) keys.add(k); hold = 24; show(); }
+    },
+    user() { keys.clear(); show(); },
+  });
+  S.cv.tabIndex = 0; S.cv.addEventListener('pointerdown', () => S.cv.focus({ preventScroll: true }));
+  const name = e => { const k = e.key.toUpperCase(); return P1[k] || k === 'S' || P2[k] || k === ':' ? k : ''; };
+  S.cv.addEventListener('keydown', e => { const k = name(e); if (!k || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); if (S.st) { S.user(); set(k, true); } });
+  S.cv.addEventListener('keyup', e => { const k = name(e); if (k) set(k, false); }); S.cv.addEventListener('blur', () => { keys.clear(); show(); });
+  window.FistKeys = S;
+})();
+})();
+</script>

@@ -206,7 +206,7 @@ KERNAL is out and the game owns the vectors: NMI `$2FF2`, RESET `$1990`
   then lands on a defender's back; the back kick `$0F` and back sweep `$10`
   land on the front of a defender standing behind the attacker. Every
   blow has both profiles, with about as many hittable frames in each
-  (e.g. `$0C` 29 facing, 31 same way). The port in `reference/fist-page.js`
+  (e.g. `$0C` 29 facing, 31 same way). The port in `port/page/rules.js`
   matches `$2B8E` in 262,196 cases (every blow, defender frame `$00`-`$3A`,
   distance -40 to 60, both relative facings, attacker facing either way).
 - **Hit reaction by side** (`$2CA8`): a blow on the defender's front gives
@@ -257,7 +257,7 @@ KERNAL is out and the game owns the vectors: NMI `$2FF2`, RESET `$1990`
   non-zero values (checked by computing the cycle); `$99` is stepped every
   frame (`$1AFF`).
 - **How the computer answers a blow** (`$237D`, ported in
-  `reference/fist-page.js` and matched against the game's code for every
+  `port/page/rules.js` and matched against the game's code for every
   level, blow and all 255 random states): `random AND $9C`; bit 7
   counter-attacks (`$24B1`), bits 4-6 block with `$118F`, a low nibble of 0
   takes move 9 or `$0B` on a second number, anything else starts the plan
