@@ -139,8 +139,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="fig">05 · Unheard sounds</p>
   <h2 class="t">Secret: two sound effects are in the game, but it never plays them</h2>
   <p class="lede">The game stores 31 effects. It has instructions that ask for 29 of them, and numbers 5 and 6 are left over.</p>
-  <div class="plate"><div id="u-sfx"></div><p class="cap">The two unheard effects together, as the game plays its other pairs, and then the gates' three pairs. In play the pitch of effects 1 and 3 changes from gate to gate.</p></div>
-  <p>The numbers around them suggest what they were for. When a builder lays a gate, the game plays two effects at once on two voices: 1 and 2, or 3 and 4, chosen by the level's type (<code>gate_sound_v2</code>, <code>gate_sound_v3</code>). Effects 7 and 8 together are the starcell's. Numbers 5 and 6 sit between them and are built the same way: the odd one is a plain triangle wave, and the even one adds the chip's ring modulation. They are most likely a pair for one more kind of gate.</p>
+  <div class="plate"><div id="u-sfx"></div><p class="cap">The two unheard effects together, as the game plays its other pairs, then effect 6 without its partner, and then the gates' three pairs. In play the pitch of effects 1 and 3 changes from gate to gate.</p></div>
+  <p>The numbers around them suggest what they were for. When a builder lays a gate, the game plays two effects at once on two voices: 1 and 2, or 3 and 4, chosen by the level's type (<code>gate_sound_v2</code>, <code>gate_sound_v3</code>). Effects 7 and 8 together are the starcell's. Numbers 5 and 6 sit between them and are built the same way. The odd one makes no sound of its own: it sets a triangle wave running on voice 2 and never opens that voice's volume. The even one plays on voice 3 with the chip's ring modulation, which flips voice 3's wave in time with voice 2's. So effect 5 is heard only in what it does to effect 6. They are most likely a pair for one more kind of gate.</p>
 </section>
 
 <section id="swing">
@@ -4036,7 +4036,7 @@ function createDriver(D, C64Cpu) {
     // ---- 05 the effects the game never asks for
     {
       const mem = HM_RANGES.map(([a, b]) => [a, Array.from(r.subarray(a, b + 1))]);
-      const list = [['Unheard: effects 5 and 6', [0, 5, 6]], ['Unheard: 5 alone', [0, 5, 0]], ['Unheard: 6 alone', [0, 0, 6]], ['A gate: effects 1 and 2', [0, 1, 2]], ['A gate: effects 3 and 4', [0, 3, 4]], ['A gate: effects 22 and 17', [0, 0x16, 0x11]]].map(([name, req]) => ({ name, req }));
+      const list = [['Unheard: effects 5 and 6', [0, 5, 6]], ['Unheard: effect 6 without 5', [0, 0, 6]], ['A gate: effects 1 and 2', [0, 1, 2]], ['A gate: effects 3 and 4', [0, 3, 4]], ['A gate: effects 22 and 17', [0, 0x16, 0x11]]].map(([name, req]) => ({ name, req }));
       C64Sid.mount($('u-sfx'), { message: 'Choose an effect to start.', driver: createDriver, data: { mem, list }, tunes: list.map((t) => t.name), rows: [] });
     }
 

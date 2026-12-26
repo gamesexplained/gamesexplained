@@ -170,6 +170,10 @@ The processor port is `$35` in play: ROMs out, I/O in. Video bank 1
   (`music_on`). The game never asks for effects 5 and 6: they are in none of
   its requests, nor in the gates' tables (`gate_sound_v2`, `gate_sound_v3`) or
   the pattern's (`note_sounds`).
+- Effects 1, 3, 5 and 7 are silent alone: waveform `$10` (triangle, gate off)
+  in both `sfx_wave` and `sfx_wave_after`, and an envelope of 0. Each is the
+  ring-modulation source for the effect on the next voice (2, 4, 6 and 8 have
+  waveform `$15`, ring modulation on). Observed by running `sfx_play` for each.
 - Voice 3 runs as a noise generator at its top pitch from the cold start
   (`$D40F` = `$FF`, `$D412` = `$80`); `$D41B` is read 22 times as the
   game's random numbers. The filter registers are never written.

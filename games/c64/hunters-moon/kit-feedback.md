@@ -123,3 +123,14 @@ began before that first drawing, and failed on CI in 1 slowed run of 8, which re
 fault. `pages-browser.js` now waits until the canvas has something on it, then asks for movement in
 two separate looks. `kit/scripts/play_browser.js` could do the same in `pictures()`, or offer a
 `moves()` that does.
+
+## A button for a silent effect reached CI
+
+What we did: gave Discoveries a button that plays effect 5 by itself, and ran the
+four checks `AGENTS.md` lists before a commit, with the game's own tests. What
+happened: CI's "Every music button sounds" failed, because effect 5 never opens
+its voice's envelope: it is only the ring-modulation source for effect 6. The
+check was right, and it found a wrong sentence on the page. `kit/skills/c64/steps`
+names the command (`node kit/c64/sid_check.js _site <page>`), but the list of
+checks to run before every commit does not. A possible fix: have `AGENTS.md`,
+step 5, say to run a changed page's `sid_check.js` and `*-browser.js` as well.
