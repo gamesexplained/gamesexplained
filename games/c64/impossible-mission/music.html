@@ -4,11 +4,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="reference/impossible-mission-page.css">
+<style>
+.ph-lab{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center}.ph-lab .keys{margin:0}
+@media (max-width:700px){.ph-lab{grid-template-columns:minmax(0,1fr)}}
+</style>
 <!-- tabs -->
 <header class="hero">
   <p class="eyebrow">Commodore 64 · 1984 · Epyx</p>
   <h1>Impossible Mission</h1>
-  <p class="sub">The sampled voice that greets the agent, played here through a port of the game's own speech driver, the phone's real touch tones, and the musical lock of the two code rooms.</p>
+  <p class="sub">Elvin's sampled voice, every effect in the scene that makes it, a telephone that dials real touch tones, and a musical lock to play.</p>
 </header>
 <main class="wrap">
 
@@ -16,8 +20,8 @@
 
 <section id="speech">
   <p class="fig">01 · Speech</p>
-  <h2 class="t">Sound: eight voice lines, and one the game never plays</h2>
-  <p class="lede">The voice is sampled, about 6 KB in its own file, <code>words</code>, loaded at <code>$E000</code>. Every line can be played here, through a port of the game's own speech driver.</p>
+  <h2 class="t">Sound: Elvin speaks, with nothing but a volume knob</h2>
+  <p class="lede">Eight spoken lines fit in 6 KB. Press one to hear it, and to see what the game does to the sound chip's volume nearly ten thousand times a second.</p>
   <div class="plate">
     <div class="ctl" id="sbtn"></div>
     <div class="ctl">
@@ -26,7 +30,7 @@
     </div>
     <canvas id="scv" width="960" height="160" style="width:100%;height:auto;display:block;background:#000"></canvas>
     <canvas id="szv" width="960" height="160" style="width:100%;height:auto;display:block;background:#000;margin-top:8px"></canvas>
-    <p class="cap" id="scap">Pick a line. Sound plays in your browser through Web Audio.</p>
+    <p class="cap" id="scap">Pick a line.</p>
   </div>
   <table class="d">
     <tr><th>Line</th><th>Words</th><th>When the game plays it</th></tr>
@@ -51,38 +55,76 @@
   <p>Each frame header (<code>speech_frame_header</code>) says how many periods the frame lasts, how it is encoded and where its samples are. Between two voiced frames the driver blends the old window into the new one, averaging the two (<code>speech_smooth</code>), unless the header asks for a clean cut. A frame can also be a silence with no samples, and a flag marks the last one.</p>
 </section>
 
+<section id="effects">
+  <p class="fig">02 · The effects</p>
+  <h2 class="t">Sound: every effect, played by the scene that makes it</h2>
+  <p class="lede">There is no music in this game. The hum of the robots and the footsteps have the rooms to themselves. Pick a sound, and the game plays the moment it belongs to.</p>
+  <div class="plate">
+    <div class="ctl" id="fx-pick"></div>
+    <div class="ms-lab">
+      <canvas id="fx-cv" class="ms-cv" width="960" height="600" aria-label="The scene that makes the chosen sound"></canvas>
+      <div><div class="ctl"><button type="button" id="fx-sound" data-sound aria-pressed="false">🔊 Sound</button></div><p class="ms-say" id="fx-say" role="status" data-scene></p>
+        <canvas id="fx-scope" class="ms-cv" width="480" height="180" aria-label="The pitch of the three voices of the sound chip over the last seconds"></canvas>
+        <p class="cap"><span class="ms-key" style="background:#75cec8"></span> voice 1 <span class="ms-key" style="background:#edf171"></span> voice 2 <span class="ms-key" style="background:#c46c71"></span> voice 3: how high each one is, over the last three seconds.</p></div>
+    </div>
+  </div>
+  <table class="d">
+    <tr><th>Sound</th><th>How the chip makes it</th><th>Routine</th></tr>
+    <tr><td>The robots' hum</td><td>Voice 1, a pulse at a new random pitch in every frame</td><td><code>sound_robot_hum</code></td></tr>
+    <tr><td>Footsteps</td><td>A burst of noise as each foot comes down, lower when he walks left than when he walks right</td><td><code>footstep_sound</code></td></tr>
+    <tr><td>A robot turning</td><td>Voice 2, a triangle wave at a random pitch in every frame</td><td><code>sound_robot_turn</code></td></tr>
+    <tr><td>The zap</td><td>Voice 3 at a very low, fixed pitch, with a pulse whose width drifts</td><td><code>sound_zap</code></td></tr>
+    <tr><td>The electrocution</td><td>One voice of noise and one of a rough pulse, at a random volume for each crackle</td><td><code>sound_crackle</code></td></tr>
+    <tr><td>The lift</td><td>A buzz and a noise that climb as it gathers speed and die away as it stops</td><td><code>lift_sound</code></td></tr>
+    <tr><td>The keys of the pocket computer</td><td>A blip on voice 3, higher or lower for each kind of answer</td><td><code>sound_tone</code></td></tr>
+  </table>
+  <p>The agent's steps sound different going left and going right, because the pitch of the noise follows the way he faces. The zap's pitch is about 60 Hz, which the speakers of a laptop or a phone barely play. What they do let through is its rasp.</p>
+</section>
+
 <section id="phone">
-  <p class="fig">02 · The phone</p>
+  <p class="fig">03 · The phone</p>
   <h2 class="t">Sound: the phone dials real touch tones</h2>
-  <p class="lede">The pocket computer's phone key calls for help. The game dials one of two numbers, plays real touch-tone pairs, rings the line and answers.</p>
+  <p class="lede">The pocket computer's phone key calls for help. It dials a number, crackles, rings, and is picked up at the other end.</p>
   <div class="plate">
     <div class="ctl">
-      <button id="dial1">Dial 767-8900 (orientation help)</button>
-      <button id="dial2">Dial 555-4213 (enough pieces?)</button>
-      <label><input type="radio" name="clk" value="ntsc" checked> NTSC clock</label>
-      <label><input type="radio" name="clk" value="pal"> PAL clock</label>
+      <button type="button" id="dial1">Call 767-8900, which turns the pieces</button>
+      <button type="button" id="dial2">Call 555-4213, which counts them</button>
+      <button type="button" id="ph-sound" data-sound aria-pressed="false">🔊 Sound</button>
     </div>
-    <div class="keys" id="keys"></div>
-    <p class="cap" id="kcap">Each key plays the two frequencies from the table at <code>$7E6E</code>. Sound plays in your browser through Web Audio.</p>
+    <div class="ph-lab">
+      <div class="keys" id="keys"></div>
+      <canvas id="ph-cv" class="ms-cv" width="960" height="243" aria-label="The pocket computer with the phone's menu"></canvas>
+    </div>
+    <p class="cap" id="kcap" role="status" data-scene>Press a key, or make a call.</p>
   </div>
-  <p>The table holds two SID frequency values per key, one for voice 2 and one for voice 3. Converted at the American NTSC clock they come out as the touch-tone standard (DTMF): rows at 697, 770, 852 and 941 Hz, columns at 1209, 1336 and 1477 Hz. A PAL machine runs its SID 3.7% slower, so a European C64 dials slightly flat. The numbers are in <code>$7E36</code>; 555 is the prefix American films and television use for fictional numbers.</p>
-  <p>One number turns the two pieces in the memory window the right way up, and the other says whether the leftmost piece's puzzle can be finished (<a href="mechanics.html#computer">How it works</a>).</p>
+  <p>A touch-tone telephone plays two notes at once for each key: one says which row the key is in, and the other says which column. The game keeps both notes of all twelve keys in a table (<code>tbl_dtmf</code>) and plays them on two voices. On an American C64 they come out at the telephone company's own frequencies, from 697 to 941 Hz for the rows and from 1209 to 1477 Hz for the columns. A European C64 runs its sound chip a little slower, so there the phone dials slightly flat.</p>
+  <p>555 is the prefix that American films and television give to made-up numbers. What the two calls are good for is on <a href="mechanics.html#computer">How it works</a>.</p>
 </section>
 
 <section id="notes">
-  <p class="fig">03 · The code rooms</p>
-  <h2 class="t">Sound: the code rooms play a C major scale</h2>
-  <p class="lede">Two rooms hold a computer with a big chequered screen. Searching it starts a musical puzzle: find the hidden notes in rising order.</p>
+  <p class="fig">04 · The code rooms</p>
+  <h2 class="t">Sound: play the musical lock of the code room</h2>
+  <p class="lede">Two rooms hold a computer with a big chequered screen. Some of its squares hide notes. Press them from the lowest to the highest to earn a password.</p>
   <div class="plate">
+    <div class="ctl"><button type="button" id="cr-again">A new puzzle</button><button type="button" id="cr-show">Show me</button><label>Notes <select id="cr-level"></select></label><button type="button" id="cr-sound" data-sound aria-pressed="false">🔊 Sound</button></div>
+    <canvas id="cr-cv" class="ms-cv ms-mid" width="960" height="600" aria-label="The code room's big screen. Press its squares."></canvas>
+    <p class="ms-say" id="cr-say" role="status" data-scene></p>
     <div class="ctl" id="ndiv"></div>
-    <p class="cap">The eight notes of <code>$A9F8</code>, played on three voices an octave apart as <code>play_tone</code> does. At the NTSC clock they are C6 to C7 to within a cent; the second octave of tones is the same scale an octave lower. Sound plays in your browser through Web Audio.</p>
+    <p class="cap">The buttons play the scale by itself. Each note shows a cross in a colour of its own, which helps when the sound is off.</p>
   </div>
-  <p>The first visit hides two notes among 32 squares. Each success adds a note, up to 14, and gives a password: a lift init for an even number of notes, a snooze for an odd one (<code>$A771</code>). A note lower than the last one pressed starts the count again.</p>
-  <p>The phone on the pocket computer is the game's other musical instrument: it dials in touch tones (<a href="#phone">above</a>).</p>
+  <p>The notes are the C major scale, in two octaves (<code>play_tone</code>). Three voices play each note together, an octave apart. A note that is lower than the one before starts the count again.</p>
+  <p>The first puzzle in each code room has three notes. Each one that is solved adds a note to the next, up to fifteen, and earns a password: a lift init and a snooze by turns (<code>code_room_puzzle</code>). A player with an ear for a scale can earn passwords here instead of searching for them.</p>
 </section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" aria-label="GitHub" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a href="https://discord.gg/3V9GWyRDWV" aria-label="Discord" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/collide.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
 <script src="reference/speech.js"></script>
+<script src="reference/mission-port.js"></script>
+<script src="reference/mission-play.js"></script>
+<script src="reference/mission-scene.js"></script>
 <script>
 // Data: excerpts of the game's memory from listing.json (address, base64), see the build in work/.
 const DATA = [[43512, "D0V9g3nHlx5DS1RZZHB+hg=="], [32366, "dZihdZihdZihdZihTVVeTVVeTVVeTVVep6enVVVVlpaWSkpKLCwsMTExNjY2PDw8"]];
@@ -118,23 +160,8 @@ function sprite(c, addr, sx, sy, colour, mc, m1, m2) {               // sprite a
     else for (let p = 0; p < 8; p++) if (v & (0x80 >> p)) { c.fillStyle = PAL[colour]; c.fillRect(x0 + b * 8 + p, y0 + r, 1, 1); }
   }
 }
-// ---- sound ----
 let AC = null;
 const audio = () => AC || (AC = new (window.AudioContext || window.webkitAudioContext)());
-function tones(freqs, start, dur) {
-  const a = audio(), g = a.createGain(); g.gain.value = 0.12; g.connect(a.destination);
-  for (const f of freqs) { const o = a.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.connect(g); o.start(a.currentTime + start); o.stop(a.currentTime + start + dur); }
-}
-const clockHz = () => document.querySelector('input[name=clk]:checked').value === 'pal' ? 985248 : 1022727;
-const sidHz = (v, clk) => v * clk / 16777216;
-const keyHz = (n, clk) => [sidHz(M[0x7E6E + n] | M[0x7E7A + n] << 8, clk), sidHz(M[0x7E86 + n] | M[0x7E92 + n] << 8, clk)];
-
-const NAMES = ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C'];
-const ndiv = document.getElementById('ndiv');
-for (let n = 0; n < 8; n++) { const v = M[0xA9F8 + n] | M[0xAA00 + n] << 8, b = document.createElement('button');
-  b.textContent = NAMES[n] + (n === 7 ? '7' : '6'); b.title = 'SID value ' + hex(v, 4);
-  b.onclick = () => { const f = sidHz(v, 1022727); tones([f, f / 2, f / 4], 0, .5); }; ndiv.appendChild(b); }
-
 // ---- speech ----
 const LINES = [[0, 'Mission accomplished! Congratulations', 'the end screen'], [1, 'Destroy him, my robots', 'an hour has passed'],
                [2, 'Another visitor', 'greeting, part 1'], [3, 'Stay a while. Stay forever!', 'greeting, part 2'],
@@ -174,8 +201,7 @@ function playLine(n) {
   const { src, t0, dur } = speechPlay(a, s, rate); sNode = src;
   const writes = s.filter(x => x >= 0).length;
   document.getElementById('scap').innerHTML = `<b>Line ${n}</b>, "${LINES[n][1]}", ${LINES[n][2]}: ${s.length.toLocaleString('en')} timer interrupts, ` +
-    `${dur.toFixed(2)} seconds at ${Math.round(rate).toLocaleString('en')} a second; ${Math.round(100 * (1 - writes / s.length))}% of them write nothing. ` +
-    'The trace is the level written to the volume register at <code>$D418</code> on each interrupt, from a port of the driver at <code>$0880</code> that gives the same levels on the same interrupts as the game\'s own code for all eight lines (checked on a model of the C64).';
+    `${dur.toFixed(2)} seconds at ${Math.round(rate).toLocaleString('en')} a second; ${Math.round(100 * (1 - writes / s.length))}% of them write nothing. The trace is the volume, from 0 to 15, at each of them.`;
   const step = () => { const at = (a.currentTime - t0) / dur; drawStream(s, Math.max(0, at)); if (at < 1) sAnim = requestAnimationFrame(step); };
   step();
 }
@@ -184,15 +210,5 @@ for (const [n, words, when] of LINES) { const b = document.createElement('button
 document.querySelectorAll('input[name=sclk]').forEach(r => r.onchange = () => { if (sNode) { try { sNode.stop(); } catch (e) {} } });
 drawStream(stream(3), 0.827);                                     // a voiced stretch of the greeting
 
-// ---- the phone ----
-const KEYS = ['1','2','3','4','5','6','7','8','9','*','0','#'];
-const kdiv = document.getElementById('keys');
-KEYS.forEach((k, n) => { const b = document.createElement('button'); b.textContent = k; b.onclick = () => { const f = keyHz(n, clockHz()); tones(f, 0, .25);
-  document.getElementById('kcap').innerHTML = `Key ${k}: voice 2 at ${f[0].toFixed(1)} Hz, voice 3 at ${f[1].toFixed(1)} Hz on the ${clockHz() === 985248 ? 'PAL' : 'NTSC'} clock (table <code>$7E6E</code>).`; }; kdiv.appendChild(b); });
-function dial(number) {                         // 4 frames of tone, 2 of silence, at 60 a second
-  const digits = number.replace(/-/g, '').split(''); const clk = clockHz(); let t = 0;
-  for (const d of digits) { tones(keyHz(KEYS.indexOf(d), clk), t, 4 / 60); t += 6 / 60; }
-}
-document.getElementById('dial1').onclick = () => dial('767-8900');
-document.getElementById('dial2').onclick = () => dial('555-4213');
 </script>
+<script src="reference/sound-demos.js"></script>
