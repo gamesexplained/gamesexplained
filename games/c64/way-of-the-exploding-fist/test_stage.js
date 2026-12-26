@@ -9,6 +9,7 @@
 // - the stage: each forward blow, thrown from every distance, scores what the ring's floor shows; back and fire held 7 passes does nothing, 8 to 27 turn
 //   the fighter round, 28 kick (Controls); the bull falls to the low punch and to it alone; the judge has a
 //   place over his picture on each backdrop;
+// - a direction the reader holds is the fighter's stick, whatever move the demonstration had begun (Controls);
 // - the judge's count gives the three bouts on Discoveries to the fighter with fewer points;
 // - port/test/tactics.js's figures, as the page prints them; port/page/state.js is what its script writes.
 //   node games/c64/way-of-the-exploding-fist/test_stage.js
@@ -40,6 +41,18 @@ const bare = () => { const M = Uint8Array.from(ram), P = FistPort.makePort(M, { 
   check(!bad, n + ' blows graded as the port grades them');
   check(land[0x0F] > 800 && !seen[0x0F], 'the back kick lands at ' + land[0x0F] + ' places, and the block sees it at none of them');
   check([6, 7, 0x0B, 0x0C, 0x0D, 0x0E, 0x18].every(m => seen[m] > 0.9 * land[m]), 'the other blows it sees at nine in ten or more');
+}
+{ // a direction held while the demonstration is in a move of its own: at every frame of three of them
+  let lost = 0, n = 0;
+  for (const m of [0x0D, 0x0A, 8]) for (let late = 0; late < 60; late += 3) {
+    const st = FistStage.create(ram, { backdrop: 3 }).boot(); st.place(1, 0x84); st.act(0, m);
+    for (let i = 0; i < late; i++) st.frame();
+    st.held[0] = 2; for (let i = 0; i < 120; i++) st.frame();
+    n++; if (st.move(0) !== 4) lost++;
+    st.held[0] = 0; for (let i = 0; i < 40; i++) st.frame();
+    if (st.move(0) !== 1) lost++;
+  }
+  check(!lost, 'down held from ' + n + ' moments of a move under way crouches, and let go he stands');
 }
 { // the computer
   const { M, P } = bare(); let n = 0, bad = 0;

@@ -37,8 +37,10 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
       await open('controls'); await narrow('Controls'); await see('dojo');
       await moves('#moveCards canvas', 'a card');
       if (!phone) {
-        await page.locator('#dojo canvas').click(); await page.keyboard.down('ArrowDown');
-        await until(async () => /Crouch/.test(await text('dojoOut')), 'the down arrow crouches'); await page.keyboard.up('ArrowDown');
+        // pressed while the demonstration is in a kick of its own, which must not take the stick back
+        await page.locator('#dojo canvas').focus(); await page.locator('#dojo').scrollIntoViewIfNeeded();
+        await until(() => page.evaluate(() => !FistDojo.touched && FistDojo.st.acting(0) > 5), 'the demonstration is in a move'); await page.keyboard.down('ArrowDown');
+        await until(async () => await page.evaluate(() => FistDojo.touched && FistDojo.st.move(0) === 4) && /Crouch/.test(await text('dojoOut')), 'the down arrow crouches'); await page.keyboard.up('ArrowDown');
       }
       await page.locator('.ct-move', { hasText: 'High kick' }).evaluate(b => new Promise(ok => { const go = () => { if (FistDojo.touched && !FistDojo.st.busy(0)) { b.click(); ok(); } else { FistDojo.user(); setTimeout(go, 100); } }; go(); }));
       await until(async () => /High kick, 800/.test(await text('dojoOut')), 'a card kicks');

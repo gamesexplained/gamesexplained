@@ -130,7 +130,7 @@ function stage(el, o) {
     cv.tabIndex = 0;
     const KEYS = { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 8, ' ': 16, x: 16, X: 16 };
     let held = 0;
-    S.setStick = v => { held = v; if (!S.st) return; S.st.free = S.st.free || []; S.st.free[0] = held !== 0; S.st.stick[0] = 0x1F ^ held; if (held) user(); if (S.onStick) S.onStick(held); };
+    S.setStick = v => { held = v; if (!S.st) return; S.st.held[0] = held; if (held) user(); if (S.onStick) S.onStick(held); };
     cv.addEventListener('keydown', e => { const b = KEYS[e.key]; if (!b || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); if (!(held & b)) S.setStick(held | b); });
     cv.addEventListener('keyup', e => { const b = KEYS[e.key]; if (b) { e.preventDefault(); S.setStick(held & ~b); } });
     cv.addEventListener('blur', () => S.setStick(0));

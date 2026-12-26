@@ -203,3 +203,13 @@ and a bout's length, which the page's own clock contradicted. Asking why the
 8th and 9th Dans resist the low kick, which the reader wondered, was settled
 by giving the 8th the 6th's patience. Left as it was: the heading that says
 the 7th Dan never blocks a punch, which is true.
+
+**A held key that the demonstration took back.** CI ran the browser check ten
+times on a slowed machine, and it failed twice: the down arrow did not crouch.
+The page was wrong. A key pressed while the Controls demonstration was in a move of
+its own set the stick once, and the demonstration's script wrote over it until
+the move ended, so the key did nothing until it was pressed again. What the
+reader holds is now the fighter's stick on every frame. The check had passed
+where it was written because the key fell between two moves, and because it
+read the word "Crouch", which the demonstration shows by itself; it now
+presses in the middle of a move and looks at the fighter.

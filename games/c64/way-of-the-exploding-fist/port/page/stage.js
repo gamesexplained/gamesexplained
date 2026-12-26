@@ -14,6 +14,8 @@
 //     ended(st) as an exchange or a round ends
 //   st.frame()          one frame of the game: the frame drawn, for C64.renderFrame
 //   st.stick[x]         fighter x's joystick, active low, set by the page or by st.act
+//   st.held[x]         the directions and fire a reader holds for fighter x, a set bit each: while there
+//                       are any they are his stick, and end a move st.act had begun
 //   st.act(x, m)        makes the stick moves for move m, once: held until the blow has struck or
 //                       the pose is reached, then let go. st.busy(x) until the fighter stands again
 //   st.hold(x, m)       holds the stick for move m until st.hold(x, 0)
@@ -34,7 +36,7 @@ function create(ram, o = {}) {
   const rt = root.FistPage.create({ data: Object.assign({ ram: b64(mem), colour: b64(new Uint8Array(0x400)) }, root.FIST_STATE), cost: root.FIST_COST });
   const { M, P } = rt, scripts = [null, null], holds = [0, 0];
   const st = {
-    rt, M, P, N, o, stick: [0x1F, 0x1F], keys: rt.input.keys, exchanges: 0, passes: 0, fresh: false, last: null,
+    rt, M, P, N, o, stick: [0x1F, 0x1F], held: [0, 0], keys: rt.input.keys, exchanges: 0, passes: 0, fresh: false, last: null,
     get level() { return M[N.fighter_level_f1]; },
     set level(v) { o.level = v; M[N.fighter_level_f1] = v; P.ai_level_setup(1); },
     computer(x, on) { M[N.is_computer + x] = on ? 1 : 0; },
@@ -114,7 +116,10 @@ function create(ram, o = {}) {
     }
     if (o.each) o.each(st);
     st.fresh = false;
-    for (const x of [0, 1]) { const d = drive(x); if (d !== null) st.stick[x] = d; else if (!st.free || !st.free[x]) st.stick[x] = 0x1F; }
+    for (const x of [0, 1]) {
+      if (st.held[x]) { scripts[x] = null; st.stick[x] = 0x1F ^ st.held[x]; continue; }
+      const d = drive(x); if (d !== null) st.stick[x] = d; else if (!st.free || !st.free[x]) st.stick[x] = 0x1F;
+    }
     rt.input.joy = st.stick[0]; rt.input.joy1 = st.stick[1];
   };
   st.frame = () => { st.pre(); return rt.runFrame(); };
