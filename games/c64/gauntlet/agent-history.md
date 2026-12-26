@@ -204,3 +204,10 @@ Overview's and the Levels tab's (`game.json`, "redirects"). `test_chase.js` and
 `test_poison.js` went with the widgets they held; `test_stages.js` and
 `pages-browser.js` hold the new ones. The rebuilt frame gave way to a live room
 that the reader takes apart.
+
+CI then failed `pages-browser.js` on 2 of its first 4 slowed runs, at "habits moves".
+The check counted pictures for 700 ms of real time, in which a slow machine fits
+too few looks, though the page was on Playwright's clock. It now holds that clock
+and counts a picture a step. Four of CI's loop at once on two cores also showed the
+rooms themselves were heavy: see the memory comparison in `stage.js`, and the 40 ms
+limit in `view.js`. After that ten of ten passed there.

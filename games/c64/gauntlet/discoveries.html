@@ -4307,6 +4307,7 @@ function memory(listing, loaded, heroes) {
   return ram;
 }
 
+const UNSEEN = new Uint8Array(0x10000);               // no byte of memory watched
 function create(o, scene) {
   const players = scene.players || 1, legend = Object.assign({}, THINGS, scene.legend);
   const file = scene.file ? Uint8Array.from(atob(scene.file), c => c.charCodeAt(0)) : Uint8Array.from([2, scene.flags || 0, scene.colour || 0, 0]), none = encode(new Uint8Array(0x400));
@@ -4394,6 +4395,14 @@ function create(o, scene) {
     const h = st.hero(p), dx = to[0] - h.x, dy = to[1] - h.y, near = 0.3;
     return (dy < -near ? 1 : dy > near ? 2 : 0) | (dx < -near ? 4 : dx > near ? 8 : 0);
   };
+  // The site's C64 compares all the memory on every few lines of the screen, to draw a frame as the beam
+  // did, and that is most of a frame's work. A chamber is drawn from the maze instead, so nothing is
+  // compared until a page of the game's text is up, which is drawn from the screen
+  const run = () => {
+    const f = rt.runFrame();
+    if (!st.message()) { f.keep.reads = UNSEEN; delete f.keep.S; } else if (f.keep.reads === UNSEEN) delete f.keep.reads;
+    return f;
+  };
   st.frame = () => {
     const bits = [0, 1].map(p => sticks[p] || towards(p));
     st.held = bits;
@@ -4401,14 +4410,14 @@ function create(o, scene) {
     rt.input.keys = new Set([keys[0] ? 'SPACE' : '', keys[1] ? 'F1' : '', ...st.keys].filter(Boolean));
     keys.forEach((k, p) => { if (k) keys[p]--; });
     st.frames++;
-    return rt.runFrame();
+    return run();
   };
 
   // ---- to the first pass of play: fire for the first player, and the jingle passed over
   for (let i = 0; ; i++) {
     if (i > 600) throw new Error('the chamber did not open');
     rt.input.joy1 = P.waiting ? 0x0F : 0x1F;
-    rt.runFrame();
+    run();
     if (M[N.music_on]) M[N.music_on] = 0;
     if (M[N.pass_count] && M[N.sprites_on] === 0xFF) break;
   }
@@ -4640,12 +4649,14 @@ function mount(el, scene) {
   if (scene.controls) scene.controls(v);
   const still = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let acc = 0, before = 0;
-  v.loop = now => {
+  // began: when this turn of all the page's chambers began. Each runs a frame at least; once the turn has
+  // taken 40 ms the frames still owed are dropped, so a slow machine sees a slower chamber, not a stuck page
+  v.loop = (now, began) => {
     if (!v.seen || !v.st || v.paused || v.broken || (still && !v.touched)) { before = now; return; }
     acc += Math.min(100, now - (before || now)); before = now;
     let n = 0;
     try {
-      while (acc >= FRAME_MS) { acc -= FRAME_MS; for (let k = 0; k < v.speed; k++) step(k > 0); n++; }
+      while (acc >= FRAME_MS) { acc -= FRAME_MS; for (let k = 0; k < v.speed; k++) step(k > 0); n++; if (acc >= FRAME_MS && performance.now() - began > 40) acc = 0; }
       if (n) draw();
     } catch (e) { v.broken = true; wait.hidden = false; wait.textContent = 'The chamber stopped: ' + e.message; console.error(e); }
   };
@@ -4676,7 +4687,8 @@ function drawIcon({ cv, what }, frame) {
 let frame0 = -1;
 root.requestAnimationFrame(function loop(now) {
   root.requestAnimationFrame(loop);
-  for (const v of views) v.loop(now);
+  const began = performance.now();
+  for (const v of views) v.loop(now, began);
   const f = Math.floor(now / FRAME_MS);
   if (icons.mem && f >> 2 !== frame0 >> 2) { frame0 = f; for (const i of icons) if (i.on) drawIcon(i, f); }
 });

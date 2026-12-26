@@ -1,9 +1,11 @@
 'use strict';
 // Drives the demonstrations of the tabs beside Play in Chromium: every chamber opens and moves, and the
 // ones a reader steers do what the page says, with a mouse and, on a phone's screen, by touch. The
-// chambers run on the page's own clock (pageClock), so a slow machine sees the same frames.
+// chambers run on the page's own clock (pageClock), so a slow machine sees the same frames. It is held from
+// the start and only until() moves it: left to run, a machine too slow for four chambers at once falls
+// further behind with every frame, and a click waits for them all.
 const assert = require('assert');
-const { start, pageClock, watchErrors, pictures } = require('../../../kit/scripts/play_browser.js');
+const { start, pageClock, watchErrors } = require('../../../kit/scripts/play_browser.js');
 
 (async () => {
   const { browser, base, stop } = await start(process.argv.slice(2));
@@ -14,12 +16,13 @@ const { start, pageClock, watchErrors, pictures } = require('../../../kit/script
       const visit = async name => {
         const page = await context.newPage(), clock = await pageClock(page), errors = watchErrors(page, base);
         await page.goto(`${base}/c64/gauntlet/${name}.html`, { waitUntil: 'load' });
+        await clock.hold();
         const say = sel => page.locator(sel).innerText();
         // a chamber on the screen, open, with the page's time held
         const chamber = async scene => {
           const el = page.locator(`[data-scene="${scene}"]`);
           await el.scrollIntoViewIfNeeded();
-          await page.waitForSelector(`[data-scene="${scene}"][data-ready]`, { timeout: 60000 });
+          await until(clock, async () => { await page.waitForTimeout(20); return await el.getAttribute('data-ready') !== null; }, 60000, scene + ' opens');
           return { el, said: () => el.locator('.gs-say').innerText(), press: text => el.getByRole('button', { name: text, exact: true }).click(), st: f => page.evaluate(([s, src]) => (0, eval)('(' + src + ')')(GauntletScenes[s].view.st, GauntletNames), [scene, f.toString()]) };
         };
         const done = async () => {
@@ -31,11 +34,22 @@ const { start, pageClock, watchErrors, pictures } = require('../../../kit/script
         return { page, clock, say, chamber, done };
       };
       const until = async (clock, f, ms, what) => assert(await clock.until(f, ms), what + at);
+      // a canvas shows more than three different pictures: looked at once a step of the page's time, since
+      // the kit's pictures() looks for a set real time, in which a slow machine fits too few looks
+      const moves = async (clock, canvas, what) => {
+        const seen = new Set();
+        await until(clock, async () => seen.add(await canvas.evaluate(c => {
+          const d = new Uint32Array(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.buffer);
+          let h = 0;
+          for (let i = 0; i < d.length; i++) h = Math.imul(h, 31) + d[i] | 0;
+          return h;
+        })).size > 3, 3000, what);
+      };
 
       { // How it works
         const { page, clock, chamber, done } = await visit('mechanics');
         for (const s of ['idle', 'floor']) await chamber(s);
-        for (const s of ['habits', 'maze']) { const c = await chamber(s); assert(await pictures(c.el.locator('canvas').first(), 700) > 3, s + ' moves' + at); }
+        for (const s of ['habits', 'maze']) { const c = await chamber(s); await moves(clock, c.el.locator('canvas').first(), s + ' moves'); }
         const c = await chamber('habits');
         await c.press('Lobber');
         assert((await c.st(st => st.monsters().map(m => m.kind))).every(k => k === 3), 'the Lobber button brings lobbers' + at);
@@ -76,8 +90,7 @@ const { start, pageClock, watchErrors, pictures } = require('../../../kit/script
         await c.press('Font changes');
         assert((await clock.until(async () => (await c.said()).includes('held still'), 1000)), 'the font holds still' + at);
         await page.locator('#gx-title').scrollIntoViewIfNeeded();
-        await page.waitForTimeout(300);
-        assert(await pictures(page.locator('#gx-title'), 600) > 3, 'the title\'s colours roll' + at);
+        await moves(clock, page.locator('#gx-title'), 'the title\'s colours roll');
         const pic = page.locator('#gx-glovepic');
         await pic.scrollIntoViewIfNeeded();
         for (const [fx, fy, who] of [[0.2, 0.2, 'Thor'], [0.8, 0.2, 'Questor'], [0.8, 0.8, 'Merlin'], [0.2, 0.8, 'Thyra']]) { const b = await pic.boundingBox(); await pic.click({ position: { x: b.width * fx, y: b.height * fy } }); assert((await say('#gx-glovesay')).includes(who), 'the glove there takes ' + who + at); }

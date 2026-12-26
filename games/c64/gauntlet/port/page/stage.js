@@ -49,6 +49,7 @@ function memory(listing, loaded, heroes) {
   return ram;
 }
 
+const UNSEEN = new Uint8Array(0x10000);               // no byte of memory watched
 function create(o, scene) {
   const players = scene.players || 1, legend = Object.assign({}, THINGS, scene.legend);
   const file = scene.file ? Uint8Array.from(atob(scene.file), c => c.charCodeAt(0)) : Uint8Array.from([2, scene.flags || 0, scene.colour || 0, 0]), none = encode(new Uint8Array(0x400));
@@ -136,6 +137,14 @@ function create(o, scene) {
     const h = st.hero(p), dx = to[0] - h.x, dy = to[1] - h.y, near = 0.3;
     return (dy < -near ? 1 : dy > near ? 2 : 0) | (dx < -near ? 4 : dx > near ? 8 : 0);
   };
+  // The site's C64 compares all the memory on every few lines of the screen, to draw a frame as the beam
+  // did, and that is most of a frame's work. A chamber is drawn from the maze instead, so nothing is
+  // compared until a page of the game's text is up, which is drawn from the screen
+  const run = () => {
+    const f = rt.runFrame();
+    if (!st.message()) { f.keep.reads = UNSEEN; delete f.keep.S; } else if (f.keep.reads === UNSEEN) delete f.keep.reads;
+    return f;
+  };
   st.frame = () => {
     const bits = [0, 1].map(p => sticks[p] || towards(p));
     st.held = bits;
@@ -143,14 +152,14 @@ function create(o, scene) {
     rt.input.keys = new Set([keys[0] ? 'SPACE' : '', keys[1] ? 'F1' : '', ...st.keys].filter(Boolean));
     keys.forEach((k, p) => { if (k) keys[p]--; });
     st.frames++;
-    return rt.runFrame();
+    return run();
   };
 
   // ---- to the first pass of play: fire for the first player, and the jingle passed over
   for (let i = 0; ; i++) {
     if (i > 600) throw new Error('the chamber did not open');
     rt.input.joy1 = P.waiting ? 0x0F : 0x1F;
-    rt.runFrame();
+    run();
     if (M[N.music_on]) M[N.music_on] = 0;
     if (M[N.pass_count] && M[N.sprites_on] === 0xFF) break;
   }

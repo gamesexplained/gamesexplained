@@ -218,12 +218,14 @@ function mount(el, scene) {
   if (scene.controls) scene.controls(v);
   const still = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let acc = 0, before = 0;
-  v.loop = now => {
+  // began: when this turn of all the page's chambers began. Each runs a frame at least; once the turn has
+  // taken 40 ms the frames still owed are dropped, so a slow machine sees a slower chamber, not a stuck page
+  v.loop = (now, began) => {
     if (!v.seen || !v.st || v.paused || v.broken || (still && !v.touched)) { before = now; return; }
     acc += Math.min(100, now - (before || now)); before = now;
     let n = 0;
     try {
-      while (acc >= FRAME_MS) { acc -= FRAME_MS; for (let k = 0; k < v.speed; k++) step(k > 0); n++; }
+      while (acc >= FRAME_MS) { acc -= FRAME_MS; for (let k = 0; k < v.speed; k++) step(k > 0); n++; if (acc >= FRAME_MS && performance.now() - began > 40) acc = 0; }
       if (n) draw();
     } catch (e) { v.broken = true; wait.hidden = false; wait.textContent = 'The chamber stopped: ' + e.message; console.error(e); }
   };
@@ -254,7 +256,8 @@ function drawIcon({ cv, what }, frame) {
 let frame0 = -1;
 root.requestAnimationFrame(function loop(now) {
   root.requestAnimationFrame(loop);
-  for (const v of views) v.loop(now);
+  const began = performance.now();
+  for (const v of views) v.loop(now, began);
   const f = Math.floor(now / FRAME_MS);
   if (icons.mem && f >> 2 !== frame0 >> 2) { frame0 = f; for (const i of icons) if (i.on) drawIcon(i, f); }
 });

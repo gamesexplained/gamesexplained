@@ -16,3 +16,9 @@
   listing named eight values that shots at one monster step through, and a byte
   that keeps the last. Follow that byte to the routine that reads it: it was
   what the monster is worth, and a player can choose it.
+- **A room that shares a Play tab's runtime pays for work it does not use.**
+  `C64.videoMemory` compares all the memory every few lines so that a frame can be
+  drawn as the beam did. A room drawn from the game's own maps never asks for
+  that, and it was nine tenths of a frame's work: four rooms at once held a slow
+  processor to 4 pictures a second. An empty `keep.reads` turns it off
+  (`games/c64/gauntlet/port/page/stage.js`). Profile a page that runs several.
