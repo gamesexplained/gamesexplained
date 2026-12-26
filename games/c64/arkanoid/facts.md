@@ -360,6 +360,34 @@ hand-over image. Indexed accesses with a base outside a chip
   and 2 frames for fire after 20, 100, 200, 240 and 250 frames, and 245 and
   105 frames for 260 and 400.
 
+- **Found with the port in simulated play** (26 December 2026: 40 games by
+  a simple paddle player, 551 minutes; `test_stage.js` repeats shorter
+  ones). The left-wall kill above came 293 times, so ordinary play reaches
+  it. An S capsule was undone within three frames in 104 of 238 catches
+  (78 of 202 in the test): `move_balls` puts the speed back to
+  `frame_counter_hi` / 4. That floor reaches the starting speed of 2 after
+  2,048 frames (41 s) and 11 after 11,264 (225 s), and it zeroes
+  `ball_speed_frac` on every frame it acts, so bricks stop counting then.
+  A silver brick lost a hit to its shine 301 times, nine in a row at most.
+  Seven or more objects shared a line in 6,929 of 1,652,555 frames.
+- **The catch resets the clock** (`$AC9E`): `frame_counter` = 1 at each
+  catch, so `frame_counter_hi` rises only when the ball is away for more
+  than 255 frames. After 9,000 frames in a bare round: speed 2 with a
+  catch at each return, 8 without.
+- **An enemy's sideways push is away from the Vaus** (`enemy_steer`): 3,246
+  of 3,246 in one set of games. It aims at the Vaus once, at Y `$B8`.
+- **Sprite pointers read as bricks**: `enemy_probe` reads two rows below
+  the enemy, and near the bottom that is `$C3F8`-`$C3FF`. `$96` and `$97`
+  (the Vaus's outline) pass for bricks, and so do the capsule's, the
+  explosion's and the cube's shapes.
+- **The second gate**: with `gate_side` set, the game's own code (on the
+  kit's C64) puts the enemy at X `$AF`, Y `$1E`, `enemy_entry` 1, and
+  `$9FCD` leaves it there on every frame.
+- **Sprite pictures**: `$46`-`$49` are a laser shot's burst
+  (`update_lasers`). `$6B`, `$6C` (Doh's shot) and, in the intro's bank,
+  `$CE`-`$D0` are never shown. The Vaus's halves are 8 pixels apart
+  (2 x `vaus_stretch`) and 24 when enlarged: 30 and 46 pixels wide.
+
 ## The port
 
 The Play tab runs a port of the whole game (`port/src`), written routine
@@ -415,7 +443,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### discoveries.html
 
-- The chooser on this page is a port of `$B204`-`$B21B`, checked against the game's own code run in a 6502 simulator on 40,000 random cases, with no difference.
+- The demonstrations run the Play tab's port on a stage (`port/page/stage.js`), as do those on the other tabs. `test_stage.js` holds the stage to the Play tab's machine, and `pages-browser.js` drives them in Chromium.
 
 ### controls.html
 
