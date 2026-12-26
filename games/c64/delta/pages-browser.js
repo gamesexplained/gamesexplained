@@ -66,8 +66,17 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
         await page.locator('#wordPick select').nth(2).selectOption({ index: 0 });
       }
       await open('controls.html', ['dm-steps', 'dm-attract']);
-      await show('dm-steps'); await press('dm-steps', 'Tap down');
-      await until(async () => /moved 8 pixels, in 8 frames/.test(await read('dm-steps')), 'a tap is eight pixels');
+      await show('dm-steps');
+      // pressed while the ship is on its way from the demonstration's own tap, then while it is still
+      await page.evaluate(() => new Promise(done => {
+        const box = document.getElementById('dm-steps'), A = box._dm, tap = [...box.querySelectorAll('button')].find(b => b.textContent === 'Tap down');
+        (function look() { if (A.moving && A.took > 0) { A.frames = 0; tap.click(); done(); } else requestAnimationFrame(look); })();
+      }));
+      const still = () => ask('dm-steps', A => !A.tap && !A.moving && A.frames > 0), row = () => ask('dm-steps', A => A.s.M[A.s.V.Y]);
+      await until(still, 'a tap on the way ends'); assert.match(await read('dm-steps'), /moved 8 pixels, in 8 frames/, 'a tap on the way is eight pixels' + at);
+      const from = await row(); await press('dm-steps', 'Tap up');
+      await until(async () => await still() && await row() === from - 8, 'a tap is eight pixels');
+      assert.match(await read('dm-steps'), /moved 8 pixels, in 8 frames/, 'and says so' + at);
       await page.goto(`${base}/c64/delta/graphics.html`, { waitUntil: 'load' });
       await page.locator('#frameCv').scrollIntoViewIfNeeded();
       await page.locator('#beamLine').fill('271');

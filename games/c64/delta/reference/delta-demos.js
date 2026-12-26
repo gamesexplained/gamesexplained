@@ -479,7 +479,8 @@ DEMOS['dm-steps'] = {
     const s = A.s; s.toPlay(); s.unhurt = true; s.onlyRecords(0x67); s.M[s.V.Y] = 0x86; A.tap = 0; A.moves = 0;
     A.button('Tap up', () => { A.dir = 1; A.tap = 1; A.auto = false; }); A.button('Tap down', () => { A.dir = 2; A.tap = 1; A.auto = false; }); A.auto = true; A.n = 0;
   },
-  pilot(A) { if (A.auto && A.ticks % 60 === 10) { A.dir = A.n++ & 2 ? 1 : 2; A.tap = 1; } if (!A.tap) return 0x1F; A.tap = 0; A.from = A.s.M[A.s.V.Y]; A.took = 0; A.moving = true; return 0x1F & ~A.dir; },
+  // a tap pressed while the ship is still on its way waits for it to stop, so that each is counted whole
+  pilot(A) { if (A.auto && A.ticks % 60 === 10) { A.dir = A.n++ & 2 ? 1 : 2; A.tap = 1; } if (!A.tap || A.moving) return 0x1F; A.tap = 0; A.from = A.s.M[A.s.V.Y]; A.took = 0; A.moving = true; return 0x1F & ~A.dir; },
   before(A) { const M = A.s.M, V = A.s.V; M[V.OWNED] = A.level; M[0x0F37] = 0x30; M[V.FRAME_HOLD] = 1; M[V.X] = 80; },
   after(A) {
     const M = A.s.M, V = A.s.V;
