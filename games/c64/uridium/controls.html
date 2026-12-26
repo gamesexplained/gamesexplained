@@ -40,61 +40,3301 @@ table.ur-t{border-collapse:collapse;width:100%;font-size:15px}
 table.ur-t th,table.ur-t td{border-bottom:1px solid var(--line-soft);padding:7px 9px;text-align:left;vertical-align:top}
 table.ur-t th{font-size:13px;color:var(--ink-mute);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
 table.ur-t td:first-child{white-space:nowrap;font-weight:700}
+.ur-stage{width:100%;height:auto;border-radius:6px;margin:12px 0 0}
+.ur-stage:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ur-ctl .ur-push{margin-left:auto}
+.ur-seg{display:inline-flex;flex-wrap:wrap;gap:4px}
+.ur-seg button.on{background:var(--btn-on-bg);color:var(--btn-on-ink);border-color:var(--btn-on-line)}
+.ur-out b{color:var(--ink)}
+.ur-cv{display:block;max-width:100%;image-rendering:pixelated;background:#000}
+.ur-ctl{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;align-items:center}
+.ur-ctl button{font-size:12.5px;padding:6px 12px}
+.ur-out{font-family:var(--fm);font-size:13px;color:var(--ink-soft);margin:10px 0 0;min-height:1.4em}
+.ur-msg{font-size:14px;color:var(--coral)}
+.plate + .ur-wrap{margin-top:22px}
 </style>
 
 <!-- tabs -->
 <header class="hero">
   <p class="eyebrow">{{year}} · {{publisher}}</p>
   <h1>{{title}}</h1>
-  <p class="sub">A joystick in either port flies the Manta; a handful of function keys set the game up, and RUN/STOP pauses it. There is no keyboard control of the ship.</p>
+  <p class="sub">Every key and every move, shown as you would see it at the joystick.</p>
 </header>
 <main class="wrap">
 
 <section id="joystick">
   <p class="fig">01 · Flying the Manta</p>
-  <h2 class="t">One joystick, in either port</h2>
-  <p class="lede">The ship is flown with a single joystick. The game reads both ports and acts on either (<code>read_stick</code>), so it does not matter which one the stick is in &mdash; unless two players each have their own, which the F3 option sets up below. Up and down change the Manta's height; left and right are its throttle, not its steering.</p>
+  <h2 class="t">Every move the Manta has, from one stick and one button</h2>
+  <p class="lede">Left and right are a throttle, not a rudder. The Manta turns round when you slow it down far enough, and it rolls on its edge when you hold fire.</p>
+  <div class="plate">
+    <div class="ur-ctl"><button type="button" data-act="pause">Pause</button>
+      <button type="button" data-act="slow" aria-pressed="false">Slow motion</button>
+      <span class="ur-seg" role="group" aria-label="The move"><button type="button" data-move="auto" class="on">In turn</button><button type="button" data-move="height">Up and down</button><button type="button" data-move="speed">Speed</button><button type="button" data-move="turn">Turn round</button><button type="button" data-move="roll">Roll</button><button type="button" data-move="fire">Fire</button></span>
+      <button type="button" class="ur-push" data-sound aria-pressed="false">🔊 Sound</button></div>
+    <canvas id="ur-j" class="ur-cv ur-stage" role="img" aria-label="The Manta in close-up making each of its moves, with the joystick that makes it drawn beside"></canvas>
+    <p class="ur-out" id="ur-jout"></p>
+    <p class="cap">The joystick in the corner shows what the player is doing. The bar is the speed, to the left or to the right. To try it yourself, press and hold on the picture, or click it and use the arrow keys and Space.</p>
+  </div>
   <div class="ur-wrap"><table class="ur-t">
     <tr><th>Input</th><th>What it does</th></tr>
-    <tr><td>Up / down</td><td>Climb and dive. The stick nudges the vertical velocity one step a frame up to the level's limit; centred, the velocity halves back towards level each frame (<code>manta_vertical</code>). Vertical position is <code>$16</code>.</td></tr>
-    <tr><td>Left / right</td><td>Accelerate backwards and forwards. Left and right do not turn the ship; they add to its signed speed, so the Manta speeds up, slows, stops and reverses along the hull (<code>manta_speed</code>). Horizontal is <code>$17</code>.</td></tr>
-    <tr><td>Fire</td><td>Fire a pair of shots at once, one from each gun, on the press, and a second pair on the release (<code>manta_fire</code>; <code>fire_control</code>). Fire is <code>$18</code>, zero while the button is held.</td></tr>
-    <tr><td>Hold fire,<br>then up or down</td><td>Flip the ship. Once fire has been held for seven frames (<code>$49</code> counts down from 7 to 0), the next push of up or down rolls the Manta edge-on and through a half-loop to face the other way, so it can turn round and strafe back &mdash; as long as it is moving at speed 3 or more and not already in a manoeuvre (<code>manta_vertical</code>; the turn's own acceleration carries it through, <code>manta_speed</code>).</td></tr>
+    <tr><td>Up / down</td><td>Climb and dive, by up to 3 pixels a frame. Let go, and the movement halves in every frame until it stops (<code>manta_vertical</code>).</td></tr>
+    <tr><td>Left / right</td><td>Push the Manta that way. Pushing the way it is flying speeds it up, to 8 pixels a frame at most; pushing the other way slows it down. With the stick in the middle it keeps its speed (<code>manta_speed</code>).</td></tr>
+    <tr><td>Slow right down</td><td>Below 2 pixels a frame, the Manta turns round by itself: it climbs into a half-loop, rolls the right way up, and flies off in the other direction (<code>manta_limits</code>). While it is up there, bullets and mines pass underneath. The same turn happens at both ends of the map.</td></tr>
+    <tr><td>Fire</td><td>Two shots when you press, one from each gun, and two more when you let go (<code>fire_control</code>). Six can be in flight at once. On its edge the Manta fires only one each time, because one gun is hidden behind the ship, and end on, in the middle of a turn, it does not fire at all (<code>manta_fire</code>).</td></tr>
+    <tr><td>Hold fire,<br>then up or down</td><td>Roll the Manta on its edge, to <a href="how-it-works.html#collisions">pass through narrow gaps</a>. The button has to be held for seven frames first, and the speed has to be 3 or more. The same again rolls it level, and so does slowing down below 3.</td></tr>
   </table></div>
-  <p>The Manta never collides through the video chip's sprite registers. Every hit &mdash; against the hull, a wall, a shot &mdash; is worked out from the map characters beneath it (<code>manta_collide</code>; <a href="how-it-works.html#dreadnought">How it works</a>).</p>
+  <p>The stick works in either port, because the game reads both and acts on whichever moves (<code>read_stick</code>).</p>
 </section>
 
 <section id="start">
   <p class="fig">02 · Starting a game</p>
   <h2 class="t">Fire starts the game from any title screen</h2>
-  <p class="lede">The outer loop cycles through four attract screens &mdash; the title page with the music, the giant scrolling message, the hall of fame, and a demonstration flight. Pressing fire on any of them starts a game (<code>title</code>; <code>new_game</code>). A game begins on level 1, the Zinc Dreadnought, with three lives.</p>
+  <p class="lede">Left alone, the game goes round four screens. Fire on any of them starts a game on Zinc with three Mantas.</p>
+  <div class="plate">
+    <div class="ur-ctl"><button type="button" data-act="pause">Pause</button>
+      <span class="ur-seg" role="group" aria-label="The screen"><button type="button" data-go="0" class="on">Title</button><button type="button" data-go="1">Message</button><button type="button" data-go="2">Hall of fame</button><button type="button" data-go="3">Demonstration</button></span>
+      <button type="button" id="ur-tfire">Fire</button>
+      <button type="button" class="ur-push" data-sound aria-pressed="false">🔊 Sound</button></div>
+    <canvas id="ur-t" class="ur-cv ur-stage" role="img" aria-label="The title screens going round"></canvas>
+    <p class="cap">The title screens, going round by themselves. Press <b>Fire</b> to start a game, and press and hold on the picture to fly.</p>
+  </div>
+  <p>The demonstration is not a recording. The game picks one of the first eight Dreadnoughts and moves the stick at random: about three random numbers in ten change its direction, and about one in four presses or lets go the button (<code>demo_stick</code>).</p>
 </section>
 
 <section id="keys">
   <p class="fig">03 · The title keys</p>
-  <h2 class="t">Function keys set the game up before you start</h2>
-  <p class="lede">The function keys are read only on the title screens, into a bitfield (<code>read_keys</code>). Each of F1, F3, F5 and F7 pairs with its SHIFTed form (F2, F4, F6, F8). Each option shows a small icon in the status line.</p>
+  <h2 class="t">The function keys set the players, the volume, and the colours</h2>
+  <p class="lede">The game reads them on the title screens only. The two icons at the top show the choice.</p>
+  <div class="plate">
+    <div class="ur-ctl"><button type="button" data-act="pause">Pause</button>
+      <button type="button" data-key="F1">F1</button><button type="button" data-key="F1+LSHIFT">F2</button><button type="button" data-key="F3">F3</button><button type="button" data-key="F5">F5</button><button type="button" data-key="F5+LSHIFT">F6</button><button type="button" data-key="F7">F7</button><button type="button" data-key="F7+LSHIFT">F8</button>
+      <button type="button" class="ur-push" data-sound aria-pressed="false">🔊 Sound</button></div>
+    <canvas id="ur-q" class="ur-cv ur-stage" role="img" aria-label="The title page, with the status lines that show the options"></canvas>
+    <p class="ur-out" id="ur-qout" aria-live="polite">Press a key to see what it changes.</p>
+    <p class="cap">The keys work here as on the C64. F5 and F6 step the volume for as long as they are held.</p>
+  </div>
   <div class="ur-wrap"><table class="ur-t">
     <tr><th>Key</th><th>Effect</th></tr>
-    <tr><td>F1</td><td>One player (<code>$5C = 1</code>) (<code>option_keys</code>).</td></tr>
-    <tr><td>F2 <span style="font-weight:400;color:var(--ink-mute)">(SHIFT + F1)</span></td><td>Two players sharing one joystick (<code>$5C = 2</code>); the turn passes when a life is lost.</td></tr>
-    <tr><td>F3</td><td>Two players with a joystick each (<code>$5C = 0</code>). This is the one setting that reads the two ports separately.</td></tr>
-    <tr><td>F5 / F6</td><td>Turn the music volume up (F5) and down (F6), 0 to 15, five at the start (<code>volume_keys</code>). The reading is shown as <code>Volume&nbsp;nn</code>.</td></tr>
-    <tr><td>F7 / F8</td><td>Colour (F7) or black and white (F8) (<code>colour_keys</code>). Black and white makes every Dreadnought use the plain scheme instead of its own colours.</td></tr>
+    <tr><td>F1</td><td>One player.</td></tr>
+    <tr><td>F2 <span style="font-weight:400;color:var(--ink-mute)">(SHIFT + F1)</span></td><td>Two players who share one joystick, and change places when a Manta is lost.</td></tr>
+    <tr><td>F3</td><td>Two players with a joystick each. Only now does it matter which port a stick is in (<code>option_keys</code>).</td></tr>
+    <tr><td>F5 / F6</td><td>Music louder (F5) or quieter (F6), from 0 to 15. It starts at 5 (<code>volume_keys</code>).</td></tr>
+    <tr><td>F7 / F8</td><td>Colour (F7) or black and white (F8). In black and white, every Dreadnought takes the grey hull of Zinc (<code>colour_keys</code>).</td></tr>
   </table></div>
 </section>
 
 <section id="pause">
   <p class="fig">04 · Pausing and quitting</p>
-  <h2 class="t">RUN/STOP pauses; CLR/HOME abandons the game</h2>
-  <p class="lede">In play, only three keys are read, and they are read apart from the joystick (<code>read_pause_keys</code>; <code>pause_check</code>).</p>
-  <div class="ur-wrap"><table class="ur-t">
-    <tr><th>Key</th><th>Effect</th></tr>
-    <tr><td>RUN/STOP</td><td>Pause. The word <code>Pause</code> appears in the status line and the sound stops. Press fire, or RUN/STOP again, to carry on; the frame counter is kept so nothing is lost.</td></tr>
-    <tr><td>CLR/HOME <span style="font-weight:400;color:var(--ink-mute)">(while paused)</span></td><td>Abandon the game in progress and go back to the title screens.</td></tr>
-  </table></div>
-  <p>RUN/STOP sits in the same keyboard column the joystick's right direction would read, so <code>read_pause_keys</code> ignores it when port&nbsp;1 is being pushed right, to keep a strafe from pausing the game by accident.</p>
+  <h2 class="t">RUN/STOP pauses, and CLR/HOME gives up</h2>
+  <p class="lede">During a game only these two keys work, and CLR/HOME only while the game is paused.</p>
+  <div class="plate">
+    <div class="ur-ctl"><button type="button" data-act="pause">Freeze</button>
+      <button type="button" data-key="STOP">RUN/STOP</button><button type="button" data-key="HOME">CLR/HOME</button>
+      <button type="button" id="ur-pfire">Fire</button>
+      <button type="button" class="ur-push" data-sound aria-pressed="false">🔊 Sound</button></div>
+    <canvas id="ur-p" class="ur-cv ur-stage" role="img" aria-label="A game in progress that can be paused and abandoned"></canvas>
+    <p class="cap">A game in progress. <b>RUN/STOP</b> pauses it, and <b>RUN/STOP</b> again or <b>Fire</b> carries on. <b>CLR/HOME</b> during the pause goes back to the title.</p>
+  </div>
+  <p>The keyboard and the joystick in port 1 share their wires on a C64, and pushing that stick to the right looks to the computer like CLR/HOME. A push to the right during a pause would then give the game up. So <code>read_pause_keys</code> ignores both keys while the stick is held that way.</p>
 </section>
 
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
+<script>
+/* port/src/core.js */
+// Uridium's port: P, the game's routines on the game's memory. Each group of routines is a file of
+// its own that adds its functions to P (UridiumGroups); this makes P and installs them. The names
+// of the game's variables and tables are the listing's (UridiumNames, port/src/names.js).
+//
+// The conventions every routine keeps:
+// - P.M is the game's 64 KB, read and written at the game's addresses, self-modified operands
+//   included. The chips are reached through P.io (kit/c64/lockstep.js lists its functions); a
+//   routine whose pointer can stand on colour RAM or on the screen uses P.rd and P.wr.
+// - A routine is P.<its listing label>, a function of what the game hands it in registers.
+// - A routine that waits is a generator, called with yield*. It waits for the frame flag, which the
+//   raster interrupts count, with a bare yield a turn (P.flagClear, P.flagSet), and for time to
+//   pass in delay; and it yields { cp: a } where the game's program counter has reached a. GEN
+//   lists them, CHECKPOINTS the addresses.
+// - CLR/HOME in a pause leaves for the title by a JMP: the port throws P.jump('title') and P.main
+//   starts the title again, as the game does with its stack reset.
+// - The interrupt handlers are plain functions, one for each address the game puts in $FFFE. They
+//   count their cycles as they go (P.tick), so that the page's clock has each write to a chip
+//   where the game's falls.
+// - A byte the interrupts and the main program both write (the sound driver's requests, mode and
+//   volume, the vector) is written by the main program through P.store.
+(function (root) {
+'use strict';
+const G = root.UridiumGroups = root.UridiumGroups || {};
+const GEN = new Set(`
+  main title game start_life play_loop life_over fuel_rod_chamber frame_tick frame_autopilot
+  frame_coast dreadnought_destruct shift_rows_left count_bonus use_title_irq use_play_irq
+  enter_hiscore enter_letter level_setup title_page message_page demo manta_explodes
+  launch_sequence wait_frame pause_check delay wait_fire_release out_of_time
+`.trim().split(/\s+/));
+// Where the main program stops: after each wait for the frame flag, at the end of each delay, and
+// before the one call of the sound driver the main program makes itself
+const CHECKPOINTS = [0x0CDC, 0x0CFD, 0x1173, 0x11A8, 0x120D, 0x13C3, 0x13EF, 0x15D8, 0x17D0, 0x17E6,
+  0x2186, 0x221A, 0x291C, 0x292E, 0xB24A];
+const JUMP = function Jump(go) { this.go = go; };
+function makePort(M, io) {
+  const P = { M, GEN, CHECKPOINTS };
+  // work whose length varies, counted for the page's pacing (port/scripts/time-routines.js)
+  P.N = {};
+  P.count = (k, n = 1) => { P.N[k] = (P.N[k] || 0) + n; };
+  // P.io is one object for good, so that a routine may keep it: giving P a new set of chips (the
+  // lockstep does) replaces its members
+  const IO = Object.assign({}, io);
+  Object.defineProperty(P, 'io', { enumerable: true, get: () => IO,
+    set: v => { for (const k of Object.keys(IO)) delete IO[k]; Object.assign(IO, v); } });
+  P.store = (a, v) => { if (IO.store) IO.store(a, v & 255); else M[a] = v & 255; };
+  // the processor's interrupt flag and its port ($01), which the page's clock keeps: the port reads
+  // the RAM under the chips from M whatever the game has banked in
+  P.sei = () => { if (IO.sei) IO.sei(); };
+  P.cli = () => { if (IO.cli) IO.cli(); };
+  P.cpuPort = 0x37;
+  // n cycles of the processor's time: the page's clock moves on by them. The lockstep has no use
+  // for them.
+  P.tick = n => { if (IO.tick) IO.tick(n); };
+  P.jump = go => new JUMP(go);
+  P.isJump = e => e instanceof JUMP;
+  P.rd = a => (a >= 0xD000 && a < 0xE000 ? IO.read(a) : M[a]);
+  P.wr = (a, v) => { if (a >= 0xD000 && a < 0xE000) IO.write(a, v & 255); else M[a] = v & 255; };
+  // a 16-bit number kept in two bytes, low first
+  P.word = a => M[a] | M[(a + 1) & 0xFFFF] << 8;
+  P.setWord = (a, v) => { M[a] = v & 255; M[(a + 1) & 0xFFFF] = (v >> 8) & 255; };
+  // the byte at a one up or down, and its new value: ++M[a] would give 256 where the byte goes to 0
+  P.inc = a => { M[a]++; return M[a]; };
+  P.dec = a => { M[a]--; return M[a]; };
+  P.random = () => IO.sidRead(0x1B);               // the noise voice's oscillator
+  // the frame flag, $2F, as the interrupts have left it by now
+  const flag = () => (IO.flag ? IO.flag() : M[0x2F]);
+  P.flagClear = function* (at) { while (flag()) yield; if (at) yield { cp: at }; };
+  P.flagSet = function* (at) { while (!flag()) yield; if (at) yield { cp: at }; };
+  for (const name of Object.keys(G)) G[name](P);
+  return P;
+}
+root.UridiumPort = { makePort, GEN, CHECKPOINTS };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/names.js */
+// Made by port/scripts/names.js from symbols.json: the listing's names the port uses, by address.
+(function (root) {
+'use strict';
+root.UridiumNames = Object.freeze({
+  spr_mask: 0x02,
+  spr_unmask: 0x03,
+  spr_num: 0x04,
+  spr_x: 0x05,
+  spr_xhi: 0x06,
+  spr_y: 0x07,
+  spr_on: 0x08,
+  spr_expy: 0x09,
+  spr_prio: 0x0A,
+  spr_mc: 0x0B,
+  spr_expx: 0x0C,
+  spr_col: 0x0D,
+  spr_shape: 0x0E,
+  tmp0: 0x0F,
+  tmp1: 0x10,
+  tmp2: 0x11,
+  ptr_a: 0x12,
+  ptr_b: 0x14,
+  stick_v: 0x16,
+  stick_h: 0x17,
+  fire: 0x18,
+  keys: 0x19,
+  ptr_c: 0x1A,
+  ptr_d: 0x1C,
+  port_cell: 0x1E,
+  score: 0x20,
+  score_2: 0x22,
+  score_3: 0x23,
+  wave_index: 0x24,
+  lives: 0x25,
+  level: 0x26,
+  next_level: 0x27,
+  difficulty: 0x28,
+  map_pos: 0x29,
+  map_pos_hi: 0x2A,
+  saved_frame: 0x2B,
+  fine_scroll: 0x2C,
+  speed_frac: 0x2D,
+  speed: 0x2E,
+  frame_flag: 0x2F,
+  map_col_hi: 0x30,
+  map_col: 0x31,
+  manta_lost: 0x32,
+  manta_y: 0x33,
+  manta_vy: 0x34,
+  vy_min: 0x35,
+  vy_max: 0x36,
+  speed_min: 0x37,
+  speed_max: 0x38,
+  accel_a: 0x39,
+  accel_b: 0x3A,
+  accel_c: 0x3B,
+  accel_d: 0x3C,
+  manta_height: 0x3D,
+  speed_size: 0x3E,
+  push: 0x3F,
+  manta_frame: 0x40,
+  shadow_frame: 0x41,
+  anim_ptr: 0x42,
+  anim_ptr_hi: 0x43,
+  anim_step: 0x44,
+  manta_state: 0x45,
+  manta_request: 0x46,
+  anim_climbs: 0x47,
+  fire_state: 0x48,
+  fire_hold: 0x49,
+  playfield_bg: 0x4A,
+  level_mc2: 0x4B,
+  level_mc1: 0x4C,
+  map_colour: 0x4D,
+  manta_mc: 0x4E,
+  enemy_colour: 0x4F,
+  vis_left: 0x50,
+  vis_right: 0x51,
+  under_manta: 0x52,
+  under_manta_hi: 0x53,
+  ports: 0x54,
+  port_colour_now: 0x55,
+  collide_shape: 0x56,
+  collide_narrow: 0x57,
+  star_colour: 0x58,
+  counter: 0x59,
+  game_mode: 0x5A,
+  status_msg: 0x5B,
+  players: 0x5C,
+  player: 0x5D,
+  demo_v: 0x5E,
+  auto_h: 0x5F,
+  pause_keys: 0x60,
+  mono: 0x61,
+  frame: 0x62,
+  enemy_dx_a: 0x63,
+  enemy_dx_a_hi: 0x64,
+  bullet_dx: 0x65,
+  enemy_dx_b: 0x66,
+  enemy_dx_b_hi: 0x67,
+  filler_wave: 0x68,
+  fire_chance: 0x69,
+  bullet_shape: 0x6A,
+  wave_dir: 0x6B,
+  enemies_up: 0x6C,
+  wave_list: 0x6D,
+  wave_list_hi: 0x6E,
+  path_flags: 0x6F,
+  paths: 0x70,
+  wave_spacing: 0x7C,
+  wave_delay: 0x7D,
+  wave_type: 0x7E,
+  wave_score: 0x7F,
+  enemy_dy_up: 0x80,
+  enemy_dy_up_hi: 0x81,
+  enemy_dy_down: 0x82,
+  enemy_dy_down_hi: 0x83,
+  wave_vx: 0x84,
+  landing: 0x85,
+  under_char: 0x86,
+  formations: 0x87,
+  wave_left: 0x88,
+  vapour: 0x89,
+  tries: 0x8D,
+  demo_fire: 0x8E,
+  count: 0x8F,
+  sound_mode: 0x90,
+  sound_req: 0x91,
+  cassette_flag: 0x94,
+  music_volume: 0x95,
+  sound_now: 0x96,
+  gate_time: 0x99,
+  waveform: 0x9C,
+  voice: 0x9F,
+  voice_block: 0xA0,
+  voice_sid: 0xA1,
+  snd_ptr: 0xA2,
+  instrument: 0xA4,
+  rod_flash: 0xA7,
+  countdown: 0xA8,
+  rod_step: 0xA9,
+  rod_value: 0xAA,
+  rod_lit: 0xAB,
+  quit_side: 0xAC,
+  rod_bonus: 0xAD,
+  rod_speed: 0xAE,
+  copy_dst: 0xB0,
+  copy_dst_hi: 0xB1,
+  copy_src: 0xB2,
+  copy_src_hi: 0xB3,
+  print_row: 0xB4,
+  print_col: 0xB5,
+  print_char: 0xB6,
+  init_b7: 0xB7,
+  print_index: 0xBA,
+  init_bb: 0xBB,
+  init_bc: 0xBC,
+  string_ptr: 0xBE,
+  v_freq: 0xC0,
+  v_freq_hi: 0xC1,
+  v_fstep: 0xC2,
+  v_steptime: 0xC4,
+  v_steptime_reload: 0xC5,
+  v_duration: 0xC6,
+  v_pulse: 0xC7,
+  v_pulse_hi: 0xC8,
+  v_pstep: 0xC9,
+  v_stepmode: 0xCB,
+  v_restart: 0xCC,
+  v_next: 0xCE,
+  volume: 0xEF,
+  note_freq: 0xF0,
+  music_tempo: 0xF2,
+  pattern_ptr: 0xF3,
+  note_time: 0xF6,
+  octave: 0xF9,
+  pattern_ptr_hi: 0xFC,
+  port_half_col: 0x0200,
+  port_col: 0x0210,
+  port_row: 0x0220,
+  port_col_hi: 0x0230,
+  port_screen_col: 0x0240,
+  player1_state: 0x0250,
+  player2_state: 0x0260,
+  game_start: 0x0900,
+  restart: 0x099D,
+  title: 0x0A20,
+  new_game: 0x0B65,
+  next_turn: 0x0BA1,
+  start_life: 0x0C19,
+  play_loop: 0x0CF9,
+  life_over: 0x0D45,
+  sound_frame: 0x0E23,
+  music_tick: 0x0E6B,
+  voices_frame: 0x0F5C,
+  start_effect: 0x105D,
+  silence_voice: 0x10A5,
+  start_voice: 0x10BA,
+  voice_regs: 0x1100,
+  sound_reset: 0x1108,
+  noise_on: 0x112B,
+  sid_voice_offsets: 0x1141,
+  fuel_rod_chamber: 0x114E,
+  two_digits: 0x12F2,
+  draw_rod_value: 0x1313,
+  erase_rod_value: 0x1339,
+  chamber_tick: 0x1347,
+  copy_logo_glyphs: 0x138E,
+  frame_tick: 0x13B1,
+  frame_autopilot: 0x13BF,
+  frame_coast: 0x13EB,
+  dreadnought_destruct: 0x1413,
+  out_of_time: 0x15BD,
+  shift_rows_left: 0x15D4,
+  shift_rows_right: 0x1627,
+  landing_check: 0x166D,
+  land_now_flash: 0x16BC,
+  vaporise_column: 0x16D2,
+  random_heights: 0x173B,
+  count_bonus: 0x176E,
+  use_title_irq: 0x17CC,
+  use_play_irq: 0x17E2,
+  enter_hiscore: 0x17F8,
+  enter_letter: 0x191A,
+  cycle_colours: 0x1974,
+  print_lives: 0x19B7,
+  add_score: 0x19F5,
+  waves_start: 0x1A38,
+  copy_tile_set: 0x1A54,
+  wave_control: 0x1A75,
+  new_wave: 0x1A98,
+  enemies_frame: 0x1BFD,
+  explosion_move: 0x1C37,
+  scroll_sprite_x: 0x1C5A,
+  fighter_move: 0x1C73,
+  remove_if_gone: 0x1EA6,
+  bullet_move: 0x1EC3,
+  move_by_velocity: 0x1EF4,
+  enemy_fire: 0x1F0F,
+  mine_appear: 0x1F62,
+  spawn_mine: 0x1F7F,
+  hits_manta: 0x1FF0,
+  mine_move: 0x2021,
+  home_in: 0x205F,
+  level_setup: 0x20EC,
+  title_page: 0x2150,
+  message_page: 0x217E,
+  demo: 0x21B5,
+  demo_stick: 0x2287,
+  status_line: 0x22D3,
+  option_keys: 0x2342,
+  clear_playfield: 0x2397,
+  colour_rows: 0x23A5,
+  colour_keys: 0x23B5,
+  colour_icons: 0x23EF,
+  build_message: 0x2415,
+  manta_explodes: 0x245B,
+  port_colour: 0x2524,
+  star_rows: 0x2532,
+  manta_vertical: 0x2576,
+  thicken_shapes: 0x25E5,
+  manta_speed: 0x2635,
+  manta_limits: 0x268C,
+  manta_animate: 0x2713,
+  manta_collide: 0x27D5,
+  launch_sequence: 0x2839,
+  wait_frame: 0x2918,
+  fire_control: 0x292F,
+  manta_fire: 0x2959,
+  free_bullet: 0x2994,
+  launch_bullet: 0x29A1,
+  draw_bullets: 0x2A17,
+  bullet_step: 0x2AC9,
+  hit_feature: 0x2AE9,
+  scroll_step: 0x2B40,
+  pause_check: 0x2B6D,
+  draw_map: 0x2BEB,
+  index_pieces: 0x2C66,
+  clear_piece_index: 0x2CA5,
+  build_map: 0x2CB2,
+  note_port: 0x2DE4,
+  make_stars: 0x2E17,
+  pick_star_row: 0x2EA5,
+  pick_star_column: 0x2EBE,
+  draw_stars: 0x2ED7,
+  star_row: 0x2F15,
+  level_colours: 0x2F33,
+  read_pause_keys: 0x2F9D,
+  draw_ports: 0x2FC8,
+  status_colours: 0x3008,
+  stir_random: 0x3086,
+  spread_font: 0x30A0,
+  chamber_speeds: 0x310A,
+  star_masks: 0x311E,
+  str_player1_label: 0x3126,
+  str_player2_label: 0x3130,
+  str_lives_1up: 0x313A,
+  str_lives_2up: 0x3145,
+  str_status_blank: 0x3150,
+  str_land_now: 0x315E,
+  status_colours_1: 0x316A,
+  status_colours_2: 0x3192,
+  status_colours_3: 0x31BA,
+  seq_lo_left: 0x3266,
+  seq_hi_left: 0x327C,
+  seq_lo_right: 0x3292,
+  seq_hi_right: 0x32A4,
+  manta_limits_table: 0x32ED,
+  loop_heights: 0x32F5,
+  launch_rec_lo: 0x3306,
+  launch_rec_hi: 0x3310,
+  colour_schemes: 0x3372,
+  colour_row_hi: 0x340F,
+  player_template: 0x3496,
+  message_text: 0x349F,
+  str_icon_2p_shared: 0x34D0,
+  str_icon_2p_two: 0x34DB,
+  str_icon_1p: 0x34E5,
+  str_icon_colour: 0x34F1,
+  str_icon_mono: 0x34F5,
+  str_logo_status: 0x34F9,
+  str_hiscore_label: 0x3510,
+  str_hiscore_value: 0x3526,
+  opt_str_ptrs: 0x3570,
+  str_hewson: 0x3576,
+  str_presents: 0x357F,
+  str_logo_title: 0x358A,
+  str_copyright: 0x3597,
+  str_designed: 0x35B0,
+  str_author: 0x35CD,
+  str_hall_of_fame: 0x35E1,
+  str_colour: 0x36A0,
+  str_mono: 0x36AD,
+  str_demo: 0x36B9,
+  port_colours: 0x36C5,
+  rotating_lo: 0x36CD,
+  rotating_hi: 0x36D5,
+  demo_rotating_lo: 0x36DD,
+  demo_rotating_hi: 0x36E1,
+  enemy_state_handlers: 0x36E5,
+  type_speed: 0x36F3,
+  type_climb: 0x3703,
+  type_fire: 0x3713,
+  type_bullet: 0x3723,
+  type_score: 0x3733,
+  type_bullet_speed: 0x3743,
+  colours_launch: 0x3763,
+  colours_title: 0x3778,
+  colours_destruct: 0x378D,
+  colours_flash: 0x37A2,
+  flash_colours: 0x37B3,
+  colours_life: 0x37BF,
+  colours_game_over: 0x37CD,
+  str_player_1: 0x37D8,
+  str_player_2: 0x37E3,
+  str_game_on: 0x37EE,
+  str_lives_left: 0x37F9,
+  str_game_over: 0x3808,
+  str_destruct: 0x3815,
+  str_formation_bonus: 0x3831,
+  str_ship_bonus: 0x3851,
+  str_bonus_count: 0x3868,
+  str_great_score: 0x387A,
+  str_initials: 0x389C,
+  str_entry: 0x38BA,
+  initials_alphabet: 0x38C3,
+  chamber_fade: 0x38DE,
+  score_hi: 0x38ED,
+  score_lo: 0x38F9,
+  rod_left_rows: 0x3905,
+  rod_right_rows: 0x3913,
+  rod_flash_times: 0x3921,
+  rod_digits: 0x3928,
+  rod_quit: 0x392C,
+  rod_colours: 0x3930,
+  shot_glyph_offsets: 0x3937,
+  voice_setups: 0x3947,
+  effects: 0x39AB,
+  countdown_pitches: 0x3C8B,
+  flash_pitches: 0x3C95,
+  note_hi: 0x3D00,
+  note_lo: 0x3D10,
+  instr_hi: 0x3D1E,
+  instr_lo: 0x3D25,
+  song: 0x3D2C,
+  pattern_lo: 0x3D71,
+  pattern_hi: 0x3D90,
+  song_pos: 0x3E99,
+  irq_bottom: 0x3F00,
+  irq_playfield: 0x3F38,
+  irq_frame_start: 0x3F73,
+  title_irq: 0x3F93,
+  stars_hi: 0xA400,
+  stars_lo: 0xA410,
+  stars_char: 0xA420,
+  shot_lo: 0xA430,
+  shot_hi: 0xA440,
+  shot_under: 0xA450,
+  shot_step: 0xA460,
+  shot_row: 0xA470,
+  stars_colour_hi: 0xA480,
+  enemy_state: 0xA490,
+  enemy_vx: 0xA498,
+  enemy_vy: 0xA4A0,
+  enemy_vx_hi: 0xA4A8,
+  enemy_timer: 0xA4B0,
+  enemy_flags: 0xA4B8,
+  enemy_vx_frac: 0xA4C0,
+  enemy_vy_frac: 0xA4C8,
+  vapour_heights: 0xA4D0,
+  enemy_edge: 0xA4E8,
+  star_rows_used: 0xA500,
+  star_cols_used: 0xA518,
+  init_vars: 0xB000,
+  read_stick: 0xB019,
+  sprite_get: 0xB05D,
+  sprite_get_all: 0xB092,
+  sprite_put_all: 0xB0E3,
+  sprite_put: 0xB13F,
+  fill_rows: 0xB189,
+  print_score: 0xB1B4,
+  read_keys: 0xB1FD,
+  delay: 0xB244,
+  cassette_motor: 0xB24B,
+  str_pause: 0xB265,
+  wait_fire_release: 0xB272,
+  sprite_from_record: 0xB287,
+  print_string: 0xB295,
+  put_char: 0xB2C6,
+  copy_pages: 0xB302,
+  copy_bytes: 0xB30F,
+  volume_keys: 0xB31B,
+  row_hi: 0xB360,
+  row_lo: 0xB379,
+  str_volume: 0xB3B8,
+  giant_letter_index: 0xC000,
+  wave_list_lo: 0xC100,
+  wave_lists_hi: 0xC110,
+  path_lo: 0xC120,
+  path_hi: 0xC190,
+  level_map_lo: 0xE010,
+  level_map_hi: 0xE020,
+  level_scheme: 0xE030,
+  level_tiles: 0xE040,
+  level_name_lo: 0xE050,
+  level_name_hi: 0xE060,
+  hw_vectors: 0xFFFA,
+});
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-enemies.js */
+// The enemies ($1A38-$20EB): the waves, fighters on their paths, bullets, explosions and mines, six
+// sprite slots in all. A handler takes i, its slot, with the sprite in the work copy at $02-$0E.
+(function (root) {
+'use strict';
+const N = root.UridiumNames;
+root.UridiumGroups.enemies = function (P) {
+  const M = P.M, neg = v => -v & 255;
+  const req = (v, n) => P.store(N.sound_req + v, n);
+  // a + b into the byte at a, with a carry in; the carry out
+  const adc = (a, b, c = 0) => { const s = M[a] + b + c; M[a] = s; return s >> 8; };
+
+  P.waves_start = () => {
+    const l = M[N.level];
+    M[N.wave_list] = M[N.wave_list_lo + l]; M[N.wave_list_hi] = M[N.wave_lists_hi + l];
+    M[N.formations] = M[N.landing] = 0;
+    M[N.enemies_up] = M[N.filler_wave] = 0x80;
+    P.copy_tile_set();
+  };
+  P.copy_tile_set = () => {
+    P.sei();                                       // the sets are under the chips
+    P.setWord(N.copy_src, M[N.level_tiles + M[N.level]] << 8); P.setWord(N.copy_dst, 0x7C00);
+    P.copy_pages(4);
+    P.cli();
+  };
+  P.wave_control = () => {
+    if ((M[N.frame] & 0x3F) !== 0x21) return;
+    if (M[N.enemies_up] === 0) return P.new_wave();
+    if (M[N.enemies_up] !== 0x80) return;
+    M[N.enemies_up] = 0;
+    if (!M[N.wave_left] && !M[N.filler_wave]) M[N.formations]++;
+    M[N.wave_left] = 0;
+  };
+  P.new_wave = () => {
+    M[N.enemies_up] = 0x80;
+    req(1, 0xAE);
+    let n = M[P.word(N.wave_list) + M[N.wave_index]];
+    if (n === 0xFF) M[N.filler_wave] = n = (P.random() & 3) + 0x12;
+    else { M[N.wave_index]++; M[N.filler_wave] = 0; }
+    const rec = 0xC200 + 16 * n;
+    P.setWord(N.ptr_c, rec);
+    M[N.spr_on] = M[N.spr_mc] = M[N.spr_xhi] = 0xFF;
+    M[N.spr_col] = M[N.enemy_colour];
+    const type = M[N.wave_type] = M[rec + 14];
+    M[N.enemy_dx_b] = M[N.type_speed + type]; M[N.enemy_dx_a] = neg(M[N.enemy_dx_b]);
+    M[N.wave_dir] = M[N.enemy_dx_b_hi] = M[N.enemy_dy_down_hi] = 0;
+    M[N.enemy_dx_a_hi] = M[N.enemy_dy_up_hi] = 0xFF;
+    M[N.enemy_dy_down] = M[N.type_climb + type]; M[N.enemy_dy_up] = neg(M[N.enemy_dy_down]);
+    M[N.fire_chance] = (M[N.lives] >> 1) + M[N.level] + M[N.difficulty] + M[N.type_fire + type];
+    M[N.bullet_shape] = M[N.type_bullet + type];
+    M[N.wave_score] = M[N.type_score + type];
+    M[N.bullet_dx] = M[N.type_bullet_speed + type];
+    // the side they come from, and whether the scroll's speed is taken off theirs
+    const side = M[rec + 13], back = (M[N.speed] & 0x80) !== 0;
+    const chase = side !== 0 && (side === 0xFF || (P.random() & 0x80) !== 0);
+    M[N.wave_vx] = chase ? neg(M[N.speed]) : 0;
+    if (chase === back) { M[N.spr_x] = 0xA4; M[N.spr_shape] = type + 0xA0; } else {
+      M[N.spr_x] = 0xA2; M[N.spr_shape] = type + 0xB0;
+      for (const [a, b] of [[N.enemy_dx_a, N.enemy_dx_b], [N.enemy_dx_a_hi, N.enemy_dx_b_hi]]) { const x = M[a]; M[a] = M[b]; M[b] = x; }
+      M[N.bullet_dx] = neg(M[N.bullet_dx]);
+      M[N.wave_dir] = 0xFF;
+    }
+    M[N.wave_spacing] = M[rec + 12];
+    M[N.wave_delay] = 0;
+    for (let i = 5; i >= 0; i--) {
+      M[N.spr_num] = i;
+      const path = M[rec + i];
+      if (path) {
+        M[N.paths + 2 * i] = M[N.path_lo + path]; M[N.paths + 2 * i + 1] = M[N.path_hi + path];
+        M[N.enemy_state + i] = 2;
+        M[N.enemies_up]++; M[N.wave_left]++;
+        M[N.enemy_timer + i] = M[N.wave_delay]; M[N.wave_delay] += M[N.wave_spacing];
+      }
+      M[N.spr_y] = M[rec + 6 + i] || M[N.manta_y];
+      P.sprite_put_all();
+      M[N.enemy_edge + i] = M[N.wave_dir];
+      for (const a of [N.enemy_flags, N.enemy_vx_frac, N.enemy_vy, N.enemy_vy_frac]) M[a + i] = 0;
+      M[N.enemy_vx + i] = M[N.wave_vx]; M[N.enemy_vx_hi + i] = M[N.wave_vx] & 0x80 ? 0xFF : 0;
+    }
+    M[N.tmp1] = 0xFE; M[N.tmp2] = 0xFF;
+  };
+
+  const STATES = { 2: 'fighter_move', 4: 'bullet_move', 6: 'explosion_move', 8: 'mine_appear', 10: 'mine_move' };
+  P.enemies_frame = () => {
+    M[N.spr_mc] = M[N.spr_on] = 0xFF; M[N.spr_prio] = 0;
+    for (let i = 5; i >= 0; i--) {
+      M[N.tmp1] = 2 * i; M[N.tmp2] = M[N.spr_num] = i;
+      const s = M[N.enemy_state + i] & 14;
+      if (!s) continue;
+      M[0x1C2C] = M[N.enemy_state_handlers + s]; M[0x1C2D] = M[N.enemy_state_handlers + s + 1];
+      P.sprite_get();
+      if (STATES[s]) P[STATES[s]](i);
+    }
+    M[N.tmp1] = 0xFE; M[N.tmp2] = 0xFF;
+  };
+
+  // the sprite keeps its place over the Dreadnought
+  P.scroll_sprite_x = () => { const s = M[N.speed], c = adc(N.spr_x, s); M[N.spr_xhi] += (s & 0x80 ? 0xFF : 0) + c; };
+  P.move_by_velocity = i => {
+    adc(N.spr_xhi, M[N.enemy_vx_hi + i], adc(N.spr_x, M[N.enemy_vx + i]));
+    M[N.spr_y] += M[N.enemy_vy + i] + (M[N.enemy_vy_frac + i] >> 7);
+  };
+  const free = i => { M[N.spr_on] = 0; M[N.enemy_state + i] = 0; M[N.enemies_up]--; };
+  P.remove_if_gone = i => {
+    if (M[N.spr_xhi] & 1 && M[N.spr_x] >= 0x9C && M[N.spr_x] < 0xC4) free(i);
+    P.sprite_put();
+  };
+  P.explosion_move = i => {
+    P.scroll_sprite_x();
+    if (!(M[N.frame] & 1) && P.inc(N.spr_shape) >= 0x1E) { free(i); P.sprite_put(); } else P.remove_if_gone(i);
+  };
+  const explode = i => { M[N.spr_shape] = 0x14; M[N.enemy_state + i] = 6; };
+
+  // --- a fighter
+  const push = (i, lo, hi) => {                    // sideways
+    const c = adc(N.enemy_vx + i, M[hi], adc(N.enemy_vx_frac + i, M[lo]));
+    M[N.enemy_vx_hi + i] += M[hi] + c;
+  };
+  const climb = (i, lo, hi) => { adc(N.enemy_vy + i, M[hi], adc(N.enemy_vy_frac + i, M[lo])); };
+  const up = i => climb(i, N.enemy_dy_up, N.enemy_dy_up_hi), down = i => climb(i, N.enemy_dy_down, N.enemy_dy_down_hi);
+  const level = i => { M[N.enemy_vy_frac + i] = M[N.enemy_vy + i] = 0; };
+  // the next step of its path, when the one under way has run out
+  const pathStep = i => {
+    const p = N.paths + 2 * i;
+    if (M[N.enemy_timer + i] || M[P.word(p)] === 0xFF) return;
+    const b = M[P.word(p)];
+    P.setWord(p, P.word(p) + 1);
+    M[N.enemy_flags + i] = b & 0x7F;
+    if (b & 0x80) { M[N.enemy_timer + i] = M[P.word(p)]; P.setWord(p, P.word(p) + 1); } else M[N.enemy_timer + i] = 1;
+  };
+  // what the step says; false when it leaves the chance shot out
+  const steer = i => {
+    const f = M[N.path_flags] = M[N.enemy_flags + i], onScreen = M[N.enemy_edge + i] === 0x80;
+    if (f & 15) {
+      if (f & 1) push(i, N.enemy_dx_a, N.enemy_dx_a_hi); else if (f & 2) push(i, N.enemy_dx_b, N.enemy_dx_b_hi);
+      if (f & 4) down(i); else if (f & 8) up(i);
+    } else if (f & 0x10) { if (onScreen) P.enemy_fire(i); return false; } else if (f & 0x20) {
+      M[N.enemy_vx_frac + i] = M[N.enemy_vx + i] = M[N.enemy_vx_hi + i] = 0; level(i);
+      return false;
+    } else if (f & 0x40) {                         // towards the Manta's height
+      const y = M[N.spr_y], to = M[N.manta_y], v = M[N.enemy_vy + i];
+      if (y === to) level(i);
+      else if (y > to) { if (v && v < 0x80) level(i); else if (!v || v >= 0xFC) up(i); }
+      else if (v & 0x80) level(i); else if (v < 5) down(i);
+    }
+    return true;
+  };
+  P.fighter_move = i => {
+    P.scroll_sprite_x();
+    P.move_by_velocity(i);
+    pathStep(i);
+    M[N.enemy_timer + i]--;
+    if (steer(i) && (M[N.frame] & 7) === M[N.spr_num] && M[N.enemy_edge + i] === 0x80 &&
+      M[N.fire_chance] && M[N.fire_chance] >= P.random()) P.enemy_fire(i);
+    const col = ((M[N.spr_xhi] & 1) << 5 | M[N.spr_x] >> 3) - 2 & 255;
+    if (col < 0x27) hit(i, col); else leave(i);
+    P.sprite_put();
+  };
+  // on the screen: a shot in one of the four characters under it
+  const hit = (i, col) => {
+    M[N.tmp0] = col;
+    M[N.enemy_edge + i] = 0x80;
+    const row = (M[N.spr_y] >> 3) - 5 & 255;
+    if (row >= 0x17 || row < 6) return;
+    const p = (M[N.row_hi + row] << 8 | M[N.row_lo + row]) + col;
+    P.setWord(N.ptr_c, p);
+    const at = [0, 1, 40, 41].find(o => M[p + o] < 0x20);
+    if (at === undefined) return;
+    const shot = M[p + at] & 15;
+    if (M[N.shot_step + shot]) {                   // the shot goes, and the map has its character back
+      const q = M[N.shot_lo + shot] | M[N.shot_hi + shot] << 8;
+      P.setWord(N.ptr_d, q);
+      M[q] = M[N.shot_under + shot];
+      M[N.shot_step + shot] = 0;
+    }
+    if (!M[N.filler_wave]) P.add_score(M[N.wave_score]);
+    req(1, 0x26);
+    explode(i);
+    M[N.wave_left]--;
+  };
+  // off it: the edge it left by, and gone once well past
+  const leave = i => {
+    if (!(M[N.spr_xhi] & 1)) return;
+    const e = M[N.enemy_edge + i], x = M[N.spr_x];
+    if (e === 0x80) M[N.enemy_edge + i] = x & 0x80 ? 0 : 0xFF;
+    else if (e === 0xFF ? x >= 0xE8 : x < 0x78) free(i);
+  };
+
+  // --- bullets
+  const freeSlot = () => { for (let y = 5; y >= 0; y--) if (!M[N.enemy_state + y]) return y; return -1; };
+  P.enemy_fire = i => {
+    const y = freeSlot();
+    if (y < 0) return;
+    const shape = M[N.spr_shape];
+    M[N.spr_num] = y; M[N.spr_on] = 0xFF; M[N.spr_shape] = M[N.bullet_shape];
+    P.sprite_put();
+    const v = M[N.enemy_vx + i] + M[N.bullet_dx];
+    M[N.enemy_vx + y] = v; M[N.enemy_vx_hi + y] = M[N.enemy_vx_hi + i] + M[N.wave_dir] + (v >> 8);
+    level(y);
+    M[N.enemy_state + y] = 4; M[N.enemy_timer + y] = 0xA0;
+    M[N.spr_shape] = shape;
+    M[N.enemies_up]++;
+    M[N.spr_num] = M[N.tmp2];
+    req(1, 0x0B);
+  };
+  const strike = () => { if (P.hits_manta() && M[N.manta_height] < 0x14) M[N.manta_lost]++; };
+  P.bullet_move = i => {
+    P.scroll_sprite_x();
+    P.move_by_velocity(i);
+    if (P.dec(N.enemy_timer + i)) strike(); else { explode(i); req(1, 0x0A); }
+    P.remove_if_gone(i);
+  };
+  P.hits_manta = () => {
+    if (M[N.spr_xhi] & 1 || M[N.spr_x] < 0xA2 || M[N.spr_x] >= 0xB2) return false;
+    const d = M[N.tmp0] = M[N.spr_y] - M[N.manta_y], shape = M[N.spr_shape];
+    if (d + M[0x374F + shape] - 5 & 0x80) return false;
+    return (d + M[0x3747 + shape] - 15 & 0x80) !== 0;
+  };
+
+  // --- mines
+  P.mine_appear = i => {
+    P.scroll_sprite_x();
+    if (!(M[N.frame] & 3) && P.dec(N.spr_shape) < 0x14) { M[N.enemy_state + i] = 10; M[N.spr_shape] = 0x11; }
+    P.remove_if_gone(i);
+  };
+  P.spawn_mine = () => {
+    if (!(M[N.enemies_up] & 0x80) || !M[N.fire_chance] || M[N.fire_chance] >> 2 < P.random()) return;
+    let x = M[N.ports];
+    if (x & 0x80) return;
+    while (x >= 0 && M[N.port_screen_col + x] & 0x80) x--;
+    if (x < 0) return;
+    const y = freeSlot();
+    if (y < 0) return;
+    M[N.spr_num] = y; M[N.spr_on] = 0xFF; M[N.spr_shape] = 0x1D;
+    req(1, 0x0D);
+    M[N.enemy_state + y] = 8;
+    M[N.enemy_timer + y] = 4 * M[N.level] + M[N.difficulty] | 0x80;
+    M[N.enemy_vx + y] = M[N.enemy_vx_hi + y] = M[N.enemy_vy + y] = 0;
+    M[N.spr_y] = 8 * M[N.port_row + x] + 0x2C;
+    const at = 8 * (M[N.port_screen_col + x] + 2);
+    M[N.spr_x] = at; M[N.spr_xhi] = at >> 8 & 1;
+    P.sprite_put();
+    M[N.enemies_up]++;
+  };
+  P.mine_move = i => {
+    P.scroll_sprite_x();
+    P.move_by_velocity(i);
+    P.home_in(i);
+    const left = P.dec(N.enemy_timer + i);
+    if (left) {
+      if ((left & 15) === M[N.spr_num]) req(1, 0x0E);
+      strike();
+    } else { explode(i); req(0, 0x0A); }
+    P.remove_if_gone(i);
+  };
+  P.home_in = i => {
+    if (M[N.frame] & 3) return;
+    M[N.enemy_vy + i] += M[N.spr_y] < M[N.manta_y] ? 1 : -1;
+    const right = M[N.spr_xhi] & 1 ? M[N.spr_x] >= 0xA0 : M[N.spr_x] < 0xAA;
+    const v = (M[N.enemy_vx + i] | M[N.enemy_vx_hi + i] << 8) + (right ? 1 : 0xFFFF);
+    M[N.enemy_vx + i] = v; M[N.enemy_vx_hi + i] = v >> 8;
+    // each kept within its limit
+    if (v & 0x8000) { if (M[N.enemy_vx + i] < 0xFA) M[N.enemy_vx + i] = 0xFA; } else if (M[N.enemy_vx + i] > 6) M[N.enemy_vx + i] = 6;
+    const y = M[N.enemy_vy + i];
+    if (y & 0x80) { if (y < 0xFC) M[N.enemy_vy + i] = 0xFC; } else if (y > 4) M[N.enemy_vy + i] = 4;
+  };
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-flow.js */
+// The program from its first instruction: the start-up ($0900-$0A1F), the title's round, a game's
+// turns and lives ($0A20-$0E22), the launch, the landing, the fuel rod chamber and the take-off
+// ($114E-$17F7), the pause and the Manta's end.
+(function (root) {
+'use strict';
+const N = root.UridiumNames;
+const RANDOM = 0x0800;                             // the table of random bytes, a page
+root.UridiumGroups.flow = function (P) {
+  const M = P.M, io = P.io, vic = (r, v) => io.vicWrite(r, v);
+  const req = (...n) => n.forEach((x, v) => { if (x !== null) P.store(N.sound_req + v, x); });
+  const mode = m => P.store(N.sound_mode, m);
+  const print = (...at) => at.forEach(a => P.print_string(a));
+  const vector = a => { P.store(0xFFFE, a); P.store(0xFFFF, a >> 8); };
+  const print2scores = () => { for (const c of [0x1F, 1]) { M[0xB1B9] = c; P.print_score(); } };
+
+  // --- start-up
+  P.game_start = () => {
+    P.sei();
+    vic(0x11, 0x0B); vic(0x21, 0xF0); vic(0x20, 0xF0);
+    P.cpuPort = 0x24;
+    M.fill(0, 2, 0x100);
+    const copy = (from, to, pages) => { P.setWord(N.copy_src, from); P.setWord(N.copy_dst, to); P.copy_pages(pages); };
+    copy(0x8000, 0xE000, 0x20); copy(0xA000, 0xC000, 0x10);
+    copy(0x7C00, 0xD200, 2); copy(0x5C00, 0xD400, 12);
+    copy(0x4800, 0xA600, 4); copy(0x7400, 0xAA00, 4);
+    P.setWord(N.copy_src, 0x1000); P.setWord(N.copy_dst, RANDOM); P.copy_bytes(0);
+    P.spread_font();
+    P.copy_logo_glyphs();
+  };
+  // the status font, eight rows a character, to sixteen with every other row blank
+  P.spread_font = () => {
+    for (let c = 0; c < 128; c++) {
+      const top = 0x7000 + 8 * c, g = M.slice(top, top + 8);
+      for (let y = 0; y < 8; y++) { M[top + y] = y & 1 ? 0 : g[y >> 1]; M[top + 0x400 + y] = y & 1 ? 0 : g[4 + (y >> 1)]; }
+    }
+    P.setWord(N.ptr_a, 0x7400); P.setWord(N.ptr_b, 0x7800);
+    M[N.count] = 0; M[N.tmp1] = 0xFF; M[N.tmp2] = 0;
+  };
+  P.copy_logo_glyphs = () => {
+    for (const [from, to, n] of [[0x7800, 0x7188, 72], [0x7850, 0x7588, 72], [0x7848, 0x73E8, 8], [0x7898, 0x77E8, 8]]) M.copyWithin(to, from, from + n);
+  };
+  P.restart = () => {
+    P.sei();
+    P.cpuPort = 0x25; M[1] = 0x35;
+    io.cia2Write(2, io.cia2Read(2) | 3); io.cia2Write(0, io.cia2Read(0) & 0xFC | 2);
+    P.init_vars();
+    P.setWord(0xFFFE, 0x3F93);
+    for (const a of [0x8000, 0x8002, 0xFFFC]) P.setWord(a, 0x099D);
+    P.setWord(N.hw_vectors, 0x3FD6);
+    vic(0x1A, 1); vic(0x12, 0x80);
+    io.ciaWrite(13, 0x7F); io.cia2Write(13, 0x7F); io.ciaRead(13); io.cia2Read(13);
+    P.thicken_shapes();
+    P.setWord(N.ptr_d, 0x4800); P.fill_rows(4, 0x30);
+    print2scores();
+    M[N.players] = 1;
+    P.cli();
+  };
+  // the shadows: the Manta's frames with both pixels of a pair set where either is
+  P.thicken_shapes = () => {
+    let v = 0;
+    for (let a = 0x5000; a < 0x5C00; a++) { v = M[a]; M[a + 0xC00] = v | (v & 0xAA) >> 1 | (v & 0x55) << 1; }
+    M[N.tmp0] = (v & 0xAA) >> 1;
+    P.setWord(N.ptr_c, 0x5C00); P.setWord(N.ptr_d, 0x6800);
+  };
+  P.main = function* () {
+    P.game_start();
+    P.restart();
+    for (;;) {
+      try { yield* P.title(); yield* P.game(); } catch (e) { if (!P.isJump(e)) throw e; }
+    }
+  };
+
+  // --- the title's round, until fire
+  const both = () => { P.setWord(0xB025, 0xDC00); P.setWord(0xB028, 0xDC01); };
+  P.title = function* () {
+    M[N.playfield_bg] = 0xF0;
+    both();
+    for (let y = 0x26; y >= 0; y--) {
+      const c = M[N.status_colours_1 + y];
+      P.wr(0xD800 + y, c); P.wr(0xD828 + y, c & 0xF7);
+      P.wr(0xD850 + y, M[N.status_colours_2 + y]); P.wr(0xD878 + y, M[N.status_colours_3 + y]);
+    }
+    print(N.str_player1_label, N.str_player2_label);
+    P.colour_icons();
+    P.build_message();
+    M[N.status_msg] = 3;
+    for (;;) {
+      yield* P.use_title_irq();
+      vic(0x15, 0); M[N.game_mode] = M[N.difficulty] = 0;
+      mode(0x11);
+      P.clear_playfield(0x30);
+      P.colour_rows(0xD8A0, N.colours_title, 0x14);
+      print(N.str_hewson, N.str_presents, N.str_logo_title, N.str_copyright, N.str_designed, N.str_author, N.str_status_blank);
+      yield* P.title_page();
+      if (!M[N.fire]) return;
+      M[N.level] = 0; M[N.tries] = 15;
+      yield* P.level_setup();
+      M[N.speed] = 0xFC;
+      yield* P.message_page();
+      if (!M[N.fire]) return;
+      yield* P.use_title_irq();
+      P.clear_playfield(0x30);
+      P.colour_rows(0xD8A0, N.colours_launch, 0x14);
+      print(N.str_hall_of_fame, 0x35F0, 0x3606, 0x361C, 0x3632, 0x3648, 0x365E, 0x3674, 0x368A);
+      yield* P.title_page();
+      if (!M[N.fire]) return;
+      print(N.str_demo);
+      mode(0x13);
+      yield* P.demo();
+      if (!M[N.fire]) return;
+    }
+  };
+
+  // --- a game, until no player has a life left
+  P.game = function* () {
+    P.new_game();
+    while (P.next_turn()) do { yield* P.start_life(); yield* P.play_loop(); } while (yield* P.life_over());
+  };
+  P.new_game = () => {
+    for (let x = 8; x >= 0; x--) M[N.player1_state + x] = M[N.player2_state + x] = M[N.score + x] = M[N.player_template + x];
+    mode(0x12);
+    M[N.player] = 2; P.print_lives();
+    M[0x3F4A] = 0x2F;
+    M[N.player] = 1; M[N.game_mode] = 2; M[N.tries] = 9;
+    print2scores();
+  };
+  // whose turn it is; false for the title
+  P.next_turn = () => {
+    const load = n => {
+      for (let x = 8; x >= 0; x--) M[N.score + x] = M[(n === 1 ? N.player1_state : N.player2_state) + x];
+      M[0xB1B9] = n === 1 ? 1 : 0x1F;
+      return M[N.lives] !== 0;
+    };
+    const two = M[N.players] !== 1;
+    if (two && M[N.player] !== 1) {
+      if (!load(2)) { M[N.player]--; if (!M[0x0255]) return false; load(1); }
+    } else if (!load(1)) {
+      if (!two) return false;
+      M[N.player]++;
+      if (!M[0x0265]) return false;
+      load(2);
+    }
+    if (!M[N.players]) for (const a of [0xB025, 0xB028]) P.setWord(a, M[N.player] === 1 ? 0xDC01 : 0xDC00);
+    return true;
+  };
+  const whichPlayer = () => print(M[N.player] === 1 ? N.str_player_1 : N.str_player_2);
+  P.start_life = function* () {
+    yield* P.use_title_irq();
+    print(N.str_status_blank);
+    P.print_lives();
+    P.status_colours();
+    vic(0x15, 0);
+    P.clear_playfield(0x30);
+    P.colour_rows(0xD8A0, N.colours_life, 13);
+    print(N.str_game_on);
+    whichPlayer();
+    M[0x37FB] = M[N.lives] >> 4 || 0x30; M[0x37FC] = M[N.lives] & 15;
+    print(N.str_lives_left, N.str_logo_status);
+    vic(0x26, 0xF1); vic(0x25, 0xFE);
+    P.sprite_from_record(0x32CC);
+    yield* P.wait_fire_release();
+    P.stir_random();
+    req(3, 4, 5);
+    M[N.frame] = 0xBF;
+    for (;;) {
+      yield* P.frame_tick();
+      if (!M[N.fire] || !M[N.frame]) break;
+      yield* P.pause_check();
+      P.sprite_get();                              // the Manta turning over
+      if (P.inc(N.spr_shape) >= 0x50) M[N.spr_shape] = 0x40;
+      P.sprite_put();
+    }
+    mode(0x12);
+    P.sei();
+    yield { cp: 0x0CDC };
+    P.sound_frame();
+    P.cli();
+    yield* P.level_setup();
+    P.waves_start();
+    yield* P.launch_sequence();
+    vic(0x2E, M[N.level_mc2]);
+    P.set_limits();
+  };
+  P.set_limits = () => { for (let y = 7; y >= 0; y--) M[N.vy_min + y] = M[N.manta_limits_table + y]; };
+  P.level_setup = function* () {
+    P.index_pieces();
+    P.setWord(N.map_pos, 0x0040); M[N.playfield_bg] = 0xF1;
+    P.build_map();
+    P.clear_piece_index();
+    P.level_colours();
+    P.make_stars();
+    P.draw_map(); P.draw_stars(); P.star_rows();
+    vic(0x25, 0xFB);
+    for (const a of [N.manta_vy, N.speed, N.push, N.anim_climbs, N.manta_request, N.speed_size, N.manta_lost]) M[a] = 0;
+    M[N.speed_frac] = 0xFF; M[N.manta_height] = 0x10; M[N.manta_state] = 5; M[N.manta_frame] = 0x59; M[N.manta_y] = 0x98;
+    M[N.fire_state] = 1; M[N.fire_hold] = M[0x2936];
+    vic(0x2E, M[N.level_mc2]);
+    M[0x3F4A] = 0x2F;
+    yield* P.use_play_irq();
+  };
+
+  // --- play
+  const ROTATING = { 0x22D3: 'status_line', 0x1A75: 'wave_control', 0xB1B4: 'print_score', 0x2B6D: 'pause_check', 0x2BBE: null, 0x1F7F: 'spawn_mine', 0x2524: 'port_colour' };
+  P.play_loop = function* () {
+    do {
+      yield* P.flagClear(0x0CFD);
+      P.draw_bullets(); P.scroll_step(); P.draw_map(); P.draw_stars(); P.draw_ports(); P.enemies_frame();
+      M[N.frame]++;
+      P.read_stick();
+      const y = M[N.frame] & 7;
+      M[0x0D26] = M[N.rotating_lo + y]; M[0x0D27] = M[N.rotating_hi + y];
+      const turn = ROTATING[P.word(0x0D26)];
+      if (turn === 'pause_check') yield* P.pause_check(); else if (turn) P[turn]();
+      P.fire_control(); P.manta_vertical(); P.manta_speed(); P.manta_limits(); P.manta_animate();
+      P.landing_check();
+      if (M[N.landing] & 0x80) { yield* P.dreadnought_destruct(); M[N.manta_lost] = 0; return; }
+    } while (!M[N.manta_lost]);
+  };
+  // true when the same player goes on, at the next Dreadnought
+  P.life_over = function* () {
+    if (M[N.next_level] !== M[N.level]) {
+      M[N.level] = M[N.next_level];
+      if (M[N.level] >= 16) {
+        M[N.level] = M[N.next_level] = 1;
+        if (M[N.difficulty] + 0x10 < 0x40) M[N.difficulty] += 0x10;
+      }
+      M[N.wave_index] = 0;
+      return true;
+    }
+    yield* P.manta_explodes();
+    M[N.wave_index] = M[N.wave_index] - 4 & 0x80 ? 0 : M[N.wave_index] - 4;
+    M[N.lives] -= M[N.lives] & 15 ? 1 : 7;         // in decimal
+    if (!M[N.lives]) {
+      P.print_lives();
+      yield* P.use_title_irq();
+      P.clear_playfield(0x30);
+      P.colour_rows(0xD8A0, N.colours_game_over, 10);
+      whichPlayer();
+      print(N.str_game_over, N.str_status_blank);
+      req(0x1C, 0x1D, 0x1E);
+      M[N.frame] = 0x90;
+      do yield* P.frame_tick(); while (M[N.fire] && M[N.frame]);
+      yield* P.wait_fire_release();
+      yield* P.enter_hiscore();
+    }
+    P.print_lives();
+    const second = M[N.player] !== 1;
+    for (let x = 8; x >= 0; x--) M[(second ? N.player2_state : N.player1_state) + x] = M[N.score + x];
+    M[N.player] = second || M[N.players] === 1 ? 1 : 2;
+    return false;
+  };
+  P.frame_tick = function* () {
+    P.read_stick(); P.status_line();
+    yield* P.delay(0x18);
+    M[N.frame]++;
+  };
+  P.wait_frame = function* () {
+    yield* P.flagClear(0x291C);
+    P.read_stick();
+    yield* P.pause_check();
+    P.read_keys(); P.status_line();
+    M[N.frame]++;
+    yield* P.flagSet(0x292E);
+  };
+  P.use_title_irq = function* () {
+    yield* P.flagClear(0x17D0);
+    vic(0x21, 0xF0);
+    P.sei(); vector(0x3F93); P.cli();
+  };
+  P.use_play_irq = function* () {
+    yield* P.flagClear(0x17E6);
+    vic(0x12, 0xFC);
+    P.sei(); vector(0x3F00); P.cli();
+  };
+  P.pause_check = function* () {
+    P.read_pause_keys();
+    if (M[N.pause_keys] & 0x80) return;
+    print(N.str_pause);
+    mode(0); M[N.game_mode] = 3;
+    do { yield* P.delay(0x1C); P.read_pause_keys(); } while (!(M[N.pause_keys] & 0x80));
+    M[N.saved_frame] = M[N.frame]; M[N.frame] = 0;
+    do {
+      P.read_pause_keys();
+      if (!(M[N.pause_keys] & 8)) throw P.jump('title');
+      P.read_stick(); P.status_line();
+      yield* P.delay(0x18);
+      M[N.frame]++;
+    } while (M[N.pause_keys] & 0x80 && M[N.fire]);
+    do {
+      P.read_stick(); P.read_pause_keys();
+      print(N.str_status_blank);
+      yield* P.delay(0x1C);
+    } while (!(M[N.pause_keys] & 0x80) || !M[N.fire]);
+    M[N.frame] = M[N.saved_frame];
+    mode(0x12); M[N.game_mode] = 2;
+  };
+
+  // --- the launch
+  const record = i => P.sprite_from_record(M[N.launch_rec_lo + i] | M[N.launch_rec_hi + i] << 8);
+  const frames = function* (n) { for (; n > 0; n--) yield* P.wait_frame(); };
+  P.launch_sequence = function* () {
+    yield* frames(1);
+    for (let i = 7; i >= 0; i--) record(i);
+    M[N.counter] = 16;
+    do yield* frames(1); while (P.dec(N.counter));
+    req(6);
+    do {                                           // the door
+      M[N.spr_num] = 6; P.sprite_get(); M[N.spr_shape]++; P.sprite_put();
+      yield* frames(3);
+    } while (M[N.spr_shape] < 0x0B);
+    yield* frames(1);
+    record(8);
+    req(null, 7);
+    do {                                           // the Manta out of it
+      M[N.spr_num] = 6; P.sprite_get(); M[N.spr_x]++; P.sprite_put();
+      yield* frames(2);
+    } while (M[N.spr_x] < 0xAA);
+    P.setWord(N.anim_ptr, 0);
+    yield* frames(1);
+    req(8, 8, 8);
+    do {                                           // and the transporter away, faster and faster
+      P.setWord(N.anim_ptr, P.word(N.anim_ptr) - 0x80);
+      for (const n of [7, 5, 4, 3, 2, 1, 0]) {
+        M[N.spr_num] = n; P.sprite_get();
+        const x = M[N.spr_x] + M[N.anim_ptr_hi];
+        M[N.spr_x] = x; M[N.spr_xhi] += 0xFF + (x >> 8);
+        P.sprite_put();
+      }
+      M[N.spr_num] = 0xFF;
+      yield* frames(1);
+    } while (M[N.spr_x] < 0x84);
+    vic(0x15, 0x40);
+    record(9);
+    vic(0x25, M[N.manta_mc]);
+  };
+
+  // --- the landing
+  P.landing_check = () => {
+    const l = M[N.landing];
+    if (l === 0) { if (M[P.word(N.wave_list) + M[N.wave_index]] === 0xFF) M[N.landing] = 1; return; }
+    if (l !== 1) return;
+    if (M[N.under_char] !== 0x6F || M[N.manta_state] !== 1) return P.land_now_flash();
+    M[N.landing] = 0x80;
+    M[N.fire_hold] = M[0x2936];
+    for (let y = 5; y >= 0; y--) if (M[N.enemy_state + y]) { M[N.enemy_state + y] = 6; M[0x4BF8 + y] = 0x14; }
+    print(N.str_status_blank);
+  };
+  P.land_now_flash = () => {
+    const f = M[N.frame] & 0x1F;
+    if (f === 0) print(N.str_status_blank); else if (f === 0x10) { print(N.str_land_now); req(0x8F); }
+  };
+  const drawFrame = () => { P.draw_bullets(); P.scroll_step(); P.draw_map(); P.draw_stars(); P.draw_ports(); };
+  P.frame_autopilot = function* () {
+    yield* P.flagClear(0x13C3);
+    drawFrame();
+    P.read_stick();
+    yield* P.pause_check();
+    M[N.stick_h] = M[N.auto_h];
+    P.status_line();
+    M[N.frame]++;
+    P.fire_control(); P.manta_vertical(); P.manta_speed();
+  };
+  P.frame_coast = function* () {
+    yield* P.flagClear(0x13EF);
+    drawFrame();
+    P.read_stick();
+    M[N.stick_v] = M[N.stick_h] = 0;
+    M[N.frame]++;
+    P.manta_vertical(); P.manta_speed(); P.manta_collide();
+  };
+  const delays = function* (...ys) { for (const y of ys) yield* P.delay(y); };
+  P.dreadnought_destruct = function* () {
+    // down onto the runway
+    M[N.stick_v] = 0; M[N.auto_h] = 0xFF;
+    req(0x92, 0x93);
+    do do {
+      yield* P.frame_autopilot(); P.manta_animate(); P.enemies_frame();
+      M[N.fire_hold] = M[0x2936];
+      if (!M[N.speed]) M[N.auto_h] = 0;
+    } while (M[N.frame] & 3); while (P.dec(N.manta_height) >= 5);
+    M[N.auto_h] = 0; M[N.frame] = 0xA0;
+    do { yield* P.frame_autopilot(); P.manta_animate(); } while (M[N.frame]);
+    M[N.landing] = io.vicRead(0x15); vic(0x15, 0);
+    M[N.tmp0] = 0x1F;
+    req(0x14, 6, 0x14);
+    do { yield* P.shift_rows_left(); P.shift_rows_right(); } while (P.dec(N.tmp0));
+    yield* P.fuel_rod_chamber();
+    if (!M[N.countdown]) return yield* P.out_of_time();
+    // the bonuses
+    yield* P.use_title_irq();
+    P.clear_playfield(0x30);
+    P.colour_rows(0xD8A0, N.colours_destruct, 0x14);
+    print(N.str_destruct);
+    req(0x17);
+    yield* delays(0, 0, 0);
+    print(N.str_formation_bonus);
+    req(null, 0x18);
+    yield* delays(0, 0);
+    const bonus = function* (row, n) { M[N.str_bonus_count] = row; M[N.count] = n; M[N.counter] = 0; yield* P.count_bonus(); };
+    yield* bonus(0x0D, M[N.formations]);
+    print(N.str_ship_bonus);
+    req(null, 0x19);
+    yield* delays(0, 0);
+    yield* bonus(0x13, M[N.rod_bonus]);
+    M[N.frame] = 0xC0;
+    do yield* P.frame_tick(); while (M[N.fire] && M[N.frame] & 0x80);
+    // the take-off
+    M[N.ports] = 0xFF;
+    P.copy_tile_set(); P.random_heights(); P.star_rows(); P.level_colours();
+    yield* P.use_play_irq();
+    vic(0x15, 0xC0);
+    req(0x22, 0x23);
+    yield* P.frame_autopilot(); P.manta_animate();
+    M[N.auto_h] = 1;
+    yield* P.delay(0x80);
+    for (;;) {
+      yield* P.frame_autopilot(); P.manta_animate();
+      M[N.fire_hold] = M[0x2936];
+      if (M[N.speed] >= 0xFB) continue;
+      if (M[N.manta_height] >= 0x18) break;
+      M[N.manta_height]++;
+    }
+    do { yield* P.frame_autopilot(); P.manta_limits(); P.manta_animate(); } while (!(M[N.manta_state] & 4));
+    M[N.auto_h] = 0xFF;
+    do {
+      yield* P.frame_autopilot(); P.manta_limits(); P.manta_animate(); P.print_score();
+      if (M[N.map_pos_hi] < 14) P.vaporise_column();
+      if (!(P.random() & 0x3F) && M[N.manta_state] === 5) M[N.manta_request] = 0x85;
+      if (M[N.speed] >= 7) { M[N.speed] = 7; M[N.speed_frac] = M[N.auto_h] = 0; }
+      const r = P.random();
+      if (r >= 0xF0) P.store(N.sound_req + (r & 1), 0x1A);
+    } while (M[N.map_pos_hi] >= 2);
+    M[N.next_level]++; M[N.manta_lost]++;
+  };
+  P.out_of_time = function* () {
+    P.print_lives(); P.star_rows(); P.copy_tile_set(); P.level_colours(); P.draw_map();
+    vic(0x15, 0xC0);
+    M[N.manta_lost]++;
+  };
+  // the wipe: the rows drawn off to both sides, a row narrower each time down to nine
+  P.shift_rows_left = function* () {
+    yield* P.flagClear(0x15D8);
+    let s = 0x48A0, c = 0xD8A0, n = 0x1E;
+    for (; n >= 9; n--, s += 40, c += 40) {
+      for (let y = 1; y < n; y++) { M[s + y - 1] = M[s + y]; P.wr(c + y - 1, P.rd(c + y)); }
+      M[s + n - 1] = 0x20; P.wr(c + n - 1, 0xF8);
+      P.tick(38 * n + 25);
+    }
+    P.setWord(N.ptr_c, s); P.setWord(N.ptr_a, c); M[N.count] = n;
+  };
+  P.shift_rows_right = () => {
+    let s = 0x48A0, c = 0xD8A0, n = 0x1D;
+    for (; n >= 9; n--, s += 40, c += 40) {
+      for (let y = 0x26; y >= n; y--) { M[s + y + 1] = M[s + y]; P.wr(c + y + 1, P.rd(c + y)); }
+      P.tick(38 * (0x27 - n) + 47);
+    }
+    P.setWord(N.ptr_c, s); P.setWord(N.ptr_a, c); M[N.count] = n;
+  };
+  P.count_bonus = function* () {
+    for (;;) {
+      const n = M[N.count];
+      M[0x3870] = M[0x3875] = Math.floor(n / 10); M[0x3871] = M[0x3876] = n % 10;
+      print(N.str_bonus_count);
+      if (!M[N.counter]) yield* delays(0, 0, 0);
+      M[N.counter]++;
+      if (!M[N.count]) return;
+      P.add_score(4);
+      P.print_score();
+      yield* P.delay(0x20);
+      M[N.count]--;
+    }
+  };
+
+  // --- the fuel rod chamber
+  const cell = (rows, cols) => {                   // the step's slot on one side
+    const s = M[N.rod_step], row = M[rows + s];
+    P.setWord(N.ptr_b, (M[N.row_hi + row] << 8 | M[N.row_lo + row]) + M[cols + s]);
+    P.setWord(N.ptr_d, (M[N.colour_row_hi + row] << 8 | M[N.row_lo + row]) + M[cols + s]);
+  };
+  const slot = (at, colour) => {
+    const p = P.word(N.ptr_b), d = P.word(N.ptr_d);
+    for (let y = 3; y >= 0; y--) { M[p + y] = at === null ? 0x20 : M[at + y]; P.wr(d + y, colour); }
+  };
+  P.draw_rod_value = () => slot(M[N.rod_lit] === M[N.quit_side] ? N.rod_quit : N.rod_digits, M[N.rod_colours + M[N.rod_step]]);
+  P.erase_rod_value = () => slot(null, 0xF0);
+  P.two_digits = () => {
+    const v = M[N.rod_value];
+    M[N.rod_digits] = 0x80 + Math.floor(v / 10); M[0x3929] = 0x80 + v % 10;
+  };
+  P.fuel_rod_chamber = function* () {
+    M[N.playfield_bg] = 0xF0;
+    for (const r of [0x21, 0x22, 0x23]) vic(r, 0xF0);
+    P.setWord(N.copy_src, 0xA6A0); P.setWord(N.copy_dst, 0x48A0);
+    yield* P.flagClear(); yield* P.flagSet(0x1173);
+    P.copy_pages(3); P.copy_bytes(0x50);
+    P.setWord(N.copy_src, 0xD200); P.setWord(N.copy_dst, 0x7C00);
+    P.sei(); P.copy_pages(2); P.cli();
+    M[N.count] = 4;
+    do {
+      yield* P.flagSet(); yield* P.flagClear(0x11A8);
+      yield* P.pause_check();
+      const y = M[N.count];
+      M[N.playfield_bg] = M[N.chamber_fade + y]; vic(0x22, M[0x38E3 + y]); vic(0x23, M[0x38E8 + y]);
+      M[N.count]--;
+    } while (!(M[N.count] & 0x80));
+    yield* delays(0, 0);
+    M[N.rod_bonus] = M[N.level];
+    M[N.rod_step] = 6; M[N.countdown] = 9;
+    M[N.rod_speed] = M[N.frame] = M[N.chamber_speeds + (M[N.difficulty] >> 4) + M[N.level]];
+    do {
+      yield* P.wait_fire_release();
+      M[N.quit_side] = P.random() & 1;
+      M[N.rod_value] = M[N.countdown] + M[N.rod_bonus];
+      P.two_digits();
+      M[N.rod_lit] = P.random() & 1; M[N.rod_flash] = 1;
+      do {
+        yield* P.flagSet(); yield* P.flagClear(0x120D);
+        P.read_stick();
+        P.chamber_tick();
+        if (!P.dec(N.rod_flash)) {                   // the value and "Quit" change over
+          M[N.rod_lit] ^= 1;
+          M[N.rod_flash] = M[N.rod_flash_times + M[N.rod_step]];
+          M[0x3AFD] = M[N.flash_pitches + M[N.rod_step]] >> (M[N.rod_lit] === M[N.quit_side] ? 1 : 0);
+          req(null, 0x16);
+        }
+        const right = () => cell(N.rod_right_rows, 0x391A), left = () => cell(N.rod_left_rows, 0x390C);
+        if (M[N.rod_lit]) { right(); P.draw_rod_value(); left(); } else { left(); P.draw_rod_value(); right(); }
+        P.erase_rod_value();
+      } while (M[N.countdown] && M[N.fire]);
+      if (!M[N.countdown] || M[N.rod_lit] === M[N.quit_side]) break;
+      M[N.rod_bonus] = M[N.rod_value];
+    } while (P.dec(N.rod_step));
+    yield* delays(0, 0, 0);
+  };
+  P.chamber_tick = () => {
+    if (P.inc(N.frame)) return;
+    M[N.countdown]--;
+    M[0x3AED] = M[N.countdown_pitches + M[N.countdown]];
+    req(0x15);
+    M[N.frame] = M[N.rod_speed];
+    for (const [a, b] of [[0x491C, 0x493A], [0x491D, 0x493B], [0x4944, 0x4962], [0x4945, 0x4963]]) { M[a] -= 2; M[b] = M[a]; }
+  };
+
+  // --- the Manta's end: eight pieces thrown out, and the Dreadnought coasting to a stop
+  P.manta_explodes = function* () {
+    vic(0x15, 0); M[N.push] = 0; M[N.counter] = 6;
+    req(0x0C, 0x0C);
+    vic(0x26, 0xF8); vic(0x25, 0xF0);
+    P.sprite_from_record(0x32E2);
+    M[N.spr_y] = M[N.manta_y];
+    P.sprite_put();
+    for (;;) {
+      if (M[N.manta_lost] & 0x80) M[N.speed] = 0;
+      if (!(M[N.counter] & 0x80)) {
+        M[N.spr_num] = 7; P.sprite_get_all();
+        M[N.spr_num] = M[N.counter];
+        const x = ((P.random() & 15) - 8 & 255) + M[N.spr_x];
+        M[N.spr_x] = x;
+        M[N.spr_shape] = 0x30;
+        M[N.spr_y] += (P.random() & 15) - 8 - (x > 255 ? 0 : 1);
+        P.sprite_put_all();
+      }
+      yield* P.frame_coast();
+      for (let n = 7; n >= 0; n--) {
+        M[N.spr_num] = n; P.sprite_get_all();
+        if (P.inc(N.spr_shape) >= 0x3B) M[N.spr_on] = 0;
+        P.sprite_put_all();
+      }
+      M[N.spr_num] = 0xFF;
+      yield* P.frame_coast(); yield* P.frame_coast();
+      const s = M[N.speed];
+      if (!s) M[N.speed_frac] = 0;
+      else { const v = (s << 8 | M[N.speed_frac]) + (s & 0x80 ? 0x80 : -0x80); M[N.speed_frac] = v; M[N.speed] = v >> 8; }
+      if (M[N.game_mode] === 2) P.print_score(); else if (!M[N.fire]) return;
+      if (P.dec(N.counter) === 0xF0) return;
+    }
+  };
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-irq.js */
+// The raster interrupts ($3F00-$3FD6): three down the picture in play, one that fires twice a frame
+// everywhere else. The cycles: 7 to take the interrupt, then each instruction's, a store's write on
+// its last.
+(function (root) {
+'use strict';
+const N = root.UridiumNames;
+root.UridiumGroups.irq = function (P) {
+  const M = P.M, io = P.io, t = P.tick;
+  const vic = (r, v) => { t(6); io.vicWrite(r, v); };
+  const vector = a => { t(12); M[0xFFFE] = a & 255; M[0xFFFF] = a >> 8; };
+  P.IRQS = { 0x3F00: 'irq_bottom', 0x3F38: 'irq_playfield', 0x3F73: 'irq_frame_start', 0x3F93: 'title_irq' };
+
+  P.irq_bottom = () => {
+    t(10);
+    vic(0x16, 0xC0); vic(0x18, 0x2D); vic(0x19, 1); vic(0x12, 0x52); vic(0x11, 0x1B); vic(0x21, 0xF0);
+    t(5); M[N.frame_flag]++;
+    vector(0x3F38);
+    t(16); P.sound_frame(); t(22);
+  };
+  P.irq_playfield = () => {
+    t(43);
+    t(3); vic(0x16, M[N.fine_scroll] & 7 | 0xD0); vic(0x18, M[0x3F4A]); t(1); vic(0x21, M[N.playfield_bg]);
+    vic(0x19, 1); vic(0x12, 0x61); vic(0x11, 0x1B);
+    t(5); M[N.frame_flag]++;
+    vector(0x3F73);
+    t(6); P.cassette_motor(); t(10);
+  };
+  P.irq_frame_start = () => {
+    t(10);
+    vic(0x19, 1); vic(0x12, 0xFC); vic(0x11, 0x1B);
+    t(5); M[N.frame_flag] = 0;
+    vector(0x3F00);
+    t(10);
+  };
+  // the operand at $3FB0 is both the flag's value and the next line, 128 and 0 by turns
+  P.title_irq = () => {
+    t(48);
+    vic(0x18, 0x2D); vic(0x21, 0xF0); vic(0x11, 0x1B); vic(0x16, 0xC8);
+    const v = M[0x3FB0];
+    t(5); M[N.frame_flag] = v;
+    vic(0x19, 1); t(2); vic(0x12, v);
+    t(6); M[0x3FB0] = v ^ 0x80;
+    t(6); P.cassette_motor(); t(5);
+    if (v) { t(16); P.sound_frame(); t(12); }
+    t(10);
+  };
+  P.cassette_motor = () => {
+    t(20);
+    if (M[1] & 0x10) M[N.cassette_flag] = M[1] = M[1] | 0x20;
+    else if (M[N.cassette_flag]) M[1] &= 0xDF;
+  };
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-lib.js */
+// The library at $B000: the stick and the keys, the sprites' work copy, text, copies and waits.
+(function (root) {
+'use strict';
+const N = root.UridiumNames;
+root.UridiumGroups.lib = function (P) {
+  const M = P.M, io = P.io, vr = r => io.vicRead(r), vw = (r, v) => io.vicWrite(r, v);
+
+  P.init_vars = () => {
+    M[N.init_bc] = 1; M[N.init_bb] = 0x80; P.setWord(N.init_b7, 0x0010);
+    M[N.cassette_flag] = 0; M[N.music_volume] = 5;
+  };
+  // both ports, or the one next_turn has put in both operands
+  P.read_stick = () => {
+    M[N.stick_v] = M[N.stick_h] = 0;
+    io.ciaWrite(0, 0xFF);
+    const v = io.read(P.word(0xB025)) & io.read(P.word(0xB028));
+    if (!(v & 4)) M[N.stick_h] = 0xFF; else if (!(v & 8)) M[N.stick_h] = 1;
+    if (!(v & 1)) M[N.stick_v] = 0xFF; else if (!(v & 2)) M[N.stick_v] = 1;
+    M[N.fire] = v & 0x10;
+  };
+  P.read_keys = () => {
+    const row = r => { io.ciaWrite(0, r); return io.ciaRead(1); };
+    io.ciaWrite(2, 0xFF); io.ciaWrite(3, 0);
+    let k = row(0xFE) & 0x78;
+    k |= row(0xFD) & 0x80;
+    if (!(row(0xBF) & 0x10)) k &= 0x7F;
+    M[N.keys] = k | ((row(0xFF) | 0xE0) ^ 0xFF);
+  };
+  P.read_pause_keys = () => {
+    M[N.pause_keys] = 0xFF;
+    io.ciaWrite(0, 0xFF);
+    if (!(io.ciaRead(1) & 8)) return;
+    io.ciaWrite(0, 0x7F); const stop = io.ciaRead(1) | 0x7F;
+    io.ciaWrite(0, 0xBF); M[N.pause_keys] = (io.ciaRead(1) | 0xF7) & stop;
+  };
+
+  // --- the sprites: one at a time, through the work copy at $02-$0E
+  const masks = () => { const b = 1 << M[N.spr_num]; M[N.spr_mask] = b; M[N.spr_unmask] = ~b; return b; };
+  const bit = (r, b, on) => vw(r, on ? vr(r) | b : vr(r) & ~b);
+  P.sprite_get = () => {
+    const n = M[N.spr_num], b = masks();
+    M[N.spr_col] = vr(0x27 + n); M[N.spr_shape] = M[0x4BF8 + n];
+    M[N.spr_x] = vr(2 * n); M[N.spr_y] = vr(2 * n + 1);
+    M[N.spr_xhi] = vr(0x10) & b ? 0xFF : 0;
+    M[N.spr_on] = vr(0x15) & b;
+  };
+  P.sprite_get_all = () => {
+    P.sprite_get();
+    const b = M[N.spr_mask];
+    M[N.spr_expy] = vr(0x17) & b; M[N.spr_prio] = vr(0x1B) & b;
+    M[N.spr_mc] = vr(0x1C) & b; M[N.spr_expx] = vr(0x1D) & b;
+  };
+  P.sprite_put_all = () => {
+    const b = masks();
+    vw(0x27 + M[N.spr_num], M[N.spr_col]);
+    bit(0x1C, b, M[N.spr_mc]); bit(0x17, b, M[N.spr_expy]);
+    bit(0x1D, b, M[N.spr_expx]); bit(0x1B, b, M[N.spr_prio]);
+    P.sprite_put();
+  };
+  P.sprite_put = () => {
+    const n = M[N.spr_num], b = masks();
+    M[0x4BF8 + n] = M[N.spr_shape];
+    vw(2 * n, M[N.spr_x]); vw(2 * n + 1, M[N.spr_y]);
+    M[N.spr_xhi] &= 1;
+    bit(0x10, b, M[N.spr_xhi]); bit(0x15, b, M[N.spr_on]);
+  };
+  P.sprite_from_record = at => {
+    P.setWord(N.ptr_c, at);
+    for (let y = 10; y >= 0; y--) M[N.spr_num + y] = M[at + y];
+    P.sprite_put_all();
+  };
+
+  // --- rows of the screen or of its colours, from ptr_d
+  P.fill_rows = (rows, v) => {
+    M[N.spr_col] = v;
+    let p = P.word(N.ptr_d);
+    P.count('fill_row', rows);
+    for (let n = rows * 40; n > 0; n--) P.wr(p++, v);
+    P.setWord(N.ptr_d, p);
+  };
+  P.clear_playfield = v => { P.setWord(N.ptr_d, 0x48A0); P.fill_rows(21, v); };
+  // n + 1 rows from ptr_d, each in the colour the table gives it, last first
+  P.colour_rows = (at, table, n) => {
+    P.setWord(N.ptr_d, at); P.setWord(N.ptr_c, table);
+    for (let y = n; y >= 0; y--) P.fill_rows(1, M[table + y]);
+    M[N.count] = 0xFF;
+  };
+
+  // --- text
+  P.put_char = () => {
+    const row = M[N.print_row], c = M[N.print_char];
+    const p = ((M[N.row_hi + row] << 8 | M[N.row_lo + row]) + M[N.print_col]) & 0xFFFF;
+    P.setWord(N.copy_dst, p);
+    M[p] = c; M[p + 40] = c | 0x80; M[N.print_col]++;
+    const wide = c & 0x7F;
+    if (wide < 0x3A || wide >= 0x5A) return;
+    M[p + 1] = wide + 0x20; M[p + 41] = wide + 0x20 | 0x80; M[N.print_col]++;
+  };
+  P.print_string = at => {
+    P.setWord(N.string_ptr, at);
+    M[N.print_row] = M[at];
+    if (M[at] >= 0x18) return;
+    M[N.print_col] = M[at + 1];
+    let y = 2, c = M[at + 2] & 0x7F;
+    for (;;) {
+      M[N.print_index] = ++y;
+      if ((y | c) & 0x80) return;
+      M[N.print_char] = c; P.put_char();
+      c = M[at + y];
+    }
+  };
+  // four BCD bytes, the zeros in front as spaces
+  P.print_score = () => {
+    M[N.print_row] = 2; M[N.print_col] = M[0xB1B9];
+    let lead = 0x30;
+    const digit = (d, last) => { if (d || last) lead = 0; M[N.print_char] = d || lead; P.put_char(); };
+    for (let i = 0; i < 4; i++) { digit(M[N.score + i] >> 4, false); digit(M[N.score + i] & 15, i === 3); }
+    M[N.tmp0] = lead; M[N.tmp1] = 4;
+  };
+  P.volume_keys = () => {
+    const k = M[N.keys];
+    if ((M[N.frame] & 3) || (k & 0x40)) return;
+    let v = M[N.music_volume];
+    if (k & 0x80) { if (v < 15) v++; } else if (v) v--;
+    M[N.music_volume] = v;
+    M[0xB3C1] = v < 10 ? 0x30 : 1; M[0xB3C2] = v % 10;
+    P.store(N.volume, v);
+    P.print_string(N.str_volume);
+  };
+
+  // --- copies
+  // y + 1 bytes, but 256 for y = 0
+  P.copy_bytes = y => {
+    const s = P.word(N.copy_src), d = P.word(N.copy_dst);
+    M.copyWithin(d, s, s + (y ? y + 1 : 256));
+  };
+  P.copy_pages = x => {
+    for (; x > 0; x--) { P.copy_bytes(0); M[N.copy_src_hi]++; M[N.copy_dst_hi]++; }
+  };
+
+  // --- waits
+  P.delay = function* (y) { yield { cp: 0xB24A, own: 1284 * (y || 256) }; };
+  P.wait_fire_release = function* () {
+    M[N.count] = 8;
+    do {
+      P.read_stick();
+      yield* P.delay(8);
+      if (!M[N.fire]) M[N.count] = 8; else M[N.count]--;
+    } while (M[N.count]);
+  };
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-manta.js */
+// The Manta ($2576-$2838, $292F-$2B3F): its speed and height, its rolls and half-loops, the
+// Dreadnought under it, and its shots, which are characters drawn into the map.
+(function (root) {
+'use strict';
+const N = root.UridiumNames;
+root.UridiumGroups.manta = function (P) {
+  const M = P.M;
+  const req = (v, n) => P.store(N.sound_req + v, n);
+  const moving = () => (M[N.manta_state] & 0x80) !== 0;      // a manoeuvre under way
+
+  P.manta_vertical = () => {
+    const v = M[N.stick_v];
+    const drift = () => { M[N.manta_vy] = M[N.manta_vy] === 0xFF ? 0 : (M[N.manta_vy] << 24 >> 25); };
+    const steer = () => {
+      if (!v) return drift();
+      M[N.manta_vy] += v & 0x80 ? -1 : 1;
+      const n = M[N.manta_vy];
+      if (!(v & 0x80)) { if (!(n & 0x80) && n >= M[N.vy_max]) M[N.manta_vy] = M[N.vy_max]; }
+      else if (n & 0x80 && n < M[N.vy_min]) M[N.manta_vy] = M[N.vy_min];
+    };
+    if (M[N.fire_hold]) return steer();
+    if (!v) { M[N.fire_hold]++; return drift(); }
+    // fire held long enough: up or down rolls it
+    if (M[N.push] || moving()) return steer();
+    const at = M[N.manta_state] & 3;
+    let to = 0x81;                                 // back to level
+    if (at === 1) {
+      M[N.tmp0] = to = 1 + v & 3 | 0x80;
+      if (M[N.speed_size] < 3) return steer();
+    }
+    M[N.tmp0] = to;
+    M[N.manta_request] = M[N.manta_state] & 0xFC | to;
+  };
+  // the speed is a signed byte and a fraction; by, a fraction to add, and hi its upper byte
+  const push = (by, hi) => {
+    const f = M[N.speed_frac] + by;
+    M[N.speed_frac] = f;
+    return M[N.speed] + hi + (f >> 8) & 255;
+  };
+  const leftward = v => { M[N.speed] = v; M[N.speed_size] = -v; }, rightward = v => { M[N.speed] = M[N.speed_size] = v; };
+  P.manta_speed = () => {
+    if (M[N.push]) {
+      const v = push(M[N.push], M[N.push] & 0x80 ? 0xFF : 0);
+      return v & 0x80 ? leftward(v) : rightward(v);
+    }
+    const h = M[N.stick_h];
+    if (!h) return;
+    if (!(M[N.manta_state] & 4)) leftward(h & 0x80 ? push(M[N.accel_b], 0) : push(M[N.accel_a], 0xFF));
+    else rightward(h & 0x80 ? push(M[N.accel_c], 0) : push(M[N.accel_d], 0xFF));
+  };
+  P.manta_limits = () => {
+    const y = M[N.manta_vy] + M[N.manta_y] & 255;
+    M[N.manta_y] = Math.min(0xD7, Math.max(0x62, y));
+    const hi = M[N.map_pos_hi], half = M[N.map_pos] & 0x80;
+    const turn = () => { M[N.manta_request] = M[N.manta_state] | 0x80; };
+    if (!(M[N.speed] & 0x80)) {
+      if (M[N.speed] >= M[N.speed_max]) M[N.speed] = M[N.speed_max];
+      if (!moving()) { if (hi === 0) M[N.push] = 0xC8; else if (hi >= 14 && half) turn(); }
+    } else {
+      if (M[N.speed] < M[N.speed_min]) M[N.speed] = M[N.speed_min];
+      if (!moving() && !(hi & 0x80)) { if (hi === 0) { if (!half) turn(); } else if (hi >= 14) M[N.push] = 0x38; }
+    }
+    if (M[N.speed_size] >= 3 || moving()) return;
+    if (M[N.speed_size] < 2) M[N.manta_request] = M[N.manta_state] ^ 4 | 0x80;
+    else if ((M[N.manta_state] & 3) !== 1) M[N.manta_request] = M[N.manta_state] & 0xFC | 0x81;
+  };
+  P.manta_animate = () => {
+    const want = M[N.manta_request];
+    if (want & 0x80) {                             // a new manoeuvre
+      const left = M[N.manta_state] & 4, from = M[N.manta_state] << 3 & 0x18, x = from | want & 7;
+      M[N.tmp0] = from;
+      M[N.anim_ptr] = M[(left ? N.seq_lo_left : N.seq_lo_right) + x];
+      M[N.anim_ptr_hi] = M[(left ? N.seq_hi_left : N.seq_hi_right) + x];
+      const p = P.word(N.anim_ptr), n = M[N.anim_step] = M[p];
+      M[N.anim_climbs] = M[p + n + 1];
+      if (M[N.anim_climbs] || !M[N.push]) M[N.push] = M[p + n + 2];
+      M[N.manta_state] = want; M[N.manta_request] = 0;
+      return;
+    }
+    if (moving() && !(M[N.frame] & 1)) {
+      const y = M[N.anim_step];
+      M[N.manta_frame] = M[P.word(N.anim_ptr) + y];
+      if (M[N.anim_climbs]) M[N.manta_height] += M[N.loop_heights + y];
+      if (!P.dec(N.anim_step)) { M[N.manta_state] &= 0x7F; M[N.push] = M[N.anim_climbs] = 0; }
+    }
+    M[N.spr_num] = 6; P.sprite_get();
+    M[N.spr_shape] = M[N.manta_frame]; M[N.shadow_frame] = M[N.manta_frame] + 0x30;
+    M[N.spr_y] = M[N.manta_y];
+    P.sprite_put();
+    M[N.spr_num] = 7; P.sprite_get();
+    M[N.spr_shape] = M[N.shadow_frame];
+    M[N.spr_y] = (M[N.manta_height] >> 1) + M[N.manta_y]; M[N.spr_x] = 0xAA + M[N.manta_height];
+    P.sprite_put();
+    P.manta_collide();
+  };
+  P.manta_collide = () => {
+    const flags = M[N.collide_shape] = M[0x33E8 + M[N.manta_frame]], p = P.word(N.under_manta);
+    M[N.collide_narrow] = flags & 1;
+    const test = a => { const c = M[a & 0xFFFF]; if (c >= 0x80 && c < 0x90) M[N.manta_lost] = 0x80; return c; };
+    if (!(flags & 1)) { test(p); test(p + 2); }
+    M[N.under_char] = test(p + 1);
+    if (flags & 0x80) { test(p + 1 - 0x200); test(p + 1 + 0x200); }
+  };
+
+  // --- fire
+  P.fire_control = () => {
+    const s = M[N.fire_state];
+    if (s & 0x80) { M[N.fire_state] = s & 0x7F; return; }
+    if (s) {
+      M[N.fire_hold] = M[0x2936];
+      if (!M[N.fire]) { M[N.fire_state] = 0; P.manta_fire(); }
+    } else if (M[N.fire]) { M[N.fire_state]++; P.manta_fire(); }
+    else if (!(M[N.fire_hold] & 0x80)) M[N.fire_hold]--;
+  };
+  // two guns, whose heights each frame of the Manta gives
+  P.manta_fire = () => {
+    M[N.fire_state] |= 0x80;
+    let x = 0;
+    for (const guns of [0x3373, 0x33A1]) {
+      const h = M[guns + M[N.manta_frame]];
+      if (!h) return;
+      M[N.tmp0] = h + M[N.manta_y] - 0x62;
+      x = P.free_bullet(x);
+      if (x < 0) return;
+      if (guns === 0x3373) M[N.tmp1] = x;
+      P.launch_bullet(x);
+    }
+  };
+  P.free_bullet = x => { do { if (!M[N.shot_step + x]) return x; } while (++x < 6); return -1; };
+  P.launch_bullet = x => {
+    req(0, 9);
+    const right = M[N.speed] && !(M[N.speed] & 0x80), h = M[N.tmp0];
+    M[N.shot_step + x] = right ? 0xFE : 2;
+    const at = M[N.under_manta] + (right ? 0 : 2);
+    M[N.shot_row + x] = Math.min(6, h & 7);
+    M[N.tmp0] = h >> 2 & 0xFE;
+    M[N.shot_lo + x] = at; M[N.shot_hi + x] = (M[N.under_manta_hi] & 1) + M[N.tmp0] + 0x82 + (at >> 8);
+    const p = M[N.shot_lo + x] | M[N.shot_hi + x] << 8;
+    P.setWord(N.ptr_a, p);
+    M[N.shot_under + x] = M[p];
+  };
+  P.bullet_step = x => {
+    const d = M[N.shot_step + x], lo = M[N.shot_lo + x] + d;
+    M[N.shot_lo + x] = lo; M[N.shot_hi + x] += (d & 0x80 ? 0xFF : 0) + (lo >> 8);
+    P.setWord(N.ptr_d, M[N.shot_lo + x] | M[N.shot_hi + x] << 8);
+  };
+  P.draw_bullets = () => {
+    for (let x = 5; x >= 0; x--) {
+      if (!M[N.shot_step + x]) continue;
+      const p = M[N.shot_lo + x] | M[N.shot_hi + x] << 8;
+      P.setWord(N.ptr_d, p);
+      M[p] = M[N.shot_under + x];
+    }
+    for (let x = 0; x < 6; x++) {
+      if (!M[N.shot_step + x]) continue;
+      P.count('shot');
+      P.bullet_step(x);
+      const p = P.word(N.ptr_d), col = (p & 0x1FF) >> 1, c = M[p];
+      if (col < M[N.vis_left] || col >= M[N.vis_right]) { M[N.shot_step + x] = 0; continue; }
+      if (c >= 0x80 && c < 0x90) { req(0, 0x21); M[N.shot_step + x] = 0; continue; }
+      if (c >= 0x90 && c < 0xA0) { P.hit_feature(x, c); M[N.shot_step + x] = 0; continue; }
+      M[N.shot_under + x] = c;
+      // its own character: the one it covers, with the shot drawn in
+      const from = 0x7800 + 8 * c, to = 0x7800 | M[N.shot_glyph_offsets + x] | M[0x2A7F];
+      P.setWord(0x2A89, from); P.setWord(N.ptr_b, to);
+      for (let y = 7; y >= 0; y--) M[to + y] = M[from + y];
+      M[to + M[N.shot_row + x]] = 0; M[to + M[N.shot_row + x] + 1] = 0xAA;
+      M[p] = x | M[0x2AA0];
+    }
+    M[0x2A7F] ^= 0x80; M[0x2AA0] ^= 0x10;          // the other set of characters next frame
+  };
+  // the target whose character c the shot x is on, turned to its wreck
+  P.hit_feature = (x, c) => {
+    let p = (M[N.shot_lo + x] | M[N.shot_hi + x] << 8) - (M[0x33C6 + c] | M[0x33D6 + c] << 8) & 0xFFFF;
+    const n = M[N.tmp2] = M[0x33E6 + c];
+    P.add_score(M[0x33F6 + c]);
+    M[N.tmp1] = x;
+    req(1, 0x1B);
+    for (let row = n; row >= 0; row--) {
+      for (let y = n; y >= 0; y--) {
+        const v = M[p + y];
+        if (v < 0x20) M[N.shot_step + v] = 0; else if (v < 0xF0) M[p + y] = v - 0x20;
+      }
+      if (row) p += 0x200;
+    }
+    P.setWord(N.ptr_c, p);
+    M[N.count] = 0xFF;
+  };
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-map.js */
+// The Dreadnought ($2B40-$3085): built from its pieces, scrolled, and drawn with its
+// stars, its generator ports and its colours; and its vaporising ($16D2, $173B).
+(function (root) {
+'use strict';
+const N = root.UridiumNames;
+const RANDOM = 0x0800;                             // the table of random bytes, a page
+root.UridiumGroups.map = function (P) {
+  const M = P.M, vic = (r, v) => P.io.vicWrite(r, v);
+  const rowAt = r => M[N.row_hi + r] << 8 | M[N.row_lo + r];
+
+  P.scroll_step = () => {
+    const s = M[N.speed];
+    P.setWord(N.map_pos, P.word(N.map_pos) - (s << 24 >> 24));
+    M[N.fine_scroll] = 8 - M[N.map_pos] & 7;
+  };
+  P.draw_map = () => {
+    const col = P.word(N.map_pos) + 7 >> 3;
+    M[N.tmp0] = col >> 8 & 1;
+    M[N.map_col] = col; M[N.map_col_hi] = 0x82 | M[N.tmp0];
+    let from = M[N.map_col_hi] << 8 | M[N.map_col], to = 0x48F0;
+    P.tick(75);
+    for (let row = 0; row < 17; row++, from += 0x200, to += 40) {
+      // from its last character to its first, some fourteen cycles each: the beam is on its way
+      for (let y = 38; y >= 0; y--) { P.tick((from & 255) + y > 255 ? 15 : 14); M[to + y] = M[from + y]; }
+      P.tick(32);
+    }
+    P.setWord(0x2C20, from - 0x200); P.setWord(0x2C23, to - 40);
+    const at = M[N.map_col] + 0x12;
+    M[N.under_manta] = at;
+    M[N.under_manta_hi] = ((M[N.manta_y] - 0x58 & 0xF8) >> 2) + M[N.map_col_hi] + (at >> 8);
+    M[N.vis_left] = (M[N.map_col_hi] & 1) << 7 | M[N.map_col] >> 1;
+    M[N.vis_right] = M[N.vis_left] + 0x14;
+    P.tick(80);
+  };
+
+  // --- building it
+  P.index_pieces = () => {
+    let p = 0xE100, x = 1;
+    for (;;) {
+      M[0xA400 + x] = p; M[0xA500 + x] = p >> 8;
+      M[N.tmp2] = 0; P.setWord(N.ptr_c, p);
+      x = x + 1 & 255;
+      if (!x || !M[p]) return;
+      let y = 1;
+      for (let n = M[p]; n > 0; n--) y += M[p + y] + 1;
+      M[N.count] = 0;
+      p += y;
+    }
+  };
+  P.clear_piece_index = () => M.fill(0, 0xA400, 0xA600);
+  const piece = n => M[0xA400 + n] | M[0xA500 + n] << 8;
+  P.build_map = () => {
+    M[N.ports] = 0xFF;
+    const l = M[N.level] & 15;
+    let list = M[N.level_map_lo + l] | M[N.level_map_hi + l] << 8;
+    for (let row = 0; row < 17; row++) M.fill(0x20, 0x8200 + 0x200 * row, 0x8240 + 0x200 * row);
+    // the pieces side by side, each column from the bottom row up
+    let col = 0xA240;
+    while (col < 0xA400) {
+      const n = M[list];
+      if (n) list++;
+      const p = piece(n || 1);
+      P.setWord(N.ptr_c, p);
+      let y = 1;
+      for (let left = M[p]; left > 0 && col < 0xA400; left--, col++) {
+        let d = col, k = M[p + y++] & 0x1F;
+        for (; k > 0; k--, d -= 0x200) M[d] = M[p + y++];
+        for (; d >= 0x8200; d -= 0x200) M[d] = 0x20;
+        M[N.tmp2] = y;
+      }
+    }
+    list++;
+    // then pieces laid over it, each a row, a column and a number
+    let at = col;
+    for (;;) {
+      const hi = (M[list] | 0x80) & 0xBF;
+      at = hi << 8 | at & 0xFF;
+      if (hi >= 0xA4) break;
+      at = hi << 8 | M[list + 1];
+      const n = M[list + 2];
+      if (!n) break;
+      list += 3;
+      const p = piece(n);
+      P.setWord(N.ptr_c, p);
+      let y = 1;
+      for (let left = M[p]; left > 0; left--, at++) {
+        let d = at;
+        for (let k = M[p + y++] & 0x1F; k > 0; k--, d -= 0x200) {
+          const c = M[p + y++];
+          M[N.tmp2] = y; P.setWord(N.ptr_d, d);
+          if (c !== 0x20) M[d] = c;
+          P.note_port(c, d);
+        }
+        P.setWord(N.ptr_d, d);
+      }
+      M[N.count] = 0;
+    }
+    P.setWord(N.ptr_a, list); P.setWord(N.ptr_b, at);
+  };
+  // a generator port: where it is, for its flashing and for the mines
+  P.note_port = (c, d) => {
+    if (c < 0x59 || c >= 0x5C) return;
+    const y = M[N.ports] + 1 & 255;
+    if (y >= 16) return;
+    M[N.ports] = y;
+    const hi = d >> 8;
+    M[N.port_col_hi + y] = hi & 1;
+    M[N.port_row + y] = hi - 0x82 + 12 >> 1;
+    M[N.port_col + y] = d;
+    M[N.port_half_col + y] = (d & 0x1FF) >> 1;
+    M[N.port_screen_col + y] = 0xFF;
+  };
+
+  // --- the stars
+  P.make_stars = () => {
+    for (let c = 0x14; c <= 0x18; c++) M[N.star_cols_used + c] = 1;
+    let i = 0;
+    const next = () => M[RANDOM + i++];
+    for (let s = 15; s >= 0; s--) {
+      let row = (next() & 15) + 7;
+      if (M[N.star_rows_used + row]) row = P.pick_star_row(row);
+      M[N.star_rows_used + row]++;
+      let col = next() & 0x1F;
+      if (col >= 0x14) col += 5;
+      if (M[N.star_cols_used + col]) col = P.pick_star_column(col);
+      M[N.star_cols_used + col]++;
+      const lo = M[N.row_lo + row] + col;
+      M[N.stars_lo + s] = lo; M[N.stars_hi + s] = M[N.row_hi + row] + (lo >> 8);
+      M[N.stars_colour_hi + s] = M[N.colour_row_hi + row] + (lo >> 8);
+      M[N.stars_char + s] = (next() & 1) + 0x42;
+    }
+    M[N.tmp1] = i;
+    M.fill(0, N.star_rows_used, N.star_rows_used + 0x41);
+  };
+  const pick = (used, size) => x => {
+    for (M[N.count] = M[N.tries]; ;) {
+      x = (x + 7) & 255;
+      if (x >= size) x -= used === N.star_rows_used ? 16 : size;
+      if (!P.dec(N.count) || !M[used + x]) return x;
+    }
+  };
+  P.pick_star_row = pick(N.star_rows_used, 0x17);
+  P.pick_star_column = pick(N.star_cols_used, 0x27);
+  P.draw_stars = () => {
+    let p = 0;
+    for (let x = M[N.tries]; x >= 0; x--) {
+      p = M[N.stars_hi + x] << 8 | M[N.stars_lo + x];
+      const space = M[p] === 0x20;
+      if (space) M[p] = M[N.stars_char + x];
+      p = M[N.stars_colour_hi + x] << 8 | p & 0xFF;
+      P.wr(p, M[space ? N.star_colour : N.map_colour]);
+      P.tick(space ? 56 : 50);
+    }
+    P.setWord(N.ptr_b, p);
+    // the star characters shifted against the fine scroll, so that they stand still
+    M[0x7A15] = M[0x7A1A] = M[0x7A1B] = M[N.star_masks + M[N.fine_scroll]];
+    P.tick(34);
+  };
+  // the two rows above the playfield and the two below
+  P.star_row = () => {
+    const d = P.word(N.ptr_d);
+    for (let y = 38; y >= 0; y--) {
+      const r = M[RANDOM + M[N.tmp1]++];
+      M[d + y] = r < 0xF0 ? 0x20 : r >= 0xF8 ? 0x42 : 0x43;
+    }
+  };
+  P.star_rows = () => {
+    M[N.tmp1] = 0x30;
+    for (const d of [0x48A0, 0x48C8, 0x4B98, 0x4BC0]) { P.setWord(N.ptr_d, d); P.star_row(); }
+    for (let y = 0; y < 6; y++) M[0x4BAC + y] = M[0x4BD4 + y] = 0x20;
+  };
+
+  // --- colours
+  P.level_colours = () => {
+    const s = M[N.mono] ? 0 : M[N.level_scheme + M[N.level]];
+    for (let y = 0; y < 5; y++) M[N.level_mc2 + y] = M[N.colour_schemes + 5 * s + y];
+    vic(0x23, M[N.level_mc2]); vic(0x22, M[N.level_mc1]); vic(0x25, M[N.manta_mc]); vic(0x26, 0xF1);
+    M[N.star_colour] = M[N.map_colour] & 0xF7;
+    M[N.count] = 0;
+    P.setWord(N.ptr_d, 0xD8A0);
+    P.fill_rows(2, M[N.star_colour]); P.fill_rows(17, M[N.map_colour]); P.fill_rows(2, M[N.star_colour]);
+  };
+  P.port_colour = () => { M[N.port_colour_now] = M[N.port_colours + (M[N.frame] >> 3 & 7)]; };
+  P.draw_ports = () => {
+    let x = M[N.ports];
+    if (x & 0x80) return;
+    P.count('port', x + 1);
+    for (; x >= 0; x--) {
+      const row = M[N.port_row + x], cell = M[N.colour_row_hi + row] << 8 | M[N.row_lo + row];
+      P.setWord(N.port_cell, cell);
+      const was = M[N.port_screen_col + x], half = M[N.port_half_col + x];
+      if (!(was & 0x80)) P.wr(cell + was, M[N.map_colour]);
+      if (half < M[N.vis_left] || half >= M[N.vis_right]) { M[N.port_screen_col + x] = 0xFF; continue; }
+      const col = M[N.port_screen_col + x] = M[N.port_col + x] - M[N.map_col] & 255;
+      if (col & 0x80) M[N.port_screen_col + x] = 0xFF; else P.wr(cell + col, M[N.port_colour_now]);
+    }
+  };
+
+  // --- the end of it
+  P.random_heights = () => {
+    P.setWord(N.vapour, 0x83E0);
+    let h = 8;
+    for (let x = 17; x > 0; x--) {
+      const r = P.random();
+      if (r >= 0xAA) { if (h) h--; } else if (r >= 0x55 && h < 16) h++;
+      M[N.vapour_heights + x] = h;
+    }
+    M[N.tmp0] = h;
+  };
+  P.vaporise_column = () => {
+    let p = P.word(N.vapour);
+    P.setWord(N.ptr_a, p);
+    if (p >> 8 === 0x82 && (p & 255) < 0x20) return;
+    for (let x = 17; x > 0; x--, p += 0x200) {
+      const a = p + M[N.vapour_heights + x];
+      for (let i = 0; i < 3; i++) if (M[a + i] !== 0x20) M[a + i] = (P.random() & 1) + 0xF9 + 2 * i;
+      for (let i = 3; i < 6; i++) M[a + i] = 0x20;
+    }
+    P.setWord(N.ptr_a, p);
+    P.setWord(N.vapour, P.word(N.vapour) - 1);
+  };
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-sound.js */
+// The sound driver ($0E23-$1140): once a frame, the song's next step every fifth frame, and three
+// voices of effects. A note is an effect too, the instrument's, at the note's frequency.
+(function (root) {
+'use strict';
+const N = root.UridiumNames;
+root.UridiumGroups.sound = function (P) {
+  const M = P.M, t = P.tick;
+  const sid = (r, v) => { t(5); P.io.sidWrite(r, v); };
+  const neg16 = a => P.setWord(a, -P.word(a));
+  const add16 = (a, b) => P.setWord(a, P.word(a) + P.word(b));
+
+  P.sound_frame = () => {
+    t(12);
+    const mode = M[N.sound_mode];
+    if (mode === 0) return P.sound_reset(0);
+    if (mode === 1) return P.music_tick();
+    if (mode === 2 || mode === 3) return P.voices_frame();
+    if (mode === 0x11 || mode === 0x13) {
+      P.sound_reset(mode);
+      M[N.volume] = M[N.music_volume]; M[N.music_tempo] = 1; M[N.song_pos] = 0; M[0x3E9A] = 0xFE;
+    } else if (mode === 0x12) { P.sound_reset(mode); M[N.volume] = 15; }
+  };
+  P.sound_reset = mode => {
+    t(16);
+    M[N.sound_mode] = mode & 15;
+    for (let r = 0x18; r >= 0; r--) { t(5); sid(r, 0); }
+    for (let v = 0; v < 3; v++) M[N.sound_now + v] = M[N.sound_req + v] = 0;
+    t(24); M[0x0F5F] = 0x80;
+    P.noise_on();
+  };
+  P.noise_on = () => { t(8); sid(14, 0xFF); sid(15, 0xFF); sid(19, 0); sid(20, 0); sid(18, 0x81); };
+
+  // the row at song_pos: each voice's pattern from its start. True at the song's end
+  P.song_row = () => {
+    const y = M[N.song_pos] * 3 & 255;
+    t(120);
+    M[0x3E9A] = M[N.song + y];
+    if (M[0x3E9A] === 0xFF) return true;
+    for (let x = 0; x < 3; x++) {
+      const p = M[N.song + y + x];
+      M[N.pattern_ptr + x] = M[N.pattern_lo + p]; M[N.pattern_ptr_hi + x] = M[N.pattern_hi + p];
+      M[N.note_time + x] = 1;
+    }
+    M[N.voice_block] = y + 2;
+    return false;
+  };
+  P.music_tick = () => {
+    t(8);
+    if (P.dec(N.music_tempo)) return P.voices_frame();
+    M[N.music_tempo] = 5;
+    if (M[0x3E9A] === 0xFF || (M[0x3E9A] === 0xFE && P.song_row())) return;
+    for (let x = 0; x < 3; x++) {
+      M[N.voice] = x; t(30);
+      if (P.dec(N.note_time + x)) continue;
+      if (!P.next_note(x)) { M[0x3E9A] = 0xFE; M[N.song_pos]++; if (P.song_row()) { M[N.voice] = x; return; } x = -1; }
+    }
+    M[N.voice] = 3;
+    P.voices_frame();
+  };
+  // voice x's next note; false at its pattern's end
+  P.next_note = x => {
+    t(220);
+    const p = M[N.pattern_ptr + x] | M[N.pattern_ptr_hi + x] << 8;
+    P.setWord(N.snd_ptr, p);
+    let y = 0;
+    if (M[p] === 0) {                              // the octave and the instrument first
+      const c = M[p + 1];
+      M[N.octave + x] = 7 - (c & 7); M[N.instrument + x] = c >> 4;
+      y = 2;
+    }
+    const b = M[p + y];
+    if (b === 0xFF) return false;
+    const next = p + y + 1;
+    M[N.pattern_ptr + x] = next; M[N.pattern_ptr_hi + x] = next >> 8;
+    M[N.note_time + x] = b >> 4 || 16;
+    let f = M[N.note_lo + (b & 15)] | M[N.note_hi + (b & 15)] << 8;
+    f >>= Math.min(17, M[N.octave + x] || 256);
+    P.setWord(N.note_freq, f);
+    const ins = M[N.instrument + x], rec = M[N.instr_lo + ins] | M[N.instr_hi + ins] << 8;
+    M[N.sound_req + x] = ins + 0x27;
+    P.setWord(N.snd_ptr, rec);
+    P.setWord(rec + 1, f); P.setWord(rec + 13, f);
+    return true;
+  };
+
+  P.voices_frame = () => {
+    t(6); sid(0x18, M[N.volume] | M[0x0F5F]);
+    for (let v = 0; v < 3; v++) {
+      M[N.voice] = v; t(30);
+      const r = M[N.sound_req + v];
+      if (r & 0x80 || (r && !(M[N.sound_now + v] & 0x80))) { M[N.sound_now + v] = r; P.start_effect(); }
+      M[N.sound_req + v] = 0;
+    }
+    for (let v = 0; v < 3; v++) { M[N.voice] = v; M[N.voice_block] = 15 * v; P.voice_step(v, 15 * v); }
+    M[N.voice] = 3;
+  };
+  // one voice's frame: its state is at $C0 + x
+  P.voice_step = (v, x) => {
+    P.voice_regs(); t(30);
+    const s = M[N.voice_sid];
+    const over = () => { M[N.sound_now + v] = 0; if (v === 2) P.noise_on(); };
+    if (!M[N.v_duration + x]) return over();
+    add16(N.v_freq + x, N.v_fstep + x);
+    t(9); sid(s, M[N.v_freq + x]); t(12); sid(s + 1, M[N.v_freq_hi + x]);
+    add16(N.v_pulse + x, N.v_pstep + x);
+    const hi = M[N.v_pulse_hi + x];
+    t(9); sid(s + 2, M[N.v_pulse + x]); t(12); sid(s + 3, hi);
+    t(8);
+    if (hi === 0 || hi >= 15) { neg16(N.v_pstep + x); t(30); }
+    if (M[N.gate_time + v] && !P.dec(N.gate_time + v)) { t(20); sid(s + 4, M[N.waveform + v] & 0xFE); }
+    t(25);
+    if (P.dec(N.v_steptime + x)) return;
+    t(60);
+    M[N.v_steptime + x] = M[N.v_steptime_reload + x];
+    if (M[N.v_stepmode + x] === 1) P.setWord(N.v_freq + x, P.word(N.v_restart + x));
+    else { neg16(N.v_fstep + x); neg16(N.v_pstep + x); }
+    if (P.dec(N.v_duration + x)) return;
+    P.silence_voice();
+    if (M[N.v_next + x]) M[N.sound_req + v] = M[N.v_next + x];
+    over();
+  };
+  P.voice_regs = () => { t(16); M[N.voice_sid] = M[N.sid_voice_offsets + M[N.voice]]; };
+  P.start_effect = () => {
+    P.voice_regs();
+    const v = M[N.voice], rec = 0x39AB + 16 * (M[N.sound_now + v] - 1 & 0x7F);
+    P.setWord(N.snd_ptr, rec);
+    t(80);
+    P.start_voice(M[rec]);
+    for (let y = 1; y <= 15; y++) M[N.v_freq + 15 * v + y - 1] = M[rec + y];
+    t(290);
+    if (v === 2) M[0x0F5F] = 0;                    // voice 3 to be heard
+  };
+  P.silence_voice = () => {
+    const s = M[N.voice_sid];
+    t(9); sid(s + 6, 0); sid(s + 5, 0); t(2); sid(s + 4, 8); t(2); sid(s + 4, 0); t(6);
+  };
+  P.start_voice = n => {
+    const v = M[N.voice], s = M[N.voice_sid];
+    let rec = N.voice_setups + 4 * n;
+    t(13); P.silence_voice(); t(5);
+    for (let i = 0; i < 4; i++) { t(9); sid(s + i, M[0x114A + 3 - i]); }
+    for (let i = 0; i < 3; i++) { t(22); sid(s + 4 + i, M[rec + i]); }
+    M[N.voice_block] = 4 * n + 3; M[N.voice_sid] = s + 7;
+    M[N.gate_time + v] = M[rec + 3]; M[N.waveform + v] = M[rec];
+    t(40); sid(s + 4, M[rec] | 1); t(6);
+  };
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-title.js */
+// Outside play ($2150-$245A, $17F8-$19F4 and around): the title pages and their option keys, the
+// demonstration's pilot, the status line, the hall of fame and the score.
+(function (root) {
+'use strict';
+const N = root.UridiumNames;
+const RANDOM = 0x0800;                             // the table of random bytes, a page
+root.UridiumGroups.title = function (P) {
+  const M = P.M, io = P.io;
+  const req = (v, n) => P.store(N.sound_req + v, n);
+
+  // --- the status line
+  P.status_line = () => {
+    if (M[N.frame] & 0x7F) return;
+    M[N.tmp0] = M[N.status_msg];
+    const s = M[N.status_msg] = M[N.status_msg] + 1 & 3;
+    if (s === 0 || M[N.game_mode] === 3) P.print_string(N.str_logo_status);
+    else if (s === 1) P.print_string(N.str_hiscore_label);
+    else if (s === 2) P.print_string(N.str_hiscore_value);
+    else if (M[N.game_mode] === 2) P.print_string(M[N.level_name_lo + M[N.level]] | M[N.level_name_hi + M[N.level]] << 8);
+    else P.option_icons();
+  };
+  P.option_icons = () => {
+    const y = M[N.players];
+    P.print_string(M[N.opt_str_ptrs + y] | M[0x3573 + y] << 8);
+    P.print_string(M[N.mono] ? N.str_icon_mono : N.str_icon_colour);
+  };
+  P.option_keys = () => {
+    const k = M[N.keys];
+    if (!(k & 0x10)) {
+      P.setWord(0xB025, 0xDC00); P.setWord(0xB028, 0xDC01);
+      M[N.players] = k & 0x80 ? 1 : 2;
+      P.print_string(k & 0x80 ? N.str_icon_1p : N.str_icon_2p_shared);
+    } else if ((k & 0xA0) === 0x80) { M[N.players] = 0; P.print_string(N.str_icon_2p_two); } else return;
+    if (M[N.status_msg] === 3) P.option_icons();
+  };
+  P.colour_keys = () => {
+    const k = M[N.keys];
+    if (k & 8) return;
+    P.print_string(k & 0x80 ? N.str_colour : N.str_mono);
+    M[N.mono] = k & 0x80 ? 0 : 0xFF;
+    P.colour_icons();
+    if (M[N.status_msg] === 3) P.option_icons();
+  };
+  P.colour_icons = () => {
+    const m = M[N.mono];
+    P.wr(0xD85A, m ? 0xF1 : 0xF2); P.wr(0xD85B, m ? 0xF1 : 0xF2);
+    P.wr(0xD882, m ? 0xF1 : 0xF5); P.wr(0xD883, m ? 0xF1 : 0xF6);
+  };
+  // the current player's corner bright, the other's dim, or out with one player
+  P.status_colours = () => {
+    const one = M[N.players] === 1, second = !one && M[N.player] !== 1;
+    const LIT = [0xF1, 0xFE, 0xF1, 0xFD], DIM = [0xFE, 0xF6, 0xFD, 0xF5], OUT = [0xF0, 0xF0, 0xF0, 0xF0];
+    const corner = (at, c) => { for (let r = 0; r < 4; r++) for (let x = 0; x < 10; x++) P.wr(at + 40 * r + x, c[r]); };
+    corner(0xD800, second ? DIM : LIT); corner(0xD81E, one ? OUT : second ? LIT : DIM);
+  };
+
+  // --- the pages
+  P.title_page = function* () {
+    M[N.counter] = 2; M[N.frame] = 0;
+    for (;;) {
+      P.read_stick(); P.read_keys(); P.volume_keys(); P.status_line(); P.option_keys(); P.colour_keys();
+      yield* P.delay(12);
+      M[N.frame]++;
+      if (!M[N.fire] || (!M[N.frame] && !P.dec(N.counter))) return;
+    }
+  };
+  P.message_page = function* () {
+    M[N.frame] = 0;
+    do {
+      yield* P.flagClear(0x2186);
+      P.scroll_step(); P.draw_map(); P.draw_stars(); P.draw_ports();
+      P.read_stick(); P.read_keys(); P.status_line(); P.volume_keys(); P.colour_keys(); P.option_keys();
+      M[N.frame]++;
+      if (!M[N.fire]) return;
+    } while (M[N.map_pos_hi] < 14 || !(M[N.map_pos] & 0x80));
+  };
+  // the giant message as a level's list of pieces, up to four to a letter
+  P.build_message = () => {
+    let out = 0, i = 0;
+    const put = c => { M[0x8010 + out] = c; out = out + 1 & 255; };
+    for (; !(M[N.message_text + i] & 0x80); ) {
+      const p = 0xC060 + M[N.giant_letter_index + M[N.message_text + i]];
+      P.setWord(N.ptr_c, p);
+      for (let y = 0; y < 4; y++) if (M[p + y]) put(M[p + y]);
+      put(1);
+      if (++i & 0x80) break;
+    }
+    M[N.tmp1] = i; M[N.tmp2] = out;
+    for (let y = 0; y < 4; y++) put(0);
+  };
+
+  // --- the demonstration
+  const ROTATING = { 0x22D3: 'status_line', 0x1F7F: 'spawn_mine', 0x23B5: 'colour_keys', 0x2342: 'option_keys' };
+  P.demo = function* () {
+    M[N.game_mode] = 1;
+    M[N.auto_h] = M[N.demo_v] = 0;
+    for (let i = 0; i < 5; i++) M[N.score + i] = 0;          // and the wave
+    M[N.tries] = 7; M[N.demo_fire] = 0x10;
+    M[N.level] = (M[RANDOM] & 7) + 1;
+    yield* P.level_setup();
+    P.waves_start();
+    M[N.counter] = 8;
+    P.sprite_from_record(0x32C1);
+    P.sprite_from_record(M[0x330F] | M[0x3319] << 8);
+    io.vicWrite(0x25, M[N.manta_mc]); io.vicWrite(0x2E, M[N.level_mc2]);
+    M[N.port_colour_now] = 0xFF;
+    P.set_limits();
+    do {
+      yield* P.flagClear(0x221A);
+      P.draw_bullets(); P.scroll_step(); P.draw_map(); P.draw_stars(); P.draw_ports();
+      P.enemies_frame(); P.wave_control();
+      P.read_stick(); P.read_keys(); P.volume_keys();
+      if (!M[N.fire]) return;
+      M[N.score_2] = 0;
+      M[N.frame]++;
+      const y = M[N.frame] & 3;
+      M[0x2254] = M[N.demo_rotating_lo + y]; M[0x2255] = M[N.demo_rotating_hi + y];
+      P[ROTATING[P.word(0x2254)]]();
+      P.demo_stick();
+      P.fire_control(); P.manta_vertical(); P.manta_speed(); P.manta_limits(); P.manta_animate();
+      if (M[N.manta_lost]) { M[N.fire] = 0x10; yield* P.manta_explodes(); P.stir_random(); return; }
+    } while (M[N.frame] || P.dec(N.counter));
+    M[N.fire] = 0x10;
+    P.stir_random();
+  };
+  P.demo_stick = () => {
+    M[N.fire] = M[N.demo_fire];
+    if (P.random() >= 0xBE) M[N.demo_fire] = M[N.fire] = M[N.fire] ^ 0x10;
+    for (const [keep, stick] of [[N.demo_v, N.stick_v], [N.auto_h, N.stick_h]]) {
+      M[stick] = M[keep];
+      const r = P.random();
+      if (r >= 0xB4) M[stick] = M[keep] = r < 0xDC ? 0 : r < 0xEE ? 1 : 0xFF;
+    }
+  };
+  P.stir_random = () => {
+    for (let i = 0; i < 256; i++) M[RANDOM + i] ^= P.random();
+    M[N.tmp1] = 0;
+  };
+
+  // --- score and lives
+  // a + b + c in decimal, two digits
+  const bcd = (a, b, c) => {
+    let lo = (a & 15) + (b & 15) + c, hi = (a >> 4) + (b >> 4);
+    if (lo > 9) { lo -= 10; hi++; }
+    return hi > 9 ? [hi - 10 << 4 | lo, 1] : [hi << 4 | lo, 0];
+  };
+  P.add_score = y => {
+    let c = 0, extra = 0;
+    [M[N.score_lo + y], M[N.score_hi + y], 0, 0].forEach((n, i) => {
+      [M[N.score_3 - i], c] = bcd(M[N.score_3 - i], n, c);
+      if (i === 1) extra = c;
+    });
+    if (c) { for (let i = 0; i < 4; i++) M[N.score + i] = 0x99; return; }
+    if (!extra) return;
+    const [lives, over] = bcd(M[N.lives], 1, 0);
+    if (over) return;
+    M[N.lives] = lives;
+    P.print_lives();
+    req(0, 0x81);
+  };
+  P.print_lives = () => {
+    const at = M[N.player] === 1 ? 0x3142 : 0x3149;
+    M[at] = M[N.lives] >> 4 || 0x30; M[at + 1] = M[N.lives] & 15;
+    P.print_string(at === 0x3142 ? N.str_lives_1up : N.str_lives_2up);
+  };
+
+  // --- the hall of fame: eight entries of 22 bytes, the score in the last four
+  P.enter_hiscore = function* () {
+    let e = 0x368A, to = 0xA400, place = 9;
+    // Byte by byte from the top, but the test for the end (CMP #$16 at $181B, where CPY was meant)
+    // looks at the byte and not at the count: two equal bytes of $16 or more end it there, and the
+    // new score passes the entry whatever the digits after them
+    const beaten = () => {
+      for (let y = 0x12; ; y = y + 1 & 255) {
+        const theirs = M[e + y], mine = M[N.spr_shape + y & 255];
+        if (theirs !== mine) return theirs < mine;
+        if (theirs >= 0x16) return true;
+      }
+    };
+    while (place > 1 && beaten()) {
+      for (let y = 5; y < 22; y++) M[to + y] = M[e + y];
+      place--; to = e; e -= 22;
+    }
+    M[N.landing] = place;
+    P.setWord(N.ptr_c, e); P.setWord(N.ptr_b, to);
+    if (place === 9) return;
+    M[N.tmp1] = 0;
+    M[0x38BD] = M[0x38BE] = 0x28;
+    P.print_string(N.str_status_blank); P.print_string(N.str_initials); P.print_string(N.str_great_score);
+    req(0, 0x1F); req(2, 0x1F); req(1, 0x20);
+    M[N.frame] = 0; M[N.counter] = 5;
+    for (let i = 0; i < 3; i++) yield* P.enter_letter();
+    for (let i = 0; i < 3; i++) M[to + 14 + i] = M[0x38BC + i];
+    for (let i = 0; i < 4; i++) M[to + 18 + i] = M[N.score + i];
+    let lead = 0x30, y = 5;
+    for (let i = 0; i < 4; i++) for (const d of [M[N.score + i] >> 4, M[N.score + i] & 15]) { if (d) lead = 0; M[to + y++] = d || lead; }
+    M[N.tmp0] = lead; M[N.tmp1] = 4;
+    if (place !== 1) return;
+    // the best of all: the status line's and the giant message's too
+    for (let i = 0; i < 13; i++) M[0x352A + i] = M[0x35F5 + i];
+    y = 0;
+    for (let i = 0; i < 12; i++) if (i >= 7 || M[0x35F5 + i] !== 0x30) M[0x34C3 + y++] = M[0x35F5 + i];
+  };
+  P.enter_letter = function* () {
+    if (!M[N.counter]) return;
+    M[N.tmp2] = 0;
+    const turn = function* () { yield* P.frame_tick(); yield* P.frame_tick(); P.cycle_colours(); };
+    const late = () => !M[N.frame] && !P.dec(N.counter);
+    do {
+      yield* turn();
+      const a = (M[N.stick_v] | M[N.stick_h]) + M[N.tmp2] & 255;
+      M[N.tmp2] = a & 0x80 ? 0x1A : a < 0x1B ? a : 0;
+      M[0x38BC + M[N.tmp1]] = M[N.initials_alphabet + M[N.tmp2]];
+      P.print_string(N.str_entry);
+      if (late()) return;
+    } while (M[N.fire]);
+    do { yield* turn(); if (late()) return; } while (!M[N.fire]);
+    M[N.tmp1]++;
+  };
+  P.cycle_colours = () => {
+    const c = N.flash_colours + (M[N.frame] >> 1 & 7);
+    M[0x37AC] = M[c]; M[0x37AB] = M[0x37A9] = M[c + 1]; M[0x37A8] = M[0x37A6] = M[c + 2];
+    M[0x37A5] = M[0x37A3] = M[c + 3]; M[N.colours_flash] = M[c + 4];
+    P.colour_rows(0xD8A0, N.colours_flash, 16);
+  };
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/page/runtime.js */
+// The Play page's machine: the port (src/) run as the C64 would run the game, on chips of its own.
+// It runs in the browser and in node (../../test_play.js), and refers to nothing but UridiumPort, the
+// port's groups, site/lib/c64.js (the frames) and site/lib/sid.js (the noise voice as the game reads
+// it).
+//
+//   const rt = UridiumPage.create({ data, cost })
+//     data     the machine at the game's first instruction ($0900), in the form kit/c64/machine.js
+//              saves one; scripts/pack-data.js makes it from the listing, the game's code left out
+//     cost     the pacing, measured on the game (scripts/time-routines.js, cost.json): { call:
+//              { routine or '#count': cycles }, seg: { 'from>to': cycles } }
+//     noise    the noise voice's bytes, for a test that gives the game's own code the same
+//     seed     cycles the noise voice has run before the start, so that no two games are alike
+//   rt.runFrame()      one frame of time: the program runs until the clock reaches the frame's end;
+//                      returns the frame that ends there, for C64.renderFrame
+//   rt.shown           that frame's number: the clock can be ahead of it
+//   rt.input           { keys: Set of key names (kit/c64/machine.js's), joy, joy1: the joysticks in
+//                      ports 2 and 1, active low }
+//   rt.onSid(f)        f(register, value, cycle) for every write to the SID
+//   rt.frameAt(n)      frame n, under way or among the last finished, with its memory as it began
+//
+// The clock. A PAL machine: 312 lines of 63 cycles. The main program's work moves it on by what the
+// same work cost the game: each stretch between two checkpoints its own cycles (seg), and each
+// routine the port calls the cycles of that routine (call), with the rows it fills and the shots and
+// ports it draws counted (P.N). The map, the stars and the wipe count their cycles as they draw
+// (P.tick), since the beam is on its way down the screen meanwhile. It moves as the routines are
+// called, so an interrupt due in the middle of a stretch comes between two of them. A turn of a wait
+// for the frame flag moves the clock to the next line. The video chip takes its cycles on top, as
+// the beam passes the lines it takes them on (kit/c64/machine.js's rule, dma).
+//
+// The interrupts are the raster's, through the vector the game keeps at $FFFE. A handler's time
+// passes as it runs: it counts its own cycles (P.tick).
+(function (root) {
+'use strict';
+const LINE = 63, LINES = 312, FRAME = LINE * LINES;
+// the keys by the KERNAL's numbers (row x 8 + column), as kit/c64/machine.js names them
+const KEY = {
+  DEL: 0x00, RETURN: 0x01, RIGHT: 0x02, F7: 0x03, F1: 0x04, F3: 0x05, F5: 0x06, DOWN: 0x07,
+  '3': 0x08, W: 0x09, A: 0x0A, '4': 0x0B, Z: 0x0C, S: 0x0D, E: 0x0E, LSHIFT: 0x0F,
+  '5': 0x10, R: 0x11, D: 0x12, '6': 0x13, C: 0x14, F: 0x15, T: 0x16, X: 0x17,
+  '7': 0x18, Y: 0x19, G: 0x1A, '8': 0x1B, B: 0x1C, H: 0x1D, U: 0x1E, V: 0x1F,
+  '9': 0x20, I: 0x21, J: 0x22, '0': 0x23, M: 0x24, K: 0x25, O: 0x26, N: 0x27,
+  '+': 0x28, P: 0x29, L: 0x2A, '-': 0x2B, '.': 0x2C, ':': 0x2D, '@': 0x2E, ',': 0x2F,
+  '£': 0x30, '*': 0x31, ';': 0x32, HOME: 0x33, RSHIFT: 0x34, '=': 0x35, UP: 0x36, '/': 0x37,
+  '1': 0x38, LEFT: 0x39, CTRL: 0x3A, '2': 0x3B, SPACE: 0x3C, CBM: 0x3D, Q: 0x3E, STOP: 0x3F,
+};
+const LATENCY = 2, START = 0x0900;
+const AHEAD = 60;                                  // the frames kept behind the clock: more than a Dreadnought takes to build
+
+function create(o) {
+  const FP = root.UridiumPort;
+  const M = new Uint8Array(new ArrayBuffer(0x10000)), colour = new Uint8Array(new ArrayBuffer(0x400));
+  const vic = new Uint8Array(0x40), sidw = new Uint8Array(0x20), sidListeners = [];
+  let cmp = 0, latch = 0, enable = 0;
+  let pra = 0x7F, ddra = 0xFF, ddrb = 0, pra2 = 0x3F, ddra2 = 0x3F;
+  const input = { keys: new Set(), joy: 0x1F, joy1: 0x1F };
+
+  // ---- the clock, and the frames as the beam draws them
+  let t = 0, lastLine = -1, irqsOn = false, depth = 0;
+  let dma = { at: -1, holds: [], bad: false, rows: [0, 0, 0, 0, 0, 0, 0, 0] };
+  const bank = () => 3 - ((pra2 | ~ddra2) & 3);
+  const keep = {};
+  const vm = root.C64.videoMemory(M, colour, { keep, frames: AHEAD + 2 });
+  let frameIdx = 0, cur = null;
+  const done = [];
+  function begin() {
+    const f = vm.begin();
+    cur = { frame: frameIdx, vic: Array.from(vic.subarray(0, 47)), cia2: [pra2, ddra2], writes: [], mem: f.mem, colourMem: f.colour, keep };
+  }
+  let looked = 0;
+  // the lines the clock has passed (the raster latch set on the compare's) and the frames it has
+  // finished
+  function roll() {
+    const ln = Math.floor(t / LINE);
+    if (lastLine < ln) {
+      while (lastLine < ln) { lastLine++; if (lastLine % LINES === cmp) latch |= 1; }
+      // the changes to what the video chip reads: the map is copied as the beam goes down it
+      if (ln - looked >= 4 || t >= (frameIdx + 1) * FRAME) { vm.at(t, cur.writes, bank()); looked = ln; }
+    }
+    while (t >= (frameIdx + 1) * FRAME) {
+      done.push(cur); if (done.length > AHEAD) done.shift();
+      frameIdx++;
+      begin();
+    }
+  }
+  // The video chip's next look at its registers or the start of its next hold, as a cycle
+  function dmaNext() {
+    const d = dma;
+    if (d.at < 0) {
+      const off = t % LINE;
+      d.at = t - off + (off <= 11 ? 11 : off <= 54 ? 54 : LINE + 11);
+      d.bad = (vic[0x11] & 0x10) !== 0;
+    }
+    return d.holds.length ? Math.min(d.at, d.holds[0][0]) : d.at;
+  }
+  // the hold or the look due by now: a hold moves the clock on by its length
+  function dmaEvent() {
+    const d = dma;
+    if (d.holds.length && d.holds[0][0] === dmaNext()) { const [first, last] = d.holds.shift(); t = Math.max(t, last + 1); return; }
+    const ls = d.at - d.at % LINE, ln = (ls / LINE) % LINES;
+    if (d.at % LINE === 11) {
+      if (ln === 0) d.bad = false;
+      if (ln === 48 && (vic[0x11] & 0x10)) d.bad = true;
+      if (d.bad && ln >= 48 && ln <= 247 && (ln & 7) === (vic[0x11] & 7)) d.holds.push([ls + 11, ls + 53]);
+      d.at = ls + 54;
+    } else {
+      let hold = null;
+      for (let n = 0; n < 8; n++) {
+        if (!d.rows[n] && (vic[0x15] >> n & 1) && vic[1 + 2 * n] === (ln & 255)) d.rows[n] = vic[0x17] >> n & 1 ? 42 : 21;
+        if (!d.rows[n]) continue;
+        d.rows[n]--;
+        const first = ls + 54 + 2 * n, last = first + 4;
+        if (hold && first <= hold[1]) hold[1] = last;
+        else { if (hold) d.holds.push(hold); hold = [first, last]; }
+      }
+      if (hold) d.holds.push(hold);
+      d.at = ls + LINE + 11;
+    }
+  }
+  // The processor's own cycles, at most own of them, until the clock reaches limit: the video
+  // chip's holds on the way are added. Returns the own cycles left.
+  function spend(own, limit) {
+    for (;;) {
+      const e = dmaNext();
+      if (e <= t) { dmaEvent(); continue; }
+      if (own <= 0 || t >= limit) return own;
+      const s = Math.min(own, e - t, limit - t);
+      t += s; own -= s;
+    }
+  }
+
+  // ---- the noise voice, whose oscillator the game reads for its random numbers
+  let noiseAt = 0;                                 // two reads running are some cycles apart
+  const osc = root.C64Sid.engine().createOsc('6581'), early = o.seed || 0;
+
+  // ---- the chips, by address
+  function ioRead(a) {
+    if (a < 0xD400) {
+      const r = a & 0x3F, ln = Math.floor(t / LINE) % LINES;
+      if (r === 0x12) return ln & 255;
+      if (r === 0x11) return (vic[0x11] & 0x7F) | ((ln >> 8) << 7);
+      if (r === 0x19) { roll(); return latch | 0x70 | ((latch & enable) ? 0x80 : 0); }
+      if (r === 0x1A) return enable | 0xF0;
+      return vic[r];
+    }
+    if (a < 0xD800) { if ((a & 0x1F) !== 0x1B) return 0; payCalls(); if (o.noise) return o.noise(); noiseAt = Math.max(noiseAt + 9, t); return osc.read(noiseAt + early); }
+    if (a < 0xDC00) return colour[a - 0xD800] | 0xF0;
+    const r = a & 15;
+    if (a < 0xDD00) {
+      if (r === 0) return (ddra ? (pra | ~ddra) & 0xFF : 0xE0 | input.joy) & (0xE0 | input.joy);
+      if (r === 1) {
+        let v = 0xFF;
+        const rows = ddra ? pra & ddra : 0xFF;
+        for (const name of input.keys) { const k = KEY[name]; if (k !== undefined && !(rows & (1 << (k >> 3)))) v &= ~(1 << (k & 7)); }
+        return v & (0xE0 | input.joy1);
+      }
+      if (r === 2) return ddra;
+      if (r === 3) return ddrb;
+      return 0;
+    }
+    if (r === 0) return (pra2 | ~ddra2) & 0xFF;
+    if (r === 2) return ddra2;
+    return 0;
+  }
+  const note = (a, v) => { roll(); cur.writes.push([Math.floor(t / LINE) % LINES, t % LINE + 1, a, v]); };
+  function ioWrite(a, v) {
+    v &= 255;
+    if (a < 0xD400) {
+      const r = a & 0x3F;
+      if (r < 47 && r !== 0x19 && r !== 0x1A) note(0xD000 + r, v);
+      if (r === 0x12) cmp = (cmp & 0x100) | v;
+      else if (r === 0x11) {
+        cmp = (cmp & 0xFF) | ((v & 0x80) << 1); vic[r] = v;
+        if ((v & 0x10) && Math.floor(t / LINE) % LINES === 48) dma.bad = true;
+      }
+      else if (r === 0x19) { roll(); latch &= ~v & 0x0F; }
+      else if (r === 0x1A) enable = v & 0x0F;
+      else vic[r] = v;
+    } else if (a < 0xD800) {
+      const r = a & 0x1F;
+      noiseAt = Math.max(noiseAt, t); osc.write(r, v, noiseAt + early); sidw[r] = v;
+      for (const f of sidListeners) f(r, v, t);
+    } else if (a < 0xDC00) colour[a - 0xD800] = v & 15;
+    else {
+      const r = a & 15;
+      if (a < 0xDD00) { if (r === 0) pra = v; else if (r === 2) ddra = v; else if (r === 3) ddrb = v; }
+      else if (r === 0 || r === 2) { note(a, v); if (r === 0) pra2 = v; else ddra2 = v; }
+    }
+  }
+  const io = {
+    read: ioRead, write: ioWrite,
+    vicRead: r => ioRead(0xD000 | (r & 0x3F)), vicWrite: (r, v) => ioWrite(0xD000 | (r & 0x3F), v),
+    sidRead: r => ioRead(0xD400 | (r & 0x1F)), sidWrite: (r, v) => ioWrite(0xD400 | (r & 0x1F), v),
+    colourRead: i => colour[i & 0x3FF], colourWrite: (i, v) => ioWrite(0xD800 | (i & 0x3FF), v),
+    ciaRead: r => ioRead(0xDC00 | (r & 0x0F)), ciaWrite: (r, v) => ioWrite(0xDC00 | (r & 0x0F), v),
+    cia2Read: r => ioRead(0xDD00 | (r & 0x0F)), cia2Write: (r, v) => ioWrite(0xDD00 | (r & 0x0F), v),
+    flag: () => { payCalls(); return M[0x2F]; },
+    sei: () => flag(false), cli: () => flag(true),
+    tick: n => { if (depth) advance(n); else if ((owed += n) >= LINE) payCalls(); },
+  };
+
+  // ---- the program, and what its work costs
+  const P = FP.makePort(M, io);
+  const model = o.cost || { call: {}, seg: {} };
+  let owed = 0;
+  for (const name of Object.keys(model.call)) {
+    const f = P[name], c = model.call[name];
+    if (typeof f !== 'function' || FP.GEN.has(name)) continue;
+    P[name] = function (...a) {
+      owed += c;
+      if (depth || owed >= LINE) payCalls();
+      return f.apply(this, a);
+    };
+  }
+  // the routines called and the work counted since the clock last moved. In a handler, before the
+  // routine runs; in the main program, once they come to a line's time
+  function callsCost() {
+    let c = owed;
+    owed = 0;
+    for (const k in P.N) { if (P.N[k]) { c += (model.call['#' + k] || 0) * P.N[k]; P.N[k] = 0; } }
+    return c;
+  }
+  function payCalls() { const c = callsCost(); if (c >= 1) advance(Math.round(c)); else owed += c; }
+  // the interrupt flag, changed once what the work so far has cost is paid
+  function flag(on) {
+    if (depth) { irqsOn = on; if (on) advance(0); return; }
+    payCalls();
+    irqsOn = on;
+  }
+
+  // ---- the interrupts
+  const irqDue = () => (latch & enable & 1) !== 0;
+  function handler(run) {
+    const was = irqsOn, owes = owed;               // the main program's debt waits outside
+    const work = P.N; P.N = {};
+    irqsOn = false; owed = 0; depth++;
+    try { run(); payCalls(); } finally { depth--; irqsOn = was; owed = owes; P.N = work; }
+  }
+  function runIrq() {
+    const at = M[0xFFFE] | M[0xFFFF] << 8, name = P.IRQS[at];
+    if (!name) throw new Error('no handler at $' + at.toString(16));
+    // the processor finishes the instruction under way first, two cycles or so
+    handler(() => { advance(LATENCY); P[name](); });
+  }
+  // the clock at which the beam next reaches the compare's line, or Infinity
+  function nextRaster() {
+    if (!(enable & 1) || cmp >= LINES) return Infinity;
+    let L = Math.floor((lastLine + 1) / LINES) * LINES + cmp;
+    if (L <= lastLine) L += LINES;
+    return L * LINE;
+  }
+  // dt of the processor's cycles: the interrupts that fall due and the video chip's holds take
+  // their time on top; but for a wait (to), dt on the clock, which ends there whatever runs on the
+  // way. No further than the clock's limit: returns what is left of dt
+  function advance(dt, to = false, limit = Infinity) {
+    let own = to ? Infinity : dt;
+    const end = Math.min(to ? t + dt : Infinity, limit);
+    for (;;) {
+      roll();
+      const due = irqDue();
+      if (irqsOn && due) { runIrq(); continue; }
+      if (own <= 0 || t >= end) return own;
+      own = spend(own, Math.min(nextRaster(), end));
+    }
+  }
+
+  // ---- the program's checkpoints. debt: the cycles still to pay, a delay's own with them; turn: a
+  // wait for the frame flag goes round once more, which takes until the next line. Both are paid up
+  // to the end of the frame, and the rest in the next, before the program goes on, so it reads the
+  // controls as they are then
+  let it = null, lastCp = START, debt = 0, turn = false, target = null;
+  function pay(limit) {
+    if (debt > 0) { debt = advance(debt, false, limit); if (debt > 0) return false; }
+    if (!turn) return true;
+    const next = (Math.floor(t / LINE) + 1) * LINE;
+    if (next > limit) return false;
+    turn = false;
+    advance(next - t, true);
+    return true;
+  }
+  function step(limit) {
+    if (!pay(limit)) return;
+    const r = it.next();
+    if (r.done) throw new Error('the program ended');
+    const y = r.value;
+    if (y === undefined) { debt = Math.round(callsCost()); turn = true; } else {
+      debt = Math.max(1, Math.round((model.seg[lastCp.toString(16) + '>' + y.cp.toString(16)] || 0) + callsCost() + (y.own || 0)));
+      lastCp = y.cp;
+    }
+    pay(limit);
+  }
+  function runUntil(until) {
+    let guard = 0;
+    while (t < until) { if (turn && debt <= 0 && until - t < LINE) { advance(until - t, true); break; } step(until); if (++guard > 2e6) throw new Error('runUntil: no progress'); }
+  }
+  // the finished frame numbered n, or the nearest kept
+  function frameAt(n) {
+    if (n === frameIdx) return cur;
+    return done.length ? done[Math.max(0, Math.min(done.length - 1, n - done[0].frame))] : undefined;
+  }
+  function runFrame() {
+    if (target === null) target = t;
+    target += FRAME;
+    if (t < target) runUntil(target);
+    return frameAt(Math.floor(target / FRAME) - 1);
+  }
+
+  const b64 = s => typeof Buffer !== 'undefined' ? new Uint8Array(Buffer.from(s, 'base64')) : Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  {
+    const s = o.data;
+    M.set(b64(s.ram)); colour.set(b64(s.colour).subarray(0, 0x400));
+    M[0] = s.cpu.pdir; M[1] = s.cpu.pdata;
+    for (let r = 0; r < 0x40; r++) vic[r] = s.vic[r];
+    cmp = s.cmp; latch = s.latch; enable = s.enable;
+    pra = s.pra; ddra = s.ddra; ddrb = s.ddrb; pra2 = s.pra2; ddra2 = s.ddra2;
+    t = s.cpu.cycles; lastLine = s.lastLine;
+    irqsOn = !(s.cpu.p & 4);
+    frameIdx = Math.floor(t / FRAME);
+    vm.at(-1, [], 0);
+    begin();
+    it = P.main();
+  }
+  return {
+    M, colour, vic, sidw, input, KEY, P,
+    get t() { return t; }, get frame() { return frameIdx; },
+    get shown() { return target === null ? frameIdx - 1 : Math.floor(target / FRAME) - 1; },
+    runFrame, runUntil, frameAt, lastFrame: () => (target === null ? done[done.length - 1] : frameAt(Math.floor(target / FRAME) - 1)),
+    onSid: f => sidListeners.push(f),
+  };
+}
+root.UridiumPage = { create, LINE, LINES, FRAME, KEY };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/page/scene.js */
+// The scenes on the site's pages: the port (port/src) on the Play page's machine (runtime.js), set
+// down in the middle of a game, so that each page stages one rule with the game's own ships, map and
+// sounds. It runs in the browser and in node (../../test_scenes.js, which holds what the pages
+// promise). Nothing here is a rule of the game: a scene chooses where the game starts, moves the
+// stick, and looks.
+//
+//   const rt = UridiumScene.boot(ram, o)          the machine, run up to where the scene starts
+//     ram      the listing's memory (C64.load)
+//     level    the Dreadnought, 1 to 15 (0: the title's message, flown over like a Dreadnought)
+//     launch   true to start with the transporter; otherwise the Manta is already out of it
+//     program  a generator function (P, M, N) run in place of play_loop, for a scene that is not play
+//     takeoff  true to start as the take-off does, after a landing and the bonuses
+//     safe     true for a Manta that cannot be lost; rt.struck counts what would have ended it
+//     setup    f(M, N, P, rt) once play is about to start
+//     seed     of the noise voice, so that a scene can be the same every time
+//   UridiumScene.place(rt, pos, way, speed)       the Manta elsewhere on the map
+//   rt.stick(bits)                                the joystick: UP DOWN LEFT RIGHT FIRE, or'd
+//   UridiumScene.sprites(rt)                      the eight sprites as the video chip has them
+//   UridiumScene.steer(rt, y)                     the bits that take the Manta to height y
+//   new UridiumScene.Ship(rt)                     the whole Dreadnought as a picture, kept up to date
+//   UridiumScene.mount(o)                         a scene on a page: see there
+(function (root) {
+'use strict';
+const N = root.UridiumNames, UP = 1, DOWN = 2, LEFT = 4, RIGHT = 8, FIRE = 16;
+const FRAME = 312 * 63, FRAME_MS = 1000 * FRAME / 985248;
+
+// The listing's memory is a moment of play. The blocks the start-up moved are put back where the
+// load had them, as port/test/lib.js does, so that the port starts at the game's first instruction.
+function load(play) {
+  const ram = play.slice();
+  const back = (from, to, n) => ram.set(play.subarray(from, from + n), to);
+  back(0xE000, 0x8000, 0x2000); back(0xC000, 0xA000, 0x1000);
+  back(0xD200, 0x7C00, 0x200); back(0xD400, 0x5C00, 0xC00);
+  back(0xA600, 0x4800, 0x400); back(0xAA00, 0x7400, 0x400);
+  for (let c = 0; c < 128; c++) for (let y = 0; y < 8; y++) ram[0x7000 + 8 * c + y] = play[(y < 4 ? 0x7000 : 0x7400) + 8 * c + 2 * (y & 3)];
+  ram[0x3FB0] = 0; ram[0x0F5F] = 0x80;
+  ram.fill(0, 0x02, 0x900); ram.fill(0, 0xC000, 0x10000);
+  return ram;
+}
+
+// memory as runtime.js takes it
+function text(bytes) { let s = ''; for (let i = 0; i < bytes.length; i += 4096) s += String.fromCharCode(...bytes.subarray(i, i + 4096)); return btoa(s); }
+
+function boot(ram, o = {}) {
+  const vic = new Uint8Array(0x40);
+  vic[0x11] = 0x1B; vic[0x16] = 0xC8; vic[0x18] = 0x15;
+  const rt = root.UridiumPage.create({ seed: o.seed || 1 + Math.floor(Math.random() * 1e6), data: {
+    ram: text(load(ram)), colour: text(new Uint8Array(0x400)), vic, cmp: 0, latch: 0, enable: 0, pra: 0x7F, ddra: 0xFF, ddrb: 0, pra2: 0x3F, ddra2: 0x3F,
+    lastLine: -1, cpu: { pdir: 0x2F, pdata: 0x37, p: 4, cycles: 0 } } });
+  const { P, M } = rt, was = {};
+  // a routine that stands in for one of the game's until the scene has started
+  const instead = (name, f) => { was[name] = P[name]; P[name] = f; };
+  rt.stick = bits => { rt.input.joy = 0x1F & ~bits; };
+  rt.struck = 0; rt.ready = false;
+  if (o.title) {
+    let next = 0, want = null, leave = false;
+    const round = (name, from) => {
+      const run = P[name];
+      P[name] = function* () {
+        const n = from === 0 ? next : from;
+        next = (n + 1) % 4 === 3 ? 0 : name === 'title_page' ? 2 : n;
+        if (want !== null && want !== n) { M[N.fire] = 1; return; }
+        want = null; rt.screen = n;
+        for (const x of run()) { if (leave) { leave = false; next = 0; throw P.jump('title'); } yield x; }
+        rt.screen = -1;
+      };
+    };
+    round('title_page', 0); round('message_page', 1); round('demo', 3);
+    rt.screen = 0; rt.go = n => { want = n; if (rt.screen >= 0) leave = true; };
+    rt.ready = true;
+    for (let n = 0; n < 30; n++) rt.runFrame();
+    return rt;
+  }
+  instead('title_page', function* () { M[N.fire] = 0; });          // straight past the title
+  instead('new_game', () => {
+    const lv = o.level === undefined ? 1 : o.level;
+    M[N.player_template + 6] = M[N.player_template + 7] = lv;      // the level and the next one
+    was.new_game();
+  });
+  instead('frame_tick', function* () { M[N.fire] = 0; });
+  if (!o.launch) instead('launch_sequence', function* () {          // its records, and where it leaves the Manta
+    const record = i => P.sprite_from_record(M[N.launch_rec_lo + i] | M[N.launch_rec_hi + i] << 8);
+    for (const i of [7, 6, 5, 4, 3, 2, 1, 0, 8]) record(i);
+    M[N.spr_num] = 6; P.sprite_get(); M[N.spr_x] = 0xAA; P.sprite_put();
+    P.io.vicWrite(0x15, 0x40); record(9); P.io.vicWrite(0x25, M[N.manta_mc]);
+  });
+  const started = () => {
+    if (rt.ready) return;
+    rt.ready = true;
+    for (const k of Object.keys(was)) P[k] = was[k];
+    if (o.setup) o.setup(M, N, P, rt);
+  };
+  const play = P.play_loop;
+  if (o.launch) { const l = P.launch_sequence; P.launch_sequence = function* () { P.launch_sequence = l; started(); yield* l(); }; }
+  if (o.takeoff) {
+    instead('delay', function* () {}); instead('count_bonus', function* () {});
+    instead('fuel_rod_chamber', function* () { M[N.countdown] = 9; M[N.rod_bonus] = M[N.level]; });
+    instead('random_heights', () => {
+      was.random_heights();
+      let c = 0; while (c < 0x200 && ![...Array(17).keys()].some(r => M[0x8200 + r * 0x200 + c] === 0x6F)) c++;
+      place(rt, 3123 + 8 * (c - 408), 1, 0); M[N.manta_height] = 4;   // over the runway, as in the take-off recorded on Zinc
+      started();
+    });
+    P.play_loop = function* () { P.play_loop = play; M[N.landing] = 0x80; yield* P.dreadnought_destruct(); M[N.manta_lost] = 0; };
+  } else P.play_loop = function* () { started(); yield* (o.program ? o.program(P, M, N) : play()); };
+  if (o.safe) {
+    const look = P.landing_check;
+    P.landing_check = () => { if (M[N.manta_lost]) { rt.struck++; M[N.manta_lost] = 0; } look(); };
+  }
+  for (let n = 0; !rt.ready; n++) { if (n > 3000) throw new Error('the scene did not start'); rt.runFrame(); }
+  return rt;
+}
+
+// The Manta over the map with its picture's left edge at pos: way 1 flies right, -1 left, at speed pixels a frame
+function place(rt, pos, way, speed) {
+  const { M } = rt;
+  M[N.map_pos] = pos; M[N.map_pos_hi] = pos >> 8;
+  M[N.manta_state] = way > 0 ? 1 : 5; M[N.manta_frame] = way > 0 ? 0x41 : 0x59;
+  M[N.speed] = -way * speed; M[N.speed_size] = speed; M[N.speed_frac] = way > 0 ? 0 : 0xFF;
+  M[N.push] = M[N.manta_request] = M[N.anim_climbs] = M[N.manta_vy] = 0; M[N.manta_height] = 0x10;
+}
+function steer(rt, y) {
+  const d = y - rt.M[N.manta_y], v = rt.M[N.manta_vy] << 24 >> 24;
+  return d > 3 + v ? DOWN : d < v - 3 ? UP : 0;
+}
+// where the picture stands on the map, in pixels: its left edge over the map's, and the fine scroll
+const mapX = M => ((M[N.map_pos] | M[N.map_pos_hi] << 8) + 7 >> 3) * 8 - M[N.fine_scroll];
+function sprites(rt) {
+  const { vic, M } = rt, s = [];
+  for (let i = 0; i < 8; i++) {
+    const x = vic[2 * i] | (vic[0x10] >> i & 1) << 8;
+    s.push({ i, on: vic[0x15] >> i & 1, x, y: vic[2 * i + 1], sx: (x > 0x170 ? x - 512 : x) - 24, py: vic[2 * i + 1] - 98,
+      shape: M[0x4BF8 + i], colour: vic[0x27 + i] & 15, mc: vic[0x1C] >> i & 1, wide: vic[0x1D] >> i & 1, tall: vic[0x17] >> i & 1,
+      state: i < 6 ? M[N.enemy_state + i] & 14 : 0 });
+  }
+  return s;
+}
+// one sprite at x, y of a canvas, s pixels to a C64 pixel
+function drawSprite(ctx, rt, q, x, y, s, colour) {
+  const C64 = root.C64, d = rt.M.subarray(0x4000 + 64 * q.shape, 0x4000 + 64 * q.shape + 63), P = C64.PAL;
+  const c = colour || P[q.colour];
+  if (q.mc) C64.drawSpriteMC(ctx, d, x, y, s, c, P[rt.vic[0x25] & 15], P[rt.vic[0x26] & 15], q.wide + 1, q.tall + 1);
+  else C64.drawSprite(ctx, d, x, y, s, c, q.wide + 1, q.tall + 1);
+}
+
+// The whole Dreadnought, 512 characters by 17, a canvas pixel to a C64 pixel, from the game's map.
+// update() draws only the characters that have changed. clear leaves space transparent.
+class Ship {
+  constructor(rt, o = {}) {
+    this.rt = rt; this.clear = !!o.clear;
+    this.canvas = root.document.createElement('canvas'); this.canvas.width = 4096; this.canvas.height = 136;
+    this.ctx = this.canvas.getContext('2d'); this.cell = this.ctx.createImageData(8, 8);
+    this.seen = new Int32Array(17 * 512).fill(-1);
+    this.rgb = root.C64.PAL.map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)));
+  }
+  update() {
+    const { M, vic } = this.rt, port = new Map();
+    if (!(M[N.ports] & 0x80)) for (let k = 0; k <= M[N.ports]; k++)
+      if (!(M[N.port_screen_col + k] & 0x80)) port.set((M[N.port_row + k] - 6) * 512 + (M[N.port_col_hi + k] << 8 | M[N.port_col + k]), M[N.port_colour_now]);
+    for (let i = 0; i < 17 * 512; i++) {
+      const code = M[0x8200 + i], col = port.has(i) ? port.get(i) & 15 : M[N.map_colour] & 15, key = code < 0x20 ? -2 : code << 4 | col;
+      if (key === this.seen[i] && key >= 0) continue;
+      this.seen[i] = key;
+      this.glyph(code, col, vic);
+      this.ctx.putImageData(this.cell, (i & 511) * 8, (i >> 9) * 8);
+    }
+  }
+  glyph(code, col, vic) {
+    const { M } = this.rt, d = this.cell.data, bg = M[N.playfield_bg] & 15, set = [bg, vic[0x22] & 15, vic[0x23] & 15, col & 7];
+    for (let y = 0; y < 8; y++) {
+      const b = M[0x7800 + 8 * code + y];
+      for (let x = 0; x < 8; x++) {
+        const v = col & 8 ? set[b >> (6 - (x & 6)) & 3] : b >> (7 - x) & 1 ? col & 7 : bg, o = (y * 8 + x) * 4, c = this.rgb[v];
+        d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = this.clear && code === 0x20 ? 0 : 255;
+      }
+    }
+  }
+}
+
+// The picture's three character layers apart, each 320 by 136 and clear where it has nothing: the
+// stars, the Dreadnought, and the shots drawn into it.
+function layers(rt) {
+  const { M, vic } = rt, l = rt.layers = rt.layers || ['stars', 'hull', 'shots'].map(() => {
+    const c = root.document.createElement('canvas'); c.width = 320; c.height = 136;
+    const x = c.getContext('2d'); return { c, x, d: x.createImageData(320, 136) };
+  });
+  for (const q of l) q.d.data.fill(0);
+  rt.rgb = rt.rgb || root.C64.PAL.map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)));
+  const bg = M[N.playfield_bg] & 15, set = [bg, vic[0x22] & 15, vic[0x23] & 15, 0], fine = M[N.fine_scroll] & 7;
+  for (let r = 0; r < 17; r++) for (let c = 0; c < 39; c++) {
+    const at = 0xF0 + r * 40 + c, code = M[0x4800 + at], col = rt.colour[at] & 15;
+    if (code === 0x20) continue;
+    const star = !(col & 8) && (code === 0x42 || code === 0x43), q = l[star ? 0 : code < 0x20 ? 2 : 1].d.data;
+    set[3] = col & 7;
+    for (let y = 0; y < 8; y++) {
+      const b = M[0x7800 + 8 * code + y];
+      for (let x = 0; x < 8; x++) {
+        const px = c * 8 + fine + x; if (px > 319) continue;
+        const v = col & 8 ? set[b >> (6 - (x & 6)) & 3] : b >> (7 - x) & 1 ? col & 7 : bg;
+        if (star && v !== bg) continue;
+        const o = ((r * 8 + y) * 320 + px) * 4, k = rt.rgb[v];
+        q[o] = k[0]; q[o + 1] = k[1]; q[o + 2] = k[2]; q[o + 3] = 255;
+      }
+    }
+  }
+  return l.map(q => { q.x.putImageData(q.d, 0, 0); return q.c; });
+}
+
+// A scene on a page. o:
+//   canvas, plate   the canvas, and the panel round it that holds the switches it looks for:
+//                   [data-act=pause], [data-act=slow], [data-sound] (off until its button is pressed)
+//   ram             the listing's memory
+//   boot            what boot() takes, or a function that gives it, asked for again at each start
+//   view            { x, y, w, h } of the game's picture (384 by 272) and scale; or null: draw() draws all
+//   extra           rows of the canvas below that picture, for draw() to fill
+//   slow            true to start in slow motion
+//   picture         true to have s.pic, the whole picture, though view is null
+//   each(s)         before each frame of the game's time: move the stick
+//   after(s)        after it: look at what happened
+//   draw(ctx, s)    over the picture, once for each picture shown
+//   steer           true to let the reader fly: s.held has the bits of the pointer and the keys
+//   aim             with view null: f(x, y), a place on the canvas (0 to 1 each way) as [x, y] in the
+//                   playfield's pixels
+// s: { rt, M, N, frame (since the start), held, restart(), paused, slow }. It runs only while it can be seen.
+const PLAYFIELD = { x: 32, y: 83, w: 320, h: 136 };
+function mount(o) {
+  const cv = o.canvas, ctx = cv.getContext('2d'), plate = o.plate || cv.closest('.plate'), C64 = root.C64;
+  const view = o.view === undefined ? Object.assign({ scale: 2 }, PLAYFIELD) : o.view;
+  const pic = root.document.createElement('canvas'); pic.width = 384; pic.height = 272;
+  const pctx = pic.getContext('2d'), img = pctx.createImageData(384, 272), px = new Uint32Array(img.data.buffer);
+  const rgb = C64.PAL.map(h => 0xFF000000 | parseInt(h.substr(5, 2), 16) << 16 | parseInt(h.substr(3, 2), 16) << 8 | parseInt(h.substr(1, 2), 16));
+  if (view) { cv.width = view.w * view.scale; cv.height = view.h * view.scale + (o.extra || 0); }
+  const still = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const s = { rt: null, N, frame: 0, held: 0, paused: still, slow: !!o.slow, seen: false, canvas: cv, ctx, pic, view };
+  let acc = 0, last = 0, picture = null, asked = 0;
+  const sound = speaker(s);
+  s.restart = () => {
+    s.rt = boot(o.ram, typeof o.boot === 'function' ? o.boot(s) : o.boot);
+    s.M = s.rt.M; s.frame = 0; acc = 0;
+    if (o.start) o.start(s);
+    sound.attach();
+    step(); show();
+  };
+  function step() {
+    const rt = s.rt;
+    if (o.each) o.each(s); else if (o.steer) rt.stick(s.held);
+    picture = rt.runFrame(); s.frame++;
+    if (o.after) o.after(s);
+    if (s.rt === rt) sound.frame();
+  }
+  function show() {
+    if (view || o.picture) {
+      const p = C64.renderFrame(picture).px;
+      for (let i = 0; i < p.length; i++) px[i] = rgb[p[i]];
+      pctx.putImageData(img, 0, 0);
+      ctx.imageSmoothingEnabled = false;
+      if (view) ctx.drawImage(pic, view.x, view.y, view.w, view.h, 0, 0, view.w * view.scale, view.h * view.scale);
+    }
+    if (o.draw) o.draw(ctx, s);
+  }
+  s.show = () => { if (s.rt) show(); };
+  s.step = n => { for (let i = 0; i < (n || 1); i++) step(); show(); };
+  function tick(now) {
+    asked = 0;
+    if (!s.seen) { last = 0; return; }
+    if (!s.rt) s.restart();
+    if (!s.paused) {
+      acc += Math.min(200, now - (last || now)); last = now;
+      const ms = FRAME_MS * (s.slow ? 8 : 1);
+      let n = 0;
+      while (acc >= ms && n < 8) { acc -= ms; n++; step(); }
+      if (n === 8) acc = 0;
+      if (n) show();
+    } else last = now;
+    want();
+  }
+  function want() { if (!asked && s.seen && !(s.paused && s.rt)) asked = root.requestAnimationFrame(tick); }
+  const button = act => plate && plate.querySelector('[data-act=' + act + ']');
+  const pause = button('pause'), slow = button('slow');
+  s.pause = on => {
+    s.paused = on; last = 0;
+    if (pause) pause.textContent = on ? 'Play' : 'Pause';
+    sound.hold(); want();
+  };
+  if (pause) { pause.addEventListener('click', () => s.pause(!s.paused)); pause.textContent = s.paused ? 'Play' : 'Pause'; }
+  if (slow) slow.addEventListener('click', () => { s.slow = !s.slow; slow.setAttribute('aria-pressed', String(s.slow)); sound.hold(); });
+  const sw = plate && plate.querySelector('[data-sound]');
+  if (sw && root.Sound) root.Sound.attach(sw, sound.set, { widget: true });
+  s.aim = o.aim;
+  if (o.steer) hands(s);
+  new root.IntersectionObserver(es => {
+    s.seen = es[es.length - 1].isIntersecting; last = 0; sound.hold(); want();
+  }, { threshold: 0.15 }).observe(cv);
+  return s;
+}
+
+// The reader's hand on the stick: the pointer held on the picture pulls the Manta towards it, and
+// the arrow keys and Space work while the picture has the focus.
+function hands(s) {
+  const cv = s.canvas, keys = new Set(), KEYS = { ArrowUp: UP, ArrowDown: DOWN, ArrowLeft: LEFT, ArrowRight: RIGHT, Space: FIRE };
+  let at = null;
+  cv.tabIndex = 0; cv.style.touchAction = 'none'; cv.style.cursor = 'crosshair';
+  s.pressed = 0;                                   // what a page's own buttons hold down
+  const place = e => { const r = cv.getBoundingClientRect(); at = [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); place(e); if (s.paused) s.pause(false); });
+  cv.addEventListener('pointermove', e => { if (at) place(e); });
+  for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, () => { at = null; });
+  cv.addEventListener('keydown', e => { const k = KEYS[e.code]; if (k && !e.metaKey && !e.ctrlKey && !e.altKey) { keys.add(k); e.preventDefault(); } });
+  cv.addEventListener('keyup', e => { const k = KEYS[e.code]; if (k) { keys.delete(k); e.preventDefault(); } });
+  cv.addEventListener('blur', () => keys.clear());
+  Object.defineProperty(s, 'touched', { get: () => !!at || keys.size > 0 || s.pressed > 0 });
+  Object.defineProperty(s, 'held', { set() {}, get() {
+    let bits = s.pressed;
+    for (const k of keys) bits |= k;
+    if (at && s.rt) {
+      const v = s.view, [x, y] = v ? [v.x + at[0] * cv.width / v.scale - 32, v.y + at[1] * cv.height / v.scale - 83] : s.aim(at[0], at[1]);
+      const m = sprites(s.rt)[6];
+      bits |= steer(s.rt, Math.max(98, Math.min(215, y + 98 - 10)));
+      if (Math.abs(x - m.sx - 12) > 40) bits |= x > m.sx + 12 ? RIGHT : LEFT;
+    }
+    return bits;
+  } });
+}
+
+// The scene's sound, off until its switch is pressed: each frame's writes to the sound chip go to
+// the site's live queue in slices of two raster lines, as on the Play tab.
+function speaker(s) {
+  const SLICES = 156, SLICE = FRAME / SLICES, empty = () => Array.from({ length: SLICES }, () => []);
+  let host = null, on = false, pending = new Map(), sent = 0;
+  const api = {
+    attach() {
+      pending.clear(); sent = s.rt.shown + 1;
+      const rt = s.rt;
+      rt.onSid((r, v, t) => {
+        if (!on || rt !== s.rt) return;
+        const at = Math.floor(t / FRAME), f = Math.max(sent, at);
+        let w = pending.get(f); if (!w) pending.set(f, w = empty());
+        w[f === at ? Math.floor(t % FRAME / SLICE) : 0].push(r, v);
+      });
+      if (on && host) host.push([registers()]);
+    },
+    async set(want) {
+      if (want && !on) { pending.clear(); sent = s.rt ? s.rt.shown + 1 : 0; }
+      on = want;
+      if (on && !host) {
+        try { host = await root.C64Sid.host({ live: true, gain: 0.5, period: SLICE }); host.push([registers()]); } catch (e) { on = false; }
+      }
+      api.hold();
+      return on;
+    },
+    frame() {
+      if (!on || !host || s.slow) { pending.clear(); sent = s.rt.shown + 1; return; }
+      for (; sent <= s.rt.shown; sent++) { host.push(pending.get(sent) || empty()); pending.delete(sent); }
+    },
+    hold() { if (host) { if (on && s.seen && !s.paused && !s.slow) host.ctx.resume(); else host.ctx.suspend(); } },
+  };
+  const registers = () => (s.rt ? Array.from(s.rt.sidw.subarray(0, 25)).reduce((a, v, i) => (a.push(i, v), a), []) : []);
+  return api;
+}
+
+root.UridiumScene = { boot, load, place, steer, sprites, drawSprite, mapX, layers, Ship, mount, UP, DOWN, LEFT, RIGHT, FIRE, PLAYFIELD, FRAME_MS };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const say = (id, t) => { const e = $(id); if (e) e.insertAdjacentHTML('afterend', '<p class="ur-msg">' + t + '</p>'); };
+const NAMES = ['Message', 'Zinc', 'Lead', 'Copper', 'Silver', 'Iron', 'Gold', 'Platinum', 'Tungsten', 'Iridon', 'Kallisto', 'Tri-alloy', 'Quadmium', 'Ergonite', 'Galactium', 'Uridium'];
+if (typeof C64 === 'undefined' || typeof UridiumScene === 'undefined') { say('ur-j', 'This needs the site’s scripts: open the page from the built site.'); return; }
+const S = UridiumScene, N = UridiumNames, P = C64.PAL;
+const { UP, DOWN, LEFT, RIGHT, FIRE } = S;
+const label = (ctx, t, x, y, colour, size) => {
+  size = (size || 20) * Math.max(1, Math.min(2.1, ctx.canvas.width / (ctx.canvas.clientWidth || 960) * 0.8));   // still to be read on a phone
+  ctx.font = '700 ' + size + 'px Lato,system-ui,sans-serif'; ctx.lineWidth = 5; ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.strokeText(t, x, y); ctx.fillStyle = colour; ctx.fillText(t, x, y);
+};
+// a button that moves the stick for a few frames
+const holds = (id, s, bits, frames) => $(id).addEventListener('click', () => { s.tap = { bits, left: frames || 4 }; if (s.paused) s.pause(false); });
+const tapped = s => { if (!s.tap) return 0; const b = s.tap.bits; if (--s.tap.left <= 0) s.tap = null; return b; };
+// to and fro along the Dreadnought between two places of the map, until the reader takes the stick
+const patrol = (s, y, from, to) => {
+  const at = S.mapX(s.M) >> 3;
+  if (s.way === undefined) s.way = 1;
+  if (at > to) s.way = -1; else if (at < from) s.way = 1;
+  return (s.touched ? s.held : S.steer(s.rt, y) | (s.way > 0 ? RIGHT : LEFT)) | tapped(s);
+};
+const choose = (sel, f) => { const bs = [...document.querySelectorAll(sel)]; for (const b of bs) b.addEventListener('click', () => { for (const c of bs) c.classList.toggle('on', c === b); f(b); }); };
+
+C64.load('listing.json').then(L => {
+  const ram = L.ram;
+  // ---------------------------------------------------------------- the moves
+  {
+    // each move: how long it takes, and the stick f frames into it
+    const level = s => (s.M[N.manta_state] & 3) === 1, busy = s => (s.M[N.manta_state] & 0x80) !== 0;
+    const MOVES = {
+      height: { t: 150, say: 'Up and down climb and dive.', stick: (s, f) => f < 16 ? UP : f < 42 ? 0 : f < 70 ? DOWN : f < 95 ? 0 : f < 109 ? UP : 0 },
+      speed: { t: 190, say: 'The stick pushes. The Manta keeps its speed when you let go.', stick: (s, f) => f < 60 ? RIGHT : f < 95 ? 0 : s.M[N.speed_size] > 3 && f < 160 ? LEFT : 0 },
+      turn: { t: 230, say: 'Slowed below 2 pixels a frame, the Manta turns round.', stick: (s, f) => f < 15 ? 0 : f < 110 ? LEFT : f < 125 ? 0 : RIGHT },
+      roll: { t: 210, say: 'Hold fire, then push up or down: the Manta rolls on its edge.', stick: (s, f) => f < 12 ? 0 : f < 21 ? FIRE : f < 60 ? (level(s) && !busy(s) ? FIRE | UP : FIRE) : f < 120 ? 0 : f < 129 ? FIRE : f < 165 ? (!level(s) && !busy(s) ? FIRE | DOWN : FIRE) : 0 },
+      fire: { t: 160, say: 'Two shots when you press, and two more when you let go.', stick: (s, f) => f % 50 >= 12 && f % 50 < 18 ? FIRE : 0 },
+    }, ORDER = Object.keys(MOVES);
+    let how = 'auto', turn = 0, bits = 0;
+    const s = S.mount({ canvas: $('ur-j'), ram, steer: true, view: { x: 72, y: 83, w: 240, h: 112, scale: 4 },
+      boot: { level: 1, safe: true, setup(M, N, P, rt) { P.wave_control = P.spawn_mine = () => {}; S.place(rt, 1500, 1, 4); M[N.manta_y] = 146; } },
+      start(s) { s.move = how === 'auto' ? ORDER[turn++ % ORDER.length] : how; s.at = 0; s.mine = 0; },
+      each(s) {
+        if (s.touched) { s.mine = 100; bits = s.held; } else if (s.mine > 0) { bits = 0; s.mine--; if (!s.mine) return s.restart(); } else bits = MOVES[s.move].stick(s, s.at++);
+        s.rt.stick(bits);
+        if (!s.mine && s.at > MOVES[s.move].t) s.restart();
+      },
+      draw(ctx, s) {
+        const w = 960, h = 448, x = w - 92, y = h - 92, lean = [(bits & RIGHT ? 1 : 0) - (bits & LEFT ? 1 : 0), (bits & DOWN ? 1 : 0) - (bits & UP ? 1 : 0)];
+        ctx.fillStyle = 'rgba(16,19,26,.82)'; ctx.fillRect(w - 176, h - 176, 168, 168);
+        ctx.fillStyle = '#39404f'; ctx.beginPath(); ctx.arc(x, y, 58, 0, 7); ctx.fill();
+        ctx.strokeStyle = '#8b93a6'; ctx.lineWidth = 16; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + lean[0] * 34, y + lean[1] * 34); ctx.stroke();
+        ctx.fillStyle = '#d04a3a'; ctx.beginPath(); ctx.arc(x + lean[0] * 34, y + lean[1] * 34, 23, 0, 7); ctx.fill();
+        ctx.fillStyle = bits & FIRE ? '#ffd400' : '#6b5a1c'; ctx.beginPath(); ctx.arc(w - 150, h - 150, 15, 0, 7); ctx.fill();
+        const v = s.M[N.speed] << 24 >> 24; ctx.fillStyle = 'rgba(16,19,26,.82)'; ctx.fillRect(16, h - 44, 290, 30);
+        ctx.fillStyle = '#4b5468'; ctx.fillRect(160, h - 40, 2, 22); ctx.fillStyle = '#7bd0ff'; ctx.fillRect(v > 0 ? 160 - v * 17 : 162, h - 36, Math.abs(v) * 17, 14);
+        label(ctx, 'speed ' + Math.abs(v), v > 0 ? 176 : 60, h - 22, '#e9e7e1', 16);
+        const t = s.mine ? 'You have the stick.' : MOVES[s.move].say; if ($('ur-jout').textContent !== t) $('ur-jout').textContent = t;
+      } });
+    choose('[data-move]', b => { how = b.dataset.move; turn = 0; s.mine = 0; s.restart(); if (s.paused) s.pause(false); });
+  }
+
+  // a key of the C64 held for some frames: s.key = { names, left }
+  const keyed = s => { if (s.key && --s.key.left < 0) s.key = null; s.rt.input.keys = new Set(s.key ? s.key.names : []); };
+  const keys = (plate, s, frames, f) => { for (const b of plate.querySelectorAll('[data-key]')) b.addEventListener('click', () => { s.key = { names: b.dataset.key.split('+'), left: frames }; if (s.paused) s.pause(false); if (f) f(b.textContent); }); };
+  const SCREEN = { x: 32, y: 35, w: 320, h: 200, scale: 3 };
+
+  // ---------------------------------------------------------------- the title's round
+  {
+    const bs = [...document.querySelectorAll('[data-go]')];
+    const s = S.mount({ canvas: $('ur-t'), ram, steer: true, view: SCREEN, boot: { title: true },
+      each(s) { s.rt.stick(s.held | tapped(s)); },
+      after(s) { const n = s.M[N.game_mode] >= 2 ? -1 : s.rt.screen; if (n !== s.was) { s.was = n; for (const b of bs) b.classList.toggle('on', +b.dataset.go === n); } } });
+    for (const b of bs) b.addEventListener('click', () => { if (!s.rt || s.M[N.game_mode] >= 2 || s.rt.screen < 0) s.restart(); s.rt.go(+b.dataset.go); if (s.paused) s.pause(false); });
+    holds('ur-tfire', s, FIRE, 14);
+  }
+
+  // ---------------------------------------------------------------- the title keys
+  {
+    const SAY = { F1: 'One player.', F2: 'Two players, one joystick.', F3: 'Two players, a joystick each.', F5: 'Louder.', F6: 'Quieter.', F7: 'Colour.', F8: 'Black and white.' };
+    const s = S.mount({ canvas: $('ur-q'), ram, view: SCREEN, boot: { title: true },
+      each(s) { s.rt.stick(0); keyed(s); if (s.rt.screen > 0) s.rt.go(0); } });
+    keys($('ur-q').closest('.plate'), s, 12, k => { $('ur-qout').textContent = k + ': ' + SAY[k]; });
+  }
+
+  // ---------------------------------------------------------------- the pause
+  {
+    let away = 0;
+    const s = S.mount({ canvas: $('ur-p'), ram, steer: true, view: SCREEN,
+      boot: { level: 3, safe: true, setup(M, N, P, rt) { P.landing_check = () => { M[N.manta_lost] = 0; }; S.place(rt, 700, 1, 4); } },
+      start() { away = 0; },
+      each(s) {
+        const M = s.M; keyed(s);
+        if (M[N.game_mode] === 2 && M[N.wave_index] > 6) M[N.wave_index] = 0;
+        s.rt.stick(M[N.game_mode] === 2 ? patrol(s, 150 + 34 * Math.sin(s.frame / 50), 70, 430) : tapped(s));
+        if (M[N.game_mode] < 2 && ++away > 260) s.restart();
+      } });
+    keys($('ur-p').closest('.plate'), s, 12);
+    holds('ur-pfire', s, FIRE, 6);
+  }
+}).catch(e => { say('ur-j', 'The page could not start: ' + e.message); console.error(e); });
+})();
+
+</script>

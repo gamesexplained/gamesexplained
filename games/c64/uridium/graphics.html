@@ -72,6 +72,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .gx-cv{display:block;max-width:100%;height:auto;image-rendering:pixelated}
 .gx-out{font-family:var(--fm);font-size:13px;color:var(--ink-soft);margin:10px 0 0;min-height:1.4em}
 @media (max-width:700px){.gx-stat{margin-left:0;width:100%}}
+#gx-say{font-size:16px;width:13em;padding:4px 6px}
 </style>
 <style>.ur-l-cv{width:100%;max-width:768px;image-rendering:pixelated;display:block;background:#000;border-radius:6px}.ur-l-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0;font-family:var(--fm);font-size:13px}.ur-l-bar button{padding:5px 10px}</style>
 <!-- tabs -->
@@ -84,34 +85,34 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 
 <section id="sprites">
   <p class="fig">01 · Everything that moves</p>
-  <h2 class="t">Every sprite, moved by the game's own code</h2>
-  <p class="lede">Each picture here is placed, coloured and stepped by the game's own routines, run over the listing's memory a frame at a time, a fiftieth of a second, in the colours of the Dreadnought chosen below.</p>
+  <h2 class="t">Everything that flies, moving as it does in the game</h2>
+  <p class="lede">The Manta, the transporter, the fighters, their bullets, the mines, and the explosions, at the game's speed and in the colours of the Dreadnought you choose.</p>
   <div class="plate">
     <div class="gx-bar">
       <button type="button" id="gx-run">Pause</button>
       <label class="gx-lab" for="gx-lv">Dreadnought</label> <select id="gx-lv"></select>
       <span class="gx-stat" id="gx-stat"></span>
     </div>
-    <p class="gx-miss" id="gx-wait">The sprites are drawn by the game's own code in the built site.</p>
+    <p class="gx-miss" id="gx-wait">The sprites are being drawn.</p>
     <div class="gx-group">
       <h3>The Manta and its shadow</h3>
-      <p>The Manta has 46 frames: a roll facing right (<code>$40</code>-<code>$4F</code>), a roll facing left (<code>$50</code>-<code>$5F</code>) and the end-on frames of a half-loop (<code>$60</code>-<code>$6D</code>). <code>manta_animate</code> plays its twelve manoeuvres from the tables at <code>$31E2</code>, a frame every other game frame; here they play in turn. The shadow is sprite 7, the Manta's frame plus <code>$30</code> in dark grey, moved right by the Manta's height and down by half of it, so it drops away as a half-loop climbs.</p>
+      <p>The Manta has 46 shapes: a roll facing right (<code>$40</code>-<code>$4F</code>), a roll facing left (<code>$50</code>-<code>$5F</code>) and the end-on frames of a half-loop (<code>$60</code>-<code>$6D</code>). <code>manta_animate</code> plays its twelve manoeuvres from the tables at <code>$31E2</code>, a new shape every other frame; here they play in turn. The shadow is sprite 7, the Manta's frame plus <code>$30</code> in dark grey, moved right by the Manta's height and down by half of it, so it drops away as a half-loop climbs.</p>
       <div class="gx-tiles" id="gx-manta"></div>
       <p>The shadows' shapes are not in the game's file. <code>thicken_shapes</code> builds all 46 from the Manta's frames at every restart: any pair of pixels with one bit set gets both, which turns the multicolour Manta into a solid hires outline.</p>
     </div>
     <div class="gx-group">
       <h3>The launch</h3>
-      <p>Before each life the Manta turns through its right-facing roll, one frame a frame, until fire is pressed or 65 frames have passed (<code>$0CB4</code>). Then <code>launch_sequence</code> puts up the transporter, six multicolour pieces in two rows, with a door of bars at its front. The door opens a shape every three frames, then the Manta takes its place and slides out a pixel every two frames, and the transporter falls away to the left, faster as it goes.</p>
+      <p>Before each life the Manta turns through its right-facing roll, a new shape in every frame, until fire is pressed or 65 frames have passed (<code>start_life</code>). Then <code>launch_sequence</code> puts up the transporter, six multicolour pieces in two rows, with a door of bars at its front. The door opens a shape every three frames, then the Manta takes its place and slides out a pixel every two frames, and the transporter falls away to the left, faster as it goes.</p>
       <div class="gx-tiles" id="gx-launch"></div>
     </div>
     <div class="gx-group">
       <h3>The fighters</h3>
-      <p>Sixteen types, each stored twice, facing each way (<code>$A0</code>-<code>$AF</code> and <code>$B0</code>-<code>$BF</code>). A wave takes its shape once, when it starts: <code>$A0</code> or <code>$B0</code> plus its type, by the sign of the Manta's speed at that moment (<code>$1B49</code>), and its fighters never change it, so they are not animated. Every fighter is multicolour, in the level's fighter colour with the Manta's two shared colours.</p>
+      <p>Sixteen types, each stored twice, facing each way (<code>$A0</code>-<code>$AF</code> and <code>$B0</code>-<code>$BF</code>). A wave takes its shape once, when it starts: <code>$A0</code> or <code>$B0</code> plus its type, by the direction in which the wave flies (<code>new_wave</code>), and its fighters never change it, so they are not animated. Every fighter is multicolour, in the level's fighter colour with the Manta's two shared colours.</p>
       <div class="gx-tiles" id="gx-fighters"></div>
     </div>
     <div class="gx-group">
       <h3>Bullets, mines and explosions</h3>
-      <p>The fighters' bullets are six shapes, picked by the wave's type (<code>type_bullet</code>). A shot-down fighter, a bullet at the end of its life and a burst mine all become the same explosion, <code>$14</code> to <code>$1D</code> a step every other frame (<code>explosion_move</code>). A homing mine runs the same shapes backwards as it materialises, a step every fourth frame, and then flies as the cross <code>$11</code> (<code>mine_appear</code>, <code>mine_move</code>). None of these sets a colour: <code>sprite_put</code> writes only the shape and the place, so each takes the colour its sprite last had, which in play is the fighter colour the wave gave it.</p>
+      <p>The fighters' bullets are six shapes, picked by the wave's type (<code>type_bullet</code>). A shot-down fighter, a bullet at the end of its life and a burst mine all become the same explosion, the shapes <code>$14</code> to <code>$1D</code>, a new one every other frame (<code>explosion_move</code>). A homing mine runs the same shapes backwards as it materialises, a new one every fourth frame, and then flies as the cross <code>$11</code> (<code>mine_appear</code>, <code>mine_move</code>). None of these sets a colour: <code>sprite_put</code> writes only the shape and the place, so each takes the colour its sprite last had, which in play is the fighter colour the wave gave it.</p>
       <div class="gx-tiles" id="gx-shots"></div>
     </div>
     <div class="gx-group">
@@ -121,12 +122,12 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     </div>
     <p class="cap" id="gx-cap"></p>
   </div>
-  <p>Every shape in the bank that holds a picture is drawn above. The twelve that are blank are ends: <code>$13</code> is where a materialising mine turns into the cross, <code>$1E</code> and <code>$3B</code> are where the explosions switch their sprites off, and <code>$1F</code>, <code>$3C</code>-<code>$3F</code>, <code>$6E</code> and <code>$6F</code> with their shadows <code>$9E</code> and <code>$9F</code> fill out the blocks. How the sprites collide with the map is on How it works: <a href="how-it-works.html#shots">Shots and bullets</a> and <a href="how-it-works.html#mines">Homing mines</a>.</p>
+  <p>Every shape in the bank that holds a picture is drawn above. The twelve that are blank are ends: <code>$13</code> is where a materialising mine turns into the cross, <code>$1E</code> and <code>$3B</code> are where the explosions switch their sprites off, and <code>$1F</code>, <code>$3C</code>-<code>$3F</code>, <code>$6E</code> and <code>$6F</code> with their shadows <code>$9E</code> and <code>$9F</code> fill out the blocks. How the sprites collide with the map is on How it works: <a href="how-it-works.html#collisions">Crashing</a>, <a href="how-it-works.html#shots">Shots</a>, and <a href="how-it-works.html#mines">Homing mines</a>.</p>
 </section>
 
 <section id="characters">
   <p class="fig">02 · The characters</p>
-  <h2 class="t">Each Dreadnought is drawn from one of three character sets</h2>
+  <h2 class="t">Three sets of tiles dress all fifteen Dreadnoughts</h2>
   <p class="lede">The playfield is 17 rows of multicolour characters. Codes <code>$00</code>-<code>$7F</code> are the same on every level; <code>$80</code>-<code>$FF</code> are copied in for each level from one of three sets.</p>
   <div class="plate">
     <div class="gx-bar">
@@ -137,33 +138,35 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <p class="gx-out" id="gx-cout">Point at a character to see its code.</p>
     <p class="cap">The fixed half from <code>$7800</code>; the level's half copied to <code>$7C00</code> by <code>copy_tile_set</code> from <code>$D400</code>, <code>$D800</code> or <code>$DC00</code>, by the table at <code>$E040</code>; the colours from <code>level_colours</code>, both run in the page. Each cell is drawn in the level's map colour with its two shared colours, on the white background.</p>
   </div>
-  <p>Walls are <code>$80</code>-<code>$8F</code> and targets <code>$90</code>-<code>$9F</code>, both in the level's own half, so each set gives its Dreadnoughts their own walls and targets. A target shot down becomes its wreck, the code <code>$20</code> lower, <code>$70</code>-<code>$7F</code> in the shared half. The runway's end is <code>$6F</code>, and the stars are <code>$42</code> and <code>$43</code>, rewritten every frame (<a href="how-it-works.html#stars">Stars</a>). The three sets are shared out over the fifteen Dreadnoughts: six use the set at <code>$DC00</code>, five the set at <code>$D400</code> and four the set at <code>$D800</code>.</p>
+  <p>Walls are <code>$80</code>-<code>$8F</code> and targets <code>$90</code>-<code>$9F</code>, both in the level's own half, so each set gives its Dreadnoughts their own walls and targets. A target shot down becomes its wreck, the code <code>$20</code> lower, <code>$70</code>-<code>$7F</code> in the shared half. The runway's arrowheads are <code>$6F</code>, and the stars are <code>$42</code> and <code>$43</code>, rewritten every frame (<a href="how-it-works.html#stars">Stars</a>). The three sets are shared out over the fifteen Dreadnoughts: six use the set at <code>$DC00</code>, five the set at <code>$D400</code> and four the set at <code>$D800</code>.</p>
 </section>
 
 <section id="font">
   <p class="fig">03 · The status lines</p>
-  <h2 class="t">The status font is printed two rows tall with a gap in every other line</h2>
-  <p class="lede">The score lines above the playfield use a font of their own, in hires, each character printed as a top half and a bottom half.</p>
+  <h2 class="t">Every other line of the score is left out, for the look of it</h2>
+  <p class="lede">The status lines and the title page use tall letters with dark stripes across them. Type something to see it in the game's own hand.</p>
   <div class="plate">
     <div class="ur-scroll"><canvas id="gx-font" class="gx-cv" width="576" height="160"></canvas></div>
     <p class="gx-out" id="gx-fout">Point at a character to see its codes.</p>
     <p class="cap">The font at <code>$7000</code>, as <code>spread_font</code> leaves it: code <code>n</code> is the top half and <code>n + $80</code> the bottom half, drawn here one above the other in white on black.</p>
   </div>
-  <p>The game's file holds the font eight rows to a character. <code>spread_font</code> runs once at start-up and spreads each character over two: the top four rows go to the top half at <code>$7000</code> and the bottom four to the bottom half at <code>$7400</code>, each row followed by a blank one, which gives the status text its scan-line look. Among the 128 are the digits, the lower case, wide capitals in two halves, the joystick and colour icons and the URIDIUM logo.</p>
+  <div class="ur-ctl" style="margin:0 0 4px"><label>Your text <input id="gx-say" type="text" maxlength="20" value="Good zapping!" autocomplete="off" spellcheck="false"></label></div>
+  <canvas id="gx-said" class="ur-cv ur-wide" width="960" height="96" role="img" aria-label="Your text in the game's font"></canvas>
+  <p style="margin-top:22px">The game's file holds the font eight rows to a character. <code>spread_font</code> runs once at start-up and spreads each character over two: the top four rows go to the top half at <code>$7000</code> and the bottom four to the bottom half at <code>$7400</code>, each row followed by a blank one. The colour changes from one row of characters to the next, which gives the title page its bands. Among the 128 are the digits, the small letters, the capitals in two halves each, the icons for the joysticks and the colours, and the URIDIUM logo.</p>
 </section>
 
 <section id="chamber">
   <p class="fig">04 · The fuel rod chamber</p>
-  <h2 class="t">The bonus screen has a character set of its own</h2>
-  <p class="lede">After a landing, the hull wipes away and the fuel rod chamber takes its place: a grey panel of paired slots joined by arrows, where fire at the right moment takes a bonus. It is drawn from a screen and a character set the rest of the game never uses, kept under the I/O chips at <code>$D200</code>.</p>
+  <h2 class="t">The hull is wiped away, and the bonus screen fades in</h2>
+  <p class="lede">After a landing, the hull wipes away and the fuel rod chamber takes its place: a grey panel of paired slots joined by arrows, where fire at the right moment takes a bonus. The panel is a screen of its own, copied from <code>$A600</code>. Its characters wait in the memory behind the video and sound chips, at <code>$D200</code>, where only a program that switches the chips away can reach them.</p>
   <div class="plate">
-    <div class="ur-scroll"><canvas id="gx-cham" class="gx-cv" width="640" height="336"></canvas></div>
-    <p class="cap">The chamber rebuilt from memory. <code>fuel_rod_chamber</code> runs after the wipe (<code>shift_rows_left</code>, <code>shift_rows_right</code>): it copies the screen from <code>$A600</code> and the characters from <code>$D200</code> to <code>$7C00</code>, then fades the three backgrounds in to white, light grey and dark grey (<code>chamber_fade</code>). The wipe leaves every panel cell at colour <code>$F8</code>, so the fourth multicolour is black &mdash; the slots. The countdown digit and the flashing bonus are drawn only once play reaches the panel, so they are blank here.</p>
+    <div class="ur-scroll"><canvas id="gx-cham" class="gx-cv" width="640" height="336" role="img" aria-label="The hull drawn off to both sides, and the fuel rod chamber fading in behind it"></canvas></div>
+    <p class="cap">What follows a landing, over and over. The offers and the countdown are left out here; the chamber can be played on <a href="how-it-works.html#the-bonus-game">How it works</a>.</p>
   </div>
   <div class="plate" style="margin-top:16px">
     <div class="ur-scroll"><canvas id="gx-chamset" class="gx-cv" width="864" height="54"></canvas></div>
     <p class="gx-out" id="gx-chamout">Point at a character to see its code.</p>
-    <p class="cap">The chamber's characters <code>$80</code>-<code>$BF</code>, copied to <code>$7C00</code> from <code>$D200</code>, in the panel's colours: white, light grey and dark grey from the faded backgrounds, and black for the slot interiors. Codes <code>$A0</code>-<code>$A3</code> spell &ldquo;Quit&rdquo;; the arrows, slot ends and digit box fill the rest. The shared characters <code>$00</code>-<code>$7F</code> are the same set the status lines use.</p>
+    <p class="cap">The chamber's characters <code>$80</code>-<code>$BF</code>, copied to <code>$7C00</code> from <code>$D200</code>, in the panel's colours: white, light grey and dark grey from the faded backgrounds, and black for the slot interiors. Codes <code>$A0</code>-<code>$A3</code> spell &ldquo;Quit&rdquo;; the arrows, slot ends and digit box fill the rest. Characters <code>$00</code>-<code>$7F</code> are the ones the playfield uses.</p>
   </div>
 </section>
 
@@ -312,12 +315,17 @@ if (typeof C64 === 'undefined' || typeof C64Cpu === 'undefined') {
     call(0x2F33);                                     // level_colours: the map colour the hull wears
     const mc = m[0x4D] & 15;
     for (let i = 0; i < 25 * 40; i++) { m[0x4800 + i] = 0x20; col[i] = mc; }
+    call(0x2C66); call(0x2CB2); call(0x1A54); m[0x29] = 0x33; m[0x2A] = 0x0C; call(0x2BEB);    // index_pieces, build_map, copy_tile_set and draw_map: the hull as the Manta lands
+    const hull = m.slice(0x7800, 0x8000), frames = [], white = [1, vic[0x22] & 15, vic[0x23] & 15];
+    const keep = (set, bg) => frames.push({ scr: m.slice(0x4800, 0x4BE8), col: col.slice(), set, bg });
+    keep(hull, white);
     let tog = 0; const feed = (c) => { c.m[0x2F] = (tog ^= 1); };   // the frame flag the loops wait on
-    for (let i = 0; i < 0x1F; i++) { call(0x15D4, { 0x15D4: feed }); call(0x1627); }   // the wipe
+    for (let i = 0; i < 0x1F; i++) { call(0x15D4, { 0x15D4: feed }); call(0x1627); keep(hull, white); }   // the wipe
     tog = 0; const H2 = { 0x2B6D: (c) => c.rts(), 0xB244: (c) => c.rts(), 0x11E6: () => true };
     for (const a of [0x116B, 0x116F, 0x11A0, 0x11A4]) H2[a] = feed;
+    H2[0x11A4] = (c) => { feed(c); if (frames.length < 60) keep(m.slice(0x7800, 0x8000), [m[0x4A] & 15, vic[0x22] & 15, vic[0x23] & 15]); };
     call(0x114E, H2);                                 // fuel_rod_chamber, stopped at its play loop
-    return { m, col, bg: [m[0x4A] & 15, vic[0x22] & 15, vic[0x23] & 15] };   // bg0 from playfield_bg
+    return { m, col, frames, bg: [m[0x4A] & 15, vic[0x22] & 15, vic[0x23] & 15] };   // bg0 from playfield_bg
   }
   // end of gxChamber
 
@@ -452,9 +460,7 @@ C64.load('listing.json').then((L) => {
     let full = 0;
     for (let b = 0; b < 0xC0; b++) if ((b < 0x20 || b >= 0x30) && R.m.subarray(0x4000 + 64 * b, 0x4000 + 64 * b + 63).some((v) => v)) full++;
     $('gx-stat').textContent = full + ' shapes, every one drawn';
-    $('gx-cap').innerHTML = 'Recorded on the kit\'s 6502 from the listing: ' + R.manoeuvres.length + ' frames of manoeuvres, ' + R.launch.length + ' of the launch, ' +
-      R.explodes.length + ' of the Manta destroyed, ' + R.fexpl.length + ' of an explosion and ' + R.mine.length + ' of a mine, each played at 50 frames a second. The fighters and bullets are stills in the level\'s fighter colour ' +
-      '(' + H(R.colours[4]) + ') with its Manta multicolour (' + H(R.colours[3]) + ') and white, as <code>level_colours</code> sets them; light grey stands in for the Dreadnought behind them.';
+    $('gx-cap').textContent = 'The row of small pictures under an animation shows its frames, with the one on show marked. The light grey stands in for the Dreadnought behind them.';
   }
   // the characters
   const cv = $('gx-chars'), cs = 2;
@@ -471,8 +477,8 @@ C64.load('listing.json').then((L) => {
     }
     $('gx-cset').textContent = 'characters $80-$FF from ' + H(m[0xE040 + level] << 8, 4);
   }
-  const ROLE = (n) => n >= 0x80 && n < 0x90 ? 'a wall' : n >= 0x90 && n < 0xA0 ? 'a target' : n >= 0x70 && n < 0x80 ? 'a wreck' : n === 0x6F ? 'the runway\'s end' : n === 0x42 || n === 0x43 ? 'a star' : n >= 0x80 ? 'the level\'s own' : 'shared by every level';
-  cv.addEventListener('mousemove', (e) => {
+  const ROLE = (n) => n >= 0x80 && n < 0x90 ? 'a wall' : n >= 0x90 && n < 0xA0 ? 'a target' : n >= 0x70 && n < 0x80 ? 'a wreck' : n === 0x6F ? 'a runway arrowhead' : n === 0x42 || n === 0x43 ? 'a star' : n >= 0x80 ? 'the level\'s own' : 'shared by every level';
+  for (const ev of ['pointermove', 'pointerdown']) cv.addEventListener(ev, (e) => {
     const r = cv.getBoundingClientRect(), k = cv.width / r.width;
     const n = Math.floor((e.clientX - r.left) * k / (9 * cs)) + 32 * Math.floor((e.clientY - r.top) * k / (9 * cs));
     if (n >= 0 && n < 256) $('gx-cout').textContent = 'Character ' + H(n) + ': ' + ROLE(n);
@@ -486,11 +492,24 @@ C64.load('listing.json').then((L) => {
       C64.drawGlyph(ctx, set, n, x, y, fs, P[1], P[0]);
       C64.drawGlyph(ctx, set, n + 0x80, x, y + 8 * fs, fs, P[1], P[0]);
     }
-    fv.addEventListener('mousemove', (e) => {
+    for (const ev of ['pointermove', 'pointerdown']) fv.addEventListener(ev, (e) => {
       const r = fv.getBoundingClientRect(), k = fv.width / r.width;
       const n = Math.floor((e.clientX - r.left) * k / (9 * fs)) + 32 * Math.floor((e.clientY - r.top) * k / (17 * fs));
       if (n >= 0 && n < 128) $('gx-fout').textContent = 'Codes ' + H(n) + ' (top) and ' + H(n + 0x80) + ' (bottom)';
     });
+  }
+  // a line of text as print_string puts it on the screen: capitals are two characters wide
+  {
+    const sc = $('gx-said'), say = $('gx-say'), BAND = [[7, 8], [1, 15], [14, 6], [13, 5], [10, 2]];
+    const codes = (t) => { const o = []; for (const ch of t) {
+      if (ch >= '0' && ch <= '9') o.push(ch.charCodeAt(0) - 48); else if (ch >= 'a' && ch <= 'z') o.push(0x0A + ch.charCodeAt(0) - 97);
+      else if (ch >= 'A' && ch <= 'Z') { const c = 0x3A + ch.charCodeAt(0) - 65; o.push(c, c + 0x20); } else o.push({ '!': 0x25, '.': 0x28, ':': 0x2A, '-': 0x2E, '=': 0x2F }[ch] || 0x30); } return o; };
+    let band = 0;
+    const write = () => { const o = codes(say.value).slice(0, 40), z = 3, x = C64.canvas(sc, 40 * 8 * z, 32 * z); x.fillStyle = '#000'; x.fillRect(0, 0, sc.width, sc.height);
+      const x0 = Math.floor((40 - o.length) / 2) * 8 * z, set = ram.subarray(0x7000, 0x7800);
+      o.forEach((c, i) => { C64.drawGlyph(x, set, c, x0 + i * 8 * z, 8 * z, z, P[BAND[band][0]], P[0]); C64.drawGlyph(x, set, c | 0x80, x0 + i * 8 * z, 16 * z, z, P[BAND[band][1]], P[0]); }); };
+    say.addEventListener('input', write); write();
+    setInterval(() => { if (document.hidden) return; band = (band + 1) % BAND.length; write(); }, 1600);
   }
   // draw one multicolour cell, or hires when colour RAM has bit 3 clear
   function cell(ctx, set, code, cr, bg, x, y, s) {
@@ -505,15 +524,22 @@ C64.load('listing.json').then((L) => {
   {
     const C = gxChamber(ram, C64Cpu.CPU), set = C.m.subarray(0x7800, 0x8000);
     const sv = $('gx-cham'), ss = 2, sctx = C64.canvas(sv, 40 * 8 * ss, 21 * 8 * ss);
-    sctx.fillStyle = P[0]; sctx.fillRect(0, 0, sv.width, sv.height);
-    for (let r = 4; r < 25; r++) for (let c = 0; c < 40; c++) { const i = r * 40 + c;
-      cell(sctx, set, C.m[0x4800 + i], C.col[i] & 15, C.bg, c * 8 * ss, (r - 4) * 8 * ss, ss); }
+    const draw = (F) => { sctx.fillStyle = P[0]; sctx.fillRect(0, 0, sv.width, sv.height);
+      for (let r = 4; r < 25; r++) for (let c = 0; c < 40; c++) { const i = r * 40 + c; cell(sctx, F.set, F.scr[i], F.col[i] & 15, F.bg, c * 8 * ss, (r - 4) * 8 * ss, ss); } };
+    const last = { set, scr: C.m.subarray(0x4800, 0x4BE8), col: C.col, bg: C.bg }, reel = [];
+    for (const F of C.frames) reel.push([F, F.set === C.frames[0].set ? 3 : 12]);
+    reel[0][1] = 60; reel.push([last, 170]);
+    const total = reel.reduce((a, q) => a + q[1], 0); let shown = null;
+    const at = (n) => { n %= total; for (const [F, k] of reel) { if (n < k) { if (F !== shown) draw(shown = F); return; } n -= k; } };
+    draw(last);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { let on = false; const go = (now) => { if (!on) return; at(Math.floor(now / 20)); requestAnimationFrame(go); };
+      new IntersectionObserver((es) => { const was = on; on = es[es.length - 1].isIntersecting; if (on && !was) requestAnimationFrame(go); }).observe(sv); }
     const kv = $('gx-chamset'), ks = 3, kctx = C64.canvas(kv, 32 * 9 * ks, 2 * 9 * ks);
     kctx.fillStyle = '#e0ded8'; kctx.fillRect(0, 0, kv.width, kv.height);
     const cols = [P[C.bg[0]], P[C.bg[1]], P[C.bg[2]], P[0]];
     for (let n = 0x80; n < 0xC0; n++) { const x = ((n - 0x80) % 32) * 9 * ks, y = Math.floor((n - 0x80) / 32) * 9 * ks;
       C64.drawGlyphMC(kctx, set, n, x, y, ks, cols); }
-    kv.addEventListener('mousemove', (e) => { const r = kv.getBoundingClientRect(), k = kv.width / r.width;
+    for (const ev of ['pointermove', 'pointerdown']) kv.addEventListener(ev, (e) => { const r = kv.getBoundingClientRect(), k = kv.width / r.width;
       const n = 0x80 + Math.floor((e.clientX - r.left) * k / (9 * ks)) + 32 * Math.floor((e.clientY - r.top) * k / (9 * ks));
       if (n >= 0x80 && n < 0xC0) $('gx-chamout').textContent = 'Character ' + H(n) + (n >= 0xA0 && n <= 0xA3 ? ': part of “Quit”' : '');
     });
