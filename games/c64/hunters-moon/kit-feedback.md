@@ -88,3 +88,28 @@ in `tools/vice-libs`; regenerator2000 0.9.20 built with cargo into
 Ubuntu 24.04 in a cloud container, x86_64, two cores, node 22.24.0 and the
 container's Chromium. No emulator was installed: the game ran on the kit's
 C64 only.
+
+## The pages again (26 December 2026)
+
+### Skill text that changed what I did
+
+- `70-minisite`, "Design the demonstrations": "a view the game never gives" led to drawing whole levels at once, and those pictures led to the false starcells and the darkcells on Discoveries.
+- `70-minisite`: "A sprite the game animates plays in place at the game's rate wherever a page shows it, in a table as much as a widget": the tables' bricks, gates and starcells are animated.
+
+### What was changed in the kit
+
+- Nothing. No script or skill.
+
+### Candidates
+
+- A game with a Play tab has its demonstrations half made. Its port, run
+  without the clock and with a level set up by the game's own routine, gave
+  this game's six pages some twenty of them from one file (`port/page/lab.js`).
+  `70-minisite/play.md` could say so. Only this game shows it here.
+- Nothing compares a Levels tab's colours with a frame of the game. The colours
+  here were the wrong way round from the day the page was written.
+
+### What cost the most time
+
+- Tests of a page that act before its data has loaded, or while a widget is off
+  the screen and so stands still.

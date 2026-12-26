@@ -98,14 +98,27 @@ The processor port is `$35` in play: ROMs out, I/O in. Video bank 1
   bricks of its type's characters (`type_bricks`, `map_brick`) behind
   it; `$10` and up is a single cell that launches spores (`cell_spores`).
 - **Shots** (`shot_hit`): spores die for 25 points; ordinary bricks
-  crumble (`bricks_crumble`); `$81`-`$89` and `$9C`-`$A4` need two hits
-  in a row from the same heading, `$8A`-`$92` six; `$1B`, `$5D`-`$77`
+  crumble (`bricks_crumble`); `$81`-`$89` and `$9C`-`$A4` need two hits,
+  `$8A`-`$92` six (`shot_tough`). One count serves every hard brick, with the
+  heading of the last hit: a hit from another heading sets the heading and
+  the count to 0 and is not counted, so a two-hit brick takes three shots
+  after a turn; `$1B`, `$5D`-`$77`
   never break; on a flag-bit-5 level nothing breaks.
 - **Collisions** (`ship_collide`): five cells round the centre. Starcell
   characters are taken; spores (`$11`-`$18`) kill unless the ship glows
   or is shielded; any other character from `$19` to `$BF` kills.
 - **Starcells** (`starcells`): 250 points each, 500 more for the last,
   which wins the level. A glow follows each (`glowing`).
+- **Darkcells**: on the 19 levels with flag bit 6 the starcells are laid as
+  characters `$5D`-`$65`, which are blank and stay so. The ship takes them by
+  touch and the radar shows them. The third colour there is purple (colour RAM
+  12), and white (9) on the other levels (`colour_ram_fill`).
+- **False starcells**: builder type 0 lays the starcell's characters
+  (`type_bricks`). The ship flies over them and nothing happens, since
+  `starcell_hit` looks for the place on the level's list. On levels 30 and 86
+  they travel round walls of bricks that never break, and are the only way
+  through; on 77 and 93 they are laid as whole figures, and on 37 every
+  builder changes between them and bricks.
 - **Loopspace**: one starcell flashes for a countdown of 8 (12 steps a
   digit, `countdown`); taking it in time earns a co-ordinate
   (`loopspace_gain`). Four earned, or a system with no unknown node left,
@@ -133,7 +146,13 @@ The processor port is `$35` in play: ROMs out, I/O in. Video bank 1
 - Level 127's record ends at `$FFFF`: its last six bytes are the
   processor's NMI, reset and IRQ vectors, which the game writes. The
   level has three workers, so its third worker turns by `$F8`, the NMI
-  vector's low byte (`levels_112`).
+  vector's low byte (`levels_112`): no turn by either rule, as the other two
+  workers have.
+- The flags (`lvl_flags`): the number of levels that set bits 0 to 7 is
+  34, 0, 11, 18, 0, 11, 19 and 24. Bit 4 swings the count of steps between
+  a cell's turns between two limits (`workers_home`) and is never set; no
+  code reads bit 1. The 128 records hold 105 different sets of workers'
+  places, directions and turning rules.
 - The 16 star systems' names (`system_names`): CUBIC, CROSS, HOMER, MAZE,
   WORM, CUTTA, HEART, LANDA, ARROW, ANKAR, LUDO, TWIST, STEER, FISH,
   UMBRA, ARIEL; the enemies they announce (`system_enemy`): ATTACKERS
@@ -148,7 +167,9 @@ The processor port is `$35` in play: ROMs out, I/O in. Video bank 1
   patterns.
 - Effects: 32 effects described by 13 tables at `$4C00`
   (`sfx_start`); the interrupt plays them whenever no music plays
-  (`music_on`).
+  (`music_on`). The game never asks for effects 5 and 6: they are in none of
+  its requests, nor in the gates' tables (`gate_sound_v2`, `gate_sound_v3`) or
+  the pattern's (`note_sounds`).
 - Voice 3 runs as a noise generator at its top pitch from the cold start
   (`$D40F` = `$FF`, `$D412` = `$80`); `$D41B` is read 22 times as the
   game's random numbers. The filter registers are never written.
@@ -200,6 +221,17 @@ recommended.
 - **A rest sweeps the pulse by the wrong speed.** After a note 0 the music
   driver enters `music_effects` with Y at the place in the pattern, not at
   the instrument, and reads the sweep's speed from there.
+
+## The pages' demonstrations
+
+- They run the Play tab's port without a clock (`port/page/lab.js`) on the
+  listing's memory. `test_lab.js` holds them: the cities of all 128 levels
+  equal, cell for cell, those the game's own code builds from the same random
+  numbers; ships flown at the walls of levels 30 and 86 got through 123 times
+  in 1,380, each time over a false starcell; the hard bricks' counts; the 19
+  darkcell levels. `pages-browser.js` drives the pages in Chromium.
+- The ending on Discoveries is the game's own code from `end_prepare` on the
+  site's C64.
 
 ## The Play tab
 

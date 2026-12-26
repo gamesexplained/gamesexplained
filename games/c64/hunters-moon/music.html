@@ -49,31 +49,58 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .hm-sl label{display:flex;gap:10px;align-items:center;font-family:var(--fm);font-size:14px;margin:4px 0}
 .hm-sl input{width:160px}
 .hm-note{font-size:14px;color:var(--ink-mute)}
+/* the demonstrations */
+.hm-stage{width:100%;height:auto;display:block;background:#000;image-rendering:pixelated;touch-action:pan-y}
+.hm-stage:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hm-deck{display:flex;flex-wrap:wrap;gap:16px 26px;align-items:center;margin-top:14px}
+.hm-deck>div{min-width:0}
+.hm-pad{display:flex;gap:14px;align-items:center;touch-action:none;user-select:none;-webkit-user-select:none}
+.hm-pad .hm-fire{height:92px;padding:0 20px}
+.hm-pad button{touch-action:none}
+.hm-say{font-size:15px;color:var(--ink-soft);min-height:1.6em;margin:12px 0 0}
+.hm-say b{color:var(--ink)}
+.hm-tile{image-rendering:pixelated;background:#000;display:inline-block;vertical-align:middle}
+.hm-grab{cursor:grab;touch-action:none}
+.hm-pic{width:1%;white-space:nowrap}
+.hm-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-top:14px}
+.hm-gal button{padding:5px;font-size:12px;line-height:1.3}
+.hm-gal canvas{width:100%;height:auto;display:block;image-rendering:pixelated;background:#000;margin-bottom:4px}
+.hm-over{overflow-x:auto}
+.hm-tab+p,.hm-over+p{margin-top:20px}
 </style>
 <!-- tabs -->
 <header class="hero">
   <p class="eyebrow">1987 · Thalamus</p>
   <h1>Hunter's Moon</h1>
-  <p class="sub">Matt Gray's three tunes and the game's 31 sound effects, played by the game's own two drivers running in this page.</p>
+  <p class="sub">Matt Gray's three tunes, and the sound effects beside the events that set them off.</p>
 </header>
 <main class="wrap">
 
 <section id="music">
   <p class="fig">01 · Music</p>
-  <h2 class="t">Music: Matt Gray's three tunes, from his own driver</h2>
+  <h2 class="t">Matt Gray's three tunes</h2>
   <p class="lede">The game stores three tunes: the title's, the ending's, and the one for game over.</p>
-  <div class="plate"><div id="hm-sid"></div><p class="cap">Each button runs the game's own music driver (<code>$0800</code>-<code>$125A</code>) on the site's 6502, once a frame as the interrupt does, and plays what it writes to the sound chip through a model of the SID. A button sets the tune's number in <code>music_state</code>, the request the game writes (<code>$8DBB</code>, <code>$1268</code>, <code>$91D9</code>).</p></div>
-  <p>The driver plays three voices from three order lists a tune, lists of the 26 patterns stored after them. A pattern is a run of notes with commands for the duration, the instrument and a pitch slide. Each of the 19 instruments takes two 8-byte records: one for the waveform, envelope and pulse sweep, one for vibrato, slides and a drum effect that alternates noise with a tone (<code>music_drum</code>). All three tunes repeat until something stops them.</p>
-  <p>The title's volume control works by rewriting the driver. Up and down on the joystick change the operand of the <code>lda #$0F</code> at <code>$081A</code>, the volume a tune starts at. The driver also keeps its composer's test player (<code>music_test_player</code>), the code he played the music with on its own, which the game never calls.</p>
+  <div class="plate"><div id="hm-sid"></div><p class="cap">The game's own tunes, from its own music driver.</p></div>
+  <p>A tune is three lists of short patterns, one list to a voice, and the three tunes share 26 patterns between them. Nineteen instruments play them. An instrument is a waveform and its envelope, with slides, a vibrato, and one trick of its own: a drum that switches between noise and a tone from frame to frame (<code>music_drum</code>). All three tunes repeat until the game stops them.</p>
+  <p>The volume control on the title screen rewrites the driver while it runs. The driver has an instruction that sets the volume to 15, and up and down on the joystick change that number inside the instruction itself (<code>$081A</code>). The driver also carries its composer's own test player, which the game never calls: <a href="discoveries.html#testplayer">Discoveries</a> runs it.</p>
 </section>
 
 <section id="sound">
   <p class="fig">02 · Sound</p>
-  <h2 class="t">Sound: 31 effects, asked for three voices at a time</h2>
-  <p class="lede">A second driver plays the sound effects whenever the music is silent, from 13 tables of 32 entries at <code>$4C00</code>.</p>
-  <div class="plate"><div id="hm-sfx"></div><p class="cap">Each button asks for the effects the game asks for at that moment, on the same voices, and runs the effects driver (<code>sfx_play</code>) once a frame, as the play interrupt does. The game's code and tables run on the site's 6502.</p></div>
-  <p>Most events ask for an effect on each of two or three voices at once, by writing its number into a request byte per voice (<code>$4DA0</code>, <code>$4DA7</code>, <code>$4DAE</code>). An effect holds one waveform for a delay and then changes to a second, usually with the gate off so that the note dies away. On top of that it can sweep its pulse width, slide its pitch, or swap the frequency's two bytes every frame for a warble (<code>sfx_pitch</code>). Effect <code>$16</code> plays nothing: noise with the gate off and an envelope of zeros. The game asks for it to cut a voice off, so a won level falls silent, and a new craft, the message boxes, and the pause menu clear voices 1 and 2 for the one sound on voice 3. The explosion and the starcell take two or three voices, and for 50 frames afterwards voices 2 and 3 refuse new requests, so the loud sounds are not cut short (<code>sfx_lock</code>).</p>
-  <p>Voice 3 has a second job. The cold start sets it to noise at its highest pitch (<code>$1971</code>), and 22 instructions read its oscillator, <code>$D41B</code>, as the game's random numbers: where a twinkling star appears, which way a spore flies, the spores' own pixels.</p>
+  <h2 class="t">Most events play two or three effects at once</h2>
+  <p class="lede">A second driver plays the effects, and only while the music is silent (<code>sfx_play</code>). It stores 31 of them, and an event asks for one on each voice.</p>
+  <div class="plate"><div id="hm-sfx"></div><p class="cap">Each button is an event in the game, with the effects that the game plays for it.</p></div>
+  <p>An effect starts on one waveform and changes to another after a delay, usually to let the note die away. Meanwhile it can slide its pitch, widen or narrow its pulse, or swap the two bytes of its frequency in every frame, which makes a warble (<code>sfx_pitch</code>). Two effects of this kind on two voices make one richer sound: the crumbling brick is a burst of noise with a falling note under it.</p>
+  <p>Effect 22 is silence. The game asks for it to cut a voice off, so a won level falls quiet at once. Effects 5 and 6 are never asked for at all, and <a href="discoveries.html#unheard">Discoveries</a> plays them.</p>
+</section>
+
+<section id="noise">
+  <p class="fig">03 · Voice 3</p>
+  <h2 class="t">The sound chip is also the game's dice</h2>
+  <p class="lede">The game sets voice 3 to noise at its highest pitch as it starts. A program can read what that voice is playing, and noise is a stream of random numbers.</p>
+  <div class="plate"><canvas id="m-noise" class="hm-stage" width="256" height="64" aria-label="Random bytes as pixels, and a spore made of them"></canvas>
+  <p class="cap">On the left, a spore, enlarged: eight random bytes make its pixels, and new ones replace them twelve times a second. On the right, the bytes as they come, one to a line.</p></div>
+  <p>Twenty-two instructions read voice 3 (<code data-address>$D41B</code>) when the game needs chance. It decides where a star twinkles, which way a spore flies, when a gate is laid, and which colours an explosion has. The spores show it raw: their static is the sound chip's noise, seen instead of heard (<code>spore_noise</code>).</p>
 </section>
 
 </main>
@@ -81,6 +108,1345 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <script src="../../lib/c64.js"></script>
 <script src="../../lib/cpu6502.js"></script>
 <script src="../../lib/sid.js"></script>
+<script>
+/* port/src/names.js */
+// Made by port/scripts/names.js from symbols.json: the listing's names the port uses, by address.
+(function (root) {
+'use strict';
+root.HunterNames = Object.freeze({
+  screen_buf: 0x03,
+  view_col: 0x04,
+  view_row: 0x05,
+  render_row: 0x06,
+  render_col_lo: 0x07,
+  map_ptr_lo: 0x08,
+  map_ptr_hi: 0x09,
+  step_frame: 0x0A,
+  speed_sub: 0x0B,
+  render_done: 0x0C,
+  speed: 0x0D,
+  map_ptr_tmp: 0x0E,
+  cell_col: 0x0F,
+  cell_row: 0x10,
+  cell_char: 0x11,
+  worker_save: 0x13,
+  workers_done: 0x14,
+  shot_ptr_a_lo: 0x15,
+  shot_ptr_a_hi: 0x16,
+  shot_ptr_b_lo: 0x17,
+  shot_ptr_b_hi: 0x18,
+  irq_count: 0x19,
+  crumble_ptr_tmp: 0x1A,
+  crumble_col: 0x1B,
+  crumble_row: 0x1C,
+  crumble_char: 0x1D,
+  crumble_ptr_lo: 0x1E,
+  crumble_ptr_hi: 0x1F,
+  crumble_done: 0x20,
+  anim_slow: 0x21,
+  anim_frame: 0x22,
+  anim_src_lo: 0x23,
+  anim2_src_lo: 0x25,
+  anim2_src_hi: 0x26,
+  collide_lo: 0x27,
+  collide_hi: 0x28,
+  collide2_lo: 0x29,
+  collide2_hi: 0x2A,
+  gates_done: 0x2B,
+  flyers_done: 0x2C,
+  erase_done: 0x2D,
+  place_done: 0x2E,
+  level_ptr_lo: 0x2F,
+  twinkle_lo: 0x31,
+  twinkle_hi: 0x32,
+  starcells_done: 0x33,
+  panel_ptr_lo: 0x34,
+  panel_ptr_hi: 0x35,
+  pen_ptr_lo: 0x36,
+  message_no: 0x38,
+  ship_hidden: 0x39,
+  system: 0x3A,
+  node_ptr_lo: 0x3B,
+  node_ptr_hi: 0x3C,
+  level: 0x3D,
+  new_game: 0x3E,
+  frames: 0x3F,
+  coord_ptr_lo: 0x40,
+  coord_ptr_hi: 0x41,
+  map_unknown: 0x42,
+  pattern_title: 0x43,
+  coord1: 0x44,
+  coord2: 0x45,
+  coord3: 0x46,
+  coord4: 0x47,
+  player: 0x48,
+  engine: 0x49,
+  respray: 0x4A,
+  lives: 0x4B,
+  score_l: 0x4C,
+  score_m: 0x4D,
+  score_h: 0x4E,
+  two_players: 0x50,
+  got_hiscore: 0x51,
+  hs_ptr_lo: 0x52,
+  dark_flags: 0x54,
+  sticks: 0x55,
+  to_bonus: 0x56,
+  panel_colours: 0x57,
+  shields: 0x58,
+  shield_on: 0x59,
+  menu_ptr_lo: 0x5A,
+  bonus: 0x5C,
+  hs_place: 0x5D,
+  coords_earned: 0x5E,
+  coords_earned_2: 0x5F,
+  coords_earned_3: 0x60,
+  coords_earned_4: 0x61,
+  coords_got: 0x62,
+  ship_frames_set: 0x63,
+  irq_frames4: 0x64,
+  frame_tick: 0x65,
+  music_on: 0x66,
+  one_life_switch: 0x67,
+  system_p1: 0x68,
+  system_p2: 0x69,
+  music_order_ptr: 0xFB,
+  music_pat_ptr: 0xFD,
+  kernal_irq_lo: 0x0314,
+  end_vars_init: 0x0404,
+  end_reset_vars: 0x049E,
+  end_shimmer_main: 0x0500,
+  end_shimmer: 0x057E,
+  end_message_1: 0x05C0,
+  end_message_2: 0x05DC,
+  end_message_3: 0x05F8,
+  end_scatter: 0x0700,
+  music_voice: 0x0800,
+  music_reset: 0x0810,
+  music_volume_operand: 0x081B,
+  music_start: 0x08B5,
+  music_exit: 0x08E5,
+  music_next_note: 0x08FA,
+  music_effects: 0x0A72,
+  music_chord_ptr_lo: 0x0AEA,
+  music_chord_ptr_hi: 0x0AEB,
+  music_slide: 0x0B99,
+  music_vibrato_on: 0x0C0D,
+  music_arp_on: 0x0C0E,
+  music_slide_type: 0x0C0F,
+  music_drum_count: 0x0C10,
+  music_drum_step: 0x0C11,
+  music_pat_pos: 0x0C12,
+  music_pw_dir: 0x0C13,
+  music_slide_amt: 0x0C22,
+  music_duration: 0x0C24,
+  music_instr: 0x0C25,
+  music_pw_lo: 0x0C26,
+  music_pw_lo_init: 0x0C27,
+  music_pw_hi: 0x0C28,
+  music_pw_hi_init: 0x0C37,
+  music_arp_chord: 0x0C38,
+  music_order_lo: 0x0C39,
+  music_order_hi: 0x0C3A,
+  music_order_pos: 0x0C3B,
+  music_note_left: 0x0C3D,
+  music_order_lo_2: 0x0C40,
+  music_order_hi_2: 0x0C41,
+  music_order_lo_3: 0x0C47,
+  music_order_hi_3: 0x0C48,
+  music_state: 0x0C4E,
+  music_tempo: 0x0C4F,
+  music_pw_speed: 0x0C50,
+  music_tempo_count: 0x0C51,
+  music_freq_lo: 0x0C52,
+  music_note_freq_lo: 0x0C53,
+  music_drum_hi: 0x0C54,
+  music_note: 0x0C55,
+  music_freq_hi: 0x0C56,
+  music_arp_len: 0x0C57,
+  music_arp_step: 0x0C58,
+  music_vib_phase: 0x0C67,
+  music_vib_depth: 0x0C68,
+  music_vib_rate: 0x0C69,
+  music_vib_count: 0x0C6A,
+  music_wave_delay: 0x0C7C,
+  music_gate_mask: 0x0C7D,
+  music_click_count: 0x0C7E,
+  music_freq_lo_tab: 0x0C91,
+  music_freq_hi_tab: 0x0CF1,
+  music_chords: 0x0D51,
+  music_chords_hi: 0x0D52,
+  music_fade: 0x0D68,
+  music_fade_count: 0x0D69,
+  music_volume: 0x0D6A,
+  music_play: 0x0D9E,
+  music_arp_start: 0x0DBF,
+  music_vib_start: 0x0DE1,
+  music_instr_a: 0x0DFD,
+  music_i_wave: 0x0DFE,
+  music_i_ad: 0x0DFF,
+  music_i_sr: 0x0E00,
+  music_i_pwspeed: 0x0E01,
+  music_i_arp: 0x0E02,
+  music_i_ctrl: 0x0E03,
+  music_i_flags: 0x0E04,
+  music_instr_b: 0x0E95,
+  music_i_vibrate: 0x0E96,
+  music_i_altwave: 0x0E97,
+  music_i_slideamt: 0x0E98,
+  music_i_slidetype: 0x0E99,
+  music_i_drumlen: 0x0E9A,
+  music_pat_lo: 0x0F2D,
+  music_pat_hi: 0x0F47,
+  music_order_tab: 0x0F61,
+  music_order_v1_hi: 0x0F65,
+  music_order_v2_lo: 0x0F69,
+  music_order_v2_hi: 0x0F6D,
+  music_order_v3_lo: 0x0F71,
+  music_order_v3_hi: 0x0F75,
+  music_drum: 0x0F79,
+  music_tempos: 0x0FC8,
+  end_sequence: 0x125B,
+  end_mux: 0x12D3,
+  end_mux_next: 0x1300,
+  end_mux_done: 0x1366,
+  end_irq: 0x137D,
+  end_irq_jump: 0x13B2,
+  end_irq_jump_hi: 0x13B3,
+  end_irq_lines: 0x13B4,
+  end_irq_targets_lo: 0x13BB,
+  end_irq_targets_hi: 0x13BD,
+  end_frame: 0x13C2,
+  end_sort: 0x13FB,
+  end_fall_groups: 0x1424,
+  end_fall_all: 0x1489,
+  end_animate: 0x14CA,
+  end_flash_colours: 0x14F1,
+  end_flash: 0x14F9,
+  end_stage5: 0x151D,
+  end_swap_frames: 0x1534,
+  end_stage4: 0x1559,
+  end_stage4_step: 0x155D,
+  end_stage3: 0x167C,
+  end_stage2: 0x16BF,
+  end_stage1: 0x16EC,
+  end_build_screen: 0x170E,
+  end_fire_check: 0x177A,
+  end_twinkle: 0x17A8,
+  end_irq_job: 0x17B4,
+  end_unused_b5: 0x17B5,
+  end_hw_sprite: 0x17B6,
+  end_mux_count: 0x17B7,
+  end_sort_tmp: 0x17B8,
+  end_shape_count: 0x17B9,
+  end_rows_released: 0x17BB,
+  end_row2_released: 0x17BC,
+  end_row3_released: 0x17BD,
+  end_rows_index: 0x17BF,
+  end_fall_stage: 0x17C0,
+  end_fall_delay: 0x17C1,
+  end_half_rate: 0x17C2,
+  end_falling: 0x17C3,
+  end_unused_c4: 0x17C4,
+  end_stage5_time: 0x17C5,
+  end_stage4_delay: 0x17C6,
+  end_stage3_delay: 0x17C7,
+  end_stage2_delay: 0x17C8,
+  end_stage1_delay: 0x17C9,
+  end_stage: 0x17CA,
+  end_flash_index: 0x17CB,
+  end_flash_delay: 0x17CC,
+  end_swap_count: 0x17CD,
+  end_stage4_key: 0x17CE,
+  end_twinkle_delay: 0x17CF,
+  end_shape_colours: 0x17D0,
+  end_colour_16: 0x17E0,
+  end_colour_flash: 0x17E5,
+  end_colour_flash2: 0x17E6,
+  end_shape_frames: 0x17E7,
+  end_frame_16: 0x17F7,
+  end_frame_19: 0x17FA,
+  end_shape_x: 0x17FF,
+  end_x_16: 0x180F,
+  end_shape_y: 0x1819,
+  end_y_15: 0x1828,
+  end_y_16: 0x1829,
+  end_order: 0x1830,
+  cold_start: 0x190C,
+  main_loop: 0x1A17,
+  colour_ram_fill: 0x1A92,
+  pause_check: 0x1AC3,
+  unused_1af6: 0x1AF6,
+  paused: 0x1AF7,
+  irq_play: 0x1AF9,
+  read_input: 0x1BA4,
+  input_mute: 0x1BC3,
+  bonus_timer: 0x1BC4,
+  bonus_frames: 0x1BE2,
+  bonus_steps: 0x1BE3,
+  sprites_top: 0x1BE4,
+  sprites_ship: 0x1BFB,
+  glowing: 0x1D2B,
+  glow_slow: 0x1D2C,
+  glow_colour: 0x1D2D,
+  sprites_blast: 0x1D2E,
+  sprites_bottom: 0x1D8E,
+  sprites_panel_xc: 0x1DBD,
+  sprites_y: 0x1E26,
+  ship_hide: 0x1E3F,
+  ship_show: 0x1E48,
+  ship_layer_anim: 0x1E51,
+  layer_blink: 0x1EB1,
+  layer_blink_cols: 0x1EB2,
+  ship_layer_colour: 0x1EB4,
+  layer_slow: 0x1EB5,
+  layer_step: 0x1EB6,
+  worker_gfx_step: 0x1EB7,
+  ship_collide: 0x1F12,
+  ship_explode: 0x1FA9,
+  ship_blast_step: 0x1FB9,
+  blast_frame: 0x2009,
+  exploding: 0x200A,
+  blast_delay: 0x200B,
+  blast_count: 0x200C,
+  starcell_hit: 0x200D,
+  hit_x: 0x2053,
+  hit_y: 0x2054,
+  scroll_fine: 0x2055,
+  scroll_step: 0x20AF,
+  steer: 0x20E6,
+  steer_flip: 0x226F,
+  heading: 0x229F,
+  heading_stopped: 0x22A0,
+  stopped: 0x22A1,
+  stopped_by_brake: 0x22A2,
+  fine_x: 0x22A3,
+  fine_y: 0x22A4,
+  starting: 0x22A5,
+  stopping: 0x22A6,
+  cruise_speed: 0x22A7,
+  next_x: 0x22A8,
+  next_y: 0x22A9,
+  prev_x: 0x22AA,
+  prev_y: 0x22AB,
+  prev2_x: 0x22AC,
+  prev2_y: 0x22AD,
+  fine_step: 0x22B0,
+  fine_steps: 0x22B1,
+  fine_dir: 0x22BD,
+  speed_period: 0x22C0,
+  speed_move_at: 0x22C3,
+  steer_read: 0x22C6,
+  steer_command: 0x22FB,
+  steer_latched: 0x22FC,
+  steer_dir: 0x22FD,
+  steer_turn: 0x22FE,
+  turn_half: 0x2437,
+  turn_dir: 0x2438,
+  turn_pos: 0x2439,
+  turning: 0x243A,
+  turn_moved: 0x243B,
+  turn_repeat: 0x243C,
+  stars: 0x243D,
+  stars_pixels: 0x252D,
+  stars_cells_shift: 0x271A,
+  star_row_half: 0x2794,
+  star_col_half: 0x2795,
+  star_shift: 0x2796,
+  star_settle: 0x2797,
+  star_frozen_slow: 0x2798,
+  star_pattern: 0x2799,
+  star_col: 0x279A,
+  star_row: 0x279B,
+  star_flag_start: 0x279C,
+  star_flag_stop: 0x279D,
+  star_flag_side: 0x279E,
+  star_flag_turn: 0x279F,
+  star_offset: 0x27A0,
+  star_pick_1: 0x27A1,
+  star_pick_2: 0x27A2,
+  star_pick_3: 0x27A3,
+  star_pick_4: 0x27A4,
+  shots: 0x27A5,
+  shot_move: 0x285B,
+  fire_delay: 0x29AE,
+  fire_last: 0x29AF,
+  shot_age: 0x29B0,
+  shot_heading: 0x29B3,
+  shot_live: 0x29B6,
+  shot_live_1: 0x29B7,
+  shot_live_2: 0x29B8,
+  shot_ptr_lo: 0x29B9,
+  shot_ptr_hi: 0x29BC,
+  shot_slot: 0x29BF,
+  shot_index: 0x29C0,
+  hit_pending: 0x29C1,
+  hit_cell: 0x29C2,
+  hit_first: 0x29C3,
+  hit_second: 0x29C4,
+  hit_ship_x: 0x29C5,
+  hit_ship_y: 0x29C6,
+  shot_hit: 0x29C7,
+  shot_break: 0x2B69,
+  shot_tough: 0x2B74,
+  bonus_hit: 0x2B9D,
+  shot_switch: 0x2BFA,
+  bonus_workers_hit: 0x2C2D,
+  shot_hit_x: 0x2C36,
+  shot_hit_y: 0x2C37,
+  hit_col: 0x2C38,
+  hit_row: 0x2C39,
+  hit_rows: 0x2C3A,
+  hit_ofs_lo: 0x2C3B,
+  hit_ofs_hi: 0x2C3C,
+  div_lo: 0x2C3D,
+  hit_char: 0x2C3F,
+  tough_heading: 0x2C40,
+  tough_count: 0x2C41,
+  tough_needed: 0x2C42,
+  workers: 0x2C43,
+  worker_halfstep: 0x2DDB,
+  workers_home: 0x2DE3,
+  home_delay: 0x2E81,
+  swing_down: 0x2E82,
+  swing_limit: 0x2E83,
+  workers_flash: 0x2E84,
+  workers_retype: 0x2F10,
+  flash_slow: 0x2F23,
+  flash_delay: 0x2F24,
+  flash_phase: 0x2F25,
+  flash_toggle: 0x2F26,
+  flash_type: 0x2F27,
+  bonus_colours: 0x2F28,
+  bonus_colour_step: 0x2F4D,
+  bonus_cell_chars: 0x2F4E,
+  bonus_cell_char: 0x2F52,
+  worker_reverse: 0x2F53,
+  reverse_count: 0x2F7E,
+  cell_spores: 0x2F86,
+  spore_delay: 0x2FEE,
+  spore_rates: 0x2FF6,
+  trails_erase: 0x2FFA,
+  trails_record: 0x3039,
+  trail_slot: 0x3058,
+  trail_worker: 0x3059,
+  gates_emit: 0x305A,
+  gate_laid: 0x3138,
+  gate_sound: 0x3139,
+  gate_slot: 0x313A,
+  no_spores: 0x313B,
+  flyers_move: 0x313C,
+  spore_noise: 0x31E7,
+  worker_aim: 0x3212,
+  aim_col: 0x32B6,
+  aim_row: 0x32B7,
+  aim_dx: 0x32B8,
+  aim_dy: 0x32B9,
+  aim_centre: 0x32BA,
+  aim_dir: 0x32BB,
+  starcells: 0x32BD,
+  starcell_touched: 0x3434,
+  starcell_taken: 0x3438,
+  starcell_index: 0x343C,
+  starcells_left: 0x343D,
+  engine_letters: 0x343E,
+  gauge_blink: 0x3441,
+  score_flash: 0x3442,
+  countdown: 0x3443,
+  loopspace_gain: 0x3492,
+  flash_starcell: 0x34A8,
+  countdown_slow: 0x34A9,
+  countdown_value: 0x34AA,
+  save_x2: 0x34AB,
+  countdown_over: 0x34AC,
+  flash_won: 0x34AD,
+  radar_cell: 0x34AE,
+  radar_x: 0x34DB,
+  radar_y: 0x34DC,
+  radar_plot: 0x34DD,
+  radar_view_x: 0x353F,
+  radar_view_y: 0x3540,
+  radar_blink: 0x3541,
+  cells_erase: 0x3542,
+  cells_place: 0x35B6,
+  on_screen: 0x3645,
+  test_col: 0x36A7,
+  test_row: 0x36A8,
+  is_on_screen: 0x36A9,
+  worker_bounce: 0x36AA,
+  map_put: 0x36EF,
+  map_brick: 0x370B,
+  map_get: 0x3735,
+  level_over: 0x374F,
+  game_over_check: 0x38ED,
+  level_load: 0x3993,
+  level_won: 0x3BB6,
+  ship_lost: 0x3BB7,
+  level_frozen: 0x3BB8,
+  after_bonus: 0x3BB9,
+  game_over: 0x3BBA,
+  player1_out: 0x3BBB,
+  player2_out: 0x3BBC,
+  coord_index: 0x3BBD,
+  player_badges: 0x3BBE,
+  swap_done: 0x3BC0,
+  end_prepare: 0x3BC1,
+  wait_fire: 0x3C3F,
+  frame_wait: 0x3C61,
+  coords_new: 0x3C79,
+  coords_draw: 0x3CA2,
+  coords_index: 0x3CD2,
+  level_won_show: 0x3CD3,
+  scheme_set: 0x3D07,
+  scheme_index: 0x3D2B,
+  panel_char: 0x3D2C,
+  coord_draw_hilite: 0x3D4A,
+  panel_char_40: 0x3D5A,
+  panel_dim: 0x3D6E,
+  score_add: 0x3D6F,
+  score_top_was: 0x3D9B,
+  life_gained: 0x3D9C,
+  score_draw: 0x3D9D,
+  score_digits: 0x3DBE,
+  lives_draw: 0x3E18,
+  lives_flash: 0x3E5B,
+  score_second: 0x3E5C,
+  score_index: 0x3E5D,
+  score_lo: 0x3E5E,
+  score_hi: 0x3E5F,
+  map_clear: 0x3E60,
+  stars_stamp: 0x3E77,
+  stars_scatter: 0x3E97,
+  bricks_crumble: 0x3ED7,
+  crumble_step: 0x3F3F,
+  brick_broken: 0x3FAA,
+  crumble_slot: 0x3FAB,
+  crumble_index: 0x3FAC,
+  pattern_intro: 0x3FAD,
+  pattern_step: 0x40E6,
+  pattern_on: 0x4273,
+  pattern_reset: 0x4274,
+  pattern_held: 0x4275,
+  pattern_slow: 0x4276,
+  pattern_left: 0x4277,
+  pattern_ring: 0x4278,
+  pattern_colours: 0x4279,
+  pattern_blink: 0x427A,
+  pattern_pen: 0x427B,
+  pattern_spin_slow: 0x427C,
+  pattern_spin: 0x427D,
+  pattern_stick: 0x427E,
+  coord_chosen: 0x427F,
+  pattern_note: 0x4280,
+  note_delay: 0x42AB,
+  note_index: 0x42AC,
+  note_sound: 0x42AD,
+  note_sounds: 0x42AE,
+  note_voices: 0x42B1,
+  init_tables: 0x42B4,
+  offduty: 0x430D,
+  offduty_on: 0x4427,
+  offduty_index: 0x4428,
+  title_star_3: 0x4818,
+  title_star_4: 0x4820,
+  title_star_5: 0x4828,
+  title_star_6: 0x4830,
+  sfx_pulse: 0x4C00,
+  sfx_ad: 0x4C20,
+  sfx_sr: 0x4C40,
+  sfx_wave: 0x4C60,
+  sfx_wave_after: 0x4C80,
+  sfx_wave_shot: 0x4C92,
+  sfx_delay: 0x4CA0,
+  sfx_freq_lo: 0x4CC0,
+  sfx_freq_hi: 0x4CE0,
+  sfx_freq_hi_1: 0x4CE1,
+  sfx_freq_hi_3: 0x4CE3,
+  sfx_slide_lo: 0x4D00,
+  sfx_slide_hi: 0x4D20,
+  sfx_slide_type: 0x4D40,
+  sfx_pw_speed: 0x4D60,
+  sfx_pitch_fx: 0x4D80,
+  sfx_request: 0x4DA0,
+  sfx_pw_lo: 0x4DA1,
+  sfx_pw_hi: 0x4DA2,
+  sfx_wave_next: 0x4DA3,
+  sfx_slide_l: 0x4DA4,
+  sfx_wave_now: 0x4DA5,
+  sfx_slide_h: 0x4DA6,
+  sfx_request_2: 0x4DA7,
+  sfx_request_3: 0x4DAE,
+  sfx_freq_h: 0x4DB6,
+  sfx_freq_l: 0x4DB7,
+  sfx_pitch_type: 0x4DB8,
+  sfx_pw_dir: 0x4DB9,
+  sfx_playing: 0x4DBA,
+  sfx_delay_left: 0x4DBB,
+  sfx_slide_kind: 0x4DBC,
+  sfx_playing_2: 0x4DC1,
+  sfx_delay_2: 0x4DC2,
+  sfx_playing_3: 0x4DC8,
+  sfx_delay_3: 0x4DC9,
+  sfx_pw_step: 0x4DCC,
+  sfx_lock: 0x4DDC,
+  sfx_explosion: 0x4DDD,
+  sfx_starcell: 0x4DDE,
+  sfx_init: 0x4DDF,
+  sfx_play: 0x4E15,
+  sfx_locking: 0x4E56,
+  sfx_voice: 0x4E57,
+  sfx_boom: 0x4E77,
+  sfx_cell: 0x4E94,
+  sfx_start: 0x4EAC,
+  sfx_wave_step: 0x4F27,
+  sfx_effects: 0x4F40,
+  sfx_pulse_sweep: 0x4F60,
+  sfx_slide: 0x4FA8,
+  sfx_pitch: 0x500C,
+  gauge_sprite: 0x558F,
+  ship_frames: 0x6000,
+  star_char_3: 0x7818,
+  star_char_4: 0x7820,
+  star_char_5: 0x7828,
+  star_char_6: 0x7830,
+  spore_char_11: 0x7888,
+  panel_font: 0x7900,
+  chars_40: 0x7A00,
+  chars_b7: 0x7DB8,
+  chars_c0: 0x7E00,
+  message: 0x802E,
+  msg_lines: 0x8233,
+  msg_current: 0x826F,
+  msg_line_4: 0x8272,
+  respray_d022: 0x8273,
+  respray_d023: 0x8277,
+  msg_enemy: 0x827B,
+  system_enemy: 0x827C,
+  msg_text: 0x828C,
+  msg_shields: 0x82A2,
+  msg_enemies: 0x839F,
+  msg_ship_hide: 0x8402,
+  msg_ship_show: 0x840B,
+  starmap: 0x8428,
+  starmap_frame_top: 0x8523,
+  starmap_frame_sys: 0x853F,
+  starmap_frame_bottom: 0x855B,
+  starmap_title: 0x8577,
+  starmap_unknown: 0x8583,
+  starmap_cleared: 0x858F,
+  starmap_hunter: 0x859B,
+  starmap_prompt1: 0x85A7,
+  starmap_prompt2: 0x85C3,
+  starmap_prompt3: 0x85DF,
+  number_level: 0x85FB,
+  number_system_msg: 0x8617,
+  number_system_map: 0x8635,
+  number_unknown: 0x8653,
+  number_cleared: 0x866E,
+  number_draw: 0x868A,
+  digit_count: 0x86CA,
+  digits_on_screen: 0x86CB,
+  digit_place: 0x86CC,
+  digits_at_lo: 0x86CD,
+  digit_values: 0x86CF,
+  digit_offsets: 0x86D2,
+  starmap_draw: 0x86F1,
+  starmap_prompt: 0x8747,
+  prompt_choice: 0x8768,
+  starmap_choose: 0x8769,
+  map_node: 0x88FF,
+  map_choice: 0x8900,
+  map_player1: 0x8901,
+  map_player2: 0x8911,
+  map_nodes: 0x8921,
+  map_stick: 0x8931,
+  map_cleared: 0x8932,
+  node_lo: 0x8933,
+  node_hi: 0x8940,
+  link_lo: 0x894D,
+  link_hi: 0x895D,
+  link_chars: 0x896D,
+  link_upleft: 0x897D,
+  link_upright: 0x898A,
+  link_downright: 0x8997,
+  link_downleft: 0x89A4,
+  system_name_at: 0x89B1,
+  system_d022: 0x89C1,
+  system_d023: 0x89D1,
+  system_first_level: 0x89E1,
+  system_names: 0x89F2,
+  system_maps: 0x8A42,
+  title_logo: 0x8B42,
+  title_logo_chars: 0x8BB4,
+  logo_row1: 0x8BBB,
+  logo_row2: 0x8BD3,
+  logo_row3: 0x8BEB,
+  logo_row4: 0x8C03,
+  logo_row5: 0x8C1B,
+  credit_by: 0x8C33,
+  credit_by_2: 0x8C42,
+  credit_thalamus: 0x8C51,
+  hiscore_screen: 0x8C5D,
+  hiscore_digits: 0x8CFD,
+  hiscore_name: 0x8D1D,
+  hiscore_heading: 0x8D2B,
+  hiscore_line: 0x8D41,
+  screens_clear: 0x8D57,
+  title: 0x8D96,
+  title_show_logo: 0x8EA4,
+  title_show_scores: 0x8EBD,
+  title_controls: 0x8EE6,
+  title_idle: 0x8F7A,
+  players_choice: 0x8F7B,
+  title_stick: 0x8F7C,
+  title_ticks: 0x8F7D,
+  volume_held: 0x8F7E,
+  volume_choice: 0x8F7F,
+  title_irq: 0x8F80,
+  title_band_logo: 0x8FD9,
+  title_band_scores: 0x8FDE,
+  title_bands: 0x8FE3,
+  title_band_lines: 0x8FE8,
+  title_pattern: 0x8FED,
+  title_screen_want: 0x9043,
+  title_screen_now: 0x9044,
+  title_set: 0x9045,
+  title_swap_count: 0x9046,
+  title_coords: 0x9047,
+  title_coords_2: 0x904F,
+  title_coords_3: 0x9057,
+  title_coords_4: 0x905F,
+  player_swap: 0x9067,
+  player_state: 0x90DD,
+  player_node: 0x9135,
+  player2_node: 0x9136,
+  player_engines: 0x9137,
+  player_resprays: 0x9139,
+  player1_lives: 0x913B,
+  player2_lives: 0x913C,
+  player1_shields: 0x913D,
+  player2_shields: 0x913E,
+  player1_coords: 0x913F,
+  player2_coords: 0x9140,
+  player1_level: 0x9141,
+  player2_level: 0x9142,
+  player_scores: 0x9143,
+  player2_score: 0x9147,
+  player_coords: 0x914B,
+  player2_coords_set: 0x914F,
+  game_new: 0x9153,
+  game_over_screen: 0x91D7,
+  hiscore_insert: 0x9313,
+  hiscore_store: 0x9325,
+  name_wait: 0x9336,
+  hiscore_check: 0x9337,
+  hiscore_scores: 0x939C,
+  hiscore_names: 0x93AC,
+  name_entry: 0x93CC,
+  name_shift: 0x93D4,
+  at_game_end: 0x93D5,
+  pause_menu: 0x93D6,
+  menu_row: 0x9574,
+  menu_rows_lo: 0x9575,
+  menu_rows_hi: 0x957A,
+  menu_clear: 0x957F,
+  render: 0x95A5,
+  star_cell_steps: 0x9A00,
+  star_pattern_a: 0x9A09,
+  star_pattern_b: 0x9A13,
+  star_cells: 0x9A1D,
+  star_cols: 0x9A27,
+  star_rows: 0x9A37,
+  star_bits_a: 0x9A47,
+  star_bits_b: 0x9A57,
+  star_bits_c: 0x9A67,
+  star_flip_row: 0x9A77,
+  star_flip_col: 0x9A7F,
+  star_step_col: 0x9A87,
+  star_step_row: 0x9A8F,
+  star_start_col: 0x9A97,
+  star_start_row: 0x9A9F,
+  star_shift_start: 0x9AA7,
+  star_shift_stop: 0x9AAF,
+  star_side_col: 0x9AB7,
+  star_side_row: 0x9ABF,
+  star_turn_col: 0x9AC7,
+  star_turn_row: 0x9ACF,
+  star_shift_side: 0x9AD7,
+  star_shift_turn: 0x9ADF,
+  shot_start: 0x9AE7,
+  shot_cell2_a: 0x9AEF,
+  shot_cell2_b: 0x9AF7,
+  shot_chars_a: 0x9AFF,
+  shot_chars_b: 0x9B07,
+  shot_steps: 0x9B0F,
+  shot_signs: 0x9B17,
+  shot_ranges: 0x9B1F,
+  grid_steps: 0x9B27,
+  gates: 0x9B53,
+  gate_cols: 0x9B5B,
+  gate_rows: 0x9B63,
+  gate_delays: 0x9B6B,
+  flyers: 0x9B73,
+  flyer_under: 0x9B7B,
+  flyer_cols: 0x9B83,
+  flyer_rows: 0x9B8B,
+  flyer_dirs: 0x9B93,
+  flyer_age: 0x9B9B,
+  flyer_turn_delay: 0x9BA3,
+  flyer_chars: 0x9BAB,
+  gauge_offsets: 0x9BB3,
+  gauge_none: 0x9BBE,
+  gauge_one: 0x9BC9,
+  gauge_two: 0x9BD4,
+  gauge_three: 0x9BDF,
+  radar_cols: 0x9BEA,
+  radar_rows: 0x9BFD,
+  radar_row_bytes: 0x9C0B,
+  radar_col_bytes: 0x9C18,
+  radar_col_bits: 0x9C2A,
+  bounce_left: 0x9C3C,
+  bounce_right: 0x9C44,
+  bounce_top: 0x9C4C,
+  bounce_bottom: 0x9C54,
+  brick_cells: 0x9C5C,
+  worker_under: 0x9C65,
+  worker_slow: 0x9C6D,
+  worker_turn1: 0x9C75,
+  worker_turn2: 0x9C7D,
+  gate_chance: 0x9CA6,
+  gate_rates: 0x9CB1,
+  system_chance: 0x9CBC,
+  gate_sound_v2: 0x9CCC,
+  gate_sound_v3: 0x9CD7,
+  gate_pitches: 0x9CE2,
+  gate_sfx_2: 0x9D0E,
+  gate_sfx_3: 0x9D0F,
+  lvl_types2: 0x9D10,
+  lvl_colours: 0x9D11,
+  lvl_workers: 0x9D12,
+  lvl_type: 0x9D13,
+  lvl_timer: 0x9D14,
+  lvl_flags: 0x9D15,
+  lvl_prebuild: 0x9D16,
+  lvl_starcells: 0x9D17,
+  lvl_cell_cols: 0x9D18,
+  lvl_cell_rows: 0x9D1C,
+  lvl_worker_types: 0x9D20,
+  lvl_worker_dirs: 0x9D28,
+  lvl_worker_cols: 0x9D30,
+  lvl_worker_rows: 0x9D38,
+  lvl_worker_speeds: 0x9D40,
+  lvl_worker_turns: 0x9D48,
+  level_flash: 0x9D50,
+  scheme_d022: 0x9D83,
+  scheme_d023: 0x9D87,
+  scheme_ram: 0x9D8B,
+  score_at_lo: 0x9D8F,
+  score_at_hi: 0x9D92,
+  score_at2_lo: 0x9D95,
+  score_at2_hi: 0x9D98,
+  crumble_frames: 0x9D9B,
+  crumble_cells: 0x9DA1,
+  crumble_cols: 0x9DAA,
+  crumble_rows: 0x9DB2,
+  crumble_frame: 0x9DBA,
+  crumble_live: 0x9DC2,
+  coords_saved: 0x9DCA,
+  coords_at: 0x9DCE,
+  coords_limits: 0x9DD2,
+  pattern_cols_play: 0x9DD6,
+  pattern_cols_title: 0x9DE6,
+  pattern_cols_offduty: 0x9DF6,
+  pen_count1: 0x9E06,
+  pen_count2: 0x9E0E,
+  colours_d022: 0x9E16,
+  colours_d023: 0x9E1A,
+  pen_signs: 0x9E1E,
+  pen_steps: 0x9E26,
+  pen_dirs: 0x9E2E,
+  irq_lines: 0x9E36,
+  glow_colours: 0x9E3A,
+  respray_a: 0x9E5A,
+  respray_b: 0x9E5E,
+  top_frames: 0x9E62,
+  top_badge: 0x9E63,
+  ship_now: 0x9E6A,
+  bottom_frames: 0x9E6E,
+  panel_col0: 0x9E76,
+  panel_cols: 0x9E79,
+  panel_d025: 0x9E7C,
+  panel_d026: 0x9E7F,
+  layer_frames: 0x9E82,
+  layer_frames_2: 0x9E85,
+  collide_at: 0x9E88,
+  collide_cells: 0x9E90,
+  stick_dirs: 0x9E95,
+  dir_dx: 0x9EA5,
+  dir_dy: 0x9EAD,
+  steer_offsets: 0x9EB5,
+  steer_commands: 0x9EBD,
+  turn_dx_a: 0x9EC5,
+  turn_dy_a: 0x9ECD,
+  turn_dx_b: 0x9ED5,
+  turn_dy_b: 0x9EDD,
+  heading_fine_x: 0x9EE5,
+  heading_fine_y: 0x9EED,
+  heading_frames: 0x9EF5,
+  score2_at_lo: 0x9F35,
+  score2_at_hi: 0x9F38,
+  score2_at2_lo: 0x9F3B,
+  score2_at2_hi: 0x9F3E,
+  coord_sets: 0x9F41,
+  pens_lo: 0x9F61,
+  pens_hi: 0x9F69,
+  type_bricks: 0x9F71,
+  anim_lo: 0x9F7C,
+  anim_hi: 0x9F87,
+  start_cols: 0x9F92,
+  start_rows: 0x9F96,
+  levels: 0xE000,
+});
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/page/lab.js */
+// The pages' demonstrations: the port (src/) run without a clock, on memory of the page's own, and
+// drawn in views the game never gives. It runs in the browser and in node (../../test_lab.js), and
+// refers to nothing but HunterPort, the port's groups and site/lib/c64.js (the colours).
+//
+//   const lab = HunterLab.create({ ram, random })
+//     ram      the game's memory, from C64.load('listing.json') (copied)
+//     random   () => 0 to 255, the noise voice's bytes; Math.random's by default
+//   lab.level(n, { bonus, pilot, grow })
+//                      level n (0 to 127), or bonus round n (0 to 7), set up by the game's own
+//                      level_from; with grow, the city is left unbuilt, for lab.build()
+//   lab.safe           true: the ship flies through bricks, and nothing destroys it
+//   lab.build()        one step of the builders, as level_from makes lvl_prebuild of them
+//   lab.frame()        one frame of play: the interrupt's four calls, and the main loop's routines
+//                      as far as they have work. Returns 'over' once the level is won or the ship lost
+//   lab.run(gen)       puts a routine that waits (a generator, core.js) in the main loop's place
+//   lab.stick, lab.keys   the joystick, active low, and the keys held, [row line, column bit] pairs
+//   lab.writes         the frame's writes to the SID, [register, value, ...], for C64Sid.host's push
+//   lab.ship           the four sprites' pointers and the registers as the ship's part of the screen
+//                      has them
+//
+// Not the page to play on: no beam, no cycles, so nothing here says how long the game takes. Every
+// routine is the one the Play tab runs, and each runs as often as it does in the game: the
+// interrupt's once a frame, the world's once in four.
+//
+//   const view = HunterLab.view(lab, canvas, { w, h, scale })
+//     a picture w x h pixels of the world round the ship, which stays at its centre
+//   view.draw({ at: [x, y], ship, stars, shots })
+//     at     look at this place of the world instead, in pixels
+//   view.world         the whole world's picture: 1,024 x 512 colour numbers, 255 where it is empty
+//   HunterLab.panel(lab, canvas, 'top' or 'bottom')   a panel's eight sprites, 384 x 21
+//   HunterLab.screen(lab, canvas)   the game's screen between the panels, 320 x 200
+//   HunterLab.play(canvas, f, rate)   calls f() rate times a second (50.12) while the canvas is seen;
+//                      gives { on, set(on) }
+(function (root) {
+'use strict';
+const W = 1024, H = 512, NONE = 255;
+
+function create(o) {
+  const FP = root.HunterPort, N = root.HunterNames;
+  const M = new Uint8Array(o.ram), random = o.random || (() => Math.random() * 256 | 0);
+  const vic = new Uint8Array(0x40), colour = new Uint8Array(0x400), sid = new Uint8Array(0x20), cia = new Uint8Array(16);
+  const lab = { M, N, vic, colour, sid, stick: 0x1F, keys: [], writes: [], ship: { p: [0xB6, 0xB6, 0xB6, 0xB6], vic: new Uint8Array(0x40) }, frames: 0, shown: {} };
+  const io = {
+    vicRead: r => vic[r], vicWrite: (r, v) => { vic[r] = v; },
+    colourRead: i => colour[i], colourWrite: (i, v) => { if (i < 0x400) colour[i] = v & 15; },
+    sidRead: r => (r === 0x1B ? random() : 0), sidWrite: (r, v) => { sid[r] = v; if (r < 25) lab.writes.push(r, v); },
+    ciaRead: r => (r === 0 ? 0xE0 | lab.stick : r === 1 ? lab.keys.reduce((a, [row, bit]) => (cia[0] & row ? a : a & ~bit), 0xFF) : 0),
+    ciaWrite: (r, v) => { cia[r] = v; },
+    cia2Read: () => 0, cia2Write: () => {},
+  };
+  const P = lab.P = FP.makePort(M, io);
+  // which part of the world each of the two screens shows, noted as it is drawn
+  const render = P.render_to;
+  P.render_to = screen => { render(screen); lab.shown[screen] = [M[N.view_col] & 0x7F, (M[N.view_row] & 0x3F) + 1 & 0x3F]; };
+  // with lab.safe, what the ship touches does it no harm
+  const explode = P.ship_explode;
+  P.ship_explode = () => { if (!lab.safe) explode(); };
+  let gen = null;
+  // a routine that waits, run until it is done, with nothing to wait for
+  const rush = g => {
+    for (let i = 0; i < 1e5; i++) {
+      if (g.next().done) return;
+      M[N.pattern_left] = 0; M[N.frames] = 0xFF; M[N.step_frame] = 0; M[N.frame_tick] = 0;
+    }
+    throw new Error('the lab waits for ever');
+  };
+  lab.level = (n, opt = {}) => {
+    const first = N.system_first_level;
+    let s = 0;
+    while (s < 15 && M[first + s + 1] <= n) s++;
+    M[N.system] = s; M[N.level] = n; M[N.bonus] = opt.bonus ? 0xFF : 0;
+    M[N.irq_count] = 0; M[N.dark_flags] = 0; M[N.sfx_lock] = 0;
+    for (const a of [N.new_game, N.game_over, N.ship_lost, N.exploding, N.glowing, N.to_bonus, N.after_bonus, N.two_players, N.music_on, N.score_l, N.score_m, N.score_h, N.screen_buf,
+      N.turning, N.turn_half, N.turn_moved, N.turn_repeat, N.steer_latched, N.stopped_by_brake, N.fine_x, N.fine_y, N.speed_sub, N.level_frozen]) M[a] = 0;
+    P.bank(0x35);
+    M[N.level_frozen] = 0xFF;
+    P.colour_fill(9); P.sfx_init();
+    P.level_reset();
+    M[N.level_won] = 0xFF;                         // so that level_from does not wait for fire
+    M[N.steer_command] = 0x0F; M[N.countdown_value] = 8; M[N.panel_colours] = 1; M[N.lives] = 5;
+    M[N.coords_got] = 0xFF; M[N.system_p1] = s;
+    if (opt.grow) {
+      const p = (opt.bonus ? 0x5080 : 0xE000) + 64 * n;
+      for (let y = 0; y < 64; y++) M[N.lvl_types2 + y] = M[p + y];
+      M[N.home_delay] = M[N.lvl_timer]; M[N.flash_delay] = M[N.lvl_types2] & 15;
+      M[N.dark_flags] = M[N.lvl_flags];
+      M.fill(0xFF, N.starcell_taken, N.starcell_taken + 4);
+      P.map_clear(); P.colour_ram_fill();
+      M[N.view_col] = 0; M[N.view_row] = 0;
+      lab.built = 0;
+      return lab;
+    }
+    P.coords_new();
+    rush(P.level_from(n));
+    P.colour_ram_fill();
+    P.number_level();
+    M[N.heading] = 3; P.ship_frames(6); P.ship_show(); M[N.ship_frames_set] = 0; M[N.ship_hidden] = 0;
+    M[N.ship_now + 3] = 0xB0;
+    M[N.erase_done] = 0;
+    M[N.input_mute] = 0; lab.writes = [];
+    gen = null; lab.over = false;
+    return lab;
+  };
+  lab.build = () => { M[N.erase_done] = 0; P.cells_erase(); P.workers(); P.cells_place(); lab.built++; };
+  // the main loop's routines, each of which passes until its next step
+  lab.loop = ['cells_erase', 'workers', 'gates_emit', 'flyers_move', 'starcells', 'bricks_crumble', 'cells_place', 'render', 'spore_noise'];
+  lab.run = g => { gen = g; };
+  lab.interrupt = () => {
+    lab.writes = [];
+    for (let i = 0; i < 4; i++) {
+      P.irq_play();
+      if (M[N.irq_count] === 1) { lab.ship.p = Array.from(M.subarray(0x73F8, 0x73FC)); lab.ship.vic.set(vic); }
+    }
+    lab.frames++;
+  };
+  lab.frame = () => {
+    lab.interrupt();
+    if (gen) { for (let i = 0; i < 24; i++) { const r = gen.next(); if (r.done) { gen = null; break; } } return null; }
+    for (const name of lab.loop) P[name]();
+    if ((M[N.level_won] | M[N.ship_lost]) & 0x80 && M[N.frames] >= 0x32) { lab.over = true; return 'over'; }
+    return null;
+  };
+  // the place of the ship's middle in the world, in pixels, and the screen shown
+  lab.place = () => {
+    const screen = vic[0x18] === 0xDE ? 0x7400 : 0x7000, [c, r] = lab.shown[screen] || [M[N.view_col], M[N.view_row] + 1];
+    return { screen, col: c, row: r, x: c * 8 + 156 - (M[N.fine_x] & 7), y: r * 8 + 108 - (M[N.fine_y] & 7) };
+  };
+  return lab;
+}
+
+const rgba = () => { const u = new Uint32Array(256); root.C64.PAL.forEach((h, i) => { u[i] = 0xFF000000 | parseInt(h.slice(5, 7), 16) << 16 | parseInt(h.slice(3, 5), 16) << 8 | parseInt(h.slice(1, 3), 16); }); return u; };
+// the sixteen colours as one 32-bit number each
+let COL = null;
+
+// A sprite into a picture of 32-bit pixels: f its 63 bytes, c its colour, m the two shared ones or null
+function sprite(out, w, h, f, x, y, c, m, wide = 1) {
+  COL = COL || rgba();
+  for (let r = 0; r < 21; r++) {
+    const py = y + r;
+    if (py < 0 || py >= h) continue;
+    const bits = f[3 * r] << 16 | f[3 * r + 1] << 8 | f[3 * r + 2];
+    if (!bits) continue;
+    for (let i = 0; i < 24; i++) {
+      let v;
+      if (m) { const b = bits >> (22 - (i & 30)) & 3; if (!b) continue; v = b === 2 ? c : m[b >> 1]; } else { if (!(bits >> (23 - i) & 1)) continue; v = c; }
+      for (let k = 0; k < wide; k++) { const px = x + i * wide + k; if (px >= 0 && px < w) out[py * w + px] = COL[v & 15]; }
+    }
+  }
+}
+// A multicolour character: cols the colours of the bit pairs 1 to 3; 0 is left as it is
+function glyph(out, w, h, set, at, x, y, cols) {
+  for (let r = 0; r < 8; r++) {
+    const b = set[at + r], py = y + r;
+    if (!b || py < 0 || py >= h) continue;
+    for (let i = 0; i < 8; i++) { const v = b >> (6 - (i & 6)) & 3, px = x + i; if (v && px >= 0 && px < w) out[py * w + px] = cols[v]; }
+  }
+}
+
+function view(lab, canvas, o) {
+  COL = COL || rgba();
+  const { M, vic, colour } = lab, w = o.w, h = o.h, CS = 0x7800;
+  const cv = canvas ? root.C64.canvas(canvas, w, h) : null;
+  const img = cv ? cv.createImageData(w, h) : null, out = new Uint32Array(img ? img.data.buffer : new ArrayBuffer(4 * w * h));
+  const world = new Uint8Array(W * H).fill(NONE), cells = new Uint8Array(8192), sums = new Int32Array(256);
+  let key = '';
+  // stars of the view's own: they stay put while the world slides, as the game's do
+  let seed = 1987;
+  const rnd = n => { seed = Math.imul(seed, 1103515245) + 12345 & 0x7FFFFFFF; return (seed >> 8) % n; };
+  const stars = Array.from({ length: Math.round(w * h / 1500) }, (_, i) => [rnd(w), rnd(h), i % 3]);
+  function update() {
+    // the characters whose pixels have changed since they were drawn, and the level's colours
+    const k = [vic[0x22], vic[0x23], colour[0]].map(v => v & 15).join(), all = k !== key;
+    key = k;
+    const cols = [NONE, vic[0x22] & 15, vic[0x23] & 15, colour[0] & 7], dirty = new Uint8Array(256);
+    for (let c = 0; c < 256; c++) {
+      let s = 7;
+      for (let i = 0; i < 8; i++) s = Math.imul(s, 31) + M[CS + 8 * c + i] | 0;
+      if (s !== sums[c] || all) { sums[c] = s; dirty[c] = 1; }
+    }
+    for (let a = 0; a < 8192; a++) {
+      const c = M[0xA000 + a];
+      if (c === cells[a] && !dirty[c]) continue;
+      cells[a] = c;
+      const x = (a >> 6) * 8, y = (a & 63) * 8;
+      for (let r = 0; r < 8; r++) {
+        const b = c ? M[CS + 8 * c + r] : 0, p = (y + r) * W + x;
+        for (let i = 0; i < 8; i += 2) world[p + i] = world[p + i + 1] = cols[b >> (6 - i) & 3];
+      }
+    }
+  }
+  function draw(d = {}) {
+    update();
+    const s = lab.place(), at = d.at || [s.x, s.y];
+    const left = Math.round(at[0] - w / 2), top = Math.round(at[1] - h / 2);
+    out.fill(COL[0]);
+    if (d.stars !== false) for (const [x, y, c] of stars) { const p = y * w + x; out[p] = out[p ^ 1] = COL[[11, 12, 15][c]]; }
+    for (let y = 0; y < h; y++) {
+      const wr = (top + y & H - 1) * W;
+      for (let x = 0; x < w; x++) { const c = world[wr + (left + x & W - 1)]; if (c !== NONE) out[y * w + x] = COL[c]; }
+    }
+    const near = (v, size) => ((v % size) + size) % size;
+    // the shots are on the screen the game shows, not on its map
+    if (d.shots !== false) {
+      const cols = [0, COL[vic[0x22] & 15], COL[vic[0x23] & 15], COL[colour[0] & 7]];
+      for (let i = 0; i < 1000; i++) {
+        const c = M[s.screen + i];
+        if (c < 8 || c > 0x10) continue;
+        glyph(out, w, h, M, CS + 8 * c, near((s.col + i % 40) * 8 - left, W), near((s.row + (i / 40 | 0)) * 8 - top, H), cols);
+      }
+    }
+    if (d.ship !== false) ship(lab, out, w, h, near(s.x - 12 - left, W), near(s.y - 10 - top, H));
+    if (d.over) d.over(out, left, top);
+    if (cv) cv.putImageData(img, 0, 0);
+    return { left, top };
+  }
+  return { draw, world, out, update, ctx: cv, w, h };
+}
+// the ship, or its explosion, its middle at x + 12, y + 10
+function ship(lab, out, w, h, x, y) {
+  const v = lab.ship.vic, p = lab.ship.p, m = [v[0x25], v[0x26]];
+  for (let n = 3; n >= 0; n--) {
+    if (!(v[0x15] >> n & 1)) continue;
+    const f = lab.M.subarray(0x4000 + 64 * p[n], 0x4000 + 64 * p[n] + 63);
+    sprite(out, w, h, f, x + v[2 * n] - 0xA8, y + v[2 * n + 1] - 0x91, v[0x27 + n], v[0x1C] >> n & 1 ? m : null);
+  }
+}
+// The game's own screen, 320 x 200 pixels between the panels, as it stands: its characters where the
+// fine scroll puts them, and the ship.
+function screen(lab, canvas, out) {
+  const { M, vic, colour } = lab, w = 320, h = 200;
+  COL = COL || rgba();
+  let k = null;
+  if (canvas) {
+    k = PANELS.get(canvas);
+    if (!k) { const ctx = root.C64.canvas(canvas, w, h), img = ctx.createImageData(w, h); k = { ctx, img, out: new Uint32Array(img.data.buffer) }; PANELS.set(canvas, k); }
+    out = k.out;
+  }
+  out.fill(COL[0]);
+  const at = 0x4000 + (vic[0x18] >> 4) * 0x400, set = 0x4000 + (vic[0x18] >> 1 & 7) * 0x800, x0 = vic[0x16] & 7, y0 = (vic[0x11] & 7) - 3;
+  for (let i = 0; i < 1000; i++) {
+    const c = M[at + i], own = colour[i];
+    if (!c) continue;
+    if (own & 8) glyph(out, w, h, M, set + 8 * c, i % 40 * 8 + x0, (i / 40 | 0) * 8 + y0, [0, COL[vic[0x22] & 15], COL[vic[0x23] & 15], COL[own & 7]]);
+    else for (let r = 0; r < 8; r++) for (let p = 0; p < 8; p++) if (M[set + 8 * c + r] >> (7 - p) & 1) { const x = i % 40 * 8 + x0 + p, y = (i / 40 | 0) * 8 + y0 + r; if (x < w && y >= 0 && y < h) out[y * w + x] = COL[own]; }
+  }
+  ship(lab, out, w, h, 144, 95);
+  if (k) k.ctx.putImageData(k.img, 0, 0);
+}
+const PANELS = new WeakMap();
+function panel(lab, canvas, which) {
+  const { M, N } = lab, w = 384, h = 21;
+  let k = PANELS.get(canvas);
+  if (!k) { const ctx = root.C64.canvas(canvas, w, h), img = ctx.createImageData(w, h); k = { ctx, img, out: new Uint32Array(img.data.buffer) }; PANELS.set(canvas, k); }
+  COL = COL || rgba();
+  k.out.fill(COL[0]);
+  const t = which === 'top' ? N.top_frames : N.bottom_frames, s = M[N.panel_colours], m = [M[N.panel_d025 + s], M[N.panel_d026 + s]];
+  for (let n = 0; n < 8; n++) { const f = 0x4000 + 64 * M[t + n]; sprite(k.out, w, h, M.subarray(f, f + 63), n * 48, 0, M[(n ? N.panel_cols : N.panel_col0) + s], n ? m : null, 2); }
+  k.ctx.putImageData(k.img, 0, 0);
+}
+// f() at the PAL C64's frame rate while the canvas is on the screen
+function play(canvas, f, rate = 985248 / (63 * 312)) {
+  const me = { on: true, seen: !root.IntersectionObserver, set(on) { me.on = on; go(); } };
+  let raf = 0, last = null, owe = 0;
+  const tick = t => {
+    raf = 0;
+    if (!me.on || !me.seen) { last = null; return; }
+    if (last === null) last = t;
+    owe = Math.min(owe + (t - last) * rate / 1000, 4); last = t;
+    let n = 0;
+    while (owe >= 1) { owe--; n++; }
+    if (n) f(n);
+    raf = root.requestAnimationFrame(tick);
+  };
+  const go = () => { if (!raf && me.on && me.seen) { last = null; raf = root.requestAnimationFrame(tick); } };
+  if (root.IntersectionObserver) new root.IntersectionObserver(es => { me.seen = es[es.length - 1].isIntersecting; go(); }).observe(canvas);
+  go();
+  return me;
+}
+root.HunterLab = { create, view, panel, screen, play, sprite, glyph, ship, colours: () => (COL = COL || rgba()) };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/page/parts.js */
+// What the pages' demonstrations share beside the lab (page/lab.js): the joystick under a picture, the
+// sound switch, and the small pictures of single things that stand in tables and captions.
+//
+//   HunterParts.stick(box, lab, { fire, canvas, ways })
+//     box     where the pad's buttons go; canvas takes the arrow keys and Space once it has the focus
+//     latch   true: a direction stays pushed until another is, or fire is let go, for a stick that
+//             has to be held while fire is pressed
+//     fire    false for a pad without a fire button; ways the directions it has, all eight by default
+//   HunterParts.sound(button, () => lab)  the widget's sound switch (site/lib/sound.js). Returns push(),
+//             called after each frame with its writes
+//   HunterParts.tiles(ram, root)   draws every <canvas data-tile="..."> under root, and animates those
+//             the game animates at the game's rate. The names:
+//     brick:n   worker type n's brick      gate:n   level type n's gate
+//     cell:n    a cell of type n           shot:h   a shot, by its heading
+//     ship:h        the ship at heading h (0 to 15); blast its explosion, coming round again
+//     icon:n        the title's sprite n (decimal)
+//     starcell, crumble, spore, worker, dark (a darkcell level's starcell)
+//             data-level="n" (1 to 128) gives the colours, level 1's by default; data-scale the size
+//   HunterParts.pointer(canvas, f, up)   f(x, y, down) for a press, a click or a drag over a canvas, in
+//             its own pixels; up() as it ends
+//   HunterParts.small(canvas, view, k)   the world a view (page/lab.js) holds, k x k pixels to one
+//   HunterParts.levelColours(ram, n)  the three colours of level n (0 to 127), as colour numbers
+(function (root) {
+'use strict';
+const ARROWS = ['↖', '↑', '↗', '→', '↘', '↓', '↙', '←'], NAMES = ['up and left', 'up', 'up and right', 'right', 'down and right', 'down', 'down and left', 'left'];
+const BITS = [0x05, 0x01, 0x09, 0x08, 0x0A, 0x02, 0x06, 0x04], SPOT = [0, 1, 2, 5, 8, 7, 6, 3];
+
+function stick(box, lab, o = {}) {
+  const ways = o.ways || [0, 1, 2, 3, 4, 5, 6, 7], held = new Set(), keys = new Set(), HOLD = 110;
+  box.classList.add('hm-pad');
+  const show = () => {
+    let bits = 0;
+    for (const w of held) bits |= w === 'fire' ? 0x10 : BITS[w];
+    for (const k of keys) bits |= k;
+    lab.stick = 0x1F & ~bits;
+    for (const b of box.querySelectorAll('button')) b.setAttribute('aria-pressed', String(held.has(b.dataset.way === 'fire' ? 'fire' : +b.dataset.way)));
+  };
+  const button = (way, text, label) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.way = way; b.textContent = text; b.setAttribute('aria-label', label); b.setAttribute('aria-pressed', 'false');
+    const key = way === 'fire' ? 'fire' : way;
+    let at = 0;
+    // a press lasts long enough for the game to read it, which it does once in four frames
+    const up = () => { if (o.latch && way !== 'fire') return; setTimeout(() => { if (o.latch) held.clear(); else held.delete(key); show(); }, Math.max(0, HOLD - (performance.now() - at))); };
+    const down = () => { if (o.latch && way !== 'fire') { const was = held.has(key); held.clear(); if (was) return; } held.add(key); };
+    b.onpointerdown = e => { at = performance.now(); down(); show(); try { b.setPointerCapture(e.pointerId); } catch (x) { /* a made-up pointer */ } };
+    b.onpointerup = b.onpointercancel = b.onlostpointercapture = up;
+    b.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { at = performance.now(); down(); show(); } };
+    b.onkeyup = b.onblur = () => { if (held.has(key)) up(); };
+    b.oncontextmenu = e => e.preventDefault();
+    return b;
+  };
+  const grid = document.createElement('div');
+  grid.className = 'hm-steer';
+  for (let c = 0; c < 9; c++) {
+    const w = SPOT.indexOf(c);
+    grid.appendChild(w >= 0 && ways.includes(w) ? button(w, ARROWS[w], 'Push the stick ' + NAMES[w]) : document.createElement('span'));
+  }
+  box.appendChild(grid);
+  if (o.fire !== false) { const f = button('fire', 'Fire', 'Fire'); f.className = 'hm-fire'; box.appendChild(f); }
+  if (o.canvas) {
+    const KEY = { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 8, ' ': 0x10 };
+    o.canvas.tabIndex = 0;
+    o.canvas.addEventListener('keydown', e => { const k = KEY[e.key]; if (!k || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); keys.add(k); show(); });
+    o.canvas.addEventListener('keyup', e => { const k = KEY[e.key]; if (k) { keys.delete(k); show(); } });
+    o.canvas.addEventListener('blur', () => { keys.clear(); show(); });
+  }
+  show();
+  return { show };
+}
+
+function sound(button, get) {
+  let host = null, on = false;
+  const S = root.C64Sid;
+  if (!root.Sound || !S) { if (button) button.hidden = true; return () => {}; }
+  const regs = lab => Array.from(lab.sid.subarray(0, 25)).reduce((a, v, i) => (a.push(i, v), a), []);
+  root.Sound.attach(button, async want => {
+    on = want;
+    if (on && !host) { try { host = await S.host({ live: true, gain: 0.5 }); } catch (e) { host = null; on = false; } }
+    if (host) { if (on) { host.push([regs(get())]); host.ctx.resume(); } else host.ctx.suspend(); }
+    return on;
+  }, { widget: true });
+  return () => { if (on && host) host.push([get().writes.slice()]); };
+}
+
+function levelColours(ram, n) { const b = 0xE000 + 64 * n; return [ram[b + 1] >> 4, ram[b + 1] & 15, ram[b + 5] & 0x40 ? 4 : 1]; }
+
+function tiles(ram, top) {
+  const L = root.HunterLab, N = root.HunterNames, C = L.colours();
+  // a worker's character as a level has it, once the game has drawn it
+  let white = null;
+  const worker = () => (white = white || L.create({ ram }).level(0).M.slice(0x7800 + 8 * 0x19, 0x7800 + 8 * 0x1A));
+  const all = [...(top || document).querySelectorAll('canvas[data-tile]')].map(el => {
+    const [kind, arg] = el.dataset.tile.split(':'), n = +arg, one = ['cell', 'shot', 'spore', 'worker'].includes(kind);
+    const w = one ? (kind === 'shot' ? 16 : 8) : kind === 'blast' ? 48 : 24, h = one ? 8 : kind === 'blast' ? 42 : kind === 'icon' || kind === 'ship' ? 21 : 24, s = +(el.dataset.scale || 2);
+    el.width = w; el.height = h; el.style.width = w * s + 'px'; el.style.height = h * s + 'px';
+    const ctx = el.getContext('2d'), img = ctx.createImageData(w, h), out = new Uint32Array(img.data.buffer);
+    const cols = [0, ...levelColours(ram, +(el.dataset.level || 1) - 1).map(c => C[c])];
+    const CS = N.chars_c0 - 8 * 0xC0, ch = (c, x, y) => L.glyph(out, w, h, ram, CS + 8 * c, x, y, cols);
+    const nine = (at, across = true) => { for (let k = 0; k < 9; k++) { const a = k % 3 * 8, b = (k / 3 | 0) * 8; L.glyph(out, w, h, ram, at + 8 * k, across ? a : b, across ? b : a, cols); } };
+    const noise = new Uint8Array(8);
+    const draw = t => {
+      out.fill(C[0]);
+      if (kind === 'brick') nine(CS + 8 * ram[N.type_bricks + n]);
+      else if (kind === 'ship') [2, 1, 0].forEach(k => L.sprite(out, w, h, ram.subarray(0x4000 + 64 * ram[N.heading_frames + 4 * n + k], 0x403F + 64 * ram[N.heading_frames + 4 * n + k]), 0, 0, [ram[N.respray_a], 1, ram[N.respray_b]][k], null));
+      else if (kind === 'blast') { const f = t % 25 / 1.5 | 0, c = Math.random() < 0.5 ? [4, 2, 1] : [8, 9, 7]; if (f < 10) for (let k = 0; k < 4; k++) L.sprite(out, w, h, ram.subarray(0x5600 + 64 * (4 * f + k), 0x563F + 64 * (4 * f + k)), (k & 1) * 24, (k >> 1) * 21, c[0], [c[1], c[2]]); }
+      else if (kind === 'icon') L.sprite(out, w, h, ram.subarray(0x4000 + 64 * n, 0x403F + 64 * n), 0, 0, 12, [11, 1]);
+      else if (kind === 'starcell') nine(0xC000 + 72 * (t % 6));
+      else if (kind === 'dark') nine(CS + 8 * 0x5D);
+      else if (kind === 'gate') { const a = ram[N.anim_lo + n] | ram[N.anim_hi + n] << 8; if (a) nine(a + 72 * (t % 6)); }
+      else if (kind === 'crumble') { const f = t % 14; if (f < 6) nine(CS + 8 * ram[N.crumble_frames + f], false); else if (f > 8) nine(CS + 8 * ram[N.type_bricks + (n || 2)]); }
+      else if (kind === 'cell') ch(n + 10, 0, 0);
+      else if (kind === 'worker') L.glyph(out, w, h, worker(), 0, 0, 0, cols);
+      else if (kind === 'spore') { for (let y = 0; y < 8; y++) noise[y] = Math.random() * 256 & (y % 7 ? 0xFF : 0x3C); L.glyph(out, w, h, noise, 0, 0, 0, cols); }
+      else if (kind === 'shot') { ch(ram[N.shot_chars_a + n], 0, 0); ch(ram[N.shot_chars_b + n], 8, 0); }
+      ctx.putImageData(img, 0, 0);
+    };
+    draw(0);
+    return ['starcell', 'gate', 'crumble', 'spore', 'blast'].includes(kind) ? { el, draw } : null;
+  }).filter(Boolean);
+  let t = 0, n = 0;
+  if (all.length) {
+    // the ones on the screen, a picture every fourth frame
+    const seen = new Set(root.IntersectionObserver ? [] : all);
+    if (root.IntersectionObserver) { const io = new IntersectionObserver(es => es.forEach(e => { const a = all.find(x => x.el === e.target); if (e.isIntersecting) seen.add(a); else seen.delete(a); })); all.forEach(a => io.observe(a.el)); }
+    setInterval(() => { t++; seen.forEach(a => a.draw(t)); }, 4000 * 63 * 312 / 985248);
+  }
+}
+const button = (box, text, f) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.onclick = () => f(b); box.appendChild(b); return b; };
+const press = (b, on) => b.setAttribute('aria-pressed', String(!!on));
+const wrap = (v, n) => ((v % n) + n) % n;
+function pointer(cv, f, up) {
+  let down = false;
+  const at = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) * cv.width / b.width, (e.clientY - b.top) * cv.height / b.height]; };
+  cv.addEventListener('pointerdown', e => { down = true; try { cv.setPointerCapture(e.pointerId); } catch (x) { /* a made-up pointer */ } f(...at(e), true); });
+  cv.addEventListener('pointermove', e => { if (down) f(...at(e), false); });
+  for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, () => { if (down && up) up(); down = false; });
+}
+// a level's whole world into a small canvas, k x k of its pixels to one: v a view that has it
+function small(canvas, v, k) {
+  const C = root.HunterLab.colours(), w = 1024 / k, h = 512 / k, x = canvas.getContext('2d');
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  const im = x.createImageData(w, h), o = new Uint32Array(im.data.buffer);
+  for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) {
+    let q = 255;
+    for (let i = 0; i < k * k && q === 255; i++) q = v.world[(r * k + (i / k | 0)) * 1024 + c * k + i % k];
+    o[r * w + c] = q === 255 ? C[0] : C[q];
+  }
+  x.putImageData(im, 0, 0);
+}
+root.HunterParts = { button, press, wrap, pointer, small, stick, sound, tiles, levelColours, ARROWS };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
 <script>
 /* hm-sound */
 // createDriver for C64Sid: runs the game's own music driver or effects driver, their code and
@@ -100,6 +1466,9 @@ const HM_EFFECTS = [
   { name: 'A brick breaks', req: [0, 0x0F, 0x10] },
   { name: 'A starcell taken', flag: 0x4DDE },
   { name: 'The ship explodes', flag: 0x4DDD },
+  { name: 'A gate laid, types 3 and 4', req: [0, 0x01, 0x02] },
+  { name: 'A gate laid, types 2, 5 and 7', req: [0, 0x03, 0x04] },
+  { name: 'A gate laid, types 8 and 9', req: [0, 0x16, 0x11] },
   { name: 'The glow runs out', req: [0, 0x07, 0x04] },
   { name: 'The countdown ends', req: [0, 0x01, 0x17] },
   { name: 'A level starts', req: [0, 0x0A, 0x0B] },
@@ -169,6 +1538,26 @@ function createDriver(D, C64Cpu) {
     const mem = HM_RANGES.map(([a, b]) => [a, Array.from(r.subarray(a, b + 1))]);
     C64Sid.mount($('hm-sid'), { driver: createDriver, data: { mem, list: HM_TUNES }, tunes: HM_TUNES.map((t) => t.name) });
     C64Sid.mount($('hm-sfx'), { message: 'Choose an effect to start.', driver: createDriver, data: { mem, list: HM_EFFECTS }, tunes: HM_EFFECTS.map((t) => t.name), rows: [] });
+    // the event's own picture on its button
+    const PICTURE = { 'A shot': 'shot:3', 'A brick breaks': 'crumble', 'A starcell taken': 'starcell', 'The ship explodes': 'blast', 'A gate laid, types 3 and 4': 'gate:3', 'A gate laid, types 2, 5 and 7': 'gate:7', 'A gate laid, types 8 and 9': 'gate:9', 'A new craft launches': 'ship:6', 'An extra craft': 'ship:2', 'The pattern\'s notes': 'cell:16' };
+    for (const b of document.querySelectorAll('#hm-sfx button')) {
+      const p = PICTURE[b.textContent.trim()];
+      if (!p) continue;
+      const c = document.createElement('canvas'); c.className = 'hm-tile'; c.dataset.tile = p; c.dataset.scale = '1'; c.style.marginRight = '8px';
+      b.prepend(c);
+    }
+    HunterParts.tiles(r, $('hm-sfx'));
+    {
+      const C = HunterLab.colours(), ctx = C64.canvas($('m-noise'), 256, 64), img = ctx.createImageData(256, 64), out = new Uint32Array(img.data.buffer), lines = [], cols = [0, C[2], C[4], C[4]];
+      let spore = [], t = 0;
+      HunterLab.play($('m-noise'), (n) => {
+        for (let i = 0; i < n; i++) { if (!(t++ & 3)) { spore = Array.from({ length: 8 }, (_, y) => Math.random() * 256 & (y % 7 ? 0xFF : 0x3C)); lines.unshift(Math.random() * 256 | 0); if (lines.length > 32) lines.pop(); } }
+        out.fill(C[0]);
+        for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const v = spore[y >> 3] >> (6 - (x >> 3 & 6)) & 3; if (v) out[y * 256 + x] = cols[v]; }
+        lines.forEach((b, k) => { for (let i = 0; i < 8; i++) if (b >> (7 - i) & 1) for (let q = 0; q < 16; q++) if (q < 14) out[k * 512 + 112 + i * 16 + q] = C[14]; });
+        ctx.putImageData(img, 0, 0);
+      });
+    }
   }).catch((e) => { console.error(e); });
 })();
 </script>
