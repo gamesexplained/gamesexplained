@@ -27,9 +27,18 @@ const { start, watchErrors, pageClock } = require(path.join(__dirname, '..', '..
     // a scene run on by itself, ten frames at a time and unpainted, until f() is so: the long waits
     // of a check, at a tenth of what painting every frame would take
     const ahead = async (scene, f, seconds) => { for (let n = 0; n < seconds * 5; n++) { if (await f()) return true; await page.evaluate(`${scene}.run(10)`); } return f(); };
-    return { page, clock, see, text, moves, until, ahead };
+    return { page, ready, clock, see, text, moves, until, ahead };
   }
-  const narrow = async (p, name) => { await p.page.setViewportSize({ width: 390, height: 800 }); await p.clock.run(100); const over = await p.page.evaluate(() => document.documentElement.scrollWidth - innerWidth); check(over <= 0, `${name} fits a phone's width${over > 0 ? `, but for ${over} pixels` : ''}`); await p.page.close(); };
+  // the page loaded again at a phone's width: Chrome can go on giving the old width of a page that was
+  // scrolled before its window shrank, and a table too wide for the phone then passes
+  const narrow = async (p, name) => {
+    await p.page.setViewportSize({ width: 390, height: 800 });
+    await p.page.reload({ waitUntil: 'load' });
+    await p.page.waitForFunction(p.ready, null, { timeout: 60000 });
+    const over = await p.page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    check(over <= 0, `${name} fits a phone's width${over > 0 ? `, but for ${over} pixels` : ''}`);
+    await p.page.close();
+  };
   try {
     let p = await open('mechanics', () => window.missionMechanics && window.missionMechanics.ready);
     await p.see('#rb-cv');
