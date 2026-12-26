@@ -39,7 +39,7 @@ Sources:
 | Homing mines materialise over flashing generator ports (manual) | live | `spawn_mine` `$1F7F`, `mine_appear` `$1F62`, `mine_move` `$2021`; watched launching only during waves, homing for 132 frames on Zinc and swinging through the Manta's height; ports `$59`-`$5B` flash through `port_colours` (`draw_ports`) |
 | Score table: small explodable surface feature 10, large 25, enemy ship on runway 100, enemy fighter 100-1000 (manual) | confirmed | `feature_score` `$3486`: single characters 10, 2 x 2 targets 25, 3 x 3 targets 100; fighters 100-1000 by wave type (`type_score`) |
 | A bonus Manta every 10,000 points (manual) | live | `add_score` `$19F5`: 9,900 + 1,300 took the lives from 3 to 4 |
-| "Land now" appears when the defences are cleared; land by flying flat left to right over the master runway at the right-hand end (manual) | live | "Land now!" when the level's wave list is used up (`landing_check` `$166D`); landed over the runway's end `$6F` facing right and level, not facing left |
+| "Land now" appears when the defences are cleared; land by flying flat left to right over the master runway at the right-hand end (manual; on level 15 that end is at column 284 of 512) | live | "Land now!" when the level's wave list is used up (`landing_check` `$166D`); landed over the runway's end `$6F` facing right and level, not facing left |
 | Fuel rod chamber after landing: fire at the right moment selects a bonus or "Quit"; it must be quit before the countdown at the top reaches zero (manual); first step worth 900 + 100 x level, each later step 100 x the time left (C64-Wiki) | live | `fuel_rod_chamber` `$114E`: the first offer was 1000 at level 1; each offer is the countdown plus the bonus so far, in hundreds; a countdown run out costs a life (`out_of_time`) |
 | After take-off, the Dreadnought vapourises and its remaining surface can still be strafed (manual, C64-Wiki) | live | `vaporise_column` `$16D2` (`reference/dreadnought-vaporising.png`); recorded frame by frame: the vaporising moves 8 pixels a frame to the Manta's 7 and overtakes it near column 360 (`reference/takeoff-edge-ahead.png`); fire works during the flight (`frame_autopilot` calls `fire_control`) |
 | Two players take turns (C64-Wiki) | live | `next_turn` `$0BA1`; a two-player game in the recorded session, each with its own score, lives and level |
@@ -67,6 +67,12 @@ Found in the code, not in the manual.
 - No collision register is read: every collision is worked out from the
   map's characters and from boxes.
 - The extra-life count stops at 99 lives.
+- The last Dreadnought is short, and the words GOOD ZAPPING... TURKEY.
+  are laid in space beyond it (`build_map` from level 15's list).
+- Fighters never test whether they touch the Manta: it can fly through
+  them (`fighter_move`).
+- The eighth Dreadnought has two runways, and either will do
+  (`landing_check`).
 - A score can go into the hall of fame above a higher one that shares
   its leading digits (`enter_hiscore`, `facts.md`).
 

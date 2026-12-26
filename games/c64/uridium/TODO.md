@@ -10,7 +10,7 @@ the game's own code (`test_play.js`). chunkypixel curated the Silver section by 
 (`kit/style.md`): the Overview standfirst and lede were rewritten and two
 Discoveries entries that How it works already covers were cut; How it
 works, Controls, Discoveries, Levels, Graphics and Music were read and
-left as they stood. `copy` is `human-edited`, `steward` is `chunkypixel`.
+left as they stood, and were rewritten on 26 December 2026 (below). `copy` is `human-edited`, `steward` is `chunkypixel`.
 
 ## Open
 
@@ -33,18 +33,26 @@ left as they stood. `copy` is `human-edited`, `steward` is `chunkypixel`.
   game as playing there would: `level`, `next_level`, `wave_index` and,
   for a round past the fifteenth, `difficulty`, set in the player's saved
   state before `next_turn` loads it.
-- A stepper for a fighter's path (`fighter_paths`, `$C648`), drawn over
-  the map.
-- The giant message as a scroller at the game's speed.
 
 ## The Play tab
 
 Its copy awaits the steward's pass.
 
-Two rows of the Controls tab disagree with the code and were left to the
-steward: fire held with up or down rolls the Manta on edge, and it is
-slowing below speed 2 that half-loops it to face the other way
-(`manta_vertical`, `manta_limits`).
+## The pages of 26 December 2026
+
+How it works, Discoveries (but for the hall of fame), Controls, Levels and
+Music were written again around scenes that run the game, and Graphics was
+edited. All of that copy awaits the steward's pass, which Gold (and so
+Diamond) rests on.
+
+- Overview says the runway is at the Dreadnought's right-hand end. On level
+  15 the ship ends half-way along the map, so "right-hand end" is true of
+  the ship and misleading in play. Overview was left as it is.
+- The listing's comment on `irq_bottom` says there is a status line below
+  the playfield. There are two rows of stars; the switch is for the status
+  lines at the top of the next frame.
+- Whether paths 36 and 37, which no wave uses, deserve a line on
+  Discoveries.
 
 ## Loading picture and tune
 
