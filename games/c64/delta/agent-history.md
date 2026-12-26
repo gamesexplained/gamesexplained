@@ -242,7 +242,7 @@ has code. No emulator was installed.
 ## The pages brought up to the newer guidance (26 December 2026)
 
 The contributor asked for the Gameplay tab to become How it works, for
-Levels and Waves to be one tab, and for more demonstrations. Seventeen now
+Levels and Waves to be one tab, and for more demonstrations. Sixteen now
 run on the port. The wave player was moved as it was, without stage 29, as
 they asked.
 
