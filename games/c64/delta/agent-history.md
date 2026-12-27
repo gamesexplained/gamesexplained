@@ -260,3 +260,24 @@ at 0.
 
 Dropped from Discoveries: the copy studied and the open question, which
 About shows.
+
+## Stage 29's attack waves (27 December 2026)
+
+The contributor asked whether the port could give the one recording that was
+missing, more accurately than playing the emulator again. It could: the port,
+recorded in the same way, made the other 31 files again without a difference.
+
+**Why stage 29 had differed from VICE.** The game's own code on the kit's C64,
+now with the cycles the video chip takes, showed what VICE had shown: list 90
+two samples short, and its last enemy in slot 6 instead of 7. The stand-in
+shots were counted in turns of the main loop, and the loop misses two frames
+there, so the shots began two frames late. Counted in frames of the picture,
+every enemy of all 32 stages is the same.
+
+**Two faults in the checking.** The first comparison counted stages from 0 and
+began each group a frame late. Later, three stages differed by a frame because
+a late turn of the main loop was written down twice.
+
+**Started at stage 29**, the port brought two enemies in six frames late: the
+wait between two enemies (`$1290`) was left over from the jump. Play leaves it
+at 0.

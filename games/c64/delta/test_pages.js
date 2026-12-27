@@ -12,6 +12,8 @@
 //   bombs, that a wave with a weak enemy goes with it, that a wave's cost is taken when it is shot
 //   to the last, where a bomb is sent, that a tap moves the ship eight pixels, the flights to the
 //   shop's icons, the end of the game, and the numbers in the wear table.
+// - The attack waves of stage 29, recorded again from the port, are the ones the Levels tab plays
+//   (port/scripts/record-waves.js, which with --check does the same for every stage).
 //   node games/c64/delta/test_pages.js
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '../../..');
@@ -150,6 +152,11 @@ const scene = stage => { const s = DeltaScene.create(ram); if (stage) s.toStage(
   const said = [0, 1, 2, 3, 4, 5, 6].map(i => D.weaponFrames(s, i)), flash = [];
   for (let f = 1; f < 5000; f++) { M[V.SHIELD_LEFT] = 3; s.frame(); if (M[0x0F46 + 5] && !flash.length) flash.push(f); if (!M[V.OWNED + 5]) { last.push(f); break; } }
   check(Math.abs(last[0] - 4096) < 6 && last[0] - flash[0] > 480 && last[0] - flash[0] < 540 && said.join() === '24576,16384,7168,8192,12288,4096,8192', 'the slow-down lasts ' + last[0] + ' frames and flashes for the last ' + (last[0] - flash[0]) + '; the others ' + said.join(', '));
+}
+// ---- the attack waves the Levels tab plays
+{
+  const R = require('./port/scripts/record-waves.js'), said = R.differs(JSON.parse(fs.readFileSync(R.file(29))), R.record(29, 29)[0]);
+  check(!said, 'the recording of stage 29 is what the port plays' + (said ? ': ' + said : ''));
 }
 // ---- the stages
 {

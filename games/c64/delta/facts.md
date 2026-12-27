@@ -150,8 +150,9 @@ hazard shapes in the VIC bank are exchanged with the second set at
   `$8010`, `$80B5`); a group marked with bit 6 takes one away.
 
 - *Recorded* (the game's code run in the kit's machine with nobody
-  playing, `waves.html`; all 32 stages compared with VICE frame by frame; stage 29 differs in
-  places, `TODO.md`):
+  playing, `levels.html`; played again by the port and by the game's own code
+  with the video chip's cycles, with no difference in any stage;
+  `port/scripts/record-waves.js`):
   - stage 1 ends with a boss, record `$0D`: slot 7 has 8 hit points and
     parks at X `$CF`, Y `$8C` while six indestructible escorts circle it.
     The group waits for all seven (`$1298`) and the escorts never leave, so
@@ -538,9 +539,10 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### The attack-wave player (levels.html)
 
-- The attack waves of all 32 stages, played by the game's own code Every group of the 31 stages that match VICE (all but stage 29), each enemy drawn with its own sprite and colour, with the state the code keeps for it.
-- Delta's own code, the bytes on the Source code tab, was run in the kit's simulated C64 with nobody at the controls, and every enemy's position, sprite and state was written down once a frame from the start of the game (stages 1 to 32 less 29: 103,350 frames, about 34 minutes, 373 groups, 2,843 enemies).
-- Checked against VICE: each stage was also played in VICE from a snapshot with the same stand-ins, and every enemy's position, life and hit points matched the recording on every frame of every group, up to where the stand-in shots began, and leaving out enemies of a group the shots hit that are still exploding when the next group begins: 538,864 enemy-frames with no difference.
-- In the heaviest frames (56 times in these stages) the game's interrupts run past the main loop's once-a-frame call on a real C64, so VICE takes one sample fewer there while the enemies move on as usual; the kit's machine, which does not model the cycles the video chip takes from the processor, never runs late.
+- The attack waves of all 32 stages: every group, each enemy drawn with its own sprite and colour, with the state the code keeps for it.
+- 31 of the recordings were made by Delta's own code, the bytes on the Source code tab, run in the kit's simulated C64 with nobody at the controls, and stage 29's by the port, which makes all the others again exactly (`port/scripts/record-waves.js --check`). Every enemy's position, sprite and state was written down once a frame from the start of the game (107,150 frames, about 36 minutes, 2,994 enemies).
+- The game's own code on the kit's C64, with the cycles the video chip takes from the processor, gives the same 32 recordings (`--c64`): every enemy's place, sprite and state on every frame.
+- Checked against VICE, all but stage 29: each stage was also played in VICE from a snapshot with the same stand-ins, and every enemy's position, life and hit points matched the recording on every frame of every group, up to where the stand-in shots began, and leaving out enemies of a group the shots hit that are still exploding when the next group begins: 538,864 enemy-frames with no difference.
+- In the heaviest frames (56 times in these stages) the game's interrupts run past the main loop's once-a-frame call on a real C64, so VICE takes one sample fewer there while the enemies move on as usual. The kit's C64 misses frames in the same way when those cycles are counted, three of them in stage 29.
 - VICE's own play reached stages 14, 19, 20 and 25 with different game state, the random numbers the enemies use among it, so those were checked in VICE started from the recording machine's memory at a group's first frame.
-- Stage 29 is left out: even from the machine's own state, VICE drifts within one group, until an enemy enters a frame apart and in another slot.
+- Stage 29 had seemed to differ in VICE: an enemy in slot 6 instead of 7 at the end of list 90. That group is one of those hit by the stand-in shots, and the shots were counted by turns of the main loop, which misses two frames in it. Counted that way, the kit's C64 gives VICE's slot 6; counted by frames of the picture, it gives the recording. The stage has not been played in VICE again.

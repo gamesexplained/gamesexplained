@@ -1,6 +1,6 @@
 // Delta: the attack-wave player on the attack waves tab. It plays back recordings of the game's own
-// wave code (reference/waves/stage-NN.json, one per stage), made by running Delta in the kit's C64
-// machine with nobody at the controls; see the page's caption for how they were made and checked.
+// wave code (reference/waves/stage-NN.json, one per stage), made with nobody at the controls;
+// reference/waves/README.md says how they were made and checked.
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -172,15 +172,10 @@
     requestAnimationFrame(tick);
   }
 
-  // the stages with a recording in reference/waves; a stage left out (one that differed from VICE)
-  // still gets its button, disabled, so the numbering stays the game's
-  const STAGES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 31, 32];
-  for (let s = 1; s <= Math.max(...STAGES); s++) {
-    const b = document.createElement('button'); b.textContent = s;
-    if (STAGES.includes(s)) { b.title = BANNERS[s - 1]; b.onclick = () => load(s); }
-    else { b.disabled = true; b.title = BANNERS[s - 1] + ': left out, its recording differs from VICE (see the caption)'; b.style.opacity = .35; }
+  BANNERS.forEach((name, s) => {
+    const b = document.createElement('button'); b.textContent = s + 1; b.title = name; b.onclick = () => load(s + 1);
     $('wvStages').appendChild(b);
-  }
+  });
   $('wvPlay').onclick = () => { if (!D) return; if (frame >= D.frames - 1) frame = 0; playing = !playing; $('wvPlay').textContent = playing ? 'Pause' : 'Play'; };
   $('wvBack').onclick = () => { if (!D) return; playing = false; $('wvPlay').textContent = 'Play'; frame = Math.max(0, frame - 1); draw(); };
   $('wvFwd').onclick = () => { if (!D) return; playing = false; $('wvPlay').textContent = 'Play'; frame = Math.min(D.frames - 1, frame + 1); draw(); };
