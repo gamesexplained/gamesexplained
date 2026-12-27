@@ -44,13 +44,13 @@ th{font-family:var(--fm);font-size:11px;text-transform:uppercase;color:var(--ink
 <header class="hero">
   <p class="eyebrow">{{year}} · {{publisher}}</p>
   <h1>{{title}}</h1>
-  <p class="sub">All 36 room records, drawn from the game's own data. Each room is a 13×11 grid of cells stored as 143 bytes at <code>$8000</code>+record×143.</p>
+  <p class="sub">All 36 room records, drawn from the game's own data. Step through the mine room by room and see what each one holds; each room is a 13×11 grid of cells, 143 bytes per record.</p>
 </header>
 <main class="wrap">
 <section id="rooms">
   <p class="fig">01 · The rooms</p>
-  <h2 class="t">Every room, drawn from its record</h2>
-  <p class="lede">Step through all 36 records. The progression rooms are indices 0-33; records 34 (TP) and 35 (HS) hold the attract screens. Four HI rooms sit at indices 5, 15, 24, 33.</p>
+  <h2 class="t">The whole mine, room by room</h2>
+  <p class="lede">Use the arrows or the menu to step through all 36 records, and watch the panels beside the map: the room's index and name, its time limit, whether it is a bonus prison, and the cast of creatures it spawns. The progression runs through indices 0-33, with four hidden rooms named HI at indices 5, 15, 24 and 33; records 34 and 35 (TP and HS) hold the attract screens.</p>
   <div class="plate">
     <div class="sk-picker">
       <button id="prev">← Prev</button>
@@ -59,13 +59,14 @@ th{font-family:var(--fm);font-size:11px;text-transform:uppercase;color:var(--ink
     </div>
     <canvas id="room-canvas" width="312" height="264"></canvas>
     <div class="room-info" id="room-info"></div>
-    <p class="cap">Each cell is drawn as a coloured square by its value. The palette is approximate. The game draws cells as 2×2 character blocks from its graphics records, not as flat colours. <a href="graphics.html">Graphics</a> has the sprite data; the full cell renderer is in <a href="how-it-works.html#frame">How it works</a>.</p>
+    <p class="cap">Each cell is drawn here as a flat coloured square by its value, so the map reads as a plan of the room rather than a screenshot. The records live at <code>room_data</code> <code>$8000</code>, 143 bytes each. The game draws each cell as a 3×2 block of characters, 24×16 pixels, from its own graphics records, and recolours them room by room; the colours here are approximate. <a href="graphics.html#screen">Graphics shows how the screen itself is built</a>.</p>
   </div>
   <div class="plate" style="margin-top:22px">
     <h3 style="font-size:18px;margin-bottom:10px">Object cast in this room</h3>
     <table id="cast-table">
       <tr><th>Slot</th><th>Type</th><th>X</th><th>Y</th><th>Sprite</th></tr>
     </table>
+    <p class="cap">The cast list comes from the room's object template, 128 bytes at <code>object_templates</code> <code>$EA00</code>+record×<code>$80</code>: creatures spawn from the template, not from the cells on the map.</p>
   </div>
 </section>
 </main>

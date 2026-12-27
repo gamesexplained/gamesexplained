@@ -1212,3 +1212,47 @@ They now run the game's own driver on the kit's 6502, and `test_sound.js`
 compares every write with the driver in the listing. Two tunes had the
 wrong name: "Title / attract" plays in the rooms, and "Key collected" is
 the game-over tune.
+
+## 2026-12-27 — session 24: copy-only pass to the Astra 6.3 style
+
+A later pass over the finished pages, not a new analysis run. The run
+message named `kit/style/astra-6.3/` as the writing guide, which
+`kit/style.md`'s routing rule allows ("go by the model that the message
+starting the run names for the writing"), so the Astra guide was the
+target even though the session model (mistral-5-0-flash) is not Astra.
+The C16 pages (`games/c16/bongo`, `games/c16/varmit`,
+`games/c16/auto-zone`) were read as house examples of the target style.
+
+What changed, per tab: index.html lost its closing "This write-up"
+section (process notes; everything worth keeping was already in
+`facts.md`/`TODO.md`), gained a player-first standfirst and headings,
+and its history-meets-code table dropped the row a claim the code simply
+bears out. discoveries.html was restructured section by section:
+finding and player consequence first, the routine names and addresses
+after as linked evidence, and every session/date/`work/` provenance line
+moved out (all of it already in `facts.md`). how-it-works.html leads
+each section with what the player sees and does, carries `Music:` and
+`Sound:` tags on the two sound headings as the skill asks, and gained
+try-this instructions that name the existing widgets' controls without
+touching the widgets. levels.html and graphics.html got player-first
+standfirsts and captions.
+
+Wrong claims found while rewriting (all recorded in `TODO.md`, session
+24): the removed section 06's `0 SYS(2063)` BASIC-stub claim (the
+verified stub is line 1001 `SYS 2066`); the HI-rooms section equating
+the HI rooms with the bonus prisons (the verified tables separate them,
+and `features.md` carries the same conflation, left for the
+contributor); levels.html's "2×2 character blocks" (verified 3×2); the
+graphics cast lede's stale round-1 sprite pointers (replaced with the
+pixel-verified table); the fireball prose's $27 label (the attract table
+names $26 FIRE GROWS, $27 SCROLL); and two links to a
+`how-it-works.html#frame` section that does not exist (repointed).
+
+Tag decisions: `Quirk:` is not a tag the build reads, so the three
+`Quirk:` headings were remapped — keyboard to `Secret:`, roomcount and
+score-times-ten untagged with finding headings — and capitalization
+after tags made consistent. `copy` in `game.json` stays `agent-draft`
+(no human has read the new copy); `step_models` gains `70-minisite` with
+this session's model. Checks run before commit: `check_binaries.py`,
+`check_docs.py`, `check_listing.py`, `names.py`, `copy_lint.py`,
+`test_kit.py --changed`, and `build.py`.
