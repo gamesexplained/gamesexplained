@@ -886,7 +886,7 @@ $0430,Y:
   state 4; otherwise sets state $0440,X=4, sprite $1C, sub-state
   $0480,X=$50 (an 80-frame timer) and starts tune 2 through the music
   wrapper $1198 (A = tune number; `music_init` $C000 takes the tune
-  number in A and computes X = 8×A into the tune table at $C720).
+  number in A and computes X = 7×A into the tune table at $C720).
 
 The player's state dispatch (`player_handler` $36DC, tables
 `player_state_handlers_lo` $36EF / `_hi` $36F7) maps state 4 to
@@ -1289,6 +1289,26 @@ voice), the command pointer table $C256, tune table $C722, SFX pointer
 table $CC2A and the SFX parameter buffer $CBF4-$CC07 are all labeled in
 the listing. *Open*: the note-stream data format (how melody lines are
 encoded in the tune data).
+
+The table holds four tunes of 7 bytes each (`adc #$07` at $C00D). Which
+plays when, *live* on 2026-12-27 in the game run from the listing's bytes
+on the kit's C64 (`kit/c64/machine.js`), with `music_play` $1198 logged:
+tune 0 at the start of a room ($11CE); tune 1 when the clock falls below
+half ($11E0); tune 3 at game over ($08BF through $0F94), and it carries on
+over the title screens, which are silent before the first game. Tune 2
+starts from `object_hit_reaction` $37C8 when a monster touches Dana.
+Tune 2 ends after 153 frames. The others repeat for as long as they play:
+tune 0 every 1152 frames, tune 1 every 1470 and tune 3 every 3744. The 14
+effects last from 16 to 81 frames. `test_sound.js` holds the page's
+players to all of this.
+
+Tune 3 opens before its voice 3 has an arpeggio table: the pointer
+$C113/$C114 is still 0 from `music_init`, so for the first 288 frames
+`music_voice_sid_write` $C493 takes its arpeggio steps from $0000 on
+(`lda ($F8),y` at $C4A4): the processor port ($2F, $35) and the game's own
+bitmap pointer `zp_bitmap_ptr_lo` $02. In the same run $02 held $8D for
+frames 1-14 and $88 from frame 31, with other values between them while the
+screen was drawn. The page's player uses $88 throughout.
 
 ## The listing's error rate
 
