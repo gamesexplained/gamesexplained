@@ -130,7 +130,16 @@ only), and of the sound driver at `$3B8B`-`$3EFF` and `$3F96`-`$3FFE`
   copied each round from `$EC00` or `$EE00` by bit 1 of the round index
   (`$F552`: set A for rounds 1, 2, 5, 6…, set B for 3, 4, 7, 8…), and
   from `$EA00` for round 33 (`doh_setup` `$9C59`, which also copies
-  `$1C00` over characters `$80`-`$FF`).
+  `$1C00` over characters `$80`-`$FF`). That makes four patterns, one
+  for each value of the round index's low two bits
+  (`background_char_base_by_round`), blue, red, blue, red
+  (`background_colour_by_round`). Round 33's is 4 × 3, characters
+  `$40`-`$4B`, in its map at `$7B90`.
+- The shaded copies for rounds 2, 3 and 4 (and every fourth round after
+  each) are the lit tile with grey turned to black, but for 1, 2 and 13
+  of the 512 pixels. The one for rounds 1, 5, 9… is another drawing:
+  406 of its 512 pixels are not what that rule gives
+  (`test_stage.js`).
 - Bricks are character pairs: normal `$80 $81` (colour = type + 8),
   silver `$85 $89`, gold `$8D $91` (`$F40E`). Silver bricks shine
   (`silver_shine` `$AB55`).

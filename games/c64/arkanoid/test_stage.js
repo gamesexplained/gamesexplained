@@ -114,5 +114,19 @@ const rng = s => n => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 
   let last = '', k = 0; for (; k < 900 && M[N.round_p1] === 0; k++) { M[N.ball_y] = Math.min(M[N.ball_y], 0xC8); if (M[N.exiting] && !last) last = score(); st.step({ x: 250 }); }
   check(M[N.round_p1] === 1 && last && last === score(), 'the Break exit leads to round 2 and adds nothing to the score');
 }
+{ // the background's tiles (the Graphics tab): the shaded copies against the lit ones with grey made black
+  const off = k => {
+    const from = (k & 2 ? 0xEE00 : 0xEC00) + 8 * (ram[N.background_char_base_by_round + k] - 0x40);
+    let n = 0;
+    for (let i = 0; i < 128; i++) for (let b = 0; b < 8; b += 2) { const lit = ram[from + i] >> b & 3; if ((ram[from + 128 + i] >> b & 3) !== (lit === 1 ? 0 : lit)) n++; }
+    return n;
+  };
+  const got = [0, 1, 2, 3].map(off).join();
+  check(got === '406,1,2,13', 'pixels of the shaded tiles that are not the lit ones with grey made black: ' + got);
+  let same = true;
+  for (let r = 15; r < 23; r++) for (let c = 0; c < 26; c++) if (ram[0x7B90 + 26 * r + c] !== 0x40 + ((r % 3 + 1) % 3) * 4 + (c + 2 & 3)) same = false;
+  check(same, "Doh's background repeats every three rows and four columns");
+}
+
 console.log(bad ? bad + ' failure(s)' : 'arkanoid stage: in step with the Play tab, and the pages\' findings hold');
 process.exit(bad ? 1 : 0);

@@ -189,7 +189,7 @@ section>.cap+p,table+p,.scroll+p{margin-top:22px}
     <p class="cap"><span data-k="out"></span> Paint with the pointer, and the bytes of the row change with the bricks. When the wall is played, the Vaus plays by itself until the pointer moves it.</p>
   </div>
   <p>The first two bytes of a row hold one bit for each place, and the other eight hold a 4-bit number for each (<code>draw_wall</code>). Numbers 1 to 7 are the colours. From 8 up, a brick is silver when the number divided by 4 leaves 1, and gold otherwise. The wall that you paint goes through the same routine as the game's own.</p>
-  <p>The round number sets the rest. It picks one of two background patterns and one of two colours, the kind of enemy, and how many hits a silver brick takes. The <a href="levels.html">Levels</a> tab has all 32 walls, and round 33, which has no wall because it is Doh.</p>
+  <p>The round number sets the rest. It picks one of four background patterns, two of them blue and two red, the kind of enemy, and how many hits a silver brick takes. The <a href="levels.html">Levels</a> tab has all 32 walls, and round 33, which has no wall because it is Doh.</p>
 </section>
 
 <section id="sprites">
@@ -3440,11 +3440,14 @@ function foes(ram) {
   const hand = A.hand(W.cv, view), snd = A.sound(W.sound);
   st.onSid = snd.push;
   P.move_balls = () => {}; P.held_ball = () => {}; P.maybe_capsule = () => {};
+  // one enemy at a time, always in the third of the three slots: the other two never come in, and so
+  // do not run the timer that all three share
+  const enter = P.enemy_enter; P.enemy_enter = x => { if (x === 2) enter(x); };
   let trail = [], aimed = null, gone = 0, last = 0;
-  const wall = kind => {                           // rows with a gap at alternate ends
+  const wall = kind => {                           // rows with gaps that an enemy gets down through, time after time
     const at = 0x8000 + 160 * (kind - 1);
     mine.fill(0, at, at + 160);
-    for (const [row, bits, c] of [[4, 0x7FF8, 2], [7, 0xFF80, 3], [10, 0x3FF8, 7]]) { mine[at + 10 * row] = bits >> 8; mine[at + 10 * row + 1] = bits & 255; mine.fill(c * 17, at + 10 * row + 2, at + 10 * row + 10); }
+    for (const [row, bits, c] of [[4, 0xF0F8, 2], [7, 0xFC38, 3], [10, 0xF0F8, 7]]) { mine[at + 10 * row] = bits >> 8; mine[at + 10 * row + 1] = bits & 255; mine.fill(c * 17, at + 10 * row + 2, at + 10 * row + 10); }
   };
   const again = () => { for (let k = 0; k < 3; k++) { M[N.enemy_state + k] = 0; M[N.enemy_entry + k] = 0; M[N.enemy_y + k] = 0; } M[N.enemy_spawn_timer] = 0xBA; trail = []; aimed = null; gone = 0; };
   const begin = () => { const kind = +W.$('kind').value; wall(kind); st.start(kind); M[N.ball_active] = 1; M[N.ball_y] = 0; M[N.ball_x] = 0; again(); };
@@ -3462,13 +3465,10 @@ function foes(ram) {
   hand.onDown = () => { const r = Math.floor(hand.y / 8) - 1, c = Math.floor((hand.x - 8) / 16); if (r >= 1 && r < 15 && c >= 0 && c < 13) put(r, c, !(M[cell(r, c)] & 0x80)); };
   begin();
   A.play(W.cv, () => {
-    M[N.bricks_left] = 0x60; M[N.enemy_spawn_timer] = Math.min(M[N.enemy_spawn_timer], 0xBF);
-    for (const k of [0, 1]) if (!M[N.enemy_state + k]) M[N.enemy_entry + k] = 0;
+    M[N.bricks_left] = 0x60;
     st.step({ x: hand.used && hand.y > 130 ? (last = hand.x + 13) : last || 0x60 });
     M[N.ball_active] = 1; M[N.ball_y] = 0; M[N.ball_x] = 0;
-    // one enemy at a time: the first that comes
     const k = 2, alive = M[N.enemy_state + k] === 1;
-    if (alive || M[N.enemy_entry + k]) { for (const j of [0, 1]) { M[N.enemy_state + j] = 0; M[N.enemy_y + j] = 0; } M[N.enemy_spawn_timer] = 0; }
     const ex = M[N.enemy_x + k] - 12, ey = M[N.enemy_y + k] - 40;
     if (alive) { const l = trail[trail.length - 1]; if (!l || l[0] !== ex || l[1] !== ey) trail.push([ex, ey, !!aimed]); }
     else if (trail.length && ++gone > 60) again();

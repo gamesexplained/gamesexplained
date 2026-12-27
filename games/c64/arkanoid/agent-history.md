@@ -179,3 +179,22 @@ Two mistakes on the Graphics tab came to light. The Vaus's halves were drawn
 protection section moved to `orientation.md`, since the skill gives a
 protection no section. The sheets of all the sprite shapes went too, because
 nearly every shape now plays in an animation; the unused ones have a section.
+
+## The enemies that never came in (27 December 2026)
+
+The contributor saw no enemies in the enemies scene on How it works. The
+three slots for enemies share one timer, and each that is empty adds one to
+it. The scene followed the third slot and cleared the other two. With all
+three empty the timer goes up by three a frame, and from where the scene set
+it, it always ran out on the first slot, which the scene then cleared. The
+browser check had passed because the gate opened and shut, so the picture
+changed. It now waits for each of the four kinds to come in and take aim.
+The scene lets only the third slot run. That check then found a second fault:
+the only gap in the wall's top row was one brick wide, and in five simulated
+minutes no enemy got below it. The wall now has wider gaps, which bring an
+enemy to its dive in 9 to 17 seconds.
+
+The contributor also asked for the background's tiles in more detail. Drawing
+them one by one showed that Doh's tile, which the Graphics tab had drawn as
+four rows, is three, and that one of the four shaded copies is a drawing of
+its own.
