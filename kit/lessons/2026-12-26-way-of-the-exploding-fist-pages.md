@@ -1,4 +1,4 @@
-## next · 2026-12-26 · Way of the Exploding Fist (Commodore 64), the pages · chunkypixel with Claude
+## 0.0.418 · 2026-12-26 · Way of the Exploding Fist (Commodore 64), the pages · chunkypixel with Claude
 
 - **A lockstep started from the listing cannot see what the listing lacks.**
   Two bytes of a table were typed Undefined, so the game's code and the port

@@ -1,4 +1,4 @@
-## next · 2026-12-26 · Gauntlet (Commodore 64), the tabs beside Play · chunkypixel with Claude
+## 0.0.418 · 2026-12-26 · Gauntlet (Commodore 64), the tabs beside Play · chunkypixel with Claude
 
 - **Run a finished port on a level of the page's own.** Where the port builds
   its level from a file, give it a small one laid out for the rule in question
