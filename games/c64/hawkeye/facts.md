@@ -35,6 +35,7 @@ Joystick in port 2. Weapons by function key, read in irq_mid ($20CA) against the
 
 - Four puzzle pieces open the exit ($0127); the item kinds are in item_pickup ($1B6D).
 - The secret level ($CF) is offered after level 5 when no life was lost ($98DE = 0) and the cheat is off (level_finished $1528). Its clock (secret part, $9903) kills the player when it runs out.
+- The secret level's scenery spells BWB (The Boys Without Brains) in blocks of characters $BA/$BB: map rows 4-11, columns 270-277, 280-289 and 292-299; the second B is the first mirrored.
 - With the cheat, lives are never lost ($1D24) and the game goes back to the title after level 9 ($154D).
 - Practice: after game over, Y restarts the level ($1D50); the practice game ends after that level.
 - The ending adds $10 to the score's first BCD byte ($A418 in the ending part).
