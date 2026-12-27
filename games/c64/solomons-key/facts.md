@@ -1302,13 +1302,14 @@ tune 0 every 1152 frames, tune 1 every 1470 and tune 3 every 3744. The 14
 effects last from 16 to 81 frames. `test_sound.js` holds the page's
 players to all of this.
 
-Tune 3 opens before its voice 3 has an arpeggio table: the pointer
-$C113/$C114 is still 0 from `music_init`, so for the first 288 frames
-`music_voice_sid_write` $C493 takes its arpeggio steps from $0000 on
-(`lda ($F8),y` at $C4A4): the processor port ($2F, $35) and the game's own
-bitmap pointer `zp_bitmap_ptr_lo` $02. In the same run $02 held $8D for
-frames 1-14 and $88 from frame 31, with other values between them while the
-screen was drawn. The page's player uses $88 throughout.
+Tune 3 opens with voice 3 resting: its first block, $CA0E, is `FF 80`, a
+duration of 32 steps and then command 0, which leaves the waveform, the
+envelope and the sustain at 0, so the voice is silent for 288 frames. The
+driver still writes it a frequency, and because no arpeggio table is
+chosen yet (the pointer $C113/$C114 is 0), it takes the steps from $0000
+on (`lda ($F8),y` at $C4A4), the game's bitmap pointer at $02 among them.
+Only $D40E/$D40F differ with what $02 holds, so none of it is heard. The
+page's player keeps $88 there, the value in the running game from frame 31.
 
 ## The listing's error rate
 
