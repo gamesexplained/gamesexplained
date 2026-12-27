@@ -20,7 +20,7 @@
 
 <section id="driver">
   <p class="fig">The driver</p>
-  <h2 class="t">Three voices, seven bytes of state each</h2>
+  <h2 class="t">The music driver runs seven times in every six frames</h2>
   <p>The raster handler at line 230 calls the driver once a frame (<code>play_music</code>). Each call runs two ticks (<code>music_play</code>), and the phase counter <code>$C0</code>, which adds <code>$33</code> a frame, carries on every sixth frame and makes the driver run a second time. The driver therefore runs seven times in six frames. A tick counts down a delay and then steps each of the three voices through seven bytes of state: its pattern pointer, its note, and the slide, vibrato, and pulse sweep (<code>music_tick</code>).</p>
   <p>Each tune is a list of patterns for each voice, stored as pointers at <code>$8530</code> (five tunes, three voices each). A pattern is read by <code>music_next_note</code>, which also starts a pending effect on the second voice and switches to a newly requested tune at the next note. A list ends with <code>$FF</code>, and <code>music_end_of_tune</code> then resets the voices and the tune starts again. Notes use the frequency tables at <code>$843C</code> and <code>$8486</code>.</p>
   <table class="t">
