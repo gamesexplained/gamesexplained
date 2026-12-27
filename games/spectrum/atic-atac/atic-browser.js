@@ -19,7 +19,7 @@ async function check(server,touch){
   async function open(file){
     console.log(touch?'phone':'desktop',file);
     await page.goto(server.base+'/spectrum/atic-atac/'+file+'.html');
-    if(file!=='index')await page.waitForSelector('#aa-error[hidden]',{state:'attached'});
+    if(file!=='index')await page.waitForSelector('#aa-error[data-loaded]',{state:'attached'});
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),file+' overflows');
   }
   const text=id=>page.locator('#'+id).innerText();
@@ -36,9 +36,12 @@ async function check(server,touch){
   await open('index');
   await open('how-it-works');
   assert.equal(await compare('rebuild-cv'),0,'menu ink and paper');
+  const packButtons=()=>page.locator('#empty,#again').evaluateAll(xs=>xs.map(x=>x.disabled));
+  assert.deepEqual(await packButtons(),[true,true],'nothing to drop yet');
   const before=await pic('slots');
   for(const i of [1,2,3])await click('#pieces button:nth-child('+i+')');
-  assert.match(await text('lock'),/another order/);await click('#again');
+  assert.match(await text('lock'),/another order/);assert.deepEqual(await packButtons(),[false,false]);
+  await click('#again');assert.deepEqual(await packButtons(),[true,true],'pack cleared');
   for(const i of [3,2,1])await click('#pieces button:nth-child('+i+')');
   assert.match(await text('lock'),/escape/);assert.notEqual(await pic('slots'),before);
   await click('#empty');assert.match(await text('lock'),/2 of 3/);

@@ -13,6 +13,21 @@ steps beside the controls and lead with what caught your attention.
 Keep a direct invitation when trying something is the quickest way
 to share the surprise.
 
+**Let the discovery carry the conversation.**
+
+Avoid rhetorical questions, particularly ones you immediately answer
+yourself. Don't manufacture curiosity by withholding a finding for
+another sentence. Share what you discovered and let the reader enjoy
+its implications.
+
+Prefer headings that tell the reader something interesting about the
+game. A genuine question can earn its place when an interactive example
+lets the reader investigate it for themselves.
+
+During the final edit, search for question marks across the whole
+minisite. Read them together. Rewrite any that are doing the work of
+a conversational mannerism.
+
 Keep the game's people, places, objects and actions in the story as
 you explain how they work. A technical detail earns its place when
 it explains something the reader can see, hear, predict or do.

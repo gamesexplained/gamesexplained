@@ -8,7 +8,7 @@ async function visit(browser,base,width) {
   const errors = watchErrors(page,base);
   const open = async tab=>{
     await page.goto(base+'/c16/varmit/'+tab+'.html',{waitUntil:'domcontentloaded'});
-    if (tab!=='index') await page.waitForSelector('#offline',{state:'hidden'});
+    if (tab!=='index') await page.waitForSelector('#offline[data-loaded]',{state:'attached'});
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),tab);
   };
   const canvas = selector=>page.locator(selector).evaluate(c=>c.toDataURL());
@@ -85,7 +85,7 @@ async function visit(browser,base,width) {
   assert.notEqual(await canvas('#night'),await canvas('#day'));
 
   await click('#return a[href*="levels.html"]');
-  await page.waitForSelector('#offline',{state:'hidden'});
+  await page.waitForSelector('#offline[data-loaded]',{state:'attached'});
   await shows('#info',/Mine 1 · Room 1$/);
   await shows('#where',/Bat at 37, 9/);
 
@@ -160,11 +160,11 @@ async function visit(browser,base,width) {
   assert(!await page.locator('#tour').isVisible());
   assert.equal(new URL(page.url()).searchParams.get('route'),null);
   await page.goto(base+'/c16/varmit/levels.html?mine=3&room=1#rooms');
-  await page.waitForSelector('#offline',{state:'hidden'});
+  await page.waitForSelector('#offline[data-loaded]',{state:'attached'});
   await shows('#info',/Mine 3 · Room 1/);
   await shows('#where',/Loaded tub at 4, 16/);
   await page.goto(base+'/c16/varmit/levels.html?mine=1&room=10#rooms');
-  await page.waitForSelector('#offline',{state:'hidden'});
+  await page.waitForSelector('#offline[data-loaded]',{state:'attached'});
   await shows('#where',/Bat at 14,/);
   await click('#next');
   await shows('#where',/Bat at 14,/);

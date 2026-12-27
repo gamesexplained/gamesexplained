@@ -130,7 +130,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="eyebrow">1986 · Players</p>
   <h1>Varmit</h1>
   <p class="sub">Each mine has sixteen rooms. Walk out of the last one and you come back to the first.</p>
-<p class="v-failload" id="offline">The interactive figures need the shared scripts and listing on the built Games Explained site.</p>
+<p class="v-failload" id="offline" hidden>The interactive figures on this page could not load. Reload the page to try again.</p>
 </header>
 <main class="wrap">
 <section id="atlas-view">
@@ -376,9 +376,9 @@ function pick(id, label, count, initial, change) {
 function hex(b) { return '$'+b.toString(16).toUpperCase().padStart(2,'0'); }
 
 async function display() {
-  if (typeof C16 === 'undefined' || typeof C64Cpu === 'undefined') return;
+  if (typeof C16 === 'undefined' || typeof C64Cpu === 'undefined') throw Error('The shared scripts did not load.');
   const {ram} = await C16.load('listing.json');
-  el('offline').hidden = true;
+  el('offline').dataset.loaded = '';
   const floors = ['Top','Middle','Bottom'];
   const names = {113:'Bat',105:'Loaded tub',109:'Rock',99:'Cart'};
   const locations = ['none','top left','top right','middle left','middle right','bottom left','bottom right'];

@@ -332,6 +332,9 @@ its music or its maps can put that first instead.
   served as in "Check it in a browser" below. A widget the next game could use as it is belongs
   there, not in the page. One that grew inside a page moves there with a
   test that the page still gives the same result.
+- A message that a page's data or scripts could not load starts `hidden`,
+  and the script shows it only on failure: one that is visible until the
+  data arrives flashes up on every visit.
 - A page draws from the listing through its machine library's loader,
   such as `C64.load('listing.json')`, or `parts/<id>/listing.json` for a part,
   fetches the whole listing, one download the browser caches for every
