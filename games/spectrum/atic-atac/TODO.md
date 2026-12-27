@@ -7,5 +7,5 @@ The Play tab needs a further check before promotion. The controlled comparisons 
 ## Further possibilities
 
 - Plot a route to the three pieces for each of the eight arrangements.
-- Draw the five floors as connected plans, with an overlay for each character's passages.
+- Add an overlay for each character's passages to the floor plans on the Maps tab.
 - Let readers replay a recorded escape with the changing inventory alongside it.

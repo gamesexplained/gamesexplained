@@ -88,13 +88,29 @@ async function check(server,touch){
   assert.equal(await page.locator('#routes button').count(),4);
   await click('#routes button:last-child');assert.match(await text('features'),/escaped/);assert.notEqual(await pic('scene'),first);
   await click('#home');assert.equal(await pic('scene'),first);
-  await click('#guard');assert.equal(await page.inputValue('#room'),'23');
-  await page.selectOption('#layout',{index:1});await click('#guard');
-  assert.equal(await page.inputValue('#room'),'19');
-  for(const [i,dest] of [[1,19],[2,22],[3,83]]){
-    await click('#secrets button:nth-child('+i+')');
-    assert((await text('routes')).includes('→ '+dest));
+  for(const [n,room] of [[2,19],[1,23]]){
+    const old=await pic('guard-pic');await click('#guards button:nth-child('+n+')');
+    assert.equal(await text('guard-room'),'Room '+room);assert.notEqual(await pic('guard-pic'),old);
   }
+  for(const [i,near,dest,pairs] of [[1,13,19,6],[2,10,22,5],[3,69,83,5]]){
+    await click('#secrets button:nth-child('+i+')');
+    assert.equal(await page.locator('#shortcuts button').count(),pairs);
+    assert.deepEqual([await text('near-room'),await text('far-room')],['Room '+near,'Room '+dest]);
+  }
+  await click('#shortcuts button:last-child');assert.equal(await text('near-room'),'Room 107');
+  assert.equal(await page.inputValue('#room'),'0','the separate pictures leave the viewer alone');
+  // The entrance is the seventh room across and fourth down on its floor.
+  const floor=page.locator('.aa-floor canvas').nth(2);
+  const tap=async(x,y)=>{
+    const {width}=await floor.boundingBox(),cell=width/8,position={x:(x+.5)*cell,y:(y+.5)*cell};
+    await (touch?floor.tap({position}):floor.click({position}));
+  };
+  await tap(6,3);assert.equal(await text('card-name'),'Room 0');
+  assert.equal(await page.locator('.aa-floor').count(),6);
+  await page.keyboard.press('Escape');assert.equal(await page.isVisible('#card'),false);
+  await tap(5,3);assert.equal(await text('card-name'),'Room 38');
+  await click('#card-open');assert.equal(await page.inputValue('#room'),'38');
+  await page.selectOption('#layout',{index:1});
   await click('#fragments button:last-child');
   assert.equal(await page.inputValue('#room'),'43');assert.match(await text('inside'),/Bow/);
   await page.selectOption('#room','149');assert.equal(await page.locator('#routes button').count(),0);

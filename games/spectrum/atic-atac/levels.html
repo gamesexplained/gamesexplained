@@ -62,6 +62,18 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .aa-fail{color:var(--coral)}
 .aa-narrow{max-width:620px;margin:auto}
 .aa-range{max-width:100%}
+.aa-castle{--cell:min(43px,calc((100vw - 74px)/11));position:relative;display:flex;flex-wrap:wrap;gap:22px 24px;align-items:flex-start;justify-content:center;background:#000;border-radius:6px;padding:16px 12px}
+.aa-floor{margin:0;position:relative;width:calc(var(--cols)*var(--cell))}
+.aa-floor figcaption{color:#ffe000;font:500 12px/1.4 var(--fm);margin:0 0 6px;white-space:nowrap}
+.aa-floor canvas{display:block;width:100%;height:auto;cursor:pointer}
+.aa-spot{position:absolute;border:2px solid #fff;border-radius:3px;pointer-events:none}
+.aa-card{position:absolute;z-index:2;width:232px;background:var(--surface);color:var(--ink);border-radius:8px;padding:10px;box-shadow:0 4px 24px #000}
+.aa-card p{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;font-weight:700}
+.aa-card canvas{margin-bottom:8px}
+#viewer{scroll-margin-top:64px}
+.aa-ends{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:680px;margin:auto;text-align:center}
+.aa-castle [hidden]{display:none}
+@media(max-width:720px){#viewer{scroll-margin-top:150px}.aa-castle{padding:12px 6px;gap:18px 24px}}
 @media(max-width:720px){:root{--gx:16px;--pp:14px;--sy:28px;--h1:34px;--h2:23px}.aa-pair{grid-template-columns:1fr;gap:16px}.hero{padding-top:28px}.aa-rail{gap:7px}.aa-field{padding:12px}}
 </style>
 <!-- tabs -->
@@ -72,8 +84,17 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </header>
 <main class="wrap">
 <p class="aa-fail" id="aa-error" role="status">Open this page on the built site to load the Spectrum pictures and controls.</p>
+<section id="map">
+<p class="fig">01 · The whole castle</p>
+<h2 class="t">Every room, floor by floor</h2>
+<p>The doors line up. Put each room next to its neighbours and the castle falls into five floors, drawn here from the top down. Stairs and trapdoors take you between them. Pick a room to see it up close.</p>
+<div class="plate"><div class="aa-castle" id="castle"><div class="aa-card" id="card" role="group" aria-label="Selected room" hidden><p><span id="card-name"></span><button id="card-close" aria-label="Close">×</button></p><canvas class="aa-pic" id="card-pic" width="192" height="192"></canvas><button id="card-open">Explore from here ↓</button></div></div>
+<div class="aa-line"><label><input type="checkbox" id="numbers" checked> Room numbers</label></div>
+<p class="cap">The rooms as a game begins, with the first arrangement of the key. The floors are tinted here to match the walls. Grey lines join doors that stand apart. Room 142 is the way out. Room 149 is in the game’s list of rooms, but it has no doors, so its place in the castle is unknown.</p></div>
+<p>In four places two rooms want the same spot. On the top floor, corridor 44 runs straight through corridor 119, and 42 runs through 121. On the entrance floor the staircase in 38 cuts across the corridor in 25. Down at the bottom, 28 and 73 cross in the same way. Walk along any of them in the game and you’ll never see the other one.</p>
+</section>
 <section id="rooms">
-<p class="fig">01 · The castle</p>
+<p class="fig">02 · Getting about</p>
 <h2 class="t">Three ways to get to the same room</h2>
 <p>Imagine you’re in room 10 and you want to get to room 22. If you’re the wizard, just step into the bookcase. The knight has a handy shortcut next door. By the time the serf gets there he’ll have seen quite a bit of the castle.</p>
 <div class="plate">
@@ -86,19 +107,21 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <h3>Where does that door go?</h3>
 <p>Start at the entrance below. The great face on the right leads straight to freedom, if you can feed it the complete key. The other exits lead deeper into the castle. Follow any of them here, even if you haven’t got the right key yet.</p>
 
-<div class="plate"><div class="aa-line"><div class="pick"><button class="step" aria-label="Previous room">←</button><select aria-label="room" id="room"></select><button class="step" aria-label="Next room">→</button></div></div><div class="aa-pair">
-<div><canvas id="scene" class="aa-pic" width="256" height="192" aria-label="Selected room on first entry" role="img"></canvas><p class="cap">The first view of each room, before the knight takes shape or roaming monsters arrive. The buttons follow the connections even when a passage needs another character or a key.</p></div>
+<div class="plate" id="viewer"><div class="aa-line"><div class="pick"><button class="step" aria-label="Previous room">←</button><select aria-label="room" id="room"></select><button class="step" aria-label="Next room">→</button></div></div><div class="aa-line"><label for="layout">Key arrangement</label><select id="layout"></select><span class="aa-rail" id="fragments" style="margin:0"></span></div><div class="aa-pair">
+<div><canvas id="scene" class="aa-pic" width="256" height="192" aria-label="Selected room on first entry" role="img"></canvas></div>
 <div><h3 id="features"></h3><div class="aa-rail" id="routes"></div>
 <button id="home">Back to entrance</button><p id="inside" class="aa-note"></p></div></div>
-<div class="aa-line"><label for="layout">Key arrangement</label><select id="layout"></select></div><div class="aa-line" id="fragments"></div>
-<p class="cap">Jump to a piece of the key or change the arrangement to see where it goes in another game. These are eight starting moments, so some doors change too. The scroll starts afresh in each room.</p></div>
+<p class="cap">The first view of each room, before the knight takes shape or roaming monsters arrive. The buttons follow the connections even when a passage needs another character or a key. Jump to a piece of the key or change the arrangement to see where it goes in another game. These are eight starting moments, so some doors change too. The scroll starts afresh in each room.</p></div>
 <p>The walls stay put. It’s the contents of the rooms that give you the runaround. At the start of a game <code>scatter_fragments</code> picks a whole set of hiding places from <code>fragment_rooms</code>. That means you can <a href="discoveries.html#clues">work out where to look next</a> as soon as you spot the right piece.</p>
-<div class="plate"><h3>A key with a bodyguard</h3><p>The red key and the mummy always start together. <code>place_keys</code> writes the chosen number into both records. Try arrangement 1, then arrangement 2. The pair moves from room 23 to room 19. Taking the key can turn a patrol into a pursuit. See <code>guard_key</code>.</p>
-<div class="aa-rail"><button id="guard"></button></div><p class="cap">The green and cyan keys can also move. The yellow one always starts in room 102. The cyan key happens to stay put in these eight examples.</p></div>
-<h3>Try a secret passage</h3><p>The castle hides sixteen shortcuts in its furnishings. Six belong to the knight, five to the wizard and five to the serf. A <code>knight_passage</code> lets the knight cross from 13 to 19, a <code>wizard_passage</code> takes the wizard from 10 to 22 and a <code>serf_passage</code> takes the serf from 69 to 83. With the wrong character you can walk right up to the same spot and go nowhere.</p><div class="aa-rail" id="secrets"></div>
+<div class="plate"><h3>A key with a bodyguard</h3><div class="aa-pair"><div><canvas id="guard-pic" class="aa-pic" width="192" height="192" role="img" aria-label="The room holding the red key and the mummy"></canvas></div><div><p>The red key and the mummy always start together. <code>place_keys</code> writes the chosen number into both records. Try arrangement 1, then arrangement 2. The pair moves from room 23 to room 19. Taking the key can turn a patrol into a pursuit. See <code>guard_key</code>.</p>
+<p class="fig">Key arrangement</p><div class="aa-rail" id="guards"></div><strong class="aa-focus" id="guard-room"></strong></div></div><p class="cap">The green and cyan keys can also move. The yellow one always starts in room 102. The cyan key happens to stay put in these eight examples.</p></div>
+<h3>Try a secret passage</h3><p>The castle hides sixteen shortcuts in its furnishings. Six belong to the knight, five to the wizard and five to the serf. A <code>knight_passage</code> lets the knight cross from 13 to 19, a <code>wizard_passage</code> takes the wizard from 10 to 22 and a <code>serf_passage</code> takes the serf from 69 to 83. With the wrong character you can walk right up to the same spot and go nowhere.</p>
+<div class="plate"><div class="aa-line" id="secrets"></div><div class="aa-line" id="shortcuts"></div>
+<div class="aa-ends"><div><canvas id="near" class="aa-pic" width="192" height="192" role="img" aria-label="One end of the passage"></canvas><strong id="near-room"></strong></div><div><canvas id="far" class="aa-pic" width="192" height="192" role="img" aria-label="Other end of the passage"></canvas><strong id="far-room"></strong></div></div>
+<p class="cap">The white frames mark the two ends of the passage. It works in both directions.</p></div>
 </section>
 <section id="count">
-<p class="fig">02 · Counting the rooms</p>
+<p class="fig">03 · Counting the rooms</p>
 <h2 class="t">Two steps down, twelve steps back</h2>
 <p>When the trapdoor in room 33 opens under your feet, <code>open_trap</code> sends you tumbling down to room 3. There’s another trapdoor here. Take that one too and you’re in 101. Now how do you get back?</p>
 <p>Choose <a href="#rooms" id="downhill">33 → 101</a> above, then reverse the trip. You can’t climb back up through a trapdoor. The knight and wizard each have a dozen crossings ahead of them. The serf can cut that to eight by ducking through a barrel in room 8.</p>
@@ -1037,9 +1060,6 @@ class Actors extends Atic {
     routes.append(...jumps);
     $('features').textContent=i===142?'You escaped':i===149?'No entrances':jumps.length+' way'+(jumps.length===1?'':'s')+' out';
     $('fragments').replaceChildren(...names.map((name,j)=>jump(m[0xeaa9+j*8],name)));
-    $('guard').textContent='Red key and mummy → '+m[0xeac9];
-    $('guard').onclick=()=>go(m[0xeac9]);
-    $('secrets').replaceChildren(...[13,10,69].map((room,j)=>jump(room,labels[j])));
     const here=[];
     for(let p=0xeaa8;p<0xeee0;p+=p<0xee60?8:16){
       const t=m[p];if(!t||m[p+1]!==i||t===49)continue;
@@ -1074,6 +1094,149 @@ class Actors extends Atic {
 
   const map=new Actors(ram);
   map.start();
+  // Room i as a game begins, without the panel.
+  // Loose things take the wall's colour until a second pass tints them.
+  function paintRoom(canvas,i,seed=0,settle=false){
+    const a=new Actors(ram);a.m[0x5c78]=seed;a.start();
+    a.m[hero+1]=i;a.enter();a.runPass();
+    if(settle)a.runPass();
+    crop(canvas,a,0,0,192,192);
+  }
+  // A dashed frame round the fitting at p in the room records.
+  function frame(canvas,p){
+    const m=map.m,base=map.word(0xa600+2*(m[p]-1));
+    const [w,h]=m[p+5]&64?[m[base+1],8*m[base]]:[8*m[base],m[base+1]];
+    const ctx=canvas.getContext('2d'),x=m[p+3],y=m[p+4]+1-h;
+    ctx.strokeStyle='black';ctx.lineWidth=4;ctx.strokeRect(x-2,y-2,w+4,h+4);
+    ctx.strokeStyle='white';ctx.lineWidth=2;ctx.setLineDash([5,3]);ctx.strokeRect(x-2,y-2,w+4,h+4);
+  }
+  // One button per item. Pressing one shows its result beside the row.
+  function choose(id,items,fn){
+    const buttons=items.map((label,i)=>{
+      const b=document.createElement('button');b.textContent=label;
+      b.onclick=()=>{buttons.forEach(o=>o.setAttribute('aria-pressed',o===b));fn(i);};
+      return b;
+    });
+    $(id).replaceChildren(...buttons);buttons[0].click();
+  }
+  choose('guards',[1,2,3,4,5,6,7,8],seed=>{
+    const a=new Actors(ram);a.m[0x5c78]=seed;a.start();
+    const room=a.m[0xeac9];
+    paintRoom($('guard-pic'),room,seed,true);$('guard-room').textContent='Room '+room;
+  });
+  choose('secrets',labels,who=>{
+    const ends=[];
+    for(let room=0;room<149;room++)for(const p of map.sides(room))
+      if(map.m[p]===[16,23,26][who]&&map.m[p+1]===room&&map.m[(p^8)+1]>room)ends.push(p);
+    const order=[13,10,69][who];
+    ends.sort((p,q)=>(map.m[q+1]===order)-(map.m[p+1]===order));
+    choose('shortcuts',ends.map(p=>map.m[p+1]+' ↔ '+map.m[(p^8)+1]),i=>{
+      [['near',ends[i]],['far',ends[i]^8]].forEach(([id,p])=>{
+        paintRoom($(id),map.m[p+1]);frame($(id),p);$(id+'-room').textContent='Room '+map.m[p+1];
+      });
+    });
+  });
+
+  // The floor plans. A doorway's outer edge is 168 pixels from the one
+  // opposite, so rooms set 168 apart meet at their doors. Each entry is a
+  // room, or two that share a spot with the one drawn on top last.
+  const pitch=168,plans=[
+    ['Top floor',['117 45 46 39','118 119/44 120 40','125 43 121/42 41','124 123 122 126']],
+    ['One floor up',['127 128','129 130 135 136','. . 139 33 32 31','. . 140 34 47 30','. . 141 35 36 37','131 132 137 138','133 134']],
+    ['Entrance floor',['115 19 20 21 22 23','. 18 . . . 24','. 17 107 108 3 2 1','. 16 . . 4 25/38 0 142','. 15 109 110 5 6 7','. 14 . . . 8','. 13 12 11 10 9','. 111','. 112']],
+    ['One floor down',['. 103 . . 104','105 86 87 88 89','. 90 91 92 93','','. 94 95 96 97','106 98 99 100 101 27','. . . . . 26'],[[102,2.5,3]]],
+    ['Bottom floor',['. . . . . . 78 79 80 82 83','116 48 84 85 76 . 77 . 81','. 49 144 . 75 74 72 71 70','. 50 145 146 147 148 28/73 29 67 68 69','. 51 54 55 56 58 . . 66','. 52 . . 57 59 61 63 64 65','. 53 . . . 60 62 . 143','. 114','. 113']],
+    ['Unused',['149']],
+  ];
+  const floors=plans.map(([name,rows,extra=[]])=>{
+    const spots=[...extra];
+    rows.forEach((row,y)=>row.split(' ').forEach((cell,x)=>{
+      if(cell&&cell!=='.')for(const room of cell.split('/'))spots.push([+room,x,y]);
+    }));
+    const figure=document.createElement('figure'),canvas=document.createElement('canvas');
+    const cols=Math.max(...spots.map(s=>s[1]))+1,high=Math.max(...spots.map(s=>s[2]))+1;
+    figure.className='aa-floor';figure.style.setProperty('--cols',cols);
+    canvas.width=cols*pitch;canvas.height=high*pitch;
+    canvas.setAttribute('role','img');canvas.setAttribute('aria-label',name+', '+spots.length+' room'+(spots.length>1?'s':''));
+    const title=document.createElement('figcaption');title.textContent=name;
+    figure.append(title,canvas);$('castle').insertBefore(figure,$('card'));
+    return {name,spots,figure,canvas};
+  });
+  const half=room=>{const p=0xa982+6*map.m[0xa855+2*room];return [map.m[p],map.m[p+1]];};
+  const pictures=[],spare=document.createElement('canvas');
+  function picture(room){
+    if(!pictures[room]){
+      paintRoom(spare,room);
+      // Leave the black outside the walls clear, so neighbours can touch.
+      const image=spare.getContext('2d').getImageData(8,16,pitch,pitch),d=image.data;
+      for(let i=0;i<d.length;i+=4)if(!(d[i]|d[i+1]|d[i+2]))d[i+3]=0;
+      const cv=document.createElement('canvas');cv.width=cv.height=pitch;
+      cv.getContext('2d').putImageData(image,0,0);pictures[room]=cv;
+    }
+    return pictures[room];
+  }
+  function plan({spots,canvas}){
+    const ctx=canvas.getContext('2d'),at=new Map(spots.map(s=>[s[0],s]));
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.strokeStyle='#777';ctx.lineWidth=6;
+    for(const [room,x,y] of spots)for(const p of map.sides(room)){
+      const m=map.m,t=m[p],next=at.get(m[(p^8)+1]);
+      if(m[p+1]!==room||!next||next[0]<room||[16,23,26].includes(t)||t===24||t===25)continue;
+      if(next[1]!==x&&next[2]!==y)continue;
+      const axis=next[2]===y?0:1,apart=Math.abs(next[1]-x)+Math.abs(next[2]-y);
+      if(apart===1&&half(room)[axis]===56&&half(next[0])[axis]===56)continue;
+      ctx.beginPath();ctx.moveTo(x*pitch+80,y*pitch+88);ctx.lineTo(next[1]*pitch+80,next[2]*pitch+88);ctx.stroke();
+    }
+    for(const [room,x,y] of spots){
+      const [w,h]=half(room);
+      // The floor gets a wash of the wall's colour, as thin walls alone fade at this size.
+      const ink=map.m[0xa854+2*room],rgb=[ink&2,ink&4,ink&1].map(on=>on?70:8);
+      ctx.fillStyle='rgb('+rgb+')';ctx.fillRect(x*pitch+80-w,y*pitch+88-h,2*w+16,2*h);
+      ctx.drawImage(picture(room),x*pitch,y*pitch);
+    }
+    if(!$('numbers').checked)return;
+    ctx.font='700 46px Lato,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.lineWidth=12;ctx.strokeStyle='#000';ctx.fillStyle='#fff';
+    for(const [room,x,y] of spots){
+      const twin=spots.find(s=>s[0]!==room&&s[1]===x&&s[2]===y),[w,h]=half(room);
+      // Two rooms on one spot carry their numbers out along the corridors.
+      const u=x*pitch+84+(twin&&w>h?-52:0),v=y*pitch+88+(twin&&w<=h?46:0);
+      ctx.strokeText(room,u,v);ctx.fillText(room,u,v);
+    }
+  }
+  $('numbers').onchange=()=>floors.forEach(plan);
+  floors.forEach(plan);
+  const spot=document.createElement('div');spot.className='aa-spot';spot.hidden=true;$('castle').append(spot);
+  function close(){$('card').hidden=spot.hidden=true;}
+  function roomAt({spots,canvas},e){
+    const box=canvas.getBoundingClientRect(),scale=canvas.width/box.width;
+    const px=(e.clientX-box.left)*scale,py=(e.clientY-box.top)*scale;
+    const near=spots.map(([room,x,y])=>{
+      const [w,h]=half(room),dx=Math.abs(px-x*pitch-84),dy=Math.abs(py-y*pitch-88);
+      return {room,x,y,out:Math.max(dx-w-16,dy-h-16,0),reach:Math.max(dx,dy)};
+    }).filter(s=>s.reach<=pitch/2);
+    // The nearest walls win; on a crossing, the room drawn on top.
+    return near.reverse().sort((a,b)=>a.out-b.out)[0];
+  }
+  for(const floor of floors)floor.canvas.onclick=e=>{
+    const hit=roomAt(floor,e);
+    if(!hit)return close();
+    const home=$('castle').getBoundingClientRect(),box=floor.canvas.getBoundingClientRect(),cell=box.width/floor.canvas.width*pitch;
+    const left=box.left-home.left+hit.x*cell,top=box.top-home.top+hit.y*cell,card=$('card');
+    Object.assign(spot.style,{left:left+'px',top:top+'px',width:cell+'px',height:cell+'px'});
+    spot.hidden=card.hidden=false;
+    paintRoom($('card-pic'),hit.room);
+    $('card-name').textContent='Room '+hit.room;
+    const aside=left+cell+8+card.offsetWidth<home.width?left+cell+8:left-8-card.offsetWidth;
+    const under=aside<0;
+    card.style.left=Math.max(4,Math.min(home.width-card.offsetWidth-4,under?left+cell/2-card.offsetWidth/2:aside))+'px';
+    const drop=under?top+cell+8:top+cell/2-card.offsetHeight/2;
+    card.style.top=(under&&drop+card.offsetHeight>home.height?top-8-card.offsetHeight:Math.max(4,Math.min(home.height-card.offsetHeight-4,drop)))+'px';
+    $('card-open').onclick=()=>{go(hit.room);$('viewer').scrollIntoView({block:'start'});};
+  };
+  $('card-close').onclick=close;
+  addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+
   const cards=labels.map((label,i)=>{
     const card=document.createElement('div');
     card.innerHTML='<b>'+label+'</b><canvas class="aa-pic" aria-label="'+label+' route"></canvas><strong></strong><br><span></span>';
@@ -1107,15 +1270,10 @@ class Actors extends Atic {
     const step=Number($('leg').value);
     routes.forEach((route,i)=>{
       const {room}=route[Math.min(step,route.length-1)],card=cards[i],n=route.length-1;
-      const a=new Actors(ram);a.start();a.m[hero+1]=room;a.enter();a.runPass();
       const cv=card.querySelector('.aa-pic');
-      crop(cv,a,0,0,192,192);
+      paintRoom(cv,room);
       if(step<n){
-        const p=route[step+1].via,m=map.m,base=map.word(0xa600+2*(m[p]-1));
-        const [w,h]=m[p+5]&64?[m[base+1],8*m[base]]:[8*m[base],m[base+1]];
-        const ctx=cv.getContext('2d'),x=m[p+3],y=m[p+4]+1-h;
-        ctx.strokeStyle='black';ctx.lineWidth=4;ctx.strokeRect(x-2,y-2,w+4,h+4);
-        ctx.strokeStyle='white';ctx.lineWidth=2;ctx.setLineDash([5,3]);ctx.strokeRect(x-2,y-2,w+4,h+4);
+        frame(cv,route[step+1].via);
       }
       card.querySelector('strong').textContent='Room '+room;
       card.querySelector('span').textContent=n+' step'+(n===1?'':'s')+(step>=n?' ✓':'');
