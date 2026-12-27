@@ -21,3 +21,9 @@ None.
 ## What cost the most time
 
 Listing the selected tests against the requested base branch before running them would have saved the most time, since a comparison with main also selects unrelated kit changes.
+
+## Ideas for the Astra guide after the second reading
+
+Try the comparison backwards. Would you still recommend the same course on the return journey? Does the clue that helps you find an object work equally well when you find the object first? Here a two-step fall costs eight or twelve steps to undo, and the easiest piece to look for is the least informative one to find. Where the answer changes, give the reader a way to try both directions.
+
+Pause a moving example at a moment you would point to. Check that the picture, selection, caption and source reference all describe that moment. Change the example and read the surrounding prose again. The original Graphics control jumped back to a different pose and the ending still described a T after the reader had changed it to an S.

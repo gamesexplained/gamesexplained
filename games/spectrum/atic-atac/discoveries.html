@@ -68,37 +68,51 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <header class="hero">
 <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
 <h1>{{title}} · Discoveries</h1>
-<p class="sub">A castle you can finish but never quite explore to 100%. And a final letter you might miss in the excitement of getting out.</p>
+<p class="sub">You can know where the whole key is before you’ve picked up a single piece. And even if you visit every room on the way out, the game will still have doubts about that last one per cent.</p>
 </header>
 <main class="wrap">
 <p class="aa-fail" id="aa-error" role="status">Open this page on the built site to load the Spectrum pictures and controls.</p>
+<section id="clues">
+<p class="fig">01 · The hiding places</p>
+<h2 class="t">One sighting can give away the whole key</h2>
+<p>Suppose you come across the teeth of the golden key in room 23. You can head straight for room 16 for the middle piece. The round end will be in 43. It’ll work next time too, provided you saw the teeth in 23. How can you be so sure?</p>
+<div class="plate">
+<div class="aa-line"><label for="found">I saw the</label><select id="found"><option>Teeth</option><option>Middle</option><option>Bow</option></select><label for="where">in room</label><select id="where"></select></div>
+<div id="matches" class="aa-line"></div>
+<div id="homes" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2%"></div>
+<p class="cap">The three hiding places in pickup order. The dotted frame marks the piece. Try finding the bow in room 43 instead. Each button above the pictures gives you a different set that fits the clue.</p></div>
+<p>The game makes one decision for all three pieces. It picks one of eight rows in <code>fragment_rooms</code> and deals out the pieces together. Choose Teeth and open the room list and you’ll see eight different rooms. The same goes for the middle. Finding either one tells you exactly which row the game picked.</p>
+<p>Then there’s the bow. It alternates between just two rooms, 124 and 43, so it’s the easiest piece to go looking for and the least helpful one to find. It’s also <a href="how-it-works.html#pack">the one you want to pick up first</a>. You might do better to leave the teeth where you found them and come back for them on the way out.</p>
+</section>
 <section id="percent">
-<p class="fig">01 · The adventure rating</p>
-<h2 class="t">Why the last two rooms earn nothing</h2>
+<p class="fig">02 · The adventure rating</p>
+<h2 class="t">Where did the last one per cent go?</h2>
+<p>Imagine getting 99% on the adventure rating. Somewhere in that castle there must be a door you missed. Perhaps one of those passages only the wizard knows about? You could spend a very long time looking.</p>
 
 <div class="plate"><div class="aa-pair"><div class="aa-field"><canvas id="result" aria-label="End of game statistics"></canvas><small id="percent-value"></small></div>
-<div><label for="seen">Different rooms visited</label><div class="aa-rail"><input id="seen" type="range" min="1" max="149" value="149"></div><div class="aa-rail"><button id="first">Just arrived</button><button id="all">Every room</button></div>
+<div><label for="seen">Different rooms visited</label><div class="aa-rail"><input id="seen" type="range" min="1" max="149" value="149"></div><div class="aa-rail"><button id="counting">Pause</button><button id="first">Just arrived</button><button id="all">Every room</button></div>
 <output id="score" class="aa-focus"></output></div></div>
-<p class="cap">The end panel with the chosen number of visits. Time and score stay at zero. Slide from 149 rooms back to 146 and watch when the figure changes.</p></div>
-<p>The moment you enter a room, <code>mark_room</code> sets a bit in a list of 19 bytes. Returning sets the same bit again. At the end <code>exploration_score</code> counts the bits in threes. Each full group earns two percentage points. The game adds one to the total, even if you never left the entrance.</p>
-<p>So 147, 148 and 149 rooms all earn 99%. That is as far as the <a href="levels.html#count">connections in the castle</a> go. Even setting a 150th bit by hand would leave the two-digit counter showing 01.</p>
+<p class="cap">The end panel with the chosen number of visits. Time and score stay at zero. Watch the last few rooms go by, or drag the slider to count them yourself.</p></div>
+<p>The first time you enter a room, <code>mark_room</code> ticks it off. Take a hundred trips back through the entrance hall and it still counts once. The odd part comes at the end, when <code>exploration_score</code> bundles the ticks into threes. Each whole bundle earns two percentage points. You get one point just for turning up.</p>
+<p>After 146 rooms you’ve got 48 complete bundles and a rating of 97%. Room 147 finishes the next bundle and takes you to 99%. The <a href="levels.html#count">entire castle</a> can only supply two more rooms. The game gives exactly the same rating for 147, 148 and 149 different rooms.</p>
 </section>
 <section id="ending">
-<p class="fig">02 · The final message</p>
-<h2 class="t">Bug: the last letter of congratulations</h2>
+<p class="fig">03 · The final message</p>
+<h2 class="t">Bug: a parting word from Ultimate</h2>
 
 <div class="plate"><div class="aa-pair"><canvas id="ending-cv" class="aa-pic" width="256" height="192" aria-label="Escape screen showing CONGRATULATIONT" role="img"></canvas><div>
-<p class="fig">Spoiler · room 142</p><h3>CONGRATULATIONT</h3>
-<p>The <a href="https://spectrumcomputing.co.uk/entry/9305/ZX-Spectrum/Atic_Atac">Spectrum Computing entry</a> draws attention to the spelling. The last letter on this screen is a second T. The line below says YOU HAVE ESCAPED.</p></div></div>
+<p class="fig">Spoiler · room 142</p><h3 id="farewell">CONGRATULATIONT</h3><button id="correct">Try an S instead</button>
+<p>The <a href="https://spectrumcomputing.co.uk/entry/9305/ZX-Spectrum/Atic_Atac">Spectrum Computing entry</a> draws attention to the spelling. In the original, the last letter is a second T. The line below says YOU HAVE ESCAPED.</p></div></div>
 <p class="cap">The escape routine with a full set of reachable room bits and the key assembled. The visit count is set for this example. No time or points have been added.</p></div>
-<p>Look at the last byte of the message at <code>$971F</code>. It is D4 in hexadecimal. <code>print_line</code> strips the high bit that ends the line. That leaves 54, the letter T in <code>capital_forms</code>. D3 would have given the writer an S.</p>
+<p>Somebody had two jobs for that final T. It had to draw a letter and tell <code>print_line</code> when to stop. At <code>$971F</code> the game stores D4. In hexadecimal the end marker adds 80. Take it away from D4 and you’re left with 54, the code for T in <code>capital_forms</code>. The button changes D4 to D3 in this example and lets the game print the line again.</p>
 </section>
 <section id="furniture">
-<p class="fig">03 · A borrowed furnishing</p>
+<p class="fig">04 · A borrowed furnishing</p>
 <h2 class="t">Room 10 borrows a decoration from room 11</h2>
 
 <div class="plate"><div class="aa-pair"><div><canvas id="normal" class="aa-pic" width="256" height="192" aria-label="Room ten as drawn by the game" role="img"></canvas><p class="cap">Room 10 as the game draws it.</p></div><div><canvas id="minus" class="aa-pic" width="256" height="192" aria-label="Room ten without the mismatched furnishing" role="img"></canvas><p class="cap">The same room with one reference left out. Look for the cyan decoration near the bottom of the floor.</p></div></div></div>
-<p>Room 10 has a list at <code>$7739</code>. One entry points at <code>$72BD</code>, a pair of records for rooms 0 and 11. Neither number is 10. <code>run_fitting</code> asks only whether the first number matches. If it does not, the game takes the second record without checking again. That puts the drawing for 11 in room 10.</p>
+<p>What’s that cyan ornament doing in room 10? The castle usually describes things in pairs. Think of the inside and outside of a door. To decide which face to draw, <code>run_fitting</code> looks at the room number on the first side. If you’re anywhere else it simply assumes you want the other one.</p>
+<p>The list for room 10 at <code>$7739</code> includes a pair at <code>$72BD</code> belonging to rooms 0 and 11. So the game asks, “Are we in the entrance hall?” We aren’t. Room 11’s decoration goes straight onto the floor.</p>
 
 </section>
 </main>
@@ -1019,15 +1033,81 @@ class Actors extends Atic {
     $('score').textContent=Math.floor(n/3)+' × 2 + 1 = '+c.progress()+'%';
   }
   $('seen').oninput=score;$('first').onclick=()=>{$('seen').value=1;score();};$('all').onclick=()=>{$('seen').value=149;score();};score();
+  function ending(corrected){
   const c=new Actors(ram);c.start();
+  if(corrected)c.m[0x971f]=0xd3;
   for(const p of [0xeab8,0xeab0,0xeaa8])c.exchange(p);
   for(let i=0;i<149;i++)c.m[0x5e40+(i>>3)]|=1<<(i&7);
   c.m[hero]=1;c.m[hero+1]=142;c.enter();c.runPass();screenAt('ending-cv',c);
+  $('farewell').textContent=corrected?'CONGRATULATIONS':'CONGRATULATIONT';
+  $('ending-cv').setAttribute('aria-label','Escape screen showing '+$('farewell').textContent);
+  $('correct').textContent=corrected?'Restore original':'Try an S instead';
+  $('correct').onclick=()=>ending(!corrected);
+  }
+  ending(false);
   for(const id of ['normal','minus']){
     const a=new Actors(ram);a.start();a.m[hero+1]=10;a.enter();
     if(id==='minus')a.sides=()=>Castle.prototype.sides.call(a).filter(p=>p!==0x72bd+0x8a83+8);
     a.runPass();screenAt(id,a);
   }
+
+
+  function loop(button,delay,advance){
+    const motion=matchMedia('(prefers-reduced-motion: reduce)');
+    let visible=false,playing;
+    const set=value=>{
+      playing=value;
+      button.textContent=value?'Pause':'Play';
+    };
+    set(!motion.matches);
+    motion.addEventListener('change',()=>set(!motion.matches));
+    button.onclick=()=>set(!playing);
+    new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;}).observe(button.closest('.plate'));
+    setInterval(()=>{if(playing&&visible&&!document.hidden)advance();},delay);
+    return ()=>set(false);
+  }
+
+  const sets=Array.from({length:8},(_,seed)=>{
+    const a=new Actors(ram);a.m[0x5c78]=seed;a.start();
+    return [0xeaa9,0xeab1,0xeab9].map(p=>a.m[p]);
+  });
+  const names=['Teeth','Middle','Bow'];
+  function reveal(seed){
+    $('homes').replaceChildren();
+    for(const j of [2,1,0]){
+      const card=document.createElement('div'),a=new Actors(ram),room=sets[seed][j];
+      a.m[0x5c78]=seed;a.start();a.m[hero+1]=room;a.enter();a.runPass();
+      card.innerHTML='<b>'+names[j]+'</b><canvas class="aa-pic" aria-label="'+names[j]+' in room '+room+'"></canvas>Room '+room;
+      const cv=card.querySelector('canvas'),p=0xeaa8+j*8;
+      crop(cv,a,0,0,192,192);
+      const ctx=cv.getContext('2d');
+      ctx.lineWidth=2;ctx.strokeStyle='white';ctx.setLineDash([4,3]);
+      ctx.strokeRect(a.m[p+3]-5,a.m[p+4]-21,26,26);
+      $('homes').append(card);
+    }
+    for(const b of $('matches').children)b.setAttribute('aria-pressed',String(+b.value===seed));
+  }
+  function match(){
+    $('matches').replaceChildren();
+    sets.forEach((rooms,i)=>{
+      if(rooms[$('found').selectedIndex]!==+$('where').value)return;
+      const b=document.createElement('button');b.value=i;b.textContent='Set '+(i+1);
+      b.onclick=()=>reveal(i);$('matches').append(b);
+    });
+    reveal(+$('matches').firstChild.value);
+  }
+  function options(){
+    $('where').replaceChildren();
+    const rooms=new Set(sets.map(r=>r[$('found').selectedIndex]));
+    for(const room of [...rooms].sort((a,b)=>a-b))$('where').add(new Option(room,room));
+    match();
+  }
+  $('found').onchange=options;$('where').onchange=match;options();
+  const stop=loop($('counting'),1350,()=>{
+    $('seen').value=+$('seen').value>=149||+$('seen').value<145?145:+$('seen').value+1;score();
+  });
+  $('seen').oninput=()=>{stop();score();};
+  for(const id of ['first','all'])$(id).addEventListener('click',stop);
 
 })().catch(e=>{const msg=document.getElementById('aa-error');msg.hidden=false;msg.textContent='Unable to load the game data. '+e.message;console.error(e);});
 </script>

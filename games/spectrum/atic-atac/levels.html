@@ -68,32 +68,44 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <header class="hero">
 <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
 <h1>{{title}} · Maps</h1>
-<p class="sub">Follow each doorway, find the three kinds of secret passage and try the eight arrangements of the golden key.</p>
+<p class="sub">Five floors, 149 rooms within reach and a front door you have to come back to. How far apart are two rooms? That depends on who’s asking.</p>
 </header>
 <main class="wrap">
 <p class="aa-fail" id="aa-error" role="status">Open this page on the built site to load the Spectrum pictures and controls.</p>
 <section id="rooms">
 <p class="fig">01 · The castle</p>
-<h2 class="t">Where does that door go?</h2>
+<h2 class="t">Three ways to get to the same room</h2>
+<p>Imagine you’re in room 10 and you want to get to room 22. If you’re the wizard, just step into the bookcase. The knight has a handy shortcut next door. By the time the serf gets there he’ll have seen quite a bit of the castle.</p>
+<div class="plate">
+<div class="aa-line"><label for="from">From room</label><select id="from"></select><label for="to">To room</label><select id="to"></select></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2%" id="paths"></div>
+<div class="aa-line"><button id="travel">Pause</button><input id="leg" type="range" min="0" value="0" aria-label="Steps along the routes"><span id="crossings"></span></div>
+<div class="aa-line"><button id="knights">13 → 19</button><button id="wizards">10 → 22</button><button id="serfs">69 → 83</button><button id="falls">33 → 101</button><button id="return-trip">Reverse trip</button></div>
+<p class="cap">The white frame marks the next way out. One crossing per step. Each traveller takes a shortest route, waiting for timed doors and trapdoors if necessary. Assume somebody has already unlocked the coloured doors. The pictures show the rooms at the start of a game, before anyone moves in.</p></div>
+<p>On that first journey the knight slips through the clock from 9 to 23 and comes at 22 from the other side. The serf could follow the numbers from 10 through 11, 12 and so on to 22. Going back through room 2 actually saves two crossings. Now try 69 to 83 and watch who gets there first. The serf has a use for that barrel against the far wall.</p>
+<h3>Where does that door go?</h3>
+<p>Start at the entrance below. The great face on the right leads straight to freedom, if you can feed it the complete key. The other exits lead deeper into the castle. Follow any of them here, even if you haven’t got the right key yet.</p>
 
 <div class="plate"><div class="aa-line"><div class="pick"><button class="step" aria-label="Previous room">←</button><select aria-label="room" id="room"></select><button class="step" aria-label="Next room">→</button></div></div><div class="aa-pair">
 <div><canvas id="scene" class="aa-pic" width="256" height="192" aria-label="Selected room on first entry" role="img"></canvas><p class="cap">The first view of each room, before the knight takes shape or roaming monsters arrive. The buttons follow the connections even when a passage needs another character or a key.</p></div>
 <div><h3 id="features"></h3><div class="aa-rail" id="routes"></div>
 <button id="home">Back to entrance</button><p id="inside" class="aa-note"></p></div></div>
 <div class="aa-line"><label for="layout">Key arrangement</label><select id="layout"></select></div><div class="aa-line" id="fragments"></div>
-<p class="cap">The fragment buttons go straight to their hiding places. Changing the arrangement starts a new castle with a different clock value. The scroll shows the starting state each time. Here the first eight clock values also choose door states from the Sinclair 48K ROM in ZEsarUX 13.0, using comparisons from $1000 to $2011.</p></div>
-<p>Pick the round end first. <code>scatter_fragments</code> looks up three room numbers together. In <code>fragment_rooms</code> the third number alternates between rooms 124 and 43. The first two pieces each have eight possible homes. <a href="how-it-works.html#pack">Their order in your pack</a> matters as much as where they are.</p>
+<p class="cap">Jump to a piece of the key or change the arrangement to see where it goes in another game. These are eight starting moments, so some doors change too. The scroll starts afresh in each room.</p></div>
+<p>The walls stay put. It’s the contents of the rooms that give you the runaround. At the start of a game <code>scatter_fragments</code> picks a whole set of hiding places from <code>fragment_rooms</code>. That means you can <a href="discoveries.html#clues">work out where to look next</a> as soon as you spot the right piece.</p>
 <div class="plate"><h3>A key with a bodyguard</h3><p>The red key and the mummy always start together. <code>place_keys</code> writes the chosen number into both records. Try arrangement 1, then arrangement 2. The pair moves from room 23 to room 19. Taking the key can turn a patrol into a pursuit. See <code>guard_key</code>.</p>
-<div class="aa-rail"><button id="guard"></button></div><p class="cap">The green and cyan keys can also move. The yellow one always starts in room 102. These eight examples keep the high clock byte at zero, so the cyan key stays put.</p></div>
+<div class="aa-rail"><button id="guard"></button></div><p class="cap">The green and cyan keys can also move. The yellow one always starts in room 102. The cyan key happens to stay put in these eight examples.</p></div>
 <h3>Try a secret passage</h3><p>The castle hides sixteen shortcuts in its furnishings. Six belong to the knight, five to the wizard and five to the serf. A <code>knight_passage</code> lets the knight cross from 13 to 19, a <code>wizard_passage</code> takes the wizard from 10 to 22 and a <code>serf_passage</code> takes the serf from 69 to 83. With the wrong character you can walk right up to the same spot and go nowhere.</p><div class="aa-rail" id="secrets"></div>
 </section>
 <section id="count">
 <p class="fig">02 · Counting the rooms</p>
-<h2 class="t">One empty list and a very long fall</h2>
+<h2 class="t">Two steps down, twelve steps back</h2>
+<p>When the trapdoor in room 33 opens under your feet, <code>open_trap</code> sends you tumbling down to room 3. There’s another trapdoor here. Take that one too and you’re in 101. Now how do you get back?</p>
+<p>Choose <a href="#rooms" id="downhill">33 → 101</a> above, then reverse the trip. You can’t climb back up through a trapdoor. The knight and wizard each have a dozen crossings ahead of them. The serf can cut that to eight by ducking through a barrel in room 8.</p>
 
-<div class="plate"><div class="aa-pair"><div><canvas id="drop" class="aa-pic" width="256" height="192" aria-label="Concentric squares of the falling display" role="img"></canvas></div><div><p class="fig">Trapdoor · 128 steps</p><h3 id="depth"></h3><div class="aa-rail"><input type="range" id="step" aria-label="Step of fall" min="1" max="128" value="34"></div><p>Drag to fall. The four cells in the centre flash white every eighth step. <code>rotate_colours</code> spreads the pulse out through eleven nested squares.</p></div></div></div>
+<div class="plate"><div class="aa-pair"><div><canvas id="drop" class="aa-pic" width="256" height="192" aria-label="Concentric squares of the falling display" role="img"></canvas></div><div><p class="fig">Trapdoor · 128 steps</p><h3 id="depth"></h3><div class="aa-rail"><input type="range" id="step" aria-label="Step of fall" min="1" max="128" value="34"><button id="plunge">Pause</button></div><p>A trapdoor opens under you and suddenly there’s no floor, just a shaft of rushing colour. Drag to slow the fall. The four cells in the centre flash white every eighth step. <code>rotate_colours</code> spreads the pulse out through eleven nested squares.</p></div></div></div>
 <p><code>room_index</code> has 150 entries. Starting at room 0 and following every possible connection for one character, allowing for unlocked doors, reaches 149 of them. That includes the escape room, 142. Room 149 has an empty list and no way in. The moving squares have their own drawing, number 150, but no room number in the index.</p>
-<p>A single doorway has two faces, eight bytes apart in <code>scenery_pairs</code>. Each gives the room, position and direction of arrival for somebody coming from the other side. <code>cross_threshold</code> gives you fifteen ticks of motion to get clear. For a timed door the clock is shared with the other doors. The game waits to close it while you are beyond the room boundary.</p>
+<p>If a door snaps shut behind you, the game has at least given you a shove out of harm’s way. Each end of a doorway in <code>scenery_pairs</code> tells the game where to put you and which way to send you. For the first fifteen ticks <code>cross_threshold</code> carries you into the new room. The game can <a href="graphics.html#turn">mirror the drawing</a> without changing the direction of that shove. A timed door waits to close while you’re still across the threshold.</p>
 </section>
 </main>
 <script src="../../lib/spectrum.js"></script>
@@ -1031,7 +1043,7 @@ class Actors extends Atic {
     const here=[];
     for(let p=0xeaa8;p<0xeee0;p+=p<0xee60?8:16){
       const t=m[p];if(!t||m[p+1]!==i||t===49)continue;
-      here.push(t===129?({66:'Red',68:'Green',69:'Cyan',70:'Yellow'}[m[p+5]])+' key':t>=140&&t<=142?names[t-140]:t===161?'Mushroom':t>=80&&t<88?'Food':p>=0xee60?'Resident':'Loose object');
+      here.push(t===129?({66:'Red',68:'Green',69:'Cyan',70:'Yellow'}[m[p+5]])+' key':t>=140&&t<=142?names[t-140]:t===161?'Mushroom':t>=80&&t<88?'Food':p===0xee90?'Mummy':p>=0xee60?'Resident':'Loose object');
     }
     $('inside').textContent=i===149?'The final room list is empty.':i===142?'The only rooms credited here are the entrance and exit.':here.length?here.join(' · '):'No loose items or permanent residents.';
   }
@@ -1042,7 +1054,92 @@ class Actors extends Atic {
     for(let t=1;t<=n;t++){c.m[0x5c78]=t;c.fall();}
     screenAt('drop',c);$('depth').textContent='Step '+n+' of 128';
   }
-  $('step').oninput=drop;drop();
+  drop();
+
+
+  function loop(button,delay,advance){
+    const motion=matchMedia('(prefers-reduced-motion: reduce)');
+    let visible=false,playing;
+    const set=value=>{
+      playing=value;
+      button.textContent=value?'Pause':'Play';
+    };
+    set(!motion.matches);
+    motion.addEventListener('change',()=>set(!motion.matches));
+    button.onclick=()=>set(!playing);
+    new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;}).observe(button.closest('.plate'));
+    setInterval(()=>{if(playing&&visible&&!document.hidden)advance();},delay);
+    return ()=>set(false);
+  }
+
+  const map=new Actors(ram);
+  map.start();
+  const cards=labels.map((label,i)=>{
+    const card=document.createElement('div');
+    card.innerHTML='<b>'+label+'</b><canvas class="aa-pic" aria-label="'+label+' route"></canvas><strong></strong><br><span></span>';
+    const portrait=document.createElement('canvas');
+    tile(portrait,map,1+i*16,70);
+    portrait.style.cssText='width:24px;image-rendering:pixelated;vertical-align:middle;margin:0 4px 4px 0';
+    portrait.setAttribute('aria-hidden','true');card.prepend(portrait);
+    $('paths').append(card);
+    return card;
+  });
+  for(let i=0;i<149;i++)if(i!==142){
+    for(const id of ['from','to'])$(id).add(new Option(i,i));
+  }
+  function shortest(start,end,secret){
+    const queue=[[{room:start}]],seen=new Set([start]);
+    for(const route of queue){
+      const {room}=route.at(-1);
+      if(room===end)return route;
+      for(const p of map.sides(room)){
+        const t=map.m[p],next=map.m[(p^8)+1];
+        if(seen.has(next)||next===142)continue;
+        if(t===secret||t>=1&&t<=3||t>=8&&t<=15||t===24||t===25||t>=32&&t<=35){
+          seen.add(next);
+          queue.push([...route,{room:next,via:p}]);
+        }
+      }
+    }
+  }
+  let routes;
+  function travel(){
+    const step=Number($('leg').value);
+    routes.forEach((route,i)=>{
+      const {room}=route[Math.min(step,route.length-1)],card=cards[i],n=route.length-1;
+      const a=new Actors(ram);a.start();a.m[hero+1]=room;a.enter();a.runPass();
+      const cv=card.querySelector('.aa-pic');
+      crop(cv,a,0,0,192,192);
+      if(step<n){
+        const p=route[step+1].via,m=map.m,base=map.word(0xa600+2*(m[p]-1));
+        const [w,h]=m[p+5]&64?[m[base+1],8*m[base]]:[8*m[base],m[base+1]];
+        const ctx=cv.getContext('2d'),x=m[p+3],y=m[p+4]+1-h;
+        ctx.strokeStyle='black';ctx.lineWidth=4;ctx.strokeRect(x-2,y-2,w+4,h+4);
+        ctx.strokeStyle='white';ctx.lineWidth=2;ctx.setLineDash([5,3]);ctx.strokeRect(x-2,y-2,w+4,h+4);
+      }
+      card.querySelector('strong').textContent='Room '+room;
+      card.querySelector('span').textContent=n+' step'+(n===1?'':'s')+(step>=n?' ✓':'');
+    });
+    $('crossings').textContent='Step '+step+' of '+$('leg').max;
+  }
+  function journey(from,to){
+    $('from').value=from;$('to').value=to;
+    routes=[16,23,26].map(t=>shortest(+from,+to,t));
+    $('leg').max=Math.max(...routes.map(r=>r.length-1));$('leg').value=0;travel();
+  }
+  for(const id of ['from','to'])$(id).onchange=()=>journey($('from').value,$('to').value);
+  $('knights').onclick=()=>journey(13,19);
+  $('wizards').onclick=()=>journey(10,22);
+  $('serfs').onclick=()=>journey(69,83);
+  $('falls').onclick=$('downhill').onclick=()=>journey(33,101);
+  $('return-trip').onclick=()=>journey($('to').value,$('from').value);
+  journey(10,22);
+  const stop=loop($('travel'),1550,()=>{
+    $('leg').value=(Number($('leg').value)+1)%(Number($('leg').max)+1);travel();
+  });
+  $('leg').oninput=()=>{stop();travel();};
+  const halt=loop($('plunge'),85,()=>{$('step').value=+$('step').value%128+1;drop();});
+  $('step').oninput=()=>{halt();drop();};
 
 })().catch(e=>{const msg=document.getElementById('aa-error');msg.hidden=false;msg.textContent='Unable to load the game data. '+e.message;console.error(e);});
 </script>

@@ -75,6 +75,35 @@ for(let role=0;role<3;role++){
  }
  console.log('win and progress passed');
 }
+// Read back the actual object rooms after each of the eight starts.
+{
+ const columns=[[],[],[]];
+ for(let seed=0;seed<8;seed++){
+   const o=oracle(seed,0);o.begin();
+   columns.forEach((rooms,j)=>rooms.push(o.ram[0xeaa9+8*j]));
+ }
+ assert.deepEqual(columns.map(rooms=>new Set(rooms).size),[8,8,2]);
+ assert.deepEqual(columns[2],[124,43,124,43,124,43,124,43]);
+ assert.deepEqual(columns.map(rooms=>rooms[7]),[23,16,43]);
+}
+// Put the knight on either side of the vampire, as on How it works.
+// Check the original's position after every call, with and without the cross.
+for(const side of [-1,1])for(const cross of [false,true]){
+ const o=oracle(0,0);o.begin();
+ const p=0xeea0;
+ for(const m of [o.ram,o.port.m]){
+   m[0xea90]=5;m[0xea91]=m[p+1];
+   m.set([88+44*side,104],0xea93);m.set([88,104],p+3);
+   if(cross)m.set([138,70],0x5e32);
+ }
+ for(let i=0;i<28;i++){
+   o.ram[0x5e12]=o.port.m[0x5e12]=i;
+   o.run(0x7e7e,0x3ffe,{ix:p,h:0x3f,l:0xfe});o.port.monster(p);
+   assert.equal(o.ram[p+3],88+(i+1)*side*(cross?-1:1));
+   o.compare('vampire '+side+' '+cross+' '+i,[[p,p+16]]);
+ }
+}
+console.log('key clues and vampire pursuit passed');
 // Values around every main door comparison, including repeated and absent pieces.
 {
  const o=oracle(0,0);o.begin();o.pass(0);
@@ -102,6 +131,22 @@ for(let role=0;role<3;role++){
    o.run(0x975a,0x976e,{a:t});o.port.fall();o.compare('shaft '+t);
  }
 }
+// Put the hero over each open trap on the two-drop route. The shaft
+// loop above covers the display; resume at its jump to cross_threshold.
+for(const [from,to] of [[33,3],[3,101]]){
+ const o=oracle(0,0);o.begin();
+ const p=o.port.sides(from).find(q=>o.ram[q]===25);
+ assert(p);
+ for(const m of [o.ram,o.port.m]){
+   m[0x5e05]=1;
+   m.set([1,from,0,m[p+3],m[p+4],71,0,0],0xea90);
+ }
+ o.run(0x91c5,0x9746,{ix:p});assert(o.port.door(p));
+ o.run(0x9771,0x7dc3,{ix:p});o.port.cross(p);
+ assert.equal(o.ram[0xea91],to);
+ o.compare('trap '+from,[[0xea90,0xea98]]);
+}
+console.log('both trapdoor landings passed');
 // Attribute and bitmap orientations.
 for(let i=0;i<8;i++){
  const o=oracle(0,0);

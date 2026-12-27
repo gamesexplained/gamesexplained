@@ -68,20 +68,29 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <header class="hero">
 <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
 <h1>{{title}} · Graphics</h1>
-<p class="sub">A knight looks left, an axe spins and a ghost fades into view. Each picture starts with a single number telling the Spectrum how tall to draw it.</p>
+<p class="sub">A knight takes a step. The Spectrum draws him twice. Once to get him out of the way and once to put him back a little further along.</p>
 </header>
 <main class="wrap">
 <p class="aa-fail" id="aa-error" role="status">Open this page on the built site to load the Spectrum pictures and controls.</p>
 <section id="frames">
 <p class="fig">01 · The moving pictures</p>
-<h2 class="t">From a handful of pixels to a walk</h2>
+<h2 class="t">How to get rid of a knight</h2>
+<p>Drawing a second knight on top of the first makes both of them disappear. It even brings back whatever was underneath. Watch the little dots reappear behind his boots as he walks.</p>
+<div class="plate"><div class="aa-pair">
+<div class="aa-field"><canvas id="clean" aria-label="A walking figure leaves a clear floor"></canvas><small>DRAW THE OLD POSE AGAIN</small></div>
+<div class="aa-field"><canvas id="trail" aria-label="Overlapping figures accumulate"></canvas><small>SKIP THAT DRAWING</small></div></div>
+<div class="aa-line"><select id="walker" aria-label="Moving figure"><option>Knight</option><option>Wizard</option><option>Serf</option><option>Axe</option></select><button id="march">Pause</button><label><input type="checkbox" id="cells"> Show colour squares</label><input type="range" id="pace" min="0" max="36" value="14" aria-label="Step of walk"></div>
+<p class="cap">The same pictures travel over a dotted test strip. In the second strip we’ve left out the stroke that cleans up after each step. Drag back to the start, where the two pictures still agree. Turn on the blue background to see which squares get repainted as the figure moves.</p></div>
+<p>The trick is in what the Spectrum does with a white dot in the drawing. It turns a dark spot on the floor light and a light spot dark. Do that twice and you’re back where you started. This is the operation programmers call XOR. In the second strip you can see it punching holes in all those overlapping suits of armour.</p>
+<h3>Inside the costume cupboard</h3>
+<p>Each adventurer has sixteen pictures. There are four ways to face and four poses for each direction. Hold a pose by switching off the animation, then step through the pictures to see just how much of the work the feet are doing.</p>
 
 <div class="plate"><div class="aa-line"><div class="pick"><button class="step" aria-label="Previous picture">←</button><select aria-label="picture" id="shape"></select><button class="step" aria-label="Next picture">→</button></div></div><div class="aa-pair">
 <div class="aa-field"><canvas style="max-width:144px" id="large" aria-label="Selected sprite enlarged"></canvas><small id="frame"></small></div>
 <div><h3 id="description"></h3><p id="details"></p><label><input id="animate" type="checkbox" checked> Cycle related frames</label><p class="cap">White ink makes the outlines easier to compare. The game supplies the colour separately. The arrows point in eight directions. Cycling them here shows the angles a shot can take.</p></div></div>
 <div class="aa-rail"><label for="group">Show</label><select id="group"></select></div><div class="aa-board" data-own-look id="board"></div>
-<p class="cap">Choose any of the 161 entries in <code>sprite_pointers</code>. Five intentionally point to an empty picture. Some numbers trigger sounds or tell the game to build a character a row at a time.</p></div>
-<p><code>draw_sprite</code> reads two bytes for every row, starting at the feet. That gives a width of sixteen pixels. A figure between character columns needs three bytes of screen memory across. Wherever a picture has a set bit, the game reverses the pixel underneath. Drawing exactly the same picture twice restores the floor. The colour has to be repaired separately, a whole eight-pixel cell at a time.</p>
+<p class="cap">Choose any of the 161 entries in <code>sprite_pointers</code>. Five point to an empty picture. Some numbers trigger sounds or tell the game to build a character a row at a time.</p></div>
+<p>All three adventurers are sixteen pixels across. The Spectrum draws them from the feet up in <code>draw_sprite</code>, so a taller hat can go on without lifting the wearer off the ground. Colour is a separate job. Change the colour of one boot and you change a whole square eight pixels across.</p>
 </section>
 <section id="turn">
 <p class="fig">02 · Furnishings</p>
@@ -90,7 +99,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <div class="plate"><div class="aa-line"><div class="pick"><button class="step" aria-label="Previous fitting">←</button><select aria-label="fitting" id="fixture"></select><button class="step" aria-label="Next fitting">→</button></div></div><div class="aa-pair"><div class="aa-field"><canvas id="door" aria-label="Scenery with its colours"></canvas></div><div>
 <label for="orientation">How to read the picture</label><div class="aa-rail"><select id="orientation"></select></div>
 <output id="measure"></output><p class="cap">The background stands for the room ink. Some drawings have no colour map or no picture at all. The two chicken layers also use this directory.</p></div></div></div>
-<p><code>fitting_pictures</code> gives the black and white patterns and <code>fitting_colours</code> gives the colour squares. Three bits of a furnishing’s flags select one of eight ways through each array. To put a picture on a side wall the painter reads down columns of bits. The colour painter must turn the cells the same way.</p>
+<p>Imagine turning a door on its side and leaving the paint behind. That’s quite possible here. The outline lives in <code>fitting_pictures</code> and the paint in <code>fitting_colours</code>. To hang a door on a side wall the game reads down the drawing instead of across it, then makes the same turn with the squares of colour. Compare a turn with a reflection and watch where the highlights go.</p>
 </section>
 <section id="spare">
 <p class="fig">03 · The edges of a picture</p>
@@ -98,14 +107,16 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 
 <div class="plate"><div class="aa-field"><canvas id="spares" aria-label="Spare frame, normal and extended arrows, overlapping food picture"></canvas><small>SPARE · ARROW · EXTRA ROW · FOOD</small></div>
 <p class="cap">Left to right, a 15-row picture between spell frames, arrow 57 as printed, the same arrow extended by a row and food picture 84. Yellow marks the extra row and the part of 84 that overlaps the next picture.</p></div>
-<p>The table passes straight over <code>spare_spell</code>. With the arrow the height byte says twelve, so the painter stops just short of the two bytes at <code>arrow_tip</code>. Picture 84 has the opposite problem. A height of eighteen makes it read four bytes into picture 85, including the height of that next picture.</p>
+<p>That extra spell looks as though it ought to be flying around the castle, but the game’s list of pictures skips straight past <code>spare_spell</code>. The arrow comes even closer. Its point is sitting there at <code>arrow_tip</code>, just one row beyond the twelve the game asks for. Extend the drawing by that much and you get the third picture above.</p>
+<p>The food at the far end has the opposite problem. Picture 84 asks for eighteen rows. The last two rows come from the start of picture 85, including the number that says how tall that next picture is.</p>
 </section>
 <section id="cover">
 <p class="fig">04 · The loading screen</p>
 <h2 class="t">The castle before the first room</h2>
 
-<div class="plate"><div class="aa-pair"><img class="aa-pic" src="reference/title.png" alt="The illustration at the BASIC pause"><canvas id="title-cv" class="aa-pic" width="256" height="192" aria-label="Loading screen reconstructed from the listing" role="img"></canvas></div><p class="cap">The snapshot at the pause and the same picture decoded here from screen memory. Each half of the pair shows all 256 by 192 pixels.</p></div>
-<p>The picture already fills the display when BASIC calls <code>start_game</code>. Its 6,144 bytes of dots are followed by 768 colour choices in <code>loading_colours</code>, one for each eight by eight square. The menu wipes both layers. The <a href="how-it-works.html#rebuild">next screen</a> comes from much smaller drawings.</p>
+<div class="plate"><div class="aa-pair"><img class="aa-pic" src="reference/title.png" alt="The illustration at the BASIC pause"><canvas id="title-cv" class="aa-pic" width="256" height="192" aria-label="Loading screen reconstructed from the listing" role="img"></canvas></div><p class="cap">The loading picture as it appears on the Spectrum, then the same picture drawn from the listing. Take the colour away and look at the cloak. Try the colour on its own to see how little detail it has to carry.</p>
+<div class="aa-line"><label for="layers">Reconstruction</label><select id="layers"><option>Full picture</option><option>Dots alone</option><option>Ink colours alone</option></select></div></div>
+<p>The Spectrum can put a dot anywhere on this screen, but it has to choose the ink and paper for a whole square of eight dots by eight. There are just 768 of those squares in <code>loading_colours</code>. By the time BASIC calls <code>start_game</code> the whole picture is in place. The menu wipes both layers. The <a href="how-it-works.html#rebuild">next screen</a> comes from much smaller drawings.</p>
 </section>
 </main>
 <script src="../../lib/spectrum.js"></script>
@@ -364,6 +375,12 @@ if(typeof module!=='undefined') module.exports=Castle;
   }
 
   const c=new Castle(ram);screenAt('title-cv',c);
+  $('layers').onchange=()=>{
+    const a=new Castle(ram);
+    if($('layers').selectedIndex===1)a.m.fill(71,0x5800,0x5b00);
+    if($('layers').selectedIndex===2)a.m.fill(255,0x4000,0x5800);
+    screenAt('title-cv',a);
+  };
   const groups=[];
   function group(a,b,name,size=1){groups.push({a,b,name,size});}
   ['Knight','Wizard','Serf'].forEach((v,i)=>group(i*16+1,i*16+16,v,4));
@@ -374,17 +391,19 @@ if(typeof module!=='undefined') module.exports=Castle;
   group(112,115,'Mummy',4);group(116,119,'Guard',4);group(120,123,'Resident',4);group(124,127,'Vampire',4);
   group(128,139,'Loose objects');group(140,142,'Golden key');group(143,143,'Grave');group(144,147,'Witch',2);group(148,151,'Hooded figure',2);group(152,155,'Creeping creature',2);group(156,159,'Collector',4);group(160,160,'Meal sound');group(161,161,'Mushroom');
   const groupOf=id=>groups.find(g=>id>=g.a&&id<=g.b);
-  let current=1,phase=0;
+  let current=1,phase=0,visibleFrame=1;
   function show(){
     const g=groupOf(current),n=g.size,base=current-(current-g.a)%n;
     const id=$('animate').checked?base+(current-base+phase)%n:current;
+    const p=c.shape(id),h=c.m[p];
+    $('description').textContent=g.name+' · '+id;
+    $('details').textContent=(h?'16 × '+h+' pixels':'Empty picture')+' at $'+p.toString(16).toUpperCase()+'. '+(g.size>1?g.size+' pictures in this group.':'A single drawing.');
+    visibleFrame=id;
     tile($('large'),c,id);$('frame').textContent='PICTURE '+id;
   }
   function choose(index){
     current=index+1;phase=0;
-    const g=groupOf(current),p=c.shape(current),h=c.m[p];
-    $('description').textContent=g.name+' · '+current;
-    $('details').textContent=(h?'16 × '+h+' pixels':'Empty picture')+' at $'+p.toString(16).toUpperCase()+'. '+(g.size>1?g.size+' pictures in this group.':'A single drawing.');
+    const g=groupOf(current);
     for(const b of $('board').children)b.setAttribute('aria-pressed',String(Number(b.value)===current));
     $('animate').disabled=g.size===1;show();
   }
@@ -400,7 +419,11 @@ if(typeof module!=='undefined') module.exports=Castle;
     }
     go(g.a-1);
   }
-  $('group').onchange=board;board();$('animate').onchange=show;
+  const preference=matchMedia('(prefers-reduced-motion: reduce)');
+  $('animate').checked=!preference.matches;
+  function cycle(){if($('animate').checked)show();else go(visibleFrame-1);}
+  preference.addEventListener('change',()=>{$('animate').checked=!preference.matches;cycle();});
+  $('group').onchange=board;board();$('animate').onchange=cycle;
   setInterval(()=>{if($('animate').checked&&!$('animate').disabled){phase++;show();}},190);
   ['Original','Mirror left to right','Turn left','Transpose','Mirror top to bottom','Half turn','Reverse transpose','Turn right'].forEach((n,i)=>$('orientation').add(new Option(n,i)));
   function turn(i){
@@ -427,6 +450,44 @@ if(typeof module!=='undefined') module.exports=Castle;
     ctx.putImageData(data,x,y);
   }
   }
+
+
+  function loop(button,delay,advance){
+    const motion=matchMedia('(prefers-reduced-motion: reduce)');
+    let visible=false,playing;
+    const set=value=>{
+      playing=value;
+      button.textContent=value?'Pause':'Play';
+    };
+    set(!motion.matches);
+    motion.addEventListener('change',()=>set(!motion.matches));
+    button.onclick=()=>set(!playing);
+    new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;}).observe(button.closest('.plate'));
+    setInterval(()=>{if(playing&&visible&&!document.hidden)advance();},delay);
+    return ()=>set(false);
+  }
+
+  function walk(){
+    const index=$('walker').selectedIndex,axe=index===3;
+    const frame=i=>axe?64+i%8:5+16*index+i%4;
+    for(const id of ['clean','trail']){
+      const a=new Castle(ram);
+      const ink=[71,69,70,68][index],bg=$('cells').checked?ink+8:ink;
+      a.m.fill(0,0x4000,0x5800);a.m.fill(bg,0x5800,0x5b00);a.m[0x5e1a]=bg;
+      for(let x=0;x<96;x+=8)a.m[a.pixel(x,20)]=8;
+      const pose=i=>a.sprite(frame(i),4+2*i,23);
+      for(let i=0;i<=+$('pace').value;i++){
+        if(i&&id==='clean')pose(i-1);
+        pose(i);
+        const x=4+2*i;
+        a.m.set([frame(i),0,0,x,23,ink],0xea90);
+        a.tint(0xea90,16,x-2,23);
+      }
+      crop($(id),a,0,0,96,32);
+    }
+  }
+  const pause=loop($('march'),105,()=>{$('pace').value=(+$('pace').value+1)%37;walk();});
+  $('cells').onchange=walk;$('walker').onchange=walk;$('pace').oninput=()=>{pause();walk();};walk();
 
 })().catch(e=>{const msg=document.getElementById('aa-error');msg.hidden=false;msg.textContent='Unable to load the game data. '+e.message;console.error(e);});
 </script>

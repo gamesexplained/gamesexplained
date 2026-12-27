@@ -74,15 +74,16 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <p class="aa-fail" id="aa-error" role="status">Open this page on the built site to load the Spectrum pictures and controls.</p>
 <section id="pack">
 <p class="fig">01 · The Golden Key of ACG</p>
-<h2 class="t">The door reads your pockets from left to right</h2>
+<h2 class="t">You’ve got the whole key. Why won’t it turn?</h2>
+<p>You’ve made it back to the entrance with all three pieces. Have a look at the top of the scroll. If you can see a perfectly good key with the teeth on the right, you’ve got a small job to do on the floor of the entrance hall.</p>
 
 <div class="plate"><div class="aa-pair"><div class="aa-field"><canvas style="max-width:270px" id="slots" aria-label="Inventory at the top of the scroll"></canvas><small>NEWEST → OLDEST</small></div>
 <div><h3>Pick up all three pieces</h3><div class="aa-rail aa-keys" id="pieces"></div>
 <div class="aa-rail"><button id="empty">Drop last</button><button id="again">Clear pack</button></div>
 <output id="lock" class="aa-focus" aria-live="polite"></output></div></div>
 <p class="cap">Pick them up in any order. A piece becomes available again when it falls out of the rightmost slot. In play you have to walk back to where you dropped it.</p></div>
-<p>Each pickup goes on the left. <code>shift_inventory</code> moves the previous two objects one place to the right, after <code>drop_last</code> has put the oldest one at your feet. Press Z on bare floor and an empty space moves in instead. Even with just one item you can drop it by pressing and releasing Z three times.</p>
-<details><summary>Show the combination</summary><p>Pick up the round bow first, the middle piece second and the teeth last. <code>main_door</code> compares the three pictures in order with 140, 141 and 142. It never checks their colours. A little key works the other way round. <code>match_key</code> accepts any slot but insists on the matching colour. Once you cross, the door stays unlocked.</p></details>
+<p>Try picking up the teeth first. By the time you’ve collected the bow, the teeth have worked their way right across the scroll. Each pickup goes on the left. <code>shift_inventory</code> moves the previous two objects one place to the right, after <code>drop_last</code> has put the oldest one at your feet. Press Z on bare floor and an empty space moves in instead. Even with just one item you can drop it by pressing and releasing Z three times.</p>
+<details><summary>Show the combination</summary><p>Drop the pieces in three different spots so you can choose which to pick up. Take the round bow first, the middle piece second and the teeth last. Now the teeth are on the left, just where <code>main_door</code> wants them. It never checks their colours. A little key works the other way round. <code>match_key</code> accepts any slot but insists on the matching colour. Once you cross, the door stays unlocked.</p></details>
 </section>
 <section id="dinner">
 <p class="fig">02 · Energy</p>
@@ -92,29 +93,38 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <label for="energy">Energy left</label><div class="aa-rail"><input type="range" id="energy" min="0" max="240" value="168"></div>
 <div class="aa-rail"><button id="eat">Eat food +64</button><button id="ouch">Monster −32</button><button id="tick">Time −1</button></div>
 <p class="cap">Set the energy, then try a meal or a hit. At zero this demonstration holds the empty plate so you can see it.</p></div></div></div>
-<p><code>start_life</code> gives you 240 units. <code>draw_chicken</code> throws away the bottom three bits of the number, leaving a count of eight-unit slices. Losing one unit from a full chicken costs a whole row. The next seven losses change nothing on screen.</p>
-<p>The game counts passes through the objects in a room. Whenever that count is a multiple of sixteen, <code>tick_player</code> charges a unit on every player update, even if you stand still. Two updates during the same pass cost two units. <code>eat_food</code> adds up to eight rows. A common monster takes four with <code>contact_damage</code>. A mushroom takes one unit on every touch. A life lost with a spare left puts a <a href="graphics.html#frames">gravestone</a> in the room and brings you back there. The three little figures are reserves.</p>
-<p>Waiting beside an empty plate will never bring dinner back. Every 512 passes through the objects, <code>restock</code> checks the next food record. It can replace a meal only when that record is empty and you are in another room. Press Space to study the map. <code>pause_game</code> stops the clock, so you can think without losing any more chicken.</p>
+<p>Set the slider to full and let one unit of time go by. A whole slice disappears. Try again and you can get through another seven units without losing so much as a pixel of your dinner. You start with 240 units of energy in <code>start_life</code>, but <code>draw_chicken</code> only shows the complete slices of eight you have left.</p>
+<p>One meal pays for two brushes with an ordinary monster, provided you’re hungry enough. You can get eight slices back from <code>eat_food</code> and you lose four to <code>contact_damage</code>. A mushroom nibbles away one unit at a time, so you may be well into it before you see the damage.</p>
+<p>Even an empty room costs you dinner. Every sixteenth trip through the room’s objects, <code>tick_player</code> takes a unit each time it runs. It can run twice on the same trip. Waiting beside an empty plate will never bring dinner back. Every 512 passes through the objects, <code>restock</code> checks the next food record. It can replace a meal only when that record is empty and you are in another room. Press Space before you reach for your pencil. <code>pause_game</code> stops the clock, so you can think without losing any more chicken.</p>
 </section>
 <section id="characters">
 <p class="fig">03 · Movement</p>
 <h2 class="t">Who slides the furthest?</h2>
 
-<div class="plate"><div class="aa-rail" id="walkers"></div>
+<div class="plate"><div class="aa-line"><button id="slide">Pause</button></div>
 <label for="coast">Updates since you let go of right</label>
 <div class="aa-rail"><input type="range" min="0" max="32" value="12" id="coast"></div>
 <canvas id="race" class="aa-pic" aria-label="Three adventurers coasting to a stop"></canvas><output id="distances" class="aa-focus"></output>
 <p class="cap">Each character starts at full speed. The distances count whole pixels travelled after release on a clear floor. Drag the slider back to put them on the same line.</p></div>
-<p>A step to the right can take you two pixels. The game remembers speed in sixteenths of a pixel. Each update <code>apply_drag</code> subtracts 32 from the wizard’s speed, three from the knight’s and one from the serf’s. A speed under 16 cannot carry you another pixel. Watch the last half of the slider.</p>
+<p>Let go just short of a mushroom. The wizard stops dead. The knight slides another five pixels. The serf sails on for the full width of his body. It’s worth knowing which one you’re steering before you try to squeeze past anything poisonous.</p>
+<p>They can all move two pixels in a step. What differs is how hard they brake. Speed is measured in sixteenths of a pixel, so at full tilt they’re doing 32. Each step <code>apply_drag</code> knocks off 32 for the wizard, three for the knight and just one for the serf. Once you’re below 16 you can’t travel another pixel.</p>
 <p>The knight throws an axe, the wizard casts a spell and the serf fires an arrow. They share one weapon slot. <code>aim_shot</code> gives it 48 updates. A wall reverses the component of speed that would carry it through, so a diagonal shot can come back across the room. Hold T to fire again as soon as the slot clears.</p>
 </section>
 <section id="monsters">
 <p class="fig">04 · Combat</p>
-<h2 class="t">The right tool for the monster</h2>
+<h2 class="t">What frightens a vampire?</h2>
+<p>Watch the green fellow in the middle. In both rooms he knows exactly where the knight is. Give the knight a yellow cross and the vampire uses that knowledge to get as far away as he can.</p>
+<div class="plate">
+<div class="aa-pair"><div class="aa-field"><canvas id="pursuit" aria-label="Vampire approaching the knight"></canvas><small>EMPTY PACK</small></div>
+<div class="aa-field"><canvas id="retreat" aria-label="Vampire fleeing the knight"></canvas><small>YELLOW CROSS</small></div></div>
+<div class="aa-line"><button id="hunt">Pause</button><button id="swap">Move knight to the left</button><input type="range" id="chase" min="0" max="28" value="12" aria-label="Vampire steps"></div>
+<p class="cap">Two encounters in room 109, with the scenery stripped away. The knight holds still for 28 steps. Move him to the other side and the vampire changes his mind in both rooms.</p></div>
+<p>There’s a catch. The cross takes up one of your three pockets. At some point on the way home, if you want to carry the whole key, you’re going to have to leave it behind.</p>
 
 <div class="plate"><div class="aa-pair"><div><div id="spanner" class="aa-field"><canvas aria-label="Cyan spanner and monster" id="tool1"></canvas></div><p><b>Spanner.</b> Touch the creature on the left while carrying the cyan spanner to kill it. The mummy that guards the red key is a different enemy. <code>vulnerable_guard</code> awards 1,000 points before the usual 155 for <code>burst_enemy</code>.</p></div>
 <div><div class="aa-field"><canvas id="tool2" aria-label="Vampire and yellow cross"></canvas></div><p><b>Cross.</b> The yellow cross makes the vampire back away when it would otherwise chase you. <code>avoid_relic</code> checks the colour as well as the drawing.</p></div></div></div>
 <p>Shoot a common monster and it bursts for 155 points. Running into it can trigger the same burst at the cost of energy. While you are still appearing, the residents can back off. After you arrive <code>try_spawn</code> can fill three extra slots. Look for a cloud of specks. The game has already chosen the creature by the time the cloud appears, but <code>form_enemy</code> waits out a countdown of 32 before you see it.</p>
+<p>When you die with a spare life left, the game leaves a <a href="graphics.html#frames">gravestone</a> and brings you back in the same room. Those three little figures on the scroll are reserves. Counting the adventurer already on the floor you get four goes.</p>
 <p>Beware of the collector in room 86. Drop the bottle there and the collector can walk over and erase it. <code>find_possession</code> searches eight objects in order, starting with the bottle. The cross, spanner and key pieces are outside that search.</p>
 </section>
 <section id="sound">
@@ -1120,6 +1130,49 @@ class Actors extends Atic {
     const b=document.createElement('button');b.textContent=name;b.onclick=()=>tone(i,name,true);$('sounds').append(b);
   });
   tone(0,'Pick up',false);
+
+
+  function loop(button,delay,advance){
+    const motion=matchMedia('(prefers-reduced-motion: reduce)');
+    let visible=false,playing;
+    const set=value=>{
+      playing=value;
+      button.textContent=value?'Pause':'Play';
+    };
+    set(!motion.matches);
+    motion.addEventListener('change',()=>set(!motion.matches));
+    button.onclick=()=>set(!playing);
+    new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;}).observe(button.closest('.plate'));
+    setInterval(()=>{if(playing&&visible&&!document.hidden)advance();},delay);
+    return ()=>set(false);
+  }
+
+  const brake=loop($('slide'),115,()=>{
+    $('coast').value=(+$('coast').value+1)%33;race();
+  });
+  $('coast').oninput=()=>{brake();race();};
+  let left=false;
+  function encounter(){
+    for(const id of ['pursuit','retreat']){
+      const a=new Actors(ram),m=a.m,p=0xeea0;
+      a.start();
+      m[hero]=5;m[hero+1]=m[p+1];m[hero+3]=left?44:132;m[hero+4]=104;
+      m[p+3]=88;m[p+4]=104;
+      if(id==='retreat')m.set([138,70],pack+2);
+      for(let i=0;i<+$('chase').value;i++){m[0x5e12]=i;a.monster(p);}
+      m.fill(0,0x4000,0x5800);m.fill(71,0x5800,0x5b00);
+      a.xor(hero);a.xor(p);a.rect(m[p+3]&248,80,3,4,68);
+      crop($(id),a,24,80,144,32);
+    }
+  }
+  $('swap').onclick=()=>{
+    left=!left;
+    $('swap').textContent='Move knight to the '+(left?'right':'left');encounter();
+  };
+  const freeze=loop($('hunt'),85,()=>{
+    $('chase').value=(+$('chase').value+1)%29;encounter();
+  });
+  $('chase').oninput=()=>{freeze();encounter();};encounter();
 
 })().catch(e=>{const msg=document.getElementById('aa-error');msg.hidden=false;msg.textContent='Unable to load the game data. '+e.message;console.error(e);});
 </script>
