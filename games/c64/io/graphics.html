@@ -77,36 +77,36 @@ sup.fn + sup.fn::before{content:","}
 
 <section id="memory">
   <p class="fig">01 · Where the pictures live</p>
-  <h2 class="t">One bank, swapped per level</h2>
+  <h2 class="t">Each level swaps in its own graphics</h2>
   <p>The video chip looks at the top 16 KB of memory, <code>$C000</code> to <code>$FFFF</code>, for the playfield: two screens at <code>$C000</code> and <code>$C400</code>, shown in turn while the other is drawn; the mirrored character set for the ceiling at <code>$C800</code>; the level's own 4 KB at <code>$D000</code>, in the RAM under the I/O chips; and 128 sprite shapes at <code>$E000</code> to <code>$FFFF</code>, shared by every level.</p>
-  <p>The level's 4 KB holds two character sets. The first, at <code>$D000</code>, draws the tunnel; the second, at <code>$D800</code>, draws the guardian, and the video chip switches to it when the map turns the mirroring off. Sprite pointers <code>$58</code> to <code>$7F</code> address the same bytes, so a level's own sprites live in characters its sets do not use. Levels 2, 3 and 4 keep their 4 KB at <code>$0A00</code>, <code>$1A00</code> and <code>$2A00</code>, and <a href="source.html#A164" title="$A164"><code>swap_pages</code></a> trades it, byte for byte, with what is at <code>$D000</code> when a level starts, so swapping twice puts everything back. Nothing is loaded from the disk once the game is running.</p>
+  <p>The level's 4 KB holds two character sets. The first, at <code>$D000</code>, draws the tunnel; the second, at <code>$D800</code>, draws the guardian, and the video chip switches to it when the map turns the mirroring off. Sprite pointers <code>$58</code> to <code>$7F</code> address the same bytes, so a level's own sprites live in characters its sets do not use. Levels 2, 3 and 4 keep their 4 KB at <code>$0A00</code>, <code>$1A00</code> and <code>$2A00</code>, and <a href="source.html#A164" title="$A164"><code>swap_pages</code></a> trades it, byte for byte, with what is at <code>$D000</code> when a level starts, so swapping twice puts everything back. The game never loads from the disk once it is running.</p>
 </section>
 
 <section id="shared">
   <p class="fig">02 · Shared sprites</p>
-  <h2 class="t">Sprites <code>$80</code> to <code>$FF</code></h2>
+  <h2 class="t">The 128 sprite shapes that every level shares</h2>
   <p>These 128 shapes serve every level: the title's logo (<code>$80</code> to <code>$90</code>), enemies and their shots, the explosion, the <a href="gameplay.html#pods">pods</a>, the <a href="gameplay.html#satellites">satellites</a>' spin (<code>$F0</code> to <code>$F7</code>) and your ship's pictures (<code>$F8</code> to <code>$FE</code>), which tilt it as it falls from the <a href="gameplay.html#carrier">carrier</a> and as it climbs or dives. Each is 24 by 21 pixels in multicolour mode, so its pixels are twice as wide as they are tall.</p>
   <div class="plate"><div class="io-sheet" id="sheet-shared"></div></div>
-  <p class="cap">Drawn with the sprites' two shared colours as they are in play, dark grey and white, and light grey for each sprite's own colour, which every object sets for itself. Each label is the shape's pointer number and what the game draws with it; a number alone is a shape no routine traced here sets.</p>
+  <p class="cap">Drawn with the sprites' two shared colours as they are in play, dark grey and white, and light grey for each sprite's own colour, which every object sets for itself. Each label is the shape's pointer number and what the game draws with it; a number alone marks a shape whose use is unknown.</p>
 </section>
 
 <section id="levels">
   <p class="fig">03 · Each level's own</p>
-  <h2 class="t">Sprites in the character memory</h2>
+  <h2 class="t">The sprites that belong to one level</h2>
   <p>Each level uses a few pointers below <code>$80</code>, read from its own 4 KB: the <a href="gameplay.html#carrier">carrier</a>'s six parts on level 1 (<code>$58</code> to <code>$5D</code>), the <a href="gameplay.html#guardians">guardians</a>' moving parts, and the skull's spit. A pointer means a different picture on each level, so the same number is drawn here four times.</p>
   <div class="plate" id="sheet-levels"></div>
-  <p class="cap">Pointers <code>$58</code> to <code>$5F</code> and <code>$7B</code> to <code>$7D</code> for each level, in the same colours as above. The others in <code>$60</code> to <code>$7F</code> are the guardian's characters. No sprite uses <code>$5E</code> or <code>$5F</code>: their bytes are the tunnel set's characters <code>$F0</code> to <code>$FF</code>, among them the star and the shots, which is why they look like stripes.</p>
+  <p class="cap">Pointers <code>$58</code> to <code>$5F</code> and <code>$7B</code> to <code>$7D</code> for each level, in the same colours as above. The others in <code>$60</code> to <code>$7F</code> are the guardian's characters. The game never uses <code>$5E</code> or <code>$5F</code> as sprites: their bytes are the tunnel set's characters <code>$F0</code> to <code>$FF</code>, among them the star and the shots, which is why they look like stripes.</p>
 </section>
 
 <section id="bullets">
   <p class="fig">04 · Your shots</p>
-  <h2 class="t">Shots drawn as characters</h2>
+  <h2 class="t">Your shots are drawn as characters</h2>
   <p>Your shots are not sprites. Each is a character, one of <code>$F7</code> to <code>$FF</code>, written into the screen and moved one character to the right every frame (<a href="source.html#6860" title="$6860"><code>run_bullets</code></a>), and all nine have the same small diamond (<a href="source.html#A321" title="$A321"><code>bullet_glyph</code></a>), copied into all three character sets with the star (character <code>$F6</code>, a single dot) by <a href="source.html#A242" title="$A242"><code>flip_charset</code></a>. The <a href="discoveries.html#bullets">Discoveries</a> tab says why each shot has a character of its own.</p>
 </section>
 
 <section id="loading">
   <p class="fig">05 · The loading picture</p>
-  <h2 class="t">Shown while the game loads</h2>
+  <h2 class="t">The picture shown while the game loads</h2>
   <figure class="overview-shot"><img src="reference/loading.png" width="384" height="272" alt="The loading picture: the IO logo, a pilot's face in a curved metal helmet, a small ship, an alien flower and the Firebird logo"><figcaption>The loading picture as the emulator showed it while the copy studied was loading. It lies on the disk packed (<a href="about.html#copy">About</a>), and the running game has loaded over it, so it is shown here as a screenshot.</figcaption></figure>
 </section>
 </main>

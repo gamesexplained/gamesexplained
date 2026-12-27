@@ -77,7 +77,7 @@ sup.fn + sup.fn::before{content:","}
 
 <section id="music">
   <p class="fig">01 · Music</p>
-  <h2 class="t">Two tunes, three voices each</h2>
+  <h2 class="t">The title tune and the play tune</h2>
   <p>C64-Wiki credits the music to David Whittaker.<sup class="fn"><a href="about.html#src-2" title="C64-Wiki">2</a></sup> The game holds two tunes in <a href="source.html#B3E7" title="$B3E7"><code>tune_table</code></a>: the title tune, tune 1, plays over the <a href="gameplay.html#title">title screen</a>, and the play tune, tune 0, plays through the whole game, from the moment the <a href="gameplay.html#carrier">carrier</a> drops your ship, and again over the <a href="discoveries.html#ending">ending</a>. Each tune gives each of the three voices a track, a list of patterns, and each pattern is a string of notes, note lengths and commands: rests, slides, vibrato, a pulse sweep, a drum that flips a note to noise on alternate frames, and a transpose (<a href="source.html#AA90" title="$AA90"><code>music_commands</code></a>).</p>
   <p>The raster interrupt calls <a href="source.html#A999" title="$A999"><code>music_frame</code></a> once a frame, and the tempo is five frames: every fifth frame the driver reads each voice's next event (<a href="source.html#A9AC" title="$A9AC"><code>play_music</code></a>). The players below call the same two routines, <a href="source.html#A865" title="$A865"><code>start_tune</code></a> and then <code>music_frame</code> every frame, over the game's memory, so what you hear is what the game sends to the sound chip.</p>
   <div class="plate"><div id="sidRoot"></div></div>
@@ -86,9 +86,9 @@ sup.fn + sup.fn::before{content:","}
 
 <section id="sound">
   <p class="fig">02 · Sound effects</p>
-  <h2 class="t">Effects that borrow two voices</h2>
+  <h2 class="t">Most sound effects take two of the music's three voices</h2>
   <p>An effect takes voices 1 and 3 from the music while it lasts, and the music carries on in voice 2 (<a href="source.html#AF73" title="$AF73"><code>start_effect</code></a>). Each is twenty bytes in <a href="source.html#B036" title="$B036"><code>effect_00</code></a> onwards: for each voice a waveform, a start frequency that rises or falls every frame, and an envelope, then how long the effect lasts and how often it starts again, some with a random shift in pitch at each restart. A new effect only takes over from one that is playing if its priority is at least as high (<a href="source.html#A495" title="$A495"><code>effect_priorities</code></a>), and the smart bomb's is the highest of all. The player's own shot is the odd one out: effect 24 plays on voice 2 alone, so firing never cuts off an explosion (<a href="source.html#B02A" title="$B02A"><code>effect_24</code></a>).</p>
-  <p>The game asks for 22 of the 25. Effects 1, 17 and 22 are in the table and nothing asks for them, so you can hear them only here.</p>
+  <p>The game plays 22 of the 25. It never plays effects 1, 17 and 22, so you can hear them only here.</p>
   <div class="plate"><div id="fxRoot"></div></div>
   <p class="io-note">Some effects use the low notes of noise and triangle waves, which laptop and phone speakers barely play: try headphones if one sounds empty.</p>
 </section>
@@ -178,7 +178,7 @@ function createEffectDriver(M, C64Cpu) {
     const ram = L.ram;
     C64Sid.mount($('sidRoot'), { driver: createDriver, data: { ram, tunes: IO_TUNES }, tunes: IO_TUNES.map(t => t[1][0].toUpperCase() + t[1].slice(1)), rows: [{ k: 'Gate', f: v => v.gate }] });
     C64Sid.mount($('fxRoot'), { message: 'Choose an effect to start.', driver: createEffectDriver, data: { ram, effects: IO_EFFECTS },
-      tunes: IO_EFFECTS.map(([n, w]) => w ? `Effect ${n}: ${w}` : `Effect ${n}: never asked for`), rows: [{ k: 'Gate', f: v => v.gate }] });
+      tunes: IO_EFFECTS.map(([n, w]) => w ? `Effect ${n}: ${w}` : `Effect ${n}: never used by the game`), rows: [{ k: 'Gate', f: v => v.gate }] });
   });
 })();
 </script>
