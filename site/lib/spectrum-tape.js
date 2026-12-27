@@ -253,7 +253,7 @@ globalThis.SpectrumTape = (function () {
   function player({ canvas, go, stop, status, sound, crt, data: D }) {
     const load = new Load(D), ctx2d = canvas.getContext('2d'), { TPS, FRAME } = model(D);
     canvas.style.imageRendering = 'pixelated';
-    let raf = 0, shown = -1, ac = null, gain = null, src = null, buf = null, t0 = 0, playing = false, soundOn = true;
+    let raf = 0, shown = -1, ac = null, gain = null, src = null, buf = null, t0 = 0, playing = false, soundOn = false;
     const total = (D.end - D.start) / TPS;
     const paint = (k) => {
       const img = framePixels(load, k);
@@ -277,24 +277,38 @@ globalThis.SpectrumTape = (function () {
     };
     const halt = () => { cancelAnimationFrame(raf); raf = 0; playing = false; if (src) { try { src.stop(); } catch (e) { /* already ended */ } src = null; } };
     const reset = () => { halt(); load.reset(); paint(Math.floor(D.start / FRAME)); say(''); if (go) go.textContent = 'Load'; };
+    // The sound from `at` seconds into the load, starting a tenth of a second from now, after which
+    // its clock is the load's: at Load, or when the switch is turned on during one. Called inside
+    // the viewer's click, where a browser lets a page start sound.
+    const listen = (at) => {
+      const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
+      if (!AC || !soundOn) return;
+      try {
+        ac = ac || new AC(); gain = gain || ac.createGain(); gain.connect(ac.destination); gain.gain.value = 1;
+        if (ac.state === 'suspended') ac.resume();
+        if (!buf) { const pcm = audio(D, ac.sampleRate); buf = ac.createBuffer(1, pcm.length, ac.sampleRate); buf.getChannelData(0).set(pcm); }
+        const s = ac.createBufferSource(), when = ac.currentTime + 0.1;
+        s.buffer = buf; s.connect(gain); s.start(when, at);
+        src = s; t0 = when - at;
+      } catch (e) { src = null; }
+    };
     const start = () => {
       halt(); load.reset(); shown = -1; playing = true;
-      const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
-      if (AC && soundOn) {
-        try {
-          ac = ac || new AC(); gain = gain || ac.createGain(); gain.connect(ac.destination);
-          if (ac.state === 'suspended') ac.resume();
-          if (!buf) { const pcm = audio(D, ac.sampleRate); buf = ac.createBuffer(1, pcm.length, ac.sampleRate); buf.getChannelData(0).set(pcm); }
-          src = ac.createBufferSource(); src.buffer = buf; src.connect(gain);
-          t0 = ac.currentTime + 0.1; src.start(t0);
-        } catch (e) { src = null; }
-      }
+      listen(0);
       if (!src) t0 = performance.now() + 100;
       raf = requestAnimationFrame(tick);
     };
     if (go) go.addEventListener('click', start);
     if (stop) stop.addEventListener('click', reset);
-    if (sound && globalThis.Sound) Sound.attach(sound, (on) => { soundOn = on; if (gain) gain.gain.value = on ? 1 : 0; return true; });
+    // the switch starts off, as every demonstration's does (Sound.attach's widget, site/lib/sound.js)
+    if (sound && globalThis.Sound) Sound.attach(sound, (on) => {
+      soundOn = on;
+      if (gain) gain.gain.value = on ? 1 : 0;
+      if (on && playing && !src) {           // a load already under way, so far in silence
+        listen(Math.max(0, now()) + 0.1);
+      }
+      return true;
+    }, { widget: true });
     if (crt && globalThis.CRT) CRT.attach(canvas, { button: crt });   // before the first frame, which it then draws
     reset();
     return { start, reset, load, seconds: total };

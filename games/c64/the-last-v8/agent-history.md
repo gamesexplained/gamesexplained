@@ -1,0 +1,15 @@
+# The Last V8 — agent history
+
+Narrative of how the analysis went, including wrong turns, for the next
+agent's benefit. This is the only file that narrates; `facts.md` and
+`features.md` state current truth only.
+
+## 2026-12-21, Silver run (claude-opus-5-5)
+
+- Booted the contributor's G64 in VICE 4.0.0 with true drive emulation: the protection check S reads two bad sectors with a block-read, so a fast-loading shortcut would have missed the speech swap it triggers. The container needed VICE's libraries unpacked by hand into `tools/vice-libs`.
+- The game starts in its demonstration; fire during the game-over wait (`$1BD3`) starts play, which gave `play-start.vsf`. The city and the base were reached by writing the gate (9) and base (`$46`) characters into the map under the car; jumping the program counter to `reached_base` broke the stack and was abandoned.
+- Annotation went to 100 % in thirteen passes (`work/ann/`). Duplicate comments on dashboard rows, speech chunks and self-modified operands counted as bare until each was made unique. `$00F7` first clashed with `speech_end` and became `word_end`.
+- Sample seed 2112: 15 of 60 wrong (25 %), all fixed with their siblings: dashboard rows off by one, car sprite colours swapped, a pattern byte format, zero-page bytes shared by the music and the speech named for one use, a signed comparison, the `speaking` flag the interrupt never sees, the win pause's length.
+- The speech player's comment said about 80 cycles a bit; `test_music.js` runs `speech_play` with CIA 2's timer modelled and measured 91.5, so the comment and `facts.md` were corrected.
+- Tune 1 was first described as the crash tune; the listing shows `game_over` plays it after a crash, the base and the demonstration, and the pages were corrected.
+- Reader review (claude-opus-5-5, `work/reports/reader-review.md`): 20 weaknesses, 4 missing leads. Fixed: the `dead_reset_map` target ($2000 is the start of `car_shapes_0`, listing and page), the CBM80 header order, the pattern caption (bytes differ from 28), the `max_speed` claim (now: possible after 12.8 s of pushing one way), the crash effects stated once (2, 11 after frame 8, 2 after 22 and 27), the Overview's unsupported "generous" and "through the game's own code". Added: tune 0 repaired (pattern 10's bytes in place of the seven; all three voices then wrap on the same frame, held by `test_music.js`), the drift in seconds (loop 8,294 frames, melody 200 frames later each loop), the demonstration's 207 moves drawn, character `$48` drawn, ground-table characters drawn, the row-42 distance line on the countryside map with a worked case, a heading compass, needles slider to 255, effects listed by event, a protection section with the unused F4/FB copies, the test player's tempo, test details moved off the pages. Declined: needles drawn on the dial faces (the Gameplay frame already shows them in place); the demonstration's route on the map (the moves would have to be replayed through the steering, which is the Play tab's job).

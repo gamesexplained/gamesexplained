@@ -5,8 +5,9 @@
 // The still is the first page; Play starts from the hand-over, Next page runs on to each page in
 // turn and then to the end, where the big green dinosaur is checked on the canvas. Wide, and the
 // still and the first page narrow, with no errors.
+// The run is watched on the page's own clock (pageClock), so a slow machine sees the same frames.
 const assert = require('assert');
-const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
+const { start, watchErrors, pageClock } = require('../../../kit/scripts/play_browser.js');
 
 (async () => {
   const { browser, base, stop } = await start(process.argv.slice(2));
@@ -15,18 +16,14 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
       const page = await browser.newPage({ viewport: { width, height: 900 } });
       const errors = [];
       watchErrors(page, base, errors);
+      const clock = await pageClock(page);
       await page.goto(`${base}/c64/mayhem-in-monsterland/how-it-works.html`, { waitUntil: 'load' });
       await page.locator('#mim-end').scrollIntoViewIfNeeded();
       const stat = () => page.locator('#mim-end-stat').textContent();
       // the page's sections lay themselves out as they near the screen, which can move the canvas
       // off it, and the machine runs only while it is on it
       const until = async (f, ms, what) => {
-        for (let t = 0; t < ms; t += 200) {
-          await page.locator('#mim-end-cv').scrollIntoViewIfNeeded();
-          if (await f()) return;
-          await page.waitForTimeout(200);
-        }
-        assert.fail(`${what}, at width ${width}: "${await stat()}"`);
+        if (!(await clock.until(f, ms, page.locator('#mim-end-cv')))) assert.fail(`${what}, at width ${width}: "${await stat()}"`);
       };
       const says = (re) => async () => re.test(await stat());
       // the share of the canvas's pixels that are not black, and of those in the C64's green
@@ -42,7 +39,10 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
         const n = d.length / 4;
         return { lit: lit / n, green: green / n };
       });
-      await until(async () => !(await page.locator('#mim-end-play').isDisabled()), 30000, 'the ending loads');
+      // the page's files load in real time, before its clock is held
+      await page.locator('#mim-end-play:not([disabled])').waitFor({ timeout: 30000 })
+        .catch(() => assert.fail(`the ending loads, at width ${width}`));
+      await clock.hold();
       assert(/^Page 1 of 8: programming by john rowlands/.test(await stat()), `the still is the first page, at width ${width}`);
       await until(async () => (await look()).lit > 0.3, 4000, 'the still draws the strips');
 
@@ -63,7 +63,7 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
         await page.click('#mim-end-next');
         await until(says(/^The last lines scroll away/), 15000, 'the last lines scroll away');
         await until(says(/^"the end"/), 15000, 'the end, about 370 frames after the last lines go');
-        await page.waitForTimeout(1500);
+        await clock.run(1500);
         const end = await look();
         assert(end.green > 0.01, `the green dinosaur is drawn (${end.green.toFixed(4)})`);
         assert(await page.locator('#mim-end-next').isDisabled(), 'Next page is off at the end');

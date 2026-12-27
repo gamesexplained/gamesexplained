@@ -107,8 +107,10 @@ root.BBUtil = { nz, regs, adc, sbc, adcDec, cmp };
 // What the game leans on: the raster line and the compare interrupt (the page raises the
 // interrupt itself at the compare line), $D011 bit 7 with the line, the joystick on CIA 1's
 // ports (port 2 on $DC00, port 1 on $DC01, active low) with the keyboard matrix on $DC01 by
-// the row $DC00 selects, CIA 1's timer registers read for the random seed (0 here, as on the
-// kit's machine), and the SID's registers as written, with a log the page streams to the SID model.
+// the row $DC00 selects, CIA 1's timer registers, which the random numbers read (stopped at
+// $FFFF, as a C64 leaves them when switched on and after a disk load through the KERNAL: VICE
+// 4.0.0 showed both on 19 December 2026; the game never sets them), and the SID's registers as
+// written, with a log the page streams to the SID model.
 (function (root) {
 'use strict';
 function makeChips() {
@@ -144,6 +146,7 @@ function makeChips() {
       }
       if (r === 2) return c.ddra;
       if (r === 3) return c.ddrb;
+      if (r >= 4 && r <= 7) return 0xFF;   // the timers, stopped at $FFFF
       return 0;
     }
     if (a >= 0xDD00 && a < 0xDE00) {

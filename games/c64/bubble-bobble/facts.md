@@ -250,7 +250,62 @@ Numbers are the game's; names describe the pictures.
 
 Doors replace the round's item after rounds 19, 29, 39, 49 (the `$21`
 door), 79 and 89, as long as one player has not lost a life
-(`doors_possible` `$5B7F`).
+(`doors_possible` `$5B7F`). The test is `next_door_level` below the
+level, so a round reached by skipping past a threshold gets the door.
+
+## How the items are chosen
+
+- **Points item.** `place_items` takes `points_rank` plus `random` AND 3
+  plus `random`'s carry, so 0 to 4 with weights 1, 2, 2, 2, 1 in 8
+  (measured over 20,000 draws), capped at item `$2E` (46, 12,000), and
+  then sets `points_rank` to 0. `round_cleared` sets it to the round
+  timer plus 8 plus the carry it is entered with (0 or 1: both seen in
+  the running game), or to `random` AND 3 once `barons_appear` has set
+  it to `$FF`. `play_game` starts it at `random` AND `$1E` plus 10.
+- **Ways a round ends, and the rank they leave** (each run in the game's
+  own code on the kit's machine): the last enemy beaten, timer plus 8;
+  after the Barons, 0 to 3; a potion's bonus room, `bonus_results` sets
+  the timer to `$32` first, so 58 and always item 46; the purple lamp or
+  the crystal ball, `enemies_to_bonus` sets the timer to `$FF`, and 253
+  or 254 plus 8 wraps to 5 or 6; an umbrella or the `$21` door,
+  `skip_rounds` rejoins at `place_items` without `round_cleared`, so 0.
+- **Special item.** Save `rng_a`/`rng_b`, seed both with the level,
+  `random` + 1 AND `$1F` is the round's own item, restore. Then
+  `random` AND `$0F`: 0 gives `$1E` or `$1F` (`random` AND 1); 1 to 6
+  give `random` AND `$1F`; 7 to 15 give the round's own item. Seeded
+  with the level L below 128, `random` returns (2L EOR K), K the byte
+  read from `$DC06`, so the own item is ((2L EOR K) + 1) AND `$1F`: with
+  K constant, every second item, repeating every 16 rounds. With K =
+  `$FF`: round 1 `$00`, round 2 `$1E`, then down by 2 a round to round
+  16's `$02`.
+- **Letters.** `start_round`: `random` AND 1 = 0 turns
+  `spawn_kind_switch` into a BIT on a round with vents.
+- **Food rounds.** `init_round_state` compares `next_food_round` with
+  the level for equality. `skip_rounds` builds the rounds it passes
+  without `init_round_state`, so a skip past the next food round ends
+  food rounds for the game: an umbrella (`$16`) taken in round 1 went
+  to round 8 with `next_food_round` left at 4 (round 5).
+- **The score.** Nothing that decides an item reads it. The only
+  instructions that read `score_p1`/`score_p2` are in `print_score`,
+  `add_score` (and the adder at `$E997`), `check_high_score` and
+  `check_extra_life`: every absolute, indexed and indirect read was
+  hooked through 200,000 frames of play to round 11, and those were all
+  that touched `$0400`-`$0405`. `giant_item` (the leftover bubbles'
+  food) is set only by `init_round_state` and `set_giant`. Rounds 1 to 6,
+  each restored to the pass before its last enemy went and run 400
+  passes with player 1's score set to `$01 $23 $00` and to
+  `$01 $23 $37`, differed only in `$0402`, the printed digits
+  (`$50ED`-`$50EE`, `$54ED`-`$54EE`, `$8BED`-`$8BEE`) and stale stack
+  bytes: the arcade's trick of a score whose tens and hundreds match
+  does nothing.
+- **Random numbers.** `start` seeds `rng_a` from `$D012` and `rng_b`
+  from `rng_a` shifted left EOR `$DC04`, then clears zero page from `$02` (`$44AC`-`$44B3`),
+  seed included, so the generator starts at 0, 0. With K = 0 it stays
+  there; with K = `$FF` the state 0, 0 lies on a cycle of 25,858.
+  VICE 4.0.0 (x64sc, PAL), 19 December 2026: CIA 1's timer B read
+  `$FFFF` and stopped after a hard reset, and `$04FF` and stopped after
+  a KERNAL LOAD from drive 8, so `$DC06` reads `$FF` in both. What the
+  game's own loaders leave there was not measured.
 
 ## Quirks
 
@@ -323,7 +378,7 @@ this code, as screen codes and as PETSCII.
 | `$D400`-`$D406`, `+7`, `+14` | the three voices | `voice_note`, `voice_frame`, `start_sfx`, `silence` |
 | `$D415`-`$D418` | filter cutoff, routing, volume `$1F` | `filter_restart`, music commands, `silence` |
 | `$DC00`, `$DC01` | joysticks and keyboard | `update_actors`, `check_rejoin`, `read_keys`, `start` |
-| `$DC04`, `$DC06` | read only, to seed and stir the random numbers | `start`, `random` |
+| `$DC04`, `$DC06` | read only, to seed (then wiped) and stir the random numbers; never set | `start`, `random` |
 | `$DC0D` | interrupts off | `start` |
 | `$DD00` | video bank 1 | `start` |
 

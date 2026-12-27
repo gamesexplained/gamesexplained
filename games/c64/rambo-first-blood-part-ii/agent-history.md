@@ -125,3 +125,7 @@ one frame in another shot's colour (a picture and its colour are two
 stores). The test allows them at their measured rate. Tying the panel's
 icons and the shots' behaviour to the weapon numbers answered the open
 question of which weapon is which.
+
+## Reader review, 21 December 2026
+
+A reader that wrote none of the pages (kit step 75-review, Opus 5.5) reported 12 points. Fixed: the fuel rate given as the listing's 18 and 200 ticks (facts.md corrected: it read "every `$3064` frames", an address); the helicopter's heading told as four headings of three frames, matching Graphics; the explosion row names its three weapons; a stray "Music:" label; a research note cut from the Overview; How it works' summary describes this tab instead of the loader. The spawn-limit item, leftovers, sources and map markers are in TODO.md.

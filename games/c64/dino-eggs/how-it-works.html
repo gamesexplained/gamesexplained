@@ -1,0 +1,430 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dino Eggs · How it works</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.dino-cv{max-width:100%;height:auto;image-rendering:pixelated;display:block;background:#000;border-radius:4px}
+.dino-full{width:100%}
+.dino-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;align-items:center}
+.dino-bar label{font-size:14px;color:var(--ink-mute);display:inline-flex;gap:8px;align-items:center}
+.dino-under{margin:14px 0 0}
+.dino-out{font-size:15px;min-height:3.2em;margin:14px 0 0}
+.dino-tab{border-collapse:collapse;font-size:15px;width:100%}
+.dino-tab th,.dino-tab td{border-bottom:1px solid var(--line-soft);padding:6px 8px;text-align:left;vertical-align:middle}
+.dino-tab th{font-size:13px;color:var(--ink-mute);font-weight:700}
+.dino-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.dino-shots{display:flex;flex-wrap:wrap;gap:16px}
+.dino-shots figure{margin:0;flex:1 1 280px}
+.dino-shots img{width:100%;height:auto;image-rendering:pixelated;display:block;border-radius:4px}
+.dino-shots figcaption{font-size:14px;color:var(--ink-mute);margin-top:6px}
+.dino-meter{display:inline-block;height:10px;background:var(--cyan);border-radius:2px;margin-right:8px;vertical-align:middle}
+.dino-pre{font-family:var(--fm);font-size:13px;line-height:1.5;background:#101410;color:#7dff8a;padding:14px 16px;border-radius:6px;margin:0;white-space:pre;overflow:auto;max-height:420px}
+.dino-pre b{color:#fff;font-weight:500}
+.dino-cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.dino-cast figure{margin:0;background:#000;border-radius:6px;padding:12px 8px 8px;text-align:center}
+.dino-cast canvas{image-rendering:pixelated;height:72px;max-width:100%;object-fit:contain}
+.dino-cast figcaption{color:#c9c9c9;font-size:13px;line-height:1.35;margin-top:8px}
+section .plate+p,section .dino-scroll+p{margin-top:22px}
+.dino-key{display:flex;flex-wrap:wrap;gap:14px;margin:14px 0 0}
+.dino-key figure{margin:0;text-align:center}
+.dino-key canvas{image-rendering:pixelated;width:96px;height:64px;background:#000;border-radius:4px;display:block}
+.dino-key figcaption{font-size:13px;color:var(--ink-mute);margin-top:6px}
+#dino-diff td{white-space:nowrap}
+@media(max-width:640px){.dino-tab{font-size:14px}.dino-tab th,.dino-tab td{padding:5px 4px}#dino-diff .dino-meter{display:none}#dino-diff th{font-size:11px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1983 · Micro Fun</p>
+  <h1>Dino Eggs</h1>
+  <p class="sub">Fire keeps Dino Mom away and hatches her eggs, so the thing that protects you also fills the cliff with young that chase you.</p>
+</header>
+<main class="wrap">
+<section id="fire">
+  <p class="fig">01 · Fire</p>
+  <h2 class="t">Dino Mom's clock stops while a fire burns</h2>
+  <p class="lede">She is on a timer. It runs only when the cliff is dark, and on the last level one fire is not enough to stop it.</p>
+  <div class="plate">
+    <div class="dino-bar"><button type="button" id="dino-light">Light a fire</button><button type="button" id="dino-feed">Feed the first fire</button><label>Level <select id="dino-mlev"><option value="0">0</option><option value="9">9</option></select></label><label>Speed <select id="dino-mspeed"><option value="1">as in the game</option><option value="10">ten times</option></select></label></div>
+    <canvas id="dino-mom" class="dino-cv dino-full" width="320" height="184"></canvas>
+    <p class="dino-out" id="dino-momsay" aria-live="polite"></p>
+    <p class="cap">The figure under each fire is its energy, as in the game. The scene starts near the end of Dino Mom's wait, with Tim standing still, and starts again when the foot lands on him.</p>
+  </div>
+  <p>Two pieces of wood make a fire with an energy of 9. The game counts the turns of its main loop, about 20 a second, and takes one from a fire's energy every 256 turns, which is 13 seconds. An untouched fire therefore lasts almost two minutes (<code>burn_fires</code>).</p>
+  <p>From 8 down to 2 the fire kills whatever stands in it, Tim included. A fire just lit and one that has burnt down to smoke are safe to walk through (<code>check_fire</code>). Both keep Dino Mom away all the same, so the smoke is the moment to add wood. A piece of wood brings any fire back to 9, and Tim can also throw it in by jumping over the flames.</p>
+  <p>Dino Mom's timer starts at 640 turns on the first three levels and at 448 on the last two, 33 and 23 seconds. After an attack she is back within five seconds. A fire that starts while her foot is on its way down sends it up again. On level 9 it takes the second fire.</p>
+</section>
+
+<section id="foot">
+  <p class="fig">02 · Dino Mom's foot</p>
+  <h2 class="t">The foot comes down at random, and at the edge of the screen it can never hit Tim</h2>
+  <p class="lede">Dino Mom does not aim. The game draws one of 29 places across the cliff and never looks at where Tim is.</p>
+  <div class="plate">
+    <div class="dino-bar"><label>Where Tim stands <input type="range" id="dino-footx" min="0" max="159" value="80"></label><button type="button" id="dino-stamp">Stamp</button></div>
+    <canvas id="dino-footcv" class="dino-cv dino-full" width="320" height="184"></canvas>
+    <p class="dino-out" id="dino-footsay" aria-live="polite"></p>
+  </div>
+  <p>The foot goes down to the floor Tim is on. If he is under it, it smashes him, and if he is not, it goes back up (<code>move_foot</code>). In the middle of the cliff 12 of the 29 places hit him. Towards the sides fewer of them reach, and where the screen wraps round from one edge to the other there is a strip four pixels wide that none of them covers.</p>
+</section>
+
+<section id="clock">
+  <p class="fig">03 · Contamination</p>
+  <h2 class="t">Every bite makes Tim's clock run faster</h2>
+  <p class="lede">A touch from any creature takes Tim's eggs and starts a clock at 99 %. At 0 % he turns into a spider and loses a life.</p>
+  <div class="plate">
+    <div class="dino-bar"><button type="button" id="dino-bite">A snake bites Tim</button><button type="button" id="dino-warp" aria-pressed="false">Tim stands in the time warp</button><label>Level <select id="dino-clev"><option value="0">0 to 5</option><option value="6">6 to 9</option></select></label></div>
+    <canvas id="dino-clock" class="dino-cv dino-full" width="480" height="180"></canvas>
+    <p class="dino-out" id="dino-clocksay" aria-live="polite"></p>
+  </div>
+  <p>One bite leaves Tim 20 seconds. The second bite does not set the clock back to 99 %. It doubles the speed at which the clock falls, and so does the third. From level 6 on, the first bite already counts double.</p>
+  <div class="dino-scroll"><table class="dino-tab"><tr><th>Bites since the clock was last at 100 %</th><th>Levels 0 to 5: from 99 % to 0</th><th>Levels 6 to 9</th></tr><tr><td>1</td><td>20 seconds</td><td>10 seconds</td></tr><tr><td>2</td><td>10 seconds</td><td>5 seconds</td></tr><tr><td>3 or more</td><td>5 seconds</td><td>5 seconds</td></tr></table></div>
+  <p>The speed is kept inside the program itself. <code>touch_tim</code> changes a number in one of the instructions of <code>run_health</code>, and halves that number with each bite. In the time warp the clock climbs back by 2 % a turn, so a cure from near zero takes about three seconds, and creatures cannot hurt Tim there.</p>
+</section>
+
+<section id="cage">
+  <p class="fig">04 · Catching a hatchling</p>
+  <h2 class="t">A jump must start 6 to 10 pixels away to cage a hatchling</h2>
+  <p class="lede">Tim catches a hatchling at the top of his jump, if it is under him at that moment. If he starts too close, he touches it on the way up, and if he starts too far away, he comes down on it.</p>
+  <div class="plate">
+    <div class="dino-bar"><label>Distance <input type="range" id="dino-dist" min="0" max="24" value="8"></label><label>Hatchling <select id="dino-kind"><option value="0">four-legged</option><option value="1">upright</option><option value="2">long-necked</option></select></label><button type="button" id="dino-jump">Jump</button></div>
+    <canvas id="dino-cage" class="dino-cv dino-full" width="480" height="180"></canvas>
+    <p class="dino-out" id="dino-cagesay" aria-live="polite"></p>
+  </div>
+  <p>A jump takes eight turns to its highest point and carries a running Tim eight pixels sideways. (The game counts in the wide pixels of its multicolor mode, 160 to a screen.) At the top, and only there, <code>run_jump</code> looks for a hatchling whose middle is within three pixels of his. The upright kind is thinner than the others, so Tim can start from as near as four. From farther away than ten, the hatchling is still ahead of him at the top. A four-legged one that starts 11 to 21 pixels away touches him as he lands.</p>
+  <p>Tim cannot be steered in the air. The game keeps the controls as they were when he left the ledge and plays them back until he lands (<code>jump_input</code>).</p>
+</section>
+
+<section id="follow">
+  <p class="fig">05 · Hatchlings</p>
+  <h2 class="t">Hatchlings walk towards Tim, but only along an unbroken ledge</h2>
+  <p class="lede">A loose hatchling is not wandering when Tim shares its ledge. It is coming for him.</p>
+  <div class="plate">
+    <canvas id="dino-follow" class="dino-cv dino-full" width="960" height="180" style="cursor:pointer" tabindex="0" aria-label="Two ledges. Click, or press the left and right arrow keys, to move Tim"></canvas>
+    <p class="dino-out" id="dino-followsay" aria-live="polite"></p>
+    <p class="cap">Click a place on the ledges to put Tim there, or use the left and right arrow keys. In this scene his ledge holds the time warp, so the hatchling cannot hurt him.</p>
+  </div>
+  <p>Each turn, <code>same_ledge</code> checks every tile between the two for a gap. When there is a gap, or Tim is on another floor, the hatchling turns and stops at random. The rule can be used: a hatchling comes to a Tim who waits in the time warp, where it cannot contaminate him, and he can then jump over it.</p>
+  <p>Eggs hatch only while a fire burns, one attempt every 13 seconds, and never on a floor that already has a hatchling (<code>hatch_egg</code>).</p>
+</section>
+
+<section id="boulders">
+  <p class="fig">06 · Boulders</p>
+  <h2 class="t">Wood turns up under a boulder only when you are nearly out of it</h2>
+  <p class="lede">The game decides what a boulder was hiding as it falls. What it chooses depends on how much wood is left.</p>
+  <div class="plate">
+    <div class="dino-bar"><label>Wood left on the level <select id="dino-wood"><option value="4">2 or more</option><option value="1">0 or 1</option></select></label><label>Fires burning <select id="dino-fires"><option value="0">0 to 2</option><option value="3">3</option></select></label><button type="button" id="dino-push1">Push a boulder</button><button type="button" id="dino-push100">Push 100</button></div>
+    <canvas id="dino-rock" class="dino-cv dino-full" width="480" height="216"></canvas>
+    <div class="dino-scroll"><table class="dino-tab dino-under" id="dino-tally"></table></div>
+  </div>
+  <p>With two pieces of wood or more in play, a boulder hides none, one, two, or three eggs with equal chances. With fewer than two, one boulder in eight gives wood instead (<code>drop_boulder</code>). A level that is short of wood can therefore still turn some up, as long as there are boulders left to push.</p>
+  <p>There is one more condition. The game has room for three fires, and it stops handing out wood while all three are burning. Without this check a player could light a fourth, for which the game has nowhere to store its place.</p>
+</section>
+
+<section id="spider">
+  <p class="fig">07 · Spiders</p>
+  <h2 class="t">From level 3, spiders lure hatchlings to their threads and carry them away</h2>
+  <p class="lede">A spider that comes down beside a hatchling stops and waits for it. The hatchling walks into its arms.</p>
+  <div class="plate">
+    <div class="dino-bar"><button type="button" id="dino-cut">Tim cuts the thread</button><button type="button" id="dino-again">Start again</button><label>Level <select id="dino-slev"><option value="3">3 to 9</option><option value="1">0 to 2</option></select></label></div>
+    <canvas id="dino-spider" class="dino-cv dino-full" width="576" height="456"></canvas>
+    <p class="dino-out" id="dino-spidersay" aria-live="polite"></p>
+  </div>
+  <p>The spider waits while any loose hatchling stands on the same unbroken ledge, and each of them turns towards the thread. The first to arrive is taken down through the ledges, slowly. If it goes off the bottom of the screen, 10 points are lost (<code>spider_at_ledge</code>, <code>carry_dino</code>).</p>
+  <p>Tim cuts a thread by crossing it above the spider. The spider falls, and it is worth a point once it has dropped off the screen. A hatchling in its grip drops too and lands on the next ledge it passes, if there is one under it.</p>
+</section>
+
+<section id="score">
+  <p class="fig">08 · Scoring</p>
+  <h2 class="t">Three hatchlings in one trip are worth more than four times as much as three eggs</h2>
+  <p class="lede">The hatchlings that Tim takes in one trip are worth more and more: 6 points, then 8, then 12.</p>
+  <div class="plate"><div class="dino-scroll"><table class="dino-tab">
+    <tr><th>Event</th><th>Points</th></tr>
+    <tr><td>An egg taken through the warp</td><td>2</td></tr>
+    <tr><td>The first, second, and third hatchling of one trip</td><td>6, 8, 12</td></tr>
+    <tr><td>A spider whose thread Tim cut, when it falls off the screen</td><td>1</td></tr>
+    <tr><td>A snake or centipede hit by a boulder</td><td>1</td></tr>
+    <tr><td>A creature that burns in a fire, or that dies by touching Tim</td><td>0</td></tr>
+    <tr><td>A level left with no egg or loose hatchling behind</td><td>10, or 50 on level 9</td></tr>
+    <tr><td>Each egg poisoned in Tim's hands or left on the level, <a href="discoveries.html#leaving">under a boulder too</a></td><td>−1</td></tr>
+    <tr><td>Each hatchling that dies</td><td>−10</td></tr>
+  </table></div></div>
+  <p>Caging three before a trip gives 26 points. Taking the same three one at a time gives 18, because the count starts again with each trip (<code>warp_order</code>). Three eggs that never hatch are worth 6. The score can fall below zero, and the panel then shows a minus sign.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script>
+/* dino-sim */
+// Dino Eggs' own code, taken from the listing and run on the kit's 6502 for the demonstrations on
+// these pages. DINO.make(ram, C64Cpu, seed) unpacks the shapes as the game's start-up does and
+// gives an object that builds a level with the game's builder (level), runs passes of its loop
+// with the controls held still (pass), and draws the page the game has just drawn (draw). The
+// text in the panel is left out: its letters come from the machine's ROM.
+const DINO = (function () {
+  'use strict';
+  const PAL = ['#000000', '#ffffff', '#813338', '#75cec8', '#8e3c97', '#56ac4d', '#2e2c9b', '#edf171', '#8e5029', '#553800', '#c46c71', '#4a4a4a', '#7b7b7b', '#a9ff9f', '#706deb', '#b2b2b2'];
+  const RGB = PAL.map((c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)));
+  const STAGES = [['the ledges', 0x33b2], ['a ladder in each floor', 0x3407], ['the power flower', 0x3426], ['the wood', 0x345d], ['the boulders', 0x348a], ['the nests', 0]];
+  function make(ram, C64Cpu, seed) {
+    const m = ram.slice(), colour = new Uint8Array(0x400), vic = new Uint8Array(0x40);
+    let rnd = (seed | 0) || 1, cpu;
+    const random = () => { rnd ^= rnd << 13; rnd ^= rnd >>> 17; rnd ^= rnd << 5; return rnd & 255; };
+    const io = {
+      read(a) {
+        if (a >= 0xd800 && a < 0xdc00) return colour[a - 0xd800];
+        if (a < 0xd400) return vic[a & 63];
+        if (a === 0xdc00 || a === 0xdc01) return 255;
+        if (a >= 0xdc04 && a <= 0xdd0f) return random();
+        return 0;
+      },
+      write(a, v) { if (a >= 0xd800 && a < 0xdc00) colour[a - 0xd800] = v & 15; else if (a < 0xd400) vic[a & 63] = v; },
+    };
+    cpu = new C64Cpu.CPU(m, { port: 0x1d, io });
+    const long = { maxSteps: 5e6 };
+    cpu.call(0x660c, { a: 0, x: 0x20, y: 0x86 }, long);        // the shapes, to $8600
+    m[0x1d95] = 0x6c; m[0x632a] = 0x60;                                          // print_text returns at once, as on the title page
+    m.fill(0, 0x400, 0x800); for (let i = 2; i < 256; i++) m[i] = 0;
+    const g = {
+      m, cpu, colour, vic, random,
+      // builds a level with start_level's own code, past its messages and its tunnel; stage stops
+      // the builder early, after the given number of steps
+      level(n, stage) {
+        m[0xcf] = n; m[0xde] = 0; m[0x1e] = 3; m.fill(0, 0xd0, 0xd8);
+        const hooks = { 0x32b4(c) { c.pc = 0x3320; } };
+        const end = stage !== undefined && STAGES[stage] ? STAGES[stage][1] : 0;
+        if (end) hooks[end] = () => true;
+        try { cpu.call(0x3246, {}, { hooks, maxSteps: 5e6 }); } catch (e) { if (!end) throw e; }
+        if (end) { cpu.sp = 255; m[0x0e] = m[0x367b + m[0xce]] & 15; cpu.call(0x615d, { y: m[0x367b + m[0xce]] }, long); cpu.call(0x34d8, {}, long); }
+        for (let i = 0; i < 128; i++) m[0x580 + i] = 4;
+        g.over = false; m[0x400] = 255; m[0x29] = 0; m[0x10] = 0; m[0x201] = m[0x20d] = 0;
+        return g;
+      },
+      // draws every ledge of the map on both pages, without running the game's loop
+      still() { for (let p = 0; p < 2; p++) { m[0x29] = p ? 0x40 : 0; cpu.call(0x692d, {}, long); for (let i = 0; i < 128; i++) m[0x580 + i] = 4; } m[0x29] = 0; return g; },
+      over: false,                                             // set when the game would leave the level or start a new life
+      // one pass of game_loop; the wait for the video is cut to the three frames it stands for
+      pass(n) {
+        for (let k = 0; k < (n || 1) && !g.over; k++) {
+          cpu.sp = 0xf8; cpu.pc = 0x9a4; let first = true;
+          cpu.run({ maxSteps: 3e5, hooks: {
+            0x9a4() { if (first) { first = false; return false; } return true; },
+            0x161d() { m[0x201] = m[0x201] + 1 & 255; },
+            0x31f7(c) { c.rts(); }, 0x3200() { g.over = true; return true; }, 0x378e() { g.over = true; return true; },
+          } });
+        }
+        return g;
+      },
+      // the picture of the page drawn last, rows of 8 lines from row 0, with the sprites over it
+      draw(cv, o) {
+        o = o || {}; const rows = o.rows || 23, base = (o.page === undefined ? m[0x29] : o.page) ? 0x4000 : 0, ctx = cv.getContext('2d');
+        if (cv.width !== 320) cv.width = 320; if (cv.height !== rows * 8) cv.height = rows * 8;
+        const im = ctx.createImageData(320, rows * 8), d = im.data;
+        const dot = (x, y, c) => { if (x < 0 || x > 319 || y < 0 || y >= rows * 8) return; const i = (y * 320 + x) * 4, r = RGB[c]; d[i] = r[0]; d[i + 1] = r[1]; d[i + 2] = r[2]; d[i + 3] = 255; };
+        for (let r = 0; r < rows; r++) for (let c = 0; c < 40; c++) {
+          const s = m[0x8000 + base + r * 40 + c], cols = [0, s >> 4, s & 15, colour[r * 40 + c]];
+          for (let y = 0; y < 8; y++) { const b = m[0xa000 + base + r * 320 + c * 8 + y]; for (let x = 0; x < 4; x++) { const k = cols[b >> (6 - 2 * x) & 3]; dot(c * 8 + x * 2, r * 8 + y, k); dot(c * 8 + x * 2 + 1, r * 8 + y, k); } }
+        }
+        if (o.sprites !== false) for (let n = 7; n >= 0; n--) {
+          const x = vic[n * 2] + (vic[0x10] >> n & 1) * 256 - 24, y = vic[n * 2 + 1] - 50; if (vic[n * 2 + 1] < 30) continue;
+          const at = 0x8000 + base + m[0x83f8 + n] * 64, mc = vic[0x1c] >> n & 1, own = vic[0x27 + n] & 15;
+          for (let yy = 0; yy < 21; yy++) for (let bx = 0; bx < 3; bx++) { const b = m[at + yy * 3 + bx]; for (let p = 0; p < 8; p++) { if (mc) { const v = b >> (6 - (p & 6)) & 3; if (v) dot(x + bx * 8 + p, y + yy, v === 1 ? vic[0x25] & 15 : v === 2 ? own : vic[0x26] & 15); } else if (b & 128 >> p) dot(x + bx * 8 + p, y + yy, own); } }
+        }
+        ctx.putImageData(im, 0, 0); return g;
+      },
+      // what the map holds
+      count() {
+        const o = { boulders: 0, nests: 0, eggs: 0, wood: 0, flower: '' };
+        for (let r = 1; r < 8; r += 2) for (let c = 0; c < 14; c++) { const v = m[0x500 + r * 16 + c]; if (v & 0x40) continue; if (v & 0x80) o.flower = 'in plain sight'; else if (v & 0x20) o.wood++; else if (v & 0x10) o.boulders++; else if (v & 0x0c) { o.nests++; o.eggs += v >> 2 & 3; } }
+        if (!o.flower && m[0x8d] && !m[0x0f]) o.flower = 'under a boulder'; return o;
+      },
+      put(at, v) { m[at] = v; return g; },
+      // an empty map to stage a scene on: rows of ledge kinds, one string for each floor, '.' for a gap
+      stage(rows) { m.fill(0, 0x500, 0x580); rows.forEach((s, r) => { for (let c = 0; c < 14; c++) m[0x510 + r * 32 + c] = s[c] === '.' ? 0 : 1 + (c * 7 + r * 3) % 3; }); for (let i = 0; i < 128; i++) m[0x580 + i] = 4; m[0x8d] = 0; m[0x27] = 9; m[0x20a] = m[0x20b] = m[0x20c] = 0x7f; m[0x204] = 0xf0; return g; },
+      place(tile) { m[0x16] = tile; m[0x15] = m[0x7109 + (tile & 15)]; m[0x17] = m[0x1b] = [31, 71, 111, 151][tile >> 5]; return g; },
+    };
+    // the sprite colours, multicolour flags and pointers as start-up leaves them
+    for (let i = 0; i < 31; i++) vic[0x10 + i] = m[0x6060 + i];
+    vic[0x1c] = 3; vic[0x27] = vic[0x28] = 6; vic[0x15] = 255;
+    return g;
+  }
+  return { make, PAL, RGB, STAGES };
+})();
+// end of dino-sim
+</script>
+<script>
+/* dino-ui */
+const DUI = {
+  $: (id) => document.getElementById(id),
+  // hands fn the listing's memory, or says in each named element that a shared script is missing
+  load(ids, fn) {
+    if (typeof C64 === 'undefined' || typeof C64Cpu === 'undefined') { ids.forEach((i) => { DUI.$(i).textContent = 'This needs the site\'s shared scripts, which did not load.'; }); return; }
+    C64.load('listing.json').then((L) => fn(L)).catch((e) => { console.error(e); });
+  },
+  // calls fn once for each pass of the game's loop, 19.6 a second, while the element is on the screen
+  loop(el, fn) {
+    let seen = false, last = 0;
+    new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; }).observe(el);
+    const tick = (t) => { if (seen && t - last >= 50) { last = t - last > 200 ? t : last + 51; fn(); } requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  },
+  // a crop of the game's picture, x, y, w, h, enlarged by the canvas's own size
+  crop(g, cv, x, y, w, h) {
+    DUI.back = DUI.back || document.createElement('canvas'); g.draw(DUI.back);
+    if (cv.width !== w * 3) { cv.width = w * 3; cv.height = h * 3; }
+    const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.drawImage(DUI.back, x, y, w, h, 0, 0, w * 3, h * 3);
+  },
+  secs: (passes) => (passes / 19.6).toFixed(passes < 196 ? 1 : 0),
+};
+// end of dino-ui
+</script>
+<script>
+(function () {
+  'use strict';
+  const $ = DUI.$;
+  DUI.load(['dino-momsay', 'dino-clocksay', 'dino-cagesay', 'dino-followsay', 'dino-spidersay'], (L) => {
+    const FULL = '##############', seed = () => (Math.random() * 1e9 | 0) + 1;
+    const scene = (level, rows, tile) => { const g = DINO.make(L.ram, C64Cpu, seed()).level(level).stage(rows).place(tile); g.pass(2); return g; };
+    const bite = (g) => { g.cpu.sp = 0xf0; g.cpu.call(0x1bb2, { a: 9, x: g.m[0x15] - 1 & 255, y: g.m[0x17] + 5 }); };
+    const dino = (g, kind, x, tile, extra) => { const m = g.m; m[0x54] = kind; m[0x48] = (x + 11) * 2 & 255; m[0x49] = (x + 11) * 2 >> 8; m[0x4e] = m[0x6249 + (tile >> 4)] + 7; m[0x4f] = 0; m[0x5a] = tile; m[0x55] = 0x80; m[0x5b] = 0; m[0x71] = m[0x72] = m[0x78] = 0; g.vic[0x29] = 1; Object.assign(m, extra || {}); };
+
+    // 1. the fire and Dino Mom
+    { let g, landed = 0;
+      const start = () => { g = scene(+$('dino-mlev').value, [FULL, FULL, FULL, FULL], 0x65); g.m[0x204] = 24; landed = 0; };
+      const TILES = [0x68, 0x62, 0x6a];
+      $('dino-light').onclick = () => { const k = [0, 1, 2].find((i) => !g.m[0x21 + i]); if (k === undefined) return; const t = TILES[k]; g.m[0x500 + t] = 9; g.m[0x510 + t] = 0x25; g.m[0x590 + t] = 4; g.m[0x21 + k] = t; g.m[0x24 + k] = g.m[0x20]; };
+      $('dino-feed').onclick = () => { if (!g.m[0x21]) return; g.m[0x500 + TILES[0]] = 9; g.m[0x24] = g.m[0x20]; };
+      $('dino-mlev').onchange = start; start();
+      DUI.loop($('dino-mom'), () => {
+        if (landed && ++landed > 40) start();
+        g.m[0x21 + 0] && (g.m[0x4e] = 0); g.m[0x4e] = g.m[0x50] = g.m[0x52] = 0; g.m[0x2e] = g.m[0x2f] = g.m[0x30] = 0; g.m[0x91] = g.m[0x92] = g.m[0x93] = 0;
+        g.pass(+$('dino-mspeed').value); if (g.m[0x13] && !landed) landed = 1; if (g.over) start();
+        g.draw($('dino-mom'));
+        const n = [0, 1, 2].filter((i) => g.m[0x21 + i]).length, need = g.m[0xce] === 9 ? 2 : 1, foot = g.m[0x0d];
+        $('dino-momsay').textContent = g.m[0x13] ? 'The foot has landed on Tim.' : (n ? n + (n > 1 ? ' fires burn. ' : ' fire burns. ') : 'The cliff is dark. ')
+          + (foot ? (g.m[0x0c] === 1 ? 'The foot is coming down.' : 'The foot is going back up.') : n >= need ? 'Dino Mom\'s timer stands still at ' + DUI.secs(g.m[0x204] * 4) + ' seconds.' : 'Dino Mom comes in ' + DUI.secs(g.m[0x204] * 4) + ' seconds.')
+          + (n && n < need ? ' One fire does not stop her on level 9.' : '');
+      });
+    }
+
+    // 2. the foot
+    { let g, down = false, wait = 0, last = '';
+      const hits = (x) => { let n = 0; for (let c = 0; c < 29; c++) if (Math.max(0, 4 * c - 3) < x && x <= 4 * c + 44) n++; return n; };
+      const at = () => +$('dino-footx').value;
+      const start = () => { g = scene(0, [FULL, FULL, FULL, FULL], 0x65); g.m[0x204] = 0xff; down = false; wait = 0; };
+      const say = () => { const n = hits(at()); $('dino-footsay').textContent = last + (n ? n + ' of the 29 places would hit Tim here.' : 'None of the 29 places can hit Tim here.'); };
+      $('dino-stamp').onclick = () => { start(); g.m[0x03] = 0x5e; g.m[0x09] = Math.random() * 29 | 0; g.m[0x0a] = 0; g.m[0x0c] = 1; g.m[0x0d] = 1; down = true; last = ''; say(); };
+      $('dino-footx').oninput = () => { if (g.m[0x13]) start(); last = ''; say(); };
+      start(); say();
+      DUI.loop($('dino-footcv'), () => {
+        const m = g.m; if (!down) m[0x204] = 0xff; m[0x4e] = m[0x50] = m[0x52] = m[0x2e] = m[0x2f] = m[0x30] = m[0x91] = m[0x92] = m[0x93] = 0; if (!m[0x13] && !m[0x11]) m[0x15] = at();
+        g.pass(); g.draw($('dino-footcv'));
+        if (down && m[0x13] && last !== 'Smashed. ') { last = 'Smashed. '; say(); } else if (down && m[0x0c] > 127 && !m[0x13] && !last) { last = 'Missed. '; say(); }
+        if (g.over || (m[0x13] && ++wait > 40)) { start(); }
+      });
+    }
+
+    // 3. the health clock
+    { let g, bites = 0, inWarp = false, quiet = 0;
+      const start = () => { g = scene(+$('dino-clev').value, [FULL, FULL, FULL, FULL], 0x65); g.m[0x204] = 0xff; g.m[0x1d] = 3; bites = 0; quiet = 0; $('dino-warp').setAttribute('aria-pressed', inWarp = false); };
+      $('dino-bite').onclick = () => { if (g.m[2] || g.m[0x11]) return; const s = g.m[0x2a]; bite(g); if (g.m[0x2a] === 0x20 && s !== 0x20) bites++; };
+      $('dino-warp').onclick = () => { inWarp = !inWarp; $('dino-warp').setAttribute('aria-pressed', inWarp); g.m[0x28] = inWarp ? g.m[0x16] : 0; };
+      $('dino-clev').onchange = start; start();
+      DUI.loop($('dino-clock'), () => {
+        g.m[0x204] = 0xff; g.m[0x4e] = g.m[0x50] = g.m[0x52] = 0; g.m[0x2e] = g.m[0x2f] = g.m[0x30] = 0; g.m[0x91] = g.m[0x92] = g.m[0x93] = 0;
+        g.pass(); if (g.m[0x11] === 1 || g.over) { start(); }
+        const x = Math.max(0, Math.min(160, g.m[0x15] * 2 - 70)); DUI.crop(g, $('dino-clock'), x, 128, 160, 56);
+        const hi = g.m[0xd5], lo = g.m[0xd4], pc = (hi >> 4) * 100 + (hi & 15) * 10 + (lo >> 4), every = g.m[0x19ec] + 1;
+        if (pc === 100) bites = 0;
+        $('dino-clocksay').innerHTML = '<span class="dino-meter" style="width:' + pc * 1.6 + 'px"></span><b>' + pc + ' %</b> '
+          + (g.m[2] ? (g.m[2] > 127 ? 'Tim is changing.' : 'Tim is a spider, and wanders until the life is over.') : pc === 100 ? 'Tim is well and carries ' + (g.m[0x1d] || 'no') + ' eggs.' : inWarp ? 'Tim is safe in the warp, and the clock climbs.' : (bites > 1 ? bites + ' bites. ' : 'One bite. ') + 'The clock loses 1 % every ' + (every === 1 ? 'turn' : every + ' turns') + ': ' + DUI.secs(pc * every) + ' seconds left.');
+      });
+    }
+
+    // 3. the cage
+    { let g, step = -1, hit, wait = 0;
+      const start = () => { g = scene(0, [FULL, FULL, FULL, FULL], 0x65); g.m[0x204] = 0xff; const d = +$('dino-dist').value; dino(g, +$('dino-kind').value, g.m[0x15] + d, 0x65 + (d + 6) / 12 | 0, { 0x5b: 255 }); step = -1; hit = false; g.m[0x20] = 1; g.pass(2); say(); };
+      const say = () => { $('dino-cagesay').textContent = step < 0 ? 'The hatchling is ' + $('dino-dist').value + ' pixels ahead of Tim.' : g.m[0x71] ? 'Caught: the hatchling was under Tim at the top of the jump.' : hit ? hit < 9 ? 'Contaminated: Tim touched the hatchling on the way up. He was too close.' : 'Contaminated: Tim touched the hatchling as he landed. He was too far away.' : step < 9 ? 'Tim is going up.' : step < 20 ? 'Tim is coming down.' : 'Missed: the hatchling was not under Tim at the top of the jump.'; };
+      $('dino-dist').oninput = $('dino-kind').onchange = start;
+      $('dino-jump').onclick = () => { start(); step = 0; wait = 0; g.m[0x18] = 8; g.m[0x1a] = 0x7f; };
+      start();
+      DUI.loop($('dino-cage'), () => {
+        g.m[0x5b] = 60; g.m[0x20] = 1; if (step >= 0 || wait === 0) { g.pass(); if (step >= 0) { step++; if (g.m[0x2a] && !g.m[0x71] && !hit) hit = step; say(); } wait = step < 0 ? 1 : 0; }
+        DUI.crop(g, $('dino-cage'), 90, 124, 160, 60);
+      });
+    }
+
+    // 4. the hatchling that follows
+    { const g = scene(0, ['#######..#####', FULL, FULL, FULL], 0x04), cv = $('dino-follow');
+      dino(g, 0, 20, 0x01); let caught = 0;
+      const put = (x) => { x = Math.max(6, Math.min(154, x)); let c = (x + 6) / 12 | 0; if (!(g.m[0x510 + c] & 3)) c = x < 92 ? 6 : 9; if (!(g.m[0x510 + ((x + 6) / 12 | 0)] & 3)) x = g.m[0x7109 + c]; g.m[0x15] = x; g.m[0x17] = g.m[0x1b] = 31; g.m[0x18] = g.m[0x19] = 0; g.m[0x28] = c; g.m[0x16] = c; };
+      cv.onclick = (e) => { const r = cv.getBoundingClientRect(); put((e.clientX - r.left) / r.width * 160 - 6 | 0); };
+      cv.onkeydown = (e) => { const d = e.key === 'ArrowLeft' ? -6 : e.key === 'ArrowRight' ? 6 : 0; if (d) { e.preventDefault(); let x = g.m[0x15] + d; if (!(g.m[0x510 + ((x + 6) / 12 | 0)] & 3)) x += d * 5; put(x); } };
+      put(60);
+      DUI.loop(cv, () => {
+        g.m[0x204] = 0xff; g.m[0x50] = g.m[0x52] = 0; g.m[0x2e] = g.m[0x2f] = g.m[0x30] = 0; g.m[0x91] = g.m[0x92] = g.m[0x93] = 0; if (!g.m[0x4e] || g.m[0x4f]) dino(g, 0, 20, 0x01);
+        g.pass(); DUI.crop(g, cv, 0, 24, 320, 60);
+        g.cpu.sp = 0xf0; g.cpu.call(0x7208, { a: g.m[0x16], y: g.m[0x5a] }); const same = !g.cpu.z, d = Math.round((g.m[0x48] + g.m[0x49] * 256) / 2 - 11 - g.m[0x15]);
+        $('dino-followsay').textContent = same ? (Math.abs(d) < 4 ? 'The hatchling has reached Tim.' : 'The ledge between them is unbroken, so the hatchling walks ' + (d > 0 ? 'left' : 'right') + ' towards Tim.') : 'There is a gap between them, so the hatchling turns and stops at random.';
+      });
+    }
+
+    // 5. boulders
+    { let g, n = {}, fall = false;
+      const T = 0x42, names = ['No eggs', '1 egg', '2 eggs', '3 eggs', 'Wood'];
+      const fresh = () => { g = scene(1, ['..............', '..............', FULL, FULL], 0x46); g.m[0x510 + T] = 0x11; g.m[0x590 + T] = 4; g.pass(3); };
+      const push = () => { g.m[0x27] = +$('dino-wood').value; for (let k = 0; k < 3; k++) g.m[0x21 + k] = k < +$('dino-fires').value ? 0x7f : 0; g.cpu.sp = 0xf0; for (let k = 0; k < 16; k++) if (g.m[0x7d + k]) { g.cpu.call(0x692d); } g.m[0x510 + T] = 0x11; g.cpu.call(0x7116, { x: T }); for (let k = 0; k < 3; k++) g.m[0x21 + k] = 0; const v = g.m[0x510 + T], what = v & 0x20 ? 4 : v >> 2 & 3; n[what] = (n[what] || 0) + 1; };
+      const table = () => { const all = Object.values(n).reduce((a, b) => a + b, 0); $('dino-tally').innerHTML = '<tr><th>Hidden under the boulder</th><th>Times</th></tr>' + names.map((s, i) => '<tr><td>' + s + '</td><td><span class="dino-meter" style="width:' + (all ? (n[i] || 0) / all * 160 : 0) + 'px"></span>' + (n[i] || 0) + (all ? ' (' + Math.round((n[i] || 0) / all * 100) + ' %)' : '') + '</td></tr>').join(''); };
+      $('dino-push1').onclick = () => { fresh(); push(); table(); };
+      $('dino-push100').onclick = () => { fresh(); for (let i = 0; i < 99; i++) { push(); g.m.fill(0, 0x7d, 0x8d); } g.m[0x510 + T] = 0x11; push(); table(); };
+      $('dino-wood').onchange = $('dino-fires').onchange = () => { n = {}; table(); };
+      fresh(); table();
+      DUI.loop($('dino-rock'), () => { g.m[0x204] = 0xff; g.m[0x2e] = g.m[0x2f] = g.m[0x30] = 0; g.m[0x91] = g.m[0x92] = g.m[0x93] = 0; g.m[0x4e] = g.m[0x50] = g.m[0x52] = 0; g.pass(); DUI.crop(g, $('dino-rock'), 0, 112, 160, 72); });
+    }
+
+    // 6. the spider and the hatchling
+    { let g, cut = false, end = 0;
+      const start = () => { g = scene(+$('dino-slev').value, [FULL, '#####.########', '#####.########', FULL], 0x6c); g.m[0x204] = 0xff; dino(g, 2, 12, 0x01); const m = g.m; m[0x91] = 13; m[0x94] = 72; m[0x97] = 3; m[0xa4] = 5; m[0x92] = m[0x93] = 0; cut = false; end = 0; g.vic[0x2c] = 10; };
+      $('dino-again').onclick = $('dino-slev').onchange = start;
+      $('dino-cut').onclick = () => { if (g.m[0x91] && g.m[0x97] !== 6) { const row = g.m[0x91] > 71 && g.m[0x91] < 90 ? 0x25 : 0x05; g.place(row); g.m[0x15] = g.m[0x94] - 1; g.m[0x28] = row; cut = true; } };
+      start();
+      DUI.loop($('dino-spider'), () => {
+        const m = g.m; m[0x204] = 0xff; m[0x2e] = m[0x2f] = m[0x30] = 0; m[0x92] = m[0x93] = 0; m[0x50] = m[0x52] = 0; g.pass(); if (cut && m[0x97] === 6) { cut = false; }
+        DUI.crop(g, $('dino-spider'), 8, 16, 192, 152);
+        const held = m[0x72] > 0 && m[0x72] < 4, gone = !m[0x4e]; if (!m[0x91] && ++end > 50) start();
+        $('dino-spidersay').textContent = gone ? 'The hatchling is lost: −10 points.' : m[0x97] === 6 ? 'The thread is cut, and the spider falls.' : held ? 'The spider has the hatchling and goes down slowly.' : m[0xad] ? 'The spider waits, and the hatchling walks to the thread.' : m[0x91] ? 'The spider comes down its thread.' : 'The spider has gone, and the hatchling is safe.';
+      });
+    }
+  });
+})();
+</script>

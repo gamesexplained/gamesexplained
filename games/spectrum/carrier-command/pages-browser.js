@@ -26,7 +26,7 @@ const lit = px => { let n = 0; for (let i = 0; i < px.length; i += 4) if (px[i] 
       await go('how-it-works.html');
       assert.strictEqual(await page.locator('main section').first().getAttribute('id'), 'tape-load', 'the tape load is the first section of How it works');
       assert.strictEqual(await page.locator('#tl-cv').count(), 1, 'one tape load on How it works');
-      await page.locator('#tl-snd').click();               // sound off: the check needs no audio
+      assert.strictEqual(await page.locator('#tl-snd').getAttribute('aria-pressed'), 'false', 'the tape load\'s sound starts off');
       await page.locator('#tl-go').click();
       await page.waitForTimeout(3000);
       assert(lit(await pixels(page, '#tl-cv')) > 2000, `the tape load draws the screen (${width} px)`);

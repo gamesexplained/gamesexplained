@@ -4,7 +4,9 @@
 // page's sound starts at the viewer's first click or key press, inside it, and only once; the
 // button switches it off and on and keeps the choice for every Play tab; a browser with no sound
 // shows the switch off without keeping that as the viewer's choice; and the page's own set is
-// never called again before its last call has finished.
+// never called again before its last call has finished. A demonstration's switch on any other tab
+// starts off: every one is written unpressed, every page or shared script that attaches one says
+// widget, and such a switch is turned on by its own button alone and keeps no choice.
 //   node kit/scripts/test_sound_switch.js
 const fs = require('fs');
 const path = require('path');
@@ -39,6 +41,32 @@ for (const platform of fs.readdirSync(games)) {
 }
 check(pages > 0, 'some Play page makes a sound');
 
+// --- every other page's sound switch is a demonstration's, which starts off
+const SWITCH = /<button\b[^>]*\bdata-sound(?![=\w-])[^>]*>/g;
+const ATTACH = /\bSound\.attach\(/g, WIDGET = /\bwidget: true\b/g;
+let widgets = 0;
+(function walk(dir) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) { if (e.name !== 'work') walk(p); continue; }
+    if (!e.name.endsWith('.html') || e.name === 'play.html' || e.name === 'play.template.html') continue;
+    const page = fs.readFileSync(p, 'utf8'), name = path.relative(ROOT, p);
+    for (const b of page.match(SWITCH) || []) {
+      widgets++;
+      check(/\baria-pressed="false"/.test(b), name + ': a demonstration\'s sound switch is written aria-pressed="false", since it starts off: ' + b);
+    }
+    const attach = (page.match(ATTACH) || []).length;
+    check(attach <= (page.match(WIDGET) || []).length, name + ': each Sound.attach on a tab other than Play passes { widget: true }');
+  }
+})(games);
+check(widgets > 0, 'some demonstration has a sound switch');
+for (const f of fs.readdirSync(path.join(ROOT, 'site', 'lib'))) {
+  if (!f.endsWith('.js') || f === 'sound.js') continue;
+  const code = fs.readFileSync(path.join(ROOT, 'site', 'lib', f), 'utf8').replace(/^\s*\/\/.*$/gm, '');
+  const attach = (code.match(ATTACH) || []).length;
+  check(attach <= (code.match(WIDGET) || []).length, 'site/lib/' + f + ' attaches its switch with { widget: true }: its widgets sit on tabs other than Play');
+}
+
 // --- the switch in node: a window with listeners and storage, a button, the page's set
 function page(opts) {
   opts = opts || {};
@@ -55,7 +83,7 @@ function page(opts) {
   const set = on => { calls.push(on); return answer(on); };
   delete require.cache[require.resolve(LIB)];
   require(LIB);
-  const sw = globalThis.Sound.attach(button, set);
+  const sw = opts.widget ? globalThis.Sound.attach(button, set, { widget: true }) : globalThis.Sound.attach(button, set);
   // an event as the browser dispatches it to the window's capturing listeners
   const fire = (type, more) => { const e = Object.assign({ type, isTrusted: true, target: {} }, more); for (const f of [...(listeners[type] || [])]) f(e); };
   // a click on the button: its mousedown and click pass the window first
@@ -124,6 +152,22 @@ const settle = () => new Promise(r => setTimeout(r, 0));
     check(p.calls.join() === 'true' && p.sw.on, 'the button switches it on, inside its click');
   }
 
+  // a demonstration's switch on a tab other than Play
+  for (const stored of [undefined, '1']) {
+    const p = page({ widget: true, stored });
+    check(p.sw.on === false && p.button.attrs['aria-pressed'] === 'false',
+      'a demonstration\'s switch starts off' + (stored ? ', even where the viewer switched sound on before' : ''));
+    check(p.listening() === 0, 'and waits for no first click or key press');
+    p.fire('mousedown'); p.fire('keydown', { key: 'a' });
+    check(p.calls.length === 0, 'so a click or key press elsewhere starts nothing');
+    p.click();
+    check(p.calls.join() === 'true' && p.sw.on && p.button.attrs['aria-pressed'] === 'true', 'its own button switches it on, inside its click');
+    await settle();
+    p.click();
+    check(p.calls.join() === 'true,false' && !p.sw.on, 'and off again');
+    check(p.store.get('gamesexplained.sound') === stored, 'keeping no choice for any other switch');
+  }
+
   // a browser with no sound
   {
     const p = page({ answer: () => Promise.resolve(false) });
@@ -152,5 +196,5 @@ const settle = () => new Promise(r => setTimeout(r, 0));
   }
 
   if (failed) { console.log(failed + ' failed'); process.exit(1); }
-  console.log('sound.js: every check passed (' + pages + ' Play pages with sound)');
+  console.log('sound.js: every check passed (' + pages + ' Play pages with sound, ' + widgets + ' demonstrations\' switches)');
 })();

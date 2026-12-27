@@ -4,8 +4,9 @@
 // and the end of the run show the castle picture, whose brown hills ($553800) are in no other
 // screen of the run, checked on the canvas. The whole run wide; the still and its start narrow.
 // No errors at either width.
+// The run is watched on the page's own clock (pageClock), so a slow machine sees the same frames.
 const assert = require('assert');
-const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
+const { start, watchErrors, pageClock } = require('../../../kit/scripts/play_browser.js');
 
 (async () => {
   const { browser, base, stop } = await start(process.argv.slice(2));
@@ -14,17 +15,13 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
       const page = await browser.newPage({ viewport: { width, height: 900 } });
       const errors = [];
       watchErrors(page, base, errors);
+      const clock = await pageClock(page);
       await page.goto(`${base}/c64/wonder-boy-in-monster-land/index.html`, { waitUntil: 'load' });
       await page.locator('#wb-end').scrollIntoViewIfNeeded();
       const stat = () => page.locator('#wb-end-stat').textContent();
       // the machine runs only while the canvas is on screen
       const until = async (f, ms, what) => {
-        for (let t = 0; t < ms; t += 200) {
-          await page.locator('#wb-end-cv').scrollIntoViewIfNeeded();
-          if (await f()) return;
-          await page.waitForTimeout(200);
-        }
-        assert.fail(`${what}, at width ${width}: "${await stat()}"`);
+        if (!(await clock.until(f, ms, page.locator('#wb-end-cv')))) assert.fail(`${what}, at width ${width}: "${await stat()}"`);
       };
       const hills = () => page.locator('#wb-end-cv').evaluate((cv) => {
         const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
@@ -33,7 +30,10 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
         return n / (d.length / 4);
       });
       // three listings to fetch and about 1,900 frames to run before the still
-      await until(async () => !(await page.locator('#wb-end-play').isDisabled()), 60000, 'the ending loads');
+      // the page's files load in real time, before its clock is held
+      await page.locator('#wb-end-play:not([disabled])').waitFor({ timeout: 60000 })
+        .catch(() => assert.fail(`the ending loads, at width ${width}`));
+      await clock.hold();
       assert.strictEqual(await stat(), 'The flying saucer over the castle');
       await until(async () => (await hills()) > 0.04, 4000, 'the still shows the castle picture');
 

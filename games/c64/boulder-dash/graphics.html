@@ -34,6 +34,11 @@ h2.t{font-size:var(--h2);margin-bottom:12px}
 .cap b{color:var(--ink);font-weight:700}
 code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 
+.bd-figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin:0 0 10px}
+.bd-fig{background:var(--surface-2);border:1px solid var(--line-soft);border-radius:8px;padding:10px;text-align:center}
+.bd-fig canvas{width:96px;height:96px;image-rendering:pixelated;display:block;margin:0 auto 6px}
+.bd-fig b{display:block;font-size:14px}
+.bd-fig span{display:block;font-size:12px;color:var(--ink-mute);line-height:1.4}
 </style>
 <style>
 .bd-fig{margin:18px 0}.bd-fig img{max-width:100%;height:auto;image-rendering:pixelated;border:1px solid var(--line);border-radius:6px}
@@ -64,10 +69,9 @@ sup.fn{font-size:.7em;line-height:0}sup.fn a{text-decoration:none}
 
   <p class="lede">Rockford is one tile of four characters, like everything else in the cave. At every step of the animation the game draws those four characters again from tables of frames, so he moves on the spot without a sprite.</p>
   <div class="plate">
-    <div class="bd-row"><label for="rf-move">Move</label><select id="rf-move"><option value="wait">Waiting, as the game plays it</option><option value="left">Walking left</option><option value="right">Walking right</option><option value="blink">Blinking</option><option value="tap">Tapping his foot</option></select>
-    <button id="rf-play" type="button">Play</button><button id="rf-step" type="button">Next phase</button><span id="rf-phase" class="cap" style="margin:0"></span></div>
-    <canvas id="rf-anim" class="bd-cv" style="width:256px;height:256px" aria-label="Rockford, in the move picked above" role="img"></canvas>
-    <p class="cap">Each phase redraws his four characters from tables of frames (<code>build_rockford_frame</code>). The colours are cave A's.</p>
+    <div class="bd-figs" id="rf-figs"></div>
+    <div class="bd-row" style="justify-content:center"><button id="rf-play" type="button">Stop</button><button id="rf-step" type="button">Next phase</button><span id="rf-phase" class="cap" style="margin:0"></span></div>
+    <p class="cap">Every move side by side, at the game's pace. Each phase redraws his four characters from tables of frames (<code>build_rockford_frame</code>). The colours are cave A's.</p>
     <details class="cap"><summary>More detail</summary><p>The routine at <code>$7BC2</code> writes his upper two characters (<code>$3260</code>) from one table and his lower two (<code>$32E0</code>) from another, 16 bytes for each phase. Walking left takes them from <code>$64E8</code> and <code>$6568</code>, walking right from <code>$65E8</code> and <code>$6668</code>. Moving up or down keeps the way he last faced. Standing still, he shows the plain standing characters <code>$42</code>, <code>$43</code>, <code>$52</code> and <code>$53</code>, with the eyes from <code>$63E8</code> while he blinks and the feet from <code>$6468</code> while he taps. A phase lasts two frames, as for the creatures below. The colours are cave A's.</p></details>
   </div>
   <p>Whether he blinks or taps is left to chance. At the start of each cycle of eight phases, while the joystick is centred, there is one chance in four that he blinks for that cycle, and one in sixteen that he starts tapping his foot, or stops if he was tapping already (<code>$7C04</code>). Once he starts tapping he keeps on until the next one-in-sixteen chance or until he moves, and any move stops both.</p>
@@ -78,13 +82,12 @@ sup.fn{font-size:.7em;line-height:0}sup.fn a{text-decoration:none}
 
   <p class="lede">The firefly, butterfly, amoeba and diamond move by changing the shape of their own characters, not by moving a picture around.</p>
   <div class="plate">
-    <div class="bd-row"><label for="gx-who">Picture</label><select id="gx-who"><option value="diamond">Diamond</option><option value="firefly">Firefly</option><option value="butterfly">Butterfly</option><option value="amoeba">Amoeba</option></select>
-    <button id="gx-play" type="button">Play</button><button id="gx-step" type="button">Next phase</button><span id="gx-phase" class="cap" style="margin:0"></span></div>
-    <canvas id="gx-anim" class="bd-cv" style="width:256px;height:256px" aria-label="One of the animated pictures" role="img"></canvas>
+    <div class="bd-figs" id="gx-figs"></div>
+    <div class="bd-row" style="justify-content:center"><button id="gx-play" type="button">Stop</button><button id="gx-step" type="button">Next phase</button><span id="gx-phase" class="cap" style="margin:0"></span></div>
     <p class="cap">Each phase copies a new shape into the tile's four characters (<code>build_animation_frames</code>), 25 times a second on a European machine. The colours are cave A's.</p>
-    <details class="cap"><summary>More detail</summary><p>The 16 by 16 picture is a tile of four characters. Each phase of the frame tables holds 16 bytes for the upper row and 16 for the lower, and the routine at <code>$7C61</code> copies the current phase into the character set at <code>$3100</code>-<code>$33AF</code> once for each step of the animation (<code>$7E8F</code>), which comes every second frame, 25 times a second on a European machine, the speed Play shows. The colours are cave A's.</p></details>
+    <details class="cap"><summary>More detail</summary><p>The 16 by 16 picture is a tile of four characters. Each phase of the frame tables holds 16 bytes for the upper row and 16 for the lower, and the routine at <code>$7C61</code> copies the current phase into the character set at <code>$3100</code>-<code>$33AF</code> once for each step of the animation (<code>$7E8F</code>), which comes every second frame, 25 times a second on a European machine, the speed the figures run at. The colours are cave A's.</p></details>
   </div>
-  <p>Caves A to P only pay for the pictures they use. The mask byte for each of them (<code>cave_animation_mask</code>) says whether fireflies, butterflies or the amoeba are present, and the routine rebuilds those sets only when their bit is set. The bonus caves have no mask byte and rebuild all three; the diamond and Rockford are always rebuilt. This keeps the work of each animation step small.</p>
+  <p>Caves A to P rebuild only the pictures they use. The mask byte for each of them (<code>cave_animation_mask</code>) says whether fireflies, butterflies or the amoeba are present, and the routine rebuilds those sets only when their bit is set. The bonus caves have no mask byte and rebuild all three; the diamond and Rockford are always rebuilt. This keeps the work of each animation step small.</p>
 </section>
 <section id="charsets">
   <p class="fig">03 · Character sets</p>
@@ -92,7 +95,7 @@ sup.fn{font-size:.7em;line-height:0}sup.fn a{text-decoration:none}
 
   <p>The program keeps two character sets in its file and copies them to where the VIC chip reads them when it starts (<code>init_graphics</code>). The text set of 118 characters holds the digits, letters and the title's pieces. The tile set of 128 characters holds the cave's tiles. Characters of the tile set from <code>$20</code> up that are animated hold a picture in the file that is none of the eight phases (the diamond's is an outline), and the frame routine overwrites them as the game runs.</p>
   <div class="plate"><p class="cap" style="margin-top:0"><b>Text set</b>, characters $00 to $75 in rows of 16 (drawn black and white)</p><canvas id="gx-text" class="bd-cv" style="max-width:480px"></canvas></div>
-  <div class="plate" style="margin-top:20px"><p class="cap" style="margin-top:0"><b>Tile set</b>, characters $00 to $7F in rows of 16 (cave A's colours)</p><canvas id="gx-tile" class="bd-cv" style="max-width:480px"></canvas></div>
+  <div class="plate" style="margin-top:20px"><p class="cap" style="margin-top:0"><b>Tile set</b>, characters $00 to $7F in rows of 16 (cave A's colours). The first two rows, outlined with a dashed line, are the title tune's bytes (<a href="discoveries.html#tune-bytes">Discoveries</a>).</p><canvas id="gx-tile" class="bd-cv" style="max-width:480px"></canvas></div>
 </section>
 <section id="colour">
   <p class="fig">04 · Colour</p>
@@ -107,6 +110,7 @@ sup.fn{font-size:.7em;line-height:0}sup.fn a{text-decoration:none}
 
   <p>The cave is 40 by 22 cells of 2 by 2 characters, which is larger than the screen shows at once. The game draws all of it into a character buffer 80 characters wide and 44 high at <code>$4003</code> and shows a window of it, scrolling it two pixels at a time with the VIC's scroll registers and moving the window's start by a character when the fine position wraps (<code>$7878</code>, <code>$78F1</code>). Two screens at <code>$0C00</code> and <code>$2C00</code> are copied to in turn, by routines copied into <code>$9E00</code> and <code>$9F00</code> at start.</p>
   <p>The window follows Rockford: the scroll speed is set from the row and column of the window where he stands (<code>scroll_speed_tables</code>), and stops at the cave's edges (<code>scroll_edge_stop</code>).</p>
+  <p>A black band eight pixels high runs across the screen just under the status line. It is made of seven sprites: each one a solid black bar of eight rows, stretched to 48 pixels wide, set side by side from X position 23 to 359 at Y position 58, and drawn in front of the characters (<code>$8D8B</code>). That is where the second of the play screen's two interrupts (<code>vic_split_play</code>) switches from the status line's text to the cave's multicolour characters and sets the fine scroll, so the band hides the seam between the two and the ragged top row of cave as it scrolls in. The game shows the band only during play: on the title screen the sprites are switched off.</p>
 </section>
 <section id="loading">
   <p class="fig">06 · The loading picture</p>
@@ -139,19 +143,39 @@ const GX = {"anim":{"amoeba":"ffffbf2f2f2fbfffbffffffefefeffffffffbf2f2f2fbfffbf
     for (let c = 0; c < n; c++) drawChar(ctx, bytes, c * 8, (c % cols) * 9 * s, Math.floor(c / cols) * 9 * s, s, multi);
   }
   sheet('gx-text', text, 118, false); sheet('gx-tile', tile, 128, true);
-  const sel = document.getElementById('gx-who'), cv = document.getElementById('gx-anim'), ph = document.getElementById('gx-phase');
+  { // the first two rows of the tile set are the title tune's 256 bytes (Discoveries, "Tune bytes")
+    const cv = document.getElementById('gx-tile'), ctx = cv.getContext('2d'), s = 3;
+    ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+    [['#000', 0], ['#fff', 5]].forEach(([c, o]) => { ctx.strokeStyle = c; ctx.lineDashOffset = o; ctx.strokeRect(1, 1, 16 * 9 * s - 2, 2 * 9 * s - 2); });
+    ctx.setLineDash([]);
+  }
+  // every picture animated side by side, each labelled with its part in play
+  const WHO = [['diamond', 'Diamond', 'Collected for the quota; falls like a boulder.'],
+               ['firefly', 'Firefly', 'Follows the wall on its left; explodes into empty space.'],
+               ['butterfly', 'Butterfly', 'Follows the wall on its right; explodes into nine diamonds.'],
+               ['amoeba', 'Amoeba', 'Grows into dirt and space; turns to boulders or diamonds when it stops.']];
+  const figs = document.getElementById('gx-figs'), ph = document.getElementById('gx-phase');
+  const cvs = WHO.map(([k, name, part]) => {
+    const d = document.createElement('div'); d.className = 'bd-fig';
+    const c = document.createElement('canvas'); c.width = c.height = 128; c.setAttribute('role', 'img'); c.setAttribute('aria-label', name + ', animated');
+    d.appendChild(c); d.insertAdjacentHTML('beforeend', '<b>' + name + '</b><span>' + part + '</span>'); figs.appendChild(d);
+    return [k, c];
+  });
   function frame(p) {
-    const a = anim[sel.value], ctx = cv.getContext('2d'), s = 8; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
-    drawChar(ctx, a, p * 16, 0, 0, s, true); drawChar(ctx, a, p * 16 + 8, 8 * s, 0, s, true);
-    drawChar(ctx, a, 128 + p * 16, 0, 8 * s, s, true); drawChar(ctx, a, 128 + p * 16 + 8, 8 * s, 8 * s, s, true);
+    cvs.forEach(([k, cv]) => {
+      const a = anim[k], ctx = cv.getContext('2d'), s = 8; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
+      drawChar(ctx, a, p * 16, 0, 0, s, true); drawChar(ctx, a, p * 16 + 8, 8 * s, 0, s, true);
+      drawChar(ctx, a, 128 + p * 16, 0, 8 * s, s, true); drawChar(ctx, a, 128 + p * 16 + 8, 8 * s, 8 * s, s, true);
+    });
     ph.textContent = 'phase ' + p;
   }
   let p = 0, timer = null;
-  cv.width = cv.height = 128;
   function run() { frame(p); p = (p + 1) % 8; }
-  document.getElementById('gx-play').onclick = function () { if (timer) { clearInterval(timer); timer = null; this.textContent = 'Play'; } else { timer = setInterval(run, 40); this.textContent = 'Stop'; } };
-  document.getElementById('gx-step').onclick = run;
-  sel.onchange = () => frame((p + 7) % 8); frame(0);
+  const play = document.getElementById('gx-play');
+  function start() { timer = setInterval(run, 40); play.textContent = 'Stop'; }
+  play.onclick = () => { if (timer) { clearInterval(timer); timer = null; play.textContent = 'Play'; } else start(); };
+  document.getElementById('gx-step').onclick = () => { if (timer) { clearInterval(timer); timer = null; play.textContent = 'Play'; } run(); };
+  run(); start();
 })();
 </script>
 <script>
@@ -172,15 +196,21 @@ const GX = {"anim":{"amoeba":"ffffbf2f2f2fbfffbffffffefefeffffffffbf2f2f2fbfffbf
     for (let y = 0; y < 8; y++) { const v = bytes[off + y];
       for (let k = 0; k < 4; k++) { ctx.fillStyle = COLS[(v >> (6 - 2 * k)) & 3]; ctx.fillRect(ox + k * 2 * s, oy + y * s, 2 * s, s); } }
   }
-  const sel = document.getElementById('rf-move'), cv = document.getElementById('rf-anim'), ph = document.getElementById('rf-phase');
-  cv.width = cv.height = 128;
+  const MOVES = [['wait', 'Waiting', 'As the game plays it: a chance of blinking or tapping each cycle.'],
+                 ['left', 'Walking left', 'Moving or digging to the left.'],
+                 ['right', 'Walking right', 'Moving or digging to the right; up and down keep the last way he faced.'],
+                 ['blink', 'Blinking', 'One cycle in four while he stands still.'],
+                 ['tap', 'Tapping his foot', 'Starts or stops one cycle in sixteen.']];
+  const figs = document.getElementById('rf-figs'), ph = document.getElementById('rf-phase');
+  const cvs = MOVES.map(([m, name, part]) => {
+    const d = document.createElement('div'); d.className = 'bd-fig';
+    const c = document.createElement('canvas'); c.width = c.height = 128; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Rockford ' + name.toLowerCase());
+    d.appendChild(c); d.insertAdjacentHTML('beforeend', '<b>' + name + '</b><span>' + part + '</span>'); figs.appendChild(d);
+    return [m, c];
+  });
   let p = 0, blink = false, tap = false, timer = null;
-  function frame(q) {
-    const m = sel.value, ctx = cv.getContext('2d'), s = 8;
-    if (m === 'wait' && q === 0) {          // $7C04: decided at the first phase of each cycle
-      blink = Math.random() < 1 / 4;
-      if (Math.random() < 1 / 16) tap = !tap;
-    }
+  function draw(m, cv, q) {
+    const ctx = cv.getContext('2d'), s = 8;
     let up, down;
     if (m === 'left') { up = [rf, SET.upLeft + q * 16]; down = [rf, SET.downLeft + q * 16]; }
     else if (m === 'right') { up = [rf, SET.upRight + q * 16]; down = [rf, SET.downRight + q * 16]; }
@@ -192,13 +222,21 @@ const GX = {"anim":{"amoeba":"ffffbf2f2f2fbfffbffffffefefeffffffffbf2f2f2fbfffbf
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
     drawChar(ctx, up[0], up[1], 0, 0, s); drawChar(ctx, up[0], up[1] + 8, 8 * s, 0, s);
     drawChar(ctx, down[0], down[1], 0, 8 * s, s); drawChar(ctx, down[0], down[1] + 8, 8 * s, 8 * s, s);
-    ph.textContent = 'phase ' + q + (m === 'wait' ? (blink ? ', blinking' : '') + (tap ? ', tapping' : '') : '');
+  }
+  function frame(q) {
+    if (q === 0) {                          // $7C04: decided at the first phase of each cycle
+      blink = Math.random() < 1 / 4;
+      if (Math.random() < 1 / 16) tap = !tap;
+    }
+    cvs.forEach(([m, cv]) => draw(m, cv, q));
+    ph.textContent = 'phase ' + q + ((blink || tap) ? ' (waiting:' + (blink ? ' blinking' : '') + (tap ? ' tapping' : '') + ')' : '');
   }
   function run() { frame(p); p = (p + 1) % 8; }
-  document.getElementById('rf-play').onclick = function () { if (timer) { clearInterval(timer); timer = null; this.textContent = 'Play'; } else { timer = setInterval(run, 40); this.textContent = 'Stop'; } };
-  document.getElementById('rf-step').onclick = run;
-  sel.onchange = () => { blink = tap = false; p = 0; run(); };
-  run();
+  const play = document.getElementById('rf-play');
+  function start() { timer = setInterval(run, 40); play.textContent = 'Stop'; }
+  play.onclick = () => { if (timer) { clearInterval(timer); timer = null; play.textContent = 'Play'; } else start(); };
+  document.getElementById('rf-step').onclick = () => { if (timer) { clearInterval(timer); timer = null; play.textContent = 'Play'; } run(); };
+  run(); start();
 })();
 </script>
 <script type="application/json" id="bd-loading-data">{"schema":1,"standard":"PAL","lines":312,"cycles":63,"about":"Statesoft's 1984 cassette at 80 seconds, the Ultimate Tape Archive's Boulder_Dash.tap: kit/c64/frame.py capture, then trim, in VICE 3.10 with vice-mcp 3.14.0, 12 November 2026","vic":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,59,0,0,0,0,216,0,57,113,240,0,0,0,0,0,253,241,241,242,243,244,240,241,242,243,244,245,246,247,252],"cia2":[196,63],"cpu":[47,7],"writes":[[0,10,53280,254,254],[4,37,53280,255,255],[9,8,53280,240,0],[13,35,53280,241,241],[18,2,53280,242,242],[26,29,53280,243,243],[30,56,53280,244,244],[35,20,53280,245,245],[39,54,53280,246,246],[44,18,53280,247,247],[48,45,53280,248,248],[53,10,53280,249,249],[57,40,53280,250,250],[66,5,53280,251,251],[70,33,53280,252,252],[74,60,53280,253,253],[79,32,53280,254,254],[84,25,53280,255,255],[88,24,53280,240,0],[92,52,53280,241,241],[101,13,53280,242,242],[105,47,53280,243,243],[110,12,53280,244,244],[114,39,53280,245,245],[119,4,53280,246,246],[124,18,53280,247,247],[128,3,53280,248,248],[132,31,53280,249,249],[140,55,53280,250,250],[149,20,53280,251,251],[153,47,53280,252,252],[162,12,53280,253,253],[166,40,53280,254,254],[171,4,53280,255,255],[175,39,53280,240,0],[180,25,53280,241,241],[184,34,53280,242,242],[192,55,53280,243,243],[201,20,53280,244,244],[205,48,53280,245,245],[210,12,53280,246,246],[214,47,53280,247,247],[219,11,53280,248,248],[223,39,53280,249,249],[231,63,53280,250,250],[236,28,53280,251,251],[244,56,53280,252,252],[249,20,53280,253,253],[253,54,53280,254,254],[262,18,53280,255,255],[266,45,53280,240,0],[271,9,53280,241,241],[275,39,53280,242,242],[280,3,53280,243,243],[284,37,53280,244,244],[289,1,53280,245,245],[297,28,53280,246,246],[301,55,53280,247,247],[306,19,53280,248,248],[310,53,53280,249,249]],"colour":"BgYADg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODgAADgAAAAAAAAAODg4AAA4ODg4ODg4AAA4ODg4ODg4ODg4ODg4ODgAAAAAABgYGBgYAAAAAAAAAAAAAAAAAAAAAAAAOAAAADg4ODg4OAAAAAAAOAAYGBgYGBgYGBgYGBgYGBgAAAAsACwAAAAAAAAAADg4ODgALAAIADgAGBgAAAAAAAAAABgAGBgAAAAAAAAAAAAAAAAAAAA4OAAAAAAAAAA4ABgAGBgYGAA4ODg4OAAAGAAACAgAAAAAAAAAAAAAAAAAAAAAADg4OAAAAAAAAAAAODg4ODg4AAAAAAAAODg4ODg4ODg4ODgAAAAAADg4ODgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAODg4AAAAAAA4AAA4AAAAAAAAOAAAAAAAAAAAAAAAODg4AAAAOAAAODg4ODg4AAAAAAAAAAA4OAAAAAAAADg4AAA4OAAAADg4AAAAADgAADg4ODgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4AAA4ODg4ODgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAAAAAAAADg4ODg4ODg4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4ODg4ODg4ODg4ODgAAAAAAAAALAAsCAgACAgIACwALAAAAAAAAAAAODg4ODg4ODg4ODg4ODg4ODg4AAAAAAAAAAAAAAAAAAAAADg4OAAAAAA4ODg4ODg4ODg4ODg4ODg4ODgAADgAAAAAODg4ODg4ODg4ODg4AAAAADg4ODg4ODg4ODg4ODg4ODg4ODg4ODgAADg4ODg4ODg4ODg4ODg4AAA4ODg4ODg4ODg4ODg4ODgAODg4ODg4AAAAODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4AAAAAAAAAAAAOAAAOAAAADg4ODg4ODg4ODg4ODgYGBgICAgYGBgYGDgYOAA4ADgAOAAAOBgAAAgYGBgYGBgYCBgYGBgYODg4CAgIOAg4ODg4ODgICDgICAgICAg4CAgIOAgIOAgIOAg4ODg4GDg4OAgICDgIODg4OAgICAgICAgICAgIOAgICAgICDgICDgIODg4OBg4ODgICAgICAgIOAgICAgICAgICAgICDgICAgICAg4CAgICAgIODgYODg4CAgICAgICAgICAgICAgICAgICDg4CAgICAgICAgICAgICDg4ADgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgAAAAAAAAAAAAIPCAcADwQPBA8FDwMOAAsECwIPAAcFDA==","ram":[{"a":52224,"b":"4OBu6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6OLi6Obm5ubmbu7o6Ojubujo6Ojo6OjiLujo6Ojo6Ojo6Ojo6Ojo6O7i4uLm4ODg6Ojm5ubm5ubm5ubm5uLi4uLi4uLo7u7u6Ojo6Ojo7uLi4uLo5ujo4ODg4ODg4ODg4ODg6Obo6Ojo6Oju7uju7u7u6Ojo6O7o6Oji6Obg4Obm5ubm5ubm6Obo6OZi4uLi4uLi4uLi7uLi4ujo4uLi4uLi4ujm4Abg4ODg5gYGBgYG5gbgJuLo6OLi4uLi4u7i4uLu7uLi4uLi6Ojo7u5u5ubm5u7o6Ojo6Ojububi4u7o6Ojo6Ojo6Ojo6O7u7u7u6Ojo6O7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7o6Oju7u7u7uju7uju7u7u7u7o7u7u7u7u7u7u7u7o6Oju7u7o7u7o6Ojo6Oju7u7u7u7u7ujo7u7u7u7u6Oju7ujo7u4u4Oju7u7u6O7u6Ojo6O7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7i7u7u7u7uju7ujo6Ojo4OLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi6Ojg4uLi4uLi6Ojo6Ojo6Oji4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4ujo6Ojo6Ojo6Ojo6O7i7uLi7u7o6Ojo6Ojo6Ojo6Ojo6Oju7ujo4uLo6Ojo6Ojo6Ojo6Ojo6Ojo6Oju4uLi4uLi4uLu7u7u7u7u6Ojo7uLi4ujo6Ojo6Ojo6Ojo6Ojo6Ojo6O7u6O7i4uLo6Ojo6Ojo6Ojo6Oji4uLu6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6OLi6Ojo6Ojo6Ojo6Ojo6Ogu7ujo6Ojo6Ojo6Ojo6Ojo6O7g4ODg4ODu7u7g4ODg4ODg4Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Oju7u7u7u7u7u7o7u7o7u7u6Ojo6Ojo6Ojo6Ojo6O7u7u7u7u7u7u7u4O7g7uDu4O7g7u7g7uLi4O7u7u7u7u7u7u7u7u7o6Oju7u7o6Ojo6ODi4uDg4uDg4ODg6ODu7u7i6Ojo6Ojo7ujg4ODu6Ojo7u7u4u7i4uji7u7u7u7u7u7u7u7o7u7u7u7u6O7u4u7i4uDg7ujo6O7u7u7u7u7i7u7u7u7u7u7u7u7u5u7u7u7u7uLu7u7u7g7g6O7o6Oju7u7u7u7u7u7u7u7u7u7u7u7u6Oju7u7u7u7uDg4ODg4O4ODu6O7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7g=="},{"a":57344,"b":"VVVVVVVWVltVVVVVpfn+/6qqqqqqqup6//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////9Vf8DAwMDA6lVV1dU1Daur//////////9eXl56enp6Xqqqqqqqqqqqta+qqqqqqqpVVdW1rauqqlVVVVVV9a+qqqqqqqqq6n+qqqqqqqqq+v///////////////////////////////6qqqqqqqqqrqqqqqqqqut7//////////////////////////////////////////////////////////////////////////1VVVVVVV176qqqqqqqq6n////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////+qq6urq6urq+qqqqqqqqqqq6qqqqqqqqtV1bW9rbW11V5eXl5++urq////////8PD////////////////////w//////8PDwD//////////K+qqqqqgoIA/6qqqqqqqir/qqqqqqCgAP+qqqqqqqoK/qqqqqqqqqCrqqqqqgoKAP+qqqqqqqqqVf+qqqqgoABV/6qqqqqqClX9q6qqqqqqVVVV/6qqqqpVVf+qqqqqKl/6qqqqqqqqqqqqqqqqqqqqqqqqqqqooP2rqqqqqgoAV176qqqqqgD1ra2trbW1Nf//////////qqqqqqqWnbOqqqqqqqpV/aqqqqqqqqpq////////////////////////////////////////////////////////////////qqqqqqqrq6tVVX/q6qqqqF5+6qqqqqoqqqqqqqqqqqqrrbXV1dXV1f//////////6urq6urq6noAwPDAzz///w8//z8/z////P/8/PP///8DDwPz/P/////////8////AMMAPP//////////P////8DwwM8/////P/8/P8/////8//z88////wMPA/P8///////////////A8MDPP////z//Pz/P//////////////+oqqqqqqqqqAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADoOAwAAAAAAq/wAAAAAAADAAAAAAAMDAwMAAAP9Vmqq6jraaqqqqquqqqqqrnPDAKqqqqqqqmr2//////////////////////////////////////////+rq6uvrKywwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA9U1NTU1NQ2t//////////96enrq6urq6v/////w8ADA////////Dz+qqqqqqqqgqKqqqqoKCgACqqqqqqqqqqqqqqqqqqCgAKqqqqqqqqoKqqqqqqqqoKiqqqqqCgoAAqqqqqqqqKqq////w8MAAMOqqqqqqiqqqv///PzA8Pzw//8/PwMPPw+qqqqqqqqqqlRUVFZWVlZWAAAAqqqqqqoAAKqqqqqqqgACqqqqqqqqAKqqqqqqqqoAqqqqqqqqqgCqqqqqqqqqAKCqqqqqqqoACqqqqqqqqgODq6urq6urqqqqqqmpq6tfXHp6+uqq6gACqqqqqqqqDY2rq6urq6v/////////////////////VVVVVVdeXnpXXl76qqqqqqiqqqqqqqqqAKqqqqqqqqoCqqqqqqqqq6qqqqqrvdVVra211VVVVVX//////////+rq6urqenpe8MDPP/////+qKiqKqqqqqv/8/PP/////DwPz/P///////////////8DwwM8/////KqoqKoqqqr+qqKiiqqpV/woCoqiqqlX/qqqoqqqpW/8AKKqqqlX//6qqKqqqVv//ooqqqqqq/1WKoqqqqqqq/v//////////qampqqqqqaqqqqqqqqqqqv////////////////////+qqqqqqqqr/aqqqqqqqv9Vqqqqqqqv9VWqqqqqqv9VVaqqqqqqqv9Vq6uqqqqqv9Wpqurq6upqqur6enp6X1VVqqqqqq/1VVWrq6ur631VVaqqqmpaVaWqqqqplVmqqqrq6urqf1VVVaqqq73VVVVVqqr/VVVVVVWq/ldVVVVVVau91VVVVVVV////////////////////////////////V6qqqqqqqqr/qqqqqqqqqtW/qqqqqqq/qv9VVVVVVf+qqv5XVVVV/6qqqu91VVVVqq/1VVVVVVXqqqqqqqqq6v///////////////////////////////////////////////////////////////6uqqqqqqqur/auqqqqqqqqq6n9VVVVVVaqq73VVVVVVqqv9VVVVVVX/qqqqqqqqqv////////////////////////////////////////////////////////////////////////////////////////////////////////////////////+qqqqqqqqrq6uvv/r6+urq6vr6+uqqqqqqqqqqqqqrq6qqqqrq6urq//////////////////////////////////////////+qqqqqqqurq6uvv//+/vr6//rqqqqqqqr/qqqqqqqqqv//r6qqqqqq+vr6+vq7u6qqq6uvv///q+rq6urq///qqqqqqqrq66uqqqqvv/7++qqq///qqqqqqqr6/7+qqqqqqqrq/v+/v6qqqqqvr6qqr6+/////r6+qqqqq//+qqqqqqqqqq6uvqquvv/766uqq//+qqqqqqqr+/7+vq6qqqqqq6vr6/v6qqqqrq6+vr6qv//7qqqqqqv//qqqqqqqq/v+/q6qqqqqq6vr6+rq6qqqrq6+vr6+v//766uqqqv//qqqqqqqq+v+/r6urqqqqqurq+vr6+qurq///q6ur6urq///q6uqqqqurqqqqqq+///+rq6ur6ur//+rq6uqqqurqqqqqqv///////////////////////////////6urq6uqqqqq+v7+////v6+qqqqq6v///6qqqqqq6v7/qqqqqqqqqvr//////////6urq6urq6ur6urq6urq6ur///////////q6qqqqqqu/qqqqqqqr//+qqqqqqv//qq+vr6+v//+/6urq6urq6uqvr6+vr6+vr///////////r7+/v7+/v7/qqqqq//+qqqqqqqr//6qqqqqqqv//qqq+v7+///+qqq+vr6uqqqqq6vr///+vqqqqqqr///+rqqqqqur///+vqqqqqqrq+v6/vr6+vr6+vv////////////////////////////////6+vr6+vr6+q6urq6urq6vq6urq6urq6v//////////q6urq6urq6vq6urq6urq6v////////////////////////////////////////////////////////////////+/qqqqqqqq////q6qqqqr+////v6+vq6qq6ur6+vr6q6urq6urq6vq6urq6urq6qqrq6uvr6+v//76+urq6ur/////////////////////r6+vr6+vr6/q6urq6urq6q+vr6+vr6+vqqqqqqqqquq/v7+/r6+vr6qqqqrq6urq/////////////////////6qqqqqqqqquqqqqqqqurq//////////////////////q6qqqqqqqqv+/r6+vv7++r6+vr6/r6+v/////////7///////////6qqqqqqqqqrvr6+vv76+vqrq6urq6urq+rq6urq6urq//////////+rq6urq6urq+rq6urq6vr6//////////////////////////////////////////+qq6urq6urqaqqqur6/v//qqqqqqqq6v+qqqqqqq///6uvr7///vr6+vrq6qqqqqqrq6urqqqqqur6+v7/v6qqr6+rq6qqqqrq+vr+/7+rqqqqqqr///+qqqqrv/76qqq/++uqqqqqqvr6+v6+qqqqr6+rqqqqqqrq+v7+qqqqqqurqqqqqqqq+v7/v6+qqqqqqqr6//+qqqqqqr//+qqqrrr66qqqqqqvr6+rqqqqqqrq+v+/qqqqqqqr//+qqqqvv//6qqqqqerqqqqqqqr/r6urqqqqqv/q+v7/r6qq6qqqqv//qqqqq6+///qqqqr66uqqqqqqqqurq6+qqqqq6urq+qqqqqv//////////6uqqqqqqqqq/v+/qqqqqqr/////////////////////////////////////////////////////2vr//////////1VVVX/q6v/1VVVV176qVVVVVV/6qqpVVVVV9a+qqlVVVVVV/6qqVVVVVVX/qqpVVVVVX/qqqlVVVV/6qqqqVVVf+qqqqqpVX/qqqqqqqv+qqqqqqqqq/6qqqqqqqqr/qqqqqqqqqv+qqqqqqqqq/auqqqqqqqpV1b2rqqqqqlVVVf+qqqqqVVVV/auqqqpVVVVV/6qqqlVVVVX/qqqqVVVVVf+qqqpVVV/6qqqqql966qqqqqqq/////////////////////+r//////////6qqqqqqqqr1r6qqqqqqqlX9q6qqqqqqXXvqqqqqqqpe/qqqqqqqqtW1tbW1tdXV/////////////////////////////////////////////////////////////////////////////////////3pfVVVVVVVVqv9VVVVVVVWq73VVVVVVVaqq6n5XVVVVqqqqqqrqel6qqqqqqqqqqqqqqqqqqqoAqqqqqqqqqgqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqgCqqqqqqqqqAKqqqqqqgAAAqqqqqqqqAgCqqqqqqqqqKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqiqqqqqqqqqAKqqqqqqqqoCqqqqqqqqqqqqqqqqqqqqqKqqqqqqqKAAqqqqqoIAAACqqqqqqgAAAKqqqqqqKgIAqqqqqqqqqgqqqqqqqqqqqqqqqqqqqqqi1dXV1bW1tbX///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////+rqqqqqqqqqoDAfFdVVVVVAAAA/KuqqqoCAAAA/FdVVaoAAAMN9VVVAADAsK+qqqoAAAAAwLCsrAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPwAAAAAAAAAAwAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwAAAAAAAD/qAAAAAAAA8K8AAAAAAAAA/wAAAAAAAADAAgAAAAAAAAC1NTU1DQ0NK////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////6yrqqqqqqqqAADAcHpeXlcAACAoqqqrrQAAACivtdVVAAAAAMB6enoAAACgqKqqqgAAAAAqqqqqAAAAqKqqqqsAAAAAAK/11QAAAw466qqqAAD/qqqqqqoAAP+qqqqqqgAA/6qqqqqqAA/6qqqqqqoAAM+6qqqqqjrqqqqqqqqq////////////////////////////////vKuqqqqqqqqoqup6enpeXiuqqqqqqqqqVfWtra2rq6v///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////+pqqqqqqqqqvqqqqqqqqqq//////////+vqqqqqqqqqqrq6npeV1VVqqqqqqqq6nqrra2tra2trf///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////15XVVVVVVVVqqrqel5eV1erq6urg4AAAKqqqqqq6urq//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////96XFxXV1VVVasDAwMDw31V/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8DDvqqqqqqq6qqqqqqqqqr/////////////////////////////////////////////AAAAAAAA//8AAAAAAAD//wAAAAAAAP//AAAAAAAA//8AAAAAAAD//wAAAAAAAP//AAAAAAAA//8AAAAAAAD//wAAAAAAAP//AAAAAAAA//8AAAAAAACqqgAAAAAAP///AAAAAACg//8AAAAAACr//wAAAAAAoP//AAAAAAAq//8AAAAAAKD//wAAAAAACqqqAAAAAADAqqoAAAAAAP+qqgAAAAAAwP//AAAAAACg//8AAAAAAAj//wAAAAAAKv//AAAAAACq//8AAAAAAAD//wAAAAAAqP//AAAAAAAA//8AAAAAAAD//wAAAAAAAP//AAAAAAAA//8AAAAAAAD//wAAAAAAAP//AAAAAAAA//8AAAAAAAD//wAAAAAAAP//AAAAAAAA//8AAAAAAAD//wAAAAAAAP//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAwMDAwPzAwDAwMDAzwAAAwMDAwMD8wMAwMDAwM8MDAMDAwMDA/MDAAAAAAAMAAADDAwMA8AwAAMAAAAADAMDDAwMDAwP/AwAAAAAAAAAAA8MzMw8PDwMAMDAwMDAzMzAAAAAAAAAAAwMDAwMDAwMADDAwMAwAAAAMAAADAPAMDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwAAAAAAAAD/AAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgAAAAAAAAAAAAAAAAACAgIAAAAAAAMDAMAAAAAAAgICoAAAAAAAAA8AAAAAAAAIAqAAAAAAAwwAAAAAAAAICAqgAAAAAAAADAAAAAAADAwMAAAAAAACgoCAAAAAAAAAAAAAAAAADAwMAAAAAACgAMAwAAAACqAgigAAAAAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8PDwMDAwMD///AwMDAwMDw8Pw8PDw8PAAAAAAAAAAAAAAAAAAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKqqqioKCgoKAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAD/oKCgoKCgoKAAAAAAAAAAAwAAAAAAAAD/AAAAAAAAAMAAAAAAAAAADwAAAAAAAAA/AAAAAAAAAPAAAAAAAAAAAA8PAwMDAwMD///AwMDAwMD//w8DAwMDAwAAgICAgICAAAAAAAAAAA8AAAAAAAAA8AAAAAAAAAAAAAAAAAAAAAMAAAAAAAAA/wAAAAAAAAAA8PDw8PDw8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwMDAwMDAwPA////wMDAwPzw8Pz8PDw8AgIKCgoKCgr//8MAAAAAAICAoKCgoKCgKCgoKCgoKCgAAAAAAAAAAKCgoKCgoKCgDw8PDw8PDw8AAAAAAAAAAA8PPzw8PDw8//8DAAAAAADw8PDw8PDw8A8PPzw8Pz8/////AAD////w8Pw8PPz88A8PDw8PDw8PP//wwMAAAADw8AAAAAAAAAAAAAAAAAAAAwMDAwMDAwPAwMDAwMDAwAMDAwMDAwMDwMDAwMDAwMAPDwAAAA8/P/z8Pw8P////AAAAAAAAAAAPDz88Pw8PA///AAAA/P//AAAAAAAAAADz///88PDw8KiqqgoCAgICAAAAgICAgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAw8PDw8AAMDAwP///wAAPDz88PDAAAAPDw8DAwAAAAAAw////wAA8PDwwMAAAAA8PD8PDwMAAAAAAqqqqgAA8PDwwMAAAAAPDw8///8AAAAAAMDw8AAAPDw/Dw8DAAAAAAP///8AAPDw8PDwwAAAPDw/Dw8DAAAAAAD///8AAAAAAMDAwAAADw8PDw8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAwMPDw8AAMDAwP///wAAAwMP///8AADAwMAAAAAAAPzw/D8/DwAADw8////zAAAAAACAgIAAAAAAAD8/PwAADwMP///8AADAwMAAAAAAAPDw8PDw8AAAAwMDAwMDAADAwMDAwMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAFUABQAAAAAAUAQEAAAAAAAABBQAAAAAAAAFEAAAAAAAAABBAAAAAAAAoAgAAAAAAAACCAAAAAAAAMDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAwMDAwMDADAwMDAwDwD/zAwMDMwMDPAMDAwMDAwMPzAwDwAAAwMMw8PAw8MDAwAMDPD8DAwM8AwwMD8AAAAAwMDA8MDAwMA="},{"a":65535,"b":"/w=="}],"capture":{"phase_cycles_uncertain":0,"frame_cycles":19655,"frame_ended_on_line":0,"picture_lines_low":0,"writes_account_for_end_state":true,"ram_bytes_changed_during_frame":10,"colour_cells_changed_during_frame":0}}</script>

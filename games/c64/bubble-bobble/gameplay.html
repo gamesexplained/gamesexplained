@@ -12,8 +12,68 @@
 </header>
 <main class="wrap">
 
+<section id="food">
+  <p class="fig">01 · Food</p>
+  <h2 class="t">The faster a round is cleared, the more the next round's food is worth</h2>
+  <p class="lede">Every round puts out one piece of food for points. The game has 47 of them, worth from 10 points to 12,000, and how the round before ended decides which one comes.</p>
+  <div class="plate" id="bb-food">
+    <div class="bb-ends" id="bb-food-ends" role="group" aria-label="How the round before ended"></div>
+    <div class="bb-scroll"><canvas id="bb-food-cv" class="bb-canvas bb-food-cv" width="880" height="400" tabindex="0" aria-label="The round clock with Bub on it, and the 47 foods, the next round's candidates lit"></canvas></div>
+    <div class="bb-food-bar">
+      <div class="bb-seg" id="bb-food-rounds" role="group" aria-label="Which rounds"></div>
+      <button type="button" id="bb-food-go">Clear the round</button>
+    </div>
+    <p class="bb-say" id="bb-food-say" aria-live="polite"></p>
+    <div class="bb-hist" id="bb-food-hist" aria-label="The last foods drawn"></div>
+    <p class="cap"><b>The page runs the game's own <code>place_items</code></b> on the listing's bytes each time the round is cleared. Drag Bub along the clock, or use the arrow keys, to choose when the last enemy is beaten. The lit foods are the ones the next round can bring, with their chances. The page adds eight to the seconds left; a carry left over from the code before <code>round_cleared</code> sometimes makes it nine, one food further along.</p>
+  </div>
+  <p>When the last enemy is beaten, the game takes the seconds left on the round clock, adds eight, and keeps the total (<code>round_cleared</code>). When the next round is set up, it adds a random 0 to 4 and puts out the food at that place in its list of 47, or the last food if the total runs past the end (<code>place_items</code>). The random part is two random bits plus a carry, so the middle three of the five foods are each twice as likely as the two at the ends.</p>
+  <p>A round cleared with 25 seconds to spare therefore leads to food worth 4,000 to 6,000 points. A round cleared during HURRY UP, with ten seconds or fewer left, leads to 500 to 2,000. Once the Barons are out, the clock no longer counts: the total is a random 0 to 3, and the next food is worth 10 to 350. Round 56 starts its clock at 10 seconds and rounds 57 to 99 at 20, so after those the best food is worth 2,000 and 4,000.</p>
+  <p>The best food of all, worth 12,000, follows a bonus room. When a potion's bonus room ends, the game sets the clock to 50 seconds before it counts the round as cleared (<code>bonus_results</code>), and 50 plus eight runs past the end of the list. The first round of a game draws its total at random, from 10 to 40.</p>
+  <p>Two other ways of ending a round lead to poor food. The purple lamp and the crystal ball beat every enemy at once, and the game sets the clock to 255 seconds while the enemies fall as food (<code>enemies_to_bonus</code>). The total is kept in one byte, which holds numbers up to 255, so 255 plus eight comes out as 7, less the second or two the enemies take to fall: the next food is worth 70 to 700. An umbrella, or the door from round 50 to round 70, moves the game on without the round counting as cleared. The total stays at the 0 the game set when the round began, and the next food is worth 10 to 70.</p>
+</section>
+
+<section id="special-items">
+  <p class="fig">02 · Special items</p>
+  <h2 class="t">Nine rounds in sixteen bring the round's own special item</h2>
+  <p class="lede">The second item a round puts out is a special one: a shoe, a sweet, a cross, an umbrella and so on. Nothing the player does earns it. The game draws it when the round is set up.</p>
+  <div class="plate" id="bb-own">
+    <div class="bb-own" id="bb-own-grid"></div>
+    <div class="bb-food-bar"><button type="button" id="bb-own-go">Set up rounds 1 to 16</button><span class="bb-say" id="bb-own-say" aria-live="polite"></span></div>
+    <p class="cap"><b>The top row is each round's own item</b>, from the game's own <code>random</code> seeded with the round number, with the timer reading 255. The bottom row is what the game's <code>place_items</code> drew this time; a lit cell got its own item. Round 17 starts the row again: it has round 1's item, round 18 has round 2's, and so on to round 99.</p>
+  </div>
+  <p>The draw has three parts (<code>place_items</code>). First the game works out the round's own item: it puts its random number generator aside, seeds it with the round number, draws once, and puts the generator back as it was. Then it draws a number from 0 to 15. From 7 to 15, nine times in sixteen, the round gets its own item. From 1 to 6, six times in sixteen, it gets any of the first 32 special items at random. On 0 it gets one of two items that only score points, worth 5,000 and 8,000. The doors and round 100's potion are never drawn: the game puts them out itself.</p>
+  <p>Every draw also mixes in the low byte of one of the C64's timers, CIA 1's timer B, which the game never sets (<code>random</code>). A C64 that has just been switched on, or has just loaded a program from disk with its built-in routine, leaves that timer stopped, reading 255. While it stands still, each round's own item never changes, and the own items step down through every second item of the 32, two a round, starting again every 16 rounds. The other sixteen, the purple lamp, the crystal ball and the clock among them, are never a round's own and come only from the six-in-sixteen draw: in any one round, each has about one chance in 85.</p>
+  <p>Rounds 8 and 9 have a potion as their own item, and so do rounds 24, 25, 40, 41 and every sixteenth round after them, so a bonus room, and the 12,000-point food after it, is likelier there than anywhere else. A loader that left the timer running would scatter the own items differently in every game.</p>
+</section>
+
+<section id="arcade">
+  <p class="fig">03 · The arcade's rules</p>
+  <h2 class="t">The arcade's secret counters became random draws</h2>
+  <p class="lede">The arcade game is famous for items it hands out in secret, by counting what the player does. This version counts nothing of the sort. It keeps the arcade's rules for the food, the doors and the secret room, draws every special item at random, and leaves out several of the arcade's tricks.</p>
+  <table class="bb-table">
+    <tr><th>The secret</th><th>In the arcade</th><th>In this version</th></tr>
+    <tr><td>Sweets, shoes, the clock, potions</td><td>Earned by counting: 35 bubbles blown, 35 bubbles burst or 35 jumps for the three sweets (51 in John Harris's article), 15 runs across the screen for the shoes, 12 thunder bubbles for the clock, 15 falls from the bottom of the screen to the top for a potion.</td><td>Drawn at random when the round is set up (section 02).</td></tr>
+    <tr><td>Umbrellas</td><td>After bursting 15, 20 or 25 water bubbles. They skip 3, 5 or 7 rounds.</td><td>Drawn like the rest. Two kinds, skipping 3 and 7 rounds (<code>skip_rounds</code>).</td></tr>
+    <tr><td>The round's food</td><td>Chosen by how the round before ended: one of the ten cheapest after the Baron came, one of the next ten after HURRY UP, and better food the faster the finish.</td><td>The same idea: the seconds left, plus eight, pick five candidates, and after the Barons the eight cheapest (section 01).</td></tr>
+    <tr><td>Bubbles turning into 700-point food</td><td>On round 1, every fifth round to 50, and rounds 85, 86 and 92 to 94. Also whenever the last enemy dies while a player's score has the same tens and hundreds digits, such as 12,000 or 45,330.</td><td>On twelve fixed rounds, 1, 5, 10, 16 and on to 100 (<code>next_food_round</code>). The score plays no part, as the next paragraph shows.</td></tr>
+    <tr><td>Doors to secret rooms</td><td>Rounds 20, 30 and 40, reached without losing a life. Round 50's door leads to round 70.</td><td>The same, and rounds 80 and 90 too, while either player has every life (section 08).</td></tr>
+    <tr><td>The secret room</td><td>Gems worth 360,000 points, a coded message in the background, and the next round skipped.</td><td>The same idea: 36 blocks worth 432,000 points in all, a message in the room's own alphabet (<code>secret_glyphs</code>), and the next round skipped, because the door counts the round on by one (<code>effect_secret_room</code>).</td></tr>
+    <tr><td>Canes and rings</td><td>A cane for bursting three of the same EXTEND letter, a ring for eating three of the same sweet.</td><td>Drawn like the rest. A cane, or a chest, brings giant food at the end of the round (<code>set_giant</code>), and a ring scores 10 points for every jump, step or bubble (<code>score_ten</code>).</td></tr>
+    <tr><td>The letters of EXTEND</td><td>Bursting three or more held enemies at once brings a letter.</td><td>Letters come from the vents, at random (<code>spawn_kind_switch</code>). Chains are never counted.</td></tr>
+    <tr><td>The bell</td><td>An item that rings to warn that a powerful item is due.</td><td>There is no bell.</td></tr>
+    <tr><td>Water and fire</td><td>They tend to spread away from the way the player faces, as the thunder bolt always does.</td><td>Only the thunder bolt does (<code>thunder_shot</code>). Water turns left or right at random where it lands (<code>step_water</code>), and fire spreads both ways.</td></tr>
+    <tr><td>The kiss of death</td><td>Blowing a bubble on the very frame an enemy touches the player catches the enemy.</td><td>It costs a life. The bubble only appears on the third step of the blowing (<code>blow_animation</code>), and the touch kills first (<code>update_actors</code>). In the running game, fire pressed up to four frames before the touch still lost the life.</td></tr>
+    <tr><td>Difficulty</td><td>It rises with each extra life and falls with each death.</td><td>A death calms the angry enemies (<code>check_deaths</code>). An extra life only adds the life (<code>check_extra_life</code>).</td></tr>
+    <tr><td>The Happy End</td><td>Only when two players finish the game together.</td><td>One ending, the same whether one or two played (section 09).</td></tr>
+  </table>
+  <p class="cap">Sources: the arcade's rules as StrategyWiki's guide gives them, on its <a href="https://strategywiki.org/wiki/Bubble_Bobble/Special_items">special items</a> and <a href="https://strategywiki.org/wiki/Bubble_Bobble/Point_items">point items</a> pages, and as John Harris describes them in "<a href="https://www.gamedeveloper.com/design/exploring-the-secret-depths-of-i-bubble-bobble-i-s-design">Exploring the secret depths of Bubble Bobble's design</a>", Game Developer, 9 April 2019.</p>
+  <p>The arcade's best-known trick is to beat the last enemy while the score's tens and hundreds digits match, as they do in a score ending in 000. Every bubble left on the screen then turns into food worth 700 points. On the C64 the trick does nothing. When the last enemy goes, the game never looks at the score (<code>round_cleared</code>). The only code that reads the score prints it, adds to it, and compares it with the top score and with the score for the next extra life (<code>print_score</code>, <code>add_score</code>, <code>check_high_score</code>, <code>check_extra_life</code>). Whether the bubbles turn into food is settled when the round begins, by its number (<code>init_round_state</code>), or later by a cane or a chest (<code>set_giant</code>). In the running game, rounds 1 to 6 were each cleared twice from the same moment, once with a score ending in 000 and once with a score ending in 370. The food, the falling bubbles and the next round's items came out the same, and only the printed score differed.</p>
+  <p>Ste Ruddy wrote this conversion without the arcade's code. He and his colleagues worked the rules out by playing the machine, and <a href="index.html#history-and-code">the Overview</a> tells how.</p>
+</section>
+
 <section>
-  <p class="fig">01 · Special bubbles</p>
+  <p class="fig">04 · Special bubbles</p>
   <h2 class="t">What the three special bubbles release</h2>
   <p class="lede">Seventy of the hundred rounds have vents at the top and bottom of the screen that send in bubbles of their own.</p>
   <div class="bb-two">
@@ -29,7 +89,7 @@
 </section>
 
 <section>
-  <p class="fig">02 · Scoring</p>
+  <p class="fig">05 · Scoring</p>
   <h2 class="t">What a chain of burst enemies scores</h2>
   <p class="lede">A burst bubble bursts every bubble within 24 pixels of it, and those burst their neighbours in turn.</p>
   <div class="plate">
@@ -54,11 +114,11 @@
   </table>
   <p>A score is three bytes of packed decimal, and the screen prints a fixed zero after them, so the game can never award fewer than ten points. Extra lives come at 30,000, 100,000, 400,000, 1,000,000, and each million after that (<code>check_extra_life</code>).</p>
   <p>The manual's figures differ from the code's. The manual promises 500 points for a boxed-up enemy and food up to a 32,000-point diamond. The code gives 1,000 for the burst, and its best food is worth 9,000.</p>
-  <p>On rounds 1, 5, 10, 16, 23, 31, 40, 50, 61, 73, 86, and 100, every full-size plain bubble still floating when the round is cleared turns into food worth 700 points and falls (<code>food_fall</code>). The gap between such rounds grows by one each time (<code>next_food_round</code>).</p>
+  <p>On rounds 1, 5, 10, 16, 23, 31, 40, 50, 61, 73, 86, and 100, every full-size plain bubble still floating when the round is cleared turns into food worth 700 points and falls (<code>food_fall</code>). The gap between such rounds grows by one each time (<code>next_food_round</code>), and a jump with an umbrella past one of them ends them for the rest of the game (<a href="discoveries.html#food-rounds">Discoveries</a>).</p>
 </section>
 
 <section>
-  <p class="fig">03 · The clock</p>
+  <p class="fig">06 · The clock</p>
   <h2 class="t">Thirty seconds to "hurry up", ten more to the Barons</h2>
   <p class="lede">The round timer counts real seconds, one for every 50 frames.</p>
   <div class="bb-two">
@@ -67,18 +127,18 @@
   </div>
   <p>The bottom raster interrupt takes one from the timer every 50 frames (<code>irq_bottom</code>). Most rounds start it at 30. Round 56 starts at 10, and every round from 57 on at 20 (<code>start_round</code>). In the running game the banner came 1,500 frames after play began and the Barons 500 frames after that.</p>
   <p>When the timer runs out, every enemy turns angry: its routine gets an extra run on every second turn, which makes the enemy half as fast again. When the timer runs out again, each player gets a Baron of their own, and the round tune comes back a step faster (<code>baron_move</code>). A Baron moves through walls in straight runs towards its player, first along one axis and then the other, pausing 30 passes of the main loop, nearly two seconds, between runs. Each run is one cell longer than the last, up to 15. Only the death of its player or the end of the round removes a Baron.</p>
-  <p>A cleared round also uses the timer. When the last enemy is beaten the timer is set to nine seconds, and the seconds that were left decide how good the next round's points item will be (<code>round_cleared</code>).</p>
+  <p>A cleared round also uses the timer. When the last enemy is beaten the timer is set to nine seconds, and the seconds that were left decide which food the next round brings (<code>round_cleared</code>, section 01).</p>
 </section>
 
 <section>
-  <p class="fig">04 · Items</p>
+  <p class="fig">07 · Items</p>
   <h2 class="t">What each special item does</h2>
   <p class="lede">Every round has one special item. It appears 1 to 16 seconds in and stays for 12. Its number picks a routine from a table of 35.</p>
   <div class="plate">
     <table class="bb-table" id="bb-items"></table>
     <p class="cap"><b>Pictures drawn from the item graphics at <code>$9AE0</code></b> in the colours of the table at <code>$A913</code>; effects read from the routines the table at <code>$2D65</code> points to. The names describe the pictures. The game stores none.</p>
   </div>
-  <p>Nine times in sixteen a round's item is the one tied to its round number. Otherwise it is usually drawn at random from the first 32 (<code>place_items</code>).</p>
+  <p>Which of them a round gets is drawn when the round is set up, as section 02 explains.</p>
   <div class="bb-two">
     <div class="plate"><img class="bb-shot" src="reference/flood.png" alt="The flood"><p class="cap">The cyan cross: the round fills from the bottom and every enemy is beaten.</p></div>
     <div class="plate"><img class="bb-shot" src="reference/bonus-room.png" alt="A bonus room"><p class="cap">A potion: the round becomes a bonus room with 30 seconds on the clock.</p></div>
@@ -86,8 +146,8 @@
   <p>The three crosses do not match the descriptions that circulate for this version. By their stored colours, the red cross gives 19 fireballs in place of bubbles, the yellow one flashes the screen and sends a block falling across it that kills what it passes, and the cyan one floods the round from the bottom up and kills every enemy.</p>
 </section>
 
-<section>
-  <p class="fig">05 · Doors</p>
+<section id="doors">
+  <p class="fig">08 · Doors</p>
   <h2 class="t">Secret: while a player still has every life, six rounds offer a door to a secret room or a shortcut</h2>
   <p class="lede">Six rounds can replace their special item with a door.</p>
   <div class="plate">
@@ -99,12 +159,12 @@
     <p class="cap"><b>From the item placer at <code>$2B31</code></b> and the two door routines, <code>$3621</code> and <code>$7C37</code>.</p>
   </div>
   <div class="plate"><img class="bb-shot" src="reference/secret-room.png" alt="The secret room"><p class="cap">The secret room, entered in the running game by putting the door item on the player in round 1. The room's counter read 37 for its 36 blocks.</p></div>
-  <p>The game keeps one bit for each player who has not yet lost a life (<code>doors_possible</code>). While either bit is set, the round after each door threshold gets a door in place of its usual item. The thresholds are rounds 19, 29, 39, and 49, then 79 and 89.</p>
+  <p>The game keeps one bit for each player who has not yet lost a life (<code>doors_possible</code>). While either bit is set, the round after each door threshold gets a door in place of its usual item. The thresholds are rounds 19, 29, 39, and 49, then 79 and 89. The test is only whether the round is past the threshold, so a player who jumps over round 20 with an umbrella meets the door in the first round after it.</p>
   <p>The secret room has a layout and glyphs of its own, which also spell out a message (<code>secret_glyphs</code>), and borrows the air currents of round 77. Its counter starts one above the number of blocks, and the way out opens when the counter reaches one, so all 36 blocks can be taken: 432,000 points.</p>
 </section>
 
 <section>
-  <p class="fig">06 · Round 100</p>
+  <p class="fig">09 · Round 100</p>
   <h2 class="t">The boss gets back up</h2>
   <p class="lede">Beating the boss takes two steps, and the second has a time limit.</p>
   <div class="bb-two">
@@ -117,5 +177,6 @@
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" aria-label="GitHub" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a href="https://discord.gg/3V9GWyRDWV" aria-label="Discord" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c64.js"></script>
+<script src="../../lib/cpu6502.js"></script>
 <script src="reference/bb-core.js"></script>
 <script src="reference/bb-page.js"></script>

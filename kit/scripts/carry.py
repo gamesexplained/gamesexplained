@@ -486,6 +486,8 @@ def carry(S_src, S_dst, M, how, code, srange, findings_, ram_s, ram_d, rules, sr
                 unplaced.append(f"${a:04X} label {s['name']}: no twin")
             continue
         n = rename(s["name"])
+        if t != a and re.search(rf"_{a:04X}$", n, re.I):   # a name that spells its own address (b_3021)
+            n = n[:-4] + f"{t:04X}"                       # spells the copy's, not the source's
         carried_names[a] = n
         placed_sym.append({"address": t, "name": n, "type": s["type"], "from": a, "by": h})
     known |= {s["name"] for s in placed_sym}

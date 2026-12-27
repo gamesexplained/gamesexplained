@@ -63,6 +63,39 @@ raster interrupt. Cycling has 11 interrupt slots and two screens at
 raster line, a double-buffered scrolling bitmap in banks 0 and 1, and
 sprites shared between the two swimmers above and below line `$BD`.
 
+## Fencing's standings
+
+- A record is 11 bytes from `$1020` (the droid's at `$1078`): bytes 0 to 8
+  the hits each player scored on the record's owner, byte 9 bouts won,
+  byte 10 bouts lost, all as digit characters (`bout_over`, `$2B2E`).
+- `both_lose` (`$2D29`) adds a loss to both records and writes the hits
+  to win (`5`) as each fencer's hits on the other.
+- `scores` (`$2937`), run on the kit's 6502 (`test_fencing_score.js`):
+  with two joysticks, 100 a win less 100 for every two losses (down to
+  zero), 10 a hit scored, then less the character `0` at byte 8 ($30, read
+  as 30); below 30 the subtraction wraps, so a loser on 0 to 4 hits
+  scores 0, 80, 90, 0, and 10 and a double loss 20. Against the droid the
+  hits are read as characters: a lost bout 300 plus 10 a hit, a win 450,
+  a double loss 350.
+- `standings_sort` (`$2A12`) orders the players by that score, highest
+  first; the board shows only the names.
+
+## Flags
+
+- `draw_flag` (`$190F`): 5 rows of 10 characters and their colours from
+  `flag_chars_lo/hi` (`$196E`/`$1984`) and `flag_cols_lo/hi`
+  (`$199A`/`$19B0`), rows 78 bytes apart, charset `$2000`, shared colours
+  from `flag_colours` (`$19C6`); countries 6, 7, 14, and 15 have none.
+  `tune_by_country` (`$1E1A`) holds tune numbers times two.
+
+## Opening ceremony sprites
+
+- The bearer: sprites 0 to 2 share x; sprite 2 black at y, sprite 0
+  light red at y + 1, sprite 1 blue at y + 10; sprite 3 the torch
+  (pointer `$C2`, white) at y + `torch_y`. A running frame every four
+  frames, counting down from 13. The flame: sprites 4 to 7 in a square
+  24 pixels apart, multicolour orange and yellow, a frame every eight.
+
 ## Mechanics
 
 The rules each event's code applies are in `features.md`, row by row,

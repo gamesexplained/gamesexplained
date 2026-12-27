@@ -19,8 +19,23 @@ Each program fills memory from `$0400` and nothing is carried between them.
 
 - A copy of the same music driver at `$E000`: `sid_init` `$E0DE`, `start_tune` with Y = 0, 10
   or 20 (`$E20F` in loads 1 and 2, `$E222` in loads 3 and 4), and `play_music` once a frame
-  (`$E395`, `$E3A8`). Three tunes in each part. `test_music.js` runs all nine against the
-  page's port for 3,000 frames each.
+  (`$E395`, `$E3A8`). Three tunes in each part. `test_music.js` runs all nine through the
+  page's player (the game's own driver on the kit's 6502, as sid.js runs it) against the driver
+  run directly, 3,000 frames each.
+- Where each tune starts: load3 tune 0 at `$04C0` (title) and `$B718` (end screens), tune 10
+  at `$04D3` (tunnel play), tune 20 at `$1A50` (the dugout); load4 tune 0 at `$0490` (title)
+  and `$C072` (end screens), tune 10 at `$1B62` (jungle play), tune 20 at `$3027` (Barnes's
+  bunker on screen).
+- load3 rooms: ten rooms, found by matching the map pointer, column, and window against
+  `$1859`-`$1881`; all ten stand on map squares of code 3. Each has eight message numbers at
+  `room_objects` `$19D1` and box edges at `$1891`/`$1931` (right edge 0: no box).
+  `next_object_box` `$0D57` ends rooms 1-9 at `cpy #$0F`, `#$17` ... `#$5F`, one box short of the
+  next room's first, so box 7 of rooms 1-9 is never tested; rooms 4 and 6 have a box there
+  ("Looks like a stool to me").
+- load3 tunnel attacks: scripts `attack_ahead` `$C2B1` (kind 1, from water ahead; a hit jumps to
+  step `$11`), `attack_side` `$C2EE` (kind 3, from step 1 down the passage or step 5 from a side
+  passage), `attacker_death` `$C2D5` (kind 4); pairs of picture and frames. Pictures 14-17 and 20
+  are in `show_attacker`'s tables but in none of the scripts.
 - M turns the music on and O turns it off, handing the voices to the sound effects (load1
   `$08A5`, load3 `$26D0`, load4 `$1DE9`).
 
@@ -39,8 +54,8 @@ and load4's sprite table `$0F16`-`$0F24`). At 15 in 60 the 95 % interval for the
 
 - 7 October 2026, load1: holding Z, A, C, H and 1 changed `$2BC8` from `$EA` to `$60`
   (`parts/load1/facts.md`).
-- 15 October 2026: `test_music.js`, every SID write of nine tunes over 3,000 frames, port
-  against the driver on `kit/cpu/cpu6502.js`: no difference.
+- 15 October 2026: `test_music.js`, every SID write of nine tunes over 3,000 frames, the page's
+  player against the driver on `kit/cpu/cpu6502.js`: no difference.
 - 22 October 2026, load4: setting the program counter to `$28E2` from the jungle started the
   unused Space Invaders game, with its shields, rows and bombs (`reference/hidden-invaders.png`).
 

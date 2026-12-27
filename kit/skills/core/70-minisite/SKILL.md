@@ -1,6 +1,6 @@
 ---
 name: 70-minisite
-description: Build the game's minisite. The Overview (index.html), the game, its makers and its reception, compiled from sources it links and linked into the other tabs; the "How it works" page (how-it-works.html) from symbols.json, facts.md and the reference images; the Discoveries tab of secrets, quirks and bugs; the listing behind the Source code tab; the Levels or Maps tab for a game with more than one level; the Graphics tab for a game with things that move; an optional Play tab. Interactivity first and the best of it high on the page, evidence beside every claim, copy written last for the reader in kit/style.md.
+description: Build the game's minisite. The Overview (index.html), the game, its makers and its reception, compiled from sources it links and linked into the other tabs; the "How it works" page (how-it-works.html) from symbols.json, facts.md and the reference images; the Discoveries tab of secrets, quirks and bugs; the listing behind the Source code tab; the Levels or Maps tab for a game with more than one level; the Graphics tab for a game with things that move; an optional Play tab. Interactivity first and the best of it high on the page, evidence beside every claim, copy written last under the house style.
 ---
 
 # The minisite
@@ -13,6 +13,10 @@ start from what the analysis found ("Plan the explanation"), and the
 finished site goes on to a reader who wrote none of it
 (`kit/skills/core/75-review`).
 
+Before you plan the pages, read the `style.md` in the folder that
+`kit/style.md` gives for your model, because a guide can cover the plan
+and the demonstrations as well as the copy.
+
 Every game is a small site with the same tabs in the same order:
 **Overview** (`index.html`, authored, what surrounds the game: its
 backstory, its makers and its reception, from sources it links:
@@ -23,7 +27,7 @@ authored, the secrets, quirks and bugs), **Levels** or **Maps**
 (`levels.html`, authored, for every game with more than one level, map,
 room, stage or screen; "Maps or levels", below, names it), **Graphics**
 (`graphics.html`, authored, for every game with things that move;
-"Graphics", below), **Source code** (`source.html`, generated from `listing.json`), **About** (generated from `game.json`, `features.md` and git).
+"Graphics", below), **Source code** (`source.html`, generated from `listing.json`), **About** (generated from `game.json`, the open questions in `features.md`, and git).
 `kit/scripts/build.py` assembles them; you write the authored ones.
 `facts.md`, `cheats.md` and `orientation.md` stay in the repository and
 no tab shows them, so what a reader should see from them goes on an
@@ -61,7 +65,9 @@ sentence is about memory rather than what the bytes are: a range, where
 something sits, a byte to patch, a chip register, an address in another
 game. Where the label at an address names less than the sentence means
 (the first of a run of records), give the address and say how the rest
-follow. `check_listing.py` refuses an address in a sentence about the
+follow. A name never takes its own address after it, `choose_way
+($1CAD)` or `choose_way at $1CAD`, however short the name: its link
+shows the address already. `check_listing.py` refuses an address in a sentence about the
 code where the listing has a name for it, and `names.py --write` puts
 the names in; an address it flags that the sentence needs is written
 `<code data-address>$1CAD</code>`, which still opens the Source tab.
@@ -182,6 +188,12 @@ points below are what a demonstration needs, not a recipe.
   situation, the choice the code makes and why. A formula shows a worked
   result. A sound can sit beside the event or message it
   accompanies. Label the inputs, result, and units in the reader's terms.
+- **Start its sound off.** A demonstration that makes a sound gets the
+  site's sound switch as a widget's (`site/lib/sound.js`), written
+  unpressed: it starts off and only its own button turns it on, because
+  a widget that runs as it scrolls into view would otherwise start its
+  sound unasked. Only the Play tab's switch starts on
+  (`kit/scripts/test_sound_switch.js`).
 - **Choose a useful view of a collection.** Show related moving figures
   together when comparison is the point. Use a picker for a large set
   that needs exploration. Explain what a pose, picture, or sound does
@@ -206,8 +218,8 @@ It is a starting set, not a form: the page is open to any structure that
 works for this game, any number of sections at any depth. The agent
 develops what is interesting and cuts what does not serve the explanation
 before Silver. Human curation can refine it further. What stays fixed is
-the tab bar, the address links into the Source tab, and the reader and
-tone in `kit/style.md`.
+the tab bar, the address links into the Source tab, and the house style
+in `kit/style.md`.
 
 - **One frame, rebuilt from memory.** Draw the play screen from memory
    with the page's own code, not a screenshot. It proves the data is
@@ -445,9 +457,7 @@ its music or its maps can put that first instead.
   Write a link by the part's own page, `source-<id>.html#1234`, never
   `source.html#1234`: the first part changes when a part is added before
   it. A part that lies over another is shown laid over it, its own rows
-  marked. The About tab keeps one map of memory, as for any game:
-  the part the others are loaded over, with what they load marked as
-  varying with the part. An About layout of the game's own writes
+  marked. An About layout of the game's own writes
   `{{data_links}}` where the symbol maps and listings are named.
 - **Stepping through things of one kind**, the rooms of a levels page as
   much as the parts of a game, uses one control: the one before, a list
@@ -518,11 +528,8 @@ test the port against the game itself before it goes on the page.
 
 ## Copy
 
-Write the copy **last**, for the reader `kit/style.md` describes, from
-the outline and the working demonstrations. Each section answers the
-question the outline gave it with the finding, its consequence during
-play and the example. Check any claim the outline did not have before
-keeping it.
+Write the copy **last**, by the steps in `copy.md` in the folder that
+`kit/style.md` gives for your model.
 
 Set `copy` in `game.json` as `kit/style.md`, "Declare provenance", says.
 An unattended run ends at `agent-draft` and at Silver.
@@ -532,19 +539,19 @@ The page is titled with the game's name and nothing else, in both the
 eyebrow above it. Readers arrive looking for a game, and a headline in
 place of the name hides it in a tab, a search result and a link. Say the
 interesting thing in the standfirst under the title, where the template
-puts it. The standfirst is yours to write, a sentence or two, with the
-rest of the copy: leave it neither empty nor for the contributor. The
-home page shows it on the game's card unless `game.json` has a `blurb`,
-and the Gold pass may rewrite it.
+puts it, and in the section headings. The standfirst is yours to write,
+a sentence or two, with the rest of the copy: leave it neither empty nor
+for the contributor. The home page shows it on the game's card unless
+`game.json` has a `blurb`, and the Gold pass may rewrite it.
 
 ## Discoveries
 
 Secrets, quirks and bugs are the best part of the minisite: things a
 player who finished the game would not know, each verified live, with the
-evidence beside it, one section each. Head each one `Secret:` or `Bug:`,
-so the section list tags it, and put the best first. Where a discovery
-rests on a mechanic the How it works page explains, link to that section
-rather than explaining it again.
+evidence beside it, one section each. Head each one `Secret:` or `Bug:`
+with the finding in the heading, so the section list tags it, and put the
+best first. Where a discovery rests on a mechanic the How it works page
+explains, link to that section rather than explaining it again.
 
 A `Bug:` is shown happening in a state normal play reaches: spend a few
 minutes reproducing it from the start of its level with input, as
@@ -588,14 +595,15 @@ puzzle game's boards, the bonus stages between levels. Draw every one
 of them as a picture from the extracted bytes, with the per-level
 parameter tables beside them, and reuse the How it works page's
 renderers. A scrolling level is drawn whole, or scrolled at the game's
-speed. A level drawn whole sits in a box that scrolls sideways
-(`overflow-x: auto`), and `site/lib/site.js` puts an arrow at each edge
-of it with more to see, because phones and Macs hide the scroll bar. A
-box the page moves with a slider or a drag of its own carries
-`data-own-scroll` and gets no arrows; a wide picture on another tab gets
-them from the class `hscroll`. The How it works page keeps the format,
-shown on one level, and links here for the rest, so the levels are never
-a run of sections on that page.
+speed. A level drawn whole sits in a box that scrolls (`overflow: auto`,
+with a `max-height` for a tall one), and `site/lib/site.js` puts an arrow
+at each edge of it with more to see, because phones and Macs hide the
+scroll bar. A box the page moves with a slider or a drag of its own
+carries `data-own-scroll` and gets no arrows. On another tab a picture
+that scrolls up and down gets them too, and one that scrolls only
+sideways gets them from the class `hscroll`. The How it works page keeps
+the format, shown on one level, and links here for the rest, so the
+levels are never a run of sections on that page.
 
 Leave the tab out only when every level is the same screen (one arena,
 or one board whose contents a table changes), and say why in
@@ -771,15 +779,23 @@ the result its label and explanation promise.
 
 Keep those outcomes in a browser check beside the page (a file whose
 name ends in `-browser.js`, run through `kit/scripts/play_browser.js`,
-whose `watchErrors` gathers the page's errors).
+whose `watchErrors` gathers the page's errors). Check a widget that
+plays out over time on the page's own clock (`pageClock` there), its
+waits counted in the page's time, since a check timed by the wall
+clock passes on the machine it was written on and fails on a slower
+one. CI runs a new or changed check ten times with the processor
+slowed, to show which kind it is.
 A click or a changed button label alone does not establish that a
 demonstration works. Assert the relevant
 visible result: a different rendered state, an object reaching the
 expected place, or the displayed calculation. For sound, check the page's
 actual selected input produces non-silent output as well as exercising
 playback in the browser. A switch needs a scene its effect shows on,
-or nothing changes for the check to see. For a repeating animation, sample over enough time to
-observe distinct states; two samples can land on the same phase.
+or nothing changes for the check to see. To see a picture move, count
+the different pictures it shows over a second (`pictures()` in
+`kit/scripts/play_browser.js`) rather than compare two looks, since a
+figure that goes back the way it came, or an animation that repeats,
+can show the same picture at both.
 Pair the visible check with the rule's expected result, since changing
 pixels alone does not show that it is right.
 

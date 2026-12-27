@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A game folder with no listing (#255): at tier none it builds as new_game.py made it, with no
-Source tab, no footprint and no address linked into a Source page; at Bronze or above the build
-stops and says to make the listing."""
+Source tab and no address linked into a Source page; at Bronze or above the build stops and says
+to make the listing."""
 from pathlib import Path
 import json
 import shutil
@@ -16,7 +16,8 @@ TEMPLATE = Path(build.ROOT) / "kit" / "template"
 
 
 def new_game(root, tier="none"):
-    """A game folder as new_game.py makes it, with an address on How it works and in features.md."""
+    """A game folder as new_game.py makes it, with an address on How it works and among the open
+    questions of features.md, the template's last section."""
     g = Path(root) / "games" / "c64" / "fixture"
     shutil.copytree(TEMPLATE, g)
     game = json.loads((g / "game.json").read_text())
@@ -62,7 +63,6 @@ class NoListing(unittest.TestCase):
             game = build.build_game(str(g), str(out_root))
             out = out_root / "c64" / "fixture"
             self.assertFalse(list(out.glob("source*.html")))
-            self.assertFalse((out / "memmap.json").exists())
             for f in ("index.html", "about.html"):
                 h = (out / f).read_text()
                 self.assertIn('<nav class="gametabs" data-nolink="1">', h, f)
@@ -70,8 +70,6 @@ class NoListing(unittest.TestCase):
                 self.assertNotIn("source.html", h, f)
                 self.assertEqual(links(out / f), [], f)   # nor does site.js link the address there
             about = (out / "about.html").read_text()
-            self.assertNotIn('id="memmap"', about)
-            self.assertNotIn("<h2>Footprint</h2>", about)
             self.assertIn("<code>$C000</code>", about)
             self.assertEqual(build.broken_links(str(out_root)), [])
             card = build.card_html(game)

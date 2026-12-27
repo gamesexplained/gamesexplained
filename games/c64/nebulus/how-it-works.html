@@ -1,0 +1,491 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nebulus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+
+.nb-t{border-collapse:collapse;width:100%;font-size:14.5px}
+.nb-t th{font-family:var(--fm);font-size:11.5px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);text-align:left;padding:6px 10px;border-bottom:1px solid var(--line)}
+.nb-t td{padding:8px 10px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+.nb-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px}
+.nb-wrap{margin-bottom:22px}
+.nb-row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:14px;font-size:14.5px}
+.nb-row label{display:flex;gap:8px;align-items:center}
+.nb-row input[type=range]{width:180px;max-width:50vw}
+.nb-scr{display:block;width:100%;background:#000;border-radius:6px;image-rendering:pixelated;touch-action:pan-y;cursor:grab}
+.nb-out{font-family:var(--fm);font-size:13px;color:var(--ink-soft)}
+.nb-shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.nb-shots img{width:100%;border-radius:6px;image-rendering:pixelated;display:block}
+.nb-shots figure{margin:0}
+.nb-shots figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;line-height:1.5}
+.nb-cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.nb-cast figure{margin:0;text-align:center}
+.nb-cast canvas{background:#000;border-radius:6px;image-rendering:pixelated;width:100%;max-width:144px}
+.nb-cast figcaption{font-size:13.5px;line-height:1.4;color:var(--ink-soft);margin-top:6px}
+.nb-wide{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.nb-wide canvas{max-width:none}
+.nb-src{font-family:var(--fm);font-size:13px;line-height:1.5;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:14px;overflow-x:auto;white-space:pre;tab-size:14}
+.nb-pix{display:flex;gap:4px;flex-wrap:wrap}
+section p{max-width:none}
+a{color:var(--link)}
+@media(max-width:640px){:root{--gx:18px;--pp:14px;--h1:36px}
+#nb-mon tr{display:block;padding:12px 0;border-bottom:1px solid var(--line-soft)}#nb-mon tr:first-child{display:none}#nb-mon td{display:block;border:0;padding:3px 4px}#nb-mon td:nth-child(2){font-weight:700}#nb-mon td:nth-child(4)::before{content:'A snowball: ';color:var(--ink-mute)}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1987 · Hewson Consultants</p>
+  <h1>Nebulus</h1>
+  <p class="sub">The C64 has no hardware for turning a cylinder. Nebulus does it 25 times a second with 256 characters that are pictures of their own numbers, and draws the ledges from back to front like a painter.</p>
+</header>
+<main class="wrap">
+<section id="tower">
+  <p class="fig">01 · The tower</p>
+  <h2 class="t">The tower is painted from the back to the front, 25 times a second</h2>
+  <p class="lede">Pogo never moves sideways on the screen. When he walks, the game turns the tower by a 128th of a circle and draws it again.</p>
+  <div class="plate"><canvas class="nb-scr" id="nb-tw" width="320" height="160" aria-label="A turning tower. Drag to turn it."></canvas>
+    <div class="nb-row"><label>Tower <select id="nb-tw-n"></select></label><label>Height <input type="range" id="nb-tw-h" min="0" max="100" value="0"></label><label>Columns drawn <input type="range" id="nb-tw-k" min="1" max="16" value="16"></label><button type="button" id="nb-tw-spin" aria-pressed="true">Turning</button></div>
+    <p class="nb-out" id="nb-tw-out"></p>
+    <p class="cap">Drag the tower to turn it. "Columns drawn" stops the drawing part of the way: the first eight columns are the back of the tower, the brick wall then covers most of them, and the last eight are the front. The robots, the balls and the clock are left out.</p></div>
+  <p>A tower's map is 16 columns wide and up to 96 rows high. Each cell holds one thing: a ledge, a post, a door, a flashing block, a lift or a robot. The routine <code>tower_draw</code> takes the 16 columns in a fixed order, starting at the back edge and ending at the front, and draws whatever each one holds over what is already there. A ledge at the back is hidden because the brick wall is painted on top of it, so the game never has to work out what is in view.</p>
+  <p>Where a ledge goes on the screen comes from a table. A ledge at angle 0 is at the middle of the tower, and one a quarter of the way round sticks out of the side. The table <code>ledge_positions</code> has the answer ready for each of the 128 angles. A second table, <code>post_positions</code>, has a slightly smaller circle for posts, blocks and lifts, which is why they sit close to the wall.</p>
+</section>
+
+<section id="characters">
+  <p class="fig">02 · The wall</p>
+  <h2 class="t">Each character is a picture of its own number</h2>
+  <p class="lede">The brick wall has to slide sideways a few pixels at a time, and moving every pixel would take far too long. The game moves 16 bytes for each row of characters.</p>
+  <div class="plate">
+    <div class="nb-row" style="margin-top:0"><label>Turn <input type="range" id="nb-ch-t" min="0" max="15" value="0"></label><button type="button" id="nb-ch-go">Turn the wall</button></div>
+    <canvas id="nb-ch" width="640" height="190" style="width:100%;display:block;margin-top:12px" aria-label="A row of the wall and its sixteen character numbers"></canvas>
+    <p class="nb-out" id="nb-ch-out"></p>
+    <div class="nb-row"><span>Make a character: press a block to change its colour.</span><span class="nb-pix" id="nb-mk"></span><span class="nb-out" id="nb-mk-out"></span></div>
+    <p class="cap">Above, one row of the wall with the numbers of its 16 characters under it. Below, any character of the set: the four blocks are the four pairs of bits in its number.</p></div>
+  <p>The C64 draws its screen from characters, pictures of 8 by 8 pixels that are numbered from 0 to 255. In the mode this game uses, a character is four blocks wide, and each block takes two bits to choose one of four colours. Four blocks of two bits make eight bits, and a character's number has eight bits too. So <code>charset_build</code> makes 256 characters in which the picture is the number: the first two bits of the number are the colour of the first block, and so on.</p>
+  <p>With that set in place, a row of wall that has moved by one block is another 16 numbers, and the game keeps those ready in <code>brick_rows</code> for each of the 16 steps in which the pattern repeats. The curve is in those numbers as well: the bricks get narrower towards the edges. The next row uses the string from half a brick further round, so 320 characters of wall come from two strings of 16.</p>
+  <p>Mortar is part of every character. The top line of all 256 is black, which draws the gap between two rows of bricks. The game exchanges two of the four colours (<code>pairs_swap</code>) so that character 0 comes out black all over, and an empty cell of the screen is sky.</p>
+</section>
+
+<section id="sea">
+  <p class="fig">03 · Under the sea</p>
+  <h2 class="t">Four layers of scenery scroll at four speeds</h2>
+  <p class="lede">The run between two towers moves twice as smoothly as the towers do, at 50 pictures a second. The waves and the sand slide past at speeds that suggest depth.</p>
+  <div class="plate"><canvas class="nb-scr" id="nb-sea" width="312" height="160" style="cursor:default" aria-label="The underwater run"></canvas>
+    <div class="nb-row"><span>Moving layers:</span><label><input type="checkbox" class="nb-s" value="0" checked> nearest waves and sand, 3 pixels a picture</label><label><input type="checkbox" class="nb-s" value="1" checked> the next ones, 2 pixels</label><label><input type="checkbox" class="nb-s" value="2" checked> the furthest, 1 pixel</label><button type="button" id="nb-sea-go" aria-pressed="true">Moving</button></div>
+    <p class="nb-out" id="nb-sea-out"></p>
+    <p class="cap">Untick a layer to hold it still. The pattern of rocks and plants is picked at random for each run, so it changes when this page is loaded again.</p></div>
+  <p>The chip that draws the picture can shift the whole screen sideways by 0 to 7 pixels. An interrupt, a routine that the chip calls when it reaches a chosen line, can change that shift part of the way down. The game sets seven of them (<code>irq_deep_1</code> to <code>irq_deep_7</code>) and gives each band of the picture a shift of its own. The nearest waves and the nearest sand move by 3 pixels, the bands inside them by 2 and by 1, and the middle stands still.</p>
+  <p>The second layer decides how long the run is. After 1,824 pixels, a little over 18 seconds, the scenery stops, and the foot of the next tower is standing in the water in that tower's own colour. The submarine then leaves by itself.</p>
+  <p>Fish come in from the right, three at the most. A bubble from the submarine closes round a fish and slows it down, and touching the bubble collects it. The faster a fish swims up and down, the more it is worth (<code>fish_catch</code>).</p>
+  <div class="plate"><div class="nb-cast nb-wide" id="nb-fish"></div><p class="cap">The four kinds of fish at the speed of the game. They all move left at the same pace, and differ in how fast they rise and sink.</p></div>
+  <p>Each tower has a row of eight speeds in <code>fish_speeds</code>, and every fish picks one of them at random. The fish worth 100 points are missing from the first three rows. The last tower's row has five of them.</p>
+</section>
+
+<section id="jump">
+  <p class="fig">04 · The jump</p>
+  <h2 class="t">Every jump is the same length</h2>
+  <p class="lede">Pogo jumps when fire is pressed while he walks. The jump takes 12 steps, and he cannot steer it or cut it short.</p>
+  <div class="plate"><canvas class="nb-scr" id="nb-j" width="320" height="150" style="cursor:default" aria-label="Pogo jumping over a gap"></canvas>
+    <div class="nb-row"><label>Gap <select id="nb-j-g"><option value="0">none</option><option value="1" selected>1 column</option><option value="2">2 columns</option><option value="3">3 columns</option></select></label><label>Next ledge <select id="nb-j-r"><option value="-2">2 rows down</option><option value="-1">1 row down</option><option value="0" selected>level</option><option value="1">1 row up</option><option value="2">2 rows up</option><option value="3">3 rows up</option></select></label><label>Take-off <input type="range" id="nb-j-a" min="-10" max="4" value="0"></label><button type="button" id="nb-j-go">Jump</button></div>
+    <p class="nb-out" id="nb-j-out"></p>
+    <p class="cap">The tower's wall is laid out flat here. The dots mark where Pogo's feet were at each step.</p></div>
+  <p>The table <code>jump_arc</code> holds the height of each step: up 3, 2, 2, 1, 1, nothing twice, then the same numbers down. The top of the jump is 9 units, and a row of the tower is 4 units, so Pogo can reach a ledge two rows up and no higher. He travels 12 steps round the tower, and a column is 8 steps wide. A gap of one column is easy. A gap of two is out of reach, even from the very edge, because he falls straight down once the 12 steps are over.</p>
+  <p>A walking step that runs into something solid turns into a short hop of seven steps, 5 units high (<code>hop_arc</code>). That is enough to climb a single row, so walking into a stair with the stick held takes Pogo up it.</p>
+</section>
+
+<section id="ledges">
+  <p class="fig">05 · The ledges</p>
+  <h2 class="t">Three kinds of ledge look exactly alike</h2>
+  <div class="plate"><div class="nb-cast nb-wide" id="nb-led"></div><div class="nb-row"><label>Pogo <select id="nb-led-w"><option value="0" selected>stands still</option><option value="1">walks to and fro</option></select></label><label><input type="checkbox" id="nb-led-show"> Name the ledges</label><button type="button" id="nb-led-go">Again</button></div><p class="cap">Three pieces of wall, each with a ledge of another kind. Guess which is which, then tick the box.</p></div>
+  <p>An ordinary ledge, one that crumbles and one that is slippery are different numbers on the map: <code data-nolink>$81</code>, <code data-nolink>$91</code> and <code data-nolink>$B1</code>. The drawing only looks at the last four bits, which are the same in all three. The player finds out by standing on one. The <a href="levels.html">maps on the Levels tab</a> mark them in different colours.</p>
+  <p>A crumbling ledge is gone in the step that brings the middle of Pogo's body over it (<code>ledge_crumble</code>). A slippery ledge carries him one step along each time the game draws a picture, the same speed as his walk, but only while the stick is in the middle (<code>slide_check</code>). A player who keeps walking, in either direction, does not slide at all.</p>
+  <p>The code knows a second slippery ledge, <code data-nolink>$A1</code>, that carries the other way. The instructions mention both directions. Of the 750 cells of ledge on the eight towers, 22 are slippery, and all 22 carry Pogo to his right. The first tower has seven of them. The fourth, which is called Slippery Slide, has five.</p>
+</section>
+
+<section id="robots">
+  <p class="fig">06 · The opposition</p>
+  <h2 class="t">Five kinds of opponent, and snowballs do nothing to the robots</h2>
+  <p class="lede">Each robot or ball waits as a number on the map until its row comes into view, with four on the tower at most.</p>
+  <div class="nb-wrap"><table class="nb-t" id="nb-mon"><tr><th></th><th>Who</th><th>What it does</th><th>What a snowball does to it</th></tr>
+    <tr><td><canvas width="24" height="21" data-a="0x6C00" data-n="4" data-c="15"></canvas></td><td>The rolling ball</td><td>Rolls along a ledge and turns back at the edge. When there is no ledge on either side below, it drops.</td><td>Stops it for three seconds. It flickers before it moves again.</td></tr>
+    <tr><td><canvas width="24" height="21" data-a="0x6C00" data-n="1" data-c="4" data-b="1"></canvas></td><td>The bouncing ball</td><td>Bounces round the tower, or bounces on the spot until Pogo stands level with it within a quarter of the way round. Then it comes after him.</td><td>Bursts it, for 100 points.</td></tr>
+    <tr><td><canvas width="24" height="21" data-a="0x6A00" data-n="8" data-c="3"></canvas></td><td>The robot that goes up and down</td><td>Turns back at anything solid. There is a slow kind and a fast kind.</td><td>Nothing.</td></tr>
+    <tr><td><canvas width="24" height="21" data-a="0x1A00" data-n="8" data-c="13"></canvas></td><td>The robot that goes round</td><td>The same, sideways. The four shapes of robot are shared by the towers: one and five, two and six, three and seven, four and eight.</td><td>Nothing.</td></tr>
+    <tr><td><canvas width="24" height="21" data-a="0x6E00" data-n="8" data-c="4"></canvas></td><td>The flying cross</td><td>Crosses the screen at Pogo's height, from alternate sides. It comes after five seconds in which the climb has brought up no new robot.</td><td>Bursts it, for 100 points.</td></tr>
+  </table></div>
+  <p>The cross is the game's answer to waiting. The program goes up the map from robot to robot and sets each one going when its row comes into view. While the next one is still above the view, a counter runs down from 125, five seconds, and the cross takes off when it reaches the end (<code>cross_spawn</code>). Only a cross winds the counter back. Reaching the next robot holds the count for a moment, so a player who climbs quickly meets fewer crosses.</p>
+  <h2 class="t" id="behind" style="margin-top:34px">A robot behind a ledge has a piece missing</h2>
+  <div class="plate"><div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end"><div style="flex:2 1 260px;min-width:0"><canvas class="nb-scr" id="nb-mask" style="cursor:default" aria-label="A robot going up and down behind a ledge on the fourth tower"></canvas></div><div style="flex:1 1 130px;min-width:0"><canvas id="nb-cut" style="width:100%;max-width:200px;display:block;background:#000;border-radius:6px;image-rendering:pixelated" aria-label="The picture of the robot that is shown"></canvas></div></div><div class="nb-row"><label><input type="checkbox" id="nb-mask-on" checked> Cut out what the ledge hides</label></div><p class="cap">The robot of the fourth tower, and beside it the picture that the game shows for it at that moment.</p></div>
+  <p>The C64 draws its moving pictures, called sprites, in front of everything else. To put a robot behind a ledge, <code>monster_mask</code> works out which ledges are in front of it and cuts their outline out of a private copy of the robot. The ledge shows through the hole.</p>
+</section>
+
+<section id="hit">
+  <p class="fig">07 · A hit</p>
+  <h2 class="t">A robot knocks Pogo down eight rows, and the cross only three</h2>
+  <div class="plate"><canvas class="nb-scr" id="nb-hit" style="cursor:default" aria-label="Pogo tumbling down through the ledges"></canvas><div class="nb-row"><label>Hit by <select id="nb-hit-by"><option value="20" selected>a robot or a ball</option><option value="15">the flying cross</option></select></label><button type="button" id="nb-hit-go">Hit him</button></div><p class="nb-out" id="nb-hit-out" aria-live="polite"></p><p class="cap">The wall is laid out flat. The dots mark where Pogo's feet were at each step.</p></div>
+  <p>After a hit Pogo follows a fixed path (<code>tumble_arc</code>): a small hop, then down faster and faster, through every ledge in the way. <code>monster_hits</code> sets how long that lasts. A robot or a ball gives 20 steps, which end 32 units down, eight rows of the tower. The cross gives 15 steps and 12 units, three rows.</p>
+  <p>If he is inside a ledge at the end of the path, he keeps dropping until he is clear of it, and then he falls in the ordinary way to the next one. Close to the sea there may be no next one.</p>
+  <p>A door is a safe place. While Pogo is inside the tower, nothing can hit him.</p>
+</section>
+
+<section id="points">
+  <p class="fig">08 · The score</p>
+  <h2 class="t">Being hit costs points at the end of the tower</h2>
+  <p>Climbing scores 10 points for each unit of height that Pogo has not reached before, which makes 40 a row (<code>pay_height</code>). Falling and climbing the same rows again scores nothing. At the top door the game counts up three bonuses and gives 10 points for each second, each technique point and each extra:</p>
+  <div class="nb-wrap"><table class="nb-t"><tr><th>Bonus</th><th>Starts at</th><th>Changes</th></tr>
+    <tr><td>Time left</td><td>100 seconds on the first tower, 20 more on each after it</td><td>One a second</td></tr>
+    <tr><td>Technique</td><td>100, or 0 on the first tower</td><td>Two less for each hit</td></tr>
+    <tr><td>Extras</td><td>0</td><td>Five more for a ball or a cross, two for a flashing block</td></tr></table></div>
+  <p>A player who reaches the top of the second tower with 40 seconds left, after two hits, one burst ball and one block, gets 40 + 96 + 7, or 143 times 10 points.</p>
+  <p>A life is added each time the score passes a multiple of 5,000. In a two-player game this works for one of the players: <a href="discoveries.html#player-two">player two's extra life goes to the wrong place</a>.</p>
+</section>
+
+<section id="collapse">
+  <p class="fig">09 · The end of a tower</p>
+  <h2 class="t">The tower falls from under its own top, one row at a time</h2>
+  <div class="plate nb-shots">
+    <figure><img src="reference/collapse.png" alt="The last rows of the first tower above the sea, with Pogo in the top door"><figcaption>The end of the first tower. The top came down whole, with Pogo in the doorway.</figcaption></figure>
+    <figure><img src="reference/congratulations.png" alt="Congratulations, player one, you have completed your mission"><figcaption>The screen after the eighth tower. The high-score table follows it.</figcaption></figure>
+  </div>
+  <p>The top door and the rows around it stay in one piece while the tower gets shorter below them. On each step <code>collapse_step</code> moves the top few rows of the map down by one, over the row beneath them, and moves Pogo down by the height of a row. The usual drawing does the rest. The highest towers have 96 rows and lose one 25 times a second, so they are gone in under four seconds. The rumble starts again every fourth row and is lower each time.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script>
+/* nb-tower */
+// The tower, drawn from the listing's bytes. NbTower keeps a copy of the game's memory and runs the
+// game's own unpacking and drawing routines on the site's 6502 (C64Cpu): charset_build makes the
+// characters, tower_unpack the map, and draw() calls block_animate's result, tower_draw, sky_clear,
+// stars_draw and sea_line_draw as tower_step does, on an empty screen at $7000. pixels() turns the
+// 20 rows of characters into colour indices: pair 00 is the background, 01 and 10 the tower's two
+// colours, 11 black, and the sea's three colours below the split.
+const NB_NAMES = ['Tower of Eyes', 'Realm of Robots', 'Trap of Tricks', 'Slippery Slide', 'Broken Path', 'Swimmers Delight', 'Nasty One', 'Edge of Doom'];
+function NbTower(listingRam, C64Cpu) {
+  const ram = listingRam.slice();
+  const cpu = new C64Cpu.CPU(ram, { port: 0x35, io: { read: () => 0, write: () => {} } });
+  const call = (a, r) => cpu.call(a, r || {}, { maxSteps: 400000 });
+  call(0xAC6A);
+  let phase = 0;
+  const T = {
+    ram, cpu, call, n: 0, height: 0,
+    select(n) { T.n = n; ram[0x4A] = n; call(0xB043); T.height = ram[0x4B]; ram[0x4E] = 0; return T; },
+    cell(col, row) { return ram[((col & 15) + 2) * 256 + (row & 255)]; },
+    // camera: the view's height in units of 2 pixels, 4 to a row; turn: 0 to 127
+    draw(camera, turn, blocks) {
+      camera &= 0x3FF; ram[0x45] = camera & 255; ram[0x46] = camera >> 8; ram[0x47] = turn & 127; ram[0x28] = 0x70;
+      ram.fill(0, 0x70C8, 0x73E8);
+      ram[0x4D] = blocks === undefined ? 8 : blocks;
+      call(0xC33E); call(0xC294); call(0xBEC6, { a: cpu.a }); call(0xC203);
+      T.split = ram[0x4C]; T.fine = ram[0x32];
+      return T;
+    },
+    colours() { return [ram[0x2A], ram[0x2B], ram[0x2C]]; },
+    // the 20 rows as 320 x 160 colour indices, scrolled as the video chip scrolls them
+    pixels(out) {
+      const px = out || new Uint8Array(320 * 160); px.fill(0);
+      const cs = 0x7800, up = [ram[0x2A], ram[0x2B], ram[0x2C], 0], sea = [3, 6, 14, 0];
+      const cut = T.split ? T.split - 94 : 999;
+      for (let r = 0; r < 20; r++) for (let l = 0; l < 8; l++) {
+        const y = r * 8 + l + T.fine - 6;
+        if (y < 0 || y >= 160) continue;
+        const pal = y >= cut ? sea : up;
+        for (let c = 0; c < 40; c++) {
+          const v = ram[cs + ram[0x70C8 + r * 40 + c] * 8 + l];
+          for (let i = 0; i < 4; i++) { const p = pal[(v >> (6 - 2 * i)) & 3], o = y * 320 + c * 8 + i * 2; px[o] = p; px[o + 1] = p; }
+        }
+      }
+      return px;
+    },
+  };
+  return T;
+}
+// a sprite's 63 bytes as pixels into px (w wide): cols[1..3] for multicolour, or cols.one for one colour
+function nbSprite(px, w, h, ram, addr, x, y, cols) {
+  for (let r = 0; r < 21; r++) for (let b = 0; b < 3; b++) {
+    const v = ram[addr + r * 3 + b];
+    for (let i = 0; i < 8; i++) {
+      let c;
+      if (cols.one !== undefined) c = (v >> (7 - i)) & 1 ? cols.one : -1;
+      else { const p = (v >> (6 - (i & 6))) & 3; c = p ? cols[p] : -1; }
+      const X = x + b * 8 + i, Y = y + r;
+      if (c >= 0 && X >= 0 && X < w && Y >= 0 && Y < h) px[Y * w + X] = c;
+    }
+  }
+}
+// Pogo: a multicolour body and a black outline over it; frame is pogo_shape's number, left mirrored
+function nbPogo(px, w, h, ram, frame, x, y, left) {
+  const a = 0x4000 + frame * 128;
+  if (!left) { nbSprite(px, w, h, ram, a, x, y, [0, 0, 13, 1]); nbSprite(px, w, h, ram, a + 64, x, y, { one: 0 }); return; }
+  const m = new Uint8Array(128), rev2 = (v) => ((v & 3) << 6) | ((v & 12) << 2) | ((v & 48) >> 2) | (v >> 6);
+  const rev1 = (v) => { let o = 0; for (let i = 0; i < 8; i++) if (v >> i & 1) o |= 128 >> i; return o; };
+  for (let r = 0; r < 21; r++) for (let b = 0; b < 3; b++) { m[r * 3 + b] = rev2(ram[a + r * 3 + 2 - b]); m[64 + r * 3 + b] = rev1(ram[a + 64 + r * 3 + 2 - b]); }
+  nbSprite(px, w, h, m, 0, x, y, [0, 0, 13, 1]); nbSprite(px, w, h, m, 64, x, y, { one: 0 });
+}
+const nbRGB = C64Pal => C64Pal.map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
+function nbPaint(ctx, px, w, h, rgb) {
+  const im = ctx.createImageData(w, h), d = im.data;
+  for (let i = 0; i < w * h; i++) { const c = rgb[px[i]]; d[i * 4] = c[0]; d[i * 4 + 1] = c[1]; d[i * 4 + 2] = c[2]; d[i * 4 + 3] = 255; }
+  ctx.putImageData(im, 0, 0);
+}
+// end of nb-tower
+</script>
+<script>
+/* nb-jump */
+// Pogo's jump, hop and fall over a map of ledges, ported from solid_test, pogo_step_round,
+// pogo_step_up, jump_step and fall_step. ledge(col, row) says whether a map cell holds one.
+const NB_JUMP = [3, 2, 2, 1, 1, 0, 0, -1, -1, -2, -2, -3], NB_HOP = [2, 2, 1, 0, -1, -2, -2];
+function nbSolid(ledge, a, h) {
+  const last = (((a + 2) >> 3) + 1) & 15, rows = (h & 3) === 3 ? 3 : 2;
+  for (let c = ((a - 3) >> 3) & 15; c !== last; c = (c + 1) & 15) for (let r = 0; r <= rows; r++) if (ledge(c, (h >> 2) + r)) return true;
+  return false;
+}
+function nbLeap(ledge, a, h, dir, hop) {
+  const arc = hop ? NB_HOP : NB_JUMP, path = [];
+  let step = 0, state = 1, speed = 0, drift = 0, seen = 0;
+  const round = (d) => { const n = (a + d) & 127; if (nbSolid(ledge, n, h)) return true; a = n; return false; };
+  const up = (d) => { if (h + d < 0) { state = 8; h = 0; return false; } if (nbSolid(ledge, a, h + d)) return true; h += d; return false; };
+  for (let pass = 0; pass < 400 && (state === 1 || state === 2); pass++) {
+    if (state === 1) {
+      const pose = step & 7;
+      round(dir);
+      let landed = false;
+      for (let v = arc[step]; ; ) { if (!up(v)) break; if (v < 0) { if (!++v) { landed = true; break; } } else if (!--v) break; }
+      if (landed) { state = 0; path.push({ a, h, pose: 12, state }); break; }
+      if (state === 8) { path.push({ a, h, pose, state }); break; }
+      if (++step >= arc.length) {
+        if (up(-1)) { step = 1; state = 2; } else if (state !== 8) { speed = 3; drift = 0; step = 0; seen = -1; state = 2; }
+      }
+      path.push({ a, h, pose, state });
+    } else {
+      if (step === 0) {
+        seen++;
+        if (round(drift)) drift = 0;
+        let landed = false;
+        for (;;) { if (!up(-speed)) break; if (--speed === 0) { landed = drift === 0 || seen >= 2; break; } }
+        if (state === 8) { path.push({ a, h, pose: 12, state }); break; }
+        if (!landed) { speed = Math.min(speed + 1, 4); path.push({ a, h, pose: 12, state }); continue; }
+      }
+      state = 0; path.push({ a, h, pose: 12, state });
+    }
+  }
+  return path;
+}
+// end of nb-jump
+</script>
+<script>
+/* nb-run */
+// Pogo on a stretch of wall of the page's own making, moved by the game's own code: the map goes
+// where tower_unpack puts a tower's, and each pass calls pogo_move with the stick in stick_x.
+// cell(col, row) gives a map byte ($81 a ledge, $91 one that crumbles, $B1 a slippery one).
+function NbRun(listingRam, C64Cpu, cell, a, h) {
+  const m = listingRam.slice(), cpu = new C64Cpu.CPU(m, { port: 0x35, io: { read: () => 0, write: () => {} } });
+  m.fill(0, 0x200, 0x1200);
+  for (let c = 0; c < 16; c++) for (let r = 0; r < 60; r++) m[(c + 2) * 256 + r] = cell(c, r) || 0;
+  m[0xC6] = a; m[0xC7] = h; m[0xC8] = 0; m[0xCB] = 0x80; m[0x67] = 0; m[0x24] = m[0x25] = m[0x26] = m[0x27] = m[0xCC] = m[0xCD] = m[0xD2] = 0; m[0xCE] = 0x8C;
+  return {
+    m, get a() { return m[0xC6]; }, get h() { return m[0xC7] | m[0xC8] << 8; }, get state() { return m[0xCD]; },
+    get frame() { return m[0xCE] & 0x7F; }, get left() { return !(m[0xCE] & 0x80); },
+    at: (c, r) => m[(c + 2) * 256 + r],
+    hit(passes) { m[0x9367] = passes; cpu.call(0x9368); },
+    pass(stick) { m[0x24] = stick & 255; cpu.call(0x8DD4, {}, { maxSteps: 60000 }); },
+  };
+}
+// the wall laid out flat: bricks, then each ledge of the run, 4 pixels an angle and 2 a unit of height
+function nbWall(px, w, h, run, x0, base, rows) {
+  px.fill(0);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const row = (y + 2) >> 3; if ((y + 2) % 8 && (x + (row & 1 ? 16 : 0)) % 32 > 1) px[y * w + x] = 6; }
+  for (let c = 0; c < 16; c++) for (let r = 0; r < rows; r++) if (run.at(c, r) & 0x80) {
+    const X = c * 32 - x0, Y = base - (r + 1) * 8;
+    for (let l = 1; l < 8; l++) for (let x = X + 1; x < X + 32; x++) if (x >= 0 && x < w && Y + l >= 0 && Y + l < h) px[(Y + l) * w + x] = (x & 7) < 2 ? 3 : 1;
+  }
+}
+// end of nb-run
+</script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  if (typeof C64 === 'undefined' || typeof C64Cpu === 'undefined') { for (const i of ['nb-tw-out', 'nb-sea-out', 'nb-j-out']) $(i).textContent = 'This demonstration needs the site\'s scripts, which did not load.'; return; }
+  const rgb = nbRGB(C64.PAL), hex = (v) => '$' + v.toString(16).toUpperCase().padStart(2, '0');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const seen = new Set(), io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) seen.add(e.target.id); else seen.delete(e.target.id); }));
+  C64.load('listing.json').then((L) => {
+    // 01 the tower
+    const T = NbTower(L.ram, C64Cpu), cv = $('nb-tw'), ctx = C64.canvas(cv, 320, 160), px = new Uint8Array(51200);
+    NB_NAMES.forEach((n, i) => $('nb-tw-n').add(new Option(n, i)));
+    let turn = 0, spin = !calm, drag = null, blocks = 0;
+    T.select(0);
+    function top() { return T.height * 4 - 40; }
+    function drawTower() {
+      const h = 8 + Math.round((T.height * 4 - 8) * $('nb-tw-h').value / 100), cam = Math.min(h - 40, top());
+      const k = +$('nb-tw-k').value; T.ram[0xC46F] = k;
+      if (k < 9) T.ram.fill(0, 0x70C8, 0x73E8);
+      T.draw(cam, turn, [0, 8, 16, 8][blocks >> 2 & 3]); T.pixels(px);
+      nbPaint(ctx, px, 320, 160, rgb);
+      $('nb-tw-out').textContent = 'Angle ' + turn + ' of 128, rows ' + Math.max(0, cam >> 2) + ' to ' + Math.min(T.height - 1, (cam >> 2) + 19) + ' of ' + T.height + '. ' + (k < 9 ? k + ' of the 8 columns at the back.' : k < 16 ? 'The back, the wall, and ' + (k - 8) + ' of the 8 columns at the front.' : 'All 16 columns.');
+    }
+    $('nb-tw-n').onchange = (e) => { T.select(+e.target.value); drawTower(); };
+    $('nb-tw-h').oninput = $('nb-tw-k').oninput = drawTower;
+    const sp = $('nb-tw-spin'), setSpin = (v) => { spin = v; sp.setAttribute('aria-pressed', v); sp.textContent = v ? 'Turning' : 'Turn it'; };
+    setSpin(spin); sp.onclick = () => setSpin(!spin);
+    cv.onpointerdown = (e) => { drag = { x: e.clientX, t: turn }; cv.setPointerCapture(e.pointerId); setSpin(false); };
+    cv.onpointermove = (e) => { if (drag) { turn = (drag.t - Math.round((e.clientX - drag.x) * 64 / cv.clientWidth * 2) + 1024) & 127; drawTower(); } };
+    cv.onpointerup = cv.onpointercancel = () => { drag = null; };
+    drawTower(); io.observe(cv);
+
+    // 02 the characters
+    const cc = $('nb-ch').getContext('2d'); let ct = 0, cgo = false;
+    const col = [1, 6, 3, 0];
+    function glyph(c, x, y, s) { for (let l = 0; l < 8; l++) { const v = T.ram[0x7800 + c * 8 + l]; for (let i = 0; i < 4; i++) { cc.fillStyle = C64.PAL[col[(v >> (6 - 2 * i)) & 3]]; cc.fillRect(x + i * s * 2, y + l * s, s * 2, s); } } }
+    function drawChars() {
+      ct = +$('nb-ch-t').value; cc.fillStyle = '#000'; cc.fillRect(0, 0, 640, 190);
+      for (let r = 0; r < 3; r++) { const o = ((ct * 16) ^ (r & 1 ? 64 : 0)) & 255; for (let i = 0; i < 16; i++) glyph(L.ram[0xCE00 + o + i], 64 + i * 32, 8 + r * 32, 4); }
+      cc.font = '13px "IBM Plex Mono", monospace'; cc.textAlign = 'center'; cc.fillStyle = '#e9e7e1';
+      for (let i = 0; i < 16; i++) { const c = L.ram[0xCE00 + ct * 16 + i]; glyph(c, 66 + i * 32, 118, 3.5); cc.fillStyle = '#e9e7e1'; cc.fillText(hex(c), 80 + i * 32, 166); }
+      cc.fillStyle = '#80838a'; cc.fillText('the top row, character by character', 320, 184);
+      $('nb-ch-out').textContent = 'Position ' + ct + ' of 0 to 15. Each step moves the middle of the wall by one block, two pixels.';
+    }
+    $('nb-ch-t').oninput = drawChars; $('nb-ch-go').onclick = (e) => { cgo = !cgo; e.target.textContent = cgo ? 'Hold the wall' : 'Turn the wall'; };
+    drawChars(); io.observe($('nb-ch'));
+    const pairs = [1, 1, 0, 1], names = ['black', 'blue', 'cyan', 'white'], show = [0, 6, 3, 1], mk = $('nb-mk');
+    pairs.forEach((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.i = i; b.setAttribute('data-own-look', ''); b.style.cssText = 'width:44px;height:44px;border:1px solid #888;border-radius:4px;cursor:pointer'; b.onclick = () => { pairs[i] = (pairs[i] + 1) & 3; made(); }; mk.appendChild(b); });
+    function made() { const n = pairs.reduce((a, p) => a * 4 + p, 0); [...mk.children].forEach((b, i) => { b.style.background = C64.PAL[show[pairs[i]]]; b.setAttribute('aria-label', 'Block ' + (i + 1) + ': ' + names[pairs[i]]); }); $('nb-mk-out').textContent = pairs.map((p) => p.toString(2).padStart(2, '0')).join(' ') + ' = character ' + n + ' (' + hex(n) + ')'; }
+    made();
+
+    // 03 the sea: sea_strips_build, sea_scroll's sums and sea_draw, on the underwater characters
+    const S = NbTower(L.ram, C64Cpu), sr = S.ram, sx = C64.canvas($('nb-sea'), 312, 160), sp2 = new Uint8Array(51200);
+    sr.copyWithin(0x7800, 0xD000, 0xD800); sr[0x0C] = Math.random() * 256; sr[0x0D] = Math.random() * 256; S.call(0xA01D); sr[0x28] = 0x70;
+    const pos = [0, 0, 0, 0], v = [3, 2, 1, 0]; let sgo = !calm, sf = 0;
+    const band = [0, 0, 0, 0, 1, 1, 1, 2, 2, 3, 3, 2, 2, 1, 1, 1, 0, 0, 0, 0];
+    function drawSea() {
+      pos.forEach((p, i) => { sr[0xE4 + 2 * i] = p & 255; sr[0xE5 + 2 * i] = p >> 8 & 7; });
+      S.call(0xA0F1); const sub = 30;
+      for (let r = 0; r < 20; r++) {
+        const bg = r < 4 ? 3 : r < 7 ? 2 : r < 13 ? 0 : 1, m = r < 10 ? [bg, 6, 14, 0] : [bg, 8, 7, 0], off = -(pos[band[r]] & 7);
+        for (let l = 0; l < 8; l++) { const y = r * 8 + l; sp2.fill(0, y * 320, y * 320 + 320);
+          for (let c = 0; c < 40; c++) { const b = sr[0x7800 + sr[0x70C8 + r * 40 + c] * 8 + l]; for (let i = 0; i < 8; i++) { const x = c * 8 + i + off; if (x >= 0 && x < 312) sp2[y * 320 + x] = m[(b >> (6 - (i & 6))) & 3]; } } }
+      }
+      const X = 70, Y = 62 + Math.round(8 * Math.sin(sf / 40)), mc = [0, 0, 15, 1];
+      nbSprite(sp2, 320, 160, sr, 0xE0C0 + (sf >> 1 & 7) * 64, X - 24, Y, mc); nbSprite(sp2, 320, 160, sr, 0xE000, X, Y, mc); nbSprite(sp2, 320, 160, sr, 0xE040, X + 24, Y, mc); nbSprite(sp2, 320, 160, sr, 0xE080, X, Y - 21, mc);
+      const crop = new Uint8Array(312 * 160); for (let y = 0; y < 160; y++) crop.set(sp2.subarray(y * 320, y * 320 + 312), y * 312); nbPaint(sx, crop, 312, 160, rgb);
+      $('nb-sea-out').textContent = 'The second layer has moved ' + pos[1] + ' of 1,824 pixels.';
+    }
+    function stepSea() { sf++; document.querySelectorAll('.nb-s').forEach((c) => { const i = +c.value; if (c.checked) pos[i] = (pos[i] + v[i]) & 2047; }); if (pos[1] >= 1824) pos.fill(0); drawSea(); }
+    const sb = $('nb-sea-go'), setSea = (x) => { sgo = x; sb.setAttribute('aria-pressed', x); sb.textContent = x ? 'Moving' : 'Move it'; };
+    setSea(sgo); sb.onclick = () => setSea(!sgo); drawSea(); io.observe($('nb-sea'));
+
+    // 04 the jump, on a stretch of wall laid out flat
+    const jx = C64.canvas($('nb-j'), 320, 150), jp = new Uint8Array(48000); let path = [], jt = 0, wait = 0;
+    const COL = 32, base = 12, U = 4, X0 = (a) => Math.round((a - 8) * U) + 16, Yh = (h) => 118 - (h - base * 4) * 2;
+    function ledges() { const g = +$('nb-j-g').value, r = +$('nb-j-r').value; const m = (c, row) => (row === base - 1 && c >= 1 && c <= 3) || (row === base - 1 + r && c >= 4 + g && c <= 9); m.g = g; m.r = r; return m; }
+    function plan() { const m = ledges(); let a0 = 28 + +$('nb-j-a').value; while (nbSolid(m, a0, base * 4)) a0--; path = nbLeap(m, a0, base * 4, 1, false); jt = 0; wait = 0; const e = path[path.length - 1], on = e.state === 0, up = (base + m.r) * 4, far = e.h === up && (m.r !== 0 || (m.g ? e.a >= (4 + m.g) * 8 - 5 : true)), top = Math.max(...path.map((p) => p.h)) - base * 4, j = Math.min(12, path.length);
+      $('nb-j-out').textContent = (on && e.h > 0 ? (far ? (m.r || m.g ? 'He lands on the next ledge.' : 'There is no gap, and he lands on the same level.') : 'He lands back on the ledge he left.') : 'He misses and falls.') + ' ' + j + ' steps of jump' + (path.length > j ? ', then ' + (path.length - j) + ' of falling' : '') + '. Highest point: ' + top + ' units.'; }
+    function drawJump() {
+      const m = ledges(); jp.fill(0);
+      for (let y = 0; y < 150; y++) for (let x = 0; x < 320; x++) { const by = (y + 2) % 8, row = (y + 2) >> 3; if (by && ((x + (row & 1 ? 16 : 0)) % 32) > 1) jp[y * 320 + x] = 6; }
+      for (let c = 0; c < 11; c++) for (let r = 0; r < 24; r++) if (m(c, r)) { const y = Yh(r * 4 + 4); for (let l = 1; l < 8; l++) for (let x = X0(c * 8) + 1; x < X0(c * 8 + 8); x++) if (x >= 0 && x < 320 && y + l < 150) jp[(y + l) * 320 + x] = (x & 7) < 2 ? 3 : 1; }
+      const p = path[Math.min(jt, path.length - 1)];
+      path.slice(0, jt + 1).forEach((q) => { const x = X0(q.a), y = Yh(q.h) - 1; for (let i = 0; i < 4; i++) if (x >= 0 && x < 319 && y > 0 && y < 149) jp[(y - (i >> 1)) * 320 + x + (i & 1)] = 7; });
+      if (p) nbPogo(jp, 320, 150, T.ram, p.pose, X0(p.a) - 12, Yh(p.h) - 21, false);
+      nbPaint(jx, jp, 320, 150, rgb);
+    }
+    $('nb-j-g').onchange = $('nb-j-r').onchange = $('nb-j-a').oninput = $('nb-j-go').onclick = () => { plan(); drawJump(); };
+    plan(); if (calm) jt = path.length - 1; drawJump(); io.observe($('nb-j'));
+
+    // 05 the ledges: three runs of pogo_move side by side
+    const LW = 152, LH = 104, kinds = [[0x81, 'Ordinary'], [0x91, 'Crumbling'], [0xB1, 'Slippery']].map(([v, name], i) => { const c = document.createElement('canvas'), f = document.createElement('figure'), t = document.createElement('figcaption'); f.append(c, t); $('nb-led').appendChild(f); return { v, name, t, i, x: C64.canvas(c, LW, LH), p: new Uint8Array(LW * LH) }; });
+    let lt = 0;
+    function startLed() { lt = 0; for (const k of kinds) { k.run = NbRun(L.ram, C64Cpu, (c, r) => r === 8 && c >= 1 && c <= 3 ? k.v : r === 1 ? 0x81 : 0, 20, 36); k.dir = 1; } drawLed(); }
+    function drawLed() { for (const k of kinds) { nbWall(k.p, LW, LH, k.run, 8, LH, 12); nbPogo(k.p, LW, LH, T.ram, k.run.frame, k.run.a * 4 - 8 - 12, LH - k.run.h * 2 - 20, k.run.left); nbPaint(k.x, k.p, LW, LH, rgb); k.t.textContent = $('nb-led-show').checked ? k.name : 'Ledge ' + (k.i + 1); } }
+    function stepLed() { const walk = $('nb-led-w').value === '1'; for (const k of kinds) { if (k.run.h < 36) { k.run.pass(0); continue; } if (k.run.a >= 28) k.dir = -1; if (k.run.a <= 12) k.dir = 1; k.run.pass(walk ? k.dir : 0); } if (++lt > 150) startLed(); else drawLed(); }
+    startLed(); $('nb-led-w').onchange = $('nb-led-go').onclick = startLed; $('nb-led-show').onchange = drawLed; io.observe($('nb-led'));
+
+    // 07 the hit: tumble_begin with the length monster_hits gives it, then pogo_move
+    const HW = 320, HH = 200, hx = C64.canvas($('nb-hit'), HW, HH), hp = new Uint8Array(HW * HH); let hr, ht = 0, hdots = [], hend = 0, hover = true;
+    const hmap = (c, r) => (r === 17 && c >= 3 && c <= 5) || (r === 14 && c >= 4 && c <= 6) || (r === 10 && c >= 2 && c <= 5) || (r === 5 && c >= 3 && c <= 7) || r === 1 ? 0x81 : 0;
+    function drawHit() { nbWall(hp, HW, HH, hr, 0, HH - 4, 24); for (const [a, h] of hdots) { const x = a * 4, y = HH - 4 - h * 2 - 2; for (let i = 0; i < 4; i++) hp[(y - (i >> 1)) * HW + x + (i & 1)] = 7; } nbPogo(hp, HW, HH, T.ram, hr.frame, hr.a * 4 - 12, HH - 4 - hr.h * 2 - 20, hr.left); nbPaint(hx, hp, HW, HH, rgb); }
+    function startHit() { hr = NbRun(L.ram, C64Cpu, hmap, 36, 72); hdots = []; ht = 0; hend = 0; hover = false; hr.hit(+$('nb-hit-by').value); $('nb-hit-out').textContent = 'Hit on the ledge at row 17.'; drawHit(); }
+    function stepHit() { if (hover) return; const was = hr.state; hr.pass(0); ht++; hdots.push([hr.a, hr.h]); if (was === 7 && ht === +$('nb-hit-by').value) hend = 72 - hr.h; if (hr.state === 0) { hover = true; const rows = (72 - hr.h) / 4; $('nb-hit-out').textContent = 'The tumble took him ' + hend / 4 + ' rows down in ' + $('nb-hit-by').value + ' steps. He comes to rest ' + rows + ' rows below the ledge he stood on.'; } drawHit(); }
+    $('nb-hit-by').onchange = $('nb-hit-go').onclick = () => { startHit(); if (calm) while (!hover) stepHit(); };
+    startHit(); while (!hover) stepHit(); io.observe($('nb-hit'));
+
+    // 06 a robot behind a ledge: tower four's drum, with monster_depths and monster_mask from the game
+    const K = NbTower(L.ram, C64Cpu).select(3), kr = K.ram, kx = C64.canvas($('nb-mask'), 104, 80), kp = new Uint8Array(51200), kc = new Uint8Array(104 * 80), sx2 = C64.canvas($('nb-cut'), 24, 21), sc = new Uint8Array(504); let kt = 0;
+    kr.copyWithin(0x6A00, 0x1E00, 0x2000); for (let i = 0; i < 256; i++) { kr[0x1400 + i] = i << 6; kr[0x1500 + i] = 0x40 + (i >> 2); }
+    function drawMask() {
+      const cyc = 42, q = kt % cyc, h = 6 + (q < 21 ? q : cyc - q), cut = $('nb-mask-on').checked, sh = 0xA8 + ((kt >> 1) & 7);
+      K.draw(0, 32); K.pixels(kp);
+      kr[0xC6] = 4; kr[0x68] = kr[0x69] = 0; kr[0x6A] = 80; kr[0x6B] = 0; for (let i = 0; i < 4; i++) kr[0x9C + i] = 0;
+      kr[0x9E] = 8; kr[0x6E] = 0x24; kr[0x74] = h; kr[0x7A] = 0; kr[0x80] = sh; kr.fill(0, 0x6700, 0x6800);
+      K.call(0x9C49); const shown = cut ? kr[0x85] : sh, ad = 0x4000 + shown * 64;
+      if (shown !== 0x9A) nbSprite(kp, 320, 160, kr, ad, 232, 138 - 2 * h, [0, 0, 4, 1]);
+      for (let y = 0; y < 80; y++) kc.set(kp.subarray((y + 66) * 320 + 196, (y + 66) * 320 + 300), y * 104);
+      nbPaint(kx, kc, 104, 80, rgb); sc.fill(0); if (shown !== 0x9A) nbSprite(sc, 24, 21, kr, ad, 0, 0, [0, 0, 4, 1]); nbPaint(sx2, sc, 24, 21, rgb);
+    }
+    kt = 7; drawMask(); $('nb-mask-on').onchange = drawMask; io.observe($('nb-mask'));
+
+    // 03 the four kinds of fish, by vertical speed
+    const fish = [0, 1, 2, 3].map((v) => { const c = document.createElement('canvas'), f = document.createElement('figure'), t = document.createElement('figcaption'); t.textContent = [25, 50, 75, 100][v] + ' points'; f.append(c, t); $('nb-fish').appendChild(f); return { v, y: 32, s: v, X: 60 + v * 9, x: C64.canvas(c, 96, 88), p: new Uint8Array(96 * 88) }; });
+    const flash = [2, 2, 4, 4, 10, 4, 4, 2]; let ft = 0;
+    function drawFish() { for (const f of fish) { f.p.fill(6); nbSprite(f.p, 96, 88, L.ram, 0xE300 + ((ft >> 2) & 7) * 64, f.X, f.y + 2, [0, 0, flash[ft & 7], 1]); nbPaint(f.x, f.p, 96, 88, rgb); } }
+    function stepFish() { ft++; for (const f of fish) { f.X -= 4; if (f.X < -24) f.X = 96; const y = f.y + f.s; if (y < 0 || y >= 64) f.s = -f.s; else f.y = y; } drawFish(); }
+    drawFish(); io.observe($('nb-fish'));
+
+    // 06 the robots and balls
+    const mons = [...document.querySelectorAll('#nb-mon canvas')].map((c) => { c.style.cssText = 'width:72px;height:63px;background:#000;border-radius:4px;image-rendering:pixelated'; return { c, x: c.getContext('2d'), a: +c.dataset.a, n: +c.dataset.n, col: +c.dataset.c }; });
+    const ram0 = L.ram;
+    function drawMons(f) { for (const m of mons) { const p = new Uint8Array(504); nbSprite(p, 24, 21, ram0, m.a + ((f >> 1) % m.n) * 64, 0, 0, [0, 0, m.col, 1]); nbPaint(m.x, p, 24, 21, rgb); } }
+    drawMons(0); io.observe($('nb-mon'));
+
+    let last = 0, acc25 = 0, acc50 = 0, n = 0;
+    function loop(t) {
+      const d = Math.min(100, t - last); last = t; acc25 += d; acc50 += d;
+      if (acc25 >= 40) { acc25 %= 40; n++; blocks++;
+        if (seen.has('nb-tw') && !drag) { if (spin) turn = (turn + 127) & 127; drawTower(); }
+        if (seen.has('nb-ch') && cgo && n % 4 === 0) { $('nb-ch-t').value = (ct + 1) & 15; drawChars(); }
+        if (seen.has('nb-j') && jt < path.length - 1) { jt++; drawJump(); }
+        if (seen.has('nb-mon') && !calm) drawMons(n);
+        if (seen.has('nb-led') && !calm) stepLed();
+        if (seen.has('nb-hit') && !calm) stepHit();
+        if (seen.has('nb-mask') && !calm && n % 2 === 0) { kt++; drawMask(); }
+      }
+      if (acc50 >= 20) { acc50 %= 20; if (sgo && seen.has('nb-sea')) stepSea(); if (!calm && seen.has('nb-fish')) stepFish(); }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  }).catch((e) => { console.error(e); });
+})();
+</script>

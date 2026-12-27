@@ -1,6 +1,6 @@
 // Shared BBC Micro rendering helpers for game pages. No dependencies. Exposes BBC (window.BBC
 // on a page; globalThis.BBC in node, where kit/bbc/frame.py tests render) for the screen of
-// modes 0 to 6, and BBCMap (the same footprint widget as C64Map, with the BBC's legend words).
+// modes 0 to 6.
 // Data comes from the game's listing.json via BBC.load(). Mode 7, teletext, is cells(),
 // teletext() and drawTeletext(), in the SAA5050 teletext chip's own letters.
 globalThis.BBC = (function () {
@@ -350,11 +350,3 @@ globalThis.BBC = (function () {
   const hex = (n, w = 4) => '$' + n.toString(16).toUpperCase().padStart(w, '0');
   return { PAL, MODES, DEFAULT, load, pixels, addr, render, drawScreen, screen7, cells, sixels, ttChar, teletext, drawTeletext, hex };
 })();
-
-// The BBC Micro's names for the footprint categories; the drawing is makeMemMap in memmap.js.
-if (globalThis.makeMemMap) {
-  globalThis.BBCMap = globalThis.makeMemMap({
-    code: 'code', graphics: 'graphics', levels: 'level data', sound: 'sound', text: 'text', tables: 'tables',
-    variables: 'variables', runtime: 'screen, stack and the MOS’s workspace', rom: 'paged ROM (BASIC or a filing system)',
-    unused: 'unused' });
-}

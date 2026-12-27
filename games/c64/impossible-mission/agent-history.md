@@ -215,3 +215,56 @@ the lip-synced "No! No! NO!", moved to the end of How it works as
 section 06, and its tab was removed. The page's memory excerpts and the
 speech player came with it; the links from Sound and Discoveries now
 point at `mechanics.html#elvin`.
+
+## The Overview rebuilt from the sources themselves (22 December 2026)
+
+The Overview was checked against the rules in
+`kit/skills/core/70-minisite/overview.md`. Every magazine score and quote
+was read again off the scanned page, and each link now opens that page
+rather than the front of the issue. The development story had rested on
+search summaries; this session could read the Mayhem64 interview and
+Retro Gamer's 2021 feature, which bore out the ten months, WarGames, the
+graph paper and the voice. Caswell's quoted words on the title came from
+Wikipedia's quotation of Retro Gamer 122 and could not be read there, so
+the page now paraphrases the Mayhem64 account. The Epyx company history,
+the 1988 date for the Ricochet release and Retro Gamer's 2004 vote rested
+only on search summaries and were removed. A new section sets Caswell's
+and Zzap!64's words beside the code: the robots' random scripts, the fixed
+rooms behind the shuffled map, the end scream as voice line 4, and the
+code rooms' scale beside Simon. Each section now ends with its sources,
+and the prose links into the other tabs.
+
+## The Play tab (23 December 2026)
+
+The contributor asked for a Play tab holding the whole game. The routines
+were ported in the listing's order (start-up and lift, agent and robots,
+searching and terminals, pocket computer and ending) and each part was
+run in lockstep as it was finished. The scripted player in `test_play.js`
+moves furniture, passwords and pieces about in memory so that a short
+session reaches rooms, solved puzzles and endings that take hours of play.
+The lockstep stopped the port on six kinds of mistake, among them a map
+loop that skipped its first row, an inverted colour on the electrocuted
+agent, and an address compared as a word where the game compares bytes.
+Every one was the port's; no comment in the listing was found wrong.
+
+Two things about the game came out of it: the hang when the agent dies as
+a search begins, and the answer to the open question about holding up.
+
+## The other tabs brought up to date (26 December 2026)
+
+The contributor asked for every tab but the Overview and Play to meet the
+newer guidance on demonstrations (`70-minisite`, "Design the
+demonstrations"). The Play tab's port made that cheap: one script,
+`reference/mission-scene.js`, runs a room, the lift, or the pocket computer
+from any state, so each section shows the game itself where it had a table
+or a screenshot. Discoveries had held mostly notes on sources and a list of
+links. The leads in `facts.md` and the hit check's code gave it four new
+secrets, each played first by the game's own code with the stick alone.
+
+Three errors on the pages came out of the work: a code room's first puzzle
+has three notes, where the page said two; the table of hiding places names
+two pieces of furniture twice, so there are 126 and not 128 (corrected on
+the Overview too); and the code window on Discoveries was white on cream,
+because the page's own rule set only the background. The sections on the
+copy studied and the open questions left Discoveries: `orientation.md` has
+the first, and the About tab lists the second.

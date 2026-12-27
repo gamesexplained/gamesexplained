@@ -1,67 +1,41 @@
-# Who the pages are for
+# The style guide, by model
 
-The audience is adults: technical gamers who love game design and want
-to know how a game works, and who are not assembly programmers. Picture
-a clever reader of 45 who knows games well and has never read this
-game's code, and never talk down to them. Assembly is evidence, not the
-deliverable. The tone is Hacker News, not Buzzfeed: quiet, precise,
-generous with the interesting detail, never breathless.
+Models have different writing habits, and so do versions of one model,
+so each can have a style guide of its own. Find the model that is
+writing the pages, and read only the files in its folder: the rules in
+another folder were written for habits this model may not have.
 
-Article copy is written as a separate, final pass, after the analysis is
-done, from the verified findings and the working pages
-(`kit/skills/core/70-minisite`, "Copy"). The reader review
-(`kit/skills/core/75-review`) then checks the finished pages.
+| The model writing | Its folder |
+|---|---|
+| Opus 5.5 (`claude-opus-5-5`) | `kit/style/opus-5.5/` |
+| Opus 5.6 (`claude-opus-5-6`) | `kit/style/opus-5.6/` |
+| Astra 6.3 (`gpt-6.3-astra`) | `kit/style/astra-6.3/` |
+| any other model or version, and one you cannot name | `kit/style/vanilla/` |
 
-## What copy is for
+`vanilla` holds only what the pages need to work, with no rules on how to
+write. A new version of a model above uses it too, until it has a row:
+Opus 5.7 would not use Opus 5.6's.
 
-- Explain the mechanic, then show the evidence beside it: the bytes, the
-  table, the screenshot, the register.
-- Lead with what a player would notice; the implementation is the
-  explanation of it.
-- Secrets, quirks and bugs are the best part. Give them room. The
-  unintended corner case, reachable by a player who knows the code, is
-  the pick of them.
-- Interactivity lets the reader try the rule and see its consequences.
-  Choose controls for the experiment they enable.
+Go by the model that the message starting the run names for the writing,
+or else by the one your session names (`AGENTS.md`, "Know your model").
+A provider in front of the id, or a date or a context size such as
+`[1m]` after it, changes nothing. An id that leaves out the version or
+the model, such as `claude-opus` or `gpt-6`, does not say which row it
+is: ask the contributor, and use `kit/style/vanilla/` if they cannot
+tell. A later pass over a page follows the guide of the model making the
+pass.
 
-## Depth
+Each folder holds:
 
-For an important mechanic, connect what the player notices to the rule
-that causes it, then work through a concrete situation. Explain a
-boundary or exception when it changes what the player can do. The reader
-should be able to predict another case after reading the section and
-using its widget.
+- `style.md`, the guide itself. Where a skill or a note names a section
+  of `kit/style.md`, the section is in this file.
+- `copy.md`, the steps for writing the copy, with any script they run
+  (`kit/skills/core/70-minisite`, "Copy").
+- `reader.md`, where there is one: what the reader review is asked about
+  the writing (`kit/skills/core/75-review`).
 
-A counter value or a table entry is the beginning of an explanation.
-Work out what it means during play: how often an enemy moves, how long
-a resource lasts, which choice earns more, or why a familiar tactic
-fails. Check that consequence against the code or a live observation
-before publishing it. What the evidence does not settle stays in
-`facts.md` as a lead, and the page states what was shown.
-
-Give a discovery room in proportion to what it teaches, with the
-context, causal steps and examples a reader new to the game needs.
-There is no target word count or paragraph count.
-
-Use the game's own pictures, words, and sounds where they carry the
-point. A message beside the situation that triggers it and its sound
-can explain more than a description of the message interpreter. Keep
-source links beside the explanation so a reader can investigate further.
-
-## The game, not the work
-
-The pages are about the game. How it was analysed and checked (the
-tools, the tests, the number of cases that matched) goes in its test and
-`facts.md`. A caption says what the reader is looking at or listening
-to. When a widget differs from the game in a way a reader would see or
-hear, the page says what differs and why.
-
-## Declare provenance
-
-`game.json` records who wrote the copy: `agent-draft` (agent-written, no
-human has read it yet), `agent` (agent-written, read by a human and left
-as it was), `human-edited`, or `human`. Silver ships as `agent-draft`.
-Gold means a human went through it, so Gold copy is anything but
-`agent-draft`: `agent` when they read it and found nothing to change.
-Human copy is preferred and always wins a disagreement. Writers who are good at this are
-welcome to show it.
+To change how one model writes, edit its folder. To give a model or a
+version a guide of its own, copy `kit/style/vanilla/` to a new folder and
+add a row. Add a rule when that model's own pages show the need for it.
+Leave `vanilla` without writing rules, since models nobody has tried
+yet use it.

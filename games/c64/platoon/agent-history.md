@@ -85,3 +85,7 @@ driver's comments in loads 3 and 4 named addresses copied from loads 1
 and 2; both were corrected.
 
 New snapshots from the same image matched the listings byte for byte.
+
+## Reader review, 21 December 2026
+
+A reader that wrote none of the pages (kit step 75-review, Opus 5.5) reported 14 points. Fixed: the Overview no longer says shooting a villager lowers morale (features.md: no morale change found; the message is what the code shows) and drops an address from its opening; captions of the hidden game state what is seen; the cheat and jump-speed Discoveries are plainer and keep the listing's conditions; status notes cut from Music and Maps. Missing sections (rotating maze exits, samples, NTSC keys, ICON sprite), the Graphics figures and the tunnel map are in TODO.md.

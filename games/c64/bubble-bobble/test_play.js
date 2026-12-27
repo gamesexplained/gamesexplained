@@ -31,7 +31,9 @@ const { BBPort } = globalThis;
 const PASSES = +process.argv[2] || 2500;
 
 const image = g.listing().ram;
-const m = new Machine({ ram: image.slice(), pc: 0x4460, passAt: 0x0A07 });
+// CIA 1's timers stopped at $FFFF, as a C64 leaves them when switched on or after a disk load through
+// the KERNAL: the random numbers read timer B's low byte, and the port's chips give the same
+const m = new Machine({ ram: image.slice(), pc: 0x4460, passAt: 0x0A07, cia: true });
 const P = BBPort.makePort(new Uint8Array(65536), {});
 const ls = new Lockstep({
   machine: m, port: P, program: P => P.program('start'), passAt: 0x0A07,

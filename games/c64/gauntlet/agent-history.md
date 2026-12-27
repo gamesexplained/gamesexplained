@@ -144,3 +144,70 @@ too, and the magic tests lose to joystick 1's fire and right. This
 container had no disk image or emulator, so these are traced and held
 by `test_keys.js`, not tried live (`TODO.md`). Section 01 of How it
 works also had a stray second `</section>`, removed.
+
+## 21 December 2026: the Overview rebuilt to the Overview rules
+
+The old Overview rested on Wikipedia and C64-Wiki, gave no reviewer's name and linked no scan. It was rebuilt from scans on the Internet Archive, every figure read off the page image: Commodore User's October 1986 visit to the programmers, four reviews (Commodore User, Computer & Video Games, Zzap!64, Your Commodore), Commodore User's chart, the Golden Joysticks in Computer & Video Games, Mindscape's manual and advertisement, and Ed Logg's 2012 interview with Game Informer. The 1986 visit gave the history table its best rows: 163 levels and more promised against 128 files, 212 ghosts against a 192-entry table, fifty sound effects and speech against eighteen effects and none. The manual gave the armour and idle-timer rows. Facts that only a wiki gave were dropped (`facts.md`, "index.html (Overview)"). How it works says the Valkyrie's armour is half the damage, which Mindscape's manual does not say; that is left in `TODO.md` rather than changed here.
+
+## 24 December 2026: the whole game on a Play tab
+
+Asked for a Play tab, with the original glove screen to choose the heroes.
+The game's program was ported first, routine by routine from the listing,
+and run in lockstep from its first instruction. The listing is a moment of
+play, so the variables and changed operands were put back from the disk's
+files (`port/test/loaded.js`).
+
+The glove turned out not to be a program of its own: the file it is in,
+SPIC, is the title picture, the credits and the controls page as well. All
+of it was analysed as a part, `front`, and ported to `port/src/front.js`.
+Its music player proved to be the game's, a byte further on, so both use
+one port of it.
+
+Where the port first differed from the game, the listing was usually what
+was wrong. The lockstep found that poison goes to player one whoever eats
+it, that a ghost's touch is looked up by the ghost's direction, and that a
+generator's last ten points can set off a potion's blast: each came up as
+a difference of a few bytes, was read again in the code, and was then
+shown on the game's own code alone (`test_slips.js`). Discoveries has
+them. Two traces had gone past each of these routines and described what
+they were meant to do.
+
+The title's bars are timed in cycles. Drawn with their colour changes at
+the start of a line they differed from the C64's picture in every frame;
+16 cycles in, every frame of the title is the same in every pixel.
+
+## 26 December 2026: the other tabs rebuilt on the port
+
+Asked to bring every tab but the Overview and Play up to the kit's later
+guidance on demonstrations. Most sections were tables or a still picture with
+an address after every name. The Play tab's port offered something better: the
+whole game running in a room of the page's own. `port/page/stage.js` begins the
+game on a level laid out in letters, and `port/page/view.js` draws it from
+above and lets the reader walk a hero in it.
+
+Putting single rules in a room of their own showed things that play and the
+listing had not. A lane for each hero to break a generator by hand never ended
+for the Wizard and the Elf, whose scores went on rising: fight_generator adds
+the points whatever the blow does. Looking up what a shot at Death scores, for
+a caption, led to the eight prices and to the 8,000 points after two shots. The
+listing's comment had the table and not its use. Both were then shown on the
+game's own code (`test_slips.js`).
+
+Two claims on the old pages were wrong. Poison does its harm from 2000 health
+only until the clock's first tick, since 1999 has nothing to borrow; the case
+is a hundreds digit of zero, such as 2050. And Graphics said that the title's
+sprites lie over letters in the picture: drawn from its file, the picture has
+no letters.
+
+How it works lost its introduction and its section on the levels, which are the
+Overview's and the Levels tab's (`game.json`, "redirects"). `test_chase.js` and
+`test_poison.js` went with the widgets they held; `test_stages.js` and
+`pages-browser.js` hold the new ones. The rebuilt frame gave way to a live room
+that the reader takes apart.
+
+CI then failed `pages-browser.js` on 2 of its first 4 slowed runs, at "habits moves".
+The check counted pictures for 700 ms of real time, in which a slow machine fits
+too few looks, though the page was on Playwright's clock. It now holds that clock
+and counts a picture a step. Four of CI's loop at once on two cores also showed the
+rooms themselves were heavy: see the memory comparison in `stage.js`, and the 40 ms
+limit in `view.js`. After that ten of ten passed there.

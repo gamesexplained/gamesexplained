@@ -1,0 +1,449 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05), 0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+figure{margin:0}
+figure img{width:100%;height:auto;display:block;border-radius:6px;image-rendering:pixelated}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media (max-width:760px){.two{grid-template-columns:1fr}:root{--gx:22px;--h1:34px}}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);font-weight:500}
+.note{background:var(--surface-2);border-left:3px solid var(--accent);padding:16px 18px;border-radius:0 6px 6px 0;color:var(--ink-soft)}
+canvas{image-rendering:pixelated;display:block;margin:0 auto;border-radius:6px}
+.sk-widget{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:14px 0}
+.sk-widget label{font-family:var(--fm);font-size:13px;color:var(--ink-soft)}
+.sk-widget select,.sk-widget button{padding:6px 10px}
+
+.sk-result{font-family:var(--fm);font-size:15px;padding:12px 16px;background:var(--surface-2);border-radius:6px;margin-top:10px;min-height:1.5em}
+.sk-cell{display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;font-family:var(--fm);font-size:12px;border-radius:4px;margin:0 2px;vertical-align:middle}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">Every block in Solomon's Key obeys two tables. Fire looks up the cell in <code>zap_table</code>; a head-bump looks it up in <code>block_damage_table</code>. This page lets you step through both, and shows what every collectable does when you walk into it.</p>
+</header>
+<main class="wrap">
+
+<section id="blocks">
+  <p class="fig">01 · The block mechanics</p>
+  <h2 class="t">Two tables decide what happens to every block</h2>
+  <p class="lede">Fire and head-bumps are the two ways to change a block. Each looks the cell value up in its own table. Pick a cell and an action to see the result.</p>
+  <div class="plate">
+    <div class="sk-widget">
+      <label for="sk-cell">Cell value:</label>
+      <select id="sk-cell"></select>
+      <label for="sk-action">Action:</label>
+      <select id="sk-action">
+        <option value="fire">Fire (zap_table)</option>
+        <option value="bump1">Head-bump, first (block_damage_table)</option>
+        <option value="bump2">Head-bump, second</option>
+      </select>
+    </div>
+    <div class="sk-result" id="sk-result">Pick a cell and an action.</div>
+    <p class="cap">The tables are <code>zap_table</code> <code>$24C0</code> (fire and monster zaps) and <code>block_damage_table</code> <code>$2700</code> (head-bumps), both read by <code>cell_write</code> <code>$228B</code>. Cell <code>$01</code> is indestructible: both tables map it to itself. Cell <code>$02</code> erases under fire (<code>$02→$00</code>) and takes two bumps (<code>$02→$0A→$00</code>). Cells <code>$5B/$5C</code> are hidden-content blocks: fire reveals the item inside (<code>$5B→$1B</code>, <code>$5C→$1C</code>).</p>
+  </div>
+  <p>The attribute bits above bit 5 are visual states, not different cells. <code>$40+v</code> draws solid and orange-looking, <code>$80+v</code> draws invisible and lets you walk through, <code>$C0+v</code> draws solid and cracked-looking. Each zap rotates the flags down one step (<code>$C0→$80→$40→plain</code>), which is how a conjured block can hide an item through several hits. The remap comes from <code>graphics_remap</code> <code>$2600</code> and the solidity from <code>cell_flags</code> <code>$23C0</code>.</p>
+</section>
+
+<section id="walkinto">
+  <p class="fig">02 · The walk-into dispatch</p>
+  <h2 class="t">Every cell below $40 does something when you walk into it</h2>
+  <p class="lede">Each frame the main loop probes the cell in front of Dana. Values below <code>$40</code> dispatch through a 64-entry table; values <code>$40</code> and above do nothing.</p>
+  <div class="plate">
+    <table id="walkinto-table">
+      <tr><th>Cell</th><th>Effect</th><th>Handler</th></tr>
+    </table>
+    <p class="cap">The dispatch is <code>walkinto_dispatch</code> <code>$1CB0</code>, probing through <code>object_cell_probe</code> <code>$1C4F</code>. The handler table pair is <code>probe_handler_lo</code> <code>$1CCF</code> / <code>probe_handler_hi</code> <code>$1D0F</code>. Score amounts come from <code>walkinto_score_amounts</code> <code>$1DDA</code> via <code>score_add_bcd</code> <code>$1F39</code>; the panel plotter appends a trailing '0', so panel values are 10× the stored bytes.</p>
+  </div>
+</section>
+
+<section id="fireball">
+  <p class="fig">03 · The fireball</p>
+  <h2 class="t">A fireball turns a monster into a block</h2>
+  <p class="lede">Once you have collected fire power, C= casts a fireball. It flies, ricochets off walls, and on touching a monster sets its phase to 1. The monster falls, lands, and leaves a block behind.</p>
+  <p>The stock is an 8-slot queue at <code>$42-$49</code> (head <code>$42</code>, empty marker 8), shifted by <code>stock_queue_shift</code> <code>$2293</code> after each cast. <code>fireball_start</code> <code>$3877</code> needs no fireball in flight (<code>$4F=0</code>) and stock head <code>$42≠8</code>. <code>fireball_flight</code> <code>$2D2B</code> counts the lifetime down from <code>$0450,Y</code>, probes ahead with up to 3 patterns and bounces off solid cells. On touching another object it sets that object's phase to 1, sending it into <code>falling_mode</code> <code>$298F</code>; on landing it deactivates and leaves a block via <code>block_left_on_landing</code> <code>$29E3</code>, value from a 16-entry table by frame-counter window.</p>
+  <p>The four walk-into fire handlers fill and upgrade the stock: <code>$24</code> FIRE fills an empty socket with power 0, <code>$25</code> BIG FIRE fills with power 4, <code>$26</code> upgrades a power-0 socket to 4, <code>$27</code> FIRE GROWS increments the stock count <code>$41</code> (capped at 8).</p>
+</section>
+
+<section id="collision">
+  <p class="fig">04 · The collision probe</p>
+  <h2 class="t">Touching a monster costs Dana a life; touching a fairy scores</h2>
+  <p class="lede">Every frame <code>object_behavior</code> <code>$2220</code> builds a bounding box for each object and calls <code>object_in_rect</code> <code>$21CE</code> to probe for overlaps. The bounding boxes come from four tables indexed by sprite pointer.</p>
+  <p>An overlapping object of type other than 5 (fireball, ignored) or <code>$0B</code> (collectible) jumps to <code>object_hit_reaction</code> <code>$37AE</code>, which starts an 80-frame death animation (state 4, <code>player_death_anim</code> <code>$3B50</code>) and tune 2. The main loop at <code>$087C</code> then decrements the lives counter <code>$3F</code> (5 at start, capped at 5) and enters game over at <code>$08AC</code> when it goes negative.</p>
+  <p>A type-<code>$0B</code> collectible with sub-state 0 is collected instead: sub-state set to 3, fairy counter <code>$40</code> incremented (plotted as the panel's 'FAIRY n' by <code>fairy_counter_plot</code> <code>$20B0</code>), and every 10th collection grants an extra life (<code>$3F</code> incremented, capped at 5) with sound <code>$0D</code>, plus 5000 panel points and sound 3.</p>
+</section>
+
+<section id="timer">
+  <p class="fig">05 · The bonus timer</p>
+  <h2 class="t">A 24-bit BCD countdown, different in every room</h2>
+  <p class="lede">The top panel's BNS field counts down from a per-room limit. The limit comes from <code>room_time_bonus_table</code> <code>$1B43</code>: low 7 bits are the time in units of 10000, bit 7 is the BONUS PRISON flag.</p>
+  <div class="plate">
+    <table id="timer-table">
+      <tr><th>Room</th><th>Name</th><th>Time</th><th>Bonus Prison</th></tr>
+    </table>
+    <p class="cap"><code>bonus_timer_init</code> <code>$12F7</code> loads the limit into the 24-bit BCD countdown <code>$3B:$3A:$39</code>; <code>bonus_timer_tick</code> <code>$1307</code> subtracts 2 per tick. At 0 it sets <code>$2E=1</code> and calls <code>room_draw</code> <code>$22AE</code>. <code>low_time_warning</code> <code>$11B0</code> sets flag <code>$4E</code> when the timer crosses below per-room limits (tables <code>$1211</code>/<code>$11ED</code>), which gates the <code>$0D</code>/<code>$0E</code> time-doubling items.</p>
+  </div>
+</section>
+
+<section id="bands">
+  <p class="fig">06 · The sprite bands</p>
+  <h2 class="t">Eight hardware sprites, multiplexed across four raster bands</h2>
+  <p class="lede">The VIC-II has eight hardware sprites. The game shows more than eight things on screen by splitting the frame into four raster bands and reusing the sprites in each. Click a band to see what its handler does.</p>
+  <div class="plate">
+    <div id="sk-bands" style="position:relative;max-width:384px;margin:0 auto;cursor:pointer">
+      <img src="reference/play-round1.png" alt="Round 1 play screen with raster band boundaries" style="width:100%;display:block;border-radius:6px;image-rendering:pixelated" id="sk-bands-img">
+      <div id="sk-bands-overlay" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none"></div>
+    </div>
+    <div class="sk-result" id="sk-band-info" style="margin-top:14px">Click a band to see what its raster interrupt handler does.</div>
+    <p class="cap">The screen is 312 raster lines (PAL). The four bands split at lines 40, 94, 148 and 202. Band boundaries are approximate on the screenshot. The capture sees the switches one line late. <a href="graphics.html">Graphics draws every sprite</a>.</p>
+  </div>
+  <p>Each band's routine runs <code>sprite_band_copy</code> <code>$17B0</code> on its 34-byte table at <code>$062E</code>+band×<code>$22</code> (eight interleaved (X,Y) pairs → <code>$D000-$D00F</code>, pointers → <code>$43F8-$43FF</code>, colours → <code>$D027-$D02E</code>, enable → <code>$D015</code>, X-MSB → <code>$D010</code>) and sets <code>$D012</code> to the next band's line. An object whose Y straddles a boundary is written into both adjacent tables with one shared sprite index.</p>
+</section>
+
+<section id="music">
+  <p class="fig">07 · Music:</p>
+  <h2 class="t">David Whittaker's score, from the game's own SID writes</h2>
+  <p class="lede">The music driver runs from the band-3 raster interrupt: <code>music_tick</code> <code>$C135</code> calls the sequencer <code>$C154</code>, which steps three voices through 23 command handlers. These recordings capture the SID register writes frame by frame.</p>
+  <div class="plate">
+    <div id="sk-music-player"></div>
+    <p class="cap">Recorded from the emulator: each tune triggered through <code>music_init</code> <code>$C000</code>, each effect through <code>sfx_start</code> <code>$CA78</code>. The player uses the site's SID model (<code>site/lib/sid.js</code>). Tune recordings are short. The full driver port is future work.</p>
+  </div>
+  <p>The driver architecture: <code>music_init</code> <code>$C000</code> loads a tune's divider and three note-stream pointers from the split tune table at <code>$C720</code> (8 bytes per tune: divider, voice 1 lo/hi, voice 2 lo/hi, voice 3 lo/hi, extra). The sequencer steps each voice through its note stream, dispatching commands through the 23-entry pointer table at <code>$C256</code>. Voice parameters live in three 35-byte tables at <code>$C0C4</code>/<code>$C0E7</code>/<code>$C10A</code>, copied to the SID by <code>sid_write</code> <code>$C172</code>. The frequency table at <code>$C66E</code> holds 51 note periods.</p>
+</section>
+
+<section id="sfx">
+  <p class="fig">08 · Sound:</p>
+  <h2 class="t">Fourteen sound effects, from treasure to extra life</h2>
+  <p class="lede">Every action has a sound: collecting a treasure, the key, an extra life, a fireball, a fall. The SFX player at <code>$CA78</code> copies a 20-byte parameter block from the pointer table at <code>$CC2A</code> into <code>$CBF4-$CC07</code> and streams it to the SID.</p>
+  <div class="plate">
+    <div id="sk-sfx-player"></div>
+    <p class="cap">Each effect recorded from the emulator through <code>sfx_start</code> <code>$CA78</code>. Effects 2, 4-10 and 12 are not referenced by any walk-into handler. Their triggers are elsewhere or they are unused.</p>
+  </div>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/sid.js"></script>
+<script>
+
+const ZAP_TABLE = [2,1,0,49,4,5,6,7,8,9,0,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,46,39,38,41,40,37,42,43,44,45,36,47,48,3,50,51,52,53,54,55,56,57,58,59,60,61,62,63];
+const BLOCK_DAMAGE = [0,1,10,3,4,5,6,7,8,9,0,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63];
+const CELL_FLAGS = [0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+const GRAPHICS_REMAP = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,17,50,51,52,53,54,55,56,57,58,59,60,61,62,63];
+const SCORE_AMOUNTS = [0,3,6,9,12,15,18,21,0,3,6,9,12,15,18,21,24,0,0,0,0,0,6,6,0,0,0,27,6,165,63,201];
+const TIME_BONUS = [1,1,1,130,1,2,1,1,1,1,1,1,130,1,1,2,1,1,1,1,1,130,1,1,2,1,1,1,1,1,130,1,1,2,0,0];
+const LEVEL_ROOM = [17,33,49,50,51,52,65,66,67,81,82,83,84,85,86,87,97,98,99,100,101,102,113,114,115,116,117,118,129,130,131,132,133,134,0,0];
+const ROOM_TO_RECORD = [0,1,2,3,4,27,5,6,7,8,9,10,11,12,13,29,14,15,16,17,18,19,20,21,30,22,23,24,25,26,28,31,32,33,34,35];
+const RECORD_TO_ATTR = [0,1,5,2,1,3,4,5,1,3,4,5,4,3,1,5,1,3,4,5,1,4,3,5,1,3,4,5,1,4,3,5,1,3,0,0];
+const FIRE_DIR_PTRS = [30,32,34,36];
+const ICON_STREAM = [0,1,2,3,4,5,6,7,8,9,10,11,32,12,32,13,16,17,18,19,32,32,32,32,24,248,165,57,101,57,133,57];
+const ROOM_BUFFER = [0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,142,0,0,0,0,0,0,0,0,0,0,1,2,2,2,1,0,0,0,0,0,0,0,0,2,36,15,36,2,0,0,0,0,0,40,0,0,1,91,92,91,1,0,0,40,0,0,0,0,0,0,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,1,0,0,0,1,2,1,0,0,0,0,2,0,2,2,2,2,2,17,2,0,0,0,0,1,2,2,0,157,0,1,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+const ROOM_RECORD_0 = [0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,142,0,0,0,0,0,0,0,0,0,0,1,2,2,2,1,0,0,0,0,0,0,0,0,2,36,15,36,2,0,0,0,0,0,40,0,0,1,91,92,91,1,0,0,40,0,0,0,0,0,0,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,1,0,0,0,1,2,1,0,0,0,0,2,0,2,2,2,2,2,17,2,0,0,0,0,1,2,2,0,157,0,1,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+const OBJECT_SLOTS = [1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,48,48,36,132,76,0,0,0,0,0,0,0,0,0,0,0,186,76,154,154,170,0,3,1,0,0,0,0,0,0,0,0,0,1,2,2,8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+const SPRITES = {"17": [0, 0, 0, 0, 0, 0, 5, 84, 0, 1, 253, 0, 5, 85, 64, 1, 102, 128, 1, 170, 64, 1, 85, 0, 7, 253, 0, 5, 247, 64, 5, 165, 64, 5, 167, 64, 5, 85, 0, 5, 221, 0, 5, 247, 64, 1, 85, 64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "67": [0, 4, 0, 0, 25, 0, 0, 105, 0, 0, 105, 0, 1, 169, 0, 1, 185, 0, 6, 186, 64, 6, 186, 144, 6, 250, 144, 6, 254, 144, 6, 255, 144, 6, 255, 144, 1, 255, 64, 1, 190, 64, 0, 105, 0, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "68": [0, 16, 0, 0, 20, 0, 0, 25, 0, 0, 25, 0, 0, 106, 64, 0, 110, 64, 1, 174, 144, 1, 190, 144, 1, 190, 144, 6, 191, 144, 6, 255, 144, 6, 255, 144, 1, 255, 64, 1, 190, 64, 0, 105, 0, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 124], "85": [0, 12, 0, 0, 255, 0, 0, 245, 192, 0, 253, 192, 0, 127, 0, 2, 221, 0, 3, 247, 0, 3, 219, 0, 3, 234, 0, 3, 250, 0, 1, 218, 0, 2, 106, 0, 2, 170, 0, 0, 127, 0, 1, 95, 64, 1, 85, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 71], "86": [0, 12, 0, 0, 255, 0, 0, 245, 192, 0, 253, 192, 0, 127, 0, 2, 157, 0, 2, 247, 0, 2, 251, 0, 2, 250, 0, 2, 254, 0, 2, 118, 0, 2, 154, 0, 2, 170, 0, 1, 244, 0, 7, 213, 0, 5, 85, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 144], "121": [0, 3, 128, 0, 14, 160, 0, 62, 168, 0, 15, 100, 0, 63, 168, 3, 255, 168, 63, 255, 236, 255, 250, 184, 254, 254, 168, 251, 175, 170, 170, 171, 238, 170, 171, 174, 42, 171, 170, 42, 170, 204, 10, 170, 0, 2, 168, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 22], "122": [0, 3, 128, 0, 14, 160, 0, 62, 168, 0, 15, 100, 0, 255, 168, 63, 255, 168, 255, 255, 236, 254, 250, 184, 186, 190, 168, 170, 175, 170, 170, 171, 238, 42, 171, 174, 10, 171, 170, 10, 170, 204, 2, 168, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 229]};
+const COLOURS = {"player": 10, "fairy": 1, "flame": 14, "creature": 8};
+
+// Block mechanics widget
+(function() {
+  const cellSel = document.getElementById('sk-cell');
+  const actionSel = document.getElementById('sk-action');
+  const result = document.getElementById('sk-result');
+
+  const CELL_NAMES = {
+    0x00: 'empty', 0x01: 'indestructible white', 0x02: 'orange block',
+    0x03: 'key', 0x04: 'door', 0x05: 'door (alt)', 0x08: 'open door',
+    0x0B: 'TIME ×2', 0x0C: 'TIME ×5', 0x0D: 'TIME 50%', 0x0E: 'TIME 100%',
+    0x0F: 'FAIRY spawn', 0x10: 'FAIRY spawn (alt)',
+    0x12: 'treasure 100', 0x13: 'treasure 200', 0x14: 'treasure 500',
+    0x15: 'treasure 1000', 0x16: 'treasure 2000', 0x17: 'treasure 5000',
+    0x18: 'treasure 10000', 0x19: 'treasure 20000',
+    0x22: 'treasure 50000', 0x23: 'EXTRA LIFE', 0x24: 'FIRE',
+    0x25: 'BIG FIRE', 0x26: 'FIRE GROWS (upgrade)', 0x27: 'SCROLL (fire grows)',
+    0x28: 'EXTRA RANGE', 0x29: 'EXTRA RANGE (alt)', 0x2A: 'DESTRUCTION',
+    0x2D: 'treasure 100000', 0x2E: 'treasure 500 (alt)',
+    0x31: 'spell key', 0x5B: 'hidden content → $1B', 0x5C: 'hidden content → $1C',
+  };
+
+  for (let v = 0; v < 64; v++) {
+    const opt = document.createElement('option');
+    opt.value = v;
+    const name = CELL_NAMES[v] || '';
+    opt.textContent = '$' + v.toString(16).toUpperCase().padStart(2, '0') + (name ? ' — ' + name : '');
+    cellSel.appendChild(opt);
+  }
+  cellSel.value = '2';
+
+  function hex(v) { return '$' + v.toString(16).toUpperCase().padStart(2, '0'); }
+
+  function update() {
+    const cell = parseInt(cellSel.value, 10);
+    const action = actionSel.value;
+    let html = '';
+
+    if (action === 'fire') {
+      const result = ZAP_TABLE[cell];
+      if (result === cell) {
+        html = `Fire on ${hex(cell)}: <b>no change</b> (indestructible or identity)`;
+      } else {
+        html = `Fire on ${hex(cell)}: <b>${hex(cell)} → ${hex(result)}</b>`;
+        if (cell === 0x5B || cell === 0x5C) html += ' — hidden item revealed!';
+        if (cell === 0x03) html += ' — key toggles to spell key $31';
+        if (cell === 0x31) html += ' — spell key toggles back to $03';
+      }
+    } else if (action === 'bump1') {
+      const result = BLOCK_DAMAGE[cell];
+      if (result === cell) {
+        html = `Head-bump on ${hex(cell)}: <b>no change</b>`;
+      } else {
+        html = `Head-bump on ${hex(cell)}: <b>${hex(cell)} → ${hex(result)}</b> (damaged, still solid)`;
+      }
+    } else if (action === 'bump2') {
+      const mid = BLOCK_DAMAGE[cell];
+      const result = BLOCK_DAMAGE[mid];
+      if (mid === cell) {
+        html = `Second head-bump on ${hex(cell)}: <b>no change</b> (first bump already left it unchanged)`;
+      } else {
+        html = `Second head-bump: ${hex(cell)} → ${hex(mid)} → <b>${hex(result)}</b>`;
+        if (result === 0) html += ' — block destroyed!';
+      }
+    }
+
+    const solid = CELL_FLAGS[cell & 0x3F] ? 'solid' : 'walk-through';
+    html += `<br><span style="color:var(--ink-mute)">Cell flags: ${solid}`;
+    if (cell >= 0x40) html += `, attribute bits $${(cell & 0xC0).toString(16).toUpperCase()} (visual state)`;
+    html += `</span>`;
+
+    result.innerHTML = html;
+  }
+
+  cellSel.addEventListener('change', update);
+  actionSel.addEventListener('change', update);
+  update();
+})();
+
+// Walk-into table
+(function() {
+  const table = document.getElementById('walkinto-table');
+  const rows = [
+    [0x03, 'the KEY: sets flag $58=1, animates the door open, sound 3', 'walkinto_key $1EB0'],
+    [0x31, 'the spell key: sets $4A=2 (door skips one room), then same as key', 'walkinto_spell_key $1EEA'],
+    [0x08, 'the open door: increments room-change flag $2C, clears $58', 'walkinto_open_door $1D50'],
+    [0x0B, 'TIME ×2: doubles the BCD bonus timer, +1000 panel points', '$1D57'],
+    [0x0C, 'TIME ×5: multiplies the bonus timer by 5, +1000 panel points', '$1D62'],
+    [0x0D, '+1000 panel points, doubles timer when $4E≠0 (low time)', '$1D6D'],
+    [0x0E, '+1000 panel points, doubles timer when $4E=0 (above half)', '$1D7C'],
+    [0x0F, 'spawns a type-$0B fairy at the door, +1000 panel points', '$1D8B'],
+    [0x10, 'spawns a type-$0B fairy at the door, +1000 panel points', '$1D8B'],
+    [0x12, 'treasure: 100 panel points, sound 1, cell erased', 'walkinto_score_item $1DCC'],
+    [0x13, 'treasure: 200 panel points', '$1DCC'],
+    [0x14, 'treasure: 500 panel points', '$1DCC'],
+    [0x15, 'treasure: 1000 panel points', '$1DCC'],
+    [0x16, 'treasure: 2000 panel points', '$1DCC'],
+    [0x17, 'treasure: 5000 panel points', '$1DCC'],
+    [0x18, 'treasure: 10000 panel points', '$1DCC'],
+    [0x19, 'treasure: 20000 panel points', '$1DCC'],
+    [0x22, 'treasure: 50000 panel points', '$1DCC'],
+    [0x23, 'EXTRA LIFE: lives $3F++ (capped at 5), sound 13, +1000', '$1DF7'],
+    [0x24, 'FIRE: fills first empty stock socket with power 0, +1000', '$1E0F'],
+    [0x25, 'BIG FIRE: fills first empty socket with power 4, +1000', '$1E32'],
+    [0x26, 'upgrades first power-0 socket to power 4, +1000', '$1E55'],
+    [0x27, 'FIRE GROWS: increments stock count $41 (capped at 8), +1000', 'walkinto_fire_grows $1E76'],
+    [0x28, 'EXTRA RANGE: 500 panel points', '$1DCC'],
+    [0x29, 'EXTRA RANGE: 500 panel points', '$1DCC'],
+    [0x2A, 'DESTRUCTION: phases every active star, +1000 panel points', 'walkinto_destruction $1E8E'],
+    [0x2D, 'treasure: 100000 panel points', '$1DCC'],
+    [0x2E, 'treasure: 500 panel points', '$1DCC'],
+  ];
+  for (const [cell, effect, handler] of rows) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><code>$${cell.toString(16).toUpperCase().padStart(2,'0')}</code></td><td>${effect}</td><td><code>${handler}</code></td>`;
+    table.appendChild(tr);
+  }
+})();
+
+// Timer table
+(function() {
+  const table = document.getElementById('timer-table');
+  for (let i = 0; i < 34; i++) {
+    const lr = LEVEL_ROOM[i];
+    const level = (lr >> 4) & 0x0F;
+    const room = lr & 0x0F;
+    const name = (level === 0 && room === 0) ? 'TP/HS' : `${level}-${room}`;
+    const tb = TIME_BONUS[i];
+    const time = (tb & 0x7F) * 10000;
+    const prison = (tb & 0x80) ? 'YES' : '';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i}</td><td>${name}</td><td>${time === 0 ? '—' : time.toLocaleString()}</td><td>${prison}</td>`;
+    table.appendChild(tr);
+  }
+})();
+
+// Raster bands widget
+(function() {
+  const overlay = document.getElementById('sk-bands-overlay');
+  const info = document.getElementById('sk-band-info');
+  const img = document.getElementById('sk-bands-img');
+
+  // C64 PAL: 312 raster lines total. The visible screen starts at line ~51.
+  // Band boundaries: 40, 94, 148, 202. Map to screenshot percentages.
+  // The screenshot shows the full visible area (~284 lines from line 16 to line 300).
+  // Band boundaries as percentage of the visible height:
+  // Line 40 is above the visible area (top border). Line 94, 148, 202 are within.
+  // Visible area: lines 16-300 (284 lines). Screenshot maps to this.
+  const VISIBLE_TOP = 16, VISIBLE_BOTTOM = 300, VISIBLE_H = VISIBLE_BOTTOM - VISIBLE_TOP;
+
+  const bands = [
+    { line: 40,  name: 'Band 0', handler: 'irq_band0 $1598',
+      desc: 'Runs at raster line 40. Copies band 0 sprite table ($062E) to the VIC: 8 sprite X/Y positions, pointers, colours, enable bits. Sets $D012=94 so band 1 fires next. Covers the top panel and the top of the play area.' },
+    { line: 94,  name: 'Band 1', handler: 'irq_band1 $15A5',
+      desc: 'Runs at raster line 94. Copies band 1 sprite table ($0650) to the VIC. Sets $D012=148 so band 2 fires next. Covers the upper-middle of the play area.' },
+    { line: 148, name: 'Band 2', handler: 'irq_band2 $15B2',
+      desc: 'Runs at raster line 148. Copies band 2 sprite table ($0672) to the VIC. Sets $D012=202 so band 3 fires next. Covers the lower-middle of the play area.' },
+    { line: 202, name: 'Band 3', handler: 'irq_band3 $15BF',
+      desc: 'Runs at raster line 202. Copies band 3 sprite table ($0694) to the VIC, then does the per-frame work: band3_object_update $15D7 (rebuilds all four band tables from the object slots), music_tick $C135 (music sequencer and SFX player), panel_update $1FF3 (status panels), and increments the frame counter $2F. Sets $D012=40 to wrap to band 0. Covers the bottom of the play area and the bottom panel.' },
+  ];
+
+  function lineToPercent(line) {
+    return ((line - VISIBLE_TOP) / VISIBLE_H) * 100;
+  }
+
+  // Draw band boundary lines and clickable regions
+  bands.forEach((band, i) => {
+    const nextLine = i < bands.length - 1 ? bands[i + 1].line : 312 + bands[0].line;
+    const topPct = Math.max(0, lineToPercent(band.line));
+    const botPct = Math.min(100, lineToPercent(nextLine));
+
+    // Boundary line
+    const line = document.createElement('div');
+    line.style.cssText = `position:absolute;left:0;width:100%;height:2px;top:${topPct}%;background:#ff0;opacity:0.7;pointer-events:none`;
+    overlay.appendChild(line);
+
+    // Clickable band region
+    const region = document.createElement('div');
+    region.style.cssText = `position:absolute;left:0;width:100%;top:${topPct}%;height:${botPct - topPct}%;cursor:pointer;pointer-events:auto;transition:background 0.15s`;
+    region.addEventListener('mouseenter', () => { region.style.background = 'rgba(255,255,0,0.15)'; });
+    region.addEventListener('mouseleave', () => { region.style.background = 'transparent'; });
+    region.addEventListener('click', () => {
+      info.innerHTML = `<b>${band.name}</b> (line ${band.line}) · <code>${band.handler}</code><br>${band.desc}`;
+      // Highlight the selected band
+      overlay.querySelectorAll('div[data-band]').forEach(d => d.style.background = 'transparent');
+      region.style.background = 'rgba(255,255,0,0.25)';
+    });
+    region.dataset.band = i;
+    overlay.appendChild(region);
+
+    // Band label
+    const label = document.createElement('div');
+    label.style.cssText = `position:absolute;right:4px;top:${topPct + 0.5}%;font-family:var(--fm);font-size:10px;color:#ff0;text-shadow:0 0 3px #000;pointer-events:none`;
+    label.textContent = band.name;
+    overlay.appendChild(label);
+  });
+})();
+
+const SK_TUNES = [
+  { name: "Title / attract", regs: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0], calls: "002c0102048107a0080809800a010b410c070d400eec10801101124113081430180f,07b00a020e2c0f021102" },
+  { name: "Low-time warning", regs: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0], calls: "0058010703080441050c0760081d0a080b410c0c0f1611081241130c180f,0eb00f0e" },
+  { name: "Death tune", regs: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0], calls: "00e0013d0308044105070620087c0a080b410c070d200e600ff81108121113071420180f,00c0013a078008750e000feb" },
+  { name: "Key collected", regs: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0], calls: "0030011104210506062007b0080809780b410c090d400e800fdd1201180f,006009c80e400f2e" },
+];
+
+const SK_SFX = [
+  { name: "Spawner child", regs: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0], calls: "000b010503030441050b07a8080e0a080b410c070d400e290f06108011051241130b180f,000c010709800a070e2a0f0a,000d0109073c09000a080e2b0f0e,000e010b09800a070e2c0f12,000f010d09000a080e2d0f16,0010010f09800a070e2e0f1a,0011011109000a080e2f0f1e,0012011309800a070e300f22,0013011509000a080e310f26,0014011709800a070e320f2a,0015011909000a080e330f2e,0016011b0748080709800e340f32" },
+  { name: "Treasure collected", regs: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0], calls: "0034012803080415050907a8080e0a080b410c070d400e330f101080110812811309180f,0035013209800a070f0c,0036013c073c09000a080f08,0037014609800a070f04,0038015009000a080f00,0039015a09800a070ffc,003a016409000a080ff8,003b016e09800a070ff4,003c017809000a080ff0,003d018209800a070fec,003e018c09000a080fe8,003f01960748080709800fe4" },
+  { name: "Sound 2", regs: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0], calls: "010a03030441050907a8080e0a080b410c070d400f11108012811309180f,010809800a070f0f,0106073c09000a080f0d,010409800a070f0b,010209000a080f09,010009800a070f07,010a09000a080f11,010809800a070f0f,010609000a080f0d,010409800a070f0b,010209000a080f09,01000748080709800f07" },
+  { name: "Key collected", regs: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0], calls: "00fa01080481058a07a8080e0a080b410c070d400e5e0f1510801281138a180f,00f4010909800a070e580f17,00ee010a073c09000a080e520f19,00e8010b09800a070e4c0f1b,00e2010c09000a080e460f1d,00dc010d09800a070e400f1f,00d6010e09000a080e3a0f21,00d0010f09800a070e340f23,00ca011009000a080e2e0f25,00c4011109800a070e280f27,00be011209000a080e220f29,00b801130748080709800e1c0f2b" },
+  { name: "Sound 4", regs: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0], calls: "003301050481058d07a8080e0a080b410c070d400e330f0f10801281138c180f,006509800a070e01,0097073c09000a080ecf0f0e,00c909800a070e9d,00fb09000a080e6b,002d010609800a070e39,005f09000a080e07,009109800a070ed50f0d,00c309000a080ea3,00f509800a070e71,0027010709000a080e3f,00590748080709800e0d" },
+  { name: "Sound 5", regs: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0], calls: "009601060481050c07a8080e0a080b410c070d400e960f0310801281130c180f,002c010709800a070e2c0f04,00c2073c09000a080ec2,0058010809800a070e580f05,00ee09000a080eee,009601e709800a070e960f03,002c01e809000a080e2c0f04,00c209800a070ec2,005801e909000a080e580f05,00ee09800a070eee,0096010609000a080e960f03,002c01070748080709800e2c0f04" },
+  { name: "Sound 6", regs: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0], calls: "00d8012e03080411050a07a8080e0a080b410c070d400ed80f30108011081211130a180f,00b009800a070eb0,0088073c09000a080e88,006009800a070e60,003809000a080e38,00d809800a070ed8,00b009000a080eb0,008809800a070e88,006009000a080e60,003809800a070e38,00d809000a080ed8,00b00748080709800eb0" },
+  { name: "Sound 7", regs: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0], calls: "00d8010603080441050a07a8080e0a080b410c070d400e280f07108011041241130a180f,00b009800a070e00,0088073c09000a080ed80f06,006009800a070eb0,003809000a080e88,00d809800a070e280f07,00b009000a080e00,008809800a070ed80f06,006009000a080eb0,003809800a070e88,00d809000a080e280f07,00b00748080709800e00" },
+  { name: "Sound 8", regs: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0], calls: "001401050415050907a8080e0a080b410c070d400e9c0f18108012811308180f,0028010609800a070e380f14,003c0107073c09000a080ed40f0f,0050010809800a070e700f0b,0064010909000a080e0c0f07,0078010a09800a070ea80f02,001401c609000a080e9c0f18,002801c709800a070e380f14,003c01c809000a080ed40f0f,005001c909800a070e700f0b,006401ca09000a080e0c0f07,007801cb0748080709800ea80f02" },
+  { name: "Sound 9", regs: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0], calls: "010b03070481052907a8080e0a080b410c070d400f0c1080110712811329180f,010809800a070f0b,0105073c09000a080f0a,010209800a070f09,01ff09000a080f08,01fc09800a070f07,01f909000a080f06,01f609800a070f05,01f309000a080f04,01f009800a070f03,01ed09000a080f02,01ea0748080709800f01" },
+  { name: "Sound 10", regs: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0], calls: "00fb012f0481058e07a8080e0a080b410c070d400e690f1310801281138e180f,00f609800a070e6e,00f1073c09000a080e73,00ec09800a070e78,00e709000a080e7d,00e209800a070e82,00dd09000a080e87,00d809800a070e8c,00d309000a080e91,00ce09800a070e96,00fb09000a080e69,00f60748080709800e6e" },
+  { name: "Falling", regs: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0], calls: "011b03070441050807a8080e0a080b410c070d400e500f27108012811309180f,011909800a070f24,0117073c09000a080f21,011509800a070f1e,011309000a080f1b,011109800a070f18,010f09000a080f15,010d09800a070f12,010b09000a080f0f,010909800a070f0c,010709000a080f09,01050748080709800f06" },
+  { name: "Sound 12", regs: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0], calls: "012d0481057c07a8080e0a080b410c070d400f3410801281137c180f,013009800a070f37,0133073c09000a080f3a,013609800a070f3d,013909000a080f40,013c09800a070f43,013f09000a080f46,014209800a070f49,014509000a080f4c,014809800a070f4f,014b09000a080f52,014e0748080709800f55" },
+  { name: "Extra life", regs: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0], calls: "00d8013803080441050807a8080e0a080b410c070d400ed80f3a1080110812411308180f,00b009800a070eb0,0088073c09000a080e88,006009800a070e60,003809000a080e38,00d809800a070ed8,00b009000a080eb0,008809800a070e88,006009000a080e60,003809800a070e38,00d809000a080ed8,00b00748080709800eb0" },
+];
+
+
+// SID player using the site's SID model
+function skReplayDriver(data) {
+  const sid = new Uint8Array(25), QUIET = [4, 0, 11, 0, 18, 0, 24, 0];
+  let tune = null, i = 0, quiet = null;
+  const d = { sid, writes: [],
+    init(t) { tune = data.tunes[t]; tune.list = tune.list || tune.calls.split(','); i = 0; quiet = null; },
+    stop() { if (tune || quiet) { tune = null; quiet = QUIET; } },
+    playing() { return !!tune || !!quiet; },
+    play() {
+      let w = [];
+      if (tune) {
+        if (i === 0) for (let r = 0; r < 25; r++) w.push(r, tune.regs[r]);
+        const s = tune.list[i++];
+        if (s) for (let k = 0; k + 3 < s.length; k += 4) w.push(parseInt(s.substr(k, 2), 16), parseInt(s.substr(k + 2, 2), 16));
+        if (i >= tune.list.length) { tune = null; quiet = QUIET; }
+      } else if (quiet) { w = quiet; quiet = null; }
+      for (let k = 0; k + 1 < w.length; k += 2) sid[w[k]] = w[k + 1];
+      d.writes = w;
+    } };
+  return d;
+}
+
+(function() {
+  if (typeof C64Sid === 'undefined') {
+    document.getElementById('sk-music-player').innerHTML = '<p style="color:var(--ink-mute)">The site\'s sound chip script is missing.</p>';
+    document.getElementById('sk-sfx-player').innerHTML = '<p style="color:var(--ink-mute)">The site\'s sound chip script is missing.</p>';
+    return;
+  }
+
+  // Music player
+  C64Sid.mount(document.getElementById('sk-music-player'), {
+    driver: skReplayDriver,
+    data: { tunes: SK_TUNES },
+    tunes: SK_TUNES.map(t => t.name),
+    period: 20000,
+    message: 'Choose a tune to play.',
+  });
+
+  // SFX player
+  C64Sid.mount(document.getElementById('sk-sfx-player'), {
+    driver: skReplayDriver,
+    data: { tunes: SK_SFX },
+    tunes: SK_SFX.map(s => s.name),
+    period: 20000,
+    message: 'Choose an effect to play.',
+  });
+})();
+
+</script>

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""The sources in a game's features.md, on the About tab, link the way "Other places to love
-this game" does: the words a source opens with become the link, and a web address is never
-set out in full. Before, each address showed as a long code span."""
+"""A web address in a game's features.md, in the open questions the About tab shows, links the
+way "Other places to love this game" does: the words before it become the link, and the address
+is never set out in full. Before, each address showed as a long code span."""
 from pathlib import Path
 import re
 import sys

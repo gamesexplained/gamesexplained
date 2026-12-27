@@ -58,7 +58,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">Music: four tunes, all on the triangle wave</h2>
   <p class="lede">The player runs the game's own music routine on this page, its code and tune data taken from the listing, and plays what it writes to the SID through the site's model of the chip.</p>
   <div class="plate"><div id="pf-sid"></div>
-    <p class="cap">Each button sets the machine up as the game does when it starts that tune (<code>start_tune</code> at <code>$958E</code>), then calls <code>music_tick</code> at <code>$95D2</code> once a frame, as the main loop does. The tunes play at the PAL machine's pace, one frame per step faster than on NTSC (<code>tune_tempo</code>).</p></div>
+    <p class="cap">Each button sets the machine up as the game does when it starts that tune (<code>start_tune</code>), then calls <code>music_tick</code> once a frame, as the main loop does. The tunes play at the PAL machine's pace, one frame per step faster than on NTSC (<code>tune_tempo</code>).</p></div>
   <p>Each tune has three voices, each a list of two-byte notes from <code>$9E89</code> to <code>$A27E</code>: a length with two flags, then a pitch, the voice's frequency being the pitch byte times 64. Every voice plays the triangle wave with the same soft envelope. A note can be tied to the next, so the voice is not released between them, or be a rest. A byte with its top bit set ends a voice and names the tune to play next.</p>
   <p>Tune 0, 192 steps, plays when a game starts and again whenever Harry picks something up. It then runs on into tune 1, 128 steps, which repeats until another tune replaces it. Tune 2 plays while Harry floats back to a checkpoint and tune 3 while he rides a balloon. There is a fifth number, 4, which plays nothing: the game sets it at the moment Harry is hit.</p>
 </section>
@@ -67,7 +67,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="fig">02 · Sound effects</p>
   <h2 class="t">Sound: five effects on the third voice</h2>
   <div class="plate"><div id="pf-sfx"></div>
-    <p class="cap">Each button starts an effect with the game's <code>play_sfx</code> at <code>$9697</code> and runs <code>sfx_tick</code> at <code>$96D3</code> once a frame, as the music routine does at its end. The music is off, as when Harry is hit.</p></div>
+    <p class="cap">Each button starts an effect with the game's <code>play_sfx</code> and runs <code>sfx_tick</code> once a frame, as the music routine does at its end. The music is off, as when Harry is hit.</p></div>
   <p>The effects borrow voice 3 from the music: while one plays, <code>music_tick</code> leaves that voice alone (<code>sfx_owns_v3</code>). The jump is a sawtooth whose pitch steps up three times; the others hold one pitch, the burst balloon and the hard landing on the noise waveform. A jump cannot cut another effect short, while every other effect can.</p>
 </section>
 

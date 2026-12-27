@@ -11,15 +11,18 @@
 //     rom          the chip's 1,856 bytes, in the ROM's own order (from listing.json: romFromListing)
 //     makePort(io) the port, given io = { keys(rows), alpha(), beta(), buzz(level, T), trace }
 //     checkpoints  the logical addresses the port yields at ([0x036, ...])
-//     inputs(n, state, ram, cycles) called before stretch n with { rows: [R2, R3, R4], alpha,
-//                  beta } to set (the same object feeds the port and the machine), the machine's
+//     inputs(n, state, ram, cycles) called before stretch n with { rows: [R2, R3, R4], always,
+//                  alpha, beta } to set (the same object feeds the port and the machine; always is
+//                  the K inputs of a row wired to ground, read whatever R selects), the machine's
 //                  cells and its cycles, for a player that looks at the game. It may return
 //                  { cell: value } to write into both, to start a test where play seldom goes
-//     initial      optional: { rows, alpha, beta } held from power on, before the first checkpoint
+//     initial      optional: { rows, always, alpha, beta } held from power on, before the first checkpoint
 //                  (a test pad held at power on); inputs() changes them from the first checkpoint
 //     passes       how many checkpoints to compare (default 1000)
 //     stop()       optional: true ends the run (checked after inputs)
 //     seen         optional: a Set the machine adds each physical pc it runs to
+//     check        optional: check(port, machine) at every checkpoint, after the cells agree; a string
+//                  it returns is a difference, and the run stops on it (the screen's latches, say)
 //     trace        true: on a difference, the first straight run where the port's cycle count
 //                  parted from the machine's, from both traces of the stretch
 //   r: { ok, passes, at, cycles, diff: [{ cell, port, game }], firstRun, sleeps }
@@ -51,13 +54,13 @@ function romFromListing(ram) {
 }
 
 function lockstep(o) {
-  const state = Object.assign({ rows: [0, 0, 0], alpha: 0, beta: 0 }, o.initial || {});
+  const state = Object.assign({ rows: [0, 0, 0], always: 0, alpha: 0, beta: 0 }, o.initial || {});
   const m = new SM5A(o.rom);
-  const sync = () => { m.rows = state.rows.slice(); m.alpha = state.alpha; m.beta = state.beta; };
+  const sync = () => { m.rows = state.rows.slice(); m.always = state.always || 0; m.alpha = state.alpha; m.beta = state.beta; };
   sync();
   let ptrace = [], gtrace = [];
   const io = {
-    keys: rows => { let v = 0; for (let i = 0; i < 3; i++) if (rows >> i & 1) v |= state.rows[i]; return v & 15; },
+    keys: rows => { let v = state.always || 0; for (let i = 0; i < 3; i++) if (rows >> i & 1) v |= state.rows[i]; return v & 15; },
     alpha: () => state.alpha, beta: () => state.beta, buzz: () => {},
     trace: o.trace ? (a, T) => { if (ptrace.length < 4e5) ptrace.push([a, T]); } : null,
   };
@@ -80,6 +83,8 @@ function lockstep(o) {
     const diff = [];
     for (let c = 0; c < 0x80; c++) if ((c & 15) <= 12 && (c >> 4) <= 4 && port.M[c] !== m.ram[c]) diff.push({ cell: c, port: port.M[c], game: m.ram[c] });
     const at = logical(m.pc);
+    const extra = o.check && at === y.at && !diff.length && port.T === m.cycles ? o.check(port, m) : null;
+    if (extra) return { ok: false, passes: n, at: y.at, why: extra };
     if (at !== y.at || diff.length || port.T !== m.cycles) {
       let firstRun = null;
       if (o.trace) {

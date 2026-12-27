@@ -1,0 +1,203 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ball (Game &amp; Watch): Graphics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+:root{--lcd:#c9cdbf;--seg:#1d1f1c}
+.pp-lcd{width:100%;max-width:720px;height:auto;display:block;margin:0 auto;border-radius:6px}
+.pp-lcd-bg{fill:var(--lcd)}
+.pp-seg-on{fill:var(--seg);opacity:.92}
+.pp-seg-off{fill:var(--seg);opacity:.07}
+.pp-seg-mark{fill:var(--coral);opacity:1}
+.pp-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.photo{display:block;width:100%;height:auto;border-radius:6px}
+.pp-frame{grid-template-columns:3fr 2fr;align-items:start}
+@media (max-width:760px){.pp-two,.pp-frame{grid-template-columns:1fr}:root{--gx:16px}}
+.pp-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.pp-bar button{font-size:14px;padding:5px 12px}
+.pp-bar input[type=range]{flex:1;min-width:140px}
+.pp-mono{font-family:var(--fm);font-size:13px;color:var(--ink-soft)}
+.pp-read,.pp-tab,.pp-cells{border-collapse:collapse;margin-top:12px;font-size:14px}
+.pp-read th,.pp-read td,.pp-tab th,.pp-tab td{padding:4px 10px;border-bottom:1px solid var(--line-soft);text-align:left;vertical-align:top}
+.pp-read th,.pp-tab th{color:var(--ink-mute);font-weight:700}
+.pp-read td{font-family:var(--fm);font-size:13px}
+.pp-cells th,.pp-cells td{padding:2px 6px;text-align:center;font-family:var(--fm);font-size:13px}
+.pp-bit{cursor:pointer;color:var(--ink-mute);border:1px solid var(--line-soft)}
+.pp-bit.on{background:var(--ink);color:var(--surface)}
+.pp-bit.hit{outline:2px solid var(--coral)}
+.pp-na{background:var(--surface-2)}
+#curve{width:100%;height:auto;margin-top:10px}
+.pp-sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.pp-sheet figure{margin:0}
+.pp-sheet figcaption{font-size:13px;color:var(--ink-soft);margin-top:4px}
+
+@media (max-width:600px){.pp-read{display:block;overflow-x:auto}}
+
+.pp-bar button[aria-pressed="true"]{background:var(--btn-on-bg);color:var(--btn-on-ink);border-color:var(--btn-on-line)}
+.pp-three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:760px){.pp-three{grid-template-columns:1fr}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1980 · Nintendo</p>
+  <h1>Ball: Graphics</h1>
+  <p class="sub">Every shape the juggler and the balls are drawn with: 38 shapes in the liquid crystal, each one switched on or off by one bit of the chip's memory.</p>
+</header>
+<main class="wrap">
+
+<section id="juggler">
+  <p class="fig">01 · The juggler</p>
+  <h2 class="t">The juggler is four shapes, and each pose moves both arms at once</h2>
+  <div class="plate">
+    <div class="pp-sheet" id="poses"></div>
+    <p class="cap">Drawn from the cells the way <code>draw_pose</code> sets them for each value of <code>juggler_pose</code>. The head, body and arms are one shape, lit in every pose. Each pose is one more shape with both hands in it, and the feet are two shapes of their own.</p>
+  </div>
+  <p>Because both hands are in one shape, the juggler can never have his left hand out and his right hand in the middle. The three poses are the only places his hands can be, and each pose reaches exactly two ends of the paths.</p>
+</section>
+
+<section id="paths">
+  <p class="fig">02 · The balls</p>
+  <h2 class="t">30 places for the balls, on three paths</h2>
+  <div class="plate">
+    <div id="path-screen"></div>
+    <div class="pp-bar"><button type="button" data-arc="inner">inner path</button><button type="button" data-arc="middle" aria-pressed="true">middle path</button><button type="button" data-arc="outer">outer path</button>
+      <label class="pp-mono" for="place">place</label><input id="place" type="range" min="0" max="11" value="1"><span id="place-out" class="pp-mono"></span></div>
+    <p class="cap">The ball's segment for each place, as the drawing's ladders give it (<code>draw_body</code>, <code>middle_high</code>, <code>outer_high</code> and the ladders after them). Place 0 and the place past the right hand are the CRUSH pictures.</p>
+  </div>
+  <p>The inner path has 8 places, the middle 10 and the outer 12. Each is a ball-shaped segment, and no two balls ever share one, so all three balls can be drawn at once.</p>
+</section>
+
+<section id="crush">
+  <p class="fig">03 · The end</p>
+  <h2 class="t">One CRUSH! for each side</h2>
+  <div class="plate"><div class="pp-two"><div id="crush-l"></div><div id="crush-r"></div></div>
+    <p class="cap">Left: a ball dropped on the left. Right: a ball dropped on the right. Each picture is one segment: the word, the broken ball and its pieces together.</p></div>
+  <p>All three paths share the same two CRUSH pictures, so the screen does not show which ball fell, only on which side.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script>
+/* port/screen.js */
+// Ball's screen for the pages: MAME's outlines of the unit's 66 segments (scaled from its picture
+// of the LCD), each named o.b.h as the chip's latches are (latch, bit, common), and what each one
+// shows, from the drawing's ladders (draw_balls, draw_pose).
+//   const scr = ballScreen(holder, opts)   an <svg> in holder; scr.show(lit, mark) lights the names in
+//                                          lit (the others faint) and marks those in mark
+//   BALL_SEG.what[name]                    what the segment shows, in words
+//   BALL_PLACES.outer[n], .middle[n], .inner[n]   the segment of a ball at place n (0 and the right
+//                                          end are the CRUSH segments)
+const BALL_SEG = {"w":817,"h":528,"seg":{"0.1.1":"M564 54l-4 0l-1 1c-2 2-2 2 0 3c0 0 1 1 2 2c2 1 3 2 6 2c2 0 2 0 3-1c3-2 5-4 5-5c0 0 0-1-1-1c0-1 0-1-3-1c-1 0-4 0-7 0z","1.1.1":"M616 55c-1 1-1 2-1 2c0 0 4 4 6 4c1 1 4 1 5 0c1 0 6-4 6-5c0 0 0-1-1-1c0-1-1-1-7-1l-7 0z","2.1.1":"M675 54c-1 1-3 2-3 3c0 0 0 0 0 1c1 0 2 1 3 2c2 2 3 2 6 2l2 0l2-1c4-3 5-5 3-6c0-1-1-1-6-1c-3 0-7 0-7 0z","3.1.1":"M733 54c-1 1-2 1-3 2c-1 0-1 1-1 1c0 0 2 2 4 4l2 1l2 0l3 0l2-2c3-2 4-3 4-4c0 0 0-1-1-1l-1-1l-5 0c-3 0-6 0-6 0z","0.0.1":"M574 60c-3 3-4 3-4 4c0 1 0 2 0 3c0 1 0 3-1 4l0 4l1 1c0 1 1 1 2 1c0 1 0 1 1 0c3-2 4-3 4-8c1-1 1-3 1-4c0-2 1-3 1-4c0-2 0-2-1-2c0-1-1-1-1-1c0 0-1 1-2 2z","1.0.1":"M634 59c-1 0-2 0-3 1c-3 3-3 3-3 4c-1 2-1 6-2 8c0 2 0 3 0 3c0 0 1 1 2 2c1 1 1 1 4-1c1-2 2-2 2-4c0-1 0-2 0-3c0 0 1-1 1-1c0-1 0-2 0-3c1-4 1-5 0-6c0-1-1-1-1 0z","2.0.1":"M688 60c-3 3-3 3-4 5c0 1 0 7-1 9c0 1 0 1 1 2c1 1 2 2 2 2c1 0 3-2 4-3c0-1 1-2 1-4c0-1 1-2 1-3c0-1 0-3 0-4c0 0 1-1 1-2c0-1 0-2-1-3c-1-1-2-1-4 1z","3.0.1":"M747 59c-1 1-2 2-3 3l-2 2l-1 2c0 1 0 3 0 3c0 0 0 1-1 2c0 2 0 3 0 3c0 1 3 4 3 4c1 0 2-1 3-2c2-2 2-2 2-4c0-1 1-4 1-6c0-3 1-5 1-6c0 0-1-2-2-2c0 0-1 1-1 1z","0.1.0":"M554 60c0 1-1 1-1 2c0 0 0 2 0 4c-2 9-2 9-1 10c0 1 1 2 2 2c0 0 1-1 4-3c0-1 1-2 1-2c0-1 2-8 2-9c0-1-2-2-4-3c-2-1-2-1-3-1z","1.1.0":"M611 60c0 1 0 1-1 6c-1 6-2 8-2 9c0 1 2 3 3 3c0 0 4-3 4-4c1-1 2-4 2-10l1-1l-2-1c-3-2-4-3-5-2z","2.1.0":"M668 60c0 0 0 0 0 1c0 0-2 7-2 11c-1 1-1 3-1 3c0 1 2 3 3 3c1 0 4-3 5-4c0-1 2-8 2-10c0-1-1-1-3-2c-2-2-3-2-4-2z","3.1.0":"M725 61c-1 0-1 0-2 6c0 5 0 5-1 7l0 2l1 1c1 1 2 1 2 1c0 0 3-2 4-3c1-1 1-2 2-7c0-3 1-4 0-5c0 0-4-3-4-3c-1 0-1 0-2 1z","8.3.1":"M382 70c-3 1-7 2-9 4c-2 2-3 5-3 9c0 3 0 5 1 8c1 3 3 4 6 6c2 1 3 1 7 1c3 1 6 0 8-1c4-3 7-10 6-16c0-2-2-6-2-6c-3-3-9-5-14-5z","8.2.1":"M438 70c-2 0-4 1-6 3c-2 1-2 1-3 3c-2 3-3 8-2 11c0 2 1 5 2 7c2 2 6 4 9 4c2 1 5 1 7 0c2 0 5-2 6-3c1-1 3-4 4-7c1-4 0-6-1-10c-1-3-1-4-3-5c-3-2-8-3-13-3z","0.2.1":"M564 76l-3 0l-2 2c-3 2-3 2-1 4c1 1 1 1 3 2c1 0 2 0 3 0c2 0 2-1 5-3c1-1 1-2 0-4c-1 0-2-1-2-1c0 0-1 0-3 0z","1.2.1":"M618 76c-1 1-5 4-5 5c0 0 3 2 3 3c1 0 3 0 4 0l2 0l2-1c2-2 3-3 3-4c0 0-1-1-1-2l-1-1l-3 0c-2 0-4 0-4 0z","2.2.1":"M673 78c-1 1-2 2-3 2c0 1 1 2 2 3c1 1 1 1 4 1l3 0l2-1c2-2 3-3 3-4c0 0-1-1-1-2l-1-1l-4 0l-3 0z","3.2.1":"M732 77c-1 0-4 3-4 4c0 0 0 1 1 2c1 1 1 1 3 1c4 0 4 0 6-2c3-2 3-3 2-5l-2-1l-3 0c-1 0-3 0-3 1z","0.3.1":"M569 83c-2 2-2 2-2 4c0 1-1 2-1 3c0 4-1 7-1 8c0 1 2 5 3 6c0 1 1 2 1 2c2 0 3-2 3-6c1-3 2-8 2-9c0-2 1-4 1-6c0-1 0-1-1-2c-2-2-2-2-5 0z","1.3.1":"M627 83c-3 2-3 2-3 3c0 1 0 2 0 3c-2 9-2 9 0 14c2 3 2 3 4 2c1-1 1-2 1-5c0-1 1-3 1-4c1-5 1-7 1-9l1-3l-1-1c-2-2-2-2-4 0z","2.3.1":"M685 82c-1 0-2 1-2 2l-2 1l0 3c-2 7-2 8-2 9c0 2 1 2 2 5c0 2 1 3 1 4c1 0 2 0 3-1c1-1 1-2 2-7c0-1 0-3 1-5c1-6 1-8 1-9c-1-1-2-2-3-2c0 0-1 0-1 0z","3.3.1":"M741 83c-2 1-3 2-3 3c-1 4-2 10-2 11c0 2 0 2 2 6c2 3 2 3 3 3c1-1 2-3 3-6c0-1 0-4 1-6c0-4 1-9 1-9c0-1 0-1-1-2c-1-1-2-1-4 0z","0.2.0":"M554 83c-1 0-2 1-3 2l-2 1l-1 5c-1 6-1 7-1 8c0 1 2 4 2 4c1 0 4-3 5-4c1-1 1-3 3-12c0-2 0-2-1-3c0 0-1-1-1-1c-1-1-1-1-1 0z","2.2.0":"M666 84c-3 3-3 2-4 9c0 2-1 4-1 5c0 1 0 1 1 2c0 2 1 3 1 3c1 0 3-2 5-3c1-1 1-1 2-9c1-5 1-5 0-7c-2-2-2-2-4 0z","1.2.0":"M609 84c-2 1-3 2-3 2c0 1 0 2-1 10c-1 3-1 4 0 5c0 2 1 2 2 2c1 0 4-4 5-5c0-1 0-2 0-3c0-1 1-3 1-5c1-4 1-5 0-6c0 0-2-2-2-2c0 0-1 1-2 2z","3.2.0":"M725 83c0 0-1 1-3 2l-2 2l0 1c0 2-1 4-2 9c0 2 0 2 1 3c0 2 1 3 1 3c1 0 3-2 5-4c1-1 1 0 2-6c0-1 0-2 0-3c0 0 1-2 1-3l0-2l-1-1c-1-1-1-2-2-1z","7.0.1":"M324 91c-3 1-5 1-6 2c-4 2-5 3-6 8c-2 4-1 8 1 12c1 2 3 4 5 5c2 1 4 2 7 2c4 0 8-2 10-4c5-4 6-13 3-18c-2-3-3-4-6-5c-2-1-7-2-8-2z","8.2.0":"M496 92c-6 1-8 3-10 7c-1 3-1 5-1 7c1 5 2 9 5 11c3 2 6 3 10 3c2 0 5-1 7-2c4-1 5-4 7-9c0-2 0-6-1-8c0-3-2-5-3-6c-3-2-6-3-10-4c-2 0-2 0-4 1z","0.3.0":"M558 100c-2 1-5 4-6 5c0 1 0 1 0 2c1 1 2 1 7 1c4 0 6 0 6-1c0 0 0-1 0-1c0-2 0-2-1-4l-1-2l-2 0c-2 0-3 0-3 0z","1.3.0":"M616 100c-1 0-3 1-5 4c-2 2-2 2-2 2c1 2 1 2 7 2c4 0 6 0 6-1c1 0 0-5-2-7c0 0-2 0-4 0z","2.3.0":"M672 100c-1 1-2 2-5 5c-1 1-1 2 0 2c0 1 1 1 6 1l6 0l0-1c1-1 0-2-1-4c-1-3-1-3-3-3c-1 0-2 0-3 0z","3.3.0":"M729 101c-1 0-5 4-6 4c0 1 0 2 1 2c1 1 1 1 6 1c5 0 6 0 6-1c1 0 1-2 0-4c-1-2-2-3-2-3c-1 0-4 0-5 1z","7.0.0":"M382 122c-1 0-4 1-6 2c-3 1-3 2-5 6c-1 3-1 8 1 12c1 3 2 5 6 6c2 1 3 2 6 2c2 0 3 0 5 0c2-1 5-2 6-3c3-4 5-10 3-16c0-2-2-5-3-6c-1-1-4-2-5-3c-2 0-6-1-8 0z","8.3.0":"M436 122c-2 0-4 1-6 3c-4 2-5 9-4 15c1 5 4 7 9 9c1 1 2 1 5 1c5 0 5 0 8-2c3-2 5-5 6-9c1-4 0-7-1-10c-1-3-3-5-6-6c-3-1-7-2-11-1z","7.3.1":"M278 128c-4 1-5 1-7 3c-2 2-3 4-3 7c-1 4-1 6 1 10c1 4 3 6 7 7c2 1 3 1 5 1c3 0 6 0 8-2c1 0 2-1 3-2c2-2 2-3 3-5c1-2 1-2 1-6l0-4l-1-2c-2-4-4-5-8-6c-3-2-6-2-9-1z","4.3.0":"M539 128c-2 1-4 2-6 3c-2 2-3 3-4 6c-1 6 1 14 5 17c1 1 5 2 7 2c4 1 8 0 11-2c3-2 6-8 6-13c0-3-2-8-4-9c-3-3-9-5-15-4z","7.2.1":"M330 146c-2 0-6 2-8 3c0 1-2 3-2 4c-1 4-2 8 0 12c1 4 3 6 7 7c2 2 4 2 7 2c3 0 5-1 7-2c2-1 3-3 5-5c1-4 2-9 1-13c-1-2-2-4-3-5c-1-1-5-3-6-3c0 0-1 0-1 0c-2-1-5-1-7 0z","8.0.0":"M488 146c-2 0-5 2-7 3c-2 2-4 6-4 11c0 3 1 5 2 7c1 3 3 4 6 6c3 1 3 1 6 1c6 0 10-2 12-5c2-3 3-7 3-10c-1-5-2-8-4-10c-4-3-9-4-14-3z","7.1.1":"M384 171c-3 1-6 2-8 4c-3 2-4 8-4 13c1 2 1 4 3 6c1 2 2 4 6 5c3 1 7 1 9 0c3 0 5-1 7-3c1-1 3-5 3-7c1-2 1-6 0-7c0-2-1-5-2-6c-1-2-4-4-8-4c-1-1-5-1-7-1z","8.1.0":"M435 171c-3 1-6 3-8 4c-2 2-3 7-3 11c0 3 1 8 4 10c1 1 4 3 6 3c5 2 11 0 14-2c3-4 5-11 4-16c-1-3-2-5-3-6c-3-2-7-4-11-4c-1 0-3 0-3 0z","7.3.0":"M247 180c-2 1-6 2-7 4c-1 0-3 3-3 6c-1 2-1 6 0 8c0 3 2 5 3 6c2 3 8 5 13 4c3 0 6-2 7-3c1-1 3-4 4-7c1-5-1-13-4-15c-1-1-5-3-7-3c-1 0-5 0-6 0z","4.3.1":"M571 181c-2 0-5 1-7 3c-3 2-5 8-4 14c1 2 2 6 3 7c3 2 6 3 9 4c4 0 9-1 12-3c1-1 3-3 3-5c1-3 2-9 1-11c-1-2-2-5-3-6c-1-1-5-3-7-3c-1 0-5-1-7 0z","7.2.0":"M294 188c-2 0-7 3-8 4c-1 1-2 4-2 6c-1 4-1 8 1 12c2 4 7 6 13 6c3 0 3 0 5 0c3-1 4-2 5-4c2-2 3-5 4-9c0-3-1-5-2-9c-1-2-1-2-3-3c-3-3-7-3-13-3z","8.0.1":"M524 189c-3 0-5 1-7 3c-4 2-5 9-4 15c1 2 1 3 3 5c1 1 1 2 3 3c3 1 5 2 8 2c3 0 5-1 8-2c2-1 3-3 5-5c1-4 2-9 1-12c-1-3-3-6-4-7c-2-1-4-2-5-2c-3-1-7-1-8 0z","7.1.0":"M343 200c-2 0-3 0-5 1c-3 1-5 3-6 6c-3 5-2 11 1 16c1 2 4 4 7 4c4 1 7 1 12 0c2-1 5-5 6-9c1-2 1-7 0-9c-1-3-2-5-3-6c-2-2-5-3-8-3c-1 0-1 0-2 0c0 0-1 0-2 0z","8.1.1":"M478 200c-1 0-2 0-2 0c-2 1-5 2-6 3c-2 2-4 5-4 8c-1 4 0 8 2 11c1 3 2 3 4 4c4 2 5 2 9 2c3 0 5 0 7-2c2-1 2-1 3-3c4-5 4-12 1-17c-1-2-1-2-2-3c-2-1-3-2-5-3c-2 0-6 0-7 0z","6.2.1":"M236 237c-3 1-7 2-8 4c-2 1-3 4-3 7c-1 2-1 6 0 8c1 2 3 5 4 6c2 2 5 3 9 3c3 0 5 0 8-1c3-2 4-4 6-8c1-2 1-2 1-5c0-4 0-5-2-8c-2-4-9-7-15-6z","4.0.0":"M583 238c-3 0-7 2-8 3c-1 1-2 4-3 6c-1 3-1 7 0 9c1 4 3 6 5 8c3 1 5 2 8 2c3 0 3 0 5-1c2 0 3-1 4-1c2-1 2-2 3-3c1-1 2-3 2-4c1-1 1-2 1-5c0-5 0-6-2-9c-1-1-1-2-3-3c-2-1-2-1-4-2c-3-1-6-1-8 0z","6.1.1":"M278 242c-2 1-6 3-8 4c-1 1-1 3-2 5c-1 2-1 2-1 5c0 3 0 4 2 7c1 3 3 5 6 7c4 1 9 1 13-1c2-1 4-2 6-5c2-5 2-10 0-15c-1-3-2-4-5-5c-3-2-7-2-11-2z","4.1.0":"M539 243c-4 1-7 3-8 5c-1 2-3 6-3 8c0 4 2 8 3 10c3 4 10 6 16 5c2-1 5-2 6-3c1-1 3-3 3-4c0 0 0 0 0-1c1-2 2-7 1-10c0-1-1-3-1-4c-1-2-2-2-3-3c-3-2-6-3-10-3c-2 0-3 0-4 0z","6.0.1":"M322 247c-8 2-10 5-11 13c-1 1 0 5 1 7c0 1 1 2 2 3c1 2 1 2 3 3c2 2 4 2 8 2c6 0 10-2 12-7c3-5 3-10 0-15c-1-2-1-3-4-4c-2-2-4-2-7-2c-2 0-4 0-4 0z","4.2.0":"M496 247c-3 1-4 2-6 3c-2 1-2 1-3 4c-2 3-2 5-2 8c0 3 1 4 2 7c1 2 2 3 4 4c2 2 5 2 7 2c4 1 6 0 9-1c3-2 4-4 6-8c1-2 1-2 1-5c0-2-1-3-1-5c-1-2-2-4-3-5c-1-1-4-3-7-4c-1 0-6 0-7 0z","6.2.0":"M235 297c-3 1-6 2-8 4c-1 1-2 3-2 6c-1 2-1 3 0 5c0 4 1 7 4 10c2 2 3 2 4 3c1 0 2 0 2 0c1 1 5 1 7 0c3 0 5-1 7-4c3-3 4-6 4-11c0-3 0-4-1-5c0-2 0-2-2-4c-3-3-9-5-15-4z","4.0.1":"M583 297c-5 1-8 3-10 6c-2 6-2 11 0 16c2 4 6 6 11 7c2 0 3 0 5-1c4 0 6-2 8-3c3-5 4-12 2-18c-1-3-2-4-5-5c-3-1-9-2-11-2z","6.1.0":"M278 298c-4 1-7 2-8 5c-2 3-3 8-3 11c1 4 4 8 6 10c1 1 4 2 6 2c2 1 6 0 9-1c1 0 2-1 3-2c3-3 5-8 5-13c-1-4-2-7-4-9c-4-3-9-4-14-3z","6.0.0":"M320 298c-2 0-7 2-8 3c-1 3-3 6-3 10c0 4 2 9 5 12c1 2 1 2 3 2c3 1 7 1 9 1c3 0 6-2 7-3c1-1 3-4 3-6c2-4 2-8 0-12c0-2-1-3-4-5c-3-2-8-3-12-2z","4.2.1":"M498 298c-3 1-5 2-7 3c-1 1-2 2-2 3c-2 3-2 5-2 9c0 4 1 7 4 10c1 1 3 2 6 3c3 1 9 1 12-1c2-1 4-3 5-5c2-5 2-9 1-13c-1-4-2-5-4-6c-2-1-4-2-6-3c-2 0-6 0-7 0z","4.1.1":"M539 298c-2 1-5 3-7 4c-1 2-3 4-3 7c-1 2 0 6 0 8c2 4 3 6 7 8c4 2 10 2 15 0c1 0 2-1 3-2c2-2 2-3 3-7c1-2 1-3 0-5c0-3 0-5-2-7c-1-2-1-2-3-4c-1 0-2-1-2-1c-4-1-8-1-11-1z","5.0.0":"M263 324c0 1 0 1 0 2c0 0 1 1 2 2c2 2 3 3 3 5c1 3 4 8 6 10c2 1 4 3 4 3c1 0 3 2 3 3c0 0 0 2 1 4c0 4 1 8 2 13c0 2 0 4 0 5c1 1 1 2 1 3c0 2 1 3 2 4c1 1 1 1 3 1c3 0 5-1 5-4c1-1 1-2 0-6c0-1 0-4-1-5c0-2 0-4 0-5c-1-1-1-3-1-4c0-3-1-4-1-7c-1-3-1-5 0-8c1-2 1-4 2-5c0-1 0-2 1-3c2-4 3-5 2-6c0 0-1 0-1 0c-1 0-3 1-5 2c-1 2-5 3-7 4c-2 0-5-1-7-1c-1-1-4-2-6-4c-1-1-2-2-3-2c-1 0-2-1-2-2c-1 0-1 0-2 0c0 0 0 0-1 1zM558 325c0 0-2 1-3 2c-2 2-7 4-9 5c-1 0-5 0-7 0c-1 0-3-1-6-3c-4-3-5-4-5-2c-1 1-1 2 1 6c1 1 1 2 2 3c0 1 0 3 1 5l1 3l0 3c-1 2-1 4-1 5c-1 3-2 13-2 14c0 1-1 2-1 4c-1 4-1 5 0 7c2 4 6 4 9 2c1-1 1-3 2-7c0-2 1-4 1-5c0-1 0-2 0-3c0 0 0-1 1-2c0-1 0-2 0-3c0-3 1-7 2-10c0-1 1-2 3-3c2-1 4-3 6-4c0-1 1-2 1-3c1-2 2-3 2-5c1-2 1-3 3-4c2-2 3-3 3-4c0-2-2-3-4-1z","5.3.0":"M408 274c-1 1-4 3-6 5c-1 2-2 5-2 7c-1 2-1 6 1 10c0 1 0 1 0 2c0 0-3 1-3 1c-1 0-6 3-9 5c-4 2-9 8-12 12c-1 1-2 1-2-1c-1-1-1-1-2-1c0 0-1 0-2 0c-1 0-1 1-2 2c-3 6-3 19 0 26c0 1 1 2 3 3c1 0 2-1 3-2c0-1 1-2 1-2c1 0 1 1 2 2c2 3 6 8 9 10c1 0 2 1 2 1c0 0 1 1 2 2c4 2 8 3 12 4c3 1 4 1 3 5c0 4 0 4-4 6c-5 2-7 3-10 5c-3 3-5 6-7 10c-2 5-3 13-2 19c2 7 6 13 12 17c4 3 6 4 12 5c2 1 3 1 5 1c5 0 7-1 10-2c3-1 4-2 6-3c6-4 8-7 11-13c2-4 2-7 2-12c1-3 0-6-1-9c-1-4-2-6-4-9c-4-4-8-7-13-9c-1-1-3-1-3-1c-1 0-1-1-2-1c0-1 0-1 0-4c0-3 0-3 0-4c1 0 1-1 2-1c5 0 13-4 17-8c4-2 8-7 9-9c0 0 1-1 1-1c1-1 2-1 2 0c0 1 1 2 3 2c1 1 3-1 4-4c1-3 1-4 1-10c0-5 0-9-1-12c-1-1-1-2-1-2c0-1 0-1 0-1c-1 0-4-1-5-1c0 0 0 0 0 1c-1 1-1 2-2 2c0 0 0 0-3-3c-1-2-3-4-4-6c-4-4-9-7-15-9c-1 0-2-1-3-1l0-1l1-2c1-3 1-3 1-6c0-3 0-4-1-6c-1-4-3-6-7-8c0-1-1-1-4-1c-2 0-4 0-5 0zM397 309c0 0 0 1 0 1c0 2 1 2 2 3c2 1 3 1 5 0c2-1 2-1 3 0c1 1 0 3-1 5c0 2-1 2-2 3c0 0-1 1-1 1c0 0-1 0-1 0c-2 1-4 1-6 0c-2-1-3-3-4-4c-1-2 0-6 1-7c0-1 1-1 1-2c1-1 2-1 3 0zM430 309c1 2 2 4 2 6c0 1-1 3-2 5c-1 1-2 1-4 2c-2 0-2 0-4 0c-1 0-2-1-2-1c-1 0-3-3-3-4c-1-2 0-5 1-5c0 0 1 0 1 0c1 1 3 2 5 2c1 0 3-2 3-2c0-1 1-1 1-2c0 0 0-1 1-1c0 0 0 0 1 0zM369 373c-2 1-5 1-7 1c-2 1-4 1-5 1c-2 0-4 1-5 1c-6 1-8 1-10 1c-1 0-3 1-5 1c-3 0-5 1-6 1c-2 0-3 0-4 0c-1 1-2 1-9 2c-1 0-4 0-6 1c-3 0-5 1-6 1c-4 3-3 8 0 11c2 1 3 1 10 0c1 0 4 0 6-1c2 0 4 0 5-1c1 0 3 0 5 0c2 0 3-1 4-1c1 0 9-1 14-2c1 0 3 0 4-1c1 0 3 0 4 0c0 0 2 0 3 0c2-1 4-1 8-2c5 0 7-1 7-1c1 0 3-2 4-4c1-3-1-6-4-8c-1 0-3 0-7 0zM449 373c-2 1-4 2-4 4c-1 3 0 6 1 8c1 0 1 1 2 1c0 0 4 1 7 1c3 0 5 1 13 2c2 0 3 0 4 1c2 0 4 0 6 0c2 1 5 1 6 1c1 0 2 1 3 1c1 0 2 0 3 0c0 0 2 0 3 0c5 1 6 2 10 2c2 0 5 1 7 1c5 1 7 1 9-1c1-2 2-3 2-5c0-2-1-4-3-5c-1-1-2-1-10-2c-3-1-6-1-7-2c-1 0-1 0-5 0c-1 0-3-1-4-1c-1 0-3 0-5-1c-3 0-7-1-8-1c-1 0-3 0-4-1c-3 0-8-1-13-2c-6 0-11-1-12-1c0 0 0 0-1 0z","5.2.0":"M304 321c-1 1-1 1-1 2c0 1 1 2 1 3c1 1 1 2 1 3c0 0 0 1 0 2c1 1 1 2 1 3c-1 3 0 5 1 8c2 3 2 4 2 5c0 1-2 7-6 20c-1 3-1 4-1 5c0 2 0 2 0 3c1 2 2 2 4 2c1 0 2 0 3 0c1-1 2-2 3-3c0 0 1-4 3-9c4-12 5-16 6-16c0-1 1-1 2-2c3-2 5-4 6-7c1-1 2-3 4-5c1-1 2-2 2-3c1-1 0-3-1-3c0 0-1 0-3 1c-3 2-5 2-9 2c-5-1-8-2-13-8c-2-2-4-4-4-4c0 0-1 1-1 1zM602 326c0 0-2 1-3 2c-4 4-7 5-10 6c-2 0-3 0-6 0c-2-1-4-2-7-5c-2-2-4-3-4-3c-1 0-2 1-3 2c0 1 0 2 1 3c2 4 2 4 1 9c0 0 0 2 0 4l0 3l-1 1c0 0-2 3-3 5c-2 2-4 5-5 6c-1 1-2 2-2 2c0 0-1 2-2 3c-4 5-6 7-8 10c-5 6-9 12-10 13c0 1 0 3 1 4c2 3 4 4 6 3c1 0 2 0 4-2c1-1 2-3 2-3c0-1 1-3 3-4c1-2 3-5 4-6c1-1 2-2 3-3c0-1 1-2 2-3c1-1 2-2 2-3c1-1 2-2 3-3c1-2 4-5 7-9c0 0 1-2 2-2c0-1 1-3 3-4c2-3 3-3 7-5c5-1 8-4 10-7c0-1 1-2 1-2c2-2 2-2 3-4c0-1 1-3 1-4c1-1 2-2 2-2c0-2-1-3-2-3c0 0-1 1-2 1zM331 408c0 0-2 0-2 1c-4 2-6 6-5 11c0 1-1 1 10 6c2 2 4 3 6 4c1 0 4 2 6 3c1 1 4 2 6 3c1 0 2 1 3 1c2 0 5-2 6-5c3-7 4-9 6-10c1 0 2-1 5-1c4 0 5 0 6-2c2-1 2-2 2-3c0-2 0-3-2-4c-1-1-1-1-2-1c-2-1-11-1-12 0c-3 0-4 2-7 8c-1 2-3 4-3 5c-3 3-6 1-9-4c-1-2-2-4-3-5c-1-3-1-4-3-6c-2-1-5-2-8-1z","5.0.1":"M517 323c-1 1-2 2-3 3c-2 3-6 5-9 6c-2 0-7 0-9 0c-1-1-2-1-3-2c-2-1-3-1-4 0c0 0 0 2 0 3c1 1 2 2 3 3c1 2 2 4 3 5c1 3 4 5 6 7c2 1 2 1 3 2c0 1 2 5 6 18c1 4 2 7 3 8c1 1 2 2 5 2c2 0 2 0 3-1c1 0 1-1 1-2c1-1 1-2 1-2c0 0-1-5-3-10c-2-5-4-10-4-12c-1-3-1-3-1-5c0 0 1-1 1-2c2-3 3-5 3-9c0-1 0-3 0-3c0-1 1-2 1-3c0-1 0-2 0-3c1-1 1-3 1-4c0 0-1-1-2-1c0 0-1 1-2 2zM220 325c-1 1-1 2-1 2c0 0 0 1 1 1c0 1 2 3 2 5c1 1 1 2 2 3c1 1 1 2 2 3c1 3 5 6 10 7c4 2 5 2 7 5c3 4 6 8 8 10c0 0 1 2 2 3c2 3 7 9 8 11c1 0 1 1 2 2c1 1 2 2 4 5c4 5 7 9 8 10c2 1 5 1 7 0c1-2 2-3 2-5c0-1-1-2-2-3c0-1-1-2-1-3c-1 0-2-2-4-4c-1-1-2-3-3-4c0 0-1-1-2-2c0-1-1-2-2-3c0-1-2-2-3-4c-1-1-2-3-3-4c-1-2-2-3-3-4c0-1-1-1-1-1c0-1-1-1-1-2c-1-1-2-3-3-4c-3-3-3-4-3-5c1-2 1-5 0-6c0-1 0-3 0-4c0-2 0-2 1-4c1-1 1-2 1-2c0-1-2-3-3-3c0 0-1 2-3 3c-3 3-5 4-8 5c-2 0-3 0-6 0c-3-1-5-3-9-5c-1-1-2-2-2-2c-1 0-1-1-1-1c0 0-2-1-2-1c0 0-1 1-1 1zM488 408c-3 1-5 3-7 8c-2 5-4 8-5 9c-1 1-3 1-4 0c-1 0-3-2-3-3c-1-3-3-6-4-8c-2-3-4-3-12-4c-4 0-4 0-6 1c-1 1-3 2-3 3c0 1 0 2 0 3c0 2 1 3 3 4c1 1 1 1 5 1c4 0 4 0 6 1c1 1 3 4 4 7c0 2 1 3 2 4c0 1 2 3 4 3c1 1 1 1 4-1c2-1 4-2 5-3c1 0 3-1 3-1c1-1 2-1 4-2c1-1 3-2 5-3c1-1 5-2 7-3c2-2 4-3 4-3c1 0 0-5-1-7c0-2-3-5-5-5c-2-1-4-1-6-1z","5.1.1":"M192 314c-2 0-5 3-5 3c0 1 0 2 4 9c5 12 8 17 9 18c0 1 0 1 1 1c1-1 4-3 4-4c0 0-2-6-4-10c0-1-1-3-1-4c-1-2-2-3-3-6c0-1-1-3-1-3c-2-5-2-5-4-4zM184 334c-2 1-3 2-3 3c0 0 1 3 2 5c1 3 2 3 0 4c-1 2-2 1-3-2c-2-3-3-5-4-4c-1 0-4 3-4 3c0 0 0 1 2 6c3 5 4 8 6 12c1 1 2 3 3 4c0 1 1 2 1 2c0 0 5-3 5-4c0 0-1-2-1-3c-1-2-2-4-3-5l0-1l1-1c1-1 2-1 3 0c0 1 1 3 2 4c1 2 2 4 2 4c0 0 5-3 5-4c0 0-1-4-2-5c0 0 0 0 0 0c-1-1-9-18-10-18c0-1 0-1-2 0zM204 346c-1 1-2 2-2 2c0 0 0 1 0 1c1 1 1 2 2 3c0 2 0 2 2 1c2-2 2-2 2-3c0 0-2-5-2-5c0 0-1 1-2 1zM166 347c-1 1-3 2-4 3c-2 1-3 4-3 6c0 5 2 7 9 8c2 1 3 2 2 4c0 0-1 1-2 1c-3 0-3 0-3 1c0 1 0 2 1 2c0 1 0 2 0 3l1 1l1 0c2 0 4 0 6-1c1-1 2-3 3-6c2-3 2-6-1-9c-1-1-3-2-6-2c-3-1-4-1-4-2c-1-1 0-3 2-3l2-1l0-1c0-2-1-3-1-4c0 0-2 0-3 0zM150 357c-1 2-2 3-2 3c0 0 0 2 1 3c2 5 3 7 5 10c1 2 2 4 2 5c0 1-1 1-2 1c-1 0-2 0-3-3c-1-2-2-4-2-4c-1-1-1-2-2-4c-1-2-2-3-2-4c-1-2-2-2-4 0c-3 2-3 2-1 5c0 1 1 2 1 3c1 2 4 8 5 10c2 3 3 4 7 5c1 0 2 0 2 0c3-1 6-4 7-6c0-1 1-4 0-6c0 0-1-4-3-7c-2-3-3-6-3-6c0 0-1-1-1-2c-2-4-2-4-5-3zM130 372c-1 0-2 1-5 3c-4 3-4 3-4 4c0 2 11 23 12 23c0 0 1 0 3-1c3-2 3-2 1-6c-2-3-2-3-2-4c0 0 1 0 1 1c1 0 1 1 2 1c0 1 2 1 2 2c2 1 2 1 2 1c1 0 4-2 5-3l1-1l-3-2c-1-1-3-3-4-3c-1-1-2-3-2-3c0 0 0-1 0-2c1-2 1-3 1-5c-1-1-1-2-2-3c-1-1-2-2-3-2c-1 0-3 0-5 0zM133 378c1 1 1 2 0 4c-1 1-2 2-2 1c-1 0-2-2-2-3c0-1 0-1 1-2c1 0 2 0 3 0zM115 382c-1 1-2 1-3 2c-2 1-4 5-4 9c0 4 3 10 6 13c2 2 3 3 6 3c1 0 2 1 3 0c1 0 5-2 5-3c0-1-2-6-3-6c0 0-1 0-2 0c-3 2-6 0-7-5c-1-3 0-5 2-7c1 0 1 0 1-1c0-1-2-5-3-5c0 0 0 0-1 0zM212 396c-5 1-9 5-11 9c-1 4-2 8 0 11c0 1 1 4 1 4c1 0 1 0 2 0c1-1 1-1 2 0c2 0 2 0 3-2c0-3 1-3 3-2c0 0 1 0 2 0c0 0 0 0 0-3c0-1 0-4 0-5c0-3 0-4 1-4c0 0 1 0 2 1c5 2 6 3 7 2c0 0 1-2 3-6c1-1 1-1 0-2c-2-1-5-3-8-3c-2-1-6-1-7 0zM253 426c0 1 0 3 0 6c0 5 0 6-1 6c0 0 0-1-1-1c-3-3-7-7-8-8c-3-2-3-1-2 2c2 5 3 7 3 8c0 1 1 2 2 4c0 1 1 3 1 4c1 1 0 2-3 3c-4 2-4 2-4 2c0 1 1 2 3 4c2 2 4 4 4 4c1 1 0 1 0 3c-4 6-4 7-3 7c1 0 3-1 5-2c7-2 9-2 9-2c1 0 3 1 5 5c4 6 5 7 6 7c1 0 1-1 1-2c1-1 1-3 1-3c1 0 2 0 3 1c3 1 7 2 7 2c2 0 1-1-2-6c-1-1-1-2-1-2c0-1 0-2 7-3c2-1 4-1 4-1c1-1 2-1 1-2c0 0-4-3-4-3c-1 0-4-2-4-3c-1 0-1-1 8-8c3-3 4-4 4-4c0-1-4-1-7 0c-2 0-4 0-5 0c-1 0-3 0-5 1c-4 0-5 0-6-1c-1 0-2-1-2-2c0 0-1-1-2-2c-1-1-2-3-4-4c-1-2-3-4-3-5c-1-1-3-2-4-3c-1-2-2-3-2-3c0 0 0 1-1 1zM260 439c0 1 1 2 2 3c1 1 2 2 3 2c1 2 3 5 4 5c0 0 5 0 7 0c2-1 4-1 4 0c1 0 1 0-5 5c-2 2-2 3 0 4c1 1 3 1 3 2c0 0 1 0 1 0c1 1 0 2-1 2c-2 0-7 1-7 2c0 0-1 1-1 1c0 1 0 1-1 2c0 0-1 0-1 0c0 0-1 0-1 0c-1 0-2-1-2-1c0-1 0-1-1-1c0-1-1-2-1-2c-2-3-3-3-6-2c-2 0-2 0-3 0c0 0-1-1-1-2c0-1-1-2-3-4c-1-1-1-1 1-2l2-1l0-1c0-1 0-2 0-2c-1-2-1-3 0-3c0 0 0 0 1 1c1 1 2 1 3 1c1 0 1-1 1-6c0-2 0-4 0-4c1 0 1 0 2 1zM308 431c-2 1-3 1-3 2c0 0 1 1 3 3c3 3 3 3-1 7c-2 3-3 3-3 4c0 0 1 1 4 1c1 1 3 1 4 2c2 0 3 1 3 1c0 0 0 1-1 2c-1 2-1 2 1 3c1 1 2 2 1 4c0 0 0 1 1 1c0 0 1 1 1 1c1 0 3-1 4-3c5-4 7-9 6-14c0-2-1-3-2-6c-2-3-4-6-8-7c-2-1-3-1-5-1c-3 0-4 0-5 0z","5.3.1":"M426 431c-4 1-5 3-5 5c0 2 1 4 2 6c1 1 3 4 3 4c0 0 0 0 0 1c1 2 1 3 1 5c-1 2-5 9-6 10c-1 1-1 4-1 6c0 1 1 2 2 3c0 0 31 0 37 0c1 0 1 0 2-2c2-2 2-3 2-6c0-3-1-6-3-7c-2-1-4-2-6-2c-2 0-2 1-4 1c-1 1-2 1-3 2c-1 1-5 4-7 5c-1 1-3 0-4 0c0-1-1-1 0-3c0 0 0-2 0-2c0-1 1-2 1-3c0-1 0-3 1-4c0-1 0-2 0-3c0-2 0-3-1-5c-1 0-2-2-2-4c-3-5-5-6-7-7c-1 0-2 0-2 0z","5.1.0":"M395 432c-1 0-2 1-3 3c-2 2-2 3-5 8c0 1-1 2-1 2c0 1 0 3 2 12c1 3 1 4 0 5c-1 0-1 0-2 0c-1 0-1 0-3-1c-1 0-2-1-2-1c-1-1-2-1-2-2c0 0-1 0-1 0c-1-1-2-1-3-2c-4-3-8-3-12 0c-2 2-3 7-2 10c1 1 3 4 3 5c1 0 9 0 19 0c18 0 18 0 19-1c1-1 2-3 1-5c-1-2-2-5-5-11c-2-4-2-5 0-7c0-2 1-3 1-3c0 0 1-1 1-2c1-1 2-2 2-3c0-1 0-1 0-2c0-3-1-5-2-5c-1-1-4-1-5 0z","5.2.1":"M696 366c0 1-2 1-3 2c-2 2-2 2-2 3c0 0 1 2 2 5c2 3 4 9 6 13c3 4 4 8 5 8c0 1 1 0 3-1c1-1 2-2 2-2c0-1 0-2-2-7c-1-3-3-6-3-7c-1-2-2-4-2-5c0-1-1-2-2-4c-1-4-2-5-3-5c0 0-1 0-1 0zM688 387c-1 1-2 1-2 2c-1 0-1 0-1 1c0 1 1 2 1 4c3 4 3 4 1 5c-1 1-1 1-1 1c-1-1-1-2-2-3c-2-5-3-5-5-3c-1 0-2 1-3 1c0 1 0 1 0 2c0 1 2 4 4 8c6 12 7 15 8 15c0 0 0 0 2-1c1-1 2-2 3-3l0 0l-1-4c-3-5-3-5-1-6c1-1 1-1 1 0c0 0 2 2 3 4c1 3 1 4 2 4c0-1 5-4 5-4c0-1 0-2-1-4c-1-2-2-4-3-5c0 0-1-3-3-6c-1-3-3-6-3-7c-1-2-2-2-4-1zM604 395c-2 1-4 2-6 3c-1 1-2 2-2 2c0 1 1 3 2 4c0 0 0 0 0 1c1 1 1 1 2 2c1 1 2 1 4 0c3-1 4-1 6-2c0 0 0 0 0 8c0 4 0 4 2 4c0 0 1 0 1 0c2-1 2 0 2 2c1 1 1 2 4 2c1 0 2 0 2 0c0-1 1-2 2-4c2-4 2-9-1-13c-1-3-4-6-6-7c-4-2-8-2-12-2zM708 399c-2 1-2 1-2 2c0 1 2 4 2 5c1 0 2-1 4-2l1-1l-1-1c0 0 0-1-1-2c-1-2-1-2-3-1zM670 400c-5 2-9 8-7 12c1 1 2 3 3 4c1 0 4 1 6 2c1 0 2 0 2 1c1 1 0 3-3 3c-1 0-2 1-2 2c1 1 2 4 2 5c0 0 3 0 6-1c3-2 5-5 6-8c0-5-3-9-8-10c-3 0-5-1-5-1c0-1 0-1 0-1c0-1 1-2 3-2c2-1 2-2 1-5c-1-1-2-2-4-1zM656 410c-1 0-4 2-4 2c0 1 0 2 5 12c1 3 3 6 3 6c0 1 0 1-1 1c-1 1-2 1-2 0c-1 0-6-11-6-12c0 0-2-3-3-3c-1-1-1 0-3 1l-2 2l0 1c0 0 0 2 1 3c6 11 7 13 8 14c2 3 5 4 8 2c2-1 5-3 6-5c1-2 1-2 1-4c0-2 0-2-2-5c-1-3-4-8-5-10c0 0 0-1 0-1c0 0-2-4-3-4c0-1 0-1-1 0zM634 425c-2 1-9 5-9 6c0 1 0 2 2 6c1 2 2 4 2 4c0 0 0 1 1 1c0 1 1 2 1 3c2 3 2 4 5 8c0 1 1 2 1 2c0 0 5-3 6-4c0 0-1-1-1-2c-2-3-2-4-2-4c1 0 1 1 2 2c2 2 3 2 4 2c1-1 5-3 5-4c0 0 0-1-2-2c-3-3-5-6-5-6c0-1 0-2 0-2c1-3 0-6-2-8c-2-2-5-3-8-2zM637 433c0 0 0 0 0 1c0 1-1 2-1 1c-1 0-2-1-1-2c0-1 1-1 2 0zM569 425c0 0-3 4-4 5c-1 1-1 1-2 2c-1 1-2 2-3 3c-1 2-3 4-6 7c-1 2-2 3-5 2c-2 0-5 0-7 0c-2 0-5-1-7-1c-6 0-6 0-6 0c0 0 1 1 4 4c1 1 2 2 3 3c1 1 3 3 4 4c3 2 3 3-1 5c-3 2-6 4-6 4c0 1 2 1 3 2c3 0 10 2 10 2c0 0 0 1 0 1c0 1-1 3-2 4c0 1-1 2-1 2c-1 2-1 2-1 2c1 1 2 1 4 0c1-1 2-1 3-2c2-1 3-1 4 0c0 0 0 1 0 1c0 1 1 2 1 2c1 2 1 2 3-1c1-1 3-3 3-4c1-1 2-2 2-2c0 0 1-1 1-1c0 0 0 0 1-1c1-2 1-2 3-2c0 0 3 1 6 2c6 2 7 2 7 2c0 0-1-2-2-4c-1-3-1-4-1-5c0 0 2-2 4-4c4-4 4-4 4-5c0 0-1-1-3-1c-4-2-5-2-5-3c0 0 0-1 0-3c1-2 3-8 4-10c2-4 3-7 3-7c-1-1-2 0-7 4c-3 3-5 5-5 5c-1 0-1-1-1-5c0-7-1-8-2-7zM566 440c0 0 0 1 0 3c0 4 0 5 1 5c0 1 2 0 2 0c2-1 2-1 2-1c0 1 0 1 0 2c0 1 0 2 0 2c0 1 1 1 2 1c2 1 3 1 3 2c0 0-1 1-2 2c-2 2-3 3-3 4c0 2 0 2-1 2c0 0-1-1-2-1c-3-2-6-1-7 1c0 1-3 5-4 5c-1 0-3-2-3-2c0-2-2-3-5-3c-2 0-2-1-2-3c0 0 1 0 1 0c0 0 1 0 1-1c1-1 2-1 2-1c0-1-1-3-2-3c-1-1-3-4-3-4c0-1 1-1 2-1c1 0 3 1 5 1l2 0l2-2c1-1 2-2 2-2c0-1 1-2 2-2c0-1 1-1 1-2c1-1 3-3 3-3c0 0 1 0 1 1zM508 430c-3 1-4 2-6 3c-3 2-6 6-7 10c0 2 0 5 1 8c0 2 1 3 2 5c2 3 8 7 9 6c1-1 1-1 0-3c0 0 0 0 0-1c0 0 1 0 2-1c1-1 1-1 1-2c0 0 0-1-1-2c-1-2-1-2 7-4c1 0 3-1 3-1c1-1 1-2-3-5c-2-2-2-3-2-3c0-1 0-2 3-4c1-2 2-3 2-3c0-1 0-1 0-1c-4-2-7-2-11-2zM618 436c-3 1-5 5-5 9c-1 4 1 10 4 13c1 2 2 3 4 4c3 1 5 1 7 0c1-1 4-4 4-4c0-1-2-5-2-5c-1-1-1-1-2 0c-1 0-2 1-3 1c-1 0-3-1-4-2c0-2-1-4-1-6c0-1 0-2 1-3c0 0 1-1 1-2c1 0 1 0 1-1c0-1-1-4-2-4c-1-1-2-1-3 0z"}};
+const BALL_PLACES = {
+  inner: { 0: '5.1.1', 1: '6.0.0', 2: '6.0.1', 3: '7.1.0', 4: '7.1.1', 5: '8.1.0', 6: '8.1.1', 7: '4.2.0', 8: '4.2.1', 9: '5.2.1' },
+  middle: { 0: '5.1.1', 1: '6.1.0', 2: '6.1.1', 3: '7.2.0', 4: '7.2.1', 5: '7.0.0', 6: '8.3.0', 7: '8.0.0', 8: '8.0.1', 9: '4.1.0', 10: '4.1.1', 11: '5.2.1' },
+  outer: { 0: '5.1.1', 1: '6.2.0', 2: '6.2.1', 3: '7.3.0', 4: '7.3.1', 5: '7.0.1', 6: '8.3.1', 7: '8.2.1', 8: '8.2.0', 9: '4.3.0', 10: '4.3.1', 11: '4.0.0', 12: '4.0.1', 13: '5.2.1' },
+};
+// the juggler: his head, body and arms, and each pose with its feet
+const BALL_POSE = { body: ['5.3.0'], 0: ['5.2.0', '5.3.1'], 1: ['5.0.0', '5.1.0', '5.3.1'], 2: ['5.0.1', '5.1.0'] };
+BALL_SEG.what = (() => {
+  const w = {};
+  for (const arc of ['inner', 'middle', 'outer']) for (const n in BALL_PLACES[arc]) {
+    const s = BALL_PLACES[arc][n], last = Object.keys(BALL_PLACES[arc]).length - 1;
+    if (+n === 0) w[s] = 'CRUSH! on the left, with a broken ball'; else if (+n === last) w[s] = 'CRUSH! on the right, with a broken ball';
+    else w[s] = 'the ' + arc + ' ball at place ' + n;
+  }
+  w['5.3.0'] = "the juggler's head, body and arms";
+  w['5.2.0'] = 'the juggler leaning right: left hand inner, right hand outer';
+  w['5.0.0'] = 'the juggler upright: both hands in the middle';
+  w['5.0.1'] = 'the juggler leaning left: left hand outer, right hand inner';
+  w['5.1.0'] = 'his left foot on the ground';
+  w['5.3.1'] = 'his right foot on the ground';
+  for (let d = 0; d < 4; d++) for (const k of Object.keys(BALL_SEG.seg)) if (+k.split('.')[0] === d) w[k] = 'a bar of digit ' + (d + 1) + ' of the counter';
+  return w;
+})();
+function ballScreen(holder, opts) {
+  opts = opts || {};
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 ' + BALL_SEG.w + ' ' + BALL_SEG.h);
+  svg.setAttribute('class', 'pp-lcd');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', opts.label || "Ball's screen");
+  const bg = document.createElementNS(NS, 'rect');
+  bg.setAttribute('width', BALL_SEG.w); bg.setAttribute('height', BALL_SEG.h); bg.setAttribute('class', 'pp-lcd-bg');
+  svg.appendChild(bg);
+  const paths = {};
+  for (const name of Object.keys(BALL_SEG.seg).sort()) {
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', BALL_SEG.seg[name]);
+    const t = document.createElementNS(NS, 'title'); t.textContent = BALL_SEG.what[name] || name; p.appendChild(t);
+    if (opts.onclick) { p.style.cursor = 'pointer'; p.addEventListener('click', () => opts.onclick(name)); }
+    svg.appendChild(p); paths[name] = p;
+  }
+  holder.appendChild(svg);
+  return {
+    svg, paths,
+    show(lit, mark) {
+      const on = new Set(lit), hi = new Set(mark || []);
+      for (const n in paths) paths[n].setAttribute('class', hi.has(n) ? 'pp-seg-mark' : on.has(n) ? 'pp-seg-on' : 'pp-seg-off');
+    }
+  };
+}
+if (typeof module !== 'undefined') module.exports = { BALL_SEG, BALL_PLACES, BALL_POSE, ballScreen };
+</script>
+<script>
+// ---- 01: the poses
+(function () {
+  const names = { 2: 'leaning left', 1: 'upright', 0: 'leaning right' };
+  for (const p of [2, 1, 0]) {
+    const fig = document.createElement('figure'), holder = document.createElement('div'), cap = document.createElement('figcaption');
+    fig.appendChild(holder); cap.textContent = names[p] + ' (juggler_pose ' + p + ')'; fig.appendChild(cap);
+    document.getElementById('poses').appendChild(fig);
+    ballScreen(holder, { label: 'The juggler ' + names[p] }).show(BALL_POSE.body.concat(BALL_POSE[p]));
+  }
+})();
+// ---- 02: the paths
+(function () {
+  const scr = ballScreen(document.getElementById('path-screen'), { label: 'A ball on its path' });
+  let arc = 'middle';
+  const r = document.getElementById('place');
+  function show() {
+    const places = BALL_PLACES[arc], last = Object.keys(places).length - 1;
+    r.max = last; if (+r.value > last) r.value = last;
+    const n = +r.value, all = Object.keys(places).filter(k => k > 0 && k < last).map(k => places[k]);
+    scr.show(all.concat(BALL_POSE.body, BALL_POSE[1]), [places[n]]);
+    document.getElementById('place-out').textContent = n === 0 ? '0: CRUSH! on the left' : n === last ? n + ': CRUSH! on the right' : n + ' of ' + (last - 1) + ' (segment ' + places[n] + ')';
+    for (const b of document.querySelectorAll('[data-arc]')) b.setAttribute('aria-pressed', b.dataset.arc === arc ? 'true' : 'false');
+  }
+  for (const b of document.querySelectorAll('[data-arc]')) b.onclick = () => { arc = b.dataset.arc; show(); };
+  r.oninput = show; show();
+})();
+// ---- 03: the crushes
+ballScreen(document.getElementById('crush-l'), { label: 'CRUSH on the left' }).show(BALL_POSE.body.concat(BALL_POSE[1], ['5.1.1']), ['5.1.1']);
+ballScreen(document.getElementById('crush-r'), { label: 'CRUSH on the right' }).show(BALL_POSE.body.concat(BALL_POSE[1], ['5.2.1']), ['5.2.1']);
+</script>

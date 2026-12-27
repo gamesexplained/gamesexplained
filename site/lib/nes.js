@@ -1,6 +1,5 @@
 // Shared NES rendering helpers for game pages. No dependencies. Exposes NES (window.NES on a page;
-// globalThis.NES in node, where kit/nes/frame.py and its test render) and NESMap (the same
-// footprint widget as C64Map, with the NES's legend words).
+// globalThis.NES in node, where kit/nes/frame.py and its test render).
 //
 // The NES draws from the PPU's own 16 KB, which the CPU's image does not hold: a page carries
 // the pieces its widget draws (the tiles, a nametable, the palette RAM, the sprite table), read
@@ -192,10 +191,3 @@ globalThis.NES = (function () {
 
   return { PALETTE, RGB, tile, frame, draw, ppu };
 })();
-
-if (globalThis.makeMemMap) {
-  globalThis.NESMap = globalThis.makeMemMap({
-    code: 'code', graphics: 'graphics', levels: 'level data', sound: 'sound', text: 'text', tables: 'tables',
-    variables: 'variables', runtime: 'stack, the RAM’s mirrors and the chips’ registers', rom: 'ROM',
-    unused: 'unused' });
-}

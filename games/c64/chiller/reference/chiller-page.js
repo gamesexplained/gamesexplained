@@ -157,6 +157,12 @@
   }
 
   // ---- every enemy animation in the game, once each, with the screens that use it ----
+  // What each animation looks like, named by eye (the game names none of them; discoveries.html#unsure)
+  const LOOKS = { '88-8b': 'a spider', '98-9b': 'a skeleton', 'a4-a7': 'a kicking fighter', '80-83': 'a gunman with a rifle',
+    '36-36': 'a speck', '37-37': 'two specks', '35-35': 'a speck', '34-34': 'three specks', 'a0-a3': 'a zombie, arms out',
+    '84-87': 'a hunched pair', '90-93': 'a bat', '3c-3f': 'a zombie, arms out', '2c-33': 'a bat, wings up and down',
+    '9c-9f': 'a crawling figure', '94-97': 'the ghost', '8c-8f': 'a hunched creature', '38-3b': 'a crawling figure',
+    '88-f2': 'the shape-shifter (a bug)' };
   function gallery(G) {
     const root = $('#gal'); if (!need(root)) return;
     const seen = new Map();
@@ -173,9 +179,10 @@
       const cell = document.createElement('figure'); cell.className = 'gal-cell';
       const cv = document.createElement('canvas');
       cv.setAttribute('role', 'img');
-      cv.setAttribute('aria-label', `Enemy frames ${hex(a.first, 2)} to ${hex(a.last, 2)}`);
+      cv.setAttribute('aria-label', `Enemy frames ${hex(a.first, 2)} to ${hex(a.last, 2)}` + (LOOKS[a.first.toString(16) + '-' + a.last.toString(16)] ? ': ' + LOOKS[a.first.toString(16) + '-' + a.last.toString(16)] : ''));
       const cap = document.createElement('figcaption');
-      cap.innerHTML = `<code>${hex(a.first * 64)}</code> · ${a.f.length} frame${a.f.length > 1 ? 's' : ''}<br>${a.where.join('; ')}`;
+      const look = LOOKS[a.first.toString(16) + '-' + a.last.toString(16)];
+      cap.innerHTML = (look ? `<b>${look}</b><br>` : '') + `<code>${hex(a.first * 64)}</code> · ${a.f.length} frame${a.f.length > 1 ? 's' : ''}<br>${a.where.join('; ')}`;
       cell.append(cv, cap); root.append(cell);
       const ctx = C64.canvas(cv, 24 * 3, 21 * 3);
       const draw = t => { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height); spriteMC(ctx, G, a.f[t % a.f.length], 0, 0, 3, [a.col, 9, 1]); };
@@ -203,6 +210,93 @@
       kv.innerHTML = `frame <b>${hex(p, 2)}</b>, read from <b>${hex(p * 64)}</b>: ${what(p)} · ${t % sl.f.length + 1} of ${sl.f.length}`;
     };
     draw(0); animate(draw);
+  }
+
+  // ---- the forced shot run: sprite 1 from the standing boy, x 128, y 224 up to 50, a pixel every 8 passes ----
+  function shot(G) {
+    const cv = $('#shot'); if (!need(cv)) return;
+    const ctx = cv.getContext('2d'), img = new Image();
+    const X = 128, Y0 = 224, Y1 = 50, PER_S = 776 / 8;          // sprite coordinates; passes a second in the forest / 8
+    const at = (x, y) => [x + 8, y - 14];                       // sprite position to this 384 x 272 picture
+    const draw = y => {
+      ctx.drawImage(img, 0, 0);
+      ctx.fillStyle = '#fff';
+      for (let t = Y0 - 8; t > y; t -= 8) { const [px, py] = at(X + 12, t + 10); ctx.fillRect(px - 1, py - 1, 3, 3); }
+      const [px, py] = at(X, y); spriteMC(ctx, G, 0xE0, px, py, 1, [10, 9, 1]);
+    };
+    img.onload = () => {
+      if (still) { draw(Y1); return; }
+      let t0 = null;
+      const step = now => {
+        if (t0 === null) t0 = now;
+        const s = (now - t0) / 1000, fly = (Y0 - Y1) / PER_S;
+        if (s > fly + 1.5) t0 = now;
+        draw(Math.max(Y1, Math.round(Y0 - s * PER_S)));
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    img.src = 'reference/screen-00-forest.png';
+  }
+
+  // ---- leftovers: the spare route at $4A90, the colours at $4B00, the tiles at $4E00 ----
+  function leftovers(G) {
+    const pc = $('#lo-path');
+    if (need(pc)) {
+      const pts = [[0, 0]];
+      for (let a = 0x4A90; G.ram[a] !== 0xFF && a < 0x4B00; a++) {
+        const d = G.ram[a]; if (d > 3) continue;
+        const [dx, dy] = [[0, -1], [0, 1], [-1, 0], [1, 0]][d], [x, y] = pts[pts.length - 1];
+        pts.push([x + 8 * dx, y + 8 * dy]);
+      }
+      const ctx = pc.getContext('2d'), OX = 124, OY = 150, S = 2, P = ([x, y]) => [OX + x * S, OY + y * S];
+      const draw = upto => {
+        ctx.fillStyle = '#101018'; ctx.fillRect(0, 0, pc.width, pc.height);
+        ctx.strokeStyle = '#555'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(0, OY + .5); ctx.lineTo(pc.width, OY + .5); ctx.stroke();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath();
+        pts.slice(0, upto + 1).forEach((p, i) => { const [x, y] = P(p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+        ctx.stroke();
+        const [sx, sy] = P(pts[0]); ctx.fillStyle = '#ffe14d'; ctx.beginPath(); ctx.arc(sx, sy, 6, 0, Math.PI * 2); ctx.fill();
+        const [ex, ey] = P(pts[upto]); ctx.fillStyle = '#7b7bff';
+        if (upto === pts.length - 1) ctx.fillRect(ex - 6, ey - 6, 12, 12);
+        else { ctx.beginPath(); ctx.arc(ex, ey, 4, 0, Math.PI * 2); ctx.fill(); }
+        $('#lo-path-kv').innerHTML = `Step <b>${upto}</b> of <b>${pts.length - 1}</b>, from <code>$4A90</code> to the <code>$FF</code> at <code>$4AEA</code>, at two times the C64's pixels; the grey line is the starting height. The round mark is the start and the square mark the end, ${pts[pts.length - 1][0]} pixels right and ${-pts[pts.length - 1][1]} up.`;
+      };
+      draw(pts.length - 1);
+      let timer = 0;
+      const btn = $('#lo-run');
+      btn.addEventListener('click', () => {
+        if (timer) { clearInterval(timer); timer = 0; btn.setAttribute('aria-pressed', 'false'); draw(pts.length - 1); return; }
+        let i = 0; btn.setAttribute('aria-pressed', 'true');
+        timer = setInterval(() => { draw(i); if (++i >= pts.length) { clearInterval(timer); timer = 0; btn.setAttribute('aria-pressed', 'false'); } }, still ? 1 : 120);
+      });
+    }
+    const cc = $('#lo-col');
+    if (need(cc)) {
+      const ctx = cc.getContext('2d'), W = 16, H = 16;
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cc.width, cc.height);
+      ctx.font = '11px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (let i = 0; i < 768; i++) {
+        const v = G.ram[0x4B00 + i], x = (i % 40) * W, y = (i / 40 | 0) * H;
+        if (v >= 0xF0) { ctx.fillStyle = C64.PAL[v & 15]; ctx.fillRect(x, y, W - 1, H - 1); ctx.fillStyle = [0, 2, 4, 6, 8, 9, 11, 12].includes(v & 15) ? '#fff' : '#000'; ctx.fillText((v & 15).toString(16).toUpperCase(), x + W / 2, y + H / 2 + 1); }
+        else if (v <= 3) { ctx.strokeStyle = '#777'; ctx.setLineDash([2, 2]); ctx.strokeRect(x + .5, y + .5, W - 2, H - 2); ctx.setLineDash([]); ctx.fillStyle = '#ccc'; ctx.fillText(String(v), x + W / 2, y + H / 2 + 1); }
+        else { ctx.strokeStyle = '#aaa'; ctx.beginPath(); ctx.moveTo(x, y + H - 1); ctx.lineTo(x + W - 1, y); ctx.stroke(); }
+      }
+    }
+    const tc = $('#lo-tiles');
+    if (need(tc)) {
+      const ctx = tc.getContext('2d'), S = 3, N = 95;
+      tc.height = Math.ceil(N / 16) * (8 * S + 10) + 4;
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, tc.width, tc.height);
+      for (let g = 0; g < N; g++) {
+        const gx = 40 + (g % 16) * (8 * S + 12), gy = 4 + (g / 16 | 0) * (8 * S + 10);
+        ctx.fillStyle = '#26262e'; ctx.fillRect(gx - 1, gy - 1, 8 * S + 2, 8 * S + 2);
+        ctx.fillStyle = '#fff';
+        for (let r = 0; r < 8; r++) { const b = G.ram[0x4E00 + g * 8 + r]; for (let c = 0; c < 8; c++) if (b & (128 >> c)) ctx.fillRect(gx + c * S, gy + r * S, S, S); }
+        if (g % 16 === 0) { ctx.fillStyle = '#aaa'; ctx.font = '10px monospace'; ctx.textAlign = 'left'; ctx.fillText(hex(0x4E00 + g * 8), 0, gy + 14); }
+      }
+    }
   }
 
   // ---- links that open the Maps tab on a screen show a map pin ----
@@ -317,12 +411,12 @@
 
   // ---- start: the game image from listing.json ----
   if (!globalThis.C64) {                                   // opened from disk: say so beside each picture
-    ['#pl', '#xc', '#eb', '#en', '#gal', '#silver', '#ctrl', '#shift'].forEach(id => need($(id)));
+    ['#pl', '#xc', '#eb', '#en', '#gal', '#silver', '#ctrl', '#shift', '#shot', '#lo-path', '#lo-col', '#lo-tiles'].forEach(id => need($(id)));
     if ($('#sid')) $('#sid').textContent = 'The player needs the site’s shared sound script, ../../lib/sid.js: open this page from the built site.';
     return;
   }
   C64.load('listing.json').then(G => {
-    for (const f of [music, crosses, energy, players, enemies, gallery, shifter, texts]) {
+    for (const f of [music, crosses, energy, players, enemies, gallery, shifter, shot, leftovers, texts]) {
       try { f(G); } catch (e) { console.error(f.name, e); }
     }
   }).catch(e => {

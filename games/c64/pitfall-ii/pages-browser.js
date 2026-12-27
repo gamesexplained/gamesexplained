@@ -21,7 +21,7 @@ const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 
       // Overview: the three sections and the screenshots
       await go('index.html');
-      for (const id of ['game', 'release', 'reception']) assert(await page.locator('#' + id).count(), 'the Overview has #' + id);
+      for (const id of ['game', 'claims', 'people', 'reception']) assert(await page.locator('#' + id).count(), 'the Overview has #' + id);
       assert(await page.locator('#game img').first().evaluate((im) => im.complete && im.naturalWidth > 0), 'the screenshots load');
 
       await go('how-it-works.html');
@@ -41,9 +41,14 @@ const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
       await page.locator('#pf-states tr', {hasText: 'riding a balloon, facing right'}).click();
       assert.match(await page.locator('#pf-state-info').textContent(), /^State 18: Rises every frame/);
       assert(lit(await pixels(page, '#pf-harry')) > 100, 'Harry is drawn');
-      // the score: 191 frames cost 1,337 points
-      await page.locator('#pf-dist').fill('196'); await page.locator('#pf-dist').dispatchEvent('input');
-      assert.match(await page.locator('#pf-cost').textContent(), /196 frames floating .*: 1,372 points\./);
+      // the score: a click hits Harry there; after 128 still frames he floats back, 7 points a frame
+      await page.locator('#pf-float').scrollIntoViewIfNeeded();
+      await page.locator('#pf-float').click({position: {x: 40, y: 40}}); await page.waitForTimeout(200);
+      assert.match(await page.locator('#pf-cost').textContent(), /^Hit: still and flashing/);
+      await page.waitForFunction(() => /^Back at the cross/.test(document.getElementById('pf-cost').textContent), null, {timeout: 20000});
+      const back = (await page.locator('#pf-cost').textContent()).match(/after (\d+) frames .*: ([\d,]+) points lost\. Score ([\d,]+)\./);
+      assert(back && 7 * +back[1] === +back[2].replace(/,/g, '') && 4000 - 7 * +back[1] === +back[3].replace(/,/g, ''), 'the float costs 7 points a frame');
+      assert(lit(await pixels(page, '#pf-float')) > 1000, 'the screen is drawn');
       // Sound: tune 1 sets a voice going
       await go('sound.html');
       await page.locator('#pf-sid button', {hasText: 'Tune 1: the tune that repeats'}).click();

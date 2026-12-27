@@ -87,23 +87,23 @@ sup.fn + sup.fn::before{content:","}
     <canvas id="stage" class="rg-stage" width="480" height="300" role="img" aria-label="The chosen fighter, drawn from the game's sprites"></canvas>
     <p class="cap" id="info"></p>
   </div>
-  <p class="cap">The moves are named from the routines that start them; a number alone means no routine names its use. The animation steps one frame every two screen frames, the pace of the game's <a href="source.html#A40D"><code>main_loop</code></a>; in play each move's own routine decides when to step.</p>
+  <p class="cap">The moves are named from the routines that start them. The animation steps one frame every two screen frames, the pace of the game's <a href="source.html#A40D"><code>main_loop</code></a>; in play each move's own routine decides when to step.</p>
 </section>
 
 <section id="pieces">
   <p class="fig">02 · Pieces</p>
   <h2 class="t">A fighter is two or three sprites</h2>
-  <p>A hardware sprite is 24 pixels wide and 21 lines tall, far too small for a fighter, so each frame of a move is a record of eight bytes that names up to three shapes (<a href="source.html#400E"><code>frame_rec_000</code></a> is the first of 243). The first two are stacked one above the other; a third, for an arm or a leg reaching out, goes beside them. Here are the pieces of the frame on show above.</p>
+  <p>A hardware sprite is 24 pixels wide and 21 lines tall, far too small for a fighter, so each frame of a move is a record of eight bytes that names up to three shapes (<a href="source.html#400E"><code>frame_rec_000</code></a> is the first of 243). The first two are stacked one above the other; a third, for an arm or a leg reaching out, goes beside them. The table lists the pieces of the frame on show above.</p>
   <div class="plate"><div class="rg-pieces" id="piecesRoot"></div></div>
   <p>With eight sprites and four fighters, the game has two sprites a fighter. When a frame needs three shapes, the interrupt at <a href="source.html#A1D2"><code>irq_multiplex</code></a> waits until the screen has drawn the top shape, then moves the same sprite down 21 lines and points it at the second. <a href="source.html#9CD6"><code>depth_sort_sprites</code></a> hands the sprites out by depth, so the fighter nearest the front gets the sprites the chip draws on top.</p>
-  <p>Nothing is stored facing left. When a fighter turns round, <a href="source.html#9A13"><code>copy_frame_shapes_mirrored</code></a> copies its shapes back to front through a 256-byte table at <a href="source.html#E300"><code>$E300</code></a> that reverses the order of the pixel pairs in a byte. The shapes are copied into one of two buffers at <code data-part="">$E000</code> and <code data-part="">$E400</code> while the screen shows the other, and the two swap every time the picture is built.</p>
+  <p>The game does not store any frame facing left. When a fighter turns round, <a href="source.html#9A13"><code>copy_frame_shapes_mirrored</code></a> copies its shapes back to front through a 256-byte table at <a href="source.html#E300"><code>$E300</code></a> that reverses the order of the pixel pairs in a byte. The shapes are copied into one of two buffers at <code data-part="">$E000</code> and <code data-part="">$E400</code> while the screen shows the other, and the two swap every time the picture is built.</p>
 </section>
 
 <section id="sets">
   <p class="fig">03 · Sets</p>
   <h2 class="t">Four sets, one for each part of town</h2>
   <p>The enemy set is a byte of its own, <a href="source.html#001F"><code>$1F</code></a>: 0 for the subway, 1 for the pier, 2 for the red-light street and 3 for the warehouse. It picks one of four animation tables, each 64 entries long, one for every kind and move (<a href="source.html#3423"><code>anim_table_set0</code></a>). Wayne's moves appear in every table, so he looks the same everywhere, while the gangs and bosses change. The level's colour table gives each kind its colour, so the same shapes can come back in other clothes: the colours here are the ones the set's last level uses (<a href="source.html#8DC0"><code>level_colour_table</code></a>).</p>
-  <p>All 300 shapes are used by some frame, and every frame record by some move. Lucy, at the end, is a kind 2 of the warehouse set with a single move of two frames.</p>
+  <p>All 300 shapes are used by some frame, and every frame record by some move. Lucy, at the end, is a kind 2 of the warehouse set with a single move of two frames. The pier's motorbikes are fighters too: a rider is the first gang's move 13, a single pose, and his bike the second gang's move 13, three frames. <a href="source.html#B844"><code>bike_move</code></a> flips the bike between the first two as it rolls and keeps it on the third once the rider has been hit (<a href="source.html#B770"><code>bike_respawn</code></a> puts the pair at the edge).</p>
 </section>
 
 <section id="letters">
@@ -164,8 +164,12 @@ function rgFighter(ram, C64Cpu, set, kind, move, frame, left, colour) {
   const ROW = [0x8DC0, 0x8DC8, 0x8DCC, 0x8DD4];            // the colour row of each set's last level
   const KINDS = ['Wayne', 'first gang', 'second gang', 'boss'];
   const NAMES = {
-    0: { 0: 'walk', 1: 'jump', 2: 'flying kick', 3: 'punch', 4: 'back attack', 5: 'stand', 6: 'knocked down', 7: 'knocked down the other way', 8: 'crouch', 10: 'sit on a floored enemy', 11: 'kick while held', 12: 'knee strike', 13: 'elbow while held' },
-    e: { 0: 'walk', 3: 'punch', 4: 'kick', 5: 'stand', 6: 'knocked down', 7: 'knocked down the other way', 8: 'crouch', 12: 'held by the collar' }
+    0: { 0: 'walk', 1: 'jump', 2: 'flying kick', 3: 'punch', 4: 'back attack', 5: 'stand', 6: 'knocked down', 7: 'knocked down the other way', 8: 'crouch', 9: 'squeezed by Big Bertha', 10: 'sit on a floored enemy', 11: 'kick while held', 12: 'knee strike', 13: 'elbow while held' },
+    e: { 0: 'walk', 3: 'punch', 4: 'kick', 5: 'stand', 6: 'knocked down', 7: 'knocked down the other way', 8: 'crouch', 9: 'knife stab', 10: 'pinned under Wayne', 11: 'hold Wayne from behind', 12: 'held by the collar', 13: 'ride the bike' },
+    // moves whose meaning depends on the set and type: set,type,move
+    '1,2,13': 'the bike', '2,3,2': 'charge', '2,3,14': 'grab and squeeze', '2,3,15': 'charge',
+    '0,3,15': 'strike', '1,3,14': 'strike', '1,3,15': 'heavy strike', '3,3,14': 'strike or shoot', '3,3,15': 'strike',
+    '3,3,3': 'fire the gun', '3,3,4': 'the bullet'
   };
   let L, who = [], cur = null, move = 0, frame = 0, left = false, playing = true, last = 0;
   C64.load('listing.json').then(got => {
@@ -191,8 +195,8 @@ function rgFighter(ram, C64Cpu, set, kind, move, frame, left, colour) {
     cur = who[i]; const ram = L.ram, box = $('acts'); box.textContent = '';
     const moves = [];
     for (let a = 0; a < 16; a++) { const t = 0x3423 + 0x80 * cur.set + 2 * (cur.kind * 16 + a); if (ram[t] | ram[t + 1]) moves.push(a); }
-    const names = cur.kind ? NAMES.e : NAMES[0];
-    moves.forEach(a => { const b = document.createElement('button'); b.type = 'button'; b.textContent = names[a] ? `${a}: ${names[a]}` : `Move ${a}`;
+    const nameOf = a => cur.kind ? NAMES[`${cur.set},${cur.kind},${a}`] || NAMES.e[a] : NAMES[0][a];
+    moves.forEach(a => { const b = document.createElement('button'); b.type = 'button'; b.textContent = nameOf(a) ? `${a}: ${nameOf(a)}` : `Move ${a}`;
       b.onclick = () => { move = a; frame = 0; mark(); draw(); }; b.dataset.a = a; box.appendChild(b); });
     move = moves[0]; frame = 0; mark(); draw();
   }

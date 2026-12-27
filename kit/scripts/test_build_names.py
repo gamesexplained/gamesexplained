@@ -75,6 +75,15 @@ class Names(unittest.TestCase):
         with self.assertRaises(SystemExit):
             build.name_links('<a href="source-engine.html#run_level">', PARTS, "t")
 
+    def test_a_chip_with_its_own_part(self):
+        h = build.name_links('<p data-part="game"><code data-part="engine">main_loop</code> '
+                             '<code data-part="game">main_loop</code> <code data-part="">run_level</code> '
+                             '<code data-part="engine" class="k">draw_view</code></p>', PARTS, "t")
+        self.assertEqual(links(h), [("source-engine.html#main_loop", "$0800", "main_loop"),
+                                    ("source-game.html#main_loop", "$0810", "main_loop")])
+        with self.assertRaises(SystemExit):
+            build.name_links('<code data-part="engine">old_name</code>', PARTS, "t")
+
     def test_listing_labels(self):
         with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
             json.dump({"records": [{"a": 0x0800, "t": "code", "l": "main_loop", "m": "lda", "oa": 5, "o": "zpa_05"},

@@ -8,6 +8,9 @@ game:
   (`AGENTS.md`, step 4);
 - the leads list from `70-minisite` ("Plan the explanation"), each lead
   with its outcome;
+- `reader.md` from the folder that `kit/style.md` gives for the model
+  that wrote the pages, when the folder has one: what to report about
+  the writing itself;
 - where to write the findings: `work/reports/reader-review.md`, unless
   the run has a reason to do otherwise.
 

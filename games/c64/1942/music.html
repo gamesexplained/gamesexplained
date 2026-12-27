@@ -1,0 +1,123 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1942</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+canvas{image-rendering:pixelated;max-width:100%;display:block}
+.n42-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.n42-out{font-size:15px;color:var(--ink-soft);margin:12px 0 0;min-height:1.6em}
+.n42-wide{overflow-x:auto}
+.n42-wide canvas{max-width:none}
+.n42-tbl{width:100%;border-collapse:collapse;font-size:15px}
+.n42-tbl th,.n42-tbl td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+.n42-tbl th{font-size:13px;color:var(--ink-mute);font-weight:700}
+.n42-scroll{overflow-x:auto}
+.n42-cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
+.n42-cast figure{margin:0;font-size:14px;color:var(--ink-soft)}
+.n42-cast canvas{width:100%;border-radius:6px;margin-bottom:6px}
+.n42-two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.n42-two img,.n42-shot{width:100%;image-rendering:pixelated;border-radius:6px;display:block}
+@media (max-width:700px){.n42-two{grid-template-columns:1fr}}
+a{color:var(--link)}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1986 · Elite</p>
+  <h1>1942</h1>
+  <p class="sub">One tune, borrowed from a war film, plays from the title to the last life. The driver behind it can do more than it is ever asked to.</p>
+</header>
+<main class="wrap">
+<section id="tunes">
+  <p class="fig">01 · Music</p>
+  <h2 class="t">Music: three tunes, one of them for the whole game</h2>
+  <p class="lede">The main tune plays on the title screen and through every stage. The other two are the end of a stage and the end of the game.</p>
+  <div class="plate"><div id="n42-tunes"></div><p class="cap">The game's own driver, <code>run_sound</code>, playing on a model of the SID, the C64's sound chip.</p></div>
+  <p>Mark Cooksey arranged the main tune from Ron Goodwin's score for the film <cite>633 Squadron</cite> (<a href="https://en.wikipedia.org/wiki/1942_(video_game)">Wikipedia</a>).</p>
+  <p>Each of the three voices follows a list of nine short patterns and then starts its list again (<code>main_voice_1_order</code>). The game-over tune repeats in the same way while you enter your initials. Only the tune at the end of a stage has an ending.</p>
+</section>
+<section id="effects">
+  <p class="fig">02 · Effects</p>
+  <h2 class="t">Sound: the nine effects you hear in the game</h2>
+  <p class="lede">An effect takes the first of the three voices away from the music and gives it back when it ends.</p>
+  <div class="plate"><div id="n42-sfx"></div><p class="cap">Each effect alone, without the music around it.</p></div>
+  <p>The shot is the one effect that gives way to others. When you fire, the game checks whether another effect is playing, and leaves the shot silent if so (<code>fire_volley</code>). An explosion is therefore never cut off by your own gun.</p>
+</section>
+<section id="unused">
+  <p class="fig">03 · Never heard</p>
+  <h2 class="t">Secret: three sound effects the game never plays</h2>
+  <p class="lede">The table holds twelve effects. The game asks for nine of them by number, and never for numbers 8, 9, and 10.</p>
+  <div class="plate"><div id="n42-cut"></div><p class="cap">Effects 8, 9, and 10, complete with envelopes and pitches like the rest.</p></div>
+  <p>The driver has unused parts as well. It accepts commands for a slide from one note to another and for one further effect. It stores their settings, but it has no code that performs them (<code>set_slide_target</code>, <code>cmd_unused_effect</code>). None of the three tunes uses either command.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script>
+/* n42-sound */
+// createDriver for C64Sid: the game's own driver, its code and tables from the listing over N42_RANGES,
+// run on the kit's 6502. A tune's button calls the routine that starts it and then run_sound ($E96E)
+// once a frame, as the raster interrupt does. An effect's button starts the driver with every voice
+// off and asks for the effect by its number in sfx_request ($EA06); it ends when sfx_playing ($EA07) does.
+const N42_RANGES = [[0xe000, 0xfbc8]];
+const N42_TUNES = [{ name: 'Title and play', at: 0xee3a }, { name: 'End of a stage', at: 0xf974 }, { name: 'Game over', at: 0xf644 }];
+const N42_SFX = [{ name: 'Your shot', sfx: 11 }, { name: 'A small plane shot down', sfx: 5 }, { name: 'Your plane is hit', sfx: 6 }, { name: 'The pickup', sfx: 12 }, { name: 'Roll, going up', sfx: 3 }, { name: 'Roll, coming down', sfx: 2 },
+  { name: 'Take-off', sfx: 1 }, { name: 'Top of the take-off loop', sfx: 4 }, { name: 'First instant of an explosion', sfx: 7 }];
+const N42_CUT = [{ name: 'Effect 8', sfx: 8 }, { name: 'Effect 9', sfx: 9 }, { name: 'Effect 10', sfx: 10 }];
+function createDriver(data, C64Cpu) {
+  const sid = new Uint8Array(25), d = { sid, writes: [], times: [] }; let cpu, item = null, t0 = 0, first = false;
+  const io = { read() { return 0; }, write(a, v) { const r = a - 0xd400; if (r < 0 || r > 24) return; sid[r] = v; d.writes.push(r, v); d.times.push(cpu.cycles - t0); } };
+  const begin = () => { d.writes = []; d.times = []; t0 = cpu.cycles; };
+  d.init = n => {
+    const m = new Uint8Array(65536); for (const [a, b] of data.mem) m.set(b, a);
+    cpu = new C64Cpu.CPU(m, { port: 0x35, io }); item = data.list[n]; sid.fill(0); begin();
+    cpu.call(item.at || 0xee3a);
+    if (item.sfx) { m[0xe09b] = m[0xe09c] = 0; m[0xea06] = item.sfx; }
+    first = true;
+  };
+  d.stop = () => { item = null; begin(); for (const r of [4, 11, 18]) { sid[r] = 0; d.writes.push(r, 0); d.times.push(0); } };
+  d.play = () => { if (!item) { begin(); return; } if (first) { first = false; const w = d.writes, t = d.times; t0 = cpu.cycles - (t.length ? t[t.length - 1] + 8 : 0); d.writes = w; d.times = t; } else begin();
+    cpu.call(0xe96e); if (item.sfx ? !cpu.m[0xea07] : !cpu.m[0xe09c]) item = null; };
+  d.playing = () => !!item;
+  return d;
+}
+// end of n42-sound
+C64.load('listing.json').then(({ ram }) => {
+  const mem = N42_RANGES.map(([a, b]) => [a, Array.from(ram.slice(a, b + 1))]);
+  const add = (id, list, o) => C64Sid.mount(document.getElementById(id), Object.assign({ driver: createDriver, data: { mem, list }, tunes: list.map(x => x.name) }, o));
+  add('n42-tunes', N42_TUNES, {}); add('n42-sfx', N42_SFX, { message: 'Choose an effect to start.', noise: true }); add('n42-cut', N42_CUT, { message: 'Choose an effect to start.', noise: true });
+});
+</script>

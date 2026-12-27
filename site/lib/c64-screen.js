@@ -6,11 +6,13 @@
 // such as its ending. A page loads lib/cpu6502.js, lib/sid.js, lib/sound.js, lib/c64.js,
 // lib/c64-machine.js and this file, in that order. Exposes C64Screen.
 //
-//   const v = C64Screen.attach(canvas, { crop: [x, y, w, h], sound: button, filter: '6581' })
+//   const v = C64Screen.attach(canvas, { crop: [x, y, w, h], sound: button, filter: '6581', mute: [0, 1] })
 //     canvas  drawn w x h, a pixel to a C64 pixel (the page sizes it with CSS); crop is the part of
 //             VICE's visible area to show, by default all of it (384 x 272, C64.renderFrame)
-//     sound   the widget's switch, <button type="button" data-sound aria-pressed="true">🔊 Sound</button>;
-//             filter the SID's filter as C64Sid.host takes it
+//     sound   the widget's switch, <button type="button" data-sound aria-pressed="false">🔊 Sound</button>,
+//             which starts off (Sound.attach's widget, site/lib/sound.js); filter the SID's filter
+//             as C64Sid.host takes it; mute the voices, 0 to 2, left out of the sound, such as the
+//             two a game's tunes play on where a widget is about its sound effects
 //   v.show(machine, { onFrame })  shows the machine from its next frame on, in place of any shown
 //             before. onFrame(machine, n) runs after each frame, n counting from 0, and returning true
 //             stops the run there, with that frame drawn. Its first frame is drawn on a later
@@ -33,8 +35,10 @@
     let rec = null, onFrame = null, raf = 0, last = null, owe = 0, seen = true, done = false;
     let host = null, on = false;
 
-    // the sound: the registers as they stand, then each frame's writes as it runs
-    const regs = () => Array.from(v.machine.sidw.subarray(0, 25)).reduce((a, x, i) => (a.push(i, x), a), []);
+    // the sound: the registers as they stand, then each frame's writes as it runs, less those to
+    // a muted voice's seven registers
+    const muted = (r) => r < 21 && (o.mute || []).includes(Math.floor(r / 7));
+    const regs = () => Array.from(v.machine.sidw.subarray(0, 25)).reduce((a, x, i) => (muted(i) || a.push(i, x), a), []);
     async function set(want) {
       on = want;
       if (on && !host) {
@@ -46,7 +50,7 @@
       if (host) { if (on && raf) host.ctx.resume(); else host.ctx.suspend(); }
       return on;
     }
-    if (o.sound && root.Sound) root.Sound.attach(o.sound, set);
+    if (o.sound && root.Sound) root.Sound.attach(o.sound, set, { widget: true });
 
     // the drawing carries the chip's state from the frame it drew last (F.keep): after frames run
     // and not drawn, that state is stale, and a sprite in the top border goes missing, so the
@@ -68,7 +72,7 @@
       m.sidLog = [];
       const F = rec.frame();
       const w = [];
-      for (const e of m.sidLog) w.push(e[1], e[2]);
+      for (const e of m.sidLog) if (!muted(e[1])) w.push(e[1], e[2]);
       m.sidLog = null;
       if (sound && on && host) host.push([w]);
       if (F) { v.frames++; undrawn++; }

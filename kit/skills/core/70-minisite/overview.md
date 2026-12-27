@@ -40,10 +40,10 @@ that has nothing to say is left out:
 
 - **The game.** What the game is, for a reader who has never played it:
   its backstory, who you play, what you do, what ends a level and what
-  happens after failure, in two or three short paragraphs. Show it with
-  the title screen and the main character in play (the screenshots
-  `20-features` saved in `reference/` usually serve), and keep the code
-  out of it.
+  happens after failure, in two or three short paragraphs that bring in the words the
+  other tabs use. Show it with the title screen and the main character
+  in play (the screenshots `20-features` saved in `reference/` usually
+  serve), and keep the code out of it.
 - **The people who made it.** Who they were, what they made before and
   after, and how they came to make this game, in their own words where
   they gave any.
@@ -71,8 +71,9 @@ that has nothing to say is left out:
   explore it. A reader who enjoyed this page will enjoy theirs, and the
   site is built on the same kind of work.
 
-The length follows the sources: a game little was written about gets a
-short Overview, not padding.
+A heading states the finding ("The game began as a flying demo with no
+game in it"), as on every tab. The length follows the sources: a game
+little was written about gets a short Overview, not padding.
 
 ## Sources
 
@@ -94,6 +95,9 @@ something first, as well as in its own section.
 Read every score, date and quotation off the scanned page, not off the
 archive's text layer, which misreads digits and drops words. Link the
 page of the scan itself, not the front of the issue.
+`python3 kit/scripts/scan_find.py <regex> <archive.org id>...` names
+the page of an Internet Archive scan that holds some words, with its
+link and the address of its image to read.
 
 When the contributor said no to looking the game up online
 (`kit/START.md`), the Overview comes from the manual, the box and the

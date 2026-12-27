@@ -64,10 +64,11 @@ check a tune that uses it against ZEsarUX before saying it plays as the
 each call, so a tune made by toggling the speaker inside a timing loop
 needs the times of its edges, which no shared script plays yet.
 
-Say what is truly unusual about the game's sound on this machine, as
+Head the section about the tunes `Music`, and add to it (`Music: ...`)
+only what is truly unusual on this machine, as
 `games/spectrum/where-time-stood-still/index.html` does for a tune that
 comes back a semitone higher every time round. Nearly every Spectrum
-game does the following, so none of it is news to the reader:
+game does the following, so none of it goes in a heading:
 
 - on the 48K, a speaker of one bit that the program turns over in a
   timed loop, a click at each turn;
@@ -91,9 +92,10 @@ its own: the first, when "The game" is on the Overview tab
 Spectrum switched on a moment before types `LOAD ""` and plays the start
 of the tape, with its sound and the border's stripes in step, because
 readers remember the noise and the stripes as much as the loading
-picture. Every tape loads in much the same way, so the section is the
-load itself, and it says what the loader does only when the loader does
-something truly unusual.
+picture. Head it `Listen to the loader` on every game: every tape loads
+in much the same way, so a heading of its own tells the reader nothing,
+and only a loader that does something truly unusual earns one that says
+what.
 
 The page carries the tape only up to a cut before the game's code,
 because the whole tape is the game (AGENTS.md, "No binaries, ever"):

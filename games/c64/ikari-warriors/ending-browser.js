@@ -4,8 +4,9 @@
 // started 1,805 rows along the road, with the stick held up and fire pressed, up the red carpet
 // to the ending's figure and the message. Each scene is checked on the canvas: the carpet's red
 // and the ground's grey, then the figure's green. Wide and narrow, with no errors.
+// The run is watched on the page's own clock (pageClock), so a slow machine sees the same frames.
 const assert = require('assert');
-const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
+const { start, watchErrors, pageClock } = require('../../../kit/scripts/play_browser.js');
 
 (async () => {
   const { browser, base, stop } = await start(process.argv.slice(2));
@@ -14,18 +15,14 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
       const page = await browser.newPage({ viewport: { width, height: 900 } });
       const errors = [];
       watchErrors(page, base, errors);
+      const clock = await pageClock(page);
       await page.goto(`${base}/c64/ikari-warriors/gameplay.html`, { waitUntil: 'load' });
       await page.locator('#ik-end').scrollIntoViewIfNeeded();
       const stat = () => page.locator('#ik-end-stat').textContent();
       // the page's sections lay themselves out as they near the screen, which can move the canvas
       // off it, and the machine runs only while it is on it
       const until = async (f, ms, what) => {
-        for (let t = 0; t < ms; t += 200) {
-          await page.locator('#ik-end-cv').scrollIntoViewIfNeeded();
-          if (await f()) return;
-          await page.waitForTimeout(200);
-        }
-        assert.fail(`${what}, at width ${width}`);
+        if (!(await clock.until(f, ms, page.locator('#ik-end-cv')))) assert.fail(`${what}, at width ${width}`);
       };
       // the shares of the canvas's pixels in the C64's red ($813338, the carpet), mid grey
       // ($7B7B7B, the ground) and green ($56AC4D, the figure)
@@ -39,7 +36,10 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
         const n = d.length / 4;
         return { red: red / n, grey: grey / n, green: green / n };
       });
-      await until(async () => !(await page.locator('#ik-end-play').isDisabled()), 30000, 'the game reaches the last stretch of the road');
+      // the page's files load in real time, before its clock is held
+      await page.locator('#ik-end-play:not([disabled])').waitFor({ timeout: 30000 })
+        .catch(() => assert.fail(`the game reaches the last stretch of the road, at width ${width}`));
+      await clock.hold();
       assert(/last stretch of the road/.test(await stat()), `the still is the last stretch, at width ${width}`);
       // the button is ready as the still is handed to the screen, a frame or two before it is drawn
       await until(async () => { const first = await look(); return first.red > 0.05 && first.grey > 0.05; }, 4000, 'the carpet and the ground are drawn');

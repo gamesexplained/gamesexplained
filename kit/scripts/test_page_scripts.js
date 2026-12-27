@@ -52,7 +52,7 @@ for (const g of games(process.argv.slice(2))) {
       if (/\bsrc\s*=/i.test(attrs)) continue;
       const type = (attrs.match(/\btype\s*=\s*["']?([^"'\s>]+)/i) || [])[1];
       if (type && !/^(text\/javascript|application\/javascript|module)$/i.test(type)) continue;
-      // a layout the build fills in ({{lib}}, {{platform_map}}) is not JavaScript until it has
+      // a layout the build fills in ({{lib}} and the like) is not JavaScript until it has
       if (!code.trim() || code.includes('{{')) continue;
       const start = m.index + m[0].indexOf('>') + 1;
       try {

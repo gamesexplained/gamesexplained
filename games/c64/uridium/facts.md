@@ -45,9 +45,8 @@ layout; `orientation.md` lists the moves, each compared byte for byte.
   97, `irq_bottom` at line 252 (*live*: recorded with `frame.py
   capture`, and each counted 199-200 times in 200 frames).
 - The play loop (`play_loop`, `$0CF9`) starts its frame when
-  `irq_frame_start` clears the frame flag `$2F`. A pass sometimes takes
-  longer than a frame: *live*, 382 passes in 400 frames from
-  `play-level1.vsf`.
+  `irq_frame_start` clears the frame flag `$2F`, and every pass fits in
+  its frame: *live*, 550 passes in 550 frames of play on Zinc.
 - Outside play `title_irq` fires twice a frame, at lines 128 and 0; the
   sound driver runs once a frame on every screen (*live*: 400
   interrupts and 200 calls of `sound_frame` in 200 frames of the title,
@@ -77,7 +76,9 @@ layout; `orientation.md` lists the moves, each compared byte for byte.
   +3 (`manta_vertical`, `manta_limits_table`).
 - Left and right change the speed by fractions of a pixel a frame, within
   -8 to +8 (`manta_speed`, `manta_limits_table`).
-- Fire fires two shots at once (`manta_fire`); holding fire for seven
+- Fire fires two shots at once (`manta_fire`), one for each gun with a
+  height in `$3373` and `$33A1` for the Manta's shape: edge-on shapes have
+  one gun, and end-on shapes none; holding fire for seven
   frames, then up or down, rolls the Manta between level and edge-on
   (*live*: `$45` from `$01` to `$80` and frames `$41`, `$40`, `$4F`,
   `$4E`, `$4D`; the control run with fire alone stayed level).
@@ -124,7 +125,17 @@ layout; `orientation.md` lists the moves, each compared byte for byte.
   every sprite a shape every three frames, 66 frames in play. The blank
   shapes `$13`, `$1E`, `$1F`, `$3B`-`$3F`, `$6E`, `$6F`, `$9E` and `$9F`
   are never shown (the Graphics tab's recorder, on all fifteen
-  Dreadnoughts, in `test_ports.py`).
+  Dreadnoughts, in `test_ports.py`). Each of the Manta's 46 drawn frames,
+  `$40`-`$6D`, is in at least one of the twelve manoeuvres at
+  `manoeuvre_sequences` `$31E2`, and the four start tables `$3266`,
+  `$327C`, `$3292` and `$32A4` point at all twelve (read from the bytes).
+- Only enemy bullets (`bullet_move`) and homing mines (`mine_move`) test
+  the Manta's box (`hits_manta` `$1FF0`); fighters never do, and the Manta
+  can fly through them. `manta_lost` `$32` is set in play only by
+  `manta_collide`, `bullet_move` and `mine_move`. On the game's own code
+  (the kit's C64, ten games left to fly on, 26 December 2026) fighters came
+  onto the Manta 30 times and it lived every time (`test_scenes.js`
+  repeats it).
 - The Dreadnought scrolls by whole characters (`draw_map` copies 17 rows
   of 39 characters every frame) and by pixel through `$D016` (`$2C`).
   The stars stay still because `draw_stars` rewrites the star characters'
@@ -160,6 +171,16 @@ layout; `orientation.md` lists the moves, each compared byte for byte.
   once a new high score writes its initials into it, and no level's list
   and no letter names pieces 18 and 27 (the port's placement record,
   checked by `test_ports.py`).
+- **The ships' lengths.** Zinc's hull ends at column 449. Level 15's ends
+  at 284, and its list goes on to lay the words GOOD ZAPPING... TURKEY. in
+  giant letters at columns 302-479, codes below `$80` only, so they are
+  neither walls nor targets. The flight home from level 15 turns at the
+  map's right end, column 505, and so passes over all of it twice
+  (`test_scenes.js`).
+- **The runways.** The landing character `$6F` is laid as a cluster of
+  five (three in a column, then one two and one four columns on). Fourteen
+  levels have one, from column 376 (level 14) to 430 (level 13), and at 200
+  on level 15; level 8 has two, at column 404 on rows 2-4 and 12-14.
 - **Crashing.** Map characters `$80`-`$8F` are walls: the Manta is
   destroyed when one is in the cells it tests (`collide_shapes`). A level
   frame tests three columns on its row and the cells above and below its
@@ -230,7 +251,10 @@ layout; `orientation.md` lists the moves, each compared byte for byte.
   360, then ahead). Each row's edge is offset 0-16 columns by a random
   walk (`random_heights`); characters at the edge pass through wrecks
   `$F9`-`$FE` over three frames and become space. The player keeps up,
-  down and fire, and the Manta can still crash. The take-off ends when the
+  down and fire. The Manta cannot be lost: `manta_collide` still sets
+  `manta_lost` at a wall, but only `play_loop` reads it, and `end_level`
+  clears it once the flight is over (26 December 2026; an earlier version
+  of this file said it could crash). The take-off ends when the
   map position falls below `$0200`.
 - **Lives.** Three at the start; an extra life whenever the score passes
   another 10,000 (`add_score`: a carry out of the thousands byte; *live*,
@@ -258,12 +282,33 @@ layout; `orientation.md` lists the moves, each compared byte for byte.
   100, 150, 250, 500, 750, 1000, 2000, 5000.
 - **Hall of fame.** Eight entries from 12000 to 5000; only the top one
   carries initials at first, AEB (`hall_of_fame`).
+- **A lower score can go in above a higher one.** `enter_hiscore`
+  compares a new score with an entry byte by byte, two digits at a time.
+  Its test for the last byte is `CMP #$16` at `$181B`, on the byte just
+  compared, where `CPY #$16` was meant. So two equal bytes of `$16` or
+  more end the comparison as a win for the new score, whatever the digits
+  after them (*live*: 12,310 went in above 12,390, and 160,000 above
+  169,990). Below 160,000 the two must share every digit but the last
+  two, with the thousands and hundreds reading 16 or more; from 160,000
+  to 999,999 the first two digits are enough. A higher score never goes
+  below a lower one.
+- **An equal score can go below.** With every byte under `$16`, as in the
+  loaded entries 11,000 and 10,000, that test never ends the comparison.
+  It runs on into the next entry's row (`$0D`, `$0F`) against
+  `wave_index`, and the new score goes below its equal (*live*: 11,000
+  came third). `CPY` (`$C0`) at `$181B` corrects both (*live*).
 
 ## Sound
 
 - One driver for music and effects (`sound_frame`): music notes are
   played as effects, the instrument's effect record getting each note's
   frequency (`music_tick`, `instr_lo`/`instr_hi`, effects `$27`-`$2D`).
+- A request with bit 7 set (`$81` the extra life, `$8F` Land now!, `$92`
+  and `$93` the landing, `$AE` a new wave) stays marked while it sounds,
+  and until it ends the driver drops any request for that voice without
+  bit 7 (`voices`, `$0F5C`).
+- Effect `$02` (`$39BB`) is never played: every store into the requests
+  (`$91`-`$93`) and every chained effect names another.
 - 46 effects of 16 bytes (`effects`): a voice set-up (waveform, envelope,
   gate time), a frequency with a step that reverses or restarts, a pulse
   width that sweeps, a duration and a chained effect.
@@ -328,7 +373,8 @@ second sample.
 ## Live tests
 
 All on VICE vice-mcp v3.13.2 (Linux), 10 October 2026, from
-`work/play-level1.vsf` or `work/title.vsf`, scripts in `work/py/`:
+`work/play-level1.vsf` or `work/title.vsf`, scripts in `work/py/`,
+but for the last two:
 
 - Raster chain and IRQ vector writes: `frame.py capture`.
 - Sound driver and handler rates: non-stopping checkpoints over 200 frames
@@ -349,6 +395,18 @@ All on VICE vice-mcp v3.13.2 (Linux), 10 October 2026, from
   the take-off stepped one frame at a time to the start of level 2,
   recording the map position, speed, height, attitude and `$89`/`$8A`
   each frame (`t_takeoff.py`, 15 October 2026).
+- The hall of fame, in the emulator (vice-mcp v4.0.0, 23 December 2026):
+  games ended by poking the score and the last life, the initials entered
+  with fire. 12,390 then 12,310; 169,990 then 160,000; and 11,000 on the
+  loaded table. The first and last again with `$C0` at `$181B`, which put
+  12,310 second and 11,000 second.
+- The hall of fame by play alone, on the kit's C64 (`kit/c64/machine.js`),
+  from the game's first instruction with nothing poked and only the
+  joystick moved, by a player that looks a second or two ahead: a game of
+  6,370, then one of 6,340, which went in above it (14,620 frames,
+  4.9 minutes). The same stick movements with `$C0` at `$181B` put 6,340
+  below. In another pair 5,930 passed 5,995 in eighth place, which left
+  the table.
 - Wave starts and star counts: the play snapshot stepped until three
   waves had launched, reading each fighter's sprite X on its first frame;
   `$8D` read in play, on the giant message page and in the demo
@@ -360,18 +418,81 @@ All on VICE vice-mcp v3.13.2 (Linux), 10 October 2026, from
   alone and once with the firing chance `$69` held at `$FC` so that mines
   came often, recording `$6C` and every enemy slot each frame
   (`t_mines.py`, `t_minefrac.py`, 16 October 2026).
+- Play-loop passes: counted at `$0CFD` with a checkpoint that does not
+  stop, 50 in each of eleven runs of 50 frames, from the first pass to
+  the Manta's loss (vice-mcp v4.0.0, 23 December 2026).
+- The hall of fame's comparison: the best entry set to 12,390, a score of
+  12,310 and the last life lost by poke, and the initials entered with
+  fire (vice-mcp v4.0.0, 23 December 2026).
+
+## The Play tab's port
+
+`play.html` is the game written again in JavaScript on the game's own
+memory (`port/src`), with none of the game's code on the page.
+
+- **In step with the game.** `port/test/lockstep.js` runs it beside the
+  game's code on the kit's C64 from the first instruction (`$0900`). At
+  every checkpoint, one a frame or more, all of RAM but the stack page,
+  colour RAM and the registers written to the video chip and the SID are
+  the same. Nineteen kinds of session: the title's round and the
+  demonstration, its keys, one player, two on one stick and on two,
+  pauses, whole wave lists, the fifteen Dreadnoughts, mines and bullets by
+  the dozen, landings, the fuel rod chamber won and run out, the
+  take-off, the round past the fifteenth, the hall of fame, and scores
+  and lives going round.
+- **What the sessions reach:** all but some 40 of the listing's 5,380
+  instructions. The rest are code nothing reaches (`$16B4`, `$23EE`),
+  carries the addresses in use never make, the cassette motor's switch,
+  and rare cases held one routine at a time on 1,500 random states each
+  (`port/test/routines.js`).
+- **The start.** The listing's memory is a moment of play. The tests and
+  the page put the load back where it came from, and against the memory
+  VICE held as the loader jumped to `$0900` (23 December 2026) the only
+  differences are bytes the game writes before it reads.
+- **The pace.** Each routine costs its cycles on the game
+  (`port/scripts/time-routines.js`). In 1,196 frames from the start, with
+  the same random numbers, the page made 669 passes of play and the C64
+  665.
+- **The picture.** Of 1,079 frames of the title's round and the
+  demonstration on which both stood at the same moment, 1,065 were the
+  same in every pixel. The other 14 differ where a sprite or the screen
+  is written as the beam passes.
+- **Zero page as an animation.** `manta_animate` has no sequence for a
+  half-loop asked for at the ends of the map while the Manta flies edge-on
+  (the pointer tables hold 0), and would step through zero page. It was
+  reached only by moving the Manta there by poke: 56,000 frames flown to
+  and fro edge-on on the kit's C64, with crashes switched off, never got
+  there.
 
 ## Checks behind the pages
 
 How the pages' widgets, pictures and sounds were checked against the game, and which emulator showed what the pages describe. The pages themselves say only what the reader is looking at.
 
+### The scenes
+
+The moving pictures on How it works, Discoveries, Controls, Levels and
+Music run the Play tab's port (`port/src`, in step with the game, above)
+on its page's machine (`port/page/runtime.js`). `port/page/scene.js` sets
+it down in the middle of a game, moves the stick and draws. `port_pages.py`
+copies the files into the pages. A scene changes the game only where its
+caption says so: a Manta that cannot be lost, mines sent more often.
+
+- `test_scenes.js`: the scenes start on the memory the port's tests start
+  on; the character layers of How it works, put back together, are the
+  video chip's picture (378,190 pixels of 378,190, the sprites left out);
+  the facts the text states about fighters, the last Dreadnought, the
+  runways, Quadmium's gates, the landing, the take-off (568 frames, as
+  recorded in the emulator), the unused pieces and the filler waves.
+- `pages-browser.js`: every scene moves, and what the text promises is
+  seen, on the page's own clock.
+
 ### discoveries.html
 
-- What the code does that a player would not see: each one read in the listing and then watched in the emulator.
-- Recorded frame by frame in the emulator on Zinc, from a landing to the start of level 2: the Manta's map position fell 7 a frame and the vaporising column `$89` one a frame, from frame 127.
-- In the emulator, from the play snapshot, the first three waves of Zinc each put all five fighters at X 418 or 420, on one frame.
-- In the emulator, on Zinc with the chance of a mine raised (the firing chance `$69` held at `$FC`, so that mines came often), the wait after the first wave's fighters had gone lasted from frame 116 to frame 755: at each of the ten checks in between, `$6C` still counted one to five mines.
-- In the emulator, placed over column 408 of Zinc with Land now! up, the Manta landed within two frames facing right and never facing left.
+- The hall of fame: `test_hall_of_fame.js` holds the page's port of `enter_hiscore` to the game's own on 120,004 scores entered, half of them with `CPY` at `$181B`, and holds the rules the page states about which scores go wrong. The page draws the table with the game's characters and strings, for a game that ends before the first wave of a Dreadnought.
+- In the emulator on Zinc, from a landing to the start of level 2: the Manta's map position fell 7 a frame and the vaporising column `$89` one a frame, from frame 127.
+- In the emulator, the first three waves of Zinc each put all five fighters at X 418 or 420, on one frame.
+- In the emulator, on Zinc with the firing chance `$69` held at `$FC`, the wait after the first wave's fighters had gone lasted from frame 116 to frame 755: at each of the ten checks in between, `$6C` still counted one to five mines.
+- In the emulator, over column 408 of Zinc with Land now! up, the Manta landed within two frames facing right and never facing left.
 
 ### graphics.html
 
@@ -382,18 +503,9 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### how-it-works.html
 
-- A frame of play drawn by this page from the memory and video registers recorded in the emulator.
-- Drawn by the site's renderer from a recorded frame: all 104,448 pixels match the emulator's picture.
-- The port matches the game's own builder, run in a 6502 simulator, byte for byte on all fifteen levels and the title message (`test_ports.py`).
-- Zinc's hull scrolling past the ten stars of the frame recorded in the emulator, drawn as `$2BEB` copies the map and `$2ED7` puts back the stars.
-- The star drawing was checked against the game's code in a 6502 simulator on 2,000 random screens.
-- The table above shows how many of the 16 each screen draws, the number at `$8D`, set to 10 in a game (`$0ADA`), all 16 for the giant message (`$0B8F`) and 8 in the demo (`$21CB`), measured in the emulator.
-- A stretch of Zinc's map around the chosen row, with the shot run by a port of `$2A17` and `$2AE9`, which matched the game's code in a 6502 simulator over 18,000 frames of random volleys on every Dreadnought.
-- The port matched the game's code in a 6502 simulator on all 57 wave records, both entry sides and two Manta heights: 157,298 fighter positions, frame by frame.
-- They wait there, one after another, until their path begins; the emulator shows every fighter launched at one of those two X positions.
-- The port matched the game's code in a 6502 simulator on 600 random mines, every frame from the port to the burst.
-- The Manta's flight is the one recorded in the emulator on Zinc, frame by frame, with no input from the player; the autopilot flies every Dreadnought the same way.
-- The vaporising is run by a port of `$173B` and `$16D2`, which matched the game's code in a 6502 simulator on every Dreadnought, given the same noise.
+- The map builder matches the game's own, run in a 6502 simulator, byte for byte on all fifteen levels and the title message, and the placements it records rebuild each map (`test_ports.py`).
+- The number of stars drawn is `$8D` + 1, set to 10 in a game (`$0ADA`), all 16 for the giant message (`$0B8F`) and 8 in the demo (`$21CB`), measured in the emulator.
+- The forty paths are flown by the port's own `new_wave` and `fighter_move` with the Manta's speed at 0. Paths 36 and 37 are in none of the 57 waves.
 
 ### music.html
 

@@ -71,3 +71,42 @@ The one change to the kit that would have saved the most minutes: a note
 in the minisite skill to check that a trace's objects are alive before
 recording it, which would have saved the flight-path viewer this run had
 to drop.
+
+## The Play tab (23 December 2026)
+
+### Skill text that changed what I did
+
+- `70-minisite/play.md`, "Port routine by routine, on the game's own memory":
+  the interrupt is the whole game here, and the lockstep's replay of each
+  handler compared it a frame at a time with one entry in `irqs`.
+- `70-minisite/play.md`, "Reach every stretch": the two slips in the aim and
+  the crash came from sessions that force what random play seldom does.
+
+### What cost time
+
+- A forced session can put the game in a state that it never reaches, and
+  the original then crashes. Each such crash took a trace to tell from a
+  bug of the game's.
+- `site/lib/c64.js`, `videoMemory`: a change to memory is logged where the
+  clock last entered a line, so a sprite pointer written later in that line
+  is dated too early. The page notes its pointers itself (`P.show`).
+
+### Maintainer asks
+
+Not filed: the session had no GitHub login of its own.
+
+- `site/lib/c64.js`: let a page tell `videoMemory` of a write at its own
+  cycle, so that ports whose handlers move sprite pointers under the beam
+  need no list of their own.
+
+## The pages' demonstrations (26 December 2026)
+
+- `70-minisite`, "Show the thing the widget is about": every mechanic now runs
+  on the ported game, not on sliders. A port written for the Play tab is
+  most of a page's demonstrations already: without the cycle clock it is
+  fast enough to put a page in any stage in a third of a second.
+- `70-minisite`, "Discoveries", on a bug that only a forced setup has shown:
+  this sent the crash back for a game played with the joystick, and that game
+  corrected the explanation.
+- Counting an effect with each cause switched on by itself found the one wrong
+  claim, which had passed a reading of the code.

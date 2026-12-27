@@ -62,7 +62,7 @@ and James as names for the same artist. The game's own title screen says
 | On the return journey only, fire (or `?`) switches control between the boy and the girl | **live** | `switch_request` `$58B3`, `switch_allowed` `$7280` (level byte 10 on); `/` in the forest did nothing, fire and `/` on the way back gave the girl |
 | On the return journey, the border colour shows who is being controlled | **live** | `tick_border` `$75B0`: 6 the boy, 10 the girl; border 6 → 10 on the switch. It also shows on the way out, where it is always the boy's |
 | On the return journey, the boy collects the blue crosses and the girl the red ones | **live** | `cross_touch` `$7F50` reads colour bit 2; red crosses beside the boy were left |
-| The goal is to get back to the car | **differs** | The last screen is the forest; after its final cross, `crosses_left` passes `$FE` and `next_screen` starts the forest again with the score kept. There is no win screen. No car is drawn or named in the code |
+| The goal is to get back to the car | **differs** | The last screen is the forest; after its final cross, `crosses_left` passes `$FE` and `next_screen` starts the forest again with the score kept. There is no win screen. No car is drawn; only the title card (`$7C00`) names it |
 | Joystick in control port 2 | **live** | `$DC00` only (`read_stick` `$C9C4`) |
 | Keyboard: Z left, C right, SHIFT jump, `?` switch players | **live** | `read_controls` `$C84D` against `$4512`-`$4515`: Z and C walk, `/` (`$C5 = $37`) switches; tested through `vice_keyboard_key_press` |
 | A title screen with the credits and the controls, shown after a game ends | **live** | `game_over_wait` `$7720`, title card `$7C00` |
@@ -89,8 +89,10 @@ and data, Bugs):
   below.
 - **No ending.** After the last level the game loads the forest again,
   score kept.
-- **The enemies speed up.** When every slot's lives are spent, the LEVEL
-  counter goes up and `speed_up` `$5681` halves their delays.
+- **The enemies speed up, in code only.** When every slot's lives are
+  spent, the LEVEL counter goes up and `speed_up` `$5681` halves their
+  delays; slot 1's lives always come back at an edge, so play never gets
+  there (`facts.md`, "The LEVEL counter never goes up").
 - **The border is the player indicator on every screen**, not only on the
   way back, and flickers while poison drains the bar.
 - **Enemies that could be killed.** Hit and kill code with a points

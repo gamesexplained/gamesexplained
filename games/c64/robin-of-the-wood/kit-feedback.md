@@ -70,6 +70,8 @@ time, operating system and tool versions.
   three facts, and gathering them by hand is the whole cost of the remaining passes; the
   pieces exist in `kit/cpu/opcodes` and in the references search `c64/steps` describes.
 
+- **Count an Undefined block that holds bytes.** What we did: ran `coverage.py` and `listing.py` on this game after the audit. What we expected: every byte the game reads to be counted, or listed as uncounted. What happened: `$9C80`-`$9C8F`, the two eight-byte pictures of the bow's arrow, sat in a block typed Undefined in `symbols.json`; the ledger counted the game as 100 %, the queue never showed the block, and the listing left the bytes out until the block was labelled. Why we think it happened: an Undefined block is left out of the ledger and the queue whatever its bytes are. How we checked: the block's bytes are `00 00 00 00 00 FF 00 00` twice, and `aim_object` at `$9C90`, the routine right after them, patches their address into its own code. A possible fix: treat an Undefined block that holds a non-zero byte, or whose address an instruction names, as uncounted data in `coverage.py`, and print it in the queue.
+
 ## What cost the most time
 
 The `.t64` having no reader: with one, the media list, the file-to-memory map and the guess at what the loader does would have come from the kit rather than from a hand-written parser.

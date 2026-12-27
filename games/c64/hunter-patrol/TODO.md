@@ -10,13 +10,6 @@ Tier: **gold**. Coverage is 100 % (36,848 bytes). After the 28 % of the annotati
 ## For Platinum
 
 
-## From the reader review
-
-- Draw the unused shapes (`$B2-$BF`, `$D2-$DF` and the shot shapes from `$B1`) on Discoveries beside the search that found no use.
-- Show the target hit on one end with its middle part black (Discoveries, target colour).
-- A section on the documents' faster later levels and meaner flak, which the code does not do (`features.md`, differs), and on the strafing run the documents do not promise.
-- A player for the sound effects (engine, shot, hit, crash) beside the tunes.
-
 ## Open questions
 
 - Who "Jim", the loading picture's artist, is, and whether the original Mastertronic release had the loading picture, the unused tune, or the "CBM80" restart.

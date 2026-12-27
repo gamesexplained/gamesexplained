@@ -106,12 +106,12 @@ observed in the time this run had, and `15-parts` would settle it.
 
 ## Steady state
 
-Read from the play snapshot (`work/play-forest.vsf`, 193,157 bytes, VICE
-`.vsf`, saved without ROMs):
+Read from the play snapshot the listing is built from (`work/play.vsf`,
+193,128 bytes, VICE `.vsf`, saved without ROMs):
 
 | Vector | Value |
 |---|---|
-| `$01` processor port | `$05`: BASIC in, **KERNAL out**, I/O in |
+| `$01` processor port | `$35`: RAM at `$A000` and `$E000`, so BASIC and **KERNAL out**, I/O in |
 | `$FFFE` hardware IRQ | `$8CCC` |
 | `$FFFA` hardware NMI | `$8C80` |
 | `$0314` KERNAL IRQ vector | `$5414`, which is not code (graphics bytes) |
@@ -124,11 +124,11 @@ bitmap** and not a character display:
 |---|---|---|
 | `$D011` | `$3B` | bit 5 set: bitmap mode |
 | `$D016` | `$D8` | bit 4 set: multicolour |
-| `$D018` | `$19` | bitmap at `$2000`, colour matrix at `$0400` |
-| `$DD00` | `$97` | VIC bank 0 |
+| `$D018` | `$19` | bitmap at `$2000`, colour matrix at `$0400` (the game writes `$18`; the unused bit 0 reads as 1) |
+| `$DD00` | `$D7` | VIC bank 0 (port A output; the game never writes it) |
 
-So nothing at play is drawn with a character set; the menu is the text
-screen, and reading its font needs a snapshot of that screen instead. Sprites come from
+So nothing is drawn with a character set, the menu included: its lettering
+is 32-byte pictures copied into the bitmap through the table at `$F0A0`. Sprites come from
 `$0800`-`$09FF`, the pointers at `$07F8` reading `$20`-`$27`.
 
 With the KERNAL banked out, `$E000`-`$FFFF` is RAM and the vectors the

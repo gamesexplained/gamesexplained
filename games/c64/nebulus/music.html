@@ -1,0 +1,170 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nebulus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+
+.nb-t{border-collapse:collapse;width:100%;font-size:14.5px}
+.nb-t th{font-family:var(--fm);font-size:11.5px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);text-align:left;padding:6px 10px;border-bottom:1px solid var(--line)}
+.nb-t td{padding:8px 10px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+.nb-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px}
+.nb-wrap{margin-bottom:22px}
+.nb-row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:14px;font-size:14.5px}
+.nb-row label{display:flex;gap:8px;align-items:center}
+.nb-row input[type=range]{width:180px;max-width:50vw}
+.nb-scr{display:block;width:100%;background:#000;border-radius:6px;image-rendering:pixelated;touch-action:pan-y;cursor:grab}
+.nb-out{font-family:var(--fm);font-size:13px;color:var(--ink-soft)}
+.nb-shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.nb-shots img{width:100%;border-radius:6px;image-rendering:pixelated;display:block}
+.nb-shots figure{margin:0}
+.nb-shots figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;line-height:1.5}
+.nb-cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.nb-cast figure{margin:0;text-align:center}
+.nb-cast canvas{background:#000;border-radius:6px;image-rendering:pixelated;width:100%;max-width:144px}
+.nb-cast figcaption{font-size:13.5px;line-height:1.4;color:var(--ink-soft);margin-top:6px}
+.nb-wide{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.nb-wide canvas{max-width:none}
+.nb-src{font-family:var(--fm);font-size:13px;line-height:1.5;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:14px;overflow-x:auto;white-space:pre;tab-size:14}
+.nb-pix{display:flex;gap:4px;flex-wrap:wrap}
+section p{max-width:none}
+a{color:var(--link)}
+@media(max-width:640px){:root{--gx:18px;--pp:14px;--h1:36px}
+#nb-mon tr{display:block;padding:12px 0;border-bottom:1px solid var(--line-soft)}#nb-mon tr:first-child{display:none}#nb-mon td{display:block;border:0;padding:3px 4px}#nb-mon td:nth-child(2){font-weight:700}#nb-mon td:nth-child(4)::before{content:'A snowball: ';color:var(--ink-mute)}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1987 · Hewson Consultants</p>
+  <h1>Nebulus</h1>
+  <p class="sub">One tune of just over a minute, and 27 moments with a sound of their own, all played by the same small program.</p>
+</header>
+<main class="wrap">
+<section id="music">
+  <p class="fig">01 · Music</p>
+  <h2 class="t">Music: the title tune, played as sound effects</h2>
+  <p class="lede">Nebulus has one piece of music, by John M. Phillips. It plays on the title screen and stops when a game starts.</p>
+  <div class="plate"><div id="nb-sid"></div><p class="cap">The game's own tune, from its own music program.</p></div>
+  <p>The music has no instruments of its own. A note is one of the game's sound effects, started at the pitch the tune asks for (<code>music_play</code>). The lead uses three such effects in turn, the bass one, and the drums two. The lead and the bass are lists of a note and its length, and both come to 3,072 pictures of the screen, a little over 61 seconds, before the tune starts again. The drum part is eight beats long, under two seconds, and repeats 32 times in that.</p>
+</section>
+<section id="sound">
+  <p class="fig">02 · Sound</p>
+  <h2 class="t">Sound: every effect in the game</h2>
+  <p class="lede">The C64 can play three sounds at a time. Some moments use one, and the bigger ones start two or three effects at once.</p>
+  <div class="plate"><div id="nb-sfx"></div><p class="cap">Each button starts the effects that the game starts at that moment. The tick of the bonus count and the rumble of a falling tower get lower as they go on in the game; each is played here at one pitch.</p></div>
+  <p>An effect is a record of 32 bytes in <code>effect_records</code>. It has the waveform, how long the note is held, how often it repeats, a movement for the pitch and one for the tone, and up to eight notes for an arpeggio. When a new effect starts, <code>voice_choose</code> gives it a silent voice, or one that is dying away. If all three are busy, it interrupts the one with the longest still to go.</p>
+</section>
+<section id="never">
+  <p class="fig">03 · Left over</p>
+  <h2 class="t">Secret: two sounds that the game never plays</h2>
+  <div class="plate"><div id="nb-not"></div><p class="cap">Both are played by the game's own sound program, from their records in the game.</p></div>
+  <p>The game has 42 numbered places for sounds, and the program leaves these two silent. Sound 20 is one held note. It has the slowest rise in volume that the chip offers, about eight seconds, and it ends after little more than one, so it is very quiet. Sound 41, the last in the list, leaps to a new pitch 50 times a second and is over in less than a second. Two other places are never used either, and hold no sound.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script>
+/* nb-sound */
+// createDriver for C64Sid: runs the game's own title music and sound driver, their code and tables
+// taken from the listing over NB_RANGES, on the kit's 6502 (C64Cpu). The music's button calls
+// music_start as the title does, then music_play and sound_play once a frame, in the order of
+// irq_bottom. An effect's button calls effect_start once for each number in its list, as the game
+// does at that moment (a list's pitch, where given, goes through effect_start_at), then sound_play
+// once a frame, and stops when all three voices are free.
+const NB_RANGES = [[0x3900, 0x3F5D], [0xF000, 0xFD3F]];
+const NB_TUNES = [{ name: 'The title music', tune: 1 }];
+const NB_EFFECTS = [
+  { name: 'Footstep', on: [0x06] }, { name: 'Jump', on: [0x09] }, { name: 'Landing', on: [0x0A] }, { name: 'Falling', on: [0x0B] },
+  { name: 'Into the sea', on: [0x0C, 0x0D] }, { name: 'Throwing a snowball', on: [0x0F] },
+  { name: 'A snowball stopped', on: [0x10] }, { name: 'A ball bursts', on: [0x10, 0x11, 0x11] }, { name: 'A flashing block destroyed', on: [0x12, 0x12] },
+  { name: 'A ledge crumbles', on: [0x13] }, { name: 'Through a door', on: [0x07] }, { name: 'The tower turning', on: [0x08] },
+  { name: 'A lift stops, up', on: [0x17] }, { name: 'A lift stops, down', on: [0x18] }, { name: 'A lift goes back', on: [0x19] },
+  { name: 'A ball bounces', on: [0x02] }, { name: 'The cross flies past', on: [0x01] },
+  { name: 'The top door', on: [0x28, 0x28, 0x28] }, { name: 'The bonus count\'s tick', on: [0x27], pitch: 0xF8 }, { name: 'The collapse', on: [0x1A], pitch: 0x8C },
+  { name: 'Game on', on: [0x1B, 0x1C, 0x1D] }, { name: 'A life lost', on: [0x1E, 0x1F, 0x20] },
+  { name: 'The submarine comes up', on: [0x15, 0x15, 0x15] }, { name: 'The submarine goes down', on: [0x16, 0x16, 0x16] },
+  { name: 'Sonar', on: [0x03] }, { name: 'Blowing a bubble', on: [0x04] }, { name: 'A fish caught', on: [0x05] },
+];
+const NB_UNUSED = [{ name: 'Sound 20', on: [0x14] }, { name: 'Sound 41', on: [0x29] }];
+function createDriver(D, C64Cpu) {
+  const base = new Uint8Array(0x10000);
+  for (const [ad, bytes] of D.mem) base.set(bytes, ad);
+  const sid = new Uint8Array(25);
+  let m, cpu, c, writes = [], times = [], over = false, start = 0, first = false;
+  const io = {
+    read(ad) { throw new Error('read $' + ad.toString(16)); },
+    write(ad, val) {
+      if (ad < 0xD400 || ad > 0xD418) throw new Error('write $' + ad.toString(16));
+      sid[ad - 0xD400] = val; writes.push(ad - 0xD400, val); times.push(cpu.cycles - start);
+    },
+  };
+  const run = (ad, r) => cpu.call(ad, r || {}, { maxSteps: 200000 });
+  return {
+    sid,
+    get writes() { return writes; },
+    get times() { return times; },
+    get mem() { return m; },
+    init(t) { c = D.list[t]; m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x35, io }); sid.fill(0); over = false; writes = []; times = []; first = true; },
+    stop() { over = true; writes = []; times = []; },
+    play() {
+      writes = []; times = [];
+      if (over) return;
+      start = cpu.cycles;
+      if (first) {
+        first = false; run(0xF000);
+        if (c.tune) run(0x3900);
+        else for (const e of c.on) { if (c.pitch) run(0xF0C4, { a: e, x: 0xFF, y: c.pitch }); else run(0xF0C0, { a: e }); }
+      }
+      if (c.tune) run(0x3906);
+      run(0xF009);
+      if (!c.tune && !m[0xF04B] && !m[0xF04C] && !m[0xF04D]) over = true;
+    },
+    playing() { return !over; },
+  };
+}
+// end of nb-sound
+</script>
+<script>
+(function () {
+  'use strict';
+  if (typeof C64 === 'undefined' || typeof C64Sid === 'undefined' || typeof C64Cpu === 'undefined') return;
+  C64.load('listing.json').then((L) => {
+    const mem = NB_RANGES.map(([a, b]) => [a, Array.from(L.ram.subarray(a, b + 1))]);
+    C64Sid.mount(document.getElementById('nb-sid'), { driver: createDriver, data: { mem, list: NB_TUNES }, tunes: NB_TUNES.map((t) => t.name), loops: [{ from: 3072, period: 3072 }] });
+    C64Sid.mount(document.getElementById('nb-sfx'), { message: 'Choose an effect to start.', driver: createDriver, data: { mem, list: NB_EFFECTS }, tunes: NB_EFFECTS.map((t) => t.name), rows: [] });
+    C64Sid.mount(document.getElementById('nb-not'), { message: 'Choose a sound to start.', driver: createDriver, data: { mem, list: NB_UNUSED }, tunes: NB_UNUSED.map((t) => t.name), rows: [] });
+  }).catch((e) => { console.error(e); });
+})();
+</script>

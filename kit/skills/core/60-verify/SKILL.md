@@ -346,7 +346,10 @@ is verified; a model that matches half the points is not.
 
 Mark what was verified this way as **live** in `features.md` and in the
 comment on the routine. Keep a short list of what was tested and how in
-`facts.md`; it is evidence for the article.
+`facts.md`; it is evidence for the article. Take the mark, and
+any steps the row gives, from the log of the run that showed it, never from
+memory: a row written at the end of a long run easily claims more than was
+seen. Read every **live** row against those logs before the commit.
 
 ## A documented counter you cannot find
 

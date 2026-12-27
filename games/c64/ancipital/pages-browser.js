@@ -3,13 +3,21 @@
 // Play: the title from the loader's hand-over, fire to start, the help (H) and back, the bomb (B),
 // on a wide and a narrow window, with no errors. The other tabs, wide and narrow: their pictures
 // load and their widgets answer (a Jump-Turn, the win, room 68's crash, the G goat, the key chain, every
-// creature, the map), and the site switches no section on the screen to skipping.
+// creature, the map), and the site switches no section on the screen to skipping. Play is watched
+// on the page's own clock (pageClock), so a slow machine sees the same frames as a fast one.
 const assert = require('assert');
-const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
+const { start, watchErrors, pageClock } = require('../../../kit/scripts/play_browser.js');
 
-const SCREEN = 0x0400, FROZEN = 0x5E56, LIVES = 0x5E6A;
-// the screen's row as text: the game's screen codes 1-26 are A-Z, 32-63 as ASCII
-const row = (M, r) => Array.from(M.slice(SCREEN + r * 40, SCREEN + r * 40 + 40), (c) => (c >= 1 && c <= 26 ? String.fromCharCode(c + 64) : c >= 32 && c < 64 ? String.fromCharCode(c) : ' ')).join('');
+// the machine as a look sees it: the screen's 25 rows as text (the game's screen codes 1-26 are
+// A-Z, 32-63 as ASCII), the frozen flag at $5E56, the lives at $5E6A and the turns of play
+const look = () => {
+  const p = document.getElementById('an-screen').anPlay;
+  if (!p) return null;
+  const text = (c) => (c >= 1 && c <= 26 ? String.fromCharCode(c + 64) : c >= 32 && c < 64 ? String.fromCharCode(c) : ' ');
+  const rows = Array.from({ length: 25 }, (_, r) => Array.from(p.M.slice(0x0400 + r * 40, 0x0428 + r * 40), text).join(''));
+  return { rows, frozen: p.M[0x5E56], lives: p.M[0x5E6A], passes: p.passes };
+};
+const shows = (s, words) => s.rows.some((r) => r.includes(words));
 const lit = (px) => { let n = 0; for (let i = 0; i < px.length; i += 4) if (px[i] + px[i + 1] + px[i + 2] > 120) n++; return n; };
 
 (async () => {
@@ -19,17 +27,24 @@ const lit = (px) => { let n = 0; for (let i = 0; i < px.length; i += 4) if (px[i
       const page = await browser.newPage({ viewport: { width, height: 900 } });
       const errors = [];
       watchErrors(page, base, errors);
+      const clock = await pageClock(page);
       await page.goto(`${base}/c64/ancipital/play.html`, { waitUntil: 'load' });
-      await page.locator('#an-screen').scrollIntoViewIfNeeded();
-      const state = () => page.evaluate(() => { const p = document.getElementById('an-screen').anPlay; return p ? { M: Array.from(p.M), passes: p.passes, frames: p.frames } : null; });
+      const screen = page.locator('#an-screen');
+      await screen.scrollIntoViewIfNeeded();
       const until = async (f, ms, what) => {
-        for (let t = 0; t < ms; t += 250) { const s = await state(); if (s && f(s)) return s; await page.waitForTimeout(250); }
+        let s = null;
+        if (await clock.until(async () => { s = await page.evaluate(look); return s && f(s); }, ms, screen)) return s;
         assert.fail(`${what}, at width ${width}`);
       };
-      const tap = async (key) => { await page.keyboard.down(key); await page.waitForTimeout(150); await page.keyboard.up(key); };
+      // a key held for 150 ms of the page's time, so the game's frames in between see it
+      const tap = async (key) => { await page.keyboard.down(key); await clock.run(150); await page.keyboard.up(key); };
 
+      // the page's files load in real time, before its clock is held
+      await page.waitForFunction(() => document.getElementById('an-screen').anPlay, null, { timeout: 20000 })
+        .catch(() => assert.fail(`the game loads, at width ${width}`));
+      await clock.hold();
       // the title, from the loader's hand-over
-      const title = await until((s) => [...Array(25).keys()].some((r) => row(s.M, r).includes('PRESS FIRE TO START')), 8000, 'the title shows PRESS FIRE TO START');
+      const title = await until((s) => shows(s, 'PRESS FIRE TO START'), 8000, 'the title shows PRESS FIRE TO START');
       assert.equal(title.passes, 0, 'no turn of play on the title');
       const px = await page.locator('#an-screen').evaluate((cv) => Array.from(cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data));
       assert(lit(px) > 20000, 'the title drew on the canvas');
@@ -37,21 +52,21 @@ const lit = (px) => { let n = 0; for (let i = 0; i < px.length; i += 4) if (px[i
       // fire starts the game in the first room, FRUITFUL, with nine lives
       await tap('Space');
       const play = await until((s) => s.passes > 50, 8000, 'fire starts the game');
-      assert(row(play.M, 2).includes('FRUITFUL'), 'the first room\'s wave is FRUITFUL');
-      assert.equal(play.M[LIVES], 9, 'nine lives');
+      assert(play.rows[2].includes('FRUITFUL'), 'the first room\'s wave is FRUITFUL');
+      assert.equal(play.lives, 9, 'nine lives');
 
       // H: the action stops and the room's help shows; Enter goes back to the game
       await tap('KeyH');
-      await until((s) => s.M[FROZEN] !== 0, 4000, 'H stops the action');
-      const help = await until((s) => [...Array(25).keys()].some((r) => row(s.M, r).includes('APPLES TO OPEN WALLS')), 6000, 'the help for FRUITFUL shows');
+      await until((s) => s.frozen !== 0, 4000, 'H stops the action');
+      const help = await until((s) => shows(s, 'APPLES TO OPEN WALLS'), 6000, 'the help for FRUITFUL shows');
       await tap('Enter');
-      await until((s) => s.M[FROZEN] === 0 && s.passes > help.passes, 4000, 'a key leaves the help');
+      await until((s) => s.frozen === 0 && s.passes > help.passes, 4000, 'a key leaves the help');
 
       // B: the body bomb costs a life. The burst of noise and the death sweep come first, and the
       // lives go down about 490 frames after the key, nearly 10 seconds at the game's speed, so the
       // wait is longer than the others
       await tap('KeyB');
-      await until((s) => s.M[LIVES] === 8, 30000, 'the bomb costs a life');
+      await until((s) => s.lives === 8, 30000, 'the bomb costs a life');
 
       assert.deepStrictEqual(errors, [], `console errors at width ${width}`);
       await page.close();

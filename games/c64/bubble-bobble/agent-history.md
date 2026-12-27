@@ -238,3 +238,49 @@ the game made it (`C64.videoMemory` in `site/lib/c64.js`), as the Storm
 and Ghostbusters Play tabs do; the pointer log is gone, since the
 pointers are among the bytes compared. Checked in Chromium: round 5
 plays, and the Enemies tab builds a round and steps it, with no errors.
+
+## 19 December 2026: how the items are chosen, and a new Overview
+
+Aaron asked for the game's item rules, since the arcade game is famous
+for handing out items by secret counters and by score digits, and for an
+Overview to the current standard. The rules were read from
+`place_items`, `round_cleared`, `bonus_results`, `enemies_to_bonus` and
+`skip_rounds`, and measured by calling the game's own routines on the
+listing's bytes (20,000 draws for the points item, 12,000 for the cap).
+No counter of the arcade's kind exists: the food follows the seconds
+left, and the special item is a draw seeded by the round number.
+
+The draw mixes in CIA 1's timer B low byte, which the game never sets,
+and `start` wipes the seed with zero page. The kit's Machine reads a
+timer as 0 without `cia`, and with 0 the generator never leaves (0,0),
+so every own item and food draw came out the same. VICE 4.0.0 showed the
+timer stopped at $FFFF after a hard reset and at $04FF after a KERNAL
+LOAD from drive 8, so $DC06 reads $FF in both. The port's CIA now
+returns $FF for the timer registers and `test_play.js` runs the Machine
+with `cia: true`. The default 2,500-pass run differs only by the actor
+race; a 30,000-pass run found seven one-byte differences, and main's
+port, run the same way, found nine of the same kinds, so they were
+there before. What the original Firebird tape and disk loaders leave in
+timer B was not measured.
+
+The Overview drew on Retro Gamer 37 (2007, pages 84 to 88, read off the
+scans) and Zzap!64 30 (October 1987, pages 12 and 13). Ruddy's account
+of eight sprites for the actors and software bubbles, actors every two
+frames and bubbles every three, matches `irq_top` and the main loop. An
+umbrella past round 5 showed, live, that skipping a food round ends the
+food rounds for the game (`init_round_state` tests for equality).
+
+Aaron then asked about the arcade's trick of beating the last enemy
+with a score ending in zeros. Hooking every reading instruction showed
+the score read only by printing, adding, the top score and the extra
+lives, and six round clears run twice from the pass before the last
+enemy went, with scores ending in 000 and 370, came out the same but
+for the printed digits. The Gameplay tab's arcade section now says so.
+
+Aaron then asked which secrets of John Harris's 2019 Game Developer
+article on the arcade game the C64 has. Each was checked against the
+code; two were run: a door taken in round 1 led to the secret room and
+then round 3, and an enemy put next to the player with fire pressed up
+to four frames before killed the player, so the kiss of death fails.
+The Gameplay tab's arcade table gained eight rows.
+

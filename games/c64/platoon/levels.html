@@ -43,20 +43,33 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <p>The jungle is six levels, each one scene high. Ladders join each level to the one below at the same place: pressing down on a ladder's foothold (<a href="source-load1.html#stick_down" title="$0EA7"><code>stick_down</code></a>) takes the soldier down a level, and pressing up at its top (<a href="source-load1.html#stick_up" title="$0DE2"><code>stick_up</code></a>) takes him back. The six huts on the top level have doors, and going up through one leads to the inside of that hut on the sixth level (<a href="source-load1.html#enter_tunnel_entrance" title="$29B6"><code>enter_tunnel_entrance</code></a>), where the searches, the <a href="index.html#jungle">booby traps</a> and the trapdoor to the tunnels are.</p>
 <p>The whole map is 20 rows of 90 blocks from <a href="source-load1.html#A000"><code>$A000</code></a>, each block 8 by 6 characters from <a href="source-load1.html#8000"><code>$8000</code></a>. The screen shows five blocks across and three down at a time. The top three rows are drawn with the character set and colours the game swaps in when the soldier climbs up to them (<code>$BAB6</code>), the rest with the jungle's (<code>$BAFD</code>).</p>
 <div class="plate"><div style="overflow-x:auto" id="jscroll"><div style="position:relative;width:max-content"><canvas id="jmap"></canvas><canvas id="jroute" style="position:absolute;left:0;top:0;pointer-events:none"></canvas></div></div>
-<p class="cap"><button id="jplay" type="button">▶ Play the route</button> <span id="jstep" aria-live="polite"></span><br>The route is the shortest walk between the jobs, worked out from the ladders and hut doors in the map data. Tree trunks stop the soldier walking (<a href="source-load1.html#0F17"><code>$0F17</code></a>, <a href="source-load1.html#0FAA"><code>$0FAA</code></a>), so the route goes round them by ladder. It keeps off the bridge once the bridge has blown, and stays short of the far side until then, where the patrol that ends the game waits. A hut door drops the soldier straight into that hut, so those jumps are drawn as long lines.</p><p class="cap" id="jcap"><label><input type="checkbox" id="jjoin" checked> Join the levels</label>: the insides of the huts are drawn at the top, above the village they open from. Joining hides most of the treetops between levels, so each ladder runs straight from one level into the next. The two block rows below the huts are left out: the lowest scene starts at the huts, so they are never on screen. Scroll sideways to follow the map. White tags mark where things happen (<a href="source-load1.html#check_map_events" title="$3B25"><code>check_map_events</code></a>): ▶ the start (<a href="source-load1.html#0544"><code>$0544</code></a>), ■ the bridge, the explosives and the villager, ▼ the trapdoor. Under each hut is what a search finds there (<a href="source-load1.html#search_hut" title="$CC8D"><code>search_hut</code></a>): ★ the torch or the map, ✕ a booby trap, · an ordinary find. Tags sit two blocks into the scene, an offset read from where the huts and their search ranges line up, not traced. The shared colours are the jungle band's: black, brown and light green (<code>$057A</code>-<code>$058E</code>).</p></div>
+<p class="cap"><button id="jplay" type="button">▶ Play the route</button> <span id="jstep" aria-live="polite"></span><br>The route is the shortest walk between the jobs, worked out from the ladders and hut doors in the map data. Tree trunks stop the soldier walking (<a href="source-load1.html#0F17"><code>$0F17</code></a>, <a href="source-load1.html#0FAA"><code>$0FAA</code></a>), so the route goes round them by ladder. It keeps off the bridge once the bridge has blown, and stays short of the far side until then, where the patrol that ends the game waits. A hut door drops the soldier straight into that hut, so those jumps are drawn as long lines.</p><p class="cap" id="jcap"><label><input type="checkbox" id="jjoin" checked> Join the levels</label>: the insides of the huts are drawn at the top, above the village they open from. Joining hides most of the treetops between levels, so each ladder runs straight from one level into the next. The map's last two block rows, 18 and 19, are not drawn: the lowest scene the game shows starts at row 15, so they never come on screen. Scroll sideways to follow the map. White tags mark where things happen (<a href="source-load1.html#check_map_events" title="$3B25"><code>check_map_events</code></a>): ▶ the start (<a href="source-load1.html#0544"><code>$0544</code></a>), ■ the bridge, the explosives and the villager, ▼ the trapdoor. Under each hut is what a search finds there (<a href="source-load1.html#search_hut" title="$CC8D"><code>search_hut</code></a>): ★ the torch or the map, ✕ a booby trap, · an ordinary find. Tags sit two blocks into the scene. The shared colours are the jungle band's: black, brown and light green (<code>$057A</code>-<code>$058E</code>).</p></div>
 </section>
 
 <section id="tunnels"><p class="fig">02 · Section two</p><h2 class="t">The tunnel map</h2>
-<p>The map in the corner of the tunnel screen is nine windows of 19 by 19 characters from <a href="source-load3.html#9C20"><code>$9C20</code></a>, one shown at a time and swapped as the soldier nears an edge (<code>$146B</code>). Each character is a square: open tunnel (code 2), water (code 3), the walls' edges (codes 4 to 9), or rock.</p>
-<div class="plate"><canvas id="tmap"></canvas><p class="cap">Drawn by square kind, not with the game's characters: open tunnel plain pale, water with a white wave line, wall edges grey with a dot, rock solid dark. Windows are numbered in the order of the table at <code>$1390</code>, whose last four entries point at room pictures instead.</p></div>
+<p>The map in the corner of the tunnel screen is nine windows of 19 by 19 characters from <a href="source-load3.html#9C20"><code>$9C20</code></a>, one shown at a time and swapped as the soldier nears an edge (<code>$146B</code>). Each character is a square: open tunnel (code 2), water (code 3), which is also where all ten rooms open, the walls' edges (codes 4 to 9), or rock.</p>
+<div class="plate"><canvas id="tmap" style="width:100%;height:auto"></canvas><p class="cap">Drawn with the tunnels' own characters and colours, as the corner of the screen shows them. Each white square with a number is a room's door, from the room table at <code>$1859</code>. Windows are numbered in the order of the table at <code>$1390</code>, whose last four entries point at room pictures instead.</p></div>
+<p>A room is a picture with up to eight boxes in it: moving the gun sight onto a box and firing reads it, and the message bar says what is there. The flares, the second pack of flares, and the compass are what the exit asks for; ammunition fills the magazine to nine rounds, and medical supplies heal a wound. The rest are messages. The loop that steps through a room's boxes stops one box early in every room after the first (<code>$0D57</code>), so the last box of rooms 4 and 6 can never be read.</p>
+<div class="plate scroll"><table><thead><tr><th>Room</th><th>Window</th><th>Its boxes, in order</th></tr></thead><tbody>
+<tr><td>0</td><td>0</td><td>“This is a plan of the tunnel system”; “Book of Vietnamese poetry by M. T. Kato”; “A cup of cold, putrid tea”; “Empty”; “A box of Viet Cong boots”; <b>flares</b>; “Some secret documents - taken”; “A dead Viet Cong soldier”</td></tr>
+<tr><td>1</td><td>0</td><td>“This is a plan of the tunnel system”; “Looks like a diary”; “Sorry, it doesn't appear to work”; “You have found some rotten food”; “Nothing in this drawer”; “Yes, this is a table”; “Looks like a stool to me”</td></tr>
+<tr><td>2</td><td>1</td><td><b>ammunition</b>; <b>medical supplies</b>; “Empty”; “Vietcong weapons”; an exit, blocked</td></tr>
+<tr><td>3</td><td>2</td><td><b>medical supplies</b>; “Empty”; <b>ammunition</b>; “Vietcong weapons”; <b>medical supplies</b>; “Empty”</td></tr>
+<tr><td>4</td><td>2</td><td>“This is a plan of the tunnel system”; “A medical handbook”; “A cup of cold, putrid tea”; “Empty”; <b>medical supplies</b>; <b>compass</b>; “Some secret documents - taken”; “Looks like a stool to me” (never reached)</td></tr>
+<tr><td>5</td><td>2</td><td>“Empty”; <b>ammunition</b>; “Vietcong weapons”; <b>medical supplies</b>; <b>ammunition</b>; “Vietcong weapons”</td></tr>
+<tr><td>6</td><td>4</td><td>“This is a plan of the tunnel system”; “The rise and fall of the Roman Empire”; “A cup of cold, putrid tea”; “Empty”; “Empty”; “Nothing in this drawer”; “A pack of cards”; “Looks like a stool to me” (never reached)</td></tr>
+<tr><td>7</td><td>5</td><td>“This is a plan of the tunnel system”; “A combat manual”; “Sorry, it doesn't appear to work”; “You have found some rotten food”; “Nothing in this drawer”; “Yes, this is a table”; “Looks like a stool to me”</td></tr>
+<tr><td>8</td><td>6</td><td><b>medical supplies</b>; <b>flares</b>; “Empty”; “Vietcong weapons”; “Empty”; <b>medical supplies</b></td></tr>
+<tr><td>9</td><td>8</td><td>“Vietcong weapons”; “Empty”; <b>medical supplies</b>; <b>ammunition</b>; <b>the clear exit</b></td></tr>
+</tbody></table><p class="cap">From <code>room_objects</code> (<code>$19D1</code>), eight message numbers to a room, and the boxes' edges (<code>$1891</code>, <code>$1931</code>); a box whose right edge is 0 is not there. Room 0 also has an event: a figure who is worth 1,000 points when shot.</p></div>
 </section>
 
 <section id="maze"><p class="fig">03 · Section three</p><h2 class="t">The map of the last jungle</h2>
 <p>The rooms sit on a grid ten wide and twelve high, numbered across from 0 (<a href="source-load4.html#room_kinds" title="$3591"><code>room_kinds</code></a>). Each room has a kind from 1 to 16; kind 0 is outside the maze. The kind picks one of ten maps of 30 by 25 characters (<code>$3609</code>, <code>$361A</code>) and a list of trees, huts and other shapes drawn over it (<code>$36D1</code>), so rooms of the same kind look alike.</p>
-<div class="plate"><canvas id="rgrid"></canvas><p class="cap">The whole maze, every room drawn at its place on the grid with its number; the soldier starts in room 105 (START), and the three rooms of kind 16 (BUNKER) hold <a href="index.html#maze">Barnes's bunker</a>, whose edges the room test at <code>$33E7</code> handles apart from the others. Empty squares are outside the maze. The white line is the way to the bunker. Press a room to draw it larger below.</p>
+<div class="plate"><canvas id="rgrid" style="width:100%;height:auto"></canvas><p class="cap">The whole maze, every room drawn at its place on the grid with its number; the soldier starts in room 105 (START), and the three rooms of kind 16 (BUNKER) hold <a href="index.html#maze">Barnes's bunker</a>, whose edges the room test at <code>$33E7</code> handles apart from the others. Empty squares are outside the maze. The white line is the way to the bunker. Press a room to draw it larger below.</p>
 <p class="cap"><button id="mplay" type="button">▶ Play the way to the bunker</button> <span id="mstep" aria-live="polite"></span><br>Walking off a room's left or right edge leads to a neighbouring room, but which neighbour depends on the way the soldier has turned: each exit rotates the four directions (<a href="source-load4.html#344A"><code>$344A</code></a>, <a href="source-load4.html#34A0"><code>$34A0</code></a>), so the same edge can lead somewhere different on a later visit. The route is the shortest one through those rules, from START to the bunker, and says which edge to leave by in each room.</p>
 <div class="row"><span class="lab" id="rlab"></span></div>
-<canvas id="room" style="margin-top:12px"></canvas></div>
+<canvas id="room" style="margin-top:12px;width:100%;height:auto"></canvas></div>
 </section>
 
 </main>
@@ -204,20 +217,34 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
       playing = true; $('jplay').textContent = '❚❚ Pause'; cancelAnimationFrame(raf); frame();
     });
     $('jjoin').addEventListener('change', () => { if (!playing) frame(); });
-    // section two: 13 windows of 19 x 19 squares
-    const t = T.ram, n = 9, sz = 6, gap = 14, per = 5;
-    const tc = C.canvas($('tmap'), per * (19 * sz + gap), Math.ceil(n / per) * (19 * sz + gap + 14));
+    // section two: the nine map windows of 19 x 19 characters, drawn with the tunnels' own
+    // character set (RAM at $D000, swapped in by $3C88), colours from char_colours ($B4F8) and
+    // the top band's background and multicolours ($2CE0, $2CE4, $2CE5); rooms marked from
+    // room_map_lo/hi + room_column ($1859-$1876) and room_window ($1881)
+    const t = T.ram, n = 9, sz = 2, gap = 14, per = window.innerWidth < 700 ? 2 : 3, cell = 19 * 8 * sz;
+    const tc = C.canvas($('tmap'), per * (cell + gap), Math.ceil(n / per) * (cell + gap + 16));
     tc.font = '12px IBM Plex Mono, monospace';
+    const tset = t.subarray(0xD000, 0xD800), tbg = [P[t[0x2CE0] & 15], P[t[0x2CE4] & 15], P[t[0x2CE5] & 15]];
+    const rooms = [];
+    for (let k = 0; k < 10; k++) {
+      const a = (t[0x1859 + k] | t[0x1863 + k] << 8) + t[0x186D + k] - 0x4000;
+      rooms.push({ k, w: t[0x1881 + k] >> 1, x: a % 40 - 21, y: Math.floor(a / 40) });
+    }
     for (let w = 0; w < n; w++) {
       const base = t[0x1390 + 2 * w] | t[0x1391 + 2 * w] << 8;
-      const ox = (w % per) * (19 * sz + gap), oy = Math.floor(w / per) * (19 * sz + gap + 14) + 14;
-      tc.fillStyle = '#55585f'; tc.fillText('window ' + w, ox, oy - 3);
+      const ox = (w % per) * (cell + gap), oy = Math.floor(w / per) * (cell + gap + 16) + 16;
+      tc.fillStyle = '#55585f'; tc.fillText('window ' + w, ox, oy - 4);
+      tc.fillStyle = tbg[0]; tc.fillRect(ox, oy, cell, cell);
       for (let y = 0; y < 19; y++) for (let x = 0; x < 19; x++) {
-        const v = t[base + 19 * y + x], px = ox + x * sz, py = oy + y * sz;
-        tc.fillStyle = v === 2 ? '#e9e7c8' : v === 3 ? '#4a7fd0' : v >= 4 && v <= 9 ? '#9a9a9a' : '#2f3136';
-        tc.fillRect(px, py, sz, sz);
-        if (v === 3) { tc.fillStyle = '#ffffff'; tc.fillRect(px + 1, py + 2, sz - 2, 1); }
-        if (v >= 4 && v <= 9) { tc.fillStyle = '#2f3136'; tc.fillRect(px + 2, py + 2, 2, 2); }
+        const v = t[base + 19 * y + x], c = t[0xB4F8 + v];
+        if (c & 8) C.drawGlyphMC(tc, tset, v, ox + x * 8 * sz, oy + y * 8 * sz, sz, [tbg[0], tbg[1], tbg[2], P[c & 7]]);
+        else C.drawGlyph(tc, tset, v, ox + x * 8 * sz, oy + y * 8 * sz, sz, P[c & 15]);
+      }
+      for (const r of rooms) if (r.w === w) {
+        const px = ox + r.x * 8 * sz, py = oy + r.y * 8 * sz;
+        tc.fillStyle = '#ffffff'; tc.fillRect(px - 3, py - 3, 8 * sz + 6, 8 * sz + 6);
+        tc.strokeStyle = '#000000'; tc.lineWidth = 2; tc.strokeRect(px - 3, py - 3, 8 * sz + 6, 8 * sz + 6);
+        tc.fillStyle = '#000000'; tc.fillText(String(r.k), px + 4 - (r.k > 9 ? 3 : 0), py + 13);
       }
     }
     // section three: the grid of rooms, then one room drawn
@@ -296,11 +323,6 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
       g.fillStyle = '#ffffff'; g.strokeStyle = '#000000'; g.lineWidth = 5; g.beginPath(); g.arc(x, y, 22, 0, 7); g.fill(); g.stroke();
       const say = done ? 'Room ' + leg.to + ': Barnes\'s bunker. Walk into its mouth and throw five grenades (fire) to finish him.' : 'Room ' + leg.from + ': walk off the ' + leg.edge.toUpperCase() + ' edge of the screen.';
       $('mstep').textContent = say;
-      if (mt < 1 || done) {
-        g.font = 'bold 30px IBM Plex Mono, monospace'; g.textAlign = 'left';
-        const w = Math.min(g.measureText(say).width + 24, 900), bx0 = Math.min(Math.max(4, x - w / 2), 10 * RW - w - 4), by0 = y > 90 ? y - 80 : y + 34;
-        g.fillStyle = '#ffffff'; g.fillRect(bx0, by0, w, 44); g.lineWidth = 3; g.strokeRect(bx0, by0, w, 44); g.fillStyle = '#000000'; g.fillText(say.length > 52 ? say.slice(0, 50) + '…' : say, bx0 + 12, by0 + 32);
-      }
       if (mplaying) {
         mt += mt < 1 ? 0.012 : 0.03;
         if (mt >= 2) { mt = 0; mi++; }

@@ -96,6 +96,14 @@ one's address into `$FFFE`/`$FFFF`: `$F75E` (set on line 247),
 (set on line 246). Sprite Y positions are written on lines 22-25 and
 cleared on line 245.
 
+The start-up tests the hardware rather than the disk: it sends
+a byte out through the first CIA's serial port and waits for the chip to
+report it sent (`$5F42`), then erases that routine. It also XORs a second,
+longer check at `$BA0A` with live game code, which scrambles the plain code
+there into noise. Nothing calls that check, or the checksum at `$F9BC`, so
+the routine that wipes memory (`wipe_memory`) never runs (`facts.md`,
+"Start-up and protection").
+
 Nothing is reloaded: the whole game is in memory after the one load.
 
 ## The emulator

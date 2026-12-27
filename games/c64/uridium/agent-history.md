@@ -265,3 +265,155 @@ the three routines that set the star count were folded into How it works so
 nothing was lost. How it works, Controls, Discoveries, Levels, Graphics and
 Music were read and left as they stood. `copy` is `human-edited`, `steward`
 `chunkypixel`. The curation made no changes to the kit.
+
+## The hall of fame's bug (23 December 2026)
+
+Porting `enter_hiscore` for a Play tab showed the comparison at `$181B`
+testing the digits where the position was meant. Poked scores showed the
+effect in VICE, which made it a lead and not a discovery, so a player was
+written for the kit's C64 that tries ten ways of moving the stick a
+second or two ahead and keeps the best. Random play reached about 4,300
+points and the table needs 5,000; the look-ahead passed that in 40
+seconds of play. The second game has to end inside the first one's
+hundred, and the shots still in flight as the Manta was lost kept adding
+to the score, so the player lost its spare lives first and climbed on
+the last one, going back a few seconds after each crash. The recording
+is one unbroken run of stick positions, replayed from the start.
+
+The equal scores came out of running every score against the loaded
+table: only 10,000 and 11,000 went wrong there.
+
+## The Overview rebuilt to the Overview rules (21 December 2026)
+
+chunkypixel asked for the Overview to follow `kit/skills/core/70-minisite/overview.md`.
+The page gained four sections: where the history meets the code, the
+makers, how it was made, and other people's work. Its sentences now
+link into the other tabs.
+
+The sources were read off the scans, downloaded from archive.org from
+the shell (the item's `metadata` lists the PDF; `pdfimages` gives the
+page images; `page/nN` in a link is PDF page N + 1): ZZAP! 64 issue 11's
+review (pages 100-101, a Sizzler, the three reviewers' initials) and
+Gary Liddon's interview (pages 55-57); Mike Bevan's "The Making Of:
+Uridium" in Retro Gamer 106 (pages 34-39); Popular Computing Weekly's
+charts page of 20 March 1986; and Computer and Video Games issue 66's
+Golden Joysticks report. Braybrook's "Looking Back" articles came from
+his blog's feed.
+
+What changed on the way:
+
+- The Roll of Honour in C&VG 66 lists Uridium as runner-up for Game of
+  the Year as well as winner of Arcade Game of the Year; the earlier
+  history entry left the first out because the report's text did not
+  name it.
+- ZZAP! 64 made the review a Sizzler, which the page now says.
+- Nintendo World Report (21 February 2008) gives no Virtual Console
+  release date, only that Uridium was planned, so the page says that.
+  The C64 release date, the "Commodore 64 and 128" and the Spectrum
+  release date rested on Wikipedia or a database and were cut. The
+  Spectrum reviews stay, with the page saying they rest on Spectrum
+  Computing alone.
+- The Last Starfighter, Uridium 2's publisher and year, and Dominic
+  Robinson now rest on Retro Gamer 106 instead of Wikipedia and a Crash
+  advertisement.
+
+The six rows of the history-and-code table were checked against the
+listing's bytes. The manoeuvre tables reach all twelve sequences, and
+every drawn Manta frame is in one, against Braybrook's memory that some
+went unused. `new_wave` picks a filler wave at random with no count of
+time in the air, against ZZAP! 64's "progressively meaner". `fire_control`
+fires on the release as well as the press, as Braybrook's "Uridifire"
+says and Controls already showed. Turner's "anti-Rignall" routines were
+not identified, and the page says so.
+
+## The Play tab (23 December 2026)
+
+chunkypixel asked for a Play tab, uploaded the disk image again, and asked
+for the Dreadnought picker to wait (`TODO.md`). The port was written from
+the listing before anything was run beside the game, and the first
+lockstep got as far as the first pass of play.
+
+**What the lockstep found in the port.** The map column's two bytes read in
+the wrong order (`$30`/`$31` run high byte first); `++` and `--` on a byte,
+whose value in JavaScript is 256 or -1 where the byte wraps, so the
+chamber's countdown never moved; and a byte kept in a variable before it
+wrapped, which put a generator port's flash a page away. The last two came
+to light only once memory was compared at every checkpoint. Compared at
+the start of each pass of play, as at first, the chamber ran a step wrong
+and the game and the port parted 600 frames later.
+
+**A difference that was the game's.** After a session of deaths the two
+halls of fame differed. The port compared scores properly and the game
+does not (`$181B`, `facts.md`). It was then shown in VICE.
+
+**An old measurement put right.** The notes said play dropped one frame in
+twenty, from 382 passes in 400 frames of `play-level1.vsf`. That snapshot
+stands in the launch, before the play loop starts, so the count took in the
+launch's last frames. Counted from the first pass, there is one a frame.
+
+**Input in the lockstep** first changed on the frame, and a pass that ran
+over the frame's end read the stick on either side of the change. It now
+changes at a checkpoint.
+
+**VICE** v4.0.0's Linux build needs shared libraries the container had not
+got. They were unpacked from Ubuntu's packages into `tools/`, with nothing
+installed.
+
+**The reader review** (`75-review`, on `claude-opus-5-6`, the Play tab
+alone, since the other tabs are curated) found thirteen things. Fixed:
+every key was held nine frames in play, which swallowed quick taps of fire
+and turned a tap with the stick pushed into a roll, so the sticks are now
+held two frames and only the C64's keys longer (`play-browser.js` taps six
+times in 42 frames); the thumb joystick flew only player 1; Escape paused
+the game on the way out of full screen; the keys had no touch control; and
+sentences on the landing, the start, the random numbers and what differs
+from a C64 were put right. Left for the steward: two rows of
+`controls.html` (`TODO.md`).
+
+On 23 December 2026 CI failed `play-browser.js` once in ten slowed runs, with
+11 changes of fire counted for six taps. The first tap had run into the shot
+before it, which the page still held down. Repeated runs also failed at the
+pause, before and after that was put right: the Manta, left to fly on by
+itself, was blowing up when P was pressed, and `manta_explodes` does not look
+for RUN/STOP. Both were faults of the check, not of the page. It now makes the
+taps and the pause in the Manta's first frames of flight, counted in the
+game's frames, and passed 20 slowed runs of 20, five at a time.
+
+## Scenes on every tab (26 December 2026)
+
+chunkypixel asked for the pages to be brought up to the newer
+`70-minisite` guidance, animations above all, and for Overview, Play and
+the hall of fame's section to be left alone. The widgets drew lines, boxes
+and numbers where the game has ships, and most were still until a button
+was pressed.
+
+The Play tab's port made it cheap to do better. It starts on any
+Dreadnought in 30 ms, so one script (`port/page/scene.js`) sets the real
+game down in the middle of a flight, and each section stages its rule with
+it. The How it works page's four small ports (the waves, the shots, the
+stars and the mines) and its recorded take-off went, with their tests.
+
+**What drawing it found.** All fifteen maps drawn one above the other
+showed GOOD ZAPPING... TURKEY. beyond the last ship, which no note had, and
+Tungsten's second runway. Asking what can end a flight, by listing every
+store into `manta_lost`, showed that the fighters cannot, and that on the
+flight home nothing can: the page and `facts.md` had both said a wall
+still kills there.
+
+**What the checks caught.** The scene of the Manta on its edge never
+rolled it: `fire_hold` reads 1 after every frame and never 0, so a stick
+that waited for 0 never pushed. And the picture was cut a line too low: put
+back together, the layers matched the video chip's picture only from line
+83 (`test_scenes.js`).
+
+**The reader review** (`75-review`, on `claude-opus-5-6`) found thirty
+things, eleven of them wrong statements, and all were fixed. The best was
+that the flight home from the last Dreadnought passes over the message, so
+that everyone who finishes the ship sees it, where the page had said that
+few would. Others: the arrowheads are where the runway begins; the stick
+pushed right looks like CLR/HOME and not RUN/STOP; no status line lies
+below the playfield; the Manta on its edge fires one shot and not two; and
+effect `$02` is never played, which now has a button. The two rows of
+Controls that disagreed with the code were put right.
+
+The words are an agent's and await the steward's pass (`TODO.md`).

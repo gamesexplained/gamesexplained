@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Holds the page's rebuilt frame of level 1 against the game and against the emulator's picture.
-// The page (frame.html, or index.html once the section is in it) carries one frame as data: the
+// The page (frame.html, or how-it-works.html once the section is in it) carries one frame as data: the
 // video chip's registers as the frame begins, every write to them with the raster line and cycle it
 // was made on, and the bytes of memory the drawing reads. Its code draws that with C64.renderFrame
 // (site/lib/c64.js), and has views (sprites off, only the sprites), bands, interrupts and sprite
@@ -33,7 +33,7 @@ const gameDir = fs.existsSync(path.join(__dirname, 'game.json')) ? __dirname : p
 const g = game(gameDir);
 g.lib('c64');
 const page = process.argv[2] ? path.resolve(process.argv[2])
-  : path.join(__dirname, fs.existsSync(path.join(__dirname, 'frame.html')) ? 'frame.html' : 'index.html');
+  : path.join(__dirname, fs.existsSync(path.join(__dirname, 'frame.html')) ? 'frame.html' : 'how-it-works.html');
 const P = g.run(page, 'dm-frame', 'DM_FRAME', 'DM_LINE0', 'dmVariant', 'dmPicture', 'dmRender', 'dmRegs', 'dmBands',
   'dmInterrupts', 'dmSprites', 'dmMarks');
 const { DM_FRAME: F } = P;

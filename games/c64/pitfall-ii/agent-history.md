@@ -86,3 +86,74 @@ with the stick, the fire release, the keys and the idle counters, read
 from `read_stick` and the state handlers. Zzap!64's 1987 review says a
 score of zero kills Harry and restarts the mission; the Overview notes
 that the code has no such rule.
+
+**Overview brought up to the new Overview rules (kit 0.0.405).** The
+Overview now runs: the game, a table of what was said beside what the
+code does (four rows), the makers, and the reception with a table of
+marks. Every score and quotation was read off the scanned pages on the
+Internet Archive: Home Computing Weekly 90 (page 22), Commodore User 15
+(page 71) and Zzap!64 26 (page 35). Two figures the earlier page took
+from Lemon64, Computer and Video Games' 9 out of 10 and Your 64's 3 out
+of 5, were not found in the scans searched (C+VG 38 to 42, Your 64 4 to
+10) and are left off; Commodore User's "4 out of 5" was four separate
+marks with no overall, and is corrected. Facts that rested on Wikipedia
+alone (the 2600's chart place and sales, its price, the CES showing) are
+off the page. The old `#release` link redirects to `#people`.
+
+**The score widget shows the float.** Under the newer rule that a widget
+shows the thing it is about, How it works' score section swapped its
+distance slider for the first screen, rebuilt from the recorded frame:
+a click hits Harry there, and the page moves him back to the cross as
+`st_hit` does, with the score counting down in the game's own digits
+(`draw_score`). Reading `st_hit` for it showed that the float moves
+`harry_x` a step of two screen pixels a frame, which `facts.md` and the
+section's text now say.
+
+The retrospective for the Overview pass added `kit/scripts/scan_find.py`,
+which does what this pass and Wizball's did by hand: it searches a scan's
+`_djvu.xml` and names the leaf holding a review. The two Lemon64 scores
+that the scans did not show are listed in `TODO.md` for a later search.
+
+## 23 December 2026: the Play tab
+
+A new branch from `main` after the Overview pass merged, to make the
+Play tab and take the game to Platinum. The port is in `port/`, laid out
+as `games/c64/potty-pigeon`'s: one file of routines a group (`src/`), the
+page's machine (`page/runtime.js`), the scripts that time the game and
+fit the pacing, and the tests (`test/`).
+
+Nothing outside the cartridge image is read before the game writes it,
+which a run from `work/entry.vsf` with the rest of memory zeroed showed;
+so the tests start the kit's C64 from `listing.json` alone, cycle for
+cycle the same as from the snapshot, and the page carries the image with
+its instructions zeroed.
+
+The routines were written from the listing and tested one by one beside
+the game's own (`test/units.js`), on moments of play shaken at random. All
+34 agreed at the first run but `move_creatures`: when the rat pushes Harry
+off the screen, `go_right` leaves X at the new column, and the game's loop
+goes on from there. The port now does the same, and two comments were
+corrected (`$999A`, `$99DF`, and `copy_block`'s bytes 1 to 240 at `$9545`).
+
+In the lockstep the first divergence came from giving the keys at frame
+starts (`onFrame`): the port runs a stretch before the game does, so F1
+pressed in the middle of a stretch reached only the game. Given at pass
+starts (`onPass`), where the main loop reads them, 600 passes ran
+identical from the cold start. The only other difference was one bit of
+`$D010` after F1: the new game's set-up runs two frames, the interrupts of
+that stretch are replayed at the port's next yield, after `main_body` had
+read the register. A checkpoint before the read (`$8663`) fixed it.
+Sessions aimed at the ladders, the river, the balloons' shaft, the rat and
+a won game, and one that puts a standing Harry into states random play
+seldom reaches, brought the sessions to all of Harry's states.
+
+The pacing was fitted with Potty Pigeon's scripts, adapted. They leave out
+any stretch that polls, and here every pass polls twice (the raster wait
+and the wait for the bands), so the first fit priced almost nothing until
+each polling loop had a checkpoint on both sides. Counting Harry's states
+and the creature types per call brought each stretch within about 360
+cycles of the game's on 98 % of the stretches.
+
+The page was checked in Chromium (the first screen, F1, Harry walking and
+jumping, no console errors), and `test_play.js` holds the published page
+beside the game on the kit's C64 and runs its own port in the lockstep.

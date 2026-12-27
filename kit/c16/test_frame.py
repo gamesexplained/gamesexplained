@@ -26,12 +26,8 @@ import unittest
 import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import frame                                                              # noqa: E402
-
-MEMMAP = os.path.join(ROOT, "site", "lib", "memmap.js")
-
 
 def png(w, h, colours):
     """An 8-bit RGB PNG with unfiltered rows, as the kit's server writes its screenshots."""
@@ -42,7 +38,7 @@ def png(w, h, colours):
 
 
 def node_eval(expr, setup=""):
-    """The value of a JavaScript expression with site/lib/memmap.js and c16.js loaded, as JSON.
+    """The value of a JavaScript expression with site/lib/c16.js loaded, as JSON.
     `setup` runs first; `ted(...)` and `mem(...)` are there to build a machine."""
     node = shutil.which("node")
     if not node:
@@ -50,9 +46,7 @@ def node_eval(expr, setup=""):
             raise AssertionError("no node on the path, and KIT_REQUIRE_TOOLS is set")
         raise unittest.SkipTest("no node on the path: skipped")
     script = ("const fs = require('fs'), vm = require('vm');"
-              "globalThis.window = globalThis;"            # memmap.js names C64Map on window
               "vm.runInThisContext(fs.readFileSync(process.argv[1], 'utf8'));"
-              "vm.runInThisContext(fs.readFileSync(process.argv[2], 'utf8'));"
               # TED as the KERNAL leaves it, but the characters in RAM at $3000 and the cursor out of sight
               "const ted = (o = {}) => { const t = new Array(32).fill(0);"
               " Object.assign(t, {6: 0x1B, 7: 0x08, 0x0C: 3, 0x0D: 0xFF, 0x12: 0x08, 0x13: 0x30, 0x14: 0x08,"
@@ -61,7 +55,7 @@ def node_eval(expr, setup=""):
               "const at = (r, x, y) => r.px[y * r.w + x];"
               f"{setup};"
               f"console.log(JSON.stringify({expr}));")
-    r = subprocess.run([node, "-e", script, MEMMAP, frame.LIB], capture_output=True, text=True)
+    r = subprocess.run([node, "-e", script, frame.LIB], capture_output=True, text=True)
     if r.returncode:
         raise AssertionError(r.stderr)
     return json.loads(r.stdout)
@@ -187,9 +181,6 @@ class Window(unittest.TestCase):
         # their own: the first scrolled two right, the second not, its row 13 recoloured and its
         # background changed
         self.assertEqual(got, [True, 0x32, 0x45, 0x71, 0x32, 0x22])
-
-    def test_footprint_widget(self):
-        self.assertTrue(node_eval("typeof C16Map === 'object' && typeof C16Map.render === 'function'"))
 
 
 if __name__ == "__main__":

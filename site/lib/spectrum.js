@@ -1,6 +1,5 @@
 // Shared ZX Spectrum rendering helpers for game pages. No dependencies. Exposes Spectrum
-// (window.Spectrum in a page, globalThis.Spectrum elsewhere) for the ULA screen, and
-// SpectrumMap (the same footprint widget as C64Map, with the Spectrum's legend words).
+// (window.Spectrum in a page, globalThis.Spectrum elsewhere) for the ULA screen.
 // Data comes from the game's listing.json via Spectrum.load().
 globalThis.Spectrum = (function () {
   // The ULA's 16 colours: 0-7 normal, 8-15 the same eight at bright.
@@ -248,11 +247,3 @@ globalThis.Spectrum = (function () {
   return { PAL, load, bitmapAddr, pixel, attr, colour, drawScreen, screenPixels, paintScreen, drawCharset, hex,
            tapeTimes, bytesIn, edgeAt, stripe, partLoaded, loadingPixels, loadingPlayer, unbase64 };
 })();
-
-// The Spectrum's names for the footprint categories; the drawing is makeMemMap in memmap.js.
-if (globalThis.makeMemMap) {
-  globalThis.SpectrumMap = globalThis.makeMemMap({
-    code: 'code', graphics: 'graphics', levels: 'level data', sound: 'sound', text: 'text', tables: 'tables',
-    variables: 'variables', runtime: 'screen, attributes and working memory', rom: "ROM (the machine's routines)",
-    unused: 'unused' });
-}

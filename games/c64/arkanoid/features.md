@@ -41,7 +41,7 @@ Sources:
 | S: slow the ball (search) | traced | `$A8BA`: speed − 1, at least 1 |
 | E: enlarge the Vaus (search) | traced | `$AA44`, `$AD4B`: width 4 to `$0C` |
 | D: disruption, the ball splits into three (search) | traced | `$A8CD`, and speed + 1 |
-| L: laser, the Vaus fires (search) | traced | `$A870`, `fire_laser`, two shots |
+| L: laser, the Vaus fires (search) | confirmed | `$A870`, `fire_laser`, two shots, each fired as the button is let go (`$A60B`-`$A617`; the game's code run on the kit's 6502) |
 | C: catch, the ball sticks to the Vaus until fire (search) | traced | `$A8AC`; released by fire or after frame `$80` (`$AA76`) |
 | B: break, an exit opens on the right and passing through it ends the round, with a bonus (10,000 in the arcade) (search) | differs | `$A868`, `$A41F`: the exit opens and ends the round, but no bonus is added on that path |
 | P: an extra Vaus (search) | traced | `$A882`: lives + 1, capped at 99 |

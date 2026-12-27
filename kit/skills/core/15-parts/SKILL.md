@@ -54,7 +54,7 @@ landed once.
 
 A part's symbol map uses the same addresses as its listing. A game of
 one image has no `part.json`: its `game.json` holds the ledger settings
-(`video`, `coverage`, `io`, `regions`) that a `part.json` would.
+(`video`, `coverage`, `io`) that a `part.json` would.
 
 To see each kind in a finished game: loads over a resident part, one of
 them over another load, in `games/c64/lemmings/parts/`; a bank in

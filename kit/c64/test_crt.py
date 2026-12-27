@@ -230,8 +230,6 @@ class Pages(unittest.TestCase):
             part = json.loads(bank.split('id="part">')[1].split('</script>')[0])
             self.assertEqual((part['bank'], [u['id'] for u in part['under']], part['pages']['bank-00']),
                              (0, ['resident'], 'source-bank-00.html'))
-            about = (out / 'about.html').read_text()
-            self.assertIn("The cartridge's banks, switched in at $8000\u2013$9FFF one at a time", about)
             self.assertEqual(build.broken_links(str(out_root)), [])
 
 

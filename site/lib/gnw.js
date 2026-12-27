@@ -1,10 +1,9 @@
-// The Game & Watch's pages: drawing the LCD from the segments the chip lights, and the footprint.
+// The Game & Watch's pages: drawing the LCD from the segments the chip lights.
 //
 //   GNW.draw(svg, lit)       svg: an <svg> element of the unit's screen, each segment's shape
 //                            titled 'o.b.h' as MAME's are (kit/skills/gnw/gnw-reference, "The
 //                            LCD"); lit: the names lit, as the kit's machine's lit() gives them
 //   GNW.segments(svg)        { name: [shapes] }, every titled shape in the picture
-//   GNWMap                   the footprint widget (site/lib/memmap.js), for the ROM's 1,856 bytes
 //
 // A segment that is off is drawn faintly, as an LCD shows its unlit shapes at an angle. The
 // machine itself is lib/sm5a.js, the kit's (kit/gnw/sm5a.js), served beside this file.
@@ -31,9 +30,3 @@ globalThis.GNW = (() => {
 
   return { segments, draw };
 })();
-
-if (globalThis.makeMemMap) {
-  globalThis.GNWMap = globalThis.makeMemMap({
-    code: 'code', graphics: 'screen tables', levels: 'level data', sound: 'sound', text: 'text', tables: 'tables',
-    variables: 'variables', runtime: 'the data memory', rom: 'ROM', unused: 'unused' });
-}

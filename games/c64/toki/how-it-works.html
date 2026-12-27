@@ -1,0 +1,101 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+table{border-collapse:collapse;width:100%;margin:18px 0;font-size:15px}th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line)}th{color:var(--ink-mute);font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-family:var(--fm)}h3{font-size:19px;margin:28px 0 8px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;white-space:nowrap}
+
+</style>
+<!--
+  Template for a game article. Keep it self-contained: inline CSS and JS,
+  fonts are the only external resource, opens from disk. The section below
+  shows the parts a section is made of, not which section comes first: the
+  kinds of section are listed in kit/skills/core/70-minisite, in no order,
+  and this page's order is its own. The best thing to press or hear goes
+  as high as the explanation lets it, and every section should have
+  something the reader can press. Copy follows kit/style.md and is written
+  last.
+-->
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1991 · Ocean Software</p>
+  <h1>Toki</h1>
+  <p class="sub">How the cartridge hands the game its program and each stage, and what the game does in every frame.</p>
+</header>
+<main class="wrap" data-part="resident"><section id="cartridge-directory">
+  <p class="fig">Cartridge directory</p>
+  <h2 class="t">Sixteen banks behind one window</h2>
+  <p>The cartridge holds 128 KB in sixteen 8 KB banks, and the C64 sees one bank at a time at $8000. Switching on starts bank 0, and by the time the game's first routine in RAM runs <code>game_init</code>, most of the program has been copied out of the cartridge. During play the game keeps the cartridge out of sight and runs entirely from RAM, including a copy of bank 3 at $8000.</p>
+  <p>When it needs something from the cartridge, a short routine in the stack page brings bank 0 back, looks the item up in a directory of eight-byte entries, switches to the bank that holds it, and copies it into place <code>$011F</code>. The stage names, GAME OVER, and STAGE CLEAR never reach RAM: they stay in bank 0.</p>
+  <p>Each directory entry names a bank, where to read in it, where to write in RAM, and how many bytes, and one flag bit decides whether the copy writes into the I/O chips or into the RAM beneath them <code>$0153</code>. Only one entry sets that bit: 120 bytes of colours for colour RAM at $DB48. </p>
+  <p>Switching on copies the first six entries <code>$0100</code>, which lay banks 1 to 4 end to end from $4000 to $BD6B and put two pieces of bank 0 low in memory, then jumps into the copy of bank 3 at $8000 <code>$0118</code>. The last fifteen entries come in five sets of three, each filling $C000, $BD76, and $0C01, one set for each of the five stages.</p>
+  <p>Starting a stage looks up where its set begins in a five-byte table in bank 0, one byte per stage <code>$0B08</code>, and copies entries from there until it reaches one marked as packed <code>$0A9B</code>. The second flag bit marks that packed entry, 2.2 to 3.3 KB copied to $0C01, and the copy hands it to an unpacker in bank 0 <code>$8DA2</code>. The unpacker works backwards from the end of the data and expands each stage in place to between 5.3 and 7.1 KB, filling $0C01 upward. None of a stage's block is code: the routines that run each of the game's objects read from tables in it, so each stage carries its own data for them <code>$A23D</code>. The same unpacker runs at power-on, where four entries from three banks make one packed block that grows to 14.5 KB at $0C01 <code>$5240</code>. Each stage overwrites that block. Two more entries follow, the same for every stage <code>$0B11</code>. The stage number that picks the set starts at 0 for a new game and goes up by one as each stage ends <code>$81B1</code>.</p>
+</section><section id="timing">
+  <p class="fig">Timing</p>
+  <h2 class="t">A frame driven by an NMI</h2>
+  <p>A CIA timer set to one PAL frame raises an NMI every frame <code>$4D1D</code>, and the NMI sets up a raster interrupt for the top of the status panel <code>$837E</code>. That interrupt picks a display mode the VIC-II shows as black, and behind those eight black lines it switches to the panel's own video bank, character set, and colours. A second interrupt turns the black mode off, and the panel appears <code>$BCE1</code>. The main loop runs the game's updates once a frame <code>$80F9</code> and spends its spare time waiting for the next one <code>$819B</code>.</p>
+</section><section id="the-frame">
+  <p class="fig">The frame</p>
+  <h2 class="t">Ten updates, in a fixed order</h2>
+  <p>Each frame the main loop calls ten routines one after another <code>$80F9</code>. The player moves after the objects, the view window is worked out from the player's new position, and the sprite tables are filled just before the background strip for the next scroll step is drawn.</p>
+  <div class="table-scroll" role="region" aria-label="Scrollable reference table" tabindex="0"><table>
+    <tr><th>Step</th><th>What it does</th></tr>
+    <tr><td>Stage objects <code>$A178</code></td><td>Runs the enemies and other stage objects, each through the handler its stage table names.</td></tr>
+    <tr><td>Short-lived objects <code>$8434</code></td><td>Runs a pool of nine objects that come and go.</td></tr>
+    <tr><td>Player <code>$8572</code></td><td>Reads the joysticks, moves Toki, fires, and ends by finding which stage section he is in.</td></tr>
+    <tr><td>View window <code>$427D</code></td><td>Turns the scroll position into the visible part of the stage in pixels.</td></tr>
+    <tr><td>Player effect <code>$B8CF</code></td><td>Counts down a timed effect on the player and makes the sprite flash near its end.</td></tr>
+    <tr><td>Player sprites <code>$9F42</code></td><td>Puts the player's first two sprites into the list of sprites to draw.</td></tr>
+    <tr><td>Hits <code>$A3BF</code></td><td>Draws the objects and tests each against the player's boxes.</td></tr>
+    <tr><td>Third sprite <code>$A0A4</code></td><td>Puts the player's third sprite straight into the first hardware sprite slot.</td></tr>
+    <tr><td>Sprite tables <code>$951A</code></td><td>Sorts the list into the hardware sprite tables, top to bottom.</td></tr>
+    <tr><td>Scroll edge <code>$5B83</code></td><td>Draws the strip of background that the next scroll step will bring into view.</td></tr>
+  </table></div>
+  <h3>Scrolling follows a zone</h3>
+  <p>Every stage is cut into sections, and each section has a record that says how the view behaves there <code>$92DF</code>. In one setting the view follows the player: while he stays inside a zone the view holds still, and when he leaves it the view scrolls two pixels a frame toward that side <code>$470C</code>. Two other settings in the record make the view move by itself, horizontally or vertically, until it meets the section's limit, and then follow the player along the other axis.</p>
+  <h3>A stage skip behind two joysticks</h3>
+  <p>The player routine also tests for a joystick combination that a player would never press by accident <code>$8572</code>. <a href="discoveries.html#skip">The Discoveries tab</a> says what it does.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" aria-label="GitHub" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a href="https://discord.gg/3V9GWyRDWV" aria-label="Discord" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script>
+// Inline everything. Data extracted from the snapshot goes here as arrays.
+</script>
+<style data-toki-pages>
+figure{margin:22px 0}.reference{max-width:100%;height:auto;image-rendering:pixelated}figure img[src*="stage-"]{display:block;width:456px;max-width:100%;margin:auto}
+.stage-panel{padding-top:28px}.stage-panel h3.t{font-size:26px}.stage-picker{margin:24px 0 12px}.stage-picker>label{display:block;font-weight:700;margin-bottom:8px}.toki-stage-controls{display:flex;gap:8px;align-items:stretch}.toki-stage-controls select{flex:1;min-width:0;max-width:100%}.toki-stage-controls button{min-width:44px}
+summary{font:inherit}button{padding:9px 12px}summary:focus-visible,[tabindex]:focus-visible{outline:3px solid #1f5fa8;outline-offset:3px}
+[hidden]{display:none!important}.map-scroll img{display:block!important;max-width:100%!important;width:100%!important;height:auto!important}.map-scroll.native-size img{max-width:none!important;width:auto!important}.map-scroll{max-height:80vh}.map-scroll:not(.native-size){max-height:none}.engine-details{margin:30px 0;border-top:1px solid #d5d3cc;padding:20px 0}.engine-details>summary{font-weight:700;cursor:pointer}
+.aim-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:340px;margin:20px 0}.aim-grid button{font-size:24px;min-height:72px}.aim-grid small{display:block;font-size:12px}.aim-result{font-weight:700}table{max-width:100%}.table-scroll{overflow:auto}.table-scroll table{min-width:480px}.plate{min-width:0}a{overflow-wrap:anywhere}
+@media(max-width:600px){figure.plate{padding:12px}.toki-stage-controls select{font-size:15px}section{padding-top:28px}.stage-picker{margin-top:16px}.aim-grid{max-width:none}.map-scroll.native-size{max-height:65vh}}
+</style><script>(()=>{function reveal(hash){if(!hash)return;let e=document.getElementById(decodeURIComponent(hash.slice(1)));if(!e)return;for(let p=e.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;}function openBookmark(){reveal(location.hash);}document.addEventListener('click',e=>{const a=e.target.closest('.pagenav a');if(a)reveal(a.hash);},true);addEventListener('hashchange',openBookmark);openBookmark();})();</script>

@@ -1,20 +1,27 @@
 # Delta's attack waves, recorded
 
-One file per stage, `stage-NN.json`, made by running Delta's own code in the
-kit's C64 machine (`kit/c64/machine.js`) with nobody at the controls and
-writing down every enemy slot once a frame. The attack waves tab plays them
-back; anything else may read them too.
+One file per stage, `stage-NN.json`: Delta's attack waves with nobody at the
+controls, every enemy slot written down once a frame. The Levels tab plays
+them back; anything else may read them too.
 
-How they were made, and the two stand-ins for a player, is in the caption of
-the player on `waves.html`. Each stage published here was compared with the
-same stage played in VICE, enemy by enemy and frame by frame from the start of
-each group, up to the frame the stand-in shots begin; enemies of a shot group still
-exploding when the next group begins are left out of that group's comparison. Stages 14, 19, 20 and 25 were checked in VICE started from the recording
-machine's own memory at a group's first frame, since VICE's own play reached
-them with different game state. VICE sometimes takes one
-sample fewer, where the game's interrupts run past the main loop's call at
-`$17D0`; those are counted and allowed for. A stage that could not be shown to
-match has no file here (`TODO.md` says which and why).
+`port/scripts/record-waves.js` makes them from the port. Stage 29's file is
+its work. The other 31 were made earlier by the game's own code in the kit's
+C64 machine (`kit/c64/machine.js`), and the port gives the same files
+(`--check`), as does the game's own code with the cycles the video chip takes
+(`--c64`): every enemy's place, sprite and state on every frame.
+
+Two stand-ins take the player's place. Nothing hurts the ship, and a wave that
+is still there after 751 frames is hit on every frame until the next begins.
+
+The 31 were also compared with VICE, enemy by enemy and frame by frame from the
+start of each group, up to the frame the stand-in shots begin; enemies of a
+shot group still exploding when the next group begins are left out of that
+group's comparison. Stages 14, 19, 20 and 25 were checked in VICE started from
+the recording machine's own memory at a group's first frame, since VICE's own
+play reached them with different game state. VICE sometimes takes one sample
+fewer, where the game's interrupts run past the main loop's call at `$17D0`;
+those are counted and allowed for. `facts.md` says why stage 29 had seemed to
+differ.
 
 ## Coordinates
 
