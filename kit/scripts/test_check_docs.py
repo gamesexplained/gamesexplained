@@ -154,6 +154,36 @@ class DuplicateIds(unittest.TestCase):
             self.assertEqual(n, 0, (body, out))
 
 
+def built_site(body):
+    """What check_docs.py reports for one page with this text."""
+    with tempfile.TemporaryDirectory() as d:
+        page = Path(d) / 'graphics.html'
+        page.write_text(body, encoding='utf-8')
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            n = check_docs.built_site_text([str(page)])
+        return n, out.getvalue()
+
+
+class BuiltSiteText(unittest.TestCase):
+    def test_a_reader_told_about_the_built_site_fails(self):
+        # Atic Atac's red line, Varmit's and Storm's
+        for body in ('<main>\n<p id="aa-error">Open this page on the built site to load the Spectrum pictures.</p>',
+                     '<main>\n<p>The figures need the listing on the built Games Explained site.</p>',
+                     '<main>\n<p>The figures are drawn by the game\'s own code in the <b>built</b> site.</p>'):
+            n, out = built_site(body)
+            self.assertEqual(n, 1, (body, out))
+            self.assertIn('graphics.html:2', out)
+
+    def test_what_a_reader_does_not_see_passes(self):
+        for body in ('<p><span class="load-late">This part of the page has not loaded.</span></p>',
+                     '<script>el.textContent = "It works in the built site.";</script>',
+                     '<!-- drawn in the built site -->',
+                     '<p>The game runs the shared scripts, then the area\'s own.</p>'):   # Driller's scripts
+            n, out = built_site(body)
+            self.assertEqual(n, 0, (body, out))
+
+
 def tabs_place(body):
     """What check_docs.py reports for one page with this markup."""
     with tempfile.TemporaryDirectory() as d:

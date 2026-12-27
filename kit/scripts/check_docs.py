@@ -38,6 +38,8 @@
                      meant for the second never reaches it
   games/*/*/*.html   nothing of the page's own before its <!-- tabs --> marker: the build puts
                      the tab bar there, and it belongs at the top of the page
+  games/*/*/*.html   no text that names "the built site": a reader has only the page, and such a
+                     line is a load-failure message that flashes up while the page loads
   kit/*/INSTALL.md   one section per system, and one measurements row per build on each kind
                      of computer in site/status.json: a run corrects them in place
   kit/skills/<platform>/steps   a row for every step the core skills hand to a platform's
@@ -392,6 +394,27 @@ def duplicate_ids(pages=None):
     return bad
 
 
+def built_site_text(pages=None):
+    """Text in a page's markup that names the built site. It is written for whoever opens the
+    file from disk, and a reader of the site sees it until the page's data arrives: Atic Atac's
+    "Open this page on the built site" flashed in red on every visit. Markup only: a line that
+    a script writes when something is missing is shown only then."""
+    if pages is None:
+        pages = sorted(glob.glob(os.path.join(ROOT, "games", "*", "*", "*.html")))
+    blank = lambda m: re.sub(r"[^\n]", " ", m.group(0))   # line numbers stay where they were
+    bad = 0
+    for f in pages:
+        html = open(f, encoding="utf-8", errors="replace").read()
+        text = re.sub(r"(?is)<!--.*?-->|<script\b[^>]*>.*?</script>|<style\b[^>]*>.*?</style>|<[a-zA-Z/][^>]*>", blank, html)
+        for m in re.finditer(r"(?i)\bbuilt\s+(?:games\s+explained\s+)?site\b", text):
+            line = html.count("\n", 0, m.start()) + 1
+            print(f"  x  {os.path.relpath(f, ROOT)}:{line}  tells the reader about the built site")
+            print("        say that the part has not loaded, in an element of class load-late, which stays unseen while")
+            print("        the page loads (kit/skills/core/70-minisite)")
+            bad += 1
+    return bad
+
+
 def tabs_below_content(pages=None):
     """A page whose <!-- tabs --> marker comes after its own content. The build puts the tab bar
     where the marker is, so a marker below the header leaves the bar halfway down the page,
@@ -598,6 +621,7 @@ def main():
                       only=only)
     fails += class_collisions()
     fails += duplicate_ids()
+    fails += built_site_text()
     fails += tabs_below_content()
     fails += button_looks()
     fails += platform_notes()
