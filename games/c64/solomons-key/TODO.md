@@ -707,8 +707,7 @@ architecture). game.json updated with tabs, levels_tab, graphics_tab.
 work/minisite-plan.md records the leads list. build.py, check_binaries,
 check_docs, check_listing, copy_lint all pass.
 
-Remaining for Silver: the music player (every tune + SFX through
-site/lib/sid.js), the one-frame-rebuilt-from-memory section (C64.renderFrame
+Remaining for Silver: the one-frame-rebuilt-from-memory section (C64.renderFrame
 against reference/play-round1.png), browser checks (shoot.js), the
 reader review (75-review), and a full listing audit (the verify sample
 was 7/60 wrong, over the mark). The game stays at bronze until a

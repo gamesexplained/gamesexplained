@@ -1202,3 +1202,13 @@ Coverage progression this run: 6.7% (session 2) → 13.0% (session 3) →
 91.1% (session 18) → 93.1% (session 18) → 94.2% (session 19) → 97.8%
 (session 20) → 98.6% (session 21) → 99.2% (session 21) → 99.4% (session
 21) → 99.6% (session 21) → 99.8% (session 21) → **100.0%** (session 21).
+
+## 2026-12-27 — the sound players play whole tunes
+
+The players on How it works held recordings cut off after 2 frames for
+each tune and 12 for each effect, so a tune lasted 0.04 seconds.
+`sid_check.js` passed them, since a button that makes any sound passes.
+They now run the game's own driver on the kit's 6502, and `test_sound.js`
+compares every write with the driver in the listing. Two tunes had the
+wrong name: "Title / attract" plays in the rooms, and "Key collected" is
+the game-over tune.
