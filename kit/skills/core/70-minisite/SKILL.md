@@ -13,6 +13,10 @@ start from what the analysis found ("Plan the explanation"), and the
 finished site goes on to a reader who wrote none of it
 (`kit/skills/core/75-review`).
 
+Before you plan the pages, read the `style.md` in the folder that
+`kit/style.md` gives for your model, because a guide can cover the plan
+and the demonstrations as well as the copy.
+
 Every game is a small site with the same tabs in the same order:
 **Overview** (`index.html`, authored, what surrounds the game: its
 backstory, its makers and its reception, from sources it links:
