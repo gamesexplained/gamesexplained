@@ -69,6 +69,14 @@ for (let lev = 0; lev < 10; lev++) for (let fires = 0; fires < 3; fires++) {
 // a hatchling comes to a Tim on its own ledge, and not across a gap
 for (const [rows, comes] of [[FULL, true], ['######..######', false]]) { const s = scene(0, [rows, FULL, FULL, FULL], rows === FULL ? 0x0a : 0x09); s.m[0x28] = s.m[0x16]; baby(s, 0, 20, 0x01); let far = 0; for (let i = 0; i < 200; i++) { s.m[0x204] = 255; s.m[0x2e] = s.m[0x2f] = s.m[0x30] = s.m[0x91] = s.m[0x92] = s.m[0x93] = 0; s.pass(); far = Math.max(far, (s.m[0x48] + s.m[0x49] * 256) / 2 - 11); } assert.strictEqual(far > s.m[0x15] - 4, comes, 'follow: ' + far); }
 
+// the spider hangs from its thread: the page gives the spider's x and its thread's column apart
+{ const page = require('fs').readFileSync(path.join(__dirname, 'how-it-works.html'), 'utf8'), [x, col] = [0x94, 0xa4].map((a) => +page.match(new RegExp(`m\\[0x${a.toString(16)}\\] = (\\d+);`))[1]);
+  assert.strictEqual(x, ram[0x567a + col - 1], `a spider in column ${col} starts at x ${ram[0x567a + col - 1]}, not ${x}`);
+  const s = scene(3, [FULL, '#####.########', '#####.########', FULL], 0x6c), m = s.m; quiet(m); m[0x91] = 13; m[0x94] = x; m[0x97] = 3; m[0xa4] = col;
+  for (let i = 0; i < 20; i++) { const y = m[0x91]; quiet(m); m[0x91] = y; s.pass(); }
+  const left = (s.vic[10] + (s.vic[16] >> 5 & 1) * 256) - 24, row = 0xa000 + (m[0x29] ? 0x4000 : 0) + 3 * 320, cells = []; for (let c = 0; c < 40; c++) if ([0, 1, 2, 3, 4, 5, 6, 7].filter((l) => (m[row + c * 8 + l] & 0x0c) === 0x0c).length === 4) cells.push(c * 8 + 4);
+  assert.ok(cells.some((t) => t >= left + 6 && t <= left + 16), `the thread, at ${cells}, misses the spider at ${left} to ${left + 23}`); }
+
 // every level holds what its row in the tables says
 for (let lev = 0; lev < 10; lev++) for (let i = 0; i < 25; i++) { const c = DINO.make(ram, kit, 1000 + lev * 100 + i).level(lev).count(); const hid = c.flower === 'under a boulder' ? 1 : 0; assert.ok(c.boulders - hid >= ram[0x365d + lev] && c.boulders - hid <= ram[0x365d + lev] + 3, `boulders on ${lev}: ${c.boulders}`); assert.ok(lev === 9 ? c.wood === 5 || c.wood === 6 : c.wood === 3 || c.wood === 4, `wood on ${lev}: ${c.wood}`); assert.ok(c.nests <= ram[0x3667 + lev] + 2); }
 
