@@ -33,7 +33,7 @@ HEADING = "## What was changed in the kit"
 PROJECT = "gamesexplained/gamesexplained"       # the repository a fork is of
 GAME = re.compile(r"games/([\w.-]+)/([\w.-]+)")
 SKILL = re.compile(r"^kit/skills/core/([^/]+)/")
-# Text of a core skill kept in the default style guide (kit/style.md), under the skill's rules
+# Text of a core skill kept in Opus 5.5's style guide (kit/style.md), under the skill's rules
 STYLE_PARTS = {"kit/style/opus-5.5/copy.md": "70-minisite", "kit/style/opus-5.5/reader.md": "75-review"}
 
 
