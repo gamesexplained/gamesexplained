@@ -57,7 +57,7 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
       assert.match(await page.locator('#stageOut').textContent(), /Stage 20: ENTERING SUN OF DREAMS/);
       await until(async () => /Stage 20 /.test(await page.locator('#wvGroup').textContent()), 'the wave player follows the stage' + at);
       await page.locator('#stageStrip button').nth(28).click();
-      assert.ok(await page.locator('#wvAll').isHidden() && await page.locator('#wvNone').isVisible(), 'stage 29 says that it has no recording');
+      await until(async () => /Stage 29 /.test(await page.locator('#wvGroup').textContent()) && await page.locator('#wvList button').count() === 18, 'stage 29 has its waves' + at);
       await open('discoveries.html', ['dm-random', 'dm-leader', 'dm-costs', 'dm-aim', 'dm-crash']);
       if (!phone) {
         await show('dm-costs'); await until(async () => /a credit is gone/.test(await read('dm-costs')), 'a wave shot whole costs a credit');

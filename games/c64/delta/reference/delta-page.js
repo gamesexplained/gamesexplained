@@ -320,8 +320,7 @@ const DELTA_FRAME = {"schema":1,"standard":"PAL","lines":312,"cycles":63,"about"
     // the wave player below follows the stage chosen here
     function waves() {
       const b = $('wvStages') && $('wvStages').children[stage]; if (!b) return;
-      $('wvAll').hidden = b.disabled; $('wvNone').hidden = !b.disabled;
-      if (b.disabled) $('wvNone').textContent = 'There is no recording of the waves of stage ' + (stage + 1) + '.'; else b.click();
+      b.click();
     }
     stageWidget.go = s => { stage = s; draw(); waves(); strip.scrollIntoView({ block: 'center' }); };
     function draw() {
