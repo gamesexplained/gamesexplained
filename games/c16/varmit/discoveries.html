@@ -95,7 +95,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="eyebrow">1986 · Players</p>
   <h1>Varmit</h1>
   <p class="sub">A score of 1,300 can leave the record at 1,050. A single pair of digits can cost you the record.</p>
-<p class="v-failload" id="offline">The interactive figures need the shared scripts and listing on the built Games Explained site.</p>
+<p class="v-failload" id="offline" hidden>The interactive figures on this page could not load. Reload the page to try again.</p>
 </header>
 <main class="wrap">
 <section id="last-gold">
@@ -346,9 +346,9 @@ function paint(canvas, image, x=0,y=0,w=image.w,h=image.h) {
 
 
 async function display() {
-  if (typeof C16 === 'undefined' || typeof C64Cpu === 'undefined') return;
+  if (typeof C16 === 'undefined' || typeof C64Cpu === 'undefined') throw Error('The shared scripts did not load.');
   const {ram} = await C16.load('listing.json');
-  el('offline').hidden = true;
+  el('offline').dataset.loaded = '';
   const delay=el('delay'), stride=el('stride'), last=el('last-life');
   const format=n=>n.toLocaleString('en-US');
   let result;
