@@ -277,3 +277,30 @@ for(const passage of [16,23,26]){
  assert.deepEqual([...seen].sort((a,b)=>a-b),Array.from({length:149},(_,i)=>i));
 }
 console.log('connectivity passed for all three characters');
+// The floor plans on Maps: every room once, and each ordinary doorway
+// leads to a room drawn on that side of it. Room 102 sits half a room off
+// the grid between two rows, so doors may be half a room out of line.
+{
+ const page=require('node:fs').readFileSync(path.join(__dirname,'levels.html'),'utf8');
+ const plans=new Function('return '+page.match(/plans=(\[\n[\s\S]*?\n  \]);/)[1])();
+ const spots=new Map();
+ plans.forEach(([,rows,extra=[]],floor)=>{
+   const add=(room,x,y)=>{assert(!spots.has(room),'room '+room+' drawn twice');spots.set(room,{floor,x,y});};
+   extra.forEach(s=>add(...s));
+   rows.forEach((row,y)=>row.split(' ').forEach((cell,x)=>{if(cell&&cell!=='.')cell.split('/').forEach(n=>add(+n,x,y));}));
+ });
+ assert.deepEqual([...spots.keys()].sort((a,b)=>a-b),Array.from({length:150},(_,i)=>i));
+ const c=new Actors(source);c.start();
+ let doors=0;
+ for(const [room,at] of spots)for(const p of c.sides(room)){
+   const m=c.m,t=m[p],other=m[p^8];
+   if(m[p+1]!==room||other===3||!(t===1||t===2||t>=8&&t<=15||t>=32&&t<=35))continue;
+   const to=spots.get(m[(p^8)+1]),label='door '+room+' to '+m[(p^8)+1];
+   assert.equal(to.floor,at.floor,label);
+   const across=!!(m[p+5]&64),sign=(across?m[p+3]>88:m[p+4]>104)?1:-1;
+   const [along,off]=across?[to.x-at.x,to.y-at.y]:[to.y-at.y,to.x-at.x];
+   assert(along*sign>=1&&along*sign<=2&&Math.abs(off)<=0.5,label);
+   doors++;
+ }
+ console.log('floor plans agree with '+doors+' doorways');
+}

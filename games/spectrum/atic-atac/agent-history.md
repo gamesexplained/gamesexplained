@@ -25,3 +25,7 @@ The independent gpt-6 reader's report is in work/reports/new-reader.md. Pausing 
 ## Model record and Silver
 
 Codex reports gpt-6.3-astra for the thread that started the Spectrum run. The original record used the less specific gpt-6 throughout. The contributor confirmed this thread as the run and requested Silver with the Astra 6.3 declaration in #1412. The session metadata is thread-wide. There is no separate historical version field for each turn. The original sample, corrections and audit recommendation stand. This change records no new audit or maintainer sample.
+
+## The castle on one plan
+
+Aaron asked for a view of every room at once, and pointed out that the red key and passage buttons changed a picture that had scrolled off the screen. Claude Opus 5.6 placed the rooms from their doorways and added the plans to Maps. The red key and the passages now have pictures of their own beside their buttons. The first render joined the stairs' far ends as ordinary doors, which merged the floors: only one face of a staircase has type 3. A key drawn on the first pass takes the wall's colour, so the red key's picture runs a second pass to tint it.
