@@ -6,7 +6,7 @@ writing down every enemy slot once a frame. The attack waves tab plays them
 back; anything else may read them too.
 
 How they were made, and the two stand-ins for a player, is in the caption of
-the player on `waves.html`. Each stage published here was compared with the
+the player on `levels.html`. Each stage published here was compared with the
 same stage played in VICE, enemy by enemy and frame by frame from the start of
 each group, up to the frame the stand-in shots begin; enemies of a shot group still
 exploding when the next group begins are left out of that group's comparison. Stages 14, 19, 20 and 25 were checked in VICE started from the recording

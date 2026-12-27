@@ -8,48 +8,93 @@
 <header class="hero">
   <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
   <h1>{{title}}</h1>
-  <p class="sub">Thirty-two stages, each announced in three words, with scenery along some and enemy fire that stops getting harder halfway.</p>
+  <p class="sub">Thirty-two stages, each named in three words. Play every attack wave, fly past the scenery, and see how the game ends.</p>
 </header>
 <main class="wrap">
 <section id="stages">
   <p class="fig">01 · Thirty-two stages</p>
-  <h2 class="t">32 stages, and the difficulty stops rising at 16</h2>
-  <p class="lede">Each of the 32 stages announces itself in three words, and the ones you are entering bring rows of scenery along the top and bottom.</p>
+  <h2 class="t">Every stage, from its banner to its last wave</h2>
+  <p class="lede">Choose a stage to see how it announces itself and to play its attack waves.</p>
   <div class="plate">
-    <canvas id="bannerCv" width="400" height="200"></canvas>
-    <div class="stages" id="stageStrip"></div>
-    <div class="row"><span class="lab">Pass through the game</span><button data-pass="0" class="on">1st</button><button data-pass="1">2nd</button><button data-pass="2">3rd and later</button></div>
-    <div class="out" id="stageOut"></div>
-    <p class="cap"><b>Drawn from the game's tables:</b> the three words from <code>stage_banner_table</code> and <code>stage_words</code>, in the game's font at <code>$FC60</code>; the scenery rows from <code>stage_hazard_table</code>; the fire rules from <code>difficulty_by_loop</code>. Colours as in the game's banner for stage 2. Stages with an orange edge have scenery rows.</p>
+    <div class="stages" id="stageStrip" role="group" aria-label="Stage"></div>
+    <div class="lv-head">
+      <canvas id="bannerCv" width="400" height="200" role="img" aria-label="The stage's banner"></canvas>
+      <div>
+        <div class="out" id="stageOut"></div>
+        <div class="row"><span class="lab">Time through the game</span><button data-pass="0" class="on">1st</button><button data-pass="1">2nd</button><button data-pass="2">3rd and later</button></div>
+      </div>
+    </div>
+    <p class="cap">A stage with an orange edge has rows of scenery, which are <a href="#scenery">below</a>.</p>
   </div>
-  <p>A banner is three of 30 eight-letter words, picked by two bytes per stage: the high four bits of the first byte choose the first word, the low four bits plus 4 the second, and the second byte plus 17 the third. The word list holds two that are not used by any stage: LOST and DRAGONS.</p>
-  <p>The font has 39 glyphs of 20 bytes, ten rows of twelve pixels in multicolour, and the banner is drawn into eight sprites two letters at a time (<code>banner_draw_step</code>).</p>
-  <p>Difficulty depends on two numbers: the stage and the number of times the player has finished the game. Each enemy fires when its counter reaches the fire rate, and new fire is allowed only while the fire already in flight costs less than the budget (a shot counts 5, a bomb 10, a bullet 1). Both stop changing at stage 16 (<code>fire_rate_set</code> takes the stage capped at 15). After stage 32 the game plays tune 12, shows DELTA MISSION COMPLETE and starts again at stage 1 with the next of three tables (<code>difficulty_set</code>).</p>
+  <h3 id="replay">The stage's attack waves</h3>
+  <div class="plate" id="wvPlate">
+    <div class="stages" id="wvStages" hidden></div>
+    <p class="lv-none" id="wvNone" hidden></p>
+    <div id="wvAll">
+    <canvas id="wvCv" style="width:100%;margin-top:14px"></canvas>
+    <div class="row"><button id="wvPlay">Play</button><button id="wvBack">&lt; frame</button><button id="wvFwd">frame &gt;</button>
+      <span class="lab">Speed</span><button data-wvspeed="0.25">¼</button><button data-wvspeed="1" class="on">1×</button><button data-wvspeed="4">4×</button><button data-wvspeed="16">16×</button>
+      <button id="wvTrails" class="on">Paths</button></div>
+    <div class="row"><input id="wvFrame" type="range" min="0" max="0" value="0" style="width:100%"></div>
+    <div class="row"><span class="lab" id="wvTime"></span></div>
+    <div class="out" id="wvGroup"></div>
+    <div class="row" id="wvList" style="gap:6px"></div>
+    <div class="scroll"><table id="wvLive"></table></div>
+    </div>
+    <p class="cap" id="wvCap"><b>Every enemy of the stage, frame by frame.</b> The list under the picture jumps to each wave. The ship and the scenery are left out, and nobody is shooting, so each wave flies its whole path. A wave that would stay until it was destroyed is shot after 15 seconds, and marked "shot" in the list. A dashed box is an enemy that is there but not drawn: for its first frames, before its animation starts, and at the end of an explosion. Stage 29 has no recording.</p>
+  </div>
+  <p>A stage ends with the last wave in its list. <a href="how-it-works.html#waves">How it works</a> explains how eight bytes become a wave.</p>
 </section>
 
 <section id="table">
-  <p class="fig">02 · Every stage</p>
-  <h2 class="t">All 32 stages in one table</h2>
-  <p class="lede">The banner, the scenery rows and the enemy fire rules of every stage, read from the game's tables.</p>
+  <p class="fig">02 · Difficulty</p>
+  <h2 class="t">The enemies' fire stops getting worse at stage 16</h2>
+  <p class="lede">Two numbers set how much the enemies shoot: how long each waits, and how much fire may be in the air. Both stop at stage 16, halfway through the game.</p>
   <div class="plate">
-    <div class="row"><span class="lab">Pass through the game</span><button data-tpass="0" class="on">1st</button><button data-tpass="1">2nd</button><button data-tpass="2">3rd and later</button></div>
+    <div class="row"><span class="lab">Time through the game</span><button data-tpass="0" class="on">1st</button><button data-tpass="1">2nd</button><button data-tpass="2">3rd and later</button></div>
     <div class="scroll"><table id="stageTable"></table></div>
-    <p class="cap">From <code>stage_banner_table</code>, <code>stage_hazard_table</code> and <code>difficulty_by_loop</code>, decoded by the same code as the banner above. The swatches are the two colours of the scenery rows. A lower fire rate fires sooner; the budget is the most fire allowed in flight.</p>
+    <p class="cap">A shorter orange bar means that the enemies fire sooner. A longer blue one means that more fire can be in the air. The two squares are the colours of the stage's scenery.</p>
   </div>
-  <p>The fire rate follows the stage in pairs and the budget stage by stage, and both stop at stage 16: <code>fire_rate_set</code> and <code>enemy_fire_setup</code> both cap the stage at 15 before looking it up. Stages 17 to 32 are as hard as stage 16. Only finishing the game makes them harder, through the next table, and the third table is used for every pass after the second.</p>
+  <p>The game looks both numbers up by the stage, and treats every stage after 16 as stage 16 (<code>fire_rate_set</code>, <code>enemy_fire_setup</code>). Stages 17 to 32 still bring new waves, with more enemies that cannot be destroyed, but those enemies fire as they did in stage 16.</p>
+  <p>Finishing the game makes only the first half harder. The second and third times through use tables of their own (<code>difficulty_set</code>), in which the early stages start nearer to that same limit. From stage 16 on, all three are alike. <a href="how-it-works.html#fire">How the budget works</a> is on How it works.</p>
 </section>
 
 <section id="scenery">
   <p class="fig">03 · Scenery</p>
-  <h2 class="t">Rows of rocks made of sprites</h2>
-  <p class="lede">The ENTERING stages bring one or two rows of large shapes along the top and bottom of the play area.</p>
-  <figure class="overview-shot"><img src="reference/stage2-rock-rows.png" width="384" height="272" alt="Stage 2 of Delta: rows of grey rocks scrolling along the top and bottom of the screen"><figcaption>Stage 2, ENTERING ROCKS OF DEATH.</figcaption></figure>
-  <p>The rows are not characters. Each shape is two sprites, and the raster interrupt that places the enemies moves the same seven sprites to the top row and again to the bottom row each frame (<code>irq_top_row</code> <code>$2000</code>, <code>irq_bottom_row</code> <code>$2040</code>). A new shape enters every eighth frame from a spawn list (<code>hazard_rows_step</code>), and the rows move 3 pixels a frame, animated from <code>$D200</code> (<code>hazard_frames_step</code>).</p>
-  <p>The spawn lists and animation tables sit at <code>$D200</code>-<code>$D3FF</code>, in the RAM under the I/O chips. To read them the game switches the chips out (<code>$01</code> = <code>$34</code>) for a few instructions and back again, with interrupts still running. Between stages the shapes in the video bank are swapped with a second set kept at <code>$E000</code>, 128 bytes a frame (<code>stage_gfx_sequence</code>), which is how rocks become bubbles or machinery.</p>
-  <p>The LEAVING stages, FURTHER SPACE and stage 1 have no rows. Ships and rows collide through the video chip's sprite collision register.</p>
+  <h2 class="t">The rocks, bubbles, and machinery are all sprites</h2>
+  <p class="lede">Most stages that begin with ENTERING bring rows of large shapes along the edges of the screen. Touching one costs a life.</p>
+  <div class="plate">
+    <div class="dm" id="dm-scenery"></div>
+    <p class="cap"><b>Each stage's own rows, with the attack waves held back.</b> The ship cannot be hurt here. Move over the picture to fly it.</p>
+  </div>
+  <p>Fourteen large shapes and seven enemies would need far more than the C64's eight sprites. The game uses the same seven sprites three times on the way down the screen: for the top row, for the enemies, and again for the bottom row (<code>irq_top_row</code>, <code>irq_bottom_row</code>). The <a href="graphics.html#screen">Graphics</a> tab shows it happen, line by line.</p>
+  <p>Each stage names a list of shapes, and a new one enters every eighth frame (<code>hazard_rows_step</code>). Between stages the game swaps half of the shapes for a second set, 128 bytes a frame, while the banner is on the screen (<code>stage_gfx_sequence</code>). That is how rocks become bubbles.</p>
 </section>
 
+<section id="names">
+  <p class="fig">04 · Names</p>
+  <h2 class="t">A stage's name is two bytes</h2>
+  <p>The names come from a list of 28 words and phrases, such as ENTERING, CAVES OF, and ILLUSION (<code>stage_words</code>). The first byte holds two numbers, one for each of the first two words, and the second byte is the third word. The game draws them into eight sprites, two letters at a time, while the last stage fades (<code>banner_draw_step</code>). Two of the 28 <a href="discoveries.html#words">never appear</a>.</p>
+</section>
+
+<section id="ending">
+  <p class="fig">05 · The end</p>
+  <h2 class="t">Finishing stage 32 gets you three words and a tune</h2>
+  <p class="lede">After the last wave of ENTERING FINAL CITY the game says DELTA MISSION COMPLETE, and sends you back to stage 1.</p>
+  <div class="plate">
+    <div class="dm" id="dm-ending"></div>
+    <p class="cap"><b>The end of the game.</b> The sound button plays the tune, which plays at no other time.</p>
+  </div>
+  <p>You keep your score, your lives, and your weapons, and the enemies of the early stages fire more (<code>game_completed</code>).</p>
+</section>
 </main>
+
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" aria-label="GitHub" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a href="https://discord.gg/3V9GWyRDWV" aria-label="Discord" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c64.js"></script>
+<script src="../../lib/collide.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
 <script src="reference/delta-page.js"></script>
+<script src="reference/delta-waves.js"></script>
+<script src="reference/delta-port.js"></script>
+<script src="reference/delta-demos.js"></script>

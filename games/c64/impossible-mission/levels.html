@@ -8,32 +8,32 @@
 <header class="hero">
   <p class="eyebrow">Commodore 64 · 1984 · Epyx</p>
   <h1>Impossible Mission</h1>
-  <p class="sub">Every room of Elvin Atombender's stronghold, drawn from the game's own records, and how a game shuffles them into a new map.</p>
+  <p class="sub">Every room of Elvin Atombender's stronghold with its robots awake, and the deal that makes each game a new one.</p>
 </header>
 <main class="wrap">
 <section id="rooms">
   <p class="fig">01 · The rooms</p>
-  <h2 class="t">All 32 rooms, drawn from their records</h2>
-  <p class="lede">Every room in Elvin Atombender's stronghold is a short list of bytes: floors, walls, robots, furniture and lifting platforms.</p>
+  <h2 class="t">Walk through all 32 rooms</h2>
+  <p class="lede">Every room is here with its robots at work, as one new game has dealt them. Pick the agent up and drop him anywhere, or walk him with the arrow keys.</p>
   <div class="plate">
     <div class="ctl">
-      <button id="rprev">◀</button>
-      <select id="rsel"></select>
-      <button id="rnext">▶</button>
-      <label><input type="checkbox" id="rsprites" checked> robots, ball and agent</label>
-      <label><input type="checkbox" id="rcontents"> what this game hid in the furniture</label>
+      <div class="pick ms-pick"><button type="button" class="step" id="rprev" aria-label="The room before">‹</button><select id="rsel" aria-label="The room"></select><button type="button" class="step" id="rnext" aria-label="The next room">›</button></div>
+      <label><input type="checkbox" id="rcontents"> show what is hidden in the furniture</label>
+      <button type="button" id="rm-sound" data-sound aria-pressed="false">🔊 Sound</button>
     </div>
-    <canvas id="rcv" class="c64" width="320" height="200"></canvas>
-    <p class="cap" id="rcap"></p>
+    <canvas id="rcv" class="ms-cv ms-mid" width="320" height="200" aria-label="The chosen room. The agent can be dragged, or walked with the arrow keys."></canvas>
+    <div id="rm-stick"></div>
+    <p class="ms-say" id="rcap" role="status" data-scene></p>
+    <div class="mp-sheet" id="rm-sheet" data-own-look></div>
   </div>
-  <p>The room table at <code>$0E70</code> points at 32 records packed into <code>$0EB0</code>-<code>$1D63</code>. Their format is <a href="#record">below</a>.</p>
-  <p>The game draws a room into a buffer at <code>$C100</code> while the screen is blanked (<code>draw_room</code>), then reveals it with two black bands that open from the middle of the screen outwards (<code>room_wipe_in</code>). Furniture comes from a table of 27 types at <code>$232C</code>: a shape, its size and how long it takes to search. The floors alternate between two glyphs, and the walls are one glyph down each side.</p>
+  <p>The rooms themselves never change. A new game changes where each room lies, how its robots behave, and what its furniture hides. Two of the rooms are code rooms with a big chequered screen, and one holds the door that Elvin hides behind.</p>
+  <p>Up in front of a piece of furniture searches it, and the time a search takes depends on the furniture: a third of a second for some pieces and nearly five for others (<code>tbl_furniture</code>). The game draws a room out of sight (<code>draw_room</code>) and then shows it with two black bands that open from the middle (<code>room_wipe_in</code>).</p>
 </section>
 
 <section id="map">
   <p class="fig">02 · The map</p>
-  <h2 class="t">Roll a new stronghold and see the map the pocket computer draws</h2>
-  <p class="lede">Every game builds its map from scratch when fire is pressed. Each roll here is made by a port of the game's own map builder.</p>
+  <h2 class="t">Watch a new stronghold being carved</h2>
+  <p class="lede">Every game builds its own map. It starts from solid rock, drops in the 32 rooms one at a time, and cuts lift shafts between them.</p>
   <div class="plate">
     <div class="ctl">
       <button id="mroll">Roll a new stronghold</button>
@@ -50,41 +50,56 @@
 </section>
 
 <section id="random">
-  <p class="fig">03 · A new stronghold every game</p>
-  <h2 class="t">The rooms stay the same; the map, the robots and the hiding places are rolled for each game</h2>
-  <p class="lede">Pressing fire at the start runs <code>new_game_setup</code>, which rolls the whole game.</p>
+  <p class="fig">03 · A new game</p>
+  <h2 class="t">Everything a new game rolls the dice for</h2>
+  <p class="lede">Deal a new game, and see what the player would have to find out.</p>
+  <div class="plate">
+    <div class="ctl"><button type="button" id="dl-deal">Deal a new game</button><label><input type="checkbox" id="dl-secret"> show the password</label></div>
+    <div class="mp-deal">
+      <div class="wide"><h3>The password</h3><canvas id="dl-word" class="ms-cv" width="80" height="8" aria-label="The password"></canvas><p>One of eight words. Each solved puzzle gives one letter.</p></div>
+      <div class="wide"><h3>The nine puzzles, and their 36 pieces</h3><div id="dl-puzzles" class="mp-puzzles"></div></div>
+      <div><h3>The robots</h3><div id="dl-robots" class="mp-robots"></div></div>
+      <div><h3>The hiding places</h3><canvas id="dl-hide" class="ms-cv" width="18" height="7" aria-label="The 126 pieces of furniture, coloured by what they hide"></canvas><p class="mp-legend"><span><i style="background:#56ac4d"></i>36 puzzle pieces</span><span><i style="background:#edf171"></i>9 snoozes</span><span><i style="background:#75cec8"></i>9 lift inits</span><span><i style="background:#4a4a4a"></i>72 with nothing</span></p></div>
+    </div>
+    <p class="cap" data-scene>The room browser above shows the same game, so its hiding places are the ones dealt here.</p>
+  </div>
   <table class="d">
-    <tr><th>What</th><th>How</th><th>Routine</th></tr>
-    <tr><td>The map</td><td>The 32 rooms shuffled in four groups of eight and laid out on a 9 × 6 grid joined by lift shafts and corridors</td><td><code>make_map</code></td></tr>
-    <tr><td>The robots</td><td>Every robot gets one of 32 behaviour scripts; rooms with a ball choose from a different 16</td><td><code>randomise_robots</code></td></tr>
-    <tr><td>The password</td><td>One of eight words: SWORDFISH, ASPARAGUS, ARTICHOKE, CROCODILE, ALLIGATOR, ALBATROSS, BUTTERFLY, CORMORANT</td><td><code>choose_password</code></td></tr>
-    <tr><td>The nine puzzles</td><td>Each picture is 18 blocks chosen from 16 patterns at random, with a frame round it</td><td><code>make_puzzle_images</code></td></tr>
-    <tr><td>The 36 pieces</td><td>Four per puzzle, cut with masks so that a pair of masks is never used twice</td><td><code>make_pieces</code></td></tr>
-    <tr><td>Hiding places</td><td>The 36 pieces, nine snooze passwords and nine lift-init passwords go into random pieces of furniture among 128</td><td><code>hide_items</code></td></tr>
+    <tr><th>What</th><th>How it is dealt</th><th>Routine</th></tr>
+    <tr><td>The map</td><td>32 rooms shuffled in four groups of eight, on a grid of 9 columns and 6 rows</td><td><code>make_map</code></td></tr>
+    <tr><td>The robots</td><td>One of 32 behaviours each, or one of 16 in a room with the ball</td><td><code>randomise_robots</code></td></tr>
+    <tr><td>The password</td><td>SWORDFISH, ASPARAGUS, ARTICHOKE, CROCODILE, ALLIGATOR, ALBATROSS, BUTTERFLY, or CORMORANT</td><td><code>choose_password</code></td></tr>
+    <tr><td>The puzzles</td><td>18 blocks a picture, each one of 16 patterns</td><td><code>make_puzzle_images</code></td></tr>
+    <tr><td>The pieces</td><td>Four a puzzle, cut with stencils and turned at random</td><td><code>make_pieces</code></td></tr>
+    <tr><td>The hiding places</td><td>54 of the 126 pieces of furniture</td><td><code>hide_items</code></td></tr>
   </table>
-  <p>The room layouts are fixed. Which room sits where, who patrols it and what is hidden in it change every game. How the pieces are cut is on the <a href="mechanics.html#pieces">How it works</a> tab, and the robots' scripts are there too.</p>
+  <p>How the pieces are cut and what the robots do are on <a href="mechanics.html#pieces">How it works</a>.</p>
 </section>
 
 <section id="record">
   <p class="fig">04 · The room record</p>
-  <h2 class="t">A room is a list of lists</h2>
-  <p class="lede">The game reads a record from the start in one pass, and most of its parts end with a byte of <code>$FF</code>. In the order they are read:</p>
-  <table class="d">
-    <tr><th>Part</th><th>Bytes</th></tr>
-    <tr><td>Colours: background, the two shared multicolours, the floor</td><td>4</td></tr>
-    <tr><td>Floors: where each segment starts on the screen, and its length</td><td>3 each, then <code>$FF</code></td></tr>
-    <tr><td>Gaps: a place on the screen that is cleared for five rows, and the glyph drawn under them</td><td>3 each, then <code>$FF</code></td></tr>
-    <tr><td>The two places the agent can enter</td><td>6</td></tr>
-    <tr><td>Robots: a script number, a row and a column</td><td>3 each, then <code>$FF</code></td></tr>
-    <tr><td>The ball: a script number and a position, or nothing</td><td>3, or <code>$FF</code></td></tr>
-    <tr><td>Sprite colours and which sprites are on</td><td>5</td></tr>
-    <tr><td>Lifting platforms: a row, a column and how many platforms are stacked there, then bytes the platform code reads</td><td>a list per platform, ended by a byte of <code>$80</code> or more</td></tr>
-    <tr><td>Furniture: row, column, type and contents</td><td>4 each, ended by a byte of <code>$80</code> or more</td></tr>
-  </table>
-  <p>A new game gives every robot a new script (<code>randomise_robots</code>) and writes new contents into the furniture (<code>hide_items</code>). The overlay on the room browser shows the hiding places of the one game this page's data was taken from.</p>
+  <h2 class="t">Build a room from its bytes</h2>
+  <p class="lede">A room is a short list of bytes, about 120 on average. Move the slider, and the game's drawing routine gets to see one more item of the list each time.</p>
+  <div class="plate">
+    <div class="ctl"><button type="button" id="rr-play">Build it</button><input type="range" id="rr-at" min="0" value="0" aria-label="How much of the record has been read"><select id="rr-room" aria-label="The room"></select></div>
+    <div class="ms-lab">
+      <canvas id="rr-cv" class="ms-cv" width="960" height="600" aria-label="The room as far as its record has been read"></canvas>
+      <div><p class="ms-say" id="rr-say" role="status"></p><div id="rr-bytes" class="mp-bytes"></div></div>
+    </div>
+  </div>
+  <p>The game reads a record in one pass from its start (<code>draw_room</code>), and most of its lists end with the byte <code data-nolink>$FF</code>. The colours come first, then the floors, the gaps in them, the two doors, the robots, the ball, and the lifting platforms. The furniture is last: a place, one of 27 kinds, and what is inside.</p>
+  <p>A new game writes into these records. It gives each robot a new behaviour number, and each piece of furniture new contents (<code>hide_items</code>). The records of all 32 rooms fill <span id="rr-total"></span> bytes, less than half of one full-screen picture on this machine.</p>
 </section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" aria-label="GitHub" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a href="https://discord.gg/3V9GWyRDWV" aria-label="Discord" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/collide.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="reference/speech.js"></script>
+<script src="reference/mission-port.js"></script>
+<script src="reference/mission-play.js"></script>
+<script src="reference/mission-scene.js"></script>
+<script src="reference/robot-script.js"></script>
 <script>
 // Data: excerpts of the game's memory from listing.json (address, base64), see the build in work/.
 const DATA = [[24544, "//////////8="], [46445, "AAAABw4cODAAAAA8fPgwIAQMHD48OAAABAwcOHDgAAAAAAA+fPgAAAQMHDw8ODAg5+fn5+fg5+f/AAAAAAD//+fn5+fnB+fn5+Dn5+fn5+f/AAAAAAD//+cH5+fn5+fn5+Dn5+fn5+f/AAAAAAD//+fn5+fnB+fn5+fn5+fg5+f/AAAAAAD//+cH5+fn5+fn5+Dn5+fn5+f/AAAAAAD//+fn5+fn4Ofn/wAAAAAA////AAAAAAD//+cH5+fn5+fn/wAAAAAA///n5+fn5wfn5+fn5+fn5+fn"], [3508, "SUpLTE1OT1BR"], [3696, "uhWNGUISOxZpG14UohAFEREbDBoOGTgV9BfTEVwRGBN/GiYcMBd8E54X9xN6D7AOwhvaFDkQxRySGMwWqhIRDwMBCgz0wR/kwh/Uwx/ExB//+MNG/w4AygAAABsMCccSBZEYC3YGCf//AQYKAv4YAQEABgb/GCQCAAb//wMRCPwDGQkhCR4B/wgFA/8ODgD/DhEA/xQTB/8JCgL/FQUC//8FAQ4P9MEO5MIO1MMOfsINbsMNxMQO1sQQ/x/ERf8ARADKDg7HDAr/HijfBwABCx8MAQECBgb/DyQAAAb/GBMBAAMDAwMD//8JCgL/BRcABQUaABYFHQD8DBcI/wwfBv8GIAkDFSAC//8DDQUJ8cEC98EC/cECA8ICCcICD8ICjMIC4cIC58IC7cIC88IC+cIC/sIDfMMC0cMC18MC3cMC48MC6cMC78MCbMQCwcQCx8QCzcQC08QC2cQC38QC/yjBRf8YPDo6AA7yDAjyEhSfGAgEGBT//wcIBg7+DAQBAgYG/xIKAQEGBv8YEAEABgb/DBYBAgYG/xIcAgEG//8DBwL/CQIB/wkNAf0JGQEODwIBEw8NAf8PGQH9FQIB/xUNARgVGQH//wUBDgv0wQITwgNxwgWBwgXkwgLxwgUBwwVhwwVxwwXUwwLhwwVRxAVhxA3ExALPxAf/T8FG/xg8OjoADgQVHB0YE/8kjIEHCAYDPwYBAAMGBgb//wMjAv8RHQD/ESAA/xEjAAIVBAb//wcMAgjBxBHWxBDiwwDmwwDUwwjswwfvwgnnwgP9wgP0wR//+MNFH8RF/xg8ysoADpEGC9IMFjASBfASHf//CgkBAv4YEwAABv8SAQEABv8SJAEABv//Ag8K/xUZAv8CGQv//wcBDgvxwQMDwgMPwgdywgWDwgLhwgTzwgMEwwJjwwNzwwLRwwXjwwNUxAJBxALBxAbTxAPexAL/KMFFT8FF/xg8OjoADrEYA/8e6+EMAAIHH/8DAgL//wMBCA/xwQ4DwgAHwg/zwgD3wg8NwwTFwwTRww7jwwDBxA7TxADXxA//KMFFH8RF/xg8OsoADvIGGY8MHpESBpEYBf//DgEFDf4GEAADBgYG/xgUAAAGBgb//xUjAv8CHgAPCB4A/w0eAP8JBgD/DgYA/wMCAv//BQ8ODvfBCAzCBBTCAvPCDQTDAtfDCOzDBMHEAsfEGeTEAv9PwUX4w0X/GDzKOgAOeQYPUAwdpxId//8IBwIE/hgEAAAGDP8GEAABDP8YIQAABgYG//8ECBP/Aw0SHwoTEf8JGRD9CiUTBhUIAv//BQEOC/HBAw3CCXDCEf3CCWnDCNTDCe3DCcTEFd3ECf/4w0YfxEX/DjzKygAOGQwe8g8ScRIFxwkJ//8AAwcB/hgBAAAG/xIOAAAD/w8aAAIGAwMDA///AwIG/wIeACAFDwP/FQUC//8DDgwI8cEQBcIR4cIH7MIF9cIHAMMG0cMH3MMQ8MMGwcQHzMQQ4MQG/0/BRf8YPDo6AA4wDALyDCF8EhPwGA///wYBBw7+BhIAAQb/EgkBAQb/Eh0BAQb//wMBAv8UAQz/FBEN/xcVDh0WJA/8/wcBCAICwhHhwgXywgIBwwLRwwLXwwfBxALhxAXSxALiwwL/T8FG+MNF/xhKyjoADrUME///CgEABx4YBAAABv8SDwIBBv8YFQEABv8MJAAABv//FQEC/wMgAv8JAgYeFSIGC/8DAQgKpMED/sECDcIJc8ICgsIC6MIC98IC/cIGNMMD58MMwcQBxsQK18QM//jDRv8YPMo6AA4ABiIZEhuxGCD//wEEBwh+DgEAAAr/GBEBAAYG/xgUAQAG/xIkAQEG/xgDAAAF//8VBwL/AQUB/wIkAP8IHgP/FRoI//8DAQ4M9MEC+cEB/cEBAcIBBcIBCcIBDcIJ5MIf1MMJ48MC68MIxMQi//jDRv8OPMrKAA6/DAaTEgfuEh3//wEKBgP+DAEAAAb/EiQAAAb/GAEAAAb//xUGAv8CIAv/CQwI/wcZFP//AwEJD/HBA/jBGRXCAejCCP7CAwXDAXLDA9HDANjDCO7DA/XDAWLEA8HEAMXEC97EA+XEAf8owUVPwUX/GDw6OgAOtQwQBhIQ//8GDgoJPgYFAAIGBv8SAgABBv8GIgADBgYG/w8XAAEG//8KCAT/DwoF/RMJFf4DCwL//wcBDAv0wQ0Fwg7kwg31wg7Uww3lww7ExA3VxA7/H8RF/wAoAMoODpMGEBsMCpMSGQ8YD///CAACAf4YAQIABv8YEgIABv8YJAIABv//AwYW/wINF/8VIAL/AhgH//8FDwkP8cETCMIGEsIE5MIG7sIG+MIGAsME1MMG3sMG6MMG8sMExMQGzsQY/0/BRfjDRf8OPMo6AA58BggwDBwbEhFQGBr//wEODgT+GAEBAAb/GAsBAAb/EhUBAAb/Eh8BAAb//w0GFP8HIxT9FR4I/wQCE/0DCRL/BBET/xUFAv//BwEKCpDBAsnBBP3BAg7CCHLCAnzCAufCAvrCDFzDAmjDAtHDAubDEMHEAsfEAs3EAtnEAt/EAuXEAv/4w0UfxEb/GDzKygAOpwYgAwwf7hIe//8CCgQBfhgTAAAGA///AQIH/wIfA/0IHAAKCB8A/wkiAf8PGQj/DyAJ/RUNAv//BwEODvHBEgfCBxLCBOHCEvfCBwLDBNHDA9jDAd3DAeLDAefDB/LDBMHEA8jEAc3EAdLEFP8owUVPwUX/GDw6OgAOMAwb7hIJDxIbeRgJ//8FAw0K/gwUAQEG/wwfAQEG/xIFAAEG/xIKAAEG/xIPAAEG//8JBQj/CQ0GGw4jAPwVAgH/FBoDFAMZAv8VFgL//wMPCQm9wQnJwQsnwgmDwguUwgjvwglcwwhzwwvfwwlMxAjOxBj/H8RF/wBEAMoODvIFCQYSEQ8MFHYPIv//AAgHAf4VAQAABgX//wADFP8EEwX/Bx4EGQYkECIKHRT8FSAC//8FDAIP8cEi4cIG68IH9sIGAMMD28MH5sMG8MMGScQDxMQi/yjBRf8YPDo6AA6xBiIbDBlxEg8wGBT//wMKAAH+BiQAAQb/DAgAAQb/DBMAAQb/DB0AAQb//wMDAv8WCxERFBIKDRQcC/8VBwL//wcICgLxwRAFwhHhwhD1whHRwxDlwxHBxBDVxBH/KMFF/xg8OjoADv8eeAMJAQIHDwYSAAMGBgb//w8EBf0OHw0EER4OEBQBDBoXIw7/FiQP/wMDAv//BQcMCfHBAvfBAv3BAgPCAgnCAxDCBuHCAufCAu3CAvPCAvnCAwDDBtHDAtfDAt3DAuPDAunDA/DDBsHEAsfEAs3EAtPEAtnEA+DEBv8owUUfxEX/GDw6ygAOpwwUABIO/x4ooA4GAwA/DAQBAgYG/xIKAQEGBv8YEAEABgb/GBYBAAYG/xIdAQEGBv//AyAW/wgiF/wPIAj/FSIC//8FDQ4OkcIBE8IDTsINCcMBEcMVKsME+cMEAcQVGsQEwcQEycQV4sQE/0/BRf8YPDo6AA5QCBMDDRO1ExPwGBP//wAMAQP+GAYAAAUG/woDAAED/xgfAAAFBv//AyQC/woKCPwOCxQIDhgU/xYMEQAUFwsHFSMC/xUCAv//AwEJD/HBCP3BAQLCAQfCCeXCBO3CAfLCAffCDNHDCN3DAeLDAefDAezDCsHEF+HEBf8owUUfxEX/GDw6ygEPtQwcxxIDsxgJ/wA8PAYOAQx/DAoBAQb/Eg8BAAb/DBQBAQb/GBkAAAb//wMBAv8KHAT/DwYF/xQCB/8VIwL//wMBDg/xwQH2wQD6wQD+wRjuwhXewwrtwwZhxAPBxAHGxADKxADOxArdxAn/KMFFT8FF/xQ8OjoADrMMFHkSFJ8YD///DgEEBn4SJAAABv8YAwAAEv8YBwAAEv8YCwAAEv//Aw4C/wgTA/8JGQn8DxAG/w8eAf8PIQEcFR8C//8DAQ4M8cEI/cENDsII5MIF7cIN/sIF1MMN5cMOwcQQ1cQR/0/BRfjDRf8OPMo6AA5QBhQEDBGTEhsdGBv//wUHCgL+DAoAAAb/DBsAAAb/EgEAAAb/EiQAAAb/GBIAAAb//wMhAv8JDgj/CBYH/xUHAv//BQEPDvHBEwjCAQ3CCeHCCe7CAfPCAfjCAf3CCdTDAdnDAd7DAePDE8TEAcnEHf8owUX/GDw6OgAO3QYf0gwGkRIXUBgP//8GAQ0G/gwVAAAG/wwaAAAG/xILAAAG/xIQAAAG/xgBAAAG/xgGAAAG//8DBQL/DxkI/A8hCQEUDgMVFRQG/xUYBv8VHAYjFQoC//8DDgkP9MEf5MIf1MMfxMQf/yjBRR/ERf8OSjrKAA7uBhKzDBzuEggDGBL//wEABAb+DAEBAgYG/xgkAgAG//8DBQL/FSAC/wcaFP8NERQXEwsUCQ4WCwz/Bw8CDPTBCrnBCoDCC0jDC4TDCQzEDcTECtLEFP/4w0UfxEX/DjzKygAO7gYKjwkevxMY//8JAQoHfhgBAAAICv8GDwABEv//FQYC/wIbBP8LHgX/DxUK//8FAQ4O9MEQDsII5MIS/cIG1MMU7cMGxMQW3cQG/0/BRf8YPDo6AA4EDAqzGArwEiD//wYDDQB+GAEAAAYGBv8YJAAABgb//wMiAv8IBwD/CR8G/w4HAxIVCQj/FRIC/xUdAv//Aw4PDsHEJf/4w0b/DjzKygAO//8JCg0N7v8EBBj/BAgZ/wQMGP8EEBn/BBQY/wQYGf8EHBj/BCAZ/wcEGf8HCBj/BwwZ/wcQGP8HFBn/BxgY/wccGf8HIBj/CgQY/woIGf8KDBj/ChAZ/woUGP8KGBn/ChwY/wogGf8NBBn/DQgY/w0MGf8NEBj/DRQZ/w0YGP8NHBn/DSAY/xIRGvv/Bw4PDsHEJf8fxEX/AEQAyg4O//8JCg0N7v8EBBj/BAgZ/wQMGP8EEBn/BBQY/wQYGf8EHBj/BCAZ/wcEGf8HCBj/BwwZ/wcQGP8HFBn/BxgY/wccGf8HIBj/CgQY/woIGf8KDBj/ChAZ/woUGP8KGBn/ChwY/wogGf8NBBn/DQgY/w0MGf8NEBj/DRQZ/w0YGP8NHBn/DSAY/xIRGvv/"], [9004, "syMLAlDLIwUBMNcjCAL/6SMTBCDZJAsFkPEkCALAESQIAmAjJA8DcEMkFAbwbSQFAUB5JCMI0MEkCwJwAyUXBRAzJQ8DoFMlAABAVSUFAjB5JQUBIGElCwWQhSUFAUCRJQMBIJklDgLgtyUdBQAvJhEF4FMmCwKwayYLAwCDJgsDAJsmIwUADAwPDAwPDAwPDg4OFBMSFxYVGhkYHBwbDg4ODg0NHh0gHyEhCAgIDg4OCAgIJCMiJyYlKSooDg4ODg4ODg4ODggICAgIDg4ODg4rKysrK1JSUlIsLS4uLi8wMDAwMAgICAgICAgICFMxUzQzMjc2NQEBAQEBAQEBDA8NDggICAg7Ojk4UlJSPEA/Pj1DQkJBCAgICAgICAgIDAwMCAgICAwMDAgIU1dWVVRTU15dXFtaWVhlZGNiYWBfDg4ODggIZ2ZpaGtqAQEBAQEBAQEBCQkJCQkJCQkJCAgICAgICAgICAgICAgICAgIbm1tbW1tbW1sc3BycXBycXBvU3V6eXh3dnV0U3yBgH9+fXx7AQEBBg4GBg4GDg4Og4JTU4WEiIeGi4qJBgYGBgYGCAgICAgIjI2NjY6PkJGRkZGSCAgICAgICAgIk5SVlpeYmZqbCQkJCQkJCQkJCQkJCQkJCQkBCQkJCQkJqVNTU1NTqlNTq1NTrK2trq2vUlJSUlJSAQEBAQkJCQkJCQkJCQkJCVOcnVNTnp9ToKGio6SlpqcOqAkJCQkJAbCxsrO0tQMGBgYGAwsLCwsLC7a3UlK4ubq7u7u7vAAAAAAAAL1TU75TvwgICAgICMDBwsPExQgICAjGx8jJCAoNDgoNDg4KDQ8JDQ8JysvMzc7P0NHS09TV1tfYCA4ODg4ICA4ODg4ICA4ODg4ICA4ODg4ICA4ODg4I2URERETd3lJSUlLj3lJSUlLj3lJSUlLj6f/////sCAEBAQEICAEBAQEICAEBAQEICAEBAQEICAEBAQEI2drb29zd3t/g4eLj3lLkUu3j3uXm5+jj6epSUuvsCAgICAgLCwsLCwsLCwsLCwsLU1Pu7/DxoPLz9PX2pKWm9/j5CAgLCAgLCAgLCAgI+vr7/Pz9+vr+QUFBCAgICAgICAgICAgIUlJSUlJSUlJSUlJSCQkJCQkJCQkJCQkJUlJSUlJSUlJSUlJSAAABAQAAAAABAQAAAAABAQAAAAAODgAACAgICAgIDAwMDAwMU1MODlNTU1MODlNTU1MODlNTU1MPD1NTCAkKCgsMUw0NDQ1T"], [12387, "AACqalpfX18AAKqqqv///wAAqqqq+vr6X19fX19fX1/6+vr6+vr6+l9fX1VVVQAA////VVVVAAD6+vpaVlUAAFVdVVdVVRUAVdVVdVXVVapVVVVVVVVVqlVXVV1VV1WqVXVV1VVVVAD/AAAAAAAAABgYGBgYGBgYPP88/zz/PP+q////////qv///1VVVf8U"], [18368, "AKoAAqqACqqgCqmgKqVoKqloqqpqqqqqqqqqqqqqqqqqqqqqqqqqKqqoKqpoCqmgCqqgAqqAAKoAAAAAAAAAAA=="], [20624, "AAAAAFRU7OwAAAAAVVX/vwAAAABVVX963Nzs3Nzs3Nyvq66tvf39vWpra2p6f3967Nzc7Nzc7Oytrquvv////2pra2p6f39/VFRUVFSo/PxVVVVVVar//wAAAFTVqdWpAAAAFVdqV2rVqdWp/2Zm/1dqV2r/pqb///////+q//8AAEBAQEBAQAAAVf//////AAABAQEBAQFAAEDQ0FCqqlX/Vf39VaqqAQABBwcFqqoICAgICAgICCAgICAgICAgAAAAAAAAAAAAAFX////////////39///VWp3and3alVVqneqd3eqVVWpfal9falV//////9V//8AAAAAVVVVVQDo66uoVLRUVf//qqpVu1UAK+vqKhUaFSAgICAgoMDAAAAAAAAAAAAICAgICCgwMAD/u7vX7+//AP9jbW1tY/8A/zvZ2Brb/wD/597e3ub////39/f///9VVVVVfX19fWdnZ2dVZmZVd3d3d1VmZlV2dnZ2VWZmVVVVVVVVqqqq//+qVVWqqqp/f2pVVaqqqgBVVVX/////VVVV/+rq6v9VVVX/q6ur//+rq6urq6v//+rq6urq6v////+r6vr+v/////r+v6+r////v6+r6voAAAAA////qwAAAAD////6AAAAAP///7/q+v6/AAAAAP6/r6sAAAAAr6vq+gAAAAD//////////wAAAAAAAAAAAADw8AAAAAAAoP//AAAAAACqDw8AAAAAUKpQgICAgIAAAABVqWmp/QAAAFWqqar/AMDA1erqwNAA/////////wADA1erqwMHgKCoVapqqv8AAABVamlqf6mpaampqQEBqqqpqqqqAADQENDQAAAAQP8A//8UFBRVBwQHBwAAAAGqqmqqqqoAAGpqaWpqakBAAABQVFVVVVUAAAEBAQEBAVTwVFRUVP//AQAFFVUV////DwMDAwMP/w8AAAAAAAAPAAAAAP/88PAAAAAA/////wAAAAA/DwMD8ICAQICAQID/qqpVpqZVqv+pqVVqalWp/5qaVaqqVZoDAAAAAAAAAIBAgIBAgIBAqlWmplWqqlWp1erq1enp1Zr/////////qv////////+p/////////5pVqqpVmppVgIBAgIBAgICmplWqqlWmpurq1enp1erq////d3dff9////93d1V///////f3/f/9qqpVmppVqqr4+Pz8/v7//wcHDw8fHz8/AA4fHz8/Pn5AQEBAQEBAQH58/Pz4+PjwQEBAQH9/f38AAAAAHx8fH/Dw8PDw8PAQf39/f39/f1QPDw8PDw8PBQAAAAAAAAA/AAAAAAAAAP8AAAAAAA8//wAAAAAAwPD8qqqqqqoDAwOqqqqqqv///6qqqqqqwMDAAAAAqqqqv6oAAACqWqr/qgAAAKCgoOCgqqq/qqqqqr9aqv+qWqqq/6Cg4KCgoKDgqqqqqr+qPz+qWqqq/6r//6CgoKDgoMDAPz07Nz8+PTv/79+/e/f//z8/Pz8AAAAI/////wAAgIgAABUVCwsLCwg/VVX/////iP9VVb+/v78AAFVV+Pj4+AsLCwsLCwoB/f3/////qlWfn7+/v7+qVfj4+Pj4+KhQAPxUVFRUVPyAoCoKCAAAAAAAAAAAIKAgAAAAAABVqlUAqKgIAAD//wAAAAAAAP//VVV9AAAA//8AAAAAAAD+////Pzo/Pz89/////////1fw8MDAwMDAwwUPAwMDAAADVf/8/Pzw8PwHBwMAAAAAAAAAAAAOHx8PP39////////8/v7//////wAAAABw+PjwAwMDAwMDAwGqqqr/////AMDAwMDAwMBAAAAADBj0YiGAgEBAICAgEBAQEBAQEBD+AAAAABUVPz8AAAAAVFT8/EB/dX9Af3V1Af1d/QH93f1/QEBAQEBAQP0BAQEBAQEBVf////////9U/Pz8/Pz8/P//////VVVV/Pz8/PxUVFQAAACqqpCWlgAAAKqqA+fnAAAAqqoe3t6WlqqEt7e3t+fnqnB5eXl53t6qQm5ubm6qh5eXl5eqgapMfX19faoAqg6+vr6+qga1tbW1taqMnKampqamqgHhZmZmZmaqDs6enp6enqqqqu3t7e3tqqqq3t7e3t6qqqoAFSUpKioqKgD///9/v9/vAP////////8A/////v379wBUWGioqKioKioqKioqKir3+/3+//////////9/v8Df////////AP/v379/f39/f6ioqKioqKio39/f39/f39///////v3799/Av3///////wD///////9/f39/f7/f7yoqKioqKSUV79+/f//////3+/3+/////6ioqKioaFhUf39/f39/f38AAAAAAACAgAUFBQUFBQUFVVVVqampqVVoaHy8lLy8aAgqVVX/////iKpVVb+/v78FClVV+/v7+1WqVVXv7e/qfKpVVfh4+Kj5+fv7+/uqVe/t7+rv7a9V+Hj4qPh4+FBVVVVVVVVVVVVVVVVXV1dXVVVVqlVVVVVXV1eqV1dXV1dXV1dXVVVV/////1VVVVU="], [26368, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAGAAACAAACAAAAAAAPAAAPAAgAD4AAD4AAB4AAB4AAA8AAA8AAA+AAB+AAD+AAH8AAP8AAP4AAe4AAe8AAPeAAHOAAHHAADjgABxgABzgAHvAIAAAAAAAAAAAAABgAADwAABwAAA4AAAYAAAcAAAeAAAOAAAOAAAeAAA8AABwAAHgAAGAAAAAAAAAAAAAAAAAACA"], [28672, "AIAAAIAAAVDAD1HAD//AAVHAABDAAFQAA3cABVVADZnADWVABVXABf1ADf3ADf1ABVVAAd0AAPwAAPwAACAAAA=="]];
@@ -185,7 +200,7 @@ function drawRoom(M, room) {
 // data at $FC00-$FF2F, the cell table at $FF30, the room grid at $FF96 (9 columns by 6 rows, $FF
 // empty) and the shuffled room numbers at $FFCC. Also returns owner: for each bit of the glyph data
 // that a room's shape cleared, the room, so a page can colour it.
-function makeMap(rand, T) {
+function makeMap(rand, T, step) {
   const mem = new Uint8Array(0x400), at = a => a - 0xFC00;
   const rd = a => mem[at(a)], wr = (a, v) => { mem[at(a)] = v & 0xFF; };
   const owner = new Int16Array(0x330 * 8).fill(-1);
@@ -281,21 +296,22 @@ function makeMap(rand, T) {
   for (X = 1; X < 8; X++) {
     Y = randomRow(); place(rd(0xFFCB + X));
     if (X >= 2) { tmp5 = 0x40; join(); }
+    if (step) step(mem, owner);
   }
   for (let t6 = 8; t6 >= 0; t6--) {
     const a = rd(0xFFD3 + t6);
     Y = randomRow();
     let x; do x = rand() & 7; while (x === 0);
-    X = x; place(a); tmp5 = 0xC0; join();
+    X = x; place(a); tmp5 = 0xC0; join(); if (step) step(mem, owner);
   }
-  Y = 0; X = 0; place(rd(0xFFE4)); tmp5 = 0x80; join();
-  Y = randomRow(); X = 8; place(rd(0xFFDC)); tmp5 = 0x40; join();
+  Y = 0; X = 0; place(rd(0xFFE4)); tmp5 = 0x80; join(); if (step) step(mem, owner);
+  Y = randomRow(); X = 8; place(rd(0xFFDC)); tmp5 = 0x40; join(); if (step) step(mem, owner);
   for (let t6 = 7; t6 >= 1; t6--) {
     let a = rd(0xFFDC + t6), x;
     do x = rand() & 0x0F; while (x === 0 || x >= 9);
-    X = x; Y = randomRow(); place(a); tmp5 = 0x40; join();
+    X = x; Y = randomRow(); place(a); tmp5 = 0x40; join(); if (step) step(mem, owner);
     a = rd(0xFFE4 + t6);
-    X = rand() & 7; Y = randomRow(); place(a); tmp5 = 0x80; join();
+    X = rand() & 7; Y = randomRow(); place(a); tmp5 = 0x80; join(); if (step) step(mem, owner);
   }
   return { mem, owner };
 }
@@ -354,50 +370,58 @@ function objectsOf(room) {                                             // furnit
     out.push({ row, col: cl, w: M[0x232F + t * 5] + 1, h: Math.floor((M[0x232E + t * 5] + 1) / (M[0x232F + t * 5] + 1)), type: t, v }); }
   return { r, objs: out };
 }
-function drawRoomCanvas() {
-  const room = +rsel.value, { r, objs } = objectsOf(room);
+function paintRoom(rc, room, contents) {
+  const { r, objs } = objectsOf(room);
   const cs = 0x5000;
   const save = M.slice(0x5000, 0x5090);
   if (room === 0x11 || room === 0x1B) M.set(M.slice(0x3063, 0x30F3), 0x5000);   // the code room's picture
   rc.fillStyle = PAL[r.bg & 15]; rc.fillRect(0, 0, 320, 200);
   drawTextMC(rc, cs, r.scr, r.col, r.bg & 15, r.mc1 & 15, r.mc2 & 15);
   M.set(save, 0x5000);
-  if (document.getElementById('rsprites').checked) {
+  {
     for (const b of r.robots) sprite(rc, 0x7000, b.x, b.y, r.spr.robot & 15, true, r.spr.mc1 & 15, r.spr.mc2 & 15);
     if (r.ball) sprite(rc, 0x47C0, r.ball.x, r.ball.y, 0, true, r.spr.mc1 & 15, r.spr.mc2 & 15);
     const ax = r.entry[0], ay = r.entry[2], hi = r.entry[4];
     [[0x9E, 1, 12, 2], [0x9C, 11, 0, 4], [0x9D, 11, 21, 8]].forEach(([pt, cl, dy, bit]) =>
       sprite(rc, pt * 64 + 0x4000, ax + (hi & bit ? 256 : 0), ay + dy, cl, false));
   }
-  if (document.getElementById('rcontents').checked) {
+  if (contents) {
     rc.font = '7px monospace'; rc.textBaseline = 'top';
     for (const o of objs) { const t = CONT(o.v); if (!t) continue;
       const x = o.col * 8, y = o.row * 8; rc.fillStyle = 'rgba(255,240,194,.88)'; rc.fillRect(x, y - 8, t.length * 4.3 + 4, 8);
       rc.strokeStyle = '#ffd54a'; rc.strokeRect(x + .5, y + .5, o.w * 8 - 1, Math.max(1, o.h) * 8 - 1);
       rc.fillStyle = '#000'; rc.fillText(t, x + 2, y - 7); }
   }
-  const fur = objs.filter(o => o.type !== 0x18 && o.type !== 0x19).length;
-  document.getElementById('rcap').innerHTML = `<b>Room ${hex(room)}</b>, record at <code>${hex(M[0x0E70 + 2 * room] | M[0x0E71 + 2 * room] << 8, 4)}</code>: ` +
-    `${r.robots.length} robot${r.robots.length === 1 ? '' : 's'}${r.ball ? ', a ball' : ''}, ${fur} piece${fur === 1 ? '' : 's'} of furniture. ` +
-    'Drawn by a port of <code>$A39C</code>. ' +
-    'The labels show where the game in this page\'s snapshot hid its pieces and passwords; every new game hides them again.';
+  return { r, objs };
+}
+let openRoom = null;                                                   // the live room (reference/map-demos.js), once it runs
+function drawRoomCanvas() {
+  const room = +rsel.value;
+  if (openRoom) { openRoom(room); return; }
+  paintRoom(rc, room, document.getElementById('rcontents').checked);
 }
 rsel.onchange = drawRoomCanvas;
 document.getElementById('rprev').onclick = () => { rsel.value = (+rsel.value + 31) % 32; drawRoomCanvas(); };
 document.getElementById('rnext').onclick = () => { rsel.value = (+rsel.value + 1) % 32; drawRoomCanvas(); };
-document.getElementById('rsprites').onchange = drawRoomCanvas;
-document.getElementById('rcontents').onchange = drawRoomCanvas;
+document.getElementById('rcontents').onchange = () => { if (!openRoom) drawRoomCanvas(); };
 drawRoomCanvas();
 
 // ---- the map ----
 const mcv = document.getElementById('mcv'), mshow = ctx2(mcv), moff = document.createElement('canvas');
 moff.width = 168; moff.height = 64; const mc = ctx2(moff);           // drawn at the display's own size, then scaled
 const MAPT = a => M[a];
-let mapNow = null;
+let mapNow = null, mapRoll = 0;
 function rollMap() {
   const r = new Uint8Array(1);
-  mapNow = makeMap(() => (crypto.getRandomValues(r), r[0]), MAPT);
-  drawMap();
+  const steps = [], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const whole = makeMap(() => (crypto.getRandomValues(r), r[0]), MAPT, (mem, owner) => steps.push({ mem: mem.slice(), owner: owner.slice() }));
+  const roll = ++mapRoll;
+  if (still) { mapNow = whole; drawMap(); return; }
+  (function carve(i) {                                                  // the map as it is carved, a room at a time
+    if (roll !== mapRoll) return;
+    mapNow = i < steps.length ? steps[i] : whole; drawMap();
+    if (i < steps.length) setTimeout(carve, 70, i + 1);
+  })(0);
 }
 function glyph(c, bytes, x, y, fg, bg) {
   for (let r = 0; r < 8; r++) for (let p = 0; p < 8; p++) { c.fillStyle = PAL[(bytes[r] & (0x80 >> p)) ? fg : bg]; c.fillRect(x + p, y + r, 1, 1); }
@@ -439,8 +463,7 @@ function drawMap() {
       mshow.fillStyle = '#fff'; mshow.fillText(room.toString(16).toUpperCase().padStart(2, '0'), x, y); }
   }
   const used = Array.from(mem.slice(0x396, 0x396 + 54)).filter(v => v !== 0xFF).length;
-  document.getElementById('mcap').innerHTML = `${used} rooms on the 9 × 6 grid. Click a room to open it in the room browser above. ` +
-    'The map is made by a port of <code>$B2BD</code>; the rolls here use your browser\'s random numbers, as the game uses its own.';
+  document.getElementById('mcap').textContent = used < 32 ? `Room ${used} of 32 goes in.` : 'All 32 rooms are in. Press a room to open it in the browser above.';
 }
 function roomAt(ev) {
   const rc = mcv.getBoundingClientRect(), px = (ev.clientX - rc.left) * 168 / rc.width, py = (ev.clientY - rc.top) * 64 / rc.height;
@@ -457,3 +480,4 @@ document.querySelectorAll('input[name=mview]').forEach(r => r.onchange = drawMap
 document.getElementById('mnums').onchange = drawMap;
 rollMap();
 </script>
+<script src="reference/map-demos.js"></script>

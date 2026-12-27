@@ -2,7 +2,8 @@
 // Holds music.html's players, the game's own code on the kit's 6502 over the committed listings:
 // the resident player's tunes 1, 3 and 4 end and tunes 0, 2, 5 and the six level tunes loop; the
 // six level tunes differ from each other and play on the first voice alone; a bass choice changes
-// what the loading part's player writes, and the effects choice only with leads 0-2; the monster show's tune ends.
+// what the loading part's player writes, and the effects choice only with leads 0-2; the monster show's tune ends;
+// the 26 sound effects each sound on voices 2 and 3 alone, and all but effect 4 end.
 const path = require('path');
 const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_check.js'));
 const kit = require(path.resolve(__dirname, '../../../kit/cpu/cpu6502.js'));
@@ -48,5 +49,15 @@ check(a.writes === c.writes, 'with lead 3 the effects choice changes what is pla
 check(run(mix, HK_MIX(6, 1, 1, 6), 3000).writes !== run(mix, HK_MIX(6, 1, 1, 0), 3000).writes, 'with lead 1 the effects choice changes nothing');
 const s = run({ kind: 'show', ram: S.ram }, 0, 20000);
 check(!s.playing && s.frames === 17444, `the monster show's tune ends after ${s.frames} frames, 17,444 expected`);
-console.log(bad ? `${bad} failure(s)` : 'ok - the game tunes, level tunes, mixer and monster show play as music.html says');
+// the 26 sound effects: each gates a voice on, only voices 2 and 3, and all but effect 4 end by
+// themselves (effect 4 has a part of length $FF and runs until the five-second stop)
+for (let n = 0; n < 26; n++) {
+  const d = createDriver({ kind: 'sfx', ram: R.ram }, kit); d.init(n); let f = 0, gate = false, voice1 = false;
+  while (d.playing() && f < 400) { d.play(); f++; const w = d.writes;
+    for (let k = 0; k < w.length; k += 2) { if ((w[k] === 11 || w[k] === 18) && (w[k + 1] & 1)) gate = true; if (w[k] < 7) voice1 = true; } }
+  check(gate, `effect ${n} never gates a voice on`);
+  check(!voice1, `effect ${n} writes to the first voice`);
+  check(n === 4 ? f === 250 : f < 250, `effect ${n} ran ${f} frames`);
+}
+console.log(bad ? `${bad} failure(s)` : 'ok - the game tunes, level tunes, mixer, monster show and sound effects play as music.html says');
 process.exit(bad ? 1 : 0);

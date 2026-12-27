@@ -378,3 +378,42 @@ itself, was blowing up when P was pressed, and `manta_explodes` does not look
 for RUN/STOP. Both were faults of the check, not of the page. It now makes the
 taps and the pause in the Manta's first frames of flight, counted in the
 game's frames, and passed 20 slowed runs of 20, five at a time.
+
+## Scenes on every tab (26 December 2026)
+
+chunkypixel asked for the pages to be brought up to the newer
+`70-minisite` guidance, animations above all, and for Overview, Play and
+the hall of fame's section to be left alone. The widgets drew lines, boxes
+and numbers where the game has ships, and most were still until a button
+was pressed.
+
+The Play tab's port made it cheap to do better. It starts on any
+Dreadnought in 30 ms, so one script (`port/page/scene.js`) sets the real
+game down in the middle of a flight, and each section stages its rule with
+it. The How it works page's four small ports (the waves, the shots, the
+stars and the mines) and its recorded take-off went, with their tests.
+
+**What drawing it found.** All fifteen maps drawn one above the other
+showed GOOD ZAPPING... TURKEY. beyond the last ship, which no note had, and
+Tungsten's second runway. Asking what can end a flight, by listing every
+store into `manta_lost`, showed that the fighters cannot, and that on the
+flight home nothing can: the page and `facts.md` had both said a wall
+still kills there.
+
+**What the checks caught.** The scene of the Manta on its edge never
+rolled it: `fire_hold` reads 1 after every frame and never 0, so a stick
+that waited for 0 never pushed. And the picture was cut a line too low: put
+back together, the layers matched the video chip's picture only from line
+83 (`test_scenes.js`).
+
+**The reader review** (`75-review`, on `claude-opus-5-6`) found thirty
+things, eleven of them wrong statements, and all were fixed. The best was
+that the flight home from the last Dreadnought passes over the message, so
+that everyone who finishes the ship sees it, where the page had said that
+few would. Others: the arrowheads are where the runway begins; the stick
+pushed right looks like CLR/HOME and not RUN/STOP; no status line lies
+below the playfield; the Manta on its edge fires one shot and not two; and
+effect `$02` is never played, which now has a button. The two rows of
+Controls that disagreed with the code were put right.
+
+The words are an agent's and await the steward's pass (`TODO.md`).

@@ -16,9 +16,9 @@ A person's pass over the page, section by section (`AGENTS.md`,
 
 ## Open work
 
-- The Play tab, the Graphics tab's title section and Discoveries 03 and 05 have
-  had no reader but the agent that wrote them (`kit/skills/core/75-review`),
-  and no sample was drawn of the front part's 250 comments (`60-verify`),
+- The pages beside the Overview, rebuilt on 26 December 2026, and the Play tab
+  have had no reader but the agent that wrote them
+  (`kit/skills/core/75-review`), and no sample was drawn of the front part's 250 comments (`60-verify`),
   though its code runs in step with the port.
 - A full audit of the listing's 1,064 comments, then a second sample of 60
   with a new seed, checked by a model that wrote none of them: the first
@@ -32,23 +32,19 @@ A person's pass over the page, section by section (`AGENTS.md`,
   firing for player one, the keys 1, ←, CTRL and 2 steering player one,
   and player two's F keys ignored while player one holds fire. They are
   traced from the code and the C64's wiring and held by `test_keys.js`.
-- The Graphics tab shows the title's logo and glove but not the two pictures
-  they lie on (`spic f gauntlet`, `moded option`), which the Play tab draws;
-  and there is no `media.json` (`kit/skills/core/12-media`).
+- There is no `media.json` (`kit/skills/core/12-media`).
 
-- How it works says the manual gives the Valkyrie armour of "half the
-  damage of the others"; Mindscape's manual, which the Overview cites,
-  says her shield takes off 30 %. Find which manual the sentence came from
-  (U.S. Gold's European one was not read for the Overview) and correct it.
+- What follows level 255: by the code the game asks the disk for LEVEL 000,
+  which is not there, and never stops asking (`parts/game/facts.md`,
+  "Questions still open"). A Discoveries section if somebody plays there, or
+  a route is recorded.
+- A monster born just after a shot at a generator is drawn with the wrong
+  characters until it moves (monster_spawn), and a ghost does not touch a
+  hero from exactly one square off on both axes (ghost_diagonal): both are
+  in the port, and neither has a section.
 - The Overview has no review from an American magazine: Compute!'s Gazette
   (October 1987 to March 1988) and Ahoy! (issues 46-49) carried only
   Mindscape's advertisements and news. Info, Commodore Magazine and RUN
   were not searched.
 - The Deeper Dungeons' level files, and whether the unused "INSERT SIDE 2"
   prompt has anything to do with them, were not looked at.
-
-## Article ideas
-
-- A replay of a level's opening seconds: the generators filling the maze.
-- A widget for the idle timer: seconds without firing, and the maze
-  changing.

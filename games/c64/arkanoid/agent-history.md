@@ -157,3 +157,25 @@ lost before the Vaus had been moved, and a Vaus that is blowing up answers no
 control. The fault was the check's, not the page's. It now runs the page on
 its own clock (`pageClock`), as the kit advises for anything that plays out
 over time.
+
+## The pages rebuilt round live demonstrations (26 December 2026)
+
+The contributor asked for every tab but the Overview and Play to meet the
+minisite skill's "Design the demonstrations". Written on claude-opus-5-6 by
+one agent. The scenes run the Play tab's port on a small stage of its own
+(`port/page/stage.js`), which plays the game's loop a frame at a time and
+draws a close-up, so that the pages needed no second copy of any rule.
+
+Playing the port for hours, with counters on suspected oddities, gave most of
+the new Discoveries: the undone S capsule, the clock that a catch sets back,
+and the enemies on the sprite pointers. It also showed that ordinary play
+reaches the left-wall bug, which had rested on an enemy held in place. The
+page's "all at once" extra lives had rested on a score set by hand, and no
+simulated game gave two lives together, so that claim is gone.
+
+Two mistakes on the Graphics tab came to light. The Vaus's halves were drawn
+24 pixels apart instead of 8, which gave the laser Vaus a gap, and the four
+"scattering pixels" said to be unused are the burst of a laser shot. The
+protection section moved to `orientation.md`, since the skill gives a
+protection no section. The sheets of all the sprite shapes went too, because
+nearly every shape now plays in an animation; the unused ones have a section.

@@ -1,0 +1,114 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IO — maps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.plate{margin:0 0 22px}
+@media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.io-two{grid-template-columns:1fr}}
+.io-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.io-table{border-collapse:collapse;font-size:14px;width:100%}
+.io-table td,.io-table th{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:top}
+.io-px{image-rendering:pixelated;display:block;max-width:100%;height:auto}
+.io-sheet{display:flex;flex-wrap:wrap;gap:6px}
+.io-sheet figure{margin:0;background:#222;border-radius:4px;padding:3px;text-align:center}
+.io-sheet figcaption{font:500 10px/1.3 var(--fm);color:#fff}
+.io-sheet canvas{image-rendering:pixelated;display:block}
+.io-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.io-note{font-size:14px;color:var(--ink-mute)}
+sup.fn{font-size:.7em;line-height:0}
+sup.fn a{text-decoration:none}
+sup.fn + sup.fn::before{content:","}
+.overview-shot{margin:22px 0}
+.overview-shot img{width:100%;max-width:768px;height:auto;aspect-ratio:384/272;image-rendering:pixelated;display:block}
+.overview-shot figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;max-width:768px}
+
+.io-two label{display:block;margin:0 0 12px}
+.io-scroll{overflow-x:auto;padding:12px}
+.io-strip{position:relative;width:6400px;height:186px}
+.io-strip img{display:block;image-rendering:pixelated;background:#000}
+.io-marks{position:relative;height:24px}
+.io-mark{position:absolute;top:2px;font:500 12px/1.2 var(--fm);border-left:2px solid var(--ink);padding-left:4px;white-space:nowrap}
+.io-table{border-collapse:collapse;font-size:14px;width:100%;margin:0 0 12px}
+.io-table td,.io-table th{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:top}
+.io-note{font-size:14px;color:var(--ink-mute)}
+.io-sheet{display:flex;flex-wrap:wrap;gap:6px}
+.io-sheet figure{margin:0;background:#000;border-radius:4px;padding:3px;text-align:center}
+.io-sheet figcaption{font:500 11px/1.3 var(--fm);color:#fff;max-width:72px}
+.io-sheet canvas{image-rendering:pixelated;display:block;width:72px;height:63px}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1988 · Firebird</p>
+  <h1>IO: maps</h1>
+  <p class="sub">All four levels, each drawn whole from the game's own tiles, maps and character sets.</p>
+</header>
+<main class="wrap">
+
+<section id="how">
+  <p class="fig">00 · The maps</p>
+  <h2 class="t">160 columns of four tiles</h2>
+  <p>Every level is 800 bytes of map (<a href="source.html#5300" title="$5300"><code>map_level_1</code></a> to <a href="source.html#5C60" title="$5C60"><code>map_level_4</code></a>): 160 columns of five bytes, four tile numbers from the top of the screen down and an event. A tile is 25 character numbers, five rows of five, from a shared table of 212 at <a href="source.html#3A00" title="$3A00"><code>tiles_0</code></a>, and each level brings its own character set and colours, so one tile number can look quite different from level to level. The top two tiles of each column are mirrored top to bottom to make the ceiling (<a href="gameplay.html#tunnel">Gameplay</a>), until an event <code>$FF</code> turns that off for the guardian.</p>
+  <p>The pictures below are drawn the same way, by a script that reads the tiles, the maps and each level's character sets and colours from memory. Stars, sprites and the guardians' moving parts are not part of the map and are left out; the black of the background is the game's own. The game gives its levels no names; the headings below are this site's.</p>
+</section>
+
+<section id="level1">
+  <p class="fig">01 · Level 1</p>
+  <h2 class="t">The machine tunnel</h2>
+  <p>Grey and white machinery in brown and mid grey. The ceiling is open sky for the first columns, where the <a href="gameplay.html#carrier">carrier</a> drops the ship. Its 72 events are mostly <a href="gameplay.html#enemies">gun turrets</a>, <a href="gameplay.html#enemies">swingers</a>, <a href="gameplay.html#enemies">swoopers</a>, <a href="gameplay.html#enemies">walkers</a> and <a href="gameplay.html#enemies">rising mines</a>, four <a href="gameplay.html#enemies">gates</a> and seven <a href="gameplay.html#pods">pods</a>; the <a href="gameplay.html#caterpillar">caterpillar</a> comes twice. The <a href="gameplay.html#guardians">guardian</a> is a battleship of gun parts.</p>
+  <div class="plate io-scroll"><div class="io-strip"><img src="reference/maps/map-level1.png" width="6400" height="160" alt="The whole of level 1's map, 160 columns wide, ceiling and floor"><div class="io-marks"><span class="io-mark" style="left:0px">Start</span><span class="io-mark" style="left:1520px">Restart 2</span><span class="io-mark" style="left:3040px">Restart 3</span><span class="io-mark" style="left:4560px">Restart 4</span><span class="io-mark" style="left:6080px">Guardian</span></div></div></div>
+  <p class="cap">Scroll sideways. The marks under the map are the four restart points, 38 columns apart, and the column where the scroll stops and the guardian slides in.</p>
+</section>
+<section id="level2">
+  <p class="fig">02 · Level 2</p>
+  <h2 class="t">The root garden</h2>
+  <p>Plants and roots in brown and green. <a href="gameplay.html#enemies">Mortars</a> and invisible <a href="gameplay.html#enemies">fireball launchers</a> fill it, with <a href="gameplay.html#enemies">swingers</a>, <a href="gameplay.html#enemies">swoopers</a>, <a href="gameplay.html#enemies">flocks</a> and two rounds of <a href="gameplay.html#enemies">egg clusters</a>. Its <a href="gameplay.html#guardians">guardian</a> is the skull.</p>
+  <div class="plate io-scroll"><div class="io-strip"><img src="reference/maps/map-level2.png" width="6400" height="160" alt="The whole of level 2's map, 160 columns wide, ceiling and floor"><div class="io-marks"><span class="io-mark" style="left:0px">Start</span><span class="io-mark" style="left:1520px">Restart 2</span><span class="io-mark" style="left:3040px">Restart 3</span><span class="io-mark" style="left:4560px">Restart 4</span><span class="io-mark" style="left:6080px">Guardian</span></div></div></div>
+  <p class="cap">Scroll sideways. The marks under the map are the four restart points, 38 columns apart, and the column where the scroll stops and the guardian slides in.</p>
+</section>
+<section id="level3">
+  <p class="fig">03 · Level 3</p>
+  <h2 class="t">The flesh caves</h2>
+  <p>Red and light red stalactites and stalagmites. <a href="gameplay.html#enemies">Trios</a> of craft come 29 times, with <a href="gameplay.html#enemies">flocks</a>, <a href="gameplay.html#enemies">flare launchers</a> and the <a href="gameplay.html#enemies">gate</a> with a turret in its beam. The <a href="gameplay.html#guardians">guardian</a> has two eyes that must be shot out before its body.</p>
+  <div class="plate io-scroll"><div class="io-strip"><img src="reference/maps/map-level3.png" width="6400" height="160" alt="The whole of level 3's map, 160 columns wide, ceiling and floor"><div class="io-marks"><span class="io-mark" style="left:0px">Start</span><span class="io-mark" style="left:1520px">Restart 2</span><span class="io-mark" style="left:3040px">Restart 3</span><span class="io-mark" style="left:4560px">Restart 4</span><span class="io-mark" style="left:6080px">Guardian</span></div></div></div>
+  <p class="cap">Scroll sideways. The marks under the map are the four restart points, 38 columns apart, and the column where the scroll stops and the guardian slides in.</p>
+</section>
+<section id="level4">
+  <p class="fig">04 · Level 4</p>
+  <h2 class="t">The organic hive</h2>
+  <p>Blue and light blue organic shapes. <a href="gameplay.html#enemies">Trios</a> and <a href="gameplay.html#enemies">flocks</a> again, <a href="gameplay.html#enemies">spring darts</a> on the floor and ceiling, and at the end the <a href="gameplay.html#guardians">guardian</a>, a ring of sixteen pieces round the core with its eye.</p>
+  <div class="plate io-scroll"><div class="io-strip"><img src="reference/maps/map-level4.png" width="6400" height="160" alt="The whole of level 4's map, 160 columns wide, ceiling and floor"><div class="io-marks"><span class="io-mark" style="left:0px">Start</span><span class="io-mark" style="left:1520px">Restart 2</span><span class="io-mark" style="left:3040px">Restart 3</span><span class="io-mark" style="left:4560px">Restart 4</span><span class="io-mark" style="left:6080px">Guardian</span></div></div></div>
+  <p class="cap">Scroll sideways. The marks under the map are the four restart points, 38 columns apart, and the column where the scroll stops and the guardian slides in.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>

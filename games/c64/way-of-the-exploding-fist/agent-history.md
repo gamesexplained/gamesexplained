@@ -154,3 +154,62 @@ the multiplexer's writes have to land on the right line. The first
 comparison of pictures showed the pointers written in the wrong order
 against the vector, two instructions apart, which no comparison of memory
 could show.
+
+## Five tabs rebuilt (26 December 2026)
+
+The contributor asked for How it works, Controls, Graphics, Music and
+speech, and Discoveries to meet the minisite guidance of late December,
+leaving the Overview and Play as they were. The old pages had cards of
+still poses, tables of masks and a hit test shown by a slider and a bar.
+With the whole game ported three days before, each mechanic could be shown
+by the game itself, so one stage was written that runs the port for a page
+(`port/page/stage.js`), with the page's marks drawn over its picture.
+
+**The port paid for itself as a laboratory.** Playing thousands of
+exchanges without drawing them turned up what reading had not. A player
+who only throws low kicks beats the 10th Dan; asking why led to the plans.
+A test meant to show a slip in plan 7 found that the plan never starts, and
+so the block that looks for backward blows on the wrong side. The note that
+the block "accepts a backward blow between fighters facing the same way"
+had been right and had hidden the bug. A test of the ring's floor failed for
+one blow only, which is how the flying kick's second test was found.
+
+**What two notes called unknown is a scene.** `$4D`/`$4E` and
+`$D200`-`$D3BF` stood on separate lines as a standing figure and as sprites
+of no known use. Drawn side by side they are a man breaking a plank.
+
+**Two bytes were missing from the listing.** The judge's fan would not
+appear in the dojo. `$2000`-`$2001` were typed Undefined, though the comment
+two bytes earlier gives their values. The Play tab had shipped without the
+fan on two backdrops, and its lockstep could not see it, because the game's
+own code was started from the same listing. The bytes came back from the
+contributor's disk.
+
+**Dropped from Discoveries:** the crash on CIA 2's timer A, which only a
+poke has shown; the list of three slips, of which one became a section and
+two are not seen in play; the open questions, which About lists; and the
+section on this copy of the game. Their links forward.
+
+There is no Levels tab, by the contributor's choice of 22 November: the four
+backdrops are on Graphics, and the ranks on How it works.
+
+**The reader review** (`75-review`, the first of these tabs): one reader that
+wrote none of the pages, started under the harness's model alias "opus",
+on the five tabs. It found 14 claims wrong or overstated and 8 passages hard
+to follow; all but one were fixed. The worst were the strips for the two
+backward blows, drawn for an opponent with his back turned too; the
+computer said to have no advantage, where it turns faster than a stick can;
+and a bout's length, which the page's own clock contradicted. Asking why the
+8th and 9th Dans resist the low kick, which the reader wondered, was settled
+by giving the 8th the 6th's patience. Left as it was: the heading that says
+the 7th Dan never blocks a punch, which is true.
+
+**A held key that the demonstration took back.** CI ran the browser check ten
+times on a slowed machine, and it failed twice: the down arrow did not crouch.
+The page was wrong. A key pressed while the Controls demonstration was in a move of
+its own set the stick once, and the demonstration's script wrote over it until
+the move ended, so the key did nothing until it was pressed again. What the
+reader holds is now the fighter's stick on every frame. The check had passed
+where it was written because the key fell between two moves, and because it
+read the word "Crouch", which the demonstration shows by itself; it now
+presses in the middle of a move and looks at the fighter.

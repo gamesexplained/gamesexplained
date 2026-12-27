@@ -36,7 +36,12 @@ The directory, as VICE's `c1541` lists it (every entry reports 0 blocks):
 (`$0334`-`$03FE`), `load-0800` (`$0800`-`$08EC`), `loader2`
 (`$C000`-`$C3FF`), `bpage` (`$B000`-`$B1FF`) and `words` (`$E000`-`$F77F`).
 `main0800` reads as a single block (`$0800`-`$08FF`); the rest of the
-program is fetched by the fast loader. `""` and `5im-cass` did not read.
+program is fetched by the fast loader. `""` and `5im-cass` did not read
+with `c1541`. The kit's `disk.py` reads `5im-cass` (26 December 2026): 41,361
+bytes at `$0800`, whose first block is `main0800`'s, and which the `bpage`
+unpacker's rules turn into the game's own program at `$0880`-`$D00E`. It
+differs from the listing only where the program changes itself in play (the
+room records' robots and contents, patched operands, `$3855`-`$3865`).
 No trainer, intro or cracker's credit appears anywhere: the screens are
 Epyx's own, and the image behaves like the original disk.
 

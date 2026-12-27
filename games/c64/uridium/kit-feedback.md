@@ -83,3 +83,27 @@ Linux x86_64 (Ubuntu 24.04 container, no display); VICE vice-mcp v3.13.2 (all 57
 
 Ubuntu 24.04 in a cloud container, x86_64, two cores, node 22.24.0,
 vice-mcp v4.0.0 and the container's Chromium.
+
+## The scenes, 26 December 2026
+
+### Skill text that changed what I did
+
+- `70-minisite`, "Show the thing the widget is about" and "Copy the Play
+  tab's port into a page with `port_pages.py`": together they led to one
+  scene script on the port, where each widget would have had a port of its
+  own.
+- `70-minisite`, "A table of bare text is a flag": the level table got a
+  picture of every hull, and the pictures showed a message nobody had
+  noted.
+- `75-review`: the reader ran the port to check the text, and found eleven
+  wrong statements.
+
+### Candidates
+
+- `40-sweep` finds strings in the character sets and codes. A message laid
+  as map pieces is in neither. Drawing every map whole and looking at each
+  finds it (`70-minisite`, "Maps or levels", has them drawn, but not looked
+  at for words). Only this game shows it here.
+- `port/page/scene.js` (a crop, layers, the pointer as a stick, sound off
+  until asked, running only while seen) is this game's, but half of it is
+  any C64 port's.

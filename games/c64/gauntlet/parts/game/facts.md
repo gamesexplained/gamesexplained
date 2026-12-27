@@ -229,6 +229,10 @@ player two at every stage after a blow.
   times, monster_damage was read 93 times (on alternate attacks, as
   monster_hits does) and damage_taken not once; health fell by 961, 93
   blows of 10 and 31 ticks.
+- A blow at a generator scores 10 whatever it takes off (fight_generator
+  calls score_generator on every path). The Wizard's and the Elf's
+  fight_power is 0, so their blows never change it, and they score one blow
+  every 16 frames for as long as they push (`test_slips.js`).
 - Hand-to-hand damage is `$40` per blow for every player (fight_damage):
   the fight-power potion writes a stronger value at `$ACCC` that nothing
   reads. *Live*: stopped at the blow (`$C541`), X was 0, player one, so
@@ -315,7 +319,13 @@ player two at every stage after a blow.
   not attack from exactly four cells off on both axes (ghost_diagonal). Demons fire on a straight
   line or a diagonal once in four moves; lobbers throw a rock on an arc
   (rock_path, rock_fly). Sorcerers turn invisible and cannot be shot then
-  (bit 3 of `$0640`, shot_hits_monster). Death drains 4 health a touch for
+  (bit 3 of `$0640`, shot_hits_monster). A shot that reaches Death scores 1
+  and calls death_points, which puts the next of death_scores (`$40 $80 $60
+  $50 $70 $30 $20 $10`) in death_score (`$10` to begin with), and a hero's
+  potion that kills Death adds death_score to the score's hundreds: 1,000
+  points with no shot, 4,000 after one, 8,000 after two (`test_slips.js`).
+  Nothing sets death_index back, so the count goes on from one Death to the
+  next. A potion set off by a shot scores nothing for Death. Death drains 4 health a touch for
   50 touches, 200 in all, and only magic kills it (deaths_first,
   blast_monster).
 
@@ -342,8 +352,7 @@ player two at every stage after a blow.
   the same pass if the pass has steps left: on level 1 with the hero at
   cell 31, 31, passes 13, 15, 18 and 22 each visit a slot twice, the
   second time for a monster far off screen; in pass 7 the removal came on
-  the pass's last step (the page's core, which `test_chase.js` holds to
-  the game's code).
+  the pass's last step (seen on the game's code in the kit's simulator).
 - Only monsters inside the 34 x 22 cells from map_x - 1, map_y - 1 move
   (monster_on_screen); generators_run looks only at the 16 x 10 tiles on
   screen. *Live*: of the 26 slots visited each pass, 11 reached
@@ -483,6 +492,12 @@ the port, `port/test/lockstep.js wraps`).
 
 ## Questions still open
 
+- What follows level 255. level_start's counter (level_number, one byte) goes
+  from 255 to 0, which is below 8, so the file asked for is LEVEL 000. The disk
+  has none, the KERNAL's LOAD comes back with the carry set, and `BCS` at `$99FB`
+  goes back and asks again: read this way, the game loads for ever. Traced, not
+  tried, and no player has been taken there with the stick, so no page has it.
+
 - Whether a Death ever inherits a drain count of 0: monster_remove and
   monster_kill do not move `$0700`, so a Death moved into the slot of a
   Death that drained its last touch would wrap the count to `$FF` on its
@@ -558,13 +573,12 @@ has been made.
   players fired for 800 frames: 76 effect ends on voice 3.
 - The page's ports, against the game's code in the kit's 6502 simulator on
   the committed listing: `test_music.js` (all three tunes, every SID write
-  of every frame), `test_poison.js` (poison_health for 256 values, one
-  health_tick from 65,536), `test_levels.js` (level_build, grid_draw and
+  of every frame), `test_levels.js` (level_build, grid_draw and
   the monsters for all 128 files, 4,341 monsters).
-- The monster simulation on How it works: `test_chase.js` runs
-  generators_run and monsters_run for 400 passes of levels 1-7 on the
-  page's core and on the kit's simulator: the monster table, both maps
-  and the health the same after every pass.
+- The chambers on How it works, Discoveries, Graphics and Controls:
+  `test_stages.js` plays each in node and holds it to what its page says.
+  They run the port (`port/src/`), which `test_play.js` holds to the game's
+  code in lockstep, on levels of the pages' own (`port/page/stage.js`).
 - Monster scheduling and aiming in the emulator (`work/live11.py`,
   `work/live12.py`): stops at `$BB2E`, `$BB8B`, `$BD06` and `$BF7D` on
   level 2 with both players in.
@@ -577,7 +591,8 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### discoveries.html
 
-- `test_poison.js` holds the port against the game's code in the kit's 6502 simulator: poison_health (`$9F62`) for all 256 values of the hundreds byte, and one tick of health_tick (`$B933`) from all 65,536 health values, every result and every death the same.
+- Every section but the hidden potion's and the two messages' is a chamber (`port/page/scenes-discoveries.js`), played by `test_stages.js`: poison at 50, 1250 and 2050 health leaves `$FF`, `$11` and `$1F` in the hundreds byte; Death after 0 to 7 shots; the Wizard, the Elf and the Warrior at a generator; the armour; a ghost from each side at two strengths; poison drunk by player two; a generator at 1,590 and 1,490 points; a Wizard who joined late; a blow by each player; the choice across the seam.
+- `test_slips.js` shows the same on the game's own code: the poison's payer, the ghost's touch, the generator's blast, Death's price, and the Wizard, walked by the stick from the start of level 1 to the nearest generator, 620 points up after 1,000 frames of pushing with the generator as strong as before.
 - In the emulator, a Warrior poisoned with 50 health had `$FF` `$47` after the message, two stray glyphs on the panel, and `$FF` `$07` forty ticks later, still in the game.
 - In the emulator a level-three grunt was put beside a standing player: in 187 attacks the game read monster_damage 93 times, on alternate attacks, and the six armour values not once.
 - In the emulator, the two routines left exactly those counts for each player at each stage.
@@ -587,6 +602,9 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - `test_keys.js` runs the page's gx-keys block on the committed listing for 17 cases the page states (SPACE, the row-7 keys, the F keys, fire and right held on joystick 1, joystick 2), and the same routines on the simulator directly: every stick byte and every potion used is the same, and as the page says.
 
 ### graphics.html
+
+- The room of section 02 is a chamber (`port/page/scenes-graphics.js`). Its drawing from above (`port/page/view.js`, drawMaze) was compared with `C64.renderFrame` of the same frame: the same in every pixel but the black strips' column, and a shot's place, which the sprite registers show a frame later.
+- The title's picture and the selection's are the files SPIC F GAUNTLET and MODED OPTION, bitmap, screen and colours, as `port/test/front-files.js` holds them. The first has no logo in it: the letters are the six sprites of GAUNT.SPR alone.
 
 - The heroes' shapes are the PLYRS.SPR and GAUNT CHR bytes the How it works page embeds; the monsters, tiles, fonts and the shapes `$A0`-`$BF` come from the listing.
 - The rebuilt frame: drawn by the site's renderer from the frame `kit/c64/frame.py` recorded: all 104,448 pixels match the emulator's own picture of the same frame.
@@ -612,20 +630,19 @@ Rebuilt on 21 December 2026 from scans read page by page on the Internet Archive
 
 ### levels.html
 
-- The page puts the file at `$0A00`, as level_start (`$99CF`) loads it, and runs level_build (`$C625`), grid_draw (`$CBC2`) and monsters_draw_all (`$C00E`) on the kit's 6502 simulator over the game's bytes from the listing, then draws the 64 by 64 character map at `$3000` with the colour map at `$2000` and the first maze font, `$4800`, as maze_style (`$8CC5`) has just set it for this level.
-- `test_levels.js` calls the same code on the simulator directly for all 128 files: every byte of the tile grid, both maps, the fonts' wall glyphs, and the tile colours is the same, with 4,341 monsters placed.
+- The page builds each file with the port's level_build, deaths_first, grid_draw and monsters_draw_all, over the game's bytes from the listing, and draws the maps with the maze's fonts.
+- `test_levels.js` calls the game's own code on the kit's 6502 simulator for all 128 files: every byte of the tile grid, both maps, the fonts' wall glyphs, and the tile colours is the same, with 4,341 monsters placed. It holds the page's byte-by-byte account of a file (gl-trace) to the finished grid, square by square, and its run through the dungeon (gl-order) to the rule: 7 fixed levels, five more, a treasure room, then three to six levels from room to room.
 
 ### mechanics.html
 
 - In the emulator, with the Warrior and the Valkyrie playing, the Warrior's values matched his column.
 - In the emulator, a Wizard who joined on level 1 had shots of `$40`, magic of `$40` against monsters and 1 against generators, and could hurt generators by hand; the Wizard's own values come in only after a death.
-- `test_chase.js` runs the same routines on the kit's 6502 simulator for 400 passes of each of these levels: the monster table, the maps and the hero's health come out the same, byte for byte, after every pass.
 - In the emulator, with 52 monsters on level 2, every working pass visited 26 slots, the even ones and the odd ones in turn, and one pass stopped after 10.
 - The monster still heads the right way, but it can pick the wrong player: in the emulator, with both players near the bottom of level 2 and monsters seen across the seam at the top, 13 of 60 aims went to the farther player.
 - In the emulator, from 129 seconds left the walls became exits within 6,250 frames.
 
 ### music.html
 
-- Each button runs the game's code on the kit's 6502 simulator in the page and plays what it writes through the site's model of the SID.
+- Each button runs the game's code on the kit's 6502 simulator in the page and plays what it writes through the site's model of the SID. The treasure tune "in tune" is the same writes with each frequency times 1,022,727 / 985,248, the American clock over the European.
 - `test_music.js` runs the page's players beside the same code called on the simulator directly, on the committed listing: every register write of every frame is the same for all three tunes, to their ends.
 - `test_sfx.js` runs the page's core beside the kit's 6502 simulator on the committed listing: every register write of every frame is the same for all eighteen effects, to their ends.

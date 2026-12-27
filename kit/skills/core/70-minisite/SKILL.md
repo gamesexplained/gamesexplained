@@ -13,6 +13,10 @@ start from what the analysis found ("Plan the explanation"), and the
 finished site goes on to a reader who wrote none of it
 (`kit/skills/core/75-review`).
 
+Before you plan the pages, read the `style.md` in the folder that
+`kit/style.md` gives for your model, because a guide can cover the plan
+and the demonstrations as well as the copy.
+
 Every game is a small site with the same tabs in the same order:
 **Overview** (`index.html`, authored, what surrounds the game: its
 backstory, its makers and its reception, from sources it links:
@@ -591,14 +595,15 @@ puzzle game's boards, the bonus stages between levels. Draw every one
 of them as a picture from the extracted bytes, with the per-level
 parameter tables beside them, and reuse the How it works page's
 renderers. A scrolling level is drawn whole, or scrolled at the game's
-speed. A level drawn whole sits in a box that scrolls sideways
-(`overflow-x: auto`), and `site/lib/site.js` puts an arrow at each edge
-of it with more to see, because phones and Macs hide the scroll bar. A
-box the page moves with a slider or a drag of its own carries
-`data-own-scroll` and gets no arrows; a wide picture on another tab gets
-them from the class `hscroll`. The How it works page keeps the format,
-shown on one level, and links here for the rest, so the levels are never
-a run of sections on that page.
+speed. A level drawn whole sits in a box that scrolls (`overflow: auto`,
+with a `max-height` for a tall one), and `site/lib/site.js` puts an arrow
+at each edge of it with more to see, because phones and Macs hide the
+scroll bar. A box the page moves with a slider or a drag of its own
+carries `data-own-scroll` and gets no arrows. On another tab a picture
+that scrolls up and down gets them too, and one that scrolls only
+sideways gets them from the class `hscroll`. The How it works page keeps
+the format, shown on one level, and links here for the rest, so the
+levels are never a run of sections on that page.
 
 Leave the tab out only when every level is the same screen (one arena,
 or one board whose contents a table changes), and say why in

@@ -53,61 +53,183 @@ th{font-size:12px;font-family:var(--fm);text-transform:uppercase;letter-spacing:
 .stages button{padding:5px 0;font-size:12px}
 .msg{font-size:14px;color:var(--coral)}
 @media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.two{grid-template-columns:1fr}.stages{grid-template-columns:repeat(8,1fr)}}
+.ak-c{width:100%;height:auto;background:#000;border-radius:6px;image-rendering:pixelated}
+.ak-c:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ak-graph{margin-top:10px;image-rendering:auto}
+.ak-two{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start;margin-top:12px}
+.ak-hex{color:var(--ink);font-family:var(--fm);font-size:13px;line-height:1.6;margin:0;padding:10px 12px;background:var(--surface-2);border-radius:6px;overflow-x:auto}
+.ak-hex .on{background:var(--hl)}
+.ak-hex span{color:var(--amber);font-weight:500}
+.ak-pick button{padding:6px 8px;line-height:0}
+.ak-pick{margin:0 0 12px}
+.ak-cap{width:48px;height:22px;display:inline-block;vertical-align:middle;image-rendering:pixelated}
+.ak-pips{display:inline-flex;gap:3px}
+.ak-pips i{width:8px;height:16px;border-radius:2px;background:var(--amber)}
+.ak-pips i.gone{background:var(--line)}
+.ak-w .row+canvas{margin-top:12px}
+.ak-w label.lab{display:inline-flex;align-items:center;gap:8px}
+.k-steep{color:#a35c00!important}.k-diag{color:#1f5fa8!important}.k-shal{color:#b3314f!important}
+section>.cap+p,table+p,.scroll+p{margin-top:22px}
+@media (max-width:760px){.ak-two{grid-template-columns:1fr}.ak-hex{color:var(--ink);font-size:11px;padding:8px}}
+.ak-pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}.ak-pair .lab{margin:8px 0 0}
+@media (max-width:760px){.ak-pair{gap:8px}}
 </style>
 
 <!-- tabs -->
 <header class="hero">
   <p class="eyebrow">Commodore 64 · 1987 · Imagine</p>
   <h1>Arkanoid</h1>
-  <p class="sub">How the play screen is built, how the 32 walls are stored and drawn, how the bat sends the ball off, and what round 33 does differently. How the capsules are chosen, and the game's bugs and leftovers, are on the <a href="discoveries.html">Discoveries</a> tab, and Martin Galway's music plays on the <a href="music.html">Music</a> tab.</p>
+  <p class="sub">Why the ball leaves the Vaus at the angle it does, what really speeds it up, how an enemy finds its way through a wall, and why Doh keeps missing a Vaus that moves. Each can be tried here, on the game's own rules. Its bugs and secrets are on the <a href="discoveries.html">Discoveries</a> tab.</p>
 </header>
 <main class="wrap">
 
-<section>
-  <p class="fig">01 · The screen</p>
-  <h2 class="t">One frame of round 1, rebuilt from memory</h2>
-  <div class="plate"><div class="scroll"><canvas id="frameCv"></canvas></div>
-    <p class="cap">One frame of play: the video chip's registers, every change made to them during the frame, and the memory they read, drawn line by line.</p></div>
-  <p>Play uses video bank 3: the screen at <code>$C000</code> and one character set at <code>$C800</code>, in multicolour mode. Characters <code>$00</code>-<code>$3F</code> are the font and the logo, <code>$40</code>-<code>$7F</code> the background tiles, copied in each round, and <code>$80</code>-<code>$FF</code> the bricks, walls and panel. The bricks are character pairs, not sprites: <code>$80 $81</code> for a coloured brick, <code>$85 $89</code> for silver and <code>$8D $91</code> for gold (<code>draw_wall</code>).</p>
-  <p>The Vaus, the balls, the capsule, the laser shots and the enemies are twelve sprite objects on eight hardware sprites. A chain of three raster interrupts (<code>$F720</code>, <code>$F75E</code>, <code>$FBEE</code>) sorts the objects by height once a frame and places them down the screen. The right-hand panel is drawn once from a template of 25 rows of 13 screen codes at <code>$7800</code> (<code>draw_side_panel</code>).</p>
-</section>
-
-<section>
-  <p class="fig">02 · The rounds</p>
-  <h2 class="t">Thirty-two walls in 5 KB</h2>
-  <div class="plate">
-    <div class="row"><button id="rPrev">◀</button><span class="lab" id="rLab"></span><button id="rNext">▶</button></div>
-    <canvas id="roundCv"></canvas>
-    <p class="cap">Drawn from the round's 160 bytes at <code>$8000</code> + 160 × (round − 1), with the game's own wall routine ported: tile pattern, colours, brick characters and the shading each brick casts. For round 1 the port's screen codes match the game's screen in the play snapshot in every cell but the three bricks already broken there. The <a href="levels.html">Levels</a> tab shows all 32.</p>
+<section id="bat">
+  <p class="fig">01 · The bounce</p>
+  <h2 class="t">The two ends of the Vaus are not mirror images</h2>
+  <p class="lede">The angle of a bounce depends only on where the ball meets the Vaus. The game cuts each half of it into three zones, and on the left two of them are the wrong way round.</p>
+  <div class="plate ak-w" id="w-bat">
+    <canvas class="ak-c" aria-label="The Vaus from close up, with the ball coming down on it and the path it leaves on"></canvas>
+    <div class="row">
+      <button type="button" data-k="sweep">All six zones in turn</button>
+      <button type="button" data-k="wide" aria-pressed="false">Enlarged Vaus</button>
+      <button type="button" data-sound aria-pressed="false">🔊 Sound</button>
+      <span class="lab" data-k="out" aria-live="polite"></span>
+    </div>
+    <p class="cap">Move the Vaus under the ball with the pointer, a finger or the arrow keys. The strip under it shows the six zones, and the ball leaves a line in the colour of the zone that it hit: <b class="k-steep">steep</b>, <b class="k-diag">diagonal</b> or <b class="k-shal">shallow</b>. The bricks are left out, and a new ball falls after each bounce.</p>
   </div>
-  <p>Each round is 16 rows of 10 bytes: a 16-bit mask saying which of the 14 columns hold a brick, then 16 four-bit brick types (<code>draw_wall</code>). A type below 8 is a coloured brick in colour type + 8. From 8 up, type AND 3 = 1 makes a silver brick and anything else a gold one, which is never counted and never breaks. Round 33 has no map: it is Doh.</p>
+  <p>The left half of the Vaus always sends the ball left, and the right half always sends it right, whichever way the ball came in (<code>bat_collision</code>). On the right, the three zones run from steep near the middle, through diagonal, to shallow at the end, as a player would expect. On the left, the first two are swapped: the 4 pixels nearest the middle give a diagonal, and the 4 after them give the steep bounce. To send the ball almost straight up, a player has to meet it 1 to 3 pixels right of the middle, or 4 to 7 pixels left of it.</p>
+  <p>The enlarged Vaus uses the same six zones at twice the width, because the game halves the distance first.</p>
   <table>
-    <tr><th>Rounds</th><th>Hits to break silver</th></tr>
-    <tr><td>1-8</td><td>2</td></tr><tr><td>9-16</td><td>3</td></tr><tr><td>17-24</td><td>4</td></tr><tr><td>25-32</td><td>5</td></tr>
+    <tr><th>Bounce</th><th>Pixels up for each pixel across</th><th>Left half, from the middle</th><th>Right half, from the middle</th></tr>
+    <tr><td><b class="k-steep">Steep</b></td><td>about 4 (<code data-nolink>$FF</code> to <code data-nolink>$40</code>)</td><td>4 to 7 pixels</td><td>1 to 3 pixels</td></tr>
+    <tr><td><b class="k-diag">Diagonal</b></td><td>about 1 (<code data-nolink>$FF</code> to <code data-nolink>$F0</code>)</td><td>0 to 3 pixels</td><td>4 to 7 pixels</td></tr>
+    <tr><td><b class="k-shal">Shallow</b></td><td>about ½ (<code data-nolink>$80</code> to <code data-nolink>$FF</code>)</td><td>8 pixels or more</td><td>8 pixels or more</td></tr>
   </table>
-  <p class="cap">From the table at <code>$F52A</code>, plus one (<code>$F4DF</code>).</p>
-  <p>A coloured brick's value depends on its colour, from 70 to 130 points (<code>brick_points</code>): white 100, red 80, cyan 120, purple 90, green 110, blue 70, yellow 130; the <a href="levels.html#bricks">Levels</a> tab has every kind of brick, and how a silver brick counts its hits. The background alternates between two sets of 64 tile characters (<code>tiles_set_a</code> for rounds 1, 2, 5, 6…, <code>tiles_set_b</code> for 3, 4, 7, 8…) in blue or red (<code>draw_playfield_background</code>).</p>
 </section>
 
-<section>
-  <p class="fig">03 · The bat</p>
-  <h2 class="t">The two sides of the Vaus are not mirror images</h2>
-  <div class="plate"><canvas id="batCv"></canvas>
-    <p class="cap">Where the ball meets the Vaus, measured from a point 6 pixels right of its centre, and the angle it leaves at (<code>bat_collision</code>). Steep, diagonal and shallow are the step ratios the code sets: <code>$FF</code>/<code>$40</code>, <code>$FF</code>/<code>$F0</code> and <code>$80</code>/<code>$FF</code>, vertical against horizontal.</p></div>
-  <p>The left half sends the ball left and the right half sends it right, each in three zones: two of 4 pixels, then the rest. Near the middle the left side gives a diagonal and the next zone out a steep bounce; on the right side the order is the other way round (<code>$AC12</code>-<code>$AC3A</code> against <code>$AD0F</code>-<code>$AD38</code>). Both outer zones give the shallow angle. On the enlarged Vaus the distance is halved first, so the zones are twice as wide.</p>
-  <p>The ball's speed is a number of steps per frame, from 1 to 11 (<code>move_balls</code>). Every brick hit adds 4 to a fraction that carries into it (<code>speed_up</code>), and the time since the life began sets a floor that rises by one every 1,024 frames (<code>$ADE7</code>). A new life starts at 2. With the joystick the Vaus moves faster as the ball does: each frame it steps 2 × (speed + 1) pixels (<code>joystick_step</code>).</p>
+<section id="speed">
+  <p class="fig">02 · The ball's speed</p>
+  <h2 class="t">After 41 seconds only the clock speeds the ball up</h2>
+  <p class="lede">Every brick makes the ball a little faster, but so does time, and time soon takes over. A life that lasts 3 minutes and 45 seconds ends at the top speed of 11, however few bricks the player has broken.</p>
+  <div class="plate ak-w" id="w-speed">
+    <canvas class="ak-c" aria-label="A ball bouncing in an empty round at the chosen moment of a life, its last places left behind it as dots"></canvas>
+    <canvas class="ak-c ak-graph" data-k="graph" aria-label="The ball's speed against the time since the life began"></canvas>
+    <div class="row">
+      <label class="lab">Time into the life <input type="range" data-k="time" min="0" max="240" value="0"></label><span class="lab" data-k="timev"></span>
+      <label class="lab">Bricks broken <input type="range" data-k="bricks" min="0" max="63" value="0"></label><span class="lab" data-k="bricksv"></span>
+      <button type="button" data-sound aria-pressed="false">🔊 Sound</button>
+    </div>
+    <p class="out" data-k="out" aria-live="polite"></p>
+    <p class="cap">One dot for each frame, so the gaps between the dots are the speed. The bricks are left out here, and the Vaus follows the ball by itself.</p>
+  </div>
+  <p>The speed is the number of steps that the ball takes in a frame, each about a pixel long. A life starts at 2 (<code>ball_speed</code>). Every brick that the ball hits adds 4 to a fraction that counts in 256ths (<code>speed_up</code>), so 63 hits make almost one step more. The fraction stops there: bricks alone never add a second step.</p>
+  <p>The clock works against that. Every 1,024 frames, or 20 seconds, it raises the lowest speed the game allows by one (<code>move_balls</code>). When that floor catches up with the ball, the game sets the speed to the floor and clears the fraction, and it does so again on every frame after that. From then on a brick's 4 is gone before the next one arrives. The floor reaches 2, the speed that a life starts at, after 41 seconds.</p>
+  <p>The clock starts again with each life and each round. A Vaus steered with a joystick or the keyboard speeds up with the ball, by 2 × (speed + 1) pixels a frame (<a href="controls.html#speed">Controls</a>). Two capsules change the speed directly, and the clock undoes one of them (<a href="discoveries.html#slow">Discoveries</a>).</p>
 </section>
 
-<section>
-  <p class="fig">04 · Round 33</p>
-  <h2 class="t">Doh takes 23 hits</h2>
-  <div class="plate"><img src="reference/round33-doh.png" alt="Round 33: Doh" width="384">
-    <p class="cap">Round 33, reached by setting the round number and the bricks-left count so that the next brick broken in round 1 ended the round.</p></div>
-  <p>Doh is not a sprite. The round copies a 26 × 24 screen of characters from <code>$7B90</code> into the playfield and swaps in its own character set (<code>doh_setup</code>). The bricks-left counter becomes a hit counter, set to 22 (<code>$95F4</code>); every ball hit on one of Doh's characters takes one off (<code>$B11E</code>), and the ending starts when it goes below zero (<code>$9637</code>): the 23rd hit. Doh fires one shot per cycle of its mouth, aimed at the Vaus (<code>$9819</code>-<code>$987B</code>).</p>
+<section id="powers">
+  <p class="fig">03 · The capsules</p>
+  <h2 class="t">Seven capsules, and only one power at a time</h2>
+  <p class="lede">Catching a capsule gives its power and 1,000 points, and takes away whatever the last one gave.</p>
+  <div class="plate ak-w" id="w-caps">
+    <div class="row ak-pick" data-k="pick" role="group" aria-label="The capsule to drop"></div>
+    <canvas class="ak-c" aria-label="Round 1 in play, with the chosen capsule falling to the Vaus"></canvas>
+    <div class="row"><button type="button" data-sound aria-pressed="false">🔊 Sound</button><span class="lab" data-k="out" aria-live="polite"></span></div>
+    <p class="cap">Choose a capsule and it falls to the Vaus, which plays by itself until the pointer takes it over. Here the capsules come when they are asked for. In the game they come from broken bricks, by <a href="discoveries.html#capsules">a rule of the clock</a>.</p>
+  </div>
+  <div class="scroll"><table>
+    <tr><th>Capsule</th><th>Effect</th><th>How the game does it</th></tr>
+    <tr><td><canvas class="ak-cap" data-cap="1"></canvas> S, slow</td><td>the ball loses one step of speed</td><td><code>capsule_slow</code>, never below 1</td></tr>
+    <tr><td><canvas class="ak-cap" data-cap="2"></canvas> C, catch</td><td>the ball sticks to the Vaus until fire is pressed</td><td>it lets go by itself after 127 frames, two and a half seconds (<code>held_ball</code>)</td></tr>
+    <tr><td><canvas class="ak-cap" data-cap="3"></canvas> E, enlarge</td><td>the Vaus grows from 30 pixels to 46</td><td>its two halves slide apart, a pixel each a frame (<code>vaus_resize</code>)</td></tr>
+    <tr><td><canvas class="ak-cap" data-cap="4"></canvas> D, disruption</td><td>one ball becomes three</td><td>the three also gain a step of speed (<code>capsule_disrupt</code>)</td></tr>
+    <tr><td><canvas class="ak-cap" data-cap="5"></canvas> L, laser</td><td>the Vaus fires, two shots on the screen at most</td><td>a shot leaves as the button is let go (<code>update_lasers</code>)</td></tr>
+    <tr><td><canvas class="ak-cap" data-cap="6"></canvas> B, break</td><td>a way out opens in the right wall, and it leads to the next round</td><td>the wall's three characters there are swapped for an open door (<code>break_exit</code>)</td></tr>
+    <tr><td><canvas class="ak-cap" data-cap="7"></canvas> P, player</td><td>an extra Vaus</td><td><code>capsule_player</code>, up to 99</td></tr>
+  </table></div>
+  <p>A capsule falls only while exactly one ball is in play and the screen is clear of other capsules. The three balls of the D capsule therefore stop the supply until two of them are lost. The next catch also cancels the last power (<code>cancel_powers</code>), so a player with the laser can lose it by picking up an S.</p>
+</section>
+
+<section id="enemies">
+  <p class="fig">04 · The enemies</p>
+  <h2 class="t">Enemies steer away from the Vaus, until the last 40 pixels</h2>
+  <p class="lede">An enemy feels its way down through the wall by looking at the characters round it. In the open it drifts away from the Vaus. Then, at one fixed height, it turns and heads straight for it.</p>
+  <div class="plate ak-w" id="w-foes">
+    <canvas class="ak-c" aria-label="A round with an enemy finding its way down through the bricks, its path drawn behind it"></canvas>
+    <div class="row">
+      <label class="lab">Enemy <select data-k="kind"><option value="1">Cone</option><option value="2">Pyramid</option><option value="3">Three balls</option><option value="4">Cube</option></select></label>
+      <button type="button" data-k="again">Another enemy</button>
+      <button type="button" data-k="clear">Clear the bricks</button>
+      <button type="button" data-sound aria-pressed="false">🔊 Sound</button>
+      <span class="lab" data-k="out" aria-live="polite"></span>
+    </div>
+    <p class="cap">Click a place in the wall to put a brick there or take it away. Below the wall, the Vaus follows the pointer. The marks beside the enemy show the sides where it finds a brick, and the line turns red where it aims at the Vaus. The ball is left out.</p>
+  </div>
+  <p>Each time an enemy moves, <code>enemy_probe</code> reads the two characters above it, below it and on each side. A character of <code data-nolink>$80</code> or more is a brick. An enemy that meets one turns along the wall, and looks for a gap below (<code>enemy_steer_v</code>).</p>
+  <p>Below the bricks it would fall straight down, but about every 64 frames the game gives it a sideways push, always away from the Vaus (<code>enemy_steer</code>). At line <code data-nolink>$B8</code>, 40 pixels above the Vaus, it takes aim once: the game draws a straight line from the enemy to where the Vaus is at that moment (<code>aim_at_vaus</code>). It never aims again, so a Vaus that moves off after that is missed.</p>
+  <p>Enemies are no danger. One that reaches the Vaus is destroyed and scores 100, as it does when the ball or a laser shot hits it. The harm that they do is to the ball, which turns back from them. Each of the four kinds moves by the same rules, and they take turns by round.</p>
+</section>
+
+<section id="rounds">
+  <p class="fig">05 · The walls</p>
+  <h2 class="t">A wall is 160 bytes, and you can write your own</h2>
+  <p class="lede">All 32 walls fit in 5 KB. Each is 16 rows of 10 bytes: which places in the row hold a brick, and then what kind each one is.</p>
+  <div class="plate ak-w" id="w-wall">
+    <div class="row">
+      <label class="lab">Start from round <select data-k="round"></select></label>
+      <button type="button" data-k="empty">Empty wall</button>
+      <button type="button" data-k="play">▶ Play this wall</button>
+      <button type="button" data-sound aria-pressed="false">🔊 Sound</button>
+    </div>
+    <div class="row ak-pick" data-k="pal" role="group" aria-label="The brick to paint with"></div>
+    <div class="ak-two">
+      <canvas class="ak-c" aria-label="The wall: click or drag to paint bricks"></canvas>
+      <pre class="ak-hex" data-k="hex" aria-label="The wall's 160 bytes, a row of ten for each row of bricks"></pre>
+    </div>
+    <p class="cap"><span data-k="out"></span> Paint with the pointer, and the bytes of the row change with the bricks. When the wall is played, the Vaus plays by itself until the pointer moves it.</p>
+  </div>
+  <p>The first two bytes of a row hold one bit for each place, and the other eight hold a 4-bit number for each (<code>draw_wall</code>). Numbers 1 to 7 are the colours. From 8 up, a brick is silver when the number divided by 4 leaves 1, and gold otherwise. The wall that you paint goes through the same routine as the game's own.</p>
+  <p>The round number sets the rest. It picks one of two background patterns and one of two colours, the kind of enemy, and how many hits a silver brick takes. The <a href="levels.html">Levels</a> tab has all 32 walls, and round 33, which has no wall because it is Doh.</p>
+</section>
+
+<section id="sprites">
+  <p class="fig">06 · The screen</p>
+  <h2 class="t">Twelve moving objects share six of the chip's eight sprites</h2>
+  <p class="lede">The Commodore 64 draws eight sprites, the small pictures that move freely over the screen. Two of them are the black outline and shadow of the Vaus. The other six take turns with everything else that moves.</p>
+  <div class="plate ak-w" id="w-mux">
+    <div class="ak-two">
+      <canvas class="ak-c" aria-label="A busy moment of play, drawn from the top down, each object framed in the colour of the hardware sprite that draws it"></canvas>
+      <canvas class="ak-c" data-k="chart" aria-label="Which object each hardware sprite carries, line by line down the screen"></canvas>
+    </div>
+    <div class="row">
+      <button type="button" data-k="pause" aria-pressed="false">Hold the beam</button>
+      <label class="lab">Line <input type="range" data-k="line" min="0" max="199" value="0"></label>
+      <span class="lab" data-k="out"></span>
+    </div>
+    <p class="cap">The picture is drawn from the top down, slowed several hundred times. On the right, the six columns are the six sprites, and each block is an object that the sprite carries at that height.</p>
+  </div>
+  <p>Once a frame the game sorts the objects by height (<code>mux_sort</code>). It gives the first six to the sprites before the picture starts (<code>mux_first_six</code>). As the television's beam comes near the next object in the list, an interrupt takes a sprite that has been drawn, moves it down there, and changes its shape and colour (<code>irq_mux</code>). Two halves of the Vaus, two laser shots, three balls, a capsule and three enemies come to eleven, and the twelfth place in the list is spare.</p>
+  <p>The limit is six at one height. In long simulated games, seven or more objects met on the same lines in about one frame in 240, and then there are too few sprites to draw them all.</p>
+  <p>The bricks, the walls and the background are not sprites. They are characters, like letters, in a set of 256 that the game redraws in part for each round. A brick is a pair of them. The <a href="graphics.html#bricks">Graphics</a> tab takes them apart, with the shadow that every brick casts.</p>
+  <div class="plate"><div class="scroll"><canvas id="frameCv"></canvas></div>
+    <p class="cap">One frame of round 1, rebuilt from the memory and the video chip's registers as they stood during that frame.</p></div>
+</section>
+
+<section id="doh">
+  <p class="fig">07 · Round 33</p>
+  <h2 class="t">Doh aims at where you are, not at where you are going</h2>
+  <p class="lede">Round 33 is Doh, a stone face that takes 23 hits. It fires every time its mouth has opened and closed, straight at the Vaus.</p>
+  <div class="plate ak-w" id="w-doh">
+    <canvas class="ak-c" aria-label="Round 33: Doh fires at the Vaus, which follows the pointer"></canvas>
+    <div class="row"><button type="button" data-k="auto" aria-pressed="true">Let the Vaus dodge</button><button type="button" data-sound aria-pressed="false">🔊 Sound</button><span class="ak-pips" data-k="pips" role="img" aria-label="Hits left"></span><span class="lab" data-k="out" aria-live="polite"></span></div>
+    <p class="cap">Move the Vaus to dodge. The dotted line is the path that a shot was given as it was fired. In this scene the ball always comes back, and lives never run out.</p>
+  </div>
+  <p>A shot uses the same routine as a diving enemy (<code>aim_at_vaus</code>): one straight line, worked out once, from Doh's mouth to the Vaus. A Vaus that has moved off by the time the shot lands is safe from it. The danger is that the ball needs catching too, and that up to three shots can be in the air. A shot that reaches the Vaus costs a life, where an ordinary enemy costs nothing.</p>
+  <p>Doh is made of characters too, 26 by 24 of them, with a set of its own for the face (<code>doh_setup</code>). His mouth is four characters, and they step through a short list, one step every fifth frame. When the list ends, a shot leaves the mouth and the list starts again (<code>doh_mouth</code>). The count of bricks left becomes the count of hits: it starts at 22, and Doh falls when it goes below zero, on the 23rd.</p>
 </section>
 
 <section id="ending">
-  <p class="fig">05 · The ending</p>
+  <p class="fig">08 · The ending</p>
   <h2 class="t">Doh crumbles away, and the story ends on the title picture</h2>
   <p class="lede">After the 23rd hit, Doh's face dissolves into the background a few dots at a time. The title picture comes back with Martin Galway's ending tune, and stays until the player presses fire. Then the last page of the story is printed, and the game is over.</p>
   <div class="plate" id="ak-end">
@@ -126,7 +248,6 @@ th{font-size:12px;font-family:var(--fm);text-transform:uppercase;letter-spacing:
 </section>
 
 </main>
-
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" aria-label="GitHub" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a href="https://discord.gg/3V9GWyRDWV" aria-label="Discord" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/cpu6502.js"></script>
 <script src="../../lib/sid.js"></script>
@@ -136,99 +257,3387 @@ th{font-size:12px;font-family:var(--fm);text-transform:uppercase;letter-spacing:
 <script src="../../lib/c64-machine.js"></script>
 <script src="../../lib/c64-screen.js"></script>
 <script>
-// One frame of round 1, recorded with kit/c64/frame.py and trimmed to the memory it reads.
-const ARK_FRAME = {"schema":1,"standard":"PAL","lines":312,"cycles":63,"about":"","vic":[128,236,136,236,0,0,0,0,0,0,140,0,128,0,136,0,0,27,0,209,0,255,216,0,3,112,241,0,252,0,255,255,240,240,252,254,240,241,254,240,240,251,251,241,251,242,242],"cia2":[144,63],"cpu":[47,53],"writes":[[21,16,65534,238],[21,22,65535,251],[22,21,53263,224],[23,29,53261,224],[24,37,53259,232],[25,45,53257,255],[26,12,65534,32],[26,18,65535,247],[52,46,65530,85],[52,52,65531,248],[245,18,53263,0],[245,30,53261,0],[245,42,53259,0],[245,54,53257,0],[246,48,65530,3],[246,54,65531,249],[247,55,65534,94]],"colour":"Dg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODgICAgICAgICAgICDg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4BAQEBAQEBAQEBAQ4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODgEBAQEBAQEBAQEBAQ4JCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQ4ODgEBAQEBAQEBAQ4OCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsODg4ODg4ODg4ODg4JDgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKDg4ODg4ODg4ODg4ODg4PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4BAQEBAQEBAQEODgwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDg4OAQEBAQEBAQEBDg4NDQ0NDQ0NDQ0NDQ0ODg0NDg4NDQ0NDQ0ODg4ODgEBAQEBAQEBAQ4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4BAQEBAQEBAQEODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4BAQEBAQEBAQEODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4OAQEBAQEBAQEBDg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODgEBAQEBAQEBAQ4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4BAQEBAQEBAQEODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4LCwYGBgYGBgYGBgYGBgYGDAAAAAAAAA==","ram":[{"a":49152,"b":"+/z8/Pz86+zr/Pz8/Pz8/Pz8/P3+/fz8/Pz8/xyoqaqrHR4fILfIHPVUVVZXVFVWV1RVVldUVVZXVFVWV1RVVldUVfocKCcmJSMiIbS6yRzxWElKS0hJSktISUpLSElKS0hJSktISUpLSEn2HBwcHBwcHBwcHBwc8lxNTk9MTU5PTE1OT0xNTk9MTU5PTE1OT0xN9xwICQcIHBwTAw8SBfOFiYWJhYmFiYWJhYmFiYWJhYmFiYWJhYmFifgcHBwwMDAxMzMwHBz0gIGAgYCBgIGAgYCBgIGAgYCBgIGAgYCBgIH5HL2+v8DBw8TFxhw+9YCBgIGAgYCBgIGAgYCBgIGAgYCBgIGAgYCB+hwcHBwcHBwcHBwcHPGAgYCBgIGAgYCBgIGAgYCBgIGAgYCBgIGAgfYcsrOzs7Ozs7OzszzygIGAgYCBgIGAgYCBgIGAgYCBgIGAgYCBgIH3HDscHBMDDxIFHBw784CBgIGAgYCBgIGAgYCBgIGAgYCBgIGAgYCB+Bw7HDAwMDEzMzAcO/SAgYCBgIGAgYCBgIFYWYCBWFmAgYCBgIFYWfkcOxwMCRYFExwcMzv1XF1eX1xdXl9cXV5fXE1OX1xNTl9cXV5fXE36HDscEg8VDgQcMDE78VBBQkNAQUJDQEFCQ0BBQkNAQUJDQEFCQ0BB9hy4ubm5ubm5ubm5PfJURUZHREVGR0RFRkdERUZHREVGR0RFRkdERfccHBwcHBwcHBwcHBzzWElKS0hJSktISUpLSElKS0hJSktISUpLSEn4HL2+v8DBw8TFxhw/9FxNTk9MTU5PTE1OT0xNTk9MTU5PTE1OT0xN+RwcHBwcHBwcHBwcHPVQQUJDQEFCQ0BBQkNAQUJDQEFCQ0BBQkNAQfocsrOzs7Ozs7OzszzxVEVGR0RFRkdERUZHREVGR0RFRkdERUZHREX2HDscHBMDDxIFHBw78lhJSktISUpLSElKS0hJSktISUpLSElKS0hJ9xw7HDAwMDAwMDAcO/NcTU5PTE1OT0xNTk9MTU5PTE1OT0xNTk9MTfgcOxwMCRYFExwcHDv0UEFCQ0BBQkNAQUJDQEFCQ0BBQkNAQUJDQEH5HDscEg8VDgQcMDE79VRFRkdERUZHREVGR0RFRkdERUZHREVGR0RF+hy4ubm5ubm5ubm5PfFYSUpLSElKS0hJSktISUpLSElKS0hJSktISegcHBwcHBwcHBwcHBzyXE1OT0xNTk9MTU5PTE1OT0xNTk9MTU5PTE3pHBwcHBwcHBwcHBwc81BBQkNAQUJDQEFCQ0BBQkNAQUJDQEFCQ0BB6hwcHBwcHBwcHBwcHA=="},{"a":50168,"b":"lpdCQkBCQEE="},{"a":51224,"b":"foDAwMCAfgD8jsbGxo78AH6AwDjAgH4A"},{"a":51256,"b":"foDAzsaGfADGxsa6xsbGAAgYGBgYGAgA"},{"a":51296,"b":"wMDAwMCAfgA="},{"a":51312,"b":"xub2ms7GxgB8gsbGxoJ8AA=="},{"a":51344,"b":"/MbGvMbGxgD+gOD+BgL+AA=="},{"a":51368,"b":"xsbGxsaC/gDGxsbGgmw4AA=="},{"a":51424,"b":"AAAAAAAAAAAobO7u7+/v7wAABwcHh4fHAAMPHz07eXsA4Ph8Xu5X9wV3NTkeDwMAAOf3fz4cCAAA7u7u7u4AAA=="},{"a":51496,"b":"AA+evNzudyIADw8PD47MiAC+vr+/uzEgAD9783M7HAg="},{"a":51584,"b":"fILO1uaCfABoGBgYGBgIAA=="},{"a":51608,"b":"/gYGHAYG/gA="},{"a":51672,"b":"Vmtra2traz9Wq6urq6vra6trq6urq6v/FHx8LCwsX38Uv7MLDCy+v/83ytoqaqqqVf////y/s7//f3/f3Pf3/MzzPP////8A/39/39z39/zM8zz//P//AM0xxgbaGmpqVf///Lyzo6MxxjbaGmpqqlX////8v7O//39/39z39/zM8zz//P//AP9/f9/c9/f8zPM8//z//wDNMcYG2hpqalX////8v7O/AwwMPz////8="},{"a":51872,"b":"/8DAMDMDDAz/MMzMAwMAAP8DDA8/P////wAAAwPMzPADDAw/P/////8AAAMDzMzw"},{"a":51936,"b":"/8DAMDMPDAD/MMzMAwMAAv8DDA8/P////wAAAwPMzPA="},{"a":52224,"b":"/////////wD8/Pz8/Pz8AA=="},{"a":52264,"b":"VVVVVVVV/wA="},{"a":52296,"b":"VFxcXFxc/AA="},{"a":52544,"b":"AAEDAwcPHx+AuLu/u7m7vwAODo7O7s+PAAAYPHnz588="},{"a":52624,"b":"VWpqampqa2tVqqqqqqr/AFD3Vs48+OAA"},{"a":52664,"b":"AAB3d3d3d3dra2pqampqfwBVqqqqqqr/AHd3d3d3ZkQ="},{"a":52712,"b":"Vb+ytr+wsPDFy8vLywsLDwAAAAAAAFT8Vb+ytr+ysvPFy8vPwMDAwA=="},{"a":52760,"b":"FCwsvLCwsLBVv7C1v7C1/yUvLC0vLCw8cPCwcMCwsPA="},{"a":52800,"b":"YPB4PB48ePAA4MCAAAAAAA=="},{"a":53056,"b":"/O/v7+/v7+/7M/sz+zP7M//v7+/v7+zs/KhU///8qPyIiMz//8yIzA=="},{"a":53128,"b":"P/v7+/v7+/vvzO/M78zvzP/7+/v7+zs7Pzs7Ozs7Ozs7Ozs7Ozs7O/zv7+/v7+/v+zP7M/sz+zP/7+/v7+/s7Pzs7Ozs7Ozs7Ozs7Ozs7OwADz47Ozs7PwD/qlX///8A/KhU///8qPyIiMz//8yIzADwvOz8/Pz8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAK///K///6///1VVVa///6///6///K///K///"},{"a":53312,"b":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//+g//+g//+sVVVc//+k//+s//+s//+g//+g"},{"a":53376,"b":"EAAAdAAAdAAAEIAAAqAAAqAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":58752,"b":"A///AgAAAgAAAgAAAgAAAgAAAgAAAgAAA///FVVVGqqqBVVVBBqqAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":58816,"b":"//8AAAEAAAEAAAEAAAEAAAEAAAEAAAEE//8EVVVVqqqqVVVUqqoUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":65535,"b":"9w=="}],"capture":{"phase_cycles_uncertain":0,"frame_cycles":19656,"frame_ended_on_line":0,"picture_lines_low":0,"writes_account_for_end_state":true,"ram_bytes_changed_during_frame":17,"colour_cells_changed_during_frame":0}};
-// A round's playfield as screen codes and colours, following draw_playfield_background $F552 and
-// draw_wall $F40E. ram: the game image (listing). idx: round index 0-31. Returns {scr, col} for the
-// 40x25 screen, playfield cells only (rows 1-24, columns 1-26 background; bricks from $C029).
-function buildRound(ram, idx){
-  const scr=new Uint8Array(1000).fill(0x1C), col=new Uint8Array(1000);
-  const base=ram[0xF54E+(idx&3)], colour=ram[0xF54A+(idx&3)];
-  for(let r=1;r<=24;r++) for(let c=1;c<=26;c++){ scr[r*40+c]=(base+(r&3)*4+((c-1)&3))|(r===1||c===1?0x10:0); col[r*40+c]=colour; }
-  let p=0x8000+idx*160, o=41;               // $C029
-  let bricks=0;
-  for(let row=0;row<16;row++,o+=40){
-    let mask=ram[p]<<8|ram[p+1]; const nib=[];
-    for(let i=0;i<8;i++){ nib.push(ram[p+2+i]>>4, ram[p+2+i]&15); }
-    p+=10;
-    for(let x=0,y=0;x<14;x++,y+=2){
-      const on=mask&0x8000; mask=(mask<<1)&0xFFFF;
-      if(!on) continue;
-      const t=nib[x];
-      let a,b;
-      if(t<8){ a=0x80; b=0x81; bricks++; } else if((t&3)===1){ a=0x85; b=0x89; bricks++; } else { a=0x8D; b=0x91; }
-      const cc=t<8?t|8:9;
-      scr[o+y]=a; scr[o+y+1]=b; col[o+y]=cc; col[o+y+1]=cc;
-      scr[o+y+41]|=0x10;
-      if(!(scr[o+y+42]&0x80)) scr[o+y+42]|=0x10;
+/* port/src/core.js */
+// Arkanoid's port: P, the game's routines on the game's memory. Each group of routines is a file of
+// its own that adds its functions to P (ArkanoidGroups); this makes P and installs them. The names
+// of the game's variables and tables are the listing's (ArkanoidNames, port/src/names.js).
+//
+// The conventions every routine keeps:
+// - P.M is the game's 64 KB, read and written at the game's addresses, self-modified operands
+//   included. The chips are reached through P.io (kit/c64/lockstep.js lists its functions).
+// - A routine is P.<its listing label>, a function of what the game hands it in registers.
+// - A routine that waits is a generator, called with yield*. It waits for the frame's tick
+//   (wait_tick), for the tune to end (wait_tune_end) or for a key with a bare yield a turn, and it
+//   yields { cp: a } where the game's program counter has reached a. GEN lists them, CHECKPOINTS
+//   the addresses.
+// - Where the game drops a return address and jumps (PLA, PLA, JMP), the port throws P.jump, and
+//   P.main starts the title again.
+// - The interrupt handlers are plain functions, one for each address the game puts in $FFFE and
+//   $FFFA. They and the drums count their cycles as they go (P.tick), so that the page's clock has
+//   each write to a chip where the game's falls.
+// - A byte the interrupts write is read by the main program through P.rb and written through
+//   P.store.
+(function (root) {
+'use strict';
+const G = root.ArkanoidGroups = root.ArkanoidGroups || {};
+const GEN = new Set(`
+  main startup main_entry title_screen title_wait_loop drum_play input_menu attract_mode play
+  intro_escape_animation new_game_init round_start vaus_appear screen_off_after_tick
+  screen_on_after_tick wait_tick wait_tune_end check_vaus_lost game_over resume_player
+  doh_defeated doh_dissolve
+`.trim().split(/\s+/));
+// Where the main program stops: past each wait, at each turn of the menu, before and after each
+// drum, and at the end of the start-up's look at the serial port
+const CHECKPOINTS = [0xB477, 0xF711, 0xB57A, 0xFEE4, 0xFEEB, 0xB4F2, 0xB4FA, 0xB9E1];
+// The bytes the interrupts write and the main program reads, the six sprite pointers they set at the
+// end of the screen among them (an enemy near the bottom looks for bricks there); and the ones one
+// interrupt reads after another has come inside it, the multiplexer's place in its list
+const IRQ_BYTES = [0x0200, 0x0201, 0x0241, 0x0216, 0xDF, 0x2545, 0x2546, 0x2547, 0x24F5, 0x2518, 0x253B,
+  0xC3FA, 0xC3FB, 0xC3FC, 0xC3FD, 0xC3FE, 0xC3FF, 0x04, 0x08, 0x09, 0xFFFE];
+const JUMP = function Jump() {};
+function makePort(M, io) {
+  const P = { M, GEN, CHECKPOINTS, IRQ_BYTES };
+  // the processor's carry, where a routine adds with what the one before it left
+  P.c = 0;
+  // P.io is one object for good, so that a routine may keep it: giving P a new set of chips (the
+  // lockstep does) replaces its members
+  const IO = Object.assign({}, io);
+  Object.defineProperty(P, 'io', { enumerable: true, get: () => IO,
+    set: v => { for (const k of Object.keys(IO)) delete IO[k]; Object.assign(IO, v); } });
+  P.store = (a, v) => { if (IO.store) IO.store(a, v & 255); else M[a] = v & 255; };
+  const shared = new Set(IRQ_BYTES);
+  P.rb = a => { if (!shared.has(a)) throw new Error('not an interrupt\'s byte: $' + a.toString(16)); return IO.irqByte ? IO.irqByte(a) : M[a]; };
+  P.peek = a => (shared.has(a) ? P.rb(a) : M[a]);
+  // the interrupt flag, which the page's clock keeps
+  P.sei = () => { if (IO.sei) IO.sei(); };
+  P.cli = () => { if (IO.cli) IO.cli(); };
+  // n cycles of the processor's time: the page's clock moves on by them. The lockstep has no use
+  // for them.
+  P.tick = n => { if (IO.tick) IO.tick(n); };
+  P.jump = () => new JUMP();
+  P.isJump = e => e instanceof JUMP;
+  // a 16-bit number kept in two bytes, low first
+  P.word = a => M[a] | M[(a + 1) & 0xFFFF] << 8;
+  P.setWord = (a, v) => { M[a] = v & 255; M[(a + 1) & 0xFFFF] = (v >> 8) & 255; };
+  // the byte a pointer in zero page reaches, y further on, in RAM and in colour RAM
+  P.at = (p, y) => (P.word(p) + y) & 0xFFFF;
+  P.colour = (p, y) => IO.colourRead(P.at(p, y) - 0xD800);
+  P.setColour = (p, y, v) => IO.colourWrite(P.at(p, y) - 0xD800, v);
+  P.col = (a, v) => IO.colourWrite(a - 0xD800, v);
+  // decimal addition and subtraction of two BCD bytes, as the 6510's: [result, carry]
+  P.bcdAdd = (a, b, c) => {
+    let lo = (a & 15) + (b & 15) + c, hi = (a >> 4) + (b >> 4);
+    if (lo > 9) { lo += 6; hi++; }
+    if (hi > 9) hi += 6;
+    return [(hi << 4 | lo & 15) & 255, hi > 15 ? 1 : 0];
+  };
+  P.bcdSub1 = a => (a & 15 ? a - 1 : a >> 4 ? a - 7 : 0x99);
+  for (const name of Object.keys(G)) G[name](P);
+  return P;
+}
+root.ArkanoidPort = { makePort, GEN, CHECKPOINTS, IRQ_BYTES };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/names.js */
+// Made by port/scripts/names.js from symbols.json: the listing's names the port uses, by address.
+(function (root) {
+'use strict';
+root.ArkanoidNames = Object.freeze({
+  mux_next: 0x04,
+  sort_obj: 0x06,
+  sort_from: 0x07,
+  mux_sprite: 0x08,
+  mux_obj_y: 0x09,
+  sort_moves: 0x0B,
+  sort_to: 0x0C,
+  scr_ptr: 0x0D,
+  scr_ptr_hi: 0x0E,
+  col_ptr: 0x0F,
+  col_ptr_hi: 0x10,
+  src_ptr: 0x11,
+  src_ptr_hi: 0x12,
+  save_y: 0x13,
+  v1_stack_lo: 0x30,
+  v1_stack_hi: 0x38,
+  v1_repeat: 0x40,
+  v3_stack_lo: 0x60,
+  v3_stack_hi: 0x68,
+  v3_repeat: 0x70,
+  drum_stack_lo: 0x78,
+  drum_stack_lo_top: 0x79,
+  drum_stack_hi: 0x80,
+  drum_loops: 0x88,
+  drum_loops_top: 0x89,
+  v2_stack_lo: 0xA8,
+  v2_stack_hi: 0xB0,
+  v2_repeat: 0xB8,
+  drum_ptr: 0xDA,
+  drum_ptr_hi: 0xDB,
+  drum_wait: 0xDC,
+  drum_stack_index: 0xDD,
+  noise_acc: 0xDE,
+  drum_pending: 0xDF,
+  v1_seq_ptr: 0xE0,
+  v1_note_wait: 0xE6,
+  v1_stack_index: 0xE9,
+  v1_transpose: 0xEC,
+  cmd_ptr: 0xEF,
+  v1_pw: 0xF1,
+  v1_freq: 0xF7,
+  sfx_ptr: 0xFD,
+  sfx_ptr_hi: 0xFE,
+  note_byte: 0xFF,
+  frame_ticks: 0x0200,
+  frame_counter: 0x0201,
+  death_divider: 0x0202,
+  ctrl_bits: 0x0203,
+  aim_dx: 0x0204,
+  aim_dy: 0x0205,
+  vaus_x: 0x0206,
+  vaus_resize_state: 0x0207,
+  last_capsule: 0x0208,
+  drum_mode: 0x0209,
+  vaus_stretch: 0x020A,
+  vaus_overhang: 0x020B,
+  width_tmp: 0x020C,
+  x_save: 0x020D,
+  brick_colour: 0x020E,
+  blink_phase: 0x020F,
+  index_save: 0x0210,
+  bits_lo: 0x0211,
+  key_y_save: 0x0213,
+  menu_key: 0x0214,
+  doh_flash_count: 0x0215,
+  tune_hold: 0x0216,
+  tune_hold_kind: 0x0217,
+  hit_row: 0x0218,
+  hit_col: 0x0219,
+  shadow_offset: 0x021B,
+  pattern_tmp: 0x021C,
+  pattern_phase: 0x021D,
+  row_counter: 0x021E,
+  doh_shot_acc: 0x021F,
+  anim_tick: 0x0220,
+  catch_offset: 0x0221,
+  wipe_rows: 0x0222,
+  laser_morph: 0x0223,
+  shine_divider: 0x0225,
+  row_bits_hi: 0x0226,
+  row_bits_lo: 0x0227,
+  ball_held: 0x0228,
+  enemy_spawn_timer: 0x0229,
+  catch_power: 0x022A,
+  laser_power: 0x022B,
+  laser_active: 0x022C,
+  laser_tick: 0x022E,
+  laser_hit: 0x0230,
+  enemy_col_tmp: 0x0232,
+  intro_step: 0x0233,
+  enemy_y_tmp: 0x0234,
+  fire_prev: 0x0235,
+  fire_now: 0x0236,
+  capsule_type: 0x0237,
+  capsule_roll: 0x0238,
+  capsule_roll_tick: 0x0239,
+  ball_speed: 0x023A,
+  ball_speed_frac: 0x023B,
+  break_state: 0x023C,
+  exiting: 0x023D,
+  vaus_at_wall: 0x023E,
+  doh_mouth_timer: 0x023F,
+  doh_mouth_frame: 0x0240,
+  frame_counter_hi: 0x0241,
+  gate_open: 0x0242,
+  gate_timer: 0x0243,
+  gate_moving: 0x0244,
+  gate_stage: 0x0245,
+  gate_side: 0x0246,
+  exit_step: 0x0247,
+  speed_acc: 0x0248,
+  death_frame: 0x0249,
+  ball_steps: 0x024B,
+  enemy_block_up: 0x024C,
+  enemy_block_down: 0x024F,
+  enemy_block_right: 0x0252,
+  enemy_block_left: 0x0255,
+  enemy_homed: 0x0258,
+  enemy_anim_timer: 0x025B,
+  enemy_entry: 0x025E,
+  intro_speed: 0x0261,
+  row_nibbles: 0x0264,
+  enemy_state: 0x0274,
+  intro_shot_state: 0x0275,
+  intro_attacker_state: 0x0276,
+  enemy_anim: 0x0277,
+  enemy_anim_1: 0x0278,
+  enemy_anim_2: 0x0279,
+  enemy_dy: 0x027A,
+  enemy_dx: 0x027D,
+  enemy_rate_y: 0x0280,
+  enemy_rate_x: 0x0283,
+  enemy_acc: 0x0286,
+  enemy_acc_add: 0x0289,
+  enemy_last_dy: 0x028C,
+  enemy_last_dx: 0x028F,
+  enemy_anim_delay: 0x0292,
+  ball_dy: 0x0295,
+  ball_dx: 0x0298,
+  ball_rate_y: 0x029B,
+  ball_rate_x: 0x029E,
+  ball_acc: 0x02A1,
+  ball_acc_add: 0x02A4,
+  ball_active: 0x02A7,
+  ball_cooldown: 0x02AA,
+  ball_loop_count: 0x02AD,
+  ending_chars: 0x02B0,
+  metal_state: 0x0300,
+  metal_hits: 0x0355,
+  metal_pos: 0x03AA,
+  bricks_left: 0x0455,
+  metal_count: 0x0456,
+  bg_colour: 0x0457,
+  bg_char_base: 0x0458,
+  save_wall_of_player: 0x0600,
+  wall_buffer_lo: 0x06CD,
+  wall_buffer_hi: 0x06CF,
+  intro_escape_animation: 0x06D1,
+  intro_shot: 0x06EA,
+  intro_attacker_path: 0x077B,
+  intro_path_start: 0x07B2,
+  intro_path_x: 0x07DC,
+  intro_path_y: 0x07F9,
+  intro_path_speed: 0x0816,
+  key_held: 0x0832,
+  key_row_select: 0x086C,
+  key_col_mask: 0x0874,
+  intro_move_slots: 0x087C,
+  intro_vaus_frames: 0x08A1,
+  intro_sprite_setup: 0x08CC,
+  intro_show_patch: 0x090B,
+  score_p1: 0x0927,
+  score_p2: 0x092A,
+  extra_life_p1: 0x092D,
+  points_pending: 0x0933,
+  lives_p1: 0x0936,
+  lives_p2: 0x0937,
+  current_player: 0x0938,
+  players_left: 0x0939,
+  two_players: 0x093A,
+  bricks_saved: 0x093B,
+  round_p1: 0x093D,
+  round_p2: 0x093E,
+  input_device: 0x093F,
+  two_devices: 0x0940,
+  high_score: 0x0941,
+  tamper_flag: 0x0944,
+  attract_count: 0x0945,
+  dissolve_masks: 0x0946,
+  dissolve_rows: 0x0951,
+  glyphs_80_9f: 0x1C00,
+  v1_instr: 0x245C,
+  v2_instr: 0x2479,
+  v3_instr: 0x2496,
+  filter_preset: 0x24B3,
+  filter_preset_b: 0x24BB,
+  filter_steps: 0x24C3,
+  filter_len1: 0x24CB,
+  filter_delay: 0x24CF,
+  filter_mode: 0x24D0,
+  filter_start_lo: 0x24D1,
+  filter_start_hi: 0x24D2,
+  filter_cutoff: 0x24D3,
+  filter_cutoff_hi: 0x24D4,
+  filter_count1: 0x24D5,
+  v1_state: 0x24D9,
+  v1_life_timer: 0x24F5,
+  v2_state: 0x24FC,
+  v2_life_timer: 0x2518,
+  v3_state: 0x251F,
+  v3_life_timer: 0x253B,
+  filter_voice: 0x2542,
+  cutoff_tmp: 0x2543,
+  tune_header: 0x2544,
+  v1_playing: 0x2545,
+  v2_playing: 0x2546,
+  v3_playing: 0x2547,
+  voice_tmp: 0x2548,
+  pair_tmp: 0x2549,
+  note_lengths: 0x254A,
+  sfx_sid_offset: 0x256A,
+  freq_lo: 0x2573,
+  freq_hi: 0x25C4,
+  music_start_tune: 0x262B,
+  sound_reset: 0x2690,
+  filter_restart: 0x270A,
+  filter_reload: 0x2716,
+  sound_effect_start: 0x272F,
+  filter_tick: 0x2B5D,
+  filter_start: 0x2BFE,
+  seq0_tick: 0x2C15,
+  seq1_tick: 0x2D6C,
+  seq2_tick: 0x2EC5,
+  fx0_tick: 0x3022,
+  fx1_tick: 0x3160,
+  fx2_tick: 0x32D2,
+  sound_busy: 0x3417,
+  tune_table: 0x342A,
+  title_filter_bit_on: 0x374B,
+  title_filter_bits_off: 0x3751,
+  sample_filter_bits: 0x3FFF,
+  protection_serial_check: 0x5F42,
+  round_01_bricks: 0x8000,
+  mux_order: 0x9409,
+  obj_order: 0x9415,
+  mux_y: 0x9421,
+  obj_y: 0x942D,
+  vaus_right_y: 0x942E,
+  laser_y: 0x942F,
+  laser2_y: 0x9430,
+  ball_y: 0x9431,
+  capsule_y: 0x9434,
+  enemy_y: 0x9435,
+  enemy2_y: 0x9436,
+  enemy3_y: 0x9437,
+  mux_x: 0x9439,
+  mux_x_1: 0x943A,
+  obj_x: 0x9445,
+  vaus_right_x: 0x9446,
+  laser_x: 0x9447,
+  laser2_x: 0x9448,
+  ball_x: 0x9449,
+  capsule_x: 0x944C,
+  enemy_x: 0x944D,
+  enemy2_x: 0x944E,
+  enemy3_x: 0x944F,
+  attract_rounds: 0x945B,
+  attract_mode: 0x9500,
+  game_loop: 0x957F,
+  game_loop_wait: 0x95BA,
+  round_cleared: 0x95CF,
+  doh_loop: 0x95F9,
+  doh_defeated: 0x9646,
+  round_start: 0x96D7,
+  doh_dissolve: 0x970B,
+  doh_flash: 0x97B3,
+  doh_flash_colours: 0x97F9,
+  move_doh_shots: 0x97FD,
+  doh_mouth: 0x9819,
+  doh_mouth_chars: 0x987E,
+  update_gate: 0x98B4,
+  start_drums: 0x9945,
+  gate_rows: 0x9950,
+  gate_rows_right: 0x9958,
+  reset_life_state: 0x9A76,
+  check_vaus_lost: 0x9AE9,
+  vaus_destroyed: 0x9AF8,
+  game_over: 0x9B81,
+  resume_player: 0x9C04,
+  vaus_explode_frames: 0x9C50,
+  doh_setup: 0x9C59,
+  enemies_vs_enemies: 0x9CD5,
+  enemy_bump_v: 0x9D0C,
+  enemy_bump_h: 0x9D71,
+  game_over_text: 0x9DD6,
+  game_over_msg_index: 0x9E10,
+  balls_vs_enemies: 0x9E13,
+  ball_enemy_v: 0x9E30,
+  ball_enemy_h: 0x9E96,
+  enemy_destroyed: 0x9EFB,
+  update_enemies: 0x9F5E,
+  drum_push: 0xA032,
+  enemy_steer: 0xA051,
+  enemy_try_down: 0xA0F6,
+  enemy_steer_v: 0xA182,
+  drum_return: 0xA1E6,
+  drum_reload: 0xA1EA,
+  enemy_probe: 0xA22F,
+  drum_handler_hi_base: 0xA253,
+  move_object: 0xA2DB,
+  object_off: 0xA338,
+  animate_object: 0xA344,
+  anim_lists: 0xA376,
+  doh_shot_anim: 0xA3D8,
+  enemy_anim_start: 0xA3E8,
+  enemy_colour: 0xA3EC,
+  enemy_anim_speed: 0xA3F0,
+  vaus_appear: 0xA3F4,
+  vaus_appear_frames: 0xA419,
+  break_exit: 0xA41F,
+  drum_call: 0xA449,
+  drum_jump: 0xA44E,
+  wipe_memory: 0xA523,
+  laser_on_shape: 0xA5C7,
+  laser_on_frames: 0xA5EA,
+  update_lasers: 0xA5F3,
+  laser_vs_enemies: 0xA674,
+  laser_vs_bricks: 0xA6B0,
+  laser_beam_brick: 0xA6BD,
+  vaus_vs_enemies: 0xA71A,
+  fire_laser: 0xA770,
+  drum_repeat: 0xA7C9,
+  capsule_letter: 0xA7DC,
+  capsule_letter_now: 0xA80F,
+  capsule_letters: 0xA817,
+  capsule_mask: 0xA850,
+  capsule_actions: 0xA858,
+  capsule_actions_hi: 0xA859,
+  capsule_break: 0xA868,
+  capsule_laser: 0xA870,
+  capsule_player: 0xA882,
+  capsule_catch: 0xA8AC,
+  capsule_slow: 0xA8BA,
+  capsule_disrupt: 0xA8CD,
+  disrupt_dx: 0xA92C,
+  disrupt_angle: 0xA92F,
+  drum_next: 0xA932,
+  decrypt_ba0a: 0xA949,
+  update_capsule: 0xA995,
+  capsule_jsr_lo: 0xA9FB,
+  capsule_jsr_hi: 0xA9FC,
+  capsule_clear: 0xAA0D,
+  cancel_powers: 0xAA17,
+  capsule_enlarge: 0xAA44,
+  held_ball: 0xAA71,
+  ball_release: 0xAAEA,
+  silver_shine: 0xAB55,
+  bat_collision: 0xABB3,
+  drum_sample_86: 0xACD6,
+  vaus_resize: 0xAD4B,
+  laser_off_shape: 0xAD85,
+  laser_off_frames: 0xADAA,
+  move_balls: 0xADB3,
+  ball_vs_bricks: 0xAE01,
+  ball_hit_left: 0xAEAB,
+  ball_hit_right: 0xAECD,
+  drum_sample_83: 0xAEEF,
+  ball_hit_below: 0xAF1B,
+  ball_hit_above: 0xAF3D,
+  speed_up: 0xAF5F,
+  bounce_reangle: 0xAF6B,
+  cell_above: 0xAFA4,
+  cell_below: 0xAFBF,
+  cell_left: 0xAFDA,
+  cell_right: 0xAFF5,
+  gold_brick_hit: 0xB010,
+  silver_brick_hit: 0xB073,
+  drum_lo_base: 0xB07D,
+  brick_hit: 0xB108,
+  drum_85: 0xB290,
+  capsule_colours: 0xB2BC,
+  brick_points: 0xB2C4,
+  background_char_at: 0xB2CC,
+  choose_capsule: 0xB2E6,
+  move_ball: 0xB334,
+  aim_at_vaus: 0xB3FA,
+  wait_tick: 0xB472,
+  drum_command_hi: 0xB47B,
+  show_title_picture: 0xB480,
+  title_screen: 0xB4C4,
+  title_wait_loop: 0xB4E0,
+  drum_84: 0xB500,
+  drum_script_init: 0xB52C,
+  text_screen_mode: 0xB53C,
+  input_menu: 0xB557,
+  menu_keys: 0xB59C,
+  menu_key_codes: 0xB5BD,
+  menu_marker_lo: 0xB5F2,
+  menu_marker_hi: 0xB5F6,
+  draw_menu_choices: 0xB5FA,
+  print_menu_text: 0xB635,
+  print_story_text: 0xB672,
+  print_ending_text: 0xB6B1,
+  clear_text_screen: 0xB6F0,
+  menu_text: 0xB712,
+  story_text: 0xB7FE,
+  ending_text: 0xB8B0,
+  title_sprite_animate: 0xB983,
+  title_sprite_frames: 0xB999,
+  screen_off_after_tick: 0xB9A2,
+  screen_on_after_tick: 0xB9B0,
+  startup: 0xB9C3,
+  protection_check_plain: 0xBA0A,
+  protection_status: 0xBA65,
+  screen: 0xC000,
+  hiscore_digits: 0xC0BF,
+  p1_score_digits: 0xC187,
+  p2_score_digits: 0xC2EF,
+  exit_cells: 0xC38B,
+  sprite_pointers: 0xC3F8,
+  charset_tiles: 0xCA00,
+  charset_upper: 0xCC00,
+  chars_exit: 0xCF40,
+  chars_gate_left: 0xCF58,
+  chars_exit_open: 0xCF68,
+  chars_wall_right: 0xCFB0,
+  chars_gate_right: 0xCFE8,
+  spr_frame_work: 0xE580,
+  spr_frame_work_r: 0xE5C0,
+  spr_frame_master: 0xE600,
+  tiles_round33: 0xEA00,
+  tiles_set_a: 0xEC00,
+  tiles_set_b: 0xEE00,
+  main_entry: 0xF000,
+  vaus_shapes_restore: 0xF09E,
+  vaus_shapes_clear: 0xF0AA,
+  nmi_timer_init: 0xF0C3,
+  new_game_init: 0xF1B7,
+  draw_side_panel: 0xF2B5,
+  drum_82: 0xF345,
+  rebuild_wall_from_buffer: 0xF371,
+  draw_round_numbers: 0xF39B,
+  draw_round_wall: 0xF3C2,
+  draw_wall: 0xF40E,
+  silver_hits_by_round: 0xF52A,
+  background_colour_by_round: 0xF54A,
+  background_char_base_by_round: 0xF54E,
+  draw_playfield_background: 0xF552,
+  drum_81: 0xF604,
+  draw_walls: 0xF630,
+  exit_gate_close: 0xF6C2,
+  drum_script_commands: 0xF6D9,
+  top_wall_row: 0xF6DE,
+  clear_variables: 0xF6FA,
+  wait_tune_end: 0xF70C,
+  play_screen_colours: 0xF719,
+  irq_frame_bottom: 0xF720,
+  irq_frame_top: 0xF75E,
+  screen_row_addresses: 0xF78B,
+  mux_copy_tables: 0xF7CD,
+  bit_masks_f7e5: 0xF7E5,
+  mux_count_active: 0xF7EB,
+  mux_init: 0xF7FE,
+  slot_colours: 0xF819,
+  slot_colour_1: 0xF81A,
+  slot_colour_2: 0xF81B,
+  slot_colour_3: 0xF81C,
+  slot_colour_4: 0xF81D,
+  slot_colour_5: 0xF81E,
+  slot_colour_6: 0xF81F,
+  slot_colour_7: 0xF820,
+  slot_colour_8: 0xF821,
+  slot_colour_9: 0xF822,
+  slot_colour_10: 0xF823,
+  slot_shapes: 0xF825,
+  slot_shape_1: 0xF826,
+  slot_shape_2: 0xF827,
+  slot_shape_3: 0xF828,
+  slot_shape_4: 0xF829,
+  slot_shape_5: 0xF82A,
+  slot_shape_6: 0xF82B,
+  slot_shape_7: 0xF82C,
+  slot_shape_8: 0xF82D,
+  slot_shape_10: 0xF82F,
+  irq_init: 0xF831,
+  nmi_frame_a: 0xF855,
+  sound_tick: 0xF889,
+  drum_command_lo: 0xF8A8,
+  nmi_frame_end: 0xF903,
+  nmi_phase: 0xF958,
+  drum_85_delays: 0xF959,
+  mux_first_six: 0xF95F,
+  mux_first_ptr_page: 0xF976,
+  mux_sort: 0xFA06,
+  draw_lives: 0xFA4E,
+  check_extra_life: 0xFAA5,
+  update_scores_display: 0xFAFE,
+  add_score: 0xFBBD,
+  irq_mux: 0xFBEE,
+  mux_ptr_page: 0xFC17,
+  mux_sprite_offsets: 0xFC7B,
+  bit_masks_fc91: 0xFC91,
+  read_input_move_vaus: 0xFC99,
+  drum_84_delays: 0xFCE8,
+  place_vaus: 0xFCEE,
+  place_vaus_stx_lo: 0xFCF7,
+  table_fd75: 0xFD75,
+  read_keyboard: 0xFD7B,
+  read_joystick: 0xFDA2,
+  joystick_step: 0xFDBF,
+  read_paddle: 0xFE09,
+  paddle_fire_bits: 0xFE31,
+  mouse_port_bits: 0xFE33,
+  drum_82_delays: 0xFE35,
+  read_neos_mouse: 0xFE43,
+  drum_81_delays: 0xFECE,
+  mouse_nibble: 0xFEDF,
+  drum_play: 0xFEE0,
+  drum_jsr_lo: 0xFEE9,
+  drum_jsr_hi: 0xFEEA,
+  drum_script_step: 0xFEF4,
+  command_jsr_lo: 0xFF13,
+  command_jsr_hi: 0xFF14,
+  nmi_vector: 0xFFFA,
+  irq_vector: 0xFFFE,
+});
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-ball.js */
+// The balls: their steps, the walls and the bat, and what a brick does when one hits it.
+(function (root) {
+'use strict';
+const N = root.ArkanoidNames;
+root.ArkanoidGroups.ball = function (P) {
+  const M = P.M, io = P.io, t = P.tick;
+  const neg = a => { M[a] = -M[a]; };
+  const up = v => v & 0x80;
+
+  P.held_ball = () => {
+    if (!M[N.ball_held]) return;
+    if (P.rb(N.frame_counter) >= 0x80 || M[N.fire_now]) { P.ball_release(); P.c = 1; return; }
+    const x = M[N.ball_active + 2] ? 2 : M[N.ball_active + 1] ? 1 : 0;
+    M[N.ball_x + x] = M[N.vaus_x] - M[N.catch_offset]; M[N.ball_y + x] = M[N.obj_y] + 8;
+  };
+  P.ball_release = () => { M[N.ball_cooldown] = 5; M[N.ball_held] = 0; P.effect(0x2000); };
+
+  // as many steps this frame as the speed says, and one more when the fraction carries
+  P.move_balls = () => {
+    t(12);
+    if (M[N.ball_held]) return;
+    t(50);
+    const acc = M[N.speed_acc] + M[N.ball_speed_frac] + P.c;
+    M[N.speed_acc] = acc;
+    M[N.ball_steps] = Math.min(0x0B, M[N.ball_speed] + (acc >> 8) & 255);
+    do {
+      t(26);
+      for (let x = 2; x >= 0; x--) { t(12); if (M[N.ball_active + x]) { t(12); P.move_ball(x); P.ball_vs_bricks(x); } }
+      P.bat_collision();
+    } while (--M[N.ball_steps]);
+    // no slower than the time since the life began
+    const least = P.rb(N.frame_counter_hi) >> 2;
+    if (least >= M[N.ball_speed] && least < 0x0C) { M[N.ball_speed] = least; M[N.ball_speed_frac] = 0; }
+  };
+  // one step: along one axis every time, along the other when its accumulator borrows
+  P.move_ball = x => {
+    const across = M[N.ball_rate_y + x] === 0xFF, acc = M[N.ball_acc + x] - M[(across ? N.ball_rate_x : N.ball_rate_y) + x];
+    const goY = () => { M[N.ball_y + x] += M[N.ball_dy + x]; return M[N.ball_y + x]; };
+    const out = y => y < 0x3B || y >= 0xFC;
+    let y;
+    if (across && out(y = goY())) return edge(x, y);
+    M[N.ball_acc + x] = acc < 0 ? acc + M[N.ball_acc_add + x] : acc;
+    if (across && acc >= 0) return;
+    if (!across && acc < 0 && out(y = goY())) return edge(x, y);
+    const at = M[N.ball_x + x] += M[N.ball_dx + x], bx = M[N.ball_x + x];
+    if (up(M[N.ball_dx + x])) { if (bx >= 0x24) return; M[N.ball_x + x]++; } else { if (bx < 0xE8) return; M[N.ball_x + x]--; }
+    // a side wall
+    M[N.ball_acc + x] = 0;
+    neg(N.ball_dx + x);
+    if (++M[N.ball_loop_count + x] >= 0x32) P.bounce_reangle(x);
+  };
+  // the top wall sends it back; past the bottom it is lost
+  function edge(x, y) {
+    if (y >= 0x3B) { M[N.ball_active + x] = 0; M[N.ball_y + x] = 0; M[N.ball_x + x] = 0; return; }
+    neg(N.ball_dy + x); M[N.ball_y + x]++; M[N.ball_cooldown + x] = 2;
+  }
+  // Fifty bounces with no brick broken: another angle, one of two by the line the beam is on
+  P.bounce_reangle = x => {
+    if (M[N.ball_rate_y + x] === 0xFF) { M[N.ball_rate_y + x] = 0x80; M[N.ball_rate_x + x] = 0xFF; } else {
+      M[N.ball_rate_y + x] = 0xFF;
+      M[N.ball_rate_x + x] = P.beam() & 1 ? 0xF0 : 0x40;
+    }
+    M[N.ball_loop_count + x] = 0;
+  };
+  P.beam = () => io.vicRead(0x12);
+
+  // ---- the bat: where the ball meets it sets its angle, three to a side
+  P.bat_collision = () => {
+    if (M[N.ball_held]) return;
+    for (let x = 2; x >= 0; x--) {
+      if (!M[N.ball_active + x]) continue;
+      if (onBat(x)) {
+        const s = M[N.vaus_stretch], off = M[N.vaus_x] + 6 - M[N.ball_x + x] & 255, left = !up(off);
+        let d = left ? off : -off & 255;
+        if (s !== 4) d >>= 1;
+        const steep = d < 4 ? !left : d < 8 ? left : null;      // the two inner thirds are the other way round on the right
+        M[N.ball_rate_y + x] = steep === null ? 0x80 : 0xFF;
+        M[N.ball_rate_x + x] = steep === null ? 0xFF : steep ? 0x40 : 0xF0;
+        if (!!up(M[N.ball_dx + x]) !== left) neg(N.ball_dx + x);
+        neg(N.ball_dy + x);
+        M[N.catch_offset] = M[N.vaus_x] - M[N.ball_x + x];
+        M[N.ball_acc + x] = 0; M[N.ball_cooldown + x] = 5;
+        if (M[N.catch_power] && !P.rb(N.tune_hold)) {
+          P.effect(0x228B);
+          M[N.ball_held] = 1; P.store(N.frame_counter, 1);
+        } else if (!P.rb(N.tune_hold)) P.effect(0x2000);
+      }
+      if (M[N.ball_cooldown + x]) M[N.ball_cooldown + x]--;
+    }
+  };
+  function onBat(x) {
+    const top = M[N.obj_y] + 0x0C & 255;
+    if (top < M[N.ball_y + x] || (top - 3 & 255) >= M[N.ball_y + x]) return false;
+    M[N.width_tmp] = M[N.vaus_stretch] + 2;
+    const a = M[N.vaus_x] + 0x11;
+    if (((a & 255) + (a >> 8) + M[N.width_tmp] & 255) < M[N.ball_x + x]) return false;
+    M[N.width_tmp] = 2 * M[N.vaus_stretch];
+    if ((M[N.vaus_x] - M[N.width_tmp] & 255) >= M[N.ball_x + x]) return false;
+    return !M[N.ball_cooldown + x];
+  }
+
+  // ---- the bricks, by the cell the ball is about to enter: above, to a side, below
+  P.ball_vs_bricks = x => {
+    if (!M[N.ball_active + x] || M[N.ball_y + x] >= 0xC0 || M[N.ball_y + x] < 0x3B) return;
+    const bx = M[N.ball_x + x], brick = y => up(M[P.at(N.scr_ptr, y)]), middle = ((bx - 0x1E & 0xF0) >> 3) + 0x29;
+    P.row_pointers(M[N.ball_y + x] - 0x3B >> 2 & 0xFE);
+    if (up(M[N.ball_dy + x]) && brick(middle)) return P.ball_hit_above(x, middle);
+    if (up(M[N.ball_dx + x])) {
+      const y = ((bx - 0x18 & 255) >> 3) + 0x28;
+      if (brick(y)) return P.ball_hit_left(x, y);
+    } else {
+      const y = ((bx - 0x24 & 255) >> 3) + 0x2A;
+      if (brick(y)) return P.ball_hit_right(x, y);
+    }
+    if (up(M[N.ball_dy + x])) return;
+    P.row_pointers(M[N.ball_y + x] - 0x38 >> 2 & 0xFE);
+    if (brick(middle)) P.ball_hit_below(x, middle);
+  };
+  const turn = (x, a) => { neg(a + x); if (++M[N.ball_loop_count + x] >= 0x32) P.bounce_reangle(x); };
+  const cell = (x, dy, dx) => { M[N.hit_row] = (M[N.ball_y + x] - dy & 255) >> 3; M[N.hit_col] = (M[N.ball_x + x] - dx & 255) >> 3 & 0xFE; };
+  P.ball_hit_left = (x, y) => { turn(x, N.ball_dx); P.cell_left(x); P.brick_hit(x, y); P.speed_up(); };
+  P.ball_hit_right = (x, y) => { turn(x, N.ball_dx); P.cell_right(x); P.brick_hit(x, y); P.speed_up(); };
+  P.ball_hit_below = (x, y) => { turn(x, N.ball_dy); P.cell_below(x); P.brick_hit(x, y); P.speed_up(); };
+  P.ball_hit_above = (x, y) => { turn(x, N.ball_dy); P.cell_above(x); P.speed_up(); P.brick_hit(x, y); };
+  P.cell_above = x => cell(x, 0x33, 0x1E);
+  P.cell_below = x => cell(x, 0x2E, 0x1E);
+  P.cell_left = x => cell(x, 0x33, 0x21);
+  P.cell_right = x => cell(x, 0x33, 0x10);
+  P.speed_up = () => { if (M[N.ball_speed_frac] < 0xFC) M[N.ball_speed_frac] += 4; };
+
+  // The cell y from the row's pointer is hit, by ball x or by laser shot x
+  P.brick_hit = (x, y) => {
+    if (P.round() === 0x20) {
+      const c = M[P.at(N.scr_ptr, y)];
+      if (c < 0x80 || c >= 0xE8) return;
+      M[N.bricks_left]--; M[N.doh_flash_count] = 1;
+      P.effect(0x23A2);
+      return;
+    }
+    y = y - 1 & 0xFE | 1;
+    M[N.save_y] = y;
+    M[N.ball_acc + x] = 0;
+    M[N.brick_colour] = P.colour(N.col_ptr, y) & 7;
+    const c = M[P.at(N.scr_ptr, y)];
+    if (c >= 0x8A) P.gold_brick_hit(y);
+    else if (c < 0x82 || P.silver_brick_hit(y)) P.brick_broken(x, y);
+  };
+  const ring = () => { if (!P.rb(N.tune_hold)) P.effect(0x2174); };
+  // the brick's slot among the round's silver and gold ones, from the last
+  P.gold_brick_hit = y => {
+    P.setWord(N.scr_ptr, P.word(N.scr_ptr) + y);
+    const at = P.word(N.scr_ptr);
+    for (let k = M[N.metal_count]; k; k--) {
+      if (!M[N.metal_state + k]) continue;
+      M[N.save_y] = k;
+      if (P.word(N.metal_pos + 2 * k) !== at) continue;
+      M[at] = 0x8D; M[at + 1] = 0x91; M[N.metal_state + k] = 0x80;
+      ring();
+    }
+  };
+  // true when it breaks
+  P.silver_brick_hit = y => {
+    P.setWord(N.scr_ptr, P.word(N.scr_ptr) + y);
+    const at = P.word(N.scr_ptr);
+    for (let k = M[N.metal_count]; k; k--) {
+      if (!M[N.metal_state + k]) continue;
+      M[N.index_save] = k;
+      if (P.word(N.metal_pos + 2 * k) !== at) continue;
+      if (!M[N.metal_hits + k]) {
+        M[N.metal_state + k] = 0;
+        P.setWord(N.scr_ptr, at - M[N.save_y]);
+        return true;
+      }
+      M[at] = 0x85; M[at + 1] = 0x89; M[N.metal_state + k] = 0x80;
+      ring();
+    }
+    return false;
+  };
+  P.brick_broken = (x, y) => {
+    M[N.bricks_left]--;
+    const s = P.word(N.scr_ptr), scr = k => (s + (k & 255)) & 0xFFFF, brick = k => up(M[scr(k)]);
+    const put = (k, c) => { M[scr(k)] = c; P.setColour(N.col_ptr, k & 255, M[N.bg_colour]); };
+    // the background again in its two cells, in shadow where a brick stands above to the left; and
+    // the two its own shadow fell on
+    M[N.shadow_offset] = brick(y - 0x2A) || brick(y - 0x29) ? 0x10 : 0;
+    put(y, P.background_char_at() + M[N.shadow_offset]);
+    M[N.shadow_offset] = brick(y - 0x28) ? 0x10 : 0;
+    M[N.hit_col]++;
+    put(y + 1, P.background_char_at() + M[N.shadow_offset]);
+    M[N.hit_row]++;
+    if (!brick(y + 0x29)) put(y + 0x29, P.background_char_at());
+    if (!brick(y + 0x2A)) { M[N.hit_col]++; put(y + 0x2A, P.background_char_at()); }
+    P.maybe_capsule(x);
+    M[N.points_pending] = M[N.brick_points + M[N.brick_colour]];
+    M[N.ball_loop_count + x] = 0;
+    if (!P.rb(N.tune_hold)) P.effect(0x205D);
+    P.add_score();
+  };
+  // the background's character at hit_row and hit_col: a pattern of four by four
+  P.background_char_at = () => { M[N.pattern_tmp] = M[N.hit_row] << 2 & 0x0C; return (M[N.hit_col] & 3) + M[N.pattern_tmp] + M[N.bg_char_base]; };
+  // a capsule falls from the brick when none is falling, one ball is in play and the frame counter
+  // says so
+  P.maybe_capsule = x => {
+    if (M[N.capsule_type]) return;
+    M[N.x_save] = x;
+    if (M[N.ball_active] + M[N.ball_active + 1] + M[N.ball_active + 2] !== 1 || !M[N.bricks_left]) return;
+    let type = P.choose_capsule(x);
+    if (type & 0x80) return;
+    // the one caught last does not come again
+    for (;;) { type &= 7; if (!type) type = 1; if (type !== M[N.last_capsule]) break; type++; }
+    M[N.slot_colour_7] = M[N.capsule_colours + type]; M[N.capsule_type] = type;
+    for (let k = 7; k >= 0; k--) M[N.capsule_letter_now + k] = M[N.capsule_letters + 8 * type - 7 + k];
+    M[N.capsule_y] = (M[N.hit_row] << 3) + 0x32;
+    M[N.capsule_x] = ((M[N.hit_col] - 1 & 0xFE) + 2 << 3) + 0x0E;
+  };
+  P.choose_capsule = x => {
+    const f = P.rb(N.frame_counter);
+    if (f >= 0xA0 || (f < 0x20 && f >= 0x0A)) return 0xFF;
+    if (f < 0x20) {
+      if (M[N.lives_p1 + M[N.current_player]] & 2) return 6;
+      if (P.rb(N.frame_counter_hi) >= 0x12) return 5;
+      if (M[N.metal_count] >= 4) return 4;
+      if (M[N.ball_y + x] < 0x80) return 3;
+    }
+    return ((P.rb(N.frame_counter) ^ M[N.ball_x + x]) & 3) === 2 ? 1 : 2;
+  };
+
+  // every fourth frame the shine of a silver or gold brick goes a step on; a hit counts when it ends
+  P.silver_shine = () => {
+    if (M[N.shine_divider] !== 3) { M[N.shine_divider]++; P.c = 0; t(22); return; }
+    M[N.shine_divider] = 0;
+    t(26);
+    P.c = 1;
+    for (let k = M[N.metal_count]; k; k--) {
+      t(13);
+      if (!(M[N.metal_state + k] & 0x80)) continue;
+      t(56);
+      const at = P.word(N.metal_pos + 2 * k), c = M[at] + 3;
+      P.setWord(N.scr_ptr, at);
+      M[at]--; M[at + 1] = c;
+      P.c = (c & 255) >= 0x86 ? 1 : 0;
+      if (c !== 0x8E && c !== 0x86) continue;
+      t(22);
+      M[N.metal_state + k] = 1;
+      if (!(M[N.metal_hits + k] & 0x80)) M[N.metal_hits + k]--;
+    }
+  };
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-enemies.js */
+// The enemies: they come in by the gate, look round them, steer about the bricks and go for the
+// Vaus. Doh's shots and the escape's sprites move and animate by the same two routines.
+(function (root) {
+'use strict';
+const N = root.ArkanoidNames;
+root.ArkanoidGroups.enemies = function (P) {
+  const M = P.M;
+  const neg = a => { M[a] = -M[a]; };
+  const up = v => v & 0x80;
+  const live = y => M[N.enemy_state + y] !== 0 && !up(M[N.enemy_state + y]);
+
+  P.update_enemies = () => {
+    const a = M[N.doh_shot_acc] + 0xA1;             // 161 frames in 256
+    M[N.doh_shot_acc] = a;
+    if (a < 256) return;
+    for (let x = 2; x >= 0; x--) {
+      if (live(x)) { P.enemy_probe(x); P.enemy_steer_v(x); P.enemy_steer(x); P.move_object(x); }
+      else if (!M[N.enemy_state + x]) P.enemy_enter(x);
+      P.animate_object(x);
+    }
+  };
+  // Not in play: the timer, then the gate, then down through it
+  P.enemy_enter = x => {
+    if (!M[N.enemy_entry + x]) {
+      if (++M[N.enemy_spawn_timer] < 0xC0) return;
+      M[N.enemy_spawn_timer] = 0;
+      M[N.enemy_y + x] = 0x1E; M[N.enemy_x + x] = M[N.gate_side] ? 0xAF : 0x47;
+      const kind = P.round() & 3;
+      M[N.enemy_anim + x] = M[N.enemy_anim_start + kind]; M[N.slot_colour_8 + x] = M[N.enemy_colour + kind];
+      M[N.enemy_anim_delay + x] = M[N.enemy_anim_speed + kind]; M[N.enemy_entry + x] = 1;
+    }
+    if (!up(M[N.enemy_entry + x])) {
+      if (M[N.gate_side] || M[N.gate_moving]) return;
+      if (!M[N.gate_open]) { M[N.gate_moving] = 1; return; }
+      M[N.enemy_entry + x] = 0x80;
+    }
+    if (++M[N.enemy_y + x] < 0x38) return;
+    M[N.gate_moving] = 1; M[N.enemy_state + x] = 1;
+    M[N.enemy_dy + x] = 1; M[N.enemy_dx + x] = 0; M[N.enemy_rate_x + x] = 0; M[N.enemy_rate_y + x] = 0xFF; M[N.enemy_last_dy + x] = 1;
+    M[N.enemy_last_dx + x] = M[N.enemy_x + x] < M[N.vaus_x] ? 1 : 0xFF;
+    M[N.enemy_entry + x] = 0;
+  };
+  P.update_gate = () => {
+    if (!M[N.gate_moving]) return;
+    if (++M[N.gate_timer] < 6) return;
+    M[N.gate_timer] = 0;
+    let s;
+    if (M[N.gate_open]) {
+      s = M[N.gate_stage] + 1;
+      if (s === 4) { M[N.gate_moving] = 0; M[N.gate_open] = 0; return; }
+      M[N.gate_stage] = s;
+    } else {
+      s = M[N.gate_stage] - 1;
+      if (s < 0) { M[N.gate_moving] = 0; M[N.gate_open] = 1; return; }
+      M[N.gate_stage] = s;
+    }
+    // four rows from the top and four from the bottom: as many as the stage shown, the rest blank
+    for (let y = 3; y >= 0; y--) for (const k of [y, 7 - y]) {
+      const shown = s === 3 || y < s;
+      M[N.chars_gate_left + k] = shown ? M[N.gate_rows + k] : 0; M[N.chars_gate_left + 8 + k] = shown ? M[N.gate_rows_right + k] : 0;
+    }
+  };
+
+  // ---- what is round it: bit 7 set where a brick is
+  P.enemy_probe = x => {
+    const y = M[N.enemy_y + x], ex = M[N.enemy_x + x];
+    M[N.enemy_y_tmp] = y;
+    if (y < 0x31) return;
+    P.row_pointers(y - 0x31 >> 2 & 0xFE);
+    const col = M[N.enemy_col_tmp] = (ex - 0x14 & 255) >> 3, s = k => P.peek(P.at(N.scr_ptr, k));
+    M[N.enemy_block_up + x] = s(col) | s(col + 1);
+    P.row_pointers(y - 0x30 >> 2 & 0xFE);
+    M[N.enemy_block_down + x] = s(col + 0x50) | s(col + 0x51);
+    const left = (ex - 0x15 & 255) >> 3, right = (ex - 4 & 255) >> 3;
+    M[N.enemy_block_left + x] = s(left) | s(left + 0x28);
+    M[N.enemy_block_right + x] = s(right) | s(right + 0x28);
+    if (M[N.tamper_flag]) P.wipe_memory();
+  };
+  // no code the game runs sets tamper_flag: the wipe behind it is not ported
+  P.wipe_memory = () => { throw new Error('the protection\'s wipe'); };
+
+  const upDown = (x, dy) => {                       // turned to go up or down only, the way across kept
+    M[N.enemy_last_dx + x] = M[N.enemy_dx + x]; M[N.enemy_dy + x] = dy;
+    M[N.enemy_dx + x] = 0; M[N.enemy_rate_x + x] = 0; M[N.enemy_rate_y + x] = 0xFF;
+  };
+  const sideways = (x, back) => {                   // and to go across only
+    M[N.enemy_last_dy + x] = M[N.enemy_dy + x]; M[N.enemy_dx + x] = back ? -M[N.enemy_last_dx + x] : M[N.enemy_last_dx + x];
+    M[N.enemy_dy + x] = 0; M[N.enemy_rate_y + x] = 0; M[N.enemy_rate_x + x] = 0xFF;
+  };
+  P.enemy_steer_v = x => {
+    const above = up(M[N.enemy_block_up + x]), below = up(M[N.enemy_block_down + x]), right = up(M[N.enemy_block_right + x]), left = up(M[N.enemy_block_left + x]);
+    const dy = M[N.enemy_dy + x], dx = M[N.enemy_dx + x];
+    if (!dy) {
+      if (!(up(dx) ? left : right)) return;
+      if (up(M[N.enemy_last_dy + x]) ? !above : below) { if (above) neg(N.enemy_dx + x); else upDown(x, 0xFF); }
+      else if (below) neg(N.enemy_dx + x); else upDown(x, 1);
+      return;
+    }
+    if (!(up(dy) ? above : below) && (!dx || !(up(dx) ? left : right))) return;
+    const back = up(M[N.enemy_last_dx + x]), on = back ? left : right, other = back ? right : left;
+    if (!on) sideways(x, false); else if (!other) sideways(x, true); else neg(N.enemy_dy + x);
+  };
+  P.enemy_steer = x => {
+    const y = M[N.enemy_y + x];
+    if (y === 0xB8) {
+      if (!M[N.enemy_homed + x]) { P.aim_at_vaus(x); M[N.enemy_homed + x] = 1; }
+      return;
+    }
+    if (y > 0xB8) { M[N.enemy_homed + x] = 0; return; }
+    const f = P.rb(N.frame_counter);
+    if (f & 0x3F) {
+      if (f >= 0x10) return;
+      if (!up(M[N.enemy_block_down + x])) {
+        if (!up(M[N.enemy_dy + x])) { M[N.enemy_dy + x] = 1; M[N.enemy_rate_y + x] = 0xFF; M[N.enemy_dx + x] = 0; }
+        return;
+      }
+    }
+    if (!M[N.enemy_dy + x]) { P.enemy_try_down(x); return; }
+    const right = up(M[N.enemy_block_right + x]), left = up(M[N.enemy_block_left + x]);
+    if (!M[N.enemy_dx + x]) {
+      M[N.enemy_rate_x + x] = 0x80;
+      const back = M[N.obj_x] >= M[N.enemy_x + x];   // away from the Vaus
+      if (back ? left : right) return;
+      M[N.enemy_dx + x] = M[N.enemy_last_dx + x] = back ? 0xFF : 1;
+      return;
+    }
+    if (!up(M[N.enemy_dy + x]) && !up(M[N.enemy_block_up + x])) { neg(N.enemy_dy + x); return; }
+    if (!(up(M[N.enemy_dx + x]) ? left : right)) neg(N.enemy_dx + x);
+  };
+  P.enemy_try_down = x => {
+    if (up(M[N.enemy_block_down + x])) return;
+    M[N.enemy_rate_y + x] = 0x80; M[N.enemy_dy + x] = 1; M[N.enemy_last_dy + x] = 1;
+  };
+
+  // ---- a sprite from here to there, a step at a time, and its frames
+  P.move_object = x => {
+    const goY = () => { M[N.enemy_y + x] += M[N.enemy_dy + x]; return M[N.enemy_y + x] >= 0xF2; };
+    const goX = () => { M[N.enemy_x + x] += M[N.enemy_dx + x]; };
+    const down = M[N.enemy_rate_y + x] === 0xFF;
+    if (down && goY()) { P.object_off(x); return; }
+    const a = M[N.enemy_acc + x] - M[(down ? N.enemy_rate_x : N.enemy_rate_y) + x];
+    M[N.enemy_acc + x] = a < 0 ? a + M[N.enemy_acc_add + x] : a;
+    if (down) { if (a < 0) goX(); return; }
+    if (a < 0 && goY()) { P.object_off(x); return; }
+    goX();
+  };
+  P.object_off = x => { M[N.enemy_state + x] = 0; M[N.enemy_y + x] = 0; M[N.enemy_x + x] = 0; };
+  P.animate_object = x => {
+    if (M[N.enemy_anim_delay + x] < M[N.enemy_anim_timer + x]) {
+      M[N.enemy_anim_timer + x] = 0;
+      let y = M[N.enemy_anim + x];
+      while (!M[N.anim_lists + y]) {                 // a list's end: where it goes on, or 0
+        const to = M[N.anim_lists + y + 1];
+        if (!to) { P.object_off(x); return; }
+        M[N.enemy_anim + x] = y = to;
+      }
+      M[N.slot_shape_8 + x] = M[N.anim_lists + y]; M[N.enemy_anim + x] = y + 1;
+    }
+    M[N.enemy_anim_timer + x]++;
+  };
+  // a straight line from object 8 + x to object 0: the longer way a step every time, the shorter
+  // when the accumulator borrows
+  P.aim_at_vaus = x => {
+    const way = (from, to, d, size) => { const back = M[from] >= M[to]; M[size] = back ? M[from] - M[to] : M[to] - M[from]; M[d + x] = back ? 0xFF : 1; };
+    way(N.enemy_x + x, N.obj_x, N.enemy_dx, N.aim_dx);
+    way(N.enemy_y + x, N.obj_y, N.enemy_dy, N.aim_dy);
+    const dx = M[N.aim_dx], dy = M[N.aim_dy], flat = dy < dx, long = flat ? dx : dy;
+    M[(flat ? N.enemy_rate_x : N.enemy_rate_y) + x] = 0xFF; M[(flat ? N.enemy_rate_y : N.enemy_rate_x) + x] = flat ? dy : dx;
+    M[N.enemy_acc + x] = long; M[N.enemy_acc_add + x] = long;
+  };
+
+  // ---- enemies keep off each other
+  P.enemies_vs_enemies = () => {
+    for (let y = 2; y >= 0; y--) {
+      if (!live(y)) continue;
+      M[N.index_save] = y;
+      for (let x = 2; x >= 0; x--) {
+        if (x === y || !live(x)) continue;
+        if (!M[N.enemy_dx + x]) P.enemy_bump_v(x, y);
+        else { if (M[N.enemy_dy + x]) P.enemy_bump_v(x, y); P.enemy_bump_h(x, y); }
+      }
+    }
+  };
+  // x turns back from y when it is just past it along a, and beside it along b
+  const bump = (x, y, a, b, d, blocked, clear) => {
+    const back = up(M[d + x]);
+    if (back) {
+      const v = M[a + x] - 0x0C & 255;
+      if (v < M[a + y] || (v - 2 & 255) >= M[a + y]) return;
+    } else {
+      const v = M[a + x] + 0x0C & 255;
+      if (v >= M[a + y] || (v + 2 & 255) < M[a + y]) return;
+    }
+    const w = M[b + x] - 0x0C & 255;
+    if (w >= M[b + y] || (w + 0x18 & 255) < M[b + y]) return;
+    if (!up(M[(back ? blocked : clear) + x])) M[d + x] = back ? 1 : 0xFF;
+  };
+  P.enemy_bump_v = (x, y) => bump(x, y, N.enemy_y, N.enemy_x, N.enemy_dy, N.enemy_block_down, N.enemy_block_up);
+  P.enemy_bump_h = (x, y) => bump(x, y, N.enemy_x, N.enemy_y, N.enemy_dx, N.enemy_block_right, N.enemy_block_left);
+
+  // ---- and are destroyed by whatever touches them
+  P.balls_vs_enemies = () => {
+    for (let x = 2; x >= 0; x--) {
+      if (!M[N.ball_active + x]) continue;
+      for (P.y = 2; P.y < 0x80; P.y = P.y - 1 & 255) if (live(P.y)) { P.ball_enemy_v(x, P.y); P.ball_enemy_h(x, P.y); }
+    }
+  };
+  // within 12 either way
+  const near = (p, q) => { const v = p - 0x0C & 255; return v < q && (v + 0x18 & 255) >= q; };
+  P.ball_enemy_v = (x, y) => {
+    if (!near(M[N.ball_y + x], M[N.enemy_y + y]) || !near(M[N.ball_x + x], M[N.enemy_x + y])) return;
+    const back = up(M[N.ball_dy + x]);
+    if (!P.enemy_destroyed(x, y)) M[N.ball_dy + x] = back ? 1 : 0xFF;
+  };
+  P.ball_enemy_h = (x, y) => {
+    const v = M[N.ball_x + x] - 0x0C & 255, q = M[N.enemy_x + y], back = up(M[N.ball_dx + x]);
+    // going left the far side is taken from the near one where it should be added, so it never fits
+    if (v >= q || (back ? v - 0x19 & 255 : v + 0x18 & 255) < q) return;
+    if (!near(M[N.ball_y + x], M[N.enemy_y + y])) return;
+    if (!P.enemy_destroyed(x, y)) M[N.ball_dx + x] = back ? 1 : 0xFF;
+  };
+  // Gives the ball's wait before it may bounce off the bat again, or 0 when a jingle holds the
+  // sound: with 0 the ball turns. P.y is y as it leaves it, which a jingle changes.
+  P.enemy_destroyed = (x, y) => {
+    M[N.enemy_anim + y] = 0; M[N.enemy_anim_delay + y] = 1; M[N.enemy_state + y] = 0xFF; M[N.slot_colour_8 + y] = 7;
+    P.y = y;
+    if (P.rb(N.tune_hold) && M[N.tune_hold_kind] === 2) {
+      M[N.points_pending] = 0x10;
+      P.add_score();
+      P.y = M[N.current_player] ? 3 : 0;
+      return 0;
+    }
+    M[N.tune_hold_kind] = 1; P.store(N.tune_hold, 0x1E);
+    M[N.index_save] = y;
+    P.effect(0x21D1);
+    M[N.points_pending] = 0x10;
+    P.add_score();
+    return M[N.ball_cooldown + x];
+  };
+  P.vaus_vs_enemies = () => {
+    for (P.y = 2; P.y < 0x80; P.y = P.y - 1 & 255) {
+      const y = P.y;
+      if (!live(y)) continue;
+      const top = M[N.obj_y] - 8 & 255;
+      if (top >= M[N.enemy_y + y] || (top + 0x22 & 255) < M[N.enemy_y + y]) continue;
+      M[N.width_tmp] = M[N.vaus_stretch] + 3;
+      if ((M[N.vaus_x] + M[N.width_tmp] & 255) < M[N.enemy_x + y]) continue;
+      M[N.width_tmp] = 2 * M[N.vaus_stretch];
+      if ((M[N.vaus_x] - M[N.width_tmp] & 255) >= M[N.enemy_x + y]) continue;
+      if (P.round() === 0x20) { P.vaus_destroyed(); return; }
+      P.enemy_destroyed(M[N.current_player], y);
+    }
+  };
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-flow.js */
+// The game's loops: a round played frame by frame, the attract mode, a round cleared, a Vaus lost,
+// the players' turns, and Doh's end.
+(function (root) {
+'use strict';
+const N = root.ArkanoidNames;
+root.ArkanoidGroups.flow = function (P) {
+  const M = P.M, io = P.io;
+
+  // The game jumps from loop to loop: each stage here returns the name of the one it jumps to.
+  P.play = function* (stage) { for (;;) stage = yield* STAGES[stage](); };
+  const loopFor = () => (P.round() === 0x20 ? 'doh_loop' : 'game_loop');
+  const STAGES = {
+    *game_loop() {
+      if (!(M[N.death_frame] | M[N.exiting])) {
+        P.silver_shine(); P.held_ball(); P.read_input_move_vaus(); P.move_balls(); P.update_capsule(); P.update_lasers();
+        P.capsule_letter(); P.enemies_vs_enemies(); P.balls_vs_enemies(); P.vaus_vs_enemies(); P.update_enemies(); P.update_gate();
+      }
+      P.laser_off_shape(); P.vaus_resize();
+      if (P.break_exit()) return 'round_cleared';
+      yield* P.check_vaus_lost();
+      P.update_scores_display();
+      return 'game_loop_wait';
+    },
+    *game_loop_wait() {
+      yield* P.wait_tick();
+      return M[N.bricks_left] ? loopFor() : 'round_cleared';
+    },
+    *round_cleared() {
+      yield* P.wait_tune_end();
+      yield* P.screen_off_after_tick();
+      M[N.round_p1 + M[N.current_player]]++;
+      if (P.round() < 0x20) {
+        P.reset_life_state(); P.draw_playfield_background(); P.draw_walls(); P.draw_round_wall();
+        yield* P.round_start();
+        return 'game_loop';
+      }
+      P.draw_walls(); P.doh_setup(); P.reset_life_state(); P.exit_gate_close();
+      yield* P.round_start();
+      M[N.bricks_left] = 0x16;
+      return 'doh_loop';
+    },
+    *doh_loop() {
+      if (!(M[N.death_frame] | M[N.exiting])) {
+        P.held_ball(); P.read_input_move_vaus(); P.move_balls(); P.vaus_vs_enemies(); P.laser_off_shape(); P.doh_mouth(); P.move_doh_shots();
+        if (!M[N.bricks_left] && !M[N.doh_flash_count]) M[N.doh_flash_count] = 0x80;
+        P.doh_flash();
+      }
+      P.vaus_resize();
+      yield* P.check_vaus_lost();
+      P.update_scores_display();
+      yield* P.wait_tick();
+      return M[N.bricks_left] & 0x80 ? 'doh_defeated' : loopFor();
+    },
+    *doh_defeated() { yield* P.doh_defeated(); return 'game_loop_wait'; },
+  };
+
+  P.attract_mode = function* () {
+    P.mux_init(); P.nmi_timer_init(); P.irq_init(); P.cli();
+    yield* P.screen_off_after_tick();
+    const round = M[N.attract_rounds + (M[N.attract_count]++ & 3)];
+    M[N.round_p1] = round; M[N.round_p2] = round;
+    yield* P.new_game_init();
+    M[N.ball_speed] = 4;
+    do {
+      M[N.vaus_x] = M[N.ball_x] - 8;                // the Vaus under the ball
+      P.place_vaus(); P.silver_shine(); P.held_ball(); P.move_balls(); P.update_capsule(); P.update_lasers();
+      P.capsule_letter(); P.enemies_vs_enemies(); P.balls_vs_enemies(); P.vaus_vs_enemies(); P.update_enemies(); P.update_gate();
+      P.laser_off_shape(); P.vaus_resize();
+      // the way out leads to a real game; but the Vaus is put back under the ball every frame, so it
+      // starts to leave and never gets there
+      if (P.break_exit()) yield* P.play('round_cleared');
+      yield* P.check_vaus_lost();
+      P.update_scores_display();
+      yield* P.wait_tick();
+      M[N.fire_now] = 1;
+    } while ((io.ciaRead(0) & io.ciaRead(1)) === 0x7F && M[N.bricks_left]);
+    throw P.jump();
+  };
+
+  P.new_game_init = function* () {
+    P.text_screen_mode();
+    M.fill(0, N.score_p1, N.score_p1 + 6);
+    M[0x092F] = 0; M[0x0932] = 0; M[0x092E] = 0x20; M[0x0931] = 0x20;
+    M[N.lives_p1] = 4; M[N.lives_p2] = M[N.players_left] ? 4 : 0x99;
+    io.vicWrite(0x1D, 0); io.vicWrite(0x10, 0);
+    P.clear_variables();
+    P.draw_side_panel(); P.draw_playfield_background(); P.draw_walls(); P.draw_round_wall(); P.draw_lives(); P.draw_round_numbers();
+    io.vicWrite(0x15, 0xFF);
+    M.fill(0xFF, N.obj_y, N.obj_y + 12);
+    // both players' saved walls from the first round's map
+    for (let y = 0xA0; y; y--) M[0x0458 + y] = M[0x04F8 + y] = M[0x7FFF + y];
+    M[N.obj_y] = 0xE0; M[N.vaus_right_y] = 0xE0;
+    io.vicWrite(1, 0xEC); io.vicWrite(3, 0xEC);
+    M[N.obj_x] = 0x80; M[N.vaus_right_x] = 0x88; M[N.ball_x] = 0x8C;
+    M[N.vaus_stretch] = 4; M[N.vaus_x] = 0x80;
+    M[N.slot_colours] = 2; M[N.slot_colour_1] = 2;
+    io.vicWrite(0x27, 0); io.vicWrite(0x28, 0);
+    M[N.slot_colour_4] = 0x0B; M[N.slot_colour_5] = 0x0B; M[N.slot_colour_6] = 0x0B;
+    M[N.sprite_pointers] = 0x96; M[N.sprite_pointers + 1] = 0x97;
+    M[N.slot_shape_4] = 0x42; M[N.slot_shape_5] = 0x42; M[N.slot_shape_6] = 0x42; M[N.slot_shape_7] = 0x95;
+    M[N.slot_colour_7] = 6;
+    io.vicWrite(0x1C, 0xFC);
+    M[N.ball_dy] = 0xFF; M[N.ball_dx] = 1; M[N.ball_rate_y] = 0xFF; M[N.ball_rate_x] = 0xF0;
+    M[N.ball_active] = 1; M[N.ball_held] = 1; M[N.ball_speed] = 2; M[N.catch_offset] = 0xF8;
+    yield* P.round_start();
+    P.store(N.frame_counter, 0);
+    M[N.gate_stage] = 3;
+  };
+  P.round_start = function* () {
+    P.vaus_shapes_clear();
+    yield* P.screen_on_after_tick();
+    P.music_start_tune(P.round() === 0x20 ? 0x13 : 0x0C);
+    yield* P.vaus_appear();
+    P.vaus_shapes_restore();
+    io.vicWrite(0x15, 0xFF);
+    yield* P.wait_tune_end();
+    P.store(N.frame_ticks, 0); P.store(N.frame_counter, 0);
+  };
+  P.reset_life_state = () => {
+    for (let y = 0; y < 0x100; y++) { P.store(0x200 + y, 0); M[0x300 + y] = 0; }
+    M.fill(0, N.laser_y, N.laser_y + 9);
+    M[N.vaus_x] = 0x80; M[N.obj_x] = 0x80; M[N.vaus_right_x] = 0x88; M[N.ball_x] = 0x8C;
+    M[N.obj_y] = 0xE0; M[N.vaus_right_y] = 0xE0; M[N.vaus_stretch] = 4;
+    M[N.ball_dy] = 0xFF; M[N.ball_dx] = 1; M[N.ball_active] = 1; M[N.ball_y] = M[N.obj_y] + 8;
+    M[N.ball_rate_y] = 0xFF; M[N.ball_rate_x] = 0xF0;
+    P.capsule_clear();
+    M[N.fire_prev] = M[N.fire_now];
+    M[N.ball_held] = 1; M[N.ball_speed] = 2; M[N.gate_stage] = 3; M[N.catch_offset] = 0xF8;
+  };
+
+  // ---- a Vaus lost, and whose turn it is
+  P.check_vaus_lost = function* () {
+    if (!M[N.death_frame]) {
+      if (!M[N.ball_active] && !M[N.ball_active + 1] && !M[N.ball_active + 2]) P.vaus_destroyed();
+      return;
+    }
+    if (++M[N.death_divider] < 3) return;
+    M[N.death_divider] = 0;
+    if (P.explosion_frame(M[N.death_frame])) return;
+    M[N.obj_y] = 0; M[N.vaus_right_y] = 0;
+    if (P.sound_busy()) return;
+    P.save_wall_of_player();
+    M[N.death_frame] = 0;
+    const p = M[N.current_player], left = P.bcdSub1(M[N.lives_p1 + p]);
+    M[N.lives_p1 + p] = left;
+    if (left === 0x99) { yield* P.game_over(); return; }
+    M[N.bricks_saved + p] = M[N.bricks_left];
+    if (M[N.players_left]) M[N.current_player] ^= 1;
+    yield* P.resume_player();
+  };
+  P.vaus_destroyed = () => {
+    M[N.death_frame] = 0; M[N.vaus_stretch] = 0x0C;
+    P.place_vaus();
+    io.vicWrite(0x15, 0xFC);
+    M[N.tune_hold_kind] = 2; P.store(N.tune_hold, 2);
+    P.sound_reset();
+    P.effect(0x2345);
+    P.explosion_frame(0);
+  };
+  // the explosion's frame y, false when there are no more
+  P.explosion_frame = y => {
+    const s = M[N.vaus_explode_frames + y];
+    if (!s) return false;
+    M[N.slot_shapes] = s; M[N.slot_shape_1] = s + 1; M[N.death_frame] = y + 1;
+    return true;
+  };
+  P.game_over = function* () {
+    M.fill(0, N.obj_y, N.obj_y + 12);
+    P.music_start_tune(0x21);
+    let x = M[N.game_over_msg_index + (M[N.two_players] ? M[N.current_player] + 1 : 0)];
+    for (let y = M[N.game_over_text + x++]; ; y++) {
+      const c = M[N.game_over_text + x++];
+      if (c & 0x80) break;
+      M[0xC2F8 + y] = (c & 0x3F) === 0x20 ? 0x1C : c & 0x3F;
+      P.col(0xDAD0 + y, 0); P.col(0xDB20 + y, 0); P.col(0xDAF8 + y, 1);
+    }
+    yield* P.wait_tune_end();
+    P.store(N.frame_ticks, 0);
+    for (let k = 0x32; k >= 0; k--) yield* P.wait_tick();
+    if (!M[N.players_left]) { yield* P.screen_off_after_tick(); throw P.jump(); }
+    M[N.players_left]--;
+    M[N.current_player] ^= 1;
+    yield* P.resume_player();
+  };
+  P.resume_player = function* () {
+    yield* P.screen_off_after_tick();
+    P.draw_side_panel(); P.reset_life_state(); P.draw_lives(); P.draw_round_numbers();
+    if (P.round() !== 0x20) {
+      P.exit_gate_close(); P.draw_playfield_background(); P.draw_walls(); P.rebuild_wall_from_buffer();
+    } else {
+      M[N.bricks_left] = M[N.bricks_saved + M[N.current_player]];
+      P.draw_walls(); P.reset_life_state(); P.doh_setup(); P.exit_gate_close();
+    }
+    io.vicWrite(0x15, 0xFF);
+    yield* P.round_start();
+  };
+
+  // ---- Doh's end: it flashes and dissolves, the title picture, the last text, and the game is over
+  P.doh_defeated = function* () {
+    M[N.round_p1] = 0;
+    do { P.doh_flash(); yield* P.wait_tick(); } while (M[N.doh_flash_count]);
+    yield* P.wait_tune_end();
+    P.effect(0x23FF);
+    yield* P.doh_dissolve();
+    P.store(N.drum_mode, 0xFF);
+    P.music_start_tune(0x28);
+    io.vicWrite(0x15, 0);
+    P.start_drums(2, 0xAB10);
+    P.show_title_picture();
+    yield* P.title_wait_loop();
+    P.sound_reset();
+    P.cli();
+    P.text_screen_mode();
+    P.clear_text_screen();
+    P.print_ending_text();
+    for (let x = 0xFA; x; x--) yield* P.wait_tick();
+    P.clear_text_screen();
+    P.store(N.drum_mode, 0);
+    io.vicWrite(0x15, 0xFF);
+    M[N.lives_p1 + M[N.current_player]] = 0x99;
+    yield* P.game_over();
+  };
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-irq.js */
+// The interrupts: three raster handlers, each arming the next one's line and address in $FFFE, and
+// two for CIA 2's timer B, by turns in $FFFA. The raster's place the twelve sprite objects on six
+// hardware sprites (2-7); the timer's run the sound and count the frame. The cycles: 7 to take the
+// interrupt, then each instruction's.
+(function (root) {
+'use strict';
+const N = root.ArkanoidNames;
+root.ArkanoidGroups.irq = function (P) {
+  const M = P.M, io = P.io, t = P.tick;
+  const vic = (r, v) => { t(4); io.vicWrite(r, v); };
+  const cia2 = (r, v) => { t(6); io.cia2Write(r, v); };
+  const vector = a => { t(12); P.setWord(N.irq_vector, a); };
+  P.IRQS = { 0xF720: 'irq_frame_bottom', 0xF75E: 'irq_frame_top', 0xFBEE: 'irq_mux', 0xF855: 'nmi_frame_a', 0xF903: 'nmi_frame_end' };
+
+  // line $F7, below the picture: the frame counted, the objects sorted and copied for the next one
+  P.irq_frame_bottom = () => {
+    t(24);
+    vic(0x19, 0xFF); vector(0xF75E); t(2); vic(0x12, 0x14);
+    t(6); M[N.frame_counter]++; if (!M[N.frame_counter]) M[N.frame_counter_hi]++;
+    t(4); P.cli();
+    P.mux_sort(); P.mux_count_active(); P.mux_copy_tables();
+    t(4); vic(0x00, M[N.mux_x]); t(4); vic(0x02, M[N.mux_x_1]);
+    t(22);
+  };
+  // line $14, above it: the timer set for the sound, and the first six sprites placed
+  P.irq_frame_top = () => {
+    t(22);
+    vic(0x19, 0xFF); cia2(6, 0xA8); cia2(7, 0x07); cia2(15, 0x19); vector(0xFBEE);
+    t(6); P.mux_first_six(); t(22);
+  };
+  // object x on hardware sprite 2 + y; page: the operand that says where the screen's pointers are
+  const place = (x, y, page) => {
+    t(30); io.vicWrite(0x29 + y, M[N.slot_colours + x]);
+    t(9); M[((M[page] << 8 | 0xFA) + y) & 0xFFFF] = M[N.slot_shapes + x];
+    const r = M[N.mux_sprite_offsets + y];
+    t(13); io.vicWrite(r, M[N.mux_x + x]);
+    t(8); io.vicWrite(r + 1, P.rb(N.mux_obj_y));
+  };
+  const less = a => (M[a] = P.rb(a) - 1) & 0x80;  // one less: past 0?
+  const toBottom = () => { t(9); vic(0x12, 0xF7); vector(0xF720); };
+  P.mux_first_six = () => {
+    for (;;) {
+      const x = M[N.mux_order + P.rb(N.mux_next)];
+      M[N.mux_obj_y] = M[N.mux_y + x];
+      const y = P.rb(N.mux_sprite);
+      place(x, y, N.mux_first_ptr_page);
+      t(12);
+      if (less(N.mux_next)) break;
+      if (less(N.mux_sprite)) {
+        M[N.mux_sprite] = 5;
+        const line = (M[N.mux_y + M[N.mux_order + P.rb(N.mux_next)]] - 0x0E) & 255;
+        t(22);
+        if (line >= 0xF0) break;
+        vic(0x12, line); t(6);
+        return;
+      }
+    }
+    M[N.mux_sprite] = 5; M[N.mux_next] = 0x0B;
+    toBottom(); t(6);
+  };
+  // the sprites the chip has finished with placed again further down, until the next is too far off
+  P.irq_mux = () => {
+    const flags = io.irqFlags ? io.irqFlags() : undefined;
+    let c = flags === undefined ? 1 : flags & 1;   // the first subtraction borrows what the code interrupted left
+    t(24); vic(0x19, 0xFF);
+    for (;;) {
+      const x = M[N.mux_order + P.rb(N.mux_next)];
+      const top = M[N.mux_obj_y] = M[N.mux_y + x];
+      let a = (top - 0x0E - (1 - c)) & 255;
+      t(20);
+      if (a >= io.vicRead(0x12)) {
+        a = (a + 2) & 255;
+        t(10);
+        if (a < io.vicRead(0x12)) { t(6); io.vicWrite(0x12, (io.vicRead(0x12) + 1) & 255); t(22); return; }
+        if (a >= 0xF0) break;
+        vic(0x12, a); t(22);
+        return;
+      }
+      place(x, P.rb(N.mux_sprite), N.mux_ptr_page);
+      c = 0;
+      t(12);
+      if (less(N.mux_next)) break;
+      if (less(N.mux_sprite)) M[N.mux_sprite] = 5;
+    }
+    M[N.mux_sprite] = 5; M[N.mux_next] = 0x0B;
+    t(16);
+    if (P.rb(N.irq_vector) !== 0x20) toBottom();
+    t(22);
+  };
+
+  // ---- the objects in order down the screen: an insertion sort, the order kept from frame to frame
+  P.mux_sort = () => {
+    M[N.sort_moves] = 0;
+    t(14);
+    for (let x = 1; x < 12; x++) {
+      const y = M[N.obj_order + x], last = M[N.obj_order + x - 1];
+      t(26);
+      if (M[N.obj_y + last] >= M[N.obj_y + y]) continue;
+      const a = M[N.obj_y + y];
+      M[N.sort_obj] = y; M[N.sort_from] = x;
+      let k = x - 1;
+      while (--k >= 0 && a > M[N.obj_y + M[N.obj_order + k]]) t(20);
+      k++;
+      M[N.sort_moves]++; M[N.sort_to] = k;
+      for (let i = x; i !== k; i--) { M[N.obj_order + i] = M[N.obj_order + i - 1]; t(17); }
+      M[N.obj_order + k] = y;
+      t(50);
+    }
+    t(6);
+  };
+  P.mux_count_active = () => {
+    let y = 0x0B;
+    while (y >= 0 && !M[N.obj_y + M[N.obj_order + y]]) { y--; t(15); }
+    M[N.mux_next] = Math.max(0, y);
+    t(28);
+  };
+  P.mux_copy_tables = () => {
+    for (let x = 0x0B; x >= 0; x--) {
+      M[N.mux_y + x] = M[N.obj_y + x]; M[N.mux_x + x] = M[N.obj_x + x]; M[N.mux_order + x] = M[N.obj_order + x];
+      t(32);
+    }
+    t(13);
+  };
+  P.mux_init = () => {
+    for (let y = 0x0B; y >= 0; y--) { M[N.obj_order + y] = y; io.vicWrite(y, 0); }
+    P.mux_sort(); P.mux_copy_tables(); P.mux_count_active();
+  };
+
+  // ---- the timer's
+  P.nmi_frame_end = () => {
+    t(12); io.cia2Read(13);                         // the serial port's bit, never seen set
+    t(12); t(12); P.setWord(N.nmi_vector, 0xF855);
+    cia2(7, 0x09); cia2(15, 0x19);
+    t(6); M[N.nmi_phase] = 0; t(22);
+  };
+  P.nmi_frame_a = () => {
+    t(12); io.cia2Read(13);
+    t(20);
+    if (!M[N.nmi_phase]) {
+      cia2(6, 0xF8); cia2(7, 0x24); cia2(15, 0x19);
+      M[N.nmi_phase] = 1;
+      t(12); P.sound_tick(); t(25);
+      return;
+    }
+    t(9); M[N.frame_ticks]++;
+    t(8);
+    if (M[N.tune_hold]) {
+      t(12);
+      if (M[N.tune_hold_kind] !== 2) M[N.tune_hold]--;
+      else if (!P.busy()) M[N.tune_hold] = 0;
+    }
+    t(4);
+    for (let r = 0x0A; r >= 0; r -= 2) { t(8); io.vicWrite(5 + r, 0); }
+    t(10);
+    if (P.rb(N.irq_vector) === 0xEE) {                 // the multiplexer had not finished: it ends here
+      t(12); P.setWord(N.irq_vector, 0xF720);
+      M[N.mux_next] = 0x0B;
+      t(11); io.vicWrite(0x12, (io.vicRead(0x12) + 1) & 255);
+    }
+    t(12); P.setWord(N.nmi_vector, 0xF903);
+    t(6);
+    if (!M[N.drum_mode]) { t(6); P.sound_tick(); }
+    t(28);
+  };
+  P.nmi_timer_init = () => {
+    io.cia2Write(6, 0xA8); io.cia2Write(7, 0x0C); io.cia2Write(13, 0x7F); io.cia2Read(13); io.cia2Write(13, 0x8A);
+    P.store(N.nmi_vector, 0x03); P.store(N.nmi_vector + 1, 0xF9);
+  };
+  P.irq_init = () => {
+    P.sei();
+    P.store(N.irq_vector, 0x20); P.store(N.irq_vector + 1, 0xF7);
+    io.vicWrite(0x1A, 1); io.ciaWrite(13, 1); io.ciaRead(13);
+    M[1] = 0x35;
+    P.store(N.mux_sprite, 5);
+    io.vicWrite(0x12, 0xF9);
+  };
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-screen.js */
+// What is drawn on the screen once a round or a life: the playfield's background, its walls and its
+// bricks, the panel on the right with its numbers, and Doh's round.
+(function (root) {
+'use strict';
+const N = root.ArkanoidNames;
+root.ArkanoidGroups.screen = function (P) {
+  const M = P.M, io = P.io;
+  const round = () => M[N.round_p1 + M[N.current_player]];
+  P.round = round;
+  const colPage = hi => (hi & 3) + 0xD8;             // the page of colour RAM beside a screen page
+
+  P.draw_playfield_background = () => {
+    const from = round() & 2 ? N.tiles_set_b : N.tiles_set_a;
+    M.copyWithin(N.charset_tiles, from, from + 0x200);
+    M[N.row_counter] = 1; M[N.pattern_phase] = 4;
+    P.setWord(N.scr_ptr, 0xC000);
+    const kind = round() & 3;
+    M[N.bg_colour] = M[N.background_colour_by_round + kind]; M[N.bg_char_base] = M[N.background_char_base_by_round + kind];
+    for (;;) {
+      const p = P.word(N.scr_ptr) + 40;
+      P.setWord(N.scr_ptr, p); M[N.col_ptr] = p; M[N.col_ptr_hi] = colPage(p >> 8);
+      for (let y = 0x1A, x = 1; y; y--, x = x - 1 & 3) {
+        M[p + y] = x + M[N.bg_char_base] + M[N.pattern_phase];
+        P.setColour(N.col_ptr, y, M[N.bg_colour]);
+      }
+      if (++M[N.row_counter] >= 0x19) break;
+      M[N.pattern_phase] = (M[N.row_counter] & 3) << 2;
+    }
+    const a = M[N.enemy_anim_start + kind];
+    M[N.enemy_anim] = a; M[N.enemy_anim_1] = a; M[N.enemy_anim_2] = a;
+    io.vicWrite(0x22, 0x0C);
+  };
+  P.draw_walls = () => {
+    M[N.row_counter] = 0; M[N.anim_tick] = 4;
+    M[N.scr_ptr] = 0x28; M[N.col_ptr] = 0x28; M[N.scr_ptr_hi] = 0xC0; M[N.col_ptr_hi] = 0xD8;
+    for (let y = 0x1B; y >= 0; y--) { M[0xC000 + y] = M[N.top_wall_row + y]; M[0xC028 + y] |= 0x10; P.col(0xD800 + y, 0x0E); }
+    for (;;) {
+      const p = P.word(N.scr_ptr), k = M[N.anim_tick] + 0xF1;
+      M[p] = k; P.setColour(N.col_ptr, 0, 0x0E);
+      M[p + 1] |= 0x10;
+      M[p + 0x1B] = k + 5; P.setColour(N.col_ptr, 0x1B, 0x0E);
+      if (++M[N.row_counter] >= 0x18) break;
+      M[N.anim_tick] = (M[N.anim_tick] + 1) % 5;
+      M[N.scr_ptr] = p + 40; M[N.col_ptr] = p + 40;
+      if ((p & 255) + 40 > 255) { M[N.col_ptr_hi]++; M[N.scr_ptr_hi]++; }
+    }
+    P.exit_gate_close();
+    M[N.exit_cells] = 0xE8; M[0xC3B3] = 0xE9; M[0xC3DB] = 0xEA;
+  };
+  P.exit_gate_close = () => {
+    for (let y = 0x18; y >= 0; y--) M[N.chars_exit + y] = M[N.chars_wall_right + y];
+    for (const a of [0xDB8B, 0xDBB3, 0xDBDB]) P.col(a, 0x0E);
+  };
+
+  // ---- the bricks
+  P.draw_round_wall = () => {
+    P.draw_round_numbers();
+    const r = round(), at = r * 160;
+    M[N.bricks_left] = 0; M[N.metal_count] = 0;
+    P.setWord(N.bits_lo, r << 7);
+    P.setWord(N.src_ptr, N.round_01_bricks + at);
+    P.draw_wall();
+  };
+  P.rebuild_wall_from_buffer = () => {
+    const y = M[N.current_player];
+    M[N.src_ptr] = M[N.wall_buffer_lo + y]; M[N.src_ptr_hi] = M[N.wall_buffer_hi + y];
+    M[N.metal_count] = 0; M[N.bricks_left] = 0;
+    P.draw_wall();
+  };
+  // 16 rows of a map: two bytes of a bit a column, then a nibble of type a column
+  P.draw_wall = () => {
+    M[N.col_ptr] = 0x29; M[N.scr_ptr] = 0x29; M[N.scr_ptr_hi] = 0xC0; M[N.col_ptr_hi] = 0xD8;
+    const map = P.word(N.src_ptr);
+    let s = 0;
+    while (s < 0xA0) {
+      let bits = M[map + s] << 8 | M[map + s + 1];
+      s += 2;
+      for (let x = 0; x < 16; x += 2, s++) { M[N.row_nibbles + x] = M[map + s] >> 4; M[N.row_nibbles + x + 1] = M[map + s] & 15; }
+      M[N.save_y] = s;
+      const p = P.word(N.scr_ptr);
+      for (let x = 0; x < 14; x++) {
+        const y = 2 * x, there = bits & 0x8000;
+        bits = bits << 1 & 0xFFFF;
+        M[N.row_bits_lo] = bits; M[N.row_bits_hi] = bits >> 8;
+        if (!there) continue;
+        const type = M[N.row_nibbles + x];
+        if (type < 8) {
+          M[N.bricks_left]++;
+          P.setColour(N.col_ptr, y + 1, type | 8); P.setColour(N.col_ptr, y, type | 8);
+          M[p + y] = 0x80; M[p + y + 1] = 0x81;
+        } else metal(p, y, x, type);
+        // its shadow, on the cell under its right half and on the next one's when that is no brick
+        M[p + y + 41] |= 0x10;
+        if (!(M[p + y + 42] & 0x80)) M[p + y + 42] |= 0x10;
+      }
+      M[N.scr_ptr] = p + 40; M[N.col_ptr] = p + 40;
+      if ((p & 255) + 40 > 255) { M[N.scr_ptr_hi]++; M[N.col_ptr_hi]++; }
+    }
+  };
+  function metal(p, y, x, type) {
+    P.setColour(N.col_ptr, y + 1, 9); P.setColour(N.col_ptr, y, 9);
+    const silver = (type & 3) === 1, c = silver ? 0x85 : 0x8D;
+    M[p + y] = c; M[p + y + 1] = c + 4;
+    M[N.x_save] = x;
+    const k = M[N.metal_count] + 1;
+    if (silver) M[N.bricks_left]++;
+    M[N.metal_hits + k] = silver ? M[N.silver_hits_by_round + round()] + 1 : 0x80;
+    M[N.metal_state + k] = 0x80;
+    M[N.metal_count] = k;
+    P.setWord(N.metal_pos + 2 * k, p + y);
+  }
+  // the current player's wall as it stands on the screen, into that player's buffer
+  P.save_wall_of_player = () => {
+    M[N.row_counter] = 1;
+    const y = M[N.current_player];
+    M[N.src_ptr] = M[N.wall_buffer_lo + y]; M[N.src_ptr_hi] = M[N.wall_buffer_hi + y];
+    do {
+      const p = P.word(N.screen_row_addresses + 2 * M[N.row_counter]) + 1, to = P.word(N.src_ptr);
+      P.setWord(N.scr_ptr, p); M[N.col_ptr] = p; M[N.col_ptr_hi] = colPage(p >> 8);
+      let bits = 0;
+      for (let k = 0; k < 0x1A; k += 2) bits = bits << 1 | (M[p + k] & 0x80 ? 1 : 0);
+      bits = bits << 3 & 0xFFFF;
+      P.setWord(N.bits_lo, bits);
+      M[to] = bits >> 8; M[to + 1] = bits;
+      for (let x = 0; x < 13; x++) {
+        const c = P.colour(N.col_ptr, 2 * x), s = M[p + 2 * x];
+        M[N.row_nibbles + x] = c !== 9 ? c & 7 : s < 0x82 ? 1 : s < 0x86 ? 9 : 0x0A;
+      }
+      for (let x = 0; x < 16; x += 2) M[to + 2 + x / 2] = M[N.row_nibbles + x] << 4 | M[N.row_nibbles + x + 1];
+      P.setWord(N.src_ptr, to + 10);
+    } while (++M[N.row_counter] < 0x11);
+  };
+
+  // ---- the panel
+  P.draw_side_panel = () => {
+    let from = 0x7800, to = 0xC01C;
+    for (let row = 0x18; row >= 0; row--) {
+      P.setWord(N.scr_ptr, from); P.setWord(N.col_ptr, to); M[N.src_ptr] = to; M[N.src_ptr_hi] = colPage(to >> 8);
+      for (let y = 0x0C; y >= 0; y--) { M[to + y] = M[from + y]; P.setColour(N.src_ptr, y, 0x0E); }
+      from += 13; to += 40;
+    }
+    for (let y = 0x0A; y >= 0; y--) { P.col(0xD81C + y, 2); P.col(0xD844 + y, 1); P.col(0xD894 + y, 1); }
+    for (let y = 8; y >= 0; y--) for (const a of [0xD8BE, 0xD95E, 0xD986, 0xD9AE, 0xD9D6, 0xDAC6, 0xDAEE, 0xDB16, 0xDB3E]) P.col(a + y, 1);
+    P.col(0xD89F, 1);
+    P.draw_lives(); P.draw_round_numbers(); P.update_scores_display();
+  };
+  P.draw_round_numbers = () => {
+    for (const [a, to] of [[N.round_p1, 0xC1DD], [N.round_p2, 0xC345]]) { const n = M[a] + 1; M[to + 1] = n % 10 + 0x30; M[to] = Math.floor(n / 10) + 0x30; }
+  };
+  P.draw_lives = () => {
+    for (const [a, to] of [[N.lives_p1, 0xC1B5], [N.lives_p2, 0xC31D]]) {
+      const v = M[a], tens = v >> 4;
+      M[to] = tens === 0 || tens === 9 ? 0x1C : tens | 0x30;
+      M[to + 1] = v === 0x99 ? 0x1C : v & 15 | 0x30;
+    }
+  };
+  // three BCD bytes at a, as six digits
+  const digits = (a, to) => { for (let x = 2; x >= 0; x--) { M[to++] = (M[a + x] >> 4) + 0x30; M[to++] = (M[a + x] & 15) + 0x30; } };
+  P.update_scores_display = () => {
+    P.check_extra_life();
+    const mine = N.score_p1 + (M[N.current_player] ? 3 : 0);
+    M[N.index_save] = mine - N.score_p1 + 2;
+    let x = 2;
+    while (x >= 0 && M[mine + x] === M[N.high_score + x]) x--;
+    if (x < 0 || M[mine + x] > M[N.high_score + x]) for (let k = 2; k >= 0; k--) M[N.high_score + k] = M[mine + k];
+    digits(N.high_score, N.hiscore_digits); digits(N.score_p1, N.p1_score_digits); digits(N.score_p2, N.p2_score_digits);
+    // the marker over the current player's box flashes
+    const f = P.rb(N.frame_counter) & 8;
+    if (f === M[N.blink_phase]) return;
+    M[N.blink_phase] = f;
+    const [on, off] = M[N.current_player] ? [0xDA57, 0xD8EF] : [0xD8EF, 0xDA57];
+    P.col(on, io.colourRead(on - 0xD800) ^ 7); P.col(off, 0x0E);
+  };
+  P.add_score = () => {
+    const at = N.score_p1 + (M[N.current_player] ? 3 : 0);
+    let c = 0;
+    for (let k = 0; k < 3; k++) { [M[at + k], c] = P.bcdAdd(M[N.points_pending + k], M[at + k], c); M[N.points_pending + k] = 0; }
+  };
+  P.check_extra_life = () => {
+    const p = M[N.current_player], s = N.score_p1 + (p ? 3 : 0), e = N.extra_life_p1 + (p ? 3 : 0);
+    for (let k = 2; k >= 0; k--) { if (M[s + k] < M[e + k]) return; if (M[s + k] > M[e + k]) break; }
+    let c;
+    [M[e + 1], c] = P.bcdAdd(0x20, M[e + 1], 0);
+    [M[e + 2], c] = P.bcdAdd(M[e + 2], 0, c);
+    const [lives] = P.bcdAdd(M[N.lives_p1 + p], 1, 0);
+    if (lives >= 0x88) return;
+    M[N.lives_p1 + p] = lives;
+    P.store(N.tune_hold, 0x28); M[N.tune_hold_kind] = 2;
+    P.music_start_tune(0x2F);
+    P.draw_lives();
+  };
+
+  // ---- round 33
+  P.doh_setup = () => {
+    M.copyWithin(N.charset_tiles, N.tiles_round33, N.tiles_round33 + 0x200);
+    M.copyWithin(N.charset_upper, N.glyphs_80_9f, N.glyphs_80_9f + 0x400);
+    let from = 0x7B90, to = 0xC029;
+    for (let row = 0x17; row >= 0; row--) {
+      P.setWord(N.scr_ptr, from); P.setWord(N.col_ptr, to); M[N.src_ptr] = to; M[N.src_ptr_hi] = colPage(to >> 8);
+      for (let y = 0x19; y >= 0; y--) { M[to + y] = M[from + y]; P.setColour(N.src_ptr, y, 0x0E); }
+      from += 26; to += 40;
+    }
+    io.vicWrite(0x22, 0x0F);
+  };
+  P.doh_flash = () => {
+    if (!M[N.doh_flash_count]) return;
+    if (!(M[N.doh_flash_count] & 0x80)) M[N.doh_flash_count] = 0x80;
+    const x = (M[N.doh_flash_count] & 7) >> 1, c = M[N.doh_flash_colours + x];
+    for (let row = 0; row < 10; row++) for (let y = 0; y < 6; y++) P.col(0xD8D3 + 40 * row + y, c);
+    M[N.doh_flash_count]++;
+    if (x === 3) M[N.doh_flash_count] = 0;
+  };
+  P.doh_mouth = () => {
+    if (M[N.doh_mouth_timer] < 4) { M[N.doh_mouth_timer]++; return; }
+    M[N.doh_mouth_timer] = 0;
+    let y = M[N.doh_mouth_frame] + 1 & 255;
+    for (;;) {
+      const c = M[N.doh_mouth_chars + y];
+      if (c) { M[0xC19D] = c; M[0xC19E] = c + 1; M[0xC1C5] = c + 2; M[0xC1C6] = c + 3; M[N.doh_mouth_frame] = y; return; }
+      // the end of the list: a shot from the first slot free, and round again
+      y = 0;
+      for (let x = 2; x >= 0; x--) {
+        if (M[N.enemy_state + x]) continue;
+        M[N.enemy_x + x] = 0x7E; M[N.enemy_y + x] = 0x7B; M[N.enemy_state + x] = 1;
+        M[N.enemy_anim + x] = M[N.doh_shot_anim + x]; M[N.slot_shape_8 + x] = 0x60; M[N.enemy_anim_delay + x] = 2;
+        P.aim_at_vaus(x);
+        break;
+      }
+    }
+  };
+  P.move_doh_shots = () => {
+    const a = M[N.doh_shot_acc] + 0xA1;
+    M[N.doh_shot_acc] = a;
+    if (a < 256) return;
+    for (let x = 2; x >= 0; x--) { if (M[N.enemy_state + x]) P.move_object(x); P.animate_object(x); }
+  };
+  // Doh dissolves: every seventh frame a few more bits cleared from the characters of its face,
+  // until the sound of it ends
+  P.doh_dissolve = function* () {
+    for (let row = 0; row < 10; row++) for (let y = 0; y < 6; y++) M[N.ending_chars + 6 * row + y] = M[0xC0D3 + 40 * row + y];
+    do {
+      for (let x = 6; x >= 0; x--) yield* P.wait_tick();
+      for (let x = 0x3C; x >= 0; x--) {
+        const c = 0xC800 + 8 * M[N.ending_chars + x];
+        P.setWord(N.src_ptr, c);
+        for (let y = 7; y >= 0; y--) if (M[N.dissolve_rows + y]) M[c + y] &= M[N.dissolve_masks + y];
+      }
+      const turn = (a, n) => { const last = M[a + n]; M.copyWithin(a + 1, a, a + n); M[a] = last; };
+      turn(N.dissolve_masks, 10); turn(N.dissolve_rows, 8);
+    } while (P.sound_busy());
+  };
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-sound.js */
+// Martin Galway's sound driver ($2615-$3429). Three voices, each with a sequencer that reads the
+// tune (seq0_tick ...), an instrument it loads, and the effects that run a note on: its gate, its
+// pulse width and its pitch (fx0_tick ...). The game has the code three times over, once a voice;
+// here a voice is a set of addresses, V, and the routines take it. filter_tick sweeps the filter.
+(function (root) {
+'use strict';
+const N = root.ArkanoidNames;
+root.ArkanoidGroups.sound = function (P) {
+  const M = P.M, io = P.io, t = P.tick;
+  const sid = (r, v) => { t(6); io.sidWrite(r, v); };
+  // ins: the instrument (29 bytes), st: the state (35), ptr: the sequence, wait: ticks to its next
+  // note, idx: the stack's index, lo, hi, rep: the stack, tr: the transpose, pw and freq: the running
+  // pulse width and pitch, vec: the command vectors, d2 and f0: the operands commands $D2 and $F0 write
+  const V = [0, 1, 2].map(v => ({ v, sid: 7 * v, ins: [N.v1_instr, N.v2_instr, N.v3_instr][v], st: [N.v1_state, N.v2_state, N.v3_state][v],
+    playing: N.v1_playing + v, ptr: N.v1_seq_ptr + 2 * v, wait: N.v1_note_wait + v, idx: N.v1_stack_index + v, tr: N.v1_transpose + v,
+    lo: [N.v1_stack_lo, N.v2_stack_lo, N.v3_stack_lo][v], hi: [N.v1_stack_hi, N.v2_stack_hi, N.v3_stack_hi][v], rep: [N.v1_repeat, N.v2_repeat, N.v3_repeat][v],
+    pw: N.v1_pw + 2 * v, freq: N.v1_freq + 2 * v, op: [0x2C3B, 0x2D92, 0x2EEB][v], vec: [0x00, 0x32, 0x64][v],
+    d2: [0x2876, 0x2976, 0x2AA9][v], f0: [0x28AB, 0x29AB, 0x2ADE][v] }));
+  // offsets into the state
+  const S = { step1: 0, step3: 4, step4: 6, plen: 8, plen3: 10, plen4: 11, pdelay: 12, pmode: 13, wlen: 14, wdelay: 16, wmode: 17, wstep: 18,
+    pw: 22, note: 24, ctrl: 26, gate: 27, life: 28, pcount: 29, wcount: 33 };
+  const busy = rd => rd(N.v1_playing) | rd(N.v2_playing) | rd(N.v3_playing) | rd(N.v1_life_timer) | rd(N.v2_life_timer) | rd(N.v3_life_timer);
+  // non-zero while anything sounds: read once by the main program, and turn by turn by an interrupt
+  // or a loop that waits (busy)
+  P.sound_busy = () => busy(P.rb);
+  P.busy = () => busy(a => M[a]);
+
+  P.sound_reset = () => {
+    for (let r = 0x16; r >= 0; r--) { t(4); sid(r, 8); t(2); sid(r, 0); }
+    for (const a of [N.v1_life_timer, N.v2_life_timer, N.v3_life_timer, N.filter_mode, N.v1_playing, N.v2_playing, N.v3_playing]) P.store(a, 0);
+    P.store(N.filter_voice, 0xFF);
+    t(40); sid(0x17, 0xF0); P.store(N.sample_filter_bits, 0x0F); t(6); sid(0x18, 0x0F);
+  };
+  // tune n of the table is y = 7n + 5
+  P.music_start_tune = y => {
+    const head = M[N.tune_table + 1 + y], tempo = head & 15;
+    M[N.tune_header] = head; M[0x2686] = tempo;
+    M[N.voice_tmp] = 2; M[N.pair_tmp] = 4;
+    y--;
+    for (let v = 2; v >= 0; v--, y -= 2) {
+      const lo = M[N.tune_table + y], hi = M[N.tune_table + 1 + y], w = V[v];
+      if (lo | hi) {
+        P.store(w.ptr, lo); P.store(w.ptr + 1, hi);
+        P.store(N.sfx_ptr, y);
+        P.store(w.tr, 0); P.store(w.ins + 13, 0); P.store(w.ins + 17, 0);
+        P.store(w.idx, 7); P.store(w.wait, 1); P.store(w.playing, 1);
+        t(80);
+      }
+      M[N.pair_tmp] -= 2; M[N.voice_tmp]--;
+      t(40);
+    }
+    // the first length is under the tempo's own nibble times 1 to 32
+    let a = 0;
+    for (let x = 0; x < 32; x++) { a = (a + tempo) & 255; M[N.note_lengths + x] = a; t(14); }
+  };
+  // one voice of a sound effect: 31 bytes at a, on voice x, whatever that voice was playing
+  P.sound_effect_start = (x, a) => {
+    const w = V[x], p = k => M[(a + k) & 0xFFFF], r = M[N.sfx_sid_offset + x];
+    P.store(N.sfx_ptr, a); P.store(N.sfx_ptr_hi, a >> 8);
+    M[N.voice_tmp] = x;
+    t(20); sid(0x17, 0); t(2); sid(0x18, 0x0F);
+    M[0x2755] = r;
+    t(14); io.sidWrite(2 + r, 8);
+    t(4);
+    for (let k = 4; k >= 0; k--) { t(10); io.sidWrite(r + k, p(0x16 + k)); t(4); }
+    t(14); io.sidWrite(r - 2, p(0x1D)); t(12); io.sidWrite(r - 1, p(0x1E));
+    const s = w.st, set = (k, v) => P.store(s + k, v);
+    set(0x19, p(0x1E)); set(0x18, p(0x1D)); set(0x1C, p(0x1C)); set(0x1B, p(0x1B)); set(0x1A, p(0x18));
+    t(90);
+    for (let k = 0x17; k >= 0; k--) { set(k, p(k)); t(17); }
+    if (x === 0) { if (M[s + S.wmode]) pulseRestart(w); freqRestart(w); } else {
+      if (M[s + S.wmode]) pulseRestart(w);
+      if (M[s + S.pmode]) freqRestart(w);
+    }
+    t(20);
+  };
+  // the three voices of an effect lie one after the other
+  P.effect = a => { for (let x = 0; x < 3; x++) { t(12); P.sound_effect_start(x, a + 31 * x); } };
+
+  // ---- the running pulse width and pitch, started again or gone round once more
+  function pulseReload(w) {
+    P.store(w.st + S.wcount, M[w.st + S.wlen]); P.store(w.st + S.wcount + 1, M[w.st + S.wlen + 1]); t(34);
+  }
+  function pulseRestart(w) {
+    P.store(w.pw, M[w.st + S.pw]); P.store(w.pw + 1, M[w.st + S.pw + 1]); t(14); pulseReload(w);
+  }
+  function freqReload(w) { for (let k = 3; k >= 0; k--) P.store(w.st + S.pcount + k, M[w.st + S.plen + k]); t(44); }
+  function freqRestart(w) {
+    P.store(w.freq, M[w.st + S.note]); P.store(w.freq + 1, M[w.st + S.note + 1]); t(14); freqReload(w);
+  }
+
+  // ---- a tick: twice a frame in play, once on the title
+  P.sound_tick = () => {
+    P.cli(); t(8);
+    if (M[N.drum_mode] & 0x80) { t(6); P.drum_script_step(); }
+    t(42);
+    P.filter_tick(); P.seq0_tick(); P.seq1_tick(); P.seq2_tick(); P.fx0_tick(); P.fx1_tick(); P.fx2_tick();
+    t(6);
+  };
+  P.seq0_tick = () => sequence(V[0]);
+  P.seq1_tick = () => sequence(V[1]);
+  P.seq2_tick = () => sequence(V[2]);
+  P.fx0_tick = () => effects(V[0]);
+  P.fx1_tick = () => effects(V[1]);
+  P.fx2_tick = () => effects(V[2]);
+
+  function sequence(w) {
+    t(12);
+    if (!M[w.playing]) return;
+    t(8);
+    if (--M[w.wait]) return;
+    for (;;) {
+      const p = P.word(w.ptr), b = M[p];
+      t(12);
+      if (b < 0xC0) { note(w, b); return; }
+      M[w.op] = b - 0xC0 + w.vec;
+      t(18);
+      const n = command(w, b, k => M[(p + k) & 0xFFFF]);
+      if (n < 0) return;
+      if (n) P.setWord(w.ptr, p + n);
+      t(18);
     }
   }
-  return {scr,col,bricks};
+  const push = (w, back) => {
+    const x = M[w.idx], p = P.word(w.ptr) + back;
+    M[(w.lo + x) & 255] = p; M[(w.hi + x) & 255] = p >> 8;
+    M[w.idx]--;
+    return x;
+  };
+  // A command of a sequence, g(k) its k-th byte: returns the bytes to go on by, 0 when it has set
+  // the pointer itself, or -1 when the voice has ended
+  function command(w, b, g) {
+    const v = w.v, st = w.st, ins = w.ins, to = P.word(w.ptr), src = k => g(k) | g(k + 1) << 8;
+    t(40);
+    switch (b) {
+      case 0xC0: {                                 // return, or the end of the voice
+        const x = M[w.idx];
+        if (x === 7) { M[w.playing]--; return -1; }
+        M[w.idx]++;
+        P.setWord(w.ptr, M[w.lo + 1 + x] | M[w.hi + 1 + x] << 8);
+        return 0;
+      }
+      case 0xC2: push(w, 3); P.setWord(w.ptr, src(1)); return 0;          // call
+      case 0xC4: P.setWord(w.ptr, src(1)); return 0;                      // jump
+      case 0xC6: if (v === 1) break; M[w.tr] = g(1); push(w, 4); P.setWord(w.ptr, src(2)); return 0;   // transpose and call
+      case 0xCA: M[ins + g(1)] = g(2); return 3;
+      case 0xCC: M[(w.rep + push(w, 2)) & 255] = g(1); return 2;          // repeat
+      case 0xCE: {                                 // and its end
+        const x = M[w.idx];
+        if (--M[(w.rep + 1 + x) & 255]) { P.setWord(w.ptr, M[w.lo + 1 + x] | M[w.hi + 1 + x] << 8); return 0; }
+        M[w.idx]++;
+        return 1;
+      }
+      case 0xD2: M[w.d2] = g(2); M[w.d2 + 1] = g(3); for (let k = g(1); k >= 0; k--) { M[ins + k] = M[src(2) + k]; t(14); } return 4;   // load an instrument
+      case 0xD4: P.setWord(N.cmd_ptr, src(1)); for (let k = 4; k >= 0; k--) M[ins + 24 + k] = M[src(1) + k]; t(80); return 3;           // its envelope
+      case 0xD6: M[st + g(1)] = g(2); return 3;
+      case 0xD8: if (v !== 2) break; P.setWord(N.cmd_ptr, src(1)); native(src(1)); return 3;
+      case 0xDC: if (v === 0) break; M[ins + g(1)] = g(2); M[ins + 1 + g(1)] = g(3); return 4;
+      case 0xDE: M[st + g(1)] = g(2); M[st + 1 + g(1)] = g(3); return 4;
+      case 0xE0: if (v !== 2) break; sid(0x17, 0xF4); M[N.filter_voice] = 2; sid(0x18, 0x1F); return 1;                               // the filter on
+      case 0xE2: if (v !== 2) break; M[0x2A8E] = g(1); M[0x2A8F] = g(2); for (let k = 15; k >= 0; k--) M[N.filter_preset + k] = M[src(1) + k]; t(220); return 3;
+      case 0xF0: M[w.f0] = g(1); M[w.f0 + 1] = g(2); for (let k = 13; k >= 0; k--) M[ins + k] = M[src(1) + k]; t(196); return 3;       // a pitch program
+    }
+    throw new Error('no command $' + b.toString(16) + ' for voice ' + v + ' at $' + to.toString(16));
+  }
+  // the title tune's two calls of code of its own
+  function native(a) {
+    if (a === N.title_filter_bit_on) { M[N.sample_filter_bits] = 0x10; return; }
+    if (a === N.title_filter_bits_off) { M[N.sample_filter_bits] = 0; sid(0x17, 0); M[N.filter_voice] = 0; return; }
+    throw new Error('no code at $' + a.toString(16));
+  }
+  function note(w, b) {
+    const { v, ins, st } = w;
+    M[N.note_byte] = b;
+    let n = b >= 0x60 ? b - 0x60 : b;
+    t(16);
+    if (n !== 0x5F) {
+      if (!(v === 2 && n === 0x50)) n = (n + M[w.tr]) & 255;
+      t(8); sid(w.sid + 4, 8);
+      t(6);
+      if (M[N.filter_voice] === v) { M[N.cmd_ptr] = n; P.filter_start(); }
+      const lo = M[N.freq_lo + n], hi = M[N.freq_hi + n], pwLo = M[ins + 22], pwHi = M[ins + 23];
+      M[st + S.note] = lo; M[st + S.note + 1] = hi;
+      t(16); sid(w.sid, lo); sid(w.sid + 1, hi);
+      t(8); sid(w.sid + 2, pwLo); sid(w.sid + 3, pwHi);
+      sid(w.sid + 5, M[ins + 25]); sid(w.sid + 6, M[ins + 26]);
+      M[st + S.ctrl] = M[ins + 24];
+      t(8); sid(w.sid + 4, M[ins + 24] & 0xF7);
+      t(12);
+      if ((M[st + S.wmode] = M[ins + 17])) {
+        M[st + S.pw] = pwLo; M[st + S.pw + 1] = pwHi; M[w.pw] = pwLo; M[w.pw + 1] = pwHi;
+        for (let k = 0; k < 4; k++) M[st + S.wstep + k] = M[ins + 18 + k];
+        M[st + S.wdelay] = M[ins + 16];
+        for (let k = 0; k < 2; k++) M[st + S.wlen + k] = M[st + S.wcount + k] = M[ins + 14 + k];
+        t(82);
+      }
+      t(12);
+      const mode = M[st + S.pmode] = M[ins + 13];
+      if (mode) {
+        for (let k = 0; k <= 12; k++) M[st + k] = M[ins + k];
+        t(106);
+        // the arpeggio (mode bit 3) keeps the note in place of the third length
+        const third = mode & 8 ? (b >= 0x60 ? b - 0x5F + M[w.tr] + 1 : b + M[w.tr]) & 255 : 0;
+        if (mode & 8) M[st + S.plen3] = third;
+        if (!third) freqRestart(w);
+      }
+      M[st + S.gate] = M[ins + 27]; M[st + S.life] = M[ins + 28];
+      t(16);
+    }
+    const len = M[(P.word(w.ptr) + 1) & 0xFFFF];
+    M[w.wait] = b >= 0x60 ? len : M[N.pair_tmp + len];
+    P.setWord(w.ptr, P.word(w.ptr) + 2);
+    t(40);
+  }
+
+  const add = (w, x, k) => (x + (M[w.st + k] | M[w.st + k + 1] << 8)) & 0xFFFF;
+  function effects(w) {
+    const { v, st } = w;
+    t(14);
+    if (!M[st + S.life]) return;
+    // the gate: let go after its time, the voice silenced after its life
+    let gate = true;
+    t(14);
+    if (M[st + S.ctrl] & 8) {
+      if (M[w.wait] >= M[st + S.gate]) gate = false; else {
+        M[st + S.gate] = 0; M[st + S.ctrl] &= 0xF6;
+        if (M[st + S.ctrl]) { sid(w.sid + 4, M[st + S.ctrl]); gate = false; }
+      }
+    }
+    if (gate) {
+      t(12);
+      if (M[st + S.gate]) {
+        if (M[st + S.gate] !== 0xFF && --M[st + S.gate] === 0) sid(w.sid + 4, M[st + S.ctrl] & 0xF6);
+      } else if (M[st + S.life] !== 0xFF && --M[st + S.life] === 0) {
+        for (let r = 6; r >= 0; r--) { t(4); sid(w.sid + r, 0); }
+        if (M[N.filter_voice] === v) M[N.filter_mode] = 0;
+        return;
+      }
+    }
+    const silent = v === 2 && !(M[w.freq] | M[w.freq + 1]);
+    t(8);
+    // the pulse width: two steps by turns, each for its count of ticks
+    if (M[st + S.wmode] && !silent) {
+      t(8);
+      if (M[st + S.wdelay]) M[st + S.wdelay]--; else {
+        let x;
+        for (;;) {
+          x = P.word(w.pw);
+          t(22);
+          if (M[st + S.wcount]) { M[st + S.wcount]--; x = add(w, x, S.wstep); t(24); break; }
+          t(6);
+          if (M[st + S.wcount + 1]) { M[st + S.wcount + 1]--; x = add(w, x, S.wstep + 2); t(24); break; }
+          const m = M[st + S.wmode] & 0x81;
+          if (!m) break;
+          if (m & 0x80) pulseRestart(w); else pulseReload(w);
+        }
+        P.setWord(w.pw, x);
+        t(4); sid(w.sid + 2, x & 255); sid(w.sid + 3, x >> 8);
+      }
+    }
+    // the pitch: four
+    t(8);
+    if (!M[st + S.pmode]) return;
+    if (v === 1 && M[st + S.pmode] & 8) { arpeggio(w); return; }
+    if (silent) return;
+    let x = P.word(w.freq);
+    t(14);
+    if (M[st + S.pdelay]) {
+      M[st + S.pdelay]--;
+      t(12);
+      if (!(M[st + S.pmode] & 2)) return;
+      x = add(w, x, S.step4);
+    } else {
+      for (;;) {
+        let k = 0;
+        while (k < 4 && !M[st + S.pcount + k]) { k++; t(7); }
+        if (k < 4) { M[st + S.pcount + k]--; x = add(w, x, S.step1 + 2 * k); t(28); break; }
+        const m = M[st + S.pmode] & 0x81;
+        if (!m) break;
+        if (m & 0x80) { freqRestart(w); x = P.word(w.freq); } else freqReload(w);
+      }
+    }
+    sid(w.sid, x & 255); sid(w.sid + 1, x >> 8);
+    P.setWord(w.freq, x);
+    t(14);
+  }
+  // voice 2's: every step4 ticks the next note of a list, from its end to its start
+  function arpeggio(w) {
+    const st = w.st;
+    t(8);
+    if (--M[st + S.step3]) return;
+    M[st + S.step3] = M[st + S.step4];
+    let y = M[st + S.pdelay];
+    if (y & 0x80) y = M[st + S.plen4];
+    P.setWord(N.cmd_ptr, M[st + S.plen] | M[st + S.plen + 1] << 8);
+    const n = (M[st + S.plen3] + M[(P.word(N.cmd_ptr) + y) & 0xFFFF]) & 255;
+    M[st + S.pdelay] = y - 1;
+    t(50); sid(w.sid, M[N.freq_lo + n]); sid(w.sid + 1, M[N.freq_hi + n]);
+  }
+
+  // ---- the filter: a sweep of four steps
+  const cutoff = x => {
+    t(8); sid(0x15, x & 7);
+    M[N.cutoff_tmp] = x >> 2 & 255;
+    // the shifts leave the cutoff's bits 2-9 in memory and 3-10 in the register
+    t(44); sid(0x16, x >> 3 & 255);
+  };
+  P.filter_restart = () => { M[N.filter_cutoff] = M[N.filter_start_lo]; M[N.filter_cutoff_hi] = M[N.filter_start_hi]; t(16); P.filter_reload(); };
+  P.filter_reload = () => { for (let k = 0; k < 4; k++) M[N.filter_count1 + k] = M[N.filter_len1 + k]; t(44); };
+  P.filter_start = () => {
+    for (let x = 7; x >= 0; x--) { M[N.filter_steps + x] = M[N.filter_preset + x]; M[N.filter_len1 + x] = M[N.filter_preset_b + x]; t(23); }
+    P.filter_restart();
+    cutoff(P.word(N.filter_cutoff));
+  };
+  P.filter_tick = () => {
+    t(12);
+    if (!M[N.filter_mode]) return;
+    let x = P.word(N.filter_cutoff);
+    const step = k => (x + P.word(N.filter_steps + 2 * k)) & 0xFFFF;
+    t(14);
+    if (M[N.filter_delay]) {
+      M[N.filter_delay]--;
+      t(12);
+      if (!(M[N.filter_mode] & 2)) return;
+      x = step(3);
+    } else {
+      for (;;) {
+        let k = 0;
+        while (k < 4 && !M[N.filter_count1 + k]) { k++; t(7); }
+        if (k < 4) { M[N.filter_count1 + k]--; x = step(k); t(28); break; }
+        const m = M[N.filter_mode] & 0x81;
+        if (!m) break;
+        if (m & 0x80) { P.filter_restart(); x = P.word(N.filter_cutoff); } else P.filter_reload();
+      }
+    }
+    P.setWord(N.filter_cutoff, x);
+    t(8); cutoff(x);
+  };
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-title.js */
+// The start-up, the title with its drums, the menu, the texts and the escape from the ship: what
+// comes before play.
+(function (root) {
+'use strict';
+const N = root.ArkanoidNames;
+root.ArkanoidGroups.title = function (P) {
+  const M = P.M, io = P.io, t = P.tick;
+
+  // The program, from the loader's jump to $9400. It never ends: a game over, or a key in the
+  // attract mode, comes back to main_entry.
+  P.main = function* () {
+    yield* P.startup();
+    for (;;) {
+      try { yield* P.main_entry(); } catch (e) { if (!P.isJump(e)) throw e; }
+    }
+  };
+  P.startup = function* () {
+    M[1] = 0x35;
+    io.ciaWrite(4, 0); io.ciaWrite(5, 0); io.cia2Write(5, 1); io.cia2Write(13, 0x81); io.cia2Read(13); io.ciaWrite(14, 0);
+    P.protection_serial_check();
+    yield { cp: 0xB9E1 };
+    P.mux_init(); P.nmi_timer_init(); P.irq_init();
+    M.fill(0x20, N.startup, N.startup + 0x28);       // the start-up wipes itself out
+    P.cli();
+  };
+  // CIA 1's serial port is asked to send bytes until it says it has: a C64 passes, and leaves 9 in
+  // protection_status. The check then wipes itself out too, and the plain code at $BA0A is noise
+  // from here on.
+  P.protection_serial_check = () => {
+    io.ciaWrite(4, 1); io.ciaWrite(14, 0xD9);
+    P.decrypt_ba0a();
+    io.ciaWrite(12, 0);
+    M[N.protection_status] = 9;
+    M.fill(1, 0x5F40, 0x5F87);
+  };
+  P.decrypt_ba0a = () => { for (let y = 0x60; y >= 0; y--) M[N.protection_check_plain + y] ^= M[0xA71A + y]; };
+
+  P.main_entry = function* () {
+    io.ciaWrite(0, 0x7F); io.ciaWrite(1, 0xFF); io.ciaWrite(2, 0xFF); io.ciaWrite(3, 0);
+    io.vicWrite(0x15, 0);
+    M[N.current_player] = 0;
+    P.sound_reset();
+    io.vicWrite(0x16, 0x18);
+    P.clear_variables();
+    yield* P.title_screen();
+    io.sidWrite(0x18, 0x1F);
+    yield* P.screen_off_after_tick();
+    P.sound_reset();
+    P.text_screen_mode();
+    yield* P.input_menu();
+    P.show_title_picture();
+    P.music_start_tune(0x05);
+    yield* P.intro_escape_animation();
+    yield* P.wait_tune_end();
+    M[N.enemy_y] = 0x70; M[N.gate_timer] = 0;
+    P.effect(0x22E8);
+    P.store(N.frame_ticks, 0);
+    do { yield* P.wait_tick(); P.title_sprite_animate(); } while (P.sound_busy());
+    yield* P.screen_off_after_tick();
+    M[N.mux_ptr_page] = 0xC3; M[N.mux_first_ptr_page] = 0xC3;
+    io.vicWrite(0x1C, 0xFF); io.vicWrite(0x15, 0xFF);
+    M[N.round_p1] = 0; M[N.round_p2] = 0;
+    yield* P.new_game_init();
+    yield* P.play('game_loop');
+  };
+
+  // ---- the title and its drums
+  P.show_title_picture = () => {
+    io.vicWrite(0x11, 0x2B); io.cia2Write(0, 0xC2); io.vicWrite(0x18, 0x80); io.vicWrite(0x20, 0); io.vicWrite(0x21, 1);
+    for (let y = 0; y < 0x400; y++) P.col(0xD800 + y, M[0x6400 + y]);
+    M.fill(M[0x6701], N.obj_y, N.obj_y + 12);       // what the copy's last turn left: the sprites are off
+    io.vicWrite(0x11, 0x3B);
+  };
+  P.title_screen = function* () {
+    P.show_title_picture();
+    P.sound_reset();
+    P.drum_script_init();
+    P.store(N.drum_mode, 0xFF);
+    P.music_start_tune(0x3D);
+    P.start_drums(2, 0x9960);
+    yield* P.title_wait_loop();
+  };
+  // until a key of row 7 or either stick; or, on the title, until its tune ends
+  P.title_wait_loop = function* () {
+    for (;;) {
+      yield* P.drum_play();
+      if ((io.ciaRead(1) & io.ciaRead(0)) !== 0x7F) { yield { cp: 0xB4FA }; P.store(N.drum_mode, 0); return; }
+      if (!P.busy()) { yield { cp: 0xB4F2 }; P.store(N.drum_mode, 0); yield* P.attract_mode(); }
+      yield;
+    }
+  };
+  P.drum_script_init = () => { P.store(N.drum_pending, 0); P.store(N.drum_wait, 0xFF); P.store(N.drum_ptr, 0x71); P.store(N.drum_ptr_hi, 0x9A); };
+  P.start_drums = (wait, a) => { P.store(N.drum_wait, wait); P.store(N.drum_ptr, a); P.store(N.drum_ptr_hi, a >> 8); P.store(N.drum_stack_index, 7); };
+  // A drum is noise on the volume register, a write a turn of a loop that counts a delay down: the
+  // delays (one for each round, from the last), the turns a round, what is added to the noise each
+  // turn, the operand the routine patches to aim at the register and away from it again, what it
+  // leaves there, and the cycles of a turn: so many a count of the delay, and the rest.
+  const DRUMS = {
+    0x81: ['drum_81', N.drum_81_delays, 6, 0x0C, 0x01, 0xF623, 0xDD, 7, 24],
+    0x82: ['drum_82', N.drum_82_delays, 14, 0x0C, 0x0E, 0xF364, 0x94, 7, 24],
+    0x83: ['drum_sample_83', N.bit_masks_f7e5, 6, 0x19, 0x65, 0xAF0E, 0x94, 8, 24],
+    0x84: ['drum_84', N.drum_84_delays, 6, 0x19, 0xDD, 0xB51F, 0x94, 7, 24],
+    0x85: ['drum_85', N.drum_85_delays, 6, 0x19, 0xDD, 0xB2AF, 0x94, 7, 24],
+    0x86: ['drum_sample_86', N.table_fd75, 6, 0x14, 0x98, 0xACF5, 0x94, 5, 26],
+  };
+  for (const [name, delays, rounds, turns, step, op, rest, count, turn] of Object.values(DRUMS)) {
+    P[name] = () => {
+      for (let y = rounds - 1; y >= 0; y--) {
+        for (let x = turns; x; x--) {
+          t(M[delays + y] * count + turn);
+          M[N.noise_acc] += step;
+          io.sidWrite(0x18, M[N.noise_acc] & 15);
+        }
+        t(7);
+      }
+      M[op] = rest;
+      t(18);
+    };
+  }
+  P.drum_none = () => {};                          // $87 is a rest: its address is an RTS
+  P.drum_play = function* () {
+    if (!P.pending()) return;
+    yield { cp: 0xFEE4 };
+    P.store(N.drum_pending, 0);
+    const a = M[N.drum_jsr_lo] | M[N.drum_jsr_hi] << 8, f = DRUM_AT[a];
+    if (!f) throw new Error('no drum at $' + a.toString(16));
+    P[f]();
+    yield { cp: 0xFEEB };
+    t(10);
+    io.sidWrite(0x18, 0x0F | M[N.sample_filter_bits]);
+  };
+  P.pending = () => M[N.drum_pending];             // read a turn of the loop at a time
+  const DRUM_AT = { 0xF604: 'drum_81', 0xF345: 'drum_82', 0xAEEF: 'drum_sample_83', 0xB500: 'drum_84', 0xB290: 'drum_85', 0xACD6: 'drum_sample_86', 0xF62F: 'drum_none' };
+  // The drums' script, a byte a step from the timer's interrupt while drum_mode is set: a drum
+  // ($81-$87) and the ticks to wait, or a command.
+  const COMMANDS = { 0x20: 'drum_call', 0x40: 'drum_next', 0x60: 'drum_return', 0x49: 'drum_repeat', 0x4C: 'drum_jump' };
+  const script = y => M[P.at(N.drum_ptr, y)];
+  P.drum_script_step = () => {
+    t(12);
+    if (--M[N.drum_wait]) return;
+    for (;;) {
+      const b = script(0);
+      t(12);
+      if (b & 0x80) {
+        M[N.drum_pending] = b; M[N.drum_wait] = script(1);
+        P.setWord(N.drum_ptr, P.word(N.drum_ptr) + 2);
+        M[N.drum_jsr_lo] = M[N.drum_lo_base + b]; M[N.drum_jsr_hi] = M[N.drum_handler_hi_base + b];
+        t(60);
+        return;
+      }
+      let x = 0;
+      while (M[N.drum_script_commands + x] !== b) x++;
+      M[N.command_jsr_lo] = M[N.drum_command_lo + x]; M[N.command_jsr_hi] = M[N.drum_command_hi + x];
+      t(90);
+      P[COMMANDS[b]]();
+    }
+  };
+  P.drum_push = n => {
+    const x = M[N.drum_stack_index], p = P.word(N.drum_ptr) + n;
+    M[N.drum_stack_lo + x] = p; M[N.drum_stack_hi + x] = p >> 8;
+    M[N.drum_stack_index]--;
+    return x - 1;
+  };
+  P.drum_call = () => { P.drum_push(3); P.drum_jump(); };
+  P.drum_jump = () => P.setWord(N.drum_ptr, script(1) | script(2) << 8);
+  P.drum_repeat = () => {
+    const x = P.drum_push(2);
+    M[N.drum_loops_top + x] = script(1);
+    M[N.drum_ptr_hi] = M[N.drum_stack_hi + 1 + x]; M[N.drum_ptr] = M[N.drum_stack_lo_top + x];
+  };
+  P.drum_return = () => P.drum_reload(++M[N.drum_stack_index]);
+  P.drum_reload = x => { M[N.drum_ptr] = M[N.drum_stack_lo + x]; M[N.drum_ptr_hi] = M[N.drum_stack_hi + x]; };
+  P.drum_next = () => {
+    const x = ++M[N.drum_stack_index];
+    if (--M[N.drum_loops + x]) { P.drum_reload(x); M[N.drum_stack_index]--; return; }
+    P.setWord(N.drum_ptr, P.word(N.drum_ptr) + 1);
+  };
+
+  // ---- the menu
+  P.text_screen_mode = () => {
+    io.cia2Write(0, 0x90); io.vicWrite(0x18, 2); io.vicWrite(0x11, 0x1B);
+    for (let y = 6; y >= 0; y--) io.vicWrite(0x20 + y, M[N.play_screen_colours + y]);
+  };
+  P.input_menu = function* () {
+    P.clear_text_screen();
+    P.print_menu_text();
+    M[N.fire_prev] = 0; M[N.fire_now] = 0;
+    io.vicWrite(0x15, 0);
+    M[N.players_left] = M[N.two_players];
+    if (M[N.input_device]) while (io.ciaRead(1) !== 0xFF) yield;      // the stick that ended the title let go
+    for (;;) {
+      yield { cp: 0xB57A };
+      yield* P.wait_tick();
+      if (P.menu_keys()) break;
+      P.draw_menu_choices();
+    }
+    P.clear_text_screen();
+    P.print_story_text();
+    for (let x = 0xFA; x; x--) yield* P.wait_tick();
+    io.vicWrite(0x15, 0xFF);
+  };
+  // true when fire has been let go: the game starts
+  P.menu_keys = () => {
+    let y = 6;
+    while (y >= 0 && !P.key_held(M[N.menu_key_codes + y], y)) y--;
+    if (y < 0) M[N.menu_key] = 0xFF;
+    else if (y !== M[N.menu_key]) {
+      M[N.menu_key] = y;
+      if (y < 4) M[N.input_device] = y;
+      else if (y < 6) M[N.players_left] = M[N.two_players] = y - 4;
+      else M[N.two_devices] ^= 1;
+      return false;
+    }
+    P.read_input_move_vaus();
+    if (M[N.fire_now] === M[N.fire_prev]) return false;
+    M[N.fire_prev] = M[N.fire_now];
+    return M[N.fire_now] !== 1;
+  };
+  P.draw_menu_choices = () => {
+    const mark = (x, c) => { M[N.scr_ptr] = M[N.menu_marker_lo + x]; M[N.scr_ptr_hi] = M[N.menu_marker_hi + x]; M[P.word(N.scr_ptr)] = c; };
+    for (let x = 3; x >= 0; x--) mark(x, 0x1C);
+    mark(M[N.input_device], 0xC7);
+    M[0xC1EE] = M[N.players_left] + 0x31; M[0xC19E] = M[N.two_devices] + 0x31;
+  };
+  // A text: lines two rows apart, each its column and its letters, 0 at a line's end and a byte
+  // with bit 7 at the text's
+  const print = (text, row) => {
+    let x = 0;
+    M[N.row_counter] = row;
+    for (;;) {
+      P.setWord(N.scr_ptr, P.word(N.screen_row_addresses + 2 * M[N.row_counter]));
+      let y = M[text + x++];
+      for (;;) {
+        let c = M[text + x++ % 256];
+        if (!c) break;
+        if (c & 0x80) return;
+        if (c === 0x20) c = 0x1C;
+        M[P.at(N.scr_ptr, y++)] = c & 0x3F;
+      }
+      M[N.row_counter] += 2;
+    }
+  };
+  P.print_menu_text = () => print(N.menu_text, 0);
+  P.print_story_text = () => print(N.story_text, 4);
+  P.print_ending_text = () => print(N.ending_text, 4);
+  P.clear_text_screen = () => {
+    for (let k = 0; k < 1000; k++) { M[0xC000 + k] = 0x1C; P.col(0xD800 + k, 3); }
+  };
+
+  // ---- the Vaus's escape from the ship, over the title picture
+  P.intro_escape_animation = function* () {
+    P.intro_sprite_setup();
+    yield* P.screen_on_after_tick();
+    for (;;) {
+      yield* P.wait_tick();
+      if (P.intro_attacker_path()) return;
+      P.intro_shot();
+      P.intro_move_slots();
+      P.intro_vaus_frames();
+    }
+  };
+  P.intro_sprite_setup = () => {
+    M[N.mux_ptr_page] = 0x63; M[N.mux_first_ptr_page] = 0x63;
+    io.vicWrite(0x15, 0xFC); io.vicWrite(0x1C, 0xFC); io.vicWrite(0x10, 0);
+    M.fill(0, N.obj_y, N.obj_y + 12);
+    io.vicWrite(0x25, 3); io.vicWrite(0x26, 0x0A);
+    M[N.slot_colour_10] = 1; M[N.slot_colour_9] = 1; M[N.slot_colour_8] = 1; M[N.slot_colour_2] = 0; M[N.slot_colour_3] = 0;
+  };
+  P.intro_shot = () => {
+    const step = M[N.intro_step];
+    if (step < 0x0C) return;
+    if (step === 0x0C && !M[N.intro_shot_state]) {
+      M[N.obj_y] = 0xA0; M[N.obj_x] = 0x87;
+      M[N.intro_shot_state] = 1; M[N.intro_speed + 1] = 2; M[N.slot_shape_8 + 1] = 0xCD;
+      M[N.enemy2_x] = M[N.enemy3_x] - 6; M[N.enemy2_y] = M[N.enemy3_y] + 6;
+      P.aim_at_vaus(1);
+      return;
+    }
+    if (!M[N.intro_shot_state] || M[N.enemy2_x] >= 0xA0) return;
+    M[N.intro_shot_state] = 0; M[N.enemy2_y] = 0;
+    P.intro_show_patch();
+    M[N.enemy_state] = 1; M[N.intro_speed] = 0; M[N.slot_shape_8] = 0xA2;
+    M[N.enemy_x] = 0x87; M[N.enemy_y] = 0xA0; M[N.obj_y] = 0x50; M[N.obj_x] = 0x60;
+    P.aim_at_vaus(0);
+  };
+  // the attacker from waypoint to waypoint: true when its path is over and the Vaus has gone
+  P.intro_attacker_path = () => {
+    const step = M[N.intro_step], x = 2;
+    if (!step) { P.intro_path_start(); return false; }
+    if (M[N.enemy_y + x] !== M[N.intro_path_y + step]) return false;
+    const y = step + 1;
+    if (y === 0x19) {
+      M[N.intro_attacker_state] = 0; M[N.slot_shape_10] = 0xD5;
+      return !M[N.enemy_state];
+    }
+    M[N.obj_x] = M[N.intro_path_x + y]; M[N.intro_step] = y; M[N.obj_y] = M[N.intro_path_y + y];
+    M[N.intro_speed + x] = M[N.intro_path_speed + y];
+    M[N.slot_shape_8 + x] = y + 0xB4;
+    P.aim_at_vaus(x);
+    return false;
+  };
+  P.intro_path_start = () => {
+    M[N.enemy_x + 2] = 0xF0; M[N.enemy_y + 2] = 0x40; M[N.slot_shape_8] = 0xB4; M[N.slot_shapes] = 0xD5; M[N.enemy_state + 2] = 1;
+    M[N.obj_x] = 0x87; M[N.obj_y] = 0xA0;
+    P.aim_at_vaus(2);
+    M[N.intro_step]++;
+  };
+  P.intro_move_slots = () => {
+    for (let x = 2; x >= 0; x--) {
+      if (!M[N.enemy_state + x]) continue;
+      if (x === 0) { const f = P.rb(N.frame_counter) & 2; if (f === M[N.gate_timer]) continue; M[N.gate_timer] = f; }
+      for (let y = M[N.intro_speed + x] << 24 >> 24; y >= 0; y--) P.move_object(x);
+    }
+  };
+  P.intro_vaus_frames = () => {
+    if (!M[N.enemy_state]) return;
+    const f = P.rb(N.frame_counter) & 4;
+    if (f === M[N.doh_shot_acc]) return;
+    M[N.doh_shot_acc] = f;
+    const s = M[N.slot_shape_8] + 1 & 255;
+    if (s < 0xB4) M[N.slot_shape_8] = s; else { M[N.slot_shape_8] = 0xD5; M[N.enemy_state] = 0; }
+  };
+  P.intro_show_patch = () => { M[N.laser_x] = 0x87; M[N.laser2_x] = 0x9F; M[N.laser_y] = 0xA0; M[N.laser2_y] = 0xA0; M[N.slot_shape_2] = 0xA0; M[N.slot_shape_3] = 0xA1; };
+  P.title_sprite_animate = () => {
+    if (P.rb(N.frame_counter) & 1) return;
+    const s = M[N.title_sprite_frames + M[N.gate_timer]];
+    if (!s) return;
+    M[N.slot_shape_8] = s; M[N.gate_timer]++;
+  };
+
+  // ---- the waits
+  P.wait_tick = function* () {
+    while (!M[N.frame_ticks]) yield;
+    yield { cp: 0xB477 };
+    P.store(N.frame_ticks, P.rb(N.frame_ticks) - 1);
+  };
+  P.wait_tune_end = function* () {
+    while (P.busy()) yield;
+    yield { cp: 0xF711 };
+  };
+  P.screen_off_after_tick = function* () { P.store(N.frame_ticks, 0); yield* P.wait_tick(); io.vicWrite(0x11, 0x0B); };
+  P.screen_on_after_tick = function* () { P.store(N.frame_ticks, 0); yield* P.wait_tick(); io.vicWrite(0x11, io.vicRead(0x11) & 0x7F | 0x10); };
+  P.clear_variables = () => { for (let a = 0x200; a < 0x300; a++) P.store(a, 0); M.fill(0, N.obj_y, N.obj_y + 12); };
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-vaus.js */
+// The Vaus: the four controls that move it, its shapes and its size, the laser, the capsules and
+// the exit a break capsule opens.
+(function (root) {
+'use strict';
+const N = root.ArkanoidNames;
+root.ArkanoidGroups.vaus = function (P) {
+  const M = P.M, io = P.io;
+  const pair = s => { M[N.slot_shapes] = s; M[N.slot_shape_1] = s + 1; };
+
+  // ---- the controls
+  P.read_input_move_vaus = () => {
+    if (M[N.exiting]) return;
+    if (M[N.input_device] === 3) {
+      const [fire, x] = P.read_paddle();
+      M[N.fire_now] = fire; M[N.vaus_x] = x;
+    } else {
+      // a step to the left, 0 to 127, or to the right, -1 to -128
+      const [fire, step] = P[['read_neos_mouse', 'read_joystick', 'read_keyboard'][M[N.input_device]]]();
+      M[N.fire_now] = fire;
+      M[N.vaus_x] = Math.max(0, Math.min(255, M[N.vaus_x] - (step << 24 >> 24)));
+    }
+    P.place_vaus();
+  };
+  // the paddle's reading turned round, halfway from where the Vaus was
+  P.read_paddle = () => {
+    io.ciaWrite(0, 0x5F);
+    const p = M[N.current_player], fire = (io.ciaRead(1) ^ 0xFF) & M[N.paddle_fire_bits + p] ? 1 : 0;
+    M[N.fire_now] = fire;
+    return [fire, ((io.sidRead(0x19 + p) ^ 0xFF) + M[N.vaus_x]) >> 1];
+  };
+  P.read_joystick = () => {
+    const y = M[N.two_devices] && M[N.current_player] ? 0 : 1;
+    M[N.ctrl_bits] = (io.ciaRead(y) & 0x1F) ^ 0x1F;
+    return P.joystick_step(y);
+  };
+  P.read_keyboard = () => {
+    M[N.ctrl_bits] = 0;
+    if (P.key_held(0x0F)) M[N.ctrl_bits] = 4;
+    if (P.key_held(0x34)) M[N.ctrl_bits] |= 8;
+    return P.joystick_step(1);
+  };
+  // twice the ball's speed and one, and never less than four; both ways at once are none
+  P.joystick_step = y => {
+    const way = M[N.ctrl_bits] & 0x0C, step = 2 * (M[N.ball_speed] ? M[N.ball_speed] + 1 : 2);
+    return [io.ciaRead(y) & 0x10 ? 0 : 1, way === 4 ? step & 255 : way === 8 ? -step & 255 : 0];
+  };
+  P.key_held = (k, y = 0) => {
+    M[N.key_y_save] = y;
+    const col = M[N.key_col_mask + (k & 7)];
+    io.ciaWrite(0, M[N.key_row_select + (k >> 3)]);
+    let held = !(io.ciaRead(1) & col);
+    if (held) { io.ciaWrite(0, 0xFF); held = !!(io.ciaRead(1) & col); }     // and not a stick's switch
+    io.ciaWrite(0, 0x7F); io.ciaWrite(1, 0xFF);
+    return held;
+  };
+  // The mouse hands over four nibbles, one each time its strobe turns. Its first movement goes to
+  // X, which is the port's number too (the TAX at $FE86), so what follows reaches another register.
+  P.read_neos_mouse = () => {
+    let x = M[N.current_player] && M[N.two_devices] ? 0 : 1;
+    const rd = () => io.read(0xDC00 + x), wr = v => io.write(0xDC00 + x, v);
+    io.write(0xDC02 + x, 0x10);
+    wr(rd() & 0x2F | M[N.mouse_port_bits + x]);
+    M[N.mouse_nibble] = rd() << 4;
+    wr(rd() | 0x10);
+    const across = rd() & 15 | M[N.mouse_nibble];
+    x = across;
+    wr(rd() & 0xEF);
+    M[N.mouse_nibble] = rd() << 4;
+    wr(rd() | 0x10);
+    rd();
+    wr(0); io.write(0xDC02 + x, 0);
+    return [io.sidRead(0x19) === 0xFF ? 1 : 0, across];
+  };
+
+  // ---- the Vaus kept between the walls, and its two sprites set
+  P.place_vaus = () => {
+    const s = M[N.vaus_stretch];
+    let v = M[N.vaus_x];
+    M[N.vaus_overhang] = 0; M[0x1500 | M[N.place_vaus_stx_lo]] = 0;
+    if (v - s < 0x20) M[N.vaus_overhang] = v - s - 0x20;
+    let past = v + s > 255;
+    if (!past && v + s >= 0xDB) { M[N.vaus_at_wall] = 1; past = true; }
+    if (past) M[N.vaus_overhang] = v + s - 0xDB - (v + s > 255 ? 0 : 1);
+    if (M[N.vaus_overhang]) {
+      const x = v - M[N.vaus_overhang] - s & 255;
+      M[N.obj_x] = x; M[N.vaus_right_x] = x + 2 * s;
+      v = x + s; M[N.vaus_x] = v;
+    } else { M[N.obj_x] = v - s; v += s; M[N.vaus_right_x] = v; }
+    P.c = v > 255 ? 1 : 0;
+    M[N.place_vaus_stx_lo] = 0x15;
+  };
+  P.vaus_shapes_restore = () => M.copyWithin(N.spr_frame_work, N.spr_frame_master, N.spr_frame_master + 0x80);
+  P.vaus_shapes_clear = () => {
+    M.fill(0, N.spr_frame_work, N.spr_frame_work + 0x80);
+    for (let y = 0x0F; y >= 0; y--) M[N.chars_gate_left + y] = M[N.chars_gate_right + y] = M[N.gate_rows + y];
+  };
+  P.vaus_appear = function* () {
+    for (let y = 5; ;) {
+      yield* P.wait_tick();
+      const f = P.rb(N.frame_counter) & 4;
+      if (f === M[N.anim_tick]) continue;
+      M[N.anim_tick] = f;
+      const s = M[N.vaus_appear_frames + y];
+      if (!s) return;
+      pair(s); y--;
+    }
+  };
+  // into the laser's shape, and back out of it
+  const morph = frames => {
+    const y = M[N.laser_morph], f = P.rb(N.frame_counter) & 2;
+    if (f === M[N.anim_tick]) return;
+    M[N.anim_tick] = f;
+    if (!M[frames + y]) return;
+    pair(M[frames + y]); M[N.laser_morph] = y - 1;
+  };
+  P.laser_on_shape = () => morph(N.laser_on_frames);
+  P.laser_off_shape = () => { if (M[N.laser_morph]) morph(N.laser_off_frames); };
+  P.vaus_resize = () => {
+    const s = M[N.vaus_resize_state];
+    if (!s) return;
+    if (s & 0x80) {
+      if (M[N.vaus_stretch] - 1 < 4) M[N.vaus_resize_state] = 0;
+      else { M[N.vaus_stretch]--; M[N.vaus_resize_state]++; }
+    } else if (!M[N.laser_morph]) {
+      if (M[N.vaus_stretch] + 1 >= 0x0D) M[N.vaus_resize_state] = 0;
+      else { M[N.vaus_stretch]++; M[N.vaus_resize_state]++; }
+    }
+  };
+
+  // ---- the laser
+  P.update_lasers = () => {
+    if (M[N.laser_power] && M[N.vaus_stretch] === 4) {
+      P.laser_on_shape();
+      if (!M[N.laser_morph] && M[N.fire_now] !== M[N.fire_prev]) {
+        M[N.fire_prev] = M[N.fire_now];
+        if (!M[N.fire_now]) P.fire_laser();          // as the button is let go
+      }
+    }
+    for (let x = 1; x >= 0; x--) {
+      if (!M[N.laser_active + x]) continue;
+      if (M[N.laser_hit + x]) {
+        if (++M[N.laser_tick + x] >= 2) {
+          M[N.laser_tick + x] = 0;
+          if (M[N.slot_shape_2 + x] + 1 >= 0x4A) { P.laser_off(x); continue; }
+          M[N.slot_shape_2 + x]++;
+        }
+        continue;
+      }
+      const y = M[N.laser_y + x] - 4;
+      if (y < 0x3A) { M[N.laser_hit + x] = 1; continue; }
+      M[N.laser_y + x] = y;
+      P.laser_vs_bricks(x);
+      P.laser_vs_enemies(x);
+    }
+  };
+  P.laser_off = x => { M[N.laser_active + x] = 0; M[N.laser_hit + x] = 0; M[N.laser_y + x] = 0; };
+  P.laser_vs_enemies = x => {
+    for (let y = 2; y >= 0; y--) {
+      if (M[N.enemy_state + y] - 1 & 0x80) continue;
+      const dy = M[N.laser_y + x] - 0x0C & 255, dx = M[N.laser_x + x] - 0x0C & 255;
+      if (dy < M[N.enemy_y + y] || (dy - 4 & 255) >= M[N.enemy_y + y]) continue;
+      if (dx >= M[N.enemy_x + y] || (dx + 0x18 & 255) < M[N.enemy_x + y]) continue;
+      const cool = P.enemy_destroyed(x, y);
+      y = P.y;
+      if (!cool) M[N.laser_hit + x] = 1;
+    }
+  };
+  P.laser_vs_bricks = x => { M[N.bits_lo] = 0x1A; P.laser_beam_brick(x); M[N.bits_lo] = 0x0B; P.laser_beam_brick(x); };
+  P.laser_beam_brick = x => {
+    const ly = M[N.laser_y + x];
+    // a shot starts at $E8 and climbs by 4, so none is ever at $3A, where the game would leave from here
+    if (ly >= 0xC0 || ly < 0x3B) return;
+    P.row_pointers(ly - 0x3B >> 2 & 0xFE);
+    const lx = M[N.laser_x + x] - M[N.bits_lo] & 255, y = (lx & 0xF0) / 8 + 0x29;
+    if (!(M[P.at(N.scr_ptr, y)] & 0x80)) return;
+    M[N.hit_row] = (ly - 0x33 & 255) >> 3; M[N.hit_col] = lx >> 3 & 0xFE;
+    P.brick_hit(x, y);
+    M[N.laser_hit + x] = 1;
+  };
+  // the screen's row and colour RAM's beside it: y is twice the row
+  P.row_pointers = y => {
+    M[N.scr_ptr] = M[N.screen_row_addresses + y]; M[N.col_ptr] = M[N.scr_ptr];
+    M[N.scr_ptr_hi] = M[N.screen_row_addresses + 1 + y]; M[N.col_ptr_hi] = (M[N.scr_ptr_hi] & 3) + 0xD8;
+  };
+  P.fire_laser = () => {
+    let x = M[N.laser_active + 1] ? M[N.laser_active] ? -1 : 0 : 1;
+    if (x < 0) return;
+    M[N.laser_active + x] = 1; M[N.slot_shape_2 + x] = 0x45; M[N.slot_colour_2 + x] = 1;
+    M[N.laser_x + x] = M[N.vaus_x] - 4; M[N.laser_y + x] = 0xE8;
+    if (P.rb(N.tune_hold) && M[N.tune_hold_kind] === 2) return;
+    M[N.tune_hold_kind] = 1; P.store(N.tune_hold, 0x1E);
+    P.effect(0x2117);
+  };
+
+  // ---- the capsules
+  P.capsule_letter = () => {
+    const f = P.rb(N.frame_counter) & 4;
+    if (f === M[N.capsule_roll_tick]) return;
+    M[N.capsule_roll_tick] = f;
+    let y = M[N.capsule_roll] - 1;
+    if (y & 0x80) y = 7;
+    M[N.capsule_roll] = y;
+    for (let x = 0; x < 0x1E; x += 3, y = y + 1 & 7) M[0xE541 + x] = M[0xE501 + x] & M[N.capsule_mask + y] | M[N.capsule_letter_now + y];
+  };
+  P.update_capsule = () => {
+    if (!M[N.capsule_type]) return;
+    P.capsule_letter();
+    if (!onVaus() || M[N.exiting]) {
+      const y = M[N.capsule_y] + 1;
+      if (y >= 0xFA) P.capsule_clear(); else M[N.capsule_y] = y;
+      return;
+    }
+    M[N.points_pending + 1] = 1;                   // a thousand points
+    P.add_score();
+    P.cancel_powers();
+    const type = M[N.last_capsule] = M[N.capsule_type];
+    M[N.capsule_jsr_lo] = M[N.capsule_actions + 2 * type]; M[N.capsule_jsr_hi] = M[N.capsule_actions_hi + 2 * type];
+    P[ACTIONS[type]]();
+  };
+  const ACTIONS = [null, 'capsule_slow', 'capsule_catch', 'capsule_enlarge', 'capsule_disrupt', 'capsule_laser', 'capsule_break', 'capsule_player'];
+  function onVaus() {
+    const top = M[N.obj_y] + 0x0C & 255;
+    if (top < M[N.capsule_y] || (top - 8 & 255) >= M[N.capsule_y]) return false;
+    M[N.width_tmp] = M[N.vaus_stretch];
+    const a = M[N.vaus_x] + 0x0C, right = (a & 255) + (a >> 8) + M[N.width_tmp] & 255;
+    if (right < M[N.capsule_x]) return false;
+    M[N.width_tmp] = 2 * M[N.vaus_stretch];
+    return (M[N.vaus_x] - M[N.width_tmp] & 255) < M[N.capsule_x];
+  }
+  P.capsule_clear = () => { M[N.capsule_y] = 0; M[N.capsule_type] = 0; };
+  // whatever the last capsule gave is over
+  P.cancel_powers = () => {
+    if (M[N.laser_power]) M[N.laser_morph] = 8;
+    M[N.catch_power] = 0; M[N.laser_power] = 0; M[N.break_state] = 0;
+    if (M[N.ball_held]) P.ball_release();
+    P.exit_gate_close();
+    if (M[N.vaus_stretch] === 0x0C) M[N.vaus_resize_state] = 0x80;
+  };
+  P.capsule_slow = () => { if (M[N.ball_speed] !== 1) M[N.ball_speed]--; M[N.speed_acc] = 0; P.capsule_clear(); };
+  P.capsule_catch = () => { M[N.catch_power] = 1; P.capsule_clear(); };
+  P.capsule_enlarge = () => {
+    M[N.vaus_resize_state] = 1;
+    P.store(N.tune_hold, 0x28); M[N.tune_hold_kind] = 2;
+    P.effect(0x20BA);
+    P.capsule_clear();
+  };
+  P.capsule_disrupt = () => {
+    const b = M[N.ball_active + 2] ? 2 : M[N.ball_active + 1] ? 1 : 0;
+    M[N.x_save] = M[N.ball_x + b]; M[N.width_tmp] = M[N.ball_y + b]; M[N.index_save] = M[N.ball_dy + b];
+    for (let x = 2; x >= 0; x--) {
+      M[N.ball_cooldown + x] = 0; M[N.ball_dy + x] = M[N.index_save]; M[N.ball_dx + x] = M[N.disrupt_dx + x]; M[N.ball_active + x] = 1;
+      M[N.ball_y + x] = M[N.width_tmp]; M[N.ball_x + x] = M[N.x_save];
+      M[N.ball_rate_y + x] = 0xFF; M[N.ball_rate_x + x] = M[N.disrupt_angle + x];
+      M[N.ball_held + x] = 0;                       // the enemies' timer and the catch power with it
+    }
+    M[N.ball_speed]++;
+    P.capsule_clear();
+  };
+  P.capsule_laser = () => { M[N.laser_power] = 1; M[N.laser_morph] = 8; M[N.fire_prev] = 0; P.capsule_clear(); };
+  P.capsule_break = () => { M[N.break_state] = 1; P.capsule_clear(); };
+  P.capsule_player = () => {
+    const p = M[N.current_player], [lives] = P.bcdAdd(M[N.lives_p1 + p], 1, 0);
+    if (lives) {
+      M[N.lives_p1 + p] = lives;
+      P.draw_lives(); P.draw_round_numbers();
+      P.store(N.tune_hold, 0x28); M[N.tune_hold_kind] = 2;
+      P.music_start_tune(0x2F);
+    }
+    P.capsule_clear();
+  };
+
+  // ---- the exit: true when the Vaus is through it and the sound of it over
+  P.break_exit = () => {
+    const s = M[N.break_state];
+    if (!s) { M[N.vaus_at_wall] = 0; return false; }
+    if (!(s & 0x80)) {
+      M[N.break_state] = 0xFF;
+      M.copyWithin(N.chars_exit, N.chars_exit_open, N.chars_exit_open + 0x18);
+      for (const a of [0xDB8B, 0xDBB3, 0xDBDB]) P.col(a, 9);
+      return false;
+    }
+    const last = M[N.chars_exit + 0x17];
+    M.copyWithin(N.chars_exit + 1, N.chars_exit, N.chars_exit + 0x17);
+    M[N.chars_exit] = last;
+    if (!M[N.vaus_at_wall]) return false;
+    if (!M[N.exiting]) {
+      M[N.exiting]++;
+      M[N.exit_step] = 0x17; M[N.vaus_stretch] = 4;
+      P.store(N.tune_hold, 2); M[N.tune_hold_kind] = 2;
+      P.effect(0x222E);
+    }
+    if (M[N.exit_step] & 0x80) return !P.sound_busy();
+    M[N.obj_x]++;
+    const right = M[N.vaus_right_x] + 1 & 255;
+    if (right) { M[N.vaus_right_x] = right; if (right < 0xE0) return false; }
+    // a column of the shape wiped, the right half's first
+    M[N.wipe_rows] = 0x0A;
+    const bit = M[N.bit_masks_fc91 + (M[N.exit_step] & 7)], at = M[N.exit_step] >> 3;
+    if (M[0xE5C3] !== 0xFF) {
+      for (let y = at; M[N.wipe_rows]; y += 3, M[N.wipe_rows]--) M[N.spr_frame_work_r + y] |= bit;
+      if (--M[N.exit_step] & 0x80) M[N.exit_step] = 8;
+      return false;
+    }
+    for (let y = at; M[N.wipe_rows]; y += 3, M[N.wipe_rows]--) M[N.spr_frame_work + y] |= bit;
+    if (M[N.exit_step] & 0x80 || --M[N.exit_step] & 0x80) return !P.sound_busy();
+    return false;
+  };
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/page/stage.js */
+// A stage for the pages' demonstrations: the port's own loop (src/, the routines the Play tab runs)
+// played one frame at a time on the listing's memory, set up where a demonstration wants it, and
+// drawn in close-up. It keeps no beam: the sprites are drawn from the game's twelve objects rather
+// than from the chip's eight, and everything the game decides is the game's.
+//
+//   const st = ArkanoidStage.create(ram)     ram: the listing's 64 KB (C64.load(...).ram)
+//   st.start(round)    a new game at round 1 to 33, played on until the ball sits on the Vaus
+//   st.step(input)     one frame: { x: where the Vaus is to go (its centre, through the game's
+//                      paddle), fire: whether the button is down }, or with M[N.input_device] at 1
+//                      { joy: the joystick's lines, active low }
+//   st.M, st.N, st.P   the game's memory, its names and its routines
+//   st.stage           'play', or what else the game is at ('start', 'over')
+//   st.onSid           f(writes) after each frame: [register, value, ...]
+//   st.pixels()        the picture, 320 by 200, a colour number a pixel
+//   st.draw(ctx, view) the same on a canvas: view { x, y, w, h, s } is the piece of it and the scale
+//   st.bare()          the bricks and the enemies away, and the round without an end
+//   st.ball(o)         ball 0 let go at { x, y, dx, dy, rx, ry }
+//   st.capsule(t, x, y)  a capsule falling, as a broken brick lets it
+//   st.under()         where a Vaus that never misses goes
+//
+// In a page: ArkanoidStage.play(canvas, frame) calls frame() fifty times a second while the canvas is
+// on the screen; ArkanoidStage.sound(button) is a demonstration's sound switch, { push(writes) };
+// ArkanoidStage.hand(canvas, view, keys) is the reader's hand on a picture, in the picture's own
+// pixels; and ArkanoidStage.memory() resolves to the listing's memory.
+(function (root) {
+'use strict';
+function create(ram) {
+  const N = root.ArkanoidNames, FP = root.ArkanoidPort;
+  const M = new Uint8Array(0x10000), colour = new Uint8Array(0x400), vic = new Uint8Array(0x40);
+  const pot = [0x7F, 0x7F];
+  let fire = false, joy = 0x1F, writes = [], it = null, stage = 'start', pixelsNow = null;
+  const cia = r => (r === 0 ? 0x7F : r === 1 ? (M[N.input_device] === 1 ? 0xE0 | joy : fire ? 0xFB : 0xFF) : 0);
+  const io = {
+    read: a => (a >= 0xDC00 && a < 0xDD00 ? cia(a & 15) : 0), write() {},
+    vicRead: r => (r === 0x12 ? 0x40 : vic[r]), vicWrite: (r, v) => { vic[r] = v; },
+    sidRead: r => (r === 0x19 || r === 0x1A ? pot[r - 0x19] : 0), sidWrite: (r, v) => { writes.push(r, v & 255); },
+    colourRead: i => colour[i & 0x3FF], colourWrite: (i, v) => { colour[i & 0x3FF] = v & 15; },
+    ciaRead: cia, ciaWrite() {}, cia2Read: () => 0, cia2Write() {},
+  };
+  const P = FP.makePort(M, io);
+  for (const [name, is] of Object.entries({ round_start: 'start', resume_player: 'start', game_over: 'over', play: 'play' })) {
+    const f = P[name];
+    P[name] = function* (...a) { const was = stage; stage = is; try { return yield* f(...a); } finally { stage = was; } };
+  }
+  const ball = v => Math.max(0, Math.min(255, v));
+  const st = {
+    M, N, P, colour, vic, onSid: null,
+    get stage() { return stage; },
+    start(round = 1) {
+      M.set(ram); colour.fill(0); vic.fill(0); writes = []; fire = false; pot.fill(0x7F); stage = 'start';
+      M[1] = 0x35; vic[0x23] = 0x0E;
+      M[N.input_device] = 3; M[N.two_devices] = 0; M[N.players_left] = 0; M[N.two_players] = 0; M[N.current_player] = 0;
+      const doh = round === 33;
+      M[N.round_p1] = doh ? 0x1F : round - 1; M[N.round_p2] = M[N.round_p1];
+      P.mux_init(); P.sound_reset();
+      it = (function* () { yield* P.new_game_init(); yield* P.play('game_loop'); })();
+      this.skip(() => stage === 'play');
+      if (doh) { M[N.bricks_left] = 0; this.skip(() => stage === 'play' && P.round() === 0x20 && M[N.bricks_left] === 0x16); }
+      return this;
+    },
+    // goes on from the memory, colour RAM and video chip of a machine in play
+    adopt(m) { M.set(m.M); colour.set(m.colour); vic.set(m.vic); stage = 'play'; it = P.play('game_loop_wait'); return this; },
+    bare() {
+      P.draw_playfield_background(); P.draw_walls(); M[N.metal_count] = 0; M[N.bricks_left] = 0x60;
+      for (let k = 0; k < 3; k++) { M[N.enemy_state + k] = 0; M[N.enemy_entry + k] = 0; M[N.enemy_y + k] = 0; }
+      M[N.enemy_spawn_timer] = 0; pixelsNow = null;
+      return this;
+    },
+    ball({ x, y, dx = 1, dy = 1, rx = 0xF0, ry = 0xFF }) {
+      M[N.ball_active] = 1; M[N.ball_held] = 0; M[N.ball_x] = x; M[N.ball_y] = y; M[N.ball_dx] = dx; M[N.ball_dy] = dy;
+      M[N.ball_rate_x] = rx; M[N.ball_rate_y] = ry; M[N.ball_acc] = 0; M[N.ball_cooldown] = 0; M[N.ball_loop_count] = 0;
+    },
+    capsule(type, x, y) {
+      M[N.slot_colour_7] = M[N.capsule_colours + type]; M[N.capsule_type] = type; M[N.capsule_x] = x; M[N.capsule_y] = y;
+      for (let k = 7; k >= 0; k--) M[N.capsule_letter_now + k] = M[N.capsule_letters + 8 * type - 7 + k];
+    },
+    under(off = 0) {
+      let low = 0;
+      for (let k = 1; k < 3; k++) if (M[N.ball_active + k] && (!M[N.ball_active + low] || M[N.ball_y + k] > M[N.ball_y + low])) low = k;
+      return M[N.ball_x + low] - 6 + off;
+    },
+    // frames that nobody sees or hears, until done()
+    skip(done, most = 3000) { const f = this.onSid; this.onSid = null; while (!done() && most--) this.step(); this.onSid = f; },
+    step(o) {
+      if (o) { if (o.x !== undefined) pot[0] = pot[1] = 255 - ball(Math.round(o.x)); fire = !!o.fire; joy = o.joy === undefined ? 0x1F : o.joy; }
+      pixelsNow = null; writes = [];
+      P.irq_frame_bottom();
+      // the shapes the multiplexer leaves the six sprites with at the end of the picture: an enemy near
+      // the bottom of the screen reads them
+      for (let k = M[N.mux_next], hw = 5; k >= 0; k--, hw = hw ? hw - 1 : 5) M[0xC3FA + hw] = M[N.slot_shapes + M[N.mux_order + k]];
+      M[N.nmi_phase] = 0; P.nmi_frame_a(); P.nmi_frame_a(); P.nmi_frame_end();
+      try {
+        for (;;) { const r = it.next(); if (r.done || r.value === undefined) break; }
+      } catch (e) { if (!P.isJump(e)) throw e; stage = 'over'; it = (function* () { for (;;) yield; })(); }
+      if (this.onSid) this.onSid(writes);
+      return this;
+    },
+    redraw() { pixelsNow = null; return this; },
+    // The picture: the characters as the video chip draws them in multicolour, then the sprites
+    pixels() {
+      if (pixelsNow) return pixelsNow;
+      const px = new Uint8Array(320 * 200), shared = [0, vic[0x22] & 15, vic[0x23] & 15];
+      for (let i = 0; i < 1000; i++) {
+        const c = M[0xC000 + i], col = colour[i], at = (i / 40 | 0) * 2560 + i % 40 * 8;
+        for (let y = 0; y < 8; y++) {
+          const b = M[0xC800 + 8 * c + y], o = at + 320 * y;
+          if (col & 8) for (let k = 0; k < 4; k++) { const v = b >> 6 - 2 * k & 3; px[o + 2 * k] = px[o + 2 * k + 1] = v === 3 ? col & 7 : shared[v]; }
+          else for (let k = 0; k < 8; k++) if (b >> 7 - k & 1) px[o + k] = col;
+        }
+      }
+      for (const s of this.sprites()) this.sprite(px, s);
+      return pixelsNow = px;
+    },
+    // the sprites to draw, the hindmost first: { shape, x, y, colour, multi, object }
+    sprites() {
+      const list = [];
+      for (let k = 11; k >= 0; k--) {
+        const o = M[N.obj_order + k];
+        if (M[N.obj_y + o]) list.push({ object: o, shape: M[N.slot_shapes + o], x: M[N.obj_x + o], y: M[N.obj_y + o], colour: M[N.slot_colours + o] & 15, multi: true });
+      }
+      for (const n of [1, 0]) if (M[N.obj_y]) list.push({ object: 12 + n, shape: 0x96 + n, x: M[N.obj_x + n], y: 0xEC, colour: 0, multi: false });
+      return list;
+    },
+    sprite(px, s) {
+      const d = 0xC000 + 64 * s.shape;
+      for (let r = 0; r < 21; r++) {
+        const y = s.y + r - 50;
+        if (y < 0 || y > 199) continue;
+        const b = M[d + 3 * r] << 16 | M[d + 3 * r + 1] << 8 | M[d + 3 * r + 2];
+        for (let c = 0; c < 24; c++) {
+          const x = s.x + c - 24;
+          if (x < 0 || x > 319) continue;
+          if (!s.multi) { if (b >> 23 - c & 1) px[y * 320 + x] = s.colour; continue; }
+          const v = b >> 22 - (c & ~1) & 3;
+          if (v) px[y * 320 + x] = v === 2 ? s.colour : v === 1 ? 1 : 14;
+        }
+      }
+    },
+    draw(ctx, view = {}, px = this.pixels()) {
+      const { x = 0, y = 0, w = 224, h = 200, s = 2, dx = 0, dy = 0 } = view;
+      const img = new ImageData(w, h), d = new Uint32Array(img.data.buffer);
+      for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) {
+        const X = x + c, Y = y + r;
+        d[r * w + c] = X >= 0 && X < 320 && Y >= 0 && Y < 200 ? RGB()[px[Y * 320 + X]] : 0xFF000000;
+      }
+      blit(ctx, img, w, h, dx, dy, s);
+    },
+  };
+  return st;
+}
+let rgb = null, spare = null;
+const RGB = () => rgb || (rgb = Uint32Array.from(root.C64.PAL, h => (0xFF000000 | parseInt(h.slice(5, 7), 16) << 16 | parseInt(h.slice(3, 5), 16) << 8 | parseInt(h.slice(1, 3), 16)) >>> 0));
+function blit(ctx, img, w, h, dx, dy, s) {
+  if (!spare) spare = root.document.createElement('canvas');
+  if (spare.width < w) spare.width = w;
+  if (spare.height < h) spare.height = h;
+  spare.getContext('2d').putImageData(img, 0, 0);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(spare, 0, 0, w, h, dx, dy, w * s, h * s);
 }
 
+// frame() fifty times a second while the canvas can be seen
+function play(canvas, frame) {
+  let seen = false, last = 0, acc = 0, raf = 0;
+  const tick = now => {
+    raf = seen ? root.requestAnimationFrame(tick) : 0;
+    acc += Math.min(200, last ? now - last : 20); last = now;
+    let n = 0;
+    while (acc >= 20) { acc -= 20; if (n++ < 6) frame(); }
+  };
+  const go = on => { seen = on; if (on && !raf) { last = 0; raf = root.requestAnimationFrame(tick); } };
+  if (root.IntersectionObserver) new root.IntersectionObserver(es => go(es[es.length - 1].isIntersecting), { threshold: 0 }).observe(canvas); else go(true);
+}
+// The switch of a demonstration's sound, off until it is pressed (site/lib/sound.js): the writes
+// pushed a frame at a time go to the site's model of the sound chip
+let playing = null;                                // the one switch on, so that two never sound at once
+function sound(button) {
+  let host = null, on = false;
+  const me = {
+    push(w) { if (on && host) host.push([w.slice()]); },
+    set: async want => {
+      on = want;
+      if (on && !host) { host = await root.C64Sid.host({ live: true, gain: 0.5, filter: '6581' }); host.push([[24, 15]]); }
+      if (host) { if (on) host.ctx.resume(); else host.ctx.suspend(); }
+      if (on) { if (playing && playing !== sw) playing.set(false); playing = sw; }
+      return on;
+    },
+  };
+  if (!root.Sound || !root.C64Sid) { button.hidden = true; return me; }
+  const sw = root.Sound.attach(button, me.set, { widget: true });
+  return me;
+}
+// The reader's hand: { x, y } in the screen's pixels, down, and used once it has been over the
+// picture. The arrow keys move it by keys pixels a press while the picture has the focus.
+function hand(canvas, view, keys = 4) {
+  const h = { x: view.x + view.w / 2, y: view.y + view.h / 2, down: false, used: false, onDown: null };
+  const at = e => { const r = canvas.getBoundingClientRect(); h.x = view.x + (e.clientX - r.left) / r.width * view.w; h.y = view.y + (e.clientY - r.top) / r.height * view.h; h.used = true; };
+  canvas.style.touchAction = 'pan-y';
+  if (keys) canvas.tabIndex = 0;
+  canvas.addEventListener('pointermove', at);
+  canvas.addEventListener('pointerdown', e => { at(e); h.down = true; if (h.onDown) h.onDown(h, e); });
+  for (const up of ['pointerup', 'pointercancel']) root.addEventListener(up, () => { h.down = false; });
+  if (keys) canvas.addEventListener('keydown', e => {
+    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (d) { h.x = Math.max(view.x, Math.min(view.x + view.w - 1, h.x + d[0] * keys)); h.y = Math.max(view.y, Math.min(view.y + view.h - 1, h.y + d[1] * keys)); h.used = true; e.preventDefault(); }
+    if ((e.key === ' ' || e.key === 'Enter') && h.onDown) { h.onDown(h, e); e.preventDefault(); }
+  });
+  return h;
+}
+let listing = null;
+const memory = () => listing || (listing = root.C64.load('listing.json').then(L => L.ram));
+// a canvas for a view of the picture: its context
+function screen(canvas, view) {
+  canvas.width = view.w * view.s; canvas.height = view.h * view.s;
+  return canvas.getContext('2d');
+}
+root.ArkanoidStage = { create, play, sound, hand, memory, screen, RGB, blit };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+// One frame of round 1, recorded with kit/c64/frame.py and trimmed to the memory it reads.
+const ARK_FRAME = {"schema":1,"standard":"PAL","lines":312,"cycles":63,"about":"","vic":[128,236,136,236,0,0,0,0,0,0,140,0,128,0,136,0,0,27,0,209,0,255,216,0,3,112,241,0,252,0,255,255,240,240,252,254,240,241,254,240,240,251,251,241,251,242,242],"cia2":[144,63],"cpu":[47,53],"writes":[[21,16,65534,238],[21,22,65535,251],[22,21,53263,224],[23,29,53261,224],[24,37,53259,232],[25,45,53257,255],[26,12,65534,32],[26,18,65535,247],[52,46,65530,85],[52,52,65531,248],[245,18,53263,0],[245,30,53261,0],[245,42,53259,0],[245,54,53257,0],[246,48,65530,3],[246,54,65531,249],[247,55,65534,94]],"colour":"Dg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODgICAgICAgICAgICDg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4BAQEBAQEBAQEBAQ4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODgEBAQEBAQEBAQEBAQ4JCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQ4ODgEBAQEBAQEBAQ4OCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsODg4ODg4ODg4ODg4JDgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKDg4ODg4ODg4ODg4ODg4PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4BAQEBAQEBAQEODgwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDg4OAQEBAQEBAQEBDg4NDQ0NDQ0NDQ0NDQ0ODg0NDg4NDQ0NDQ0ODg4ODgEBAQEBAQEBAQ4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4BAQEBAQEBAQEODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4BAQEBAQEBAQEODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4OAQEBAQEBAQEBDg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODgEBAQEBAQEBAQ4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4BAQEBAQEBAQEODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4LCwYGBgYGBgYGBgYGBgYGDAAAAAAAAA==","ram":[{"a":49152,"b":"+/z8/Pz86+zr/Pz8/Pz8/Pz8/P3+/fz8/Pz8/xyoqaqrHR4fILfIHPVUVVZXVFVWV1RVVldUVVZXVFVWV1RVVldUVfocKCcmJSMiIbS6yRzxWElKS0hJSktISUpLSElKS0hJSktISUpLSEn2HBwcHBwcHBwcHBwc8lxNTk9MTU5PTE1OT0xNTk9MTU5PTE1OT0xN9xwICQcIHBwTAw8SBfOFiYWJhYmFiYWJhYmFiYWJhYmFiYWJhYmFifgcHBwwMDAxMzMwHBz0gIGAgYCBgIGAgYCBgIGAgYCBgIGAgYCBgIH5HL2+v8DBw8TFxhw+9YCBgIGAgYCBgIGAgYCBgIGAgYCBgIGAgYCB+hwcHBwcHBwcHBwcHPGAgYCBgIGAgYCBgIGAgYCBgIGAgYCBgIGAgfYcsrOzs7Ozs7OzszzygIGAgYCBgIGAgYCBgIGAgYCBgIGAgYCBgIH3HDscHBMDDxIFHBw784CBgIGAgYCBgIGAgYCBgIGAgYCBgIGAgYCB+Bw7HDAwMDEzMzAcO/SAgYCBgIGAgYCBgIFYWYCBWFmAgYCBgIFYWfkcOxwMCRYFExwcMzv1XF1eX1xdXl9cXV5fXE1OX1xNTl9cXV5fXE36HDscEg8VDgQcMDE78VBBQkNAQUJDQEFCQ0BBQkNAQUJDQEFCQ0BB9hy4ubm5ubm5ubm5PfJURUZHREVGR0RFRkdERUZHREVGR0RFRkdERfccHBwcHBwcHBwcHBzzWElKS0hJSktISUpLSElKS0hJSktISUpLSEn4HL2+v8DBw8TFxhw/9FxNTk9MTU5PTE1OT0xNTk9MTU5PTE1OT0xN+RwcHBwcHBwcHBwcHPVQQUJDQEFCQ0BBQkNAQUJDQEFCQ0BBQkNAQfocsrOzs7Ozs7OzszzxVEVGR0RFRkdERUZHREVGR0RFRkdERUZHREX2HDscHBMDDxIFHBw78lhJSktISUpLSElKS0hJSktISUpLSElKS0hJ9xw7HDAwMDAwMDAcO/NcTU5PTE1OT0xNTk9MTU5PTE1OT0xNTk9MTfgcOxwMCRYFExwcHDv0UEFCQ0BBQkNAQUJDQEFCQ0BBQkNAQUJDQEH5HDscEg8VDgQcMDE79VRFRkdERUZHREVGR0RFRkdERUZHREVGR0RF+hy4ubm5ubm5ubm5PfFYSUpLSElKS0hJSktISUpLSElKS0hJSktISegcHBwcHBwcHBwcHBzyXE1OT0xNTk9MTU5PTE1OT0xNTk9MTU5PTE3pHBwcHBwcHBwcHBwc81BBQkNAQUJDQEFCQ0BBQkNAQUJDQEFCQ0BB6hwcHBwcHBwcHBwcHA=="},{"a":50168,"b":"lpdCQkBCQEE="},{"a":51224,"b":"foDAwMCAfgD8jsbGxo78AH6AwDjAgH4A"},{"a":51256,"b":"foDAzsaGfADGxsa6xsbGAAgYGBgYGAgA"},{"a":51296,"b":"wMDAwMCAfgA="},{"a":51312,"b":"xub2ms7GxgB8gsbGxoJ8AA=="},{"a":51344,"b":"/MbGvMbGxgD+gOD+BgL+AA=="},{"a":51368,"b":"xsbGxsaC/gDGxsbGgmw4AA=="},{"a":51424,"b":"AAAAAAAAAAAobO7u7+/v7wAABwcHh4fHAAMPHz07eXsA4Ph8Xu5X9wV3NTkeDwMAAOf3fz4cCAAA7u7u7u4AAA=="},{"a":51496,"b":"AA+evNzudyIADw8PD47MiAC+vr+/uzEgAD9783M7HAg="},{"a":51584,"b":"fILO1uaCfABoGBgYGBgIAA=="},{"a":51608,"b":"/gYGHAYG/gA="},{"a":51672,"b":"Vmtra2traz9Wq6urq6vra6trq6urq6v/FHx8LCwsX38Uv7MLDCy+v/83ytoqaqqqVf////y/s7//f3/f3Pf3/MzzPP////8A/39/39z39/zM8zz//P//AM0xxgbaGmpqVf///Lyzo6MxxjbaGmpqqlX////8v7O//39/39z39/zM8zz//P//AP9/f9/c9/f8zPM8//z//wDNMcYG2hpqalX////8v7O/AwwMPz////8="},{"a":51872,"b":"/8DAMDMDDAz/MMzMAwMAAP8DDA8/P////wAAAwPMzPADDAw/P/////8AAAMDzMzw"},{"a":51936,"b":"/8DAMDMPDAD/MMzMAwMAAv8DDA8/P////wAAAwPMzPA="},{"a":52224,"b":"/////////wD8/Pz8/Pz8AA=="},{"a":52264,"b":"VVVVVVVV/wA="},{"a":52296,"b":"VFxcXFxc/AA="},{"a":52544,"b":"AAEDAwcPHx+AuLu/u7m7vwAODo7O7s+PAAAYPHnz588="},{"a":52624,"b":"VWpqampqa2tVqqqqqqr/AFD3Vs48+OAA"},{"a":52664,"b":"AAB3d3d3d3dra2pqampqfwBVqqqqqqr/AHd3d3d3ZkQ="},{"a":52712,"b":"Vb+ytr+wsPDFy8vLywsLDwAAAAAAAFT8Vb+ytr+ysvPFy8vPwMDAwA=="},{"a":52760,"b":"FCwsvLCwsLBVv7C1v7C1/yUvLC0vLCw8cPCwcMCwsPA="},{"a":52800,"b":"YPB4PB48ePAA4MCAAAAAAA=="},{"a":53056,"b":"/O/v7+/v7+/7M/sz+zP7M//v7+/v7+zs/KhU///8qPyIiMz//8yIzA=="},{"a":53128,"b":"P/v7+/v7+/vvzO/M78zvzP/7+/v7+zs7Pzs7Ozs7Ozs7Ozs7Ozs7O/zv7+/v7+/v+zP7M/sz+zP/7+/v7+/s7Pzs7Ozs7Ozs7Ozs7Ozs7OwADz47Ozs7PwD/qlX///8A/KhU///8qPyIiMz//8yIzADwvOz8/Pz8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAK///K///6///1VVVa///6///6///K///K///"},{"a":53312,"b":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//+g//+g//+sVVVc//+k//+s//+s//+g//+g"},{"a":53376,"b":"EAAAdAAAdAAAEIAAAqAAAqAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":58752,"b":"A///AgAAAgAAAgAAAgAAAgAAAgAAAgAAA///FVVVGqqqBVVVBBqqAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":58816,"b":"//8AAAEAAAEAAAEAAAEAAAEAAAEAAAEE//8EVVVVqqqqVVVUqqoUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":65535,"b":"9w=="}],"capture":{"phase_cycles_uncertain":0,"frame_cycles":19656,"frame_ended_on_line":0,"picture_lines_low":0,"writes_account_for_end_state":true,"ram_bytes_changed_during_frame":17,"colour_cells_changed_during_frame":0}};
+/* the demonstrations, each on a stage of its own (port/page/stage.js) */
 (function () {
-  const $ = id => document.getElementById(id);
-  const needSite = 'This widget needs the site\'s shared scripts: open the page from the built site.';
-  const C = globalThis.C64;
-  const PAL = C ? C.PAL : [];
+'use strict';
+const A = globalThis.ArkanoidStage, C = globalThis.C64;
+const w = id => { const root = document.getElementById(id); return { root, $: k => root.querySelector('[data-k="' + k + '"]'), cv: root.querySelector('canvas'), sound: root.querySelector('[data-sound]') }; };
+if (!A || !C) {
+  for (const e of document.querySelectorAll('.ak-w')) e.textContent = 'This demonstration needs the site\'s shared scripts: open the page from the built site.';
+  return;
+}
+const hex = (v, n = 2) => v.toString(16).toUpperCase().padStart(n, '0');
+const clockText = s => Math.floor(s / 60) + ' min ' + String(Math.floor(s % 60)).padStart(2, '0') + ' s';
+const STEEP = '#ffb454', DIAG = '#6fc3ff', SHAL = '#ff7f9f';
 
-  /* 03 frame */
-  function frame() {
-    if (!C) { $('frameCv').replaceWith(document.createTextNode(needSite)); return; }
-    C.drawFrame($('frameCv'), ARK_FRAME, 2);
-  }
-
-  /* 04 rounds */
-  function drawRound(cv, ram, idx, s) {
-    const ctx = C.canvas(cv, 28 * 8 * s, 25 * 8 * s);
-    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
-    if (idx === 32) return;
-    const { scr, col } = buildRound(ram, idx);
-    const cs = new Uint8Array(0x800);
-    cs.set(ram.subarray((idx & 2) ? 0xEE00 : 0xEC00, ((idx & 2) ? 0xEE00 : 0xEC00) + 0x200), 0x200);  // $F552: tiles into $CA00
-    cs.set(ram.subarray(0xCC00, 0xD000), 0x400);                                                       // bricks, walls
-    for (let r = 1; r <= 24; r++) for (let c = 1; c <= 26; c++) {
-      const i = r * 40 + c, cc = col[i];
-      C.drawGlyphMC(ctx, cs, scr[i], (c - 1) * 8 * s + 8 * s, (r - 1) * 8 * s + 8 * s, s, [PAL[0], PAL[12], PAL[14], PAL[cc & 7]]);
+// a lettered capsule by itself, turning as the game turns it
+function capsules(ram) {
+  const list = [...document.querySelectorAll('[data-cap]')].map(cv => { cv.width = 48; cv.height = 22; return { cv, t: +cv.dataset.cap, last: -1 }; });
+  const seen = list[0] && list[0].cv;
+  let f = 0;
+  const draw = () => {
+    f++;
+    for (const c of list) {
+      const roll = 7 - Math.floor(f / 4) % 8;
+      if (roll === c.last) continue;
+      c.last = roll;
+      const d = ram.slice(0xE540, 0xE57F), ctx = c.cv.getContext('2d');
+      for (let x = 0, y = roll; x < 0x1E; x += 3, y = y + 1 & 7) d[x + 1] = ram[0xE501 + x] & ram[0xA850 + y] | ram[0xA810 + 8 * c.t + y];
+      ctx.clearRect(0, 0, 48, 22); C.drawSpriteMC(ctx, d, 0, 0, 2, C.PAL[ram[0xB2BC + c.t]], C.PAL[1], C.PAL[14]);
     }
-  }
-  function rounds(ram) {
-    let idx = 0;
-    const show = () => { drawRound($('roundCv'), ram, idx, 2); $('rLab').textContent = 'Round ' + (idx + 1) + ' · $' + (0x8000 + idx * 160).toString(16).toUpperCase(); };
-    $('rPrev').onclick = () => { idx = (idx + 31) % 32; show(); };
-    $('rNext').onclick = () => { idx = (idx + 1) % 32; show(); };
-    show();
-  }
+  };
+  draw();
+  if (seen) for (const cv of [list[0].cv, list[list.length - 1].cv]) A.play(cv, (n => () => { if (n !== f) n = f; draw(); })(0));
+}
 
-  /* 05 bat */
-  function bat() {
-    const cv = $('batCv'), W = 640, H = 170; cv.width = W; cv.height = H; cv.style.width = '100%'; cv.style.maxWidth = W + 'px';
-    const ctx = cv.getContext('2d');
-    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
-    const x0 = W / 2, px = 12;            // 12 canvas pixels per C64 pixel
-    // d = centre + 6 - ball X: left side d >= 0, right side d < 0
-    const zones = [[0, 4, 'diagonal', 1], [4, 8, 'steep', 1], [8, 13, 'shallow', 1], [-4, 0, 'steep', -1], [-8, -4, 'diagonal', -1], [-13, -8, 'shallow', -1]];
-    const ang = { steep: [0x40, 0xFF], diagonal: [0xF0, 0xFF], shallow: [0xFF, 0x80] };
-    zones.forEach(([a, b, k, side]) => {
-      const xa = x0 - b * px, xb = x0 - a * px;
-      ctx.fillStyle = k === 'diagonal' ? '#cfe0f5' : k === 'steep' ? '#f5dccf' : '#e4e4e4';
-      ctx.fillRect(xa, 120, xb - xa, 26); ctx.strokeStyle = '#999'; ctx.strokeRect(xa, 120, xb - xa, 26);
-      ctx.fillStyle = '#2f3136'; ctx.font = '12px IBM Plex Mono, monospace'; ctx.textAlign = 'center';
-      ctx.fillText(k, (xa + xb) / 2, 162);
-      const [hx, vy] = ang[k], cx = (xa + xb) / 2, len = 90;
-      const dx = -side * hx / 255, dy = -vy / 255, m = len / Math.hypot(dx, dy);
-      ctx.strokeStyle = '#1f5fa8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, 118); ctx.lineTo(cx + dx * m * 0.9, 118 + dy * m * 0.9); ctx.stroke(); ctx.lineWidth = 1;
-    });
-    ctx.fillStyle = '#c25a00'; ctx.fillRect(x0 - 1, 112, 2, 40);
-    ctx.fillStyle = '#2f3136'; ctx.textAlign = 'left'; ctx.fillText('ball goes left', 10, 20); ctx.textAlign = 'right'; ctx.fillText('ball goes right', W - 10, 20);
-    ctx.textAlign = 'center'; ctx.fillText('centre + 6', x0, 104);
+/* ---- the bounce */
+function bat(ram) {
+  const W = w('w-bat'), view = { x: 56, y: 126, w: 112, h: 74, s: 6 }, ctx = A.screen(W.cv, view), st = A.create(ram).start(1).bare(), { M, N } = st;
+  const hand = A.hand(W.cv, view, 1), snd = A.sound(W.sound), at = (x, y) => [(x - view.x) * view.s, (y - view.y) * view.s];
+  st.onSid = snd.push;
+  const OFF = [2, 6, 11, -2, -6, -11];             // a place in each zone: the ball's distance left of the dividing line
+  let sweep = true, turn = 0, wide = false, trails = [], path = null, away = 0, note = '';
+  const drop = () => { st.ball({ x: 118, y: 176, dx: turn & 1 ? 1 : -1, rx: 0x40 }); path = { pts: [], col: '#ffffff', hit: false }; away = 0; };
+  const zone = d => { const left = d >= 0, a = (left ? d : -d) >> (wide ? 1 : 0); return a >= 8 ? 'shallow' : (a < 4) === left ? 'diagonal' : 'steep'; };
+  const COL = { steep: STEEP, diagonal: DIAG, shallow: SHAL };
+  W.$('sweep').onclick = () => { sweep = true; hand.used = false; trails = []; };
+  W.$('wide').onclick = e => { wide = !wide; e.currentTarget.setAttribute('aria-pressed', wide); trails = []; M[N.vaus_resize_state] = wide ? 1 : 0x80; };
+  drop();
+  A.play(W.cv, () => {
+    if (hand.used) sweep = false;
+    // the ball meets the Vaus at Y $EA or so: where it will be by then
+    const lands = M[N.ball_dy] === 1 ? M[N.ball_x] + (M[N.ball_dx] === 1 ? 1 : -1) * Math.max(0, 0xEA - M[N.ball_y]) / 4 : M[N.vaus_x];
+    let x = sweep ? (path.hit ? M[N.vaus_x] : lands + OFF[turn % 6] * (wide ? 2 : 1) - 6) : hand.x + 13;
+    const was = M[N.ball_dy];
+    M[N.ball_speed] = 2; M[N.ball_speed_frac] = 0; M[N.enemy_spawn_timer] = 0; st.colour[0] = 0; M[0x0241] = 0;
+    st.step({ x });
+    if (was === 1 && M[N.ball_dy] !== 1) {
+      const d = M[N.vaus_x] + 6 - M[N.ball_x], z = zone(d);
+      path.hit = true; path.col = COL[z]; path.pts = [];
+      note = (d === 0 ? 'on the dividing line' : Math.abs(d) + (Math.abs(d) === 1 ? ' pixel' : ' pixels') + (d > 0 ? ' left' : ' right') + ' of the middle') + ': ' + z;
+      W.$('out').textContent = note;
+    }
+    if (M[N.ball_active]) path.pts.push([M[N.ball_x] - 21, M[N.ball_y] - 47]);
+    const y = M[N.ball_y] - 50, bx = M[N.ball_x] - 18;
+    if (!M[N.ball_active] || (path.hit && (y < view.y - 6 || bx < view.x - 4 || bx > view.x + view.w + 4)) || away) {
+      if (!away) { if (path.hit) { trails.push(path); if (trails.length > 6) trails.shift(); } turn++; }
+      if (++away > 12) drop(); else { M[N.ball_active] = 1; M[N.ball_y] = 0x60; M[N.ball_dy] = 0xFF; M[N.ball_x] = 0x80; }
+    }
+    st.draw(ctx, view);
+    ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (const p of trails.concat(path.hit ? [path] : [])) { ctx.strokeStyle = p.col; ctx.globalAlpha = p === path ? 1 : 0.55; ctx.beginPath(); p.pts.forEach(([a, b], i) => ctx[i ? 'lineTo' : 'moveTo'](...at(a, b))); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+    // the zones, under the Vaus as the ball's middle meets them
+    const s = M[N.vaus_stretch], mid = M[N.vaus_x] - 15, k = s === 4 ? 1 : 2;
+    for (const [a, b, z] of [[-2 * s - 5, -8 * k, 'shallow'], [-8 * k, -4 * k, 'steep'], [-4 * k, 0, 'diagonal'], [0, 4 * k, 'steep'], [4 * k, 8 * k, 'diagonal'], [8 * k, s + 13, 'shallow']]) {
+      const [x0, y0] = at(mid + a, 196);
+      ctx.fillStyle = COL[z]; ctx.fillRect(x0 + 1, y0, (b - a) * view.s - 2, 12);
+    }
+    ctx.fillStyle = '#fff'; ctx.fillRect(at(mid, 0)[0] - 1, at(0, 194)[1], 2, 36);
+  });
+}
+
+/* ---- the ball's speed */
+function speed(ram) {
+  const W = w('w-speed'), view = { x: 0, y: 0, w: 224, h: 200, s: 3 }, ctx = A.screen(W.cv, view), st = A.create(ram).start(2).bare(), { M, N } = st;
+  const g = W.$('graph'), gx = (g.width = 672, g.height = 130, g.getContext('2d')), snd = A.sound(W.sound);
+  st.onSid = snd.push;
+  let dots = [], secs = 0, bricks = 0;
+  const speedAt = (s, b) => {                     // as move_balls leaves it: the floor of the clock, and the bricks' fraction until it catches up
+    const least = Math.min(11, Math.floor(s * 50 / 1024));
+    return least >= 2 ? least : 2 + Math.min(252, 4 * b) / 256;
+  };
+  const set = () => {
+    secs = +W.$('time').value; bricks = +W.$('bricks').value;
+    const v = speedAt(secs, bricks), f = Math.floor(secs * 50);
+    M[0x0241] = Math.min(47, f >> 8); M[N.ball_speed] = Math.floor(v); M[N.ball_speed_frac] = secs * 50 >= 2048 ? 0 : 4 * bricks;
+    W.$('timev').textContent = clockText(secs); W.$('bricksv').textContent = bricks;
+    W.$('out').textContent = 'Speed ' + (v % 1 ? v.toFixed(2) : v) + ': the ball falls from the bricks to the Vaus in ' + (110 / v / 50).toFixed(1) + ' seconds. ' +
+      (secs * 50 >= 2048 ? 'The clock sets the speed, and the ' + bricks + ' bricks add nothing.' : bricks ? bricks + (bricks === 1 ? ' brick adds ' : ' bricks add ') + (Math.min(252, 4 * bricks) / 256).toFixed(2) + ' of a step.' : 'This is the speed that every life starts at.');
+    gx.fillStyle = '#15171c'; gx.fillRect(0, 0, 672, 130);
+    const X = s => 40 + s / 240 * 610, Y = q => 112 - q / 11 * 96;
+    gx.font = '12px "IBM Plex Mono",monospace'; gx.fillStyle = '#9a9da4'; gx.strokeStyle = '#33363d'; gx.textAlign = 'right';
+    for (const q of [2, 5, 8, 11]) { gx.fillText(q, 32, Y(q) + 4); gx.beginPath(); gx.moveTo(40, Y(q)); gx.lineTo(650, Y(q)); gx.stroke(); }
+    gx.textAlign = 'center'; for (const m of [0, 1, 2, 3, 4]) gx.fillText(m + ' min', X(m * 60) + (m ? 0 : 12), 127);
+    const line = (b, col, wd) => { gx.strokeStyle = col; gx.lineWidth = wd; gx.beginPath(); for (let s = 0; s <= 240; s += 0.5) gx[s ? 'lineTo' : 'moveTo'](X(s), Y(speedAt(s, b))); gx.stroke(); gx.lineWidth = 1; };
+    line(bricks, STEEP, 2); line(0, DIAG, 3);
+    gx.fillStyle = '#fff'; gx.beginPath(); gx.arc(X(secs), Y(v), 6, 0, 7); gx.fill();
+  };
+  for (const k of ['time', 'bricks']) W.$(k).addEventListener('input', set);
+  set();
+  st.ball({ x: 60, y: 120 }); dots = [];
+  A.play(W.cv, () => {
+    M[N.enemy_spawn_timer] = 0; M[N.ball_loop_count] = 0; M[0x0241] = Math.min(47, Math.floor(secs * 50) >> 8);
+    if (secs * 50 < 2048) M[N.ball_speed_frac] = 4 * bricks;
+    st.step({ x: st.under((dots.length % 3) * 5 - 5) });
+    if (!M[N.ball_active] || st.stage !== 'play') { st.start(2).bare(); st.ball({ x: 60, y: 120 }); set(); }
+    dots.push([M[N.ball_x] - 21, M[N.ball_y] - 47]); if (dots.length > 60) dots.shift();
+    st.draw(ctx, view);
+    dots.forEach(([x, y], i) => { ctx.fillStyle = 'rgba(255,255,255,' + (0.15 + 0.7 * i / dots.length) + ')'; ctx.fillRect(x * 3 - 2, y * 3 - 2, 4, 4); });
+  });
+}
+
+/* ---- the capsules */
+const NAMES = [null, 'S, slow', 'C, catch', 'E, enlarge', 'D, disruption', 'L, laser', 'B, break', 'P, player'];
+function pickers(root, onPick) {
+  for (let t = 1; t <= 7; t++) {
+    const b = document.createElement('button'), c = document.createElement('canvas');
+    b.type = 'button'; b.setAttribute('aria-label', NAMES[t]); b.title = NAMES[t]; c.className = 'ak-cap'; c.dataset.cap = t; b.append(c); b.onclick = () => onPick(t); root.append(b);
   }
+}
+function powers(ram) {
+  const W = w('w-caps'), view = { x: 0, y: 40, w: 320, h: 160, s: 2 }, ctx = A.screen(W.cv, view), st = A.create(ram), { M, N, P } = st;
+  const hand = A.hand(W.cv, view), snd = A.sound(W.sound);
+  st.onSid = snd.push;
+  let f = 0, falling = 0, power = 0, taken = 0, wait = 0;
+  const SAY = [null, () => 'the ball is down to speed ' + M[N.ball_speed], () => (M[N.ball_held] ? 'held: it goes by itself when the count reaches 128, now ' + P.rb(N.frame_counter) : 'the next ball will stick'),
+    () => 'the Vaus is ' + (22 + 2 * M[N.vaus_stretch]) + ' pixels wide', () => { const n = M[N.ball_active] + M[N.ball_active + 1] + M[N.ball_active + 2]; return n + (n === 1 ? ' ball' : ' balls') + ' in play'; },
+    () => 'it fires each time the button is let go', () => 'the way out is open, at the bottom right', () => 'lives: ' + hex(M[N.lives_p1], 1)];
+  const begin = () => { st.start(1); M[N.bricks_left] = 0x60; f = 0; power = 0; hand.used = false; st.ball({ x: 0x60, y: 0xB4 }); };
+  const pick = t => { if (st.stage !== 'play') begin(); M[N.capsule_type] = 0; st.capsule(t, Math.max(0x24, Math.min(0xD8, M[N.vaus_x])), 0x90); falling = t; power = 0; wait = 0; hand.used = false; };
+  pickers(W.$('pick'), t => pick(t));
+  const taking = P.update_capsule;
+  P.update_capsule = () => { const t = M[N.capsule_type], y = M[N.capsule_y]; taking(); if (t && !M[N.capsule_type]) { if (y < 0xF0) { power = t; taken = f; } falling = 0; wait = 0; } };
+  begin(); pick(5);
+  A.play(W.cv, () => {
+    f++;
+    const t = M[N.capsule_type] || power;
+    let x;
+    if (hand.used) x = hand.x + 13;
+    else if (M[N.capsule_type]) x = M[N.capsule_x] - 4;
+    else if (power === 6 && f - taken > 60) x = 250;
+    else x = st.under((f >> 6) % 3 * 6 - 6);
+    if (M[N.bricks_left] < 8) M[N.bricks_left] = 0x60;
+    M[N.lives_p1] = M[N.lives_p1] < 2 || M[N.lives_p1] > 8 ? 4 : M[N.lives_p1];
+    const fire = power === 2 ? M[N.ball_held] && P.rb(N.frame_counter) > 70 && !hand.used || hand.down : power === 5 ? f % 24 < 8 : hand.down || M[N.ball_held] && f % 60 < 8;
+    st.step({ x, fire });
+    if (st.stage === 'start') { begin(); }
+    if (!M[N.capsule_type] && !power && ++wait > 150 && !hand.used) { pick(1 + f % 7); }
+    W.$('out').textContent = M[N.capsule_type] ? NAMES[t] + ' is falling' : power ? NAMES[power] + ': ' + SAY[power]() : '';
+    st.draw(ctx, view);
+  });
+}
 
+/* ---- the enemies */
+function foes(ram) {
+  const W = w('w-foes'), view = { x: 0, y: 0, w: 224, h: 200, s: 3 }, ctx = A.screen(W.cv, view), mine = ram.slice(), st = A.create(mine), { M, N, P } = st;
+  const hand = A.hand(W.cv, view), snd = A.sound(W.sound);
+  st.onSid = snd.push;
+  P.move_balls = () => {}; P.held_ball = () => {}; P.maybe_capsule = () => {};
+  let trail = [], aimed = null, gone = 0, last = 0;
+  const wall = kind => {                           // rows with a gap at alternate ends
+    const at = 0x8000 + 160 * (kind - 1);
+    mine.fill(0, at, at + 160);
+    for (const [row, bits, c] of [[4, 0x7FF8, 2], [7, 0xFF80, 3], [10, 0x3FF8, 7]]) { mine[at + 10 * row] = bits >> 8; mine[at + 10 * row + 1] = bits & 255; mine.fill(c * 17, at + 10 * row + 2, at + 10 * row + 10); }
+  };
+  const again = () => { for (let k = 0; k < 3; k++) { M[N.enemy_state + k] = 0; M[N.enemy_entry + k] = 0; M[N.enemy_y + k] = 0; } M[N.enemy_spawn_timer] = 0xBA; trail = []; aimed = null; gone = 0; };
+  const begin = () => { const kind = +W.$('kind').value; wall(kind); st.start(kind); M[N.ball_active] = 1; M[N.ball_y] = 0; M[N.ball_x] = 0; again(); };
+  const aim = P.aim_at_vaus;
+  P.aim_at_vaus = x => { aim(x); aimed = [M[N.enemy_x + x], M[N.enemy_y + x], M[N.obj_x], M[N.obj_y]]; };
+  W.$('kind').onchange = begin; W.$('again').onclick = again;
+  const cell = (r, c) => 0xC029 + 40 * r + 2 * c;
+  const put = (r, c, on) => {                      // a brick there, or the background again, and its shadow as draw_wall casts it
+    const bg = (y, x) => M[N.bg_char_base] + (y & 3) * 4 + (x - 1 & 3);
+    const a = cell(r, c), col = [2, 3, 7, 5][r & 3];
+    for (const k of [0, 1]) { M[a + k] = on ? 0x80 + k : bg(r + 1, 1 + 2 * c + k); st.colour[a + k - 0xC000] = on ? 8 | col : M[N.bg_colour]; }
+    for (let y = 1; y < 20; y++) for (let x = 1; x < 27; x++) { const p = 0xC000 + 40 * y + x; if (M[p] & 0x80) continue; const up = M[p - 40] & 0x80, side = M[p - 41] & 0x80; M[p] = bg(y, x) | (y === 1 || x === 1 || up && x & 1 ? 0x10 : 0) | (side || up ? 0x10 : 0); }
+  };
+  W.$('clear').onclick = () => { for (let r = 0; r < 16; r++) for (let c = 0; c < 13; c++) if (M[cell(r, c)] & 0x80) put(r, c, false); };
+  hand.onDown = () => { const r = Math.floor(hand.y / 8) - 1, c = Math.floor((hand.x - 8) / 16); if (r >= 1 && r < 15 && c >= 0 && c < 13) put(r, c, !(M[cell(r, c)] & 0x80)); };
+  begin();
+  A.play(W.cv, () => {
+    M[N.bricks_left] = 0x60; M[N.enemy_spawn_timer] = Math.min(M[N.enemy_spawn_timer], 0xBF);
+    for (const k of [0, 1]) if (!M[N.enemy_state + k]) M[N.enemy_entry + k] = 0;
+    st.step({ x: hand.used && hand.y > 130 ? (last = hand.x + 13) : last || 0x60 });
+    M[N.ball_active] = 1; M[N.ball_y] = 0; M[N.ball_x] = 0;
+    // one enemy at a time: the first that comes
+    const k = 2, alive = M[N.enemy_state + k] === 1;
+    if (alive || M[N.enemy_entry + k]) { for (const j of [0, 1]) { M[N.enemy_state + j] = 0; M[N.enemy_y + j] = 0; } M[N.enemy_spawn_timer] = 0; }
+    const ex = M[N.enemy_x + k] - 12, ey = M[N.enemy_y + k] - 40;
+    if (alive) { const l = trail[trail.length - 1]; if (!l || l[0] !== ex || l[1] !== ey) trail.push([ex, ey, !!aimed]); }
+    else if (trail.length && ++gone > 60) again();
+    st.draw(ctx, view);
+    const at = v => v * view.s;
+    ctx.lineWidth = 3;
+    for (let i = 1; i < trail.length; i++) { ctx.strokeStyle = trail[i][2] ? '#ff5a4a' : '#ffffff'; ctx.globalAlpha = 0.75; ctx.beginPath(); ctx.moveTo(at(trail[i - 1][0]), at(trail[i - 1][1])); ctx.lineTo(at(trail[i][0]), at(trail[i][1])); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = 'rgba(255,90,74,.7)'; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.moveTo(at(8), at(144)); ctx.lineTo(at(216), at(144)); ctx.stroke(); ctx.setLineDash([]);
+    if (alive) {
+      const mark = (on, x, y, wd, h) => { if (on & 0x80) { ctx.fillStyle = '#ffb454'; ctx.fillRect(at(x), at(y), at(wd), at(h)); } };
+      mark(M[N.enemy_block_up + k], ex - 7, ey - 12, 14, 2); mark(M[N.enemy_block_down + k], ex - 7, ey + 10, 14, 2);
+      mark(M[N.enemy_block_left + k], ex - 12, ey - 7, 2, 14); mark(M[N.enemy_block_right + k], ex + 10, ey - 7, 2, 14);
+    }
+    W.$('out').textContent = !alive ? (trail.length ? 'gone' : 'coming in through the gate') : aimed ? 'aimed once, at where the Vaus was' :
+      M[N.enemy_dy + k] === 0 ? 'along the wall' : M[N.enemy_dx + k] ? 'pushed ' + (M[N.enemy_dx + k] === 1 ? 'right' : 'left') : M[N.enemy_dy + k] === 1 ? 'down' : 'up';
+  });
+}
 
-  bat();
-  if (!C) { ['roundCv'].forEach(id => $(id).replaceWith(document.createTextNode(needSite))); frame(); return; }
-  frame();
-  C.load('listing.json').then(L => { rounds(L.ram); });
+/* ---- the wall's bytes */
+function walls(ram) {
+  const W = w('w-wall'), view = { x: 0, y: 0, w: 224, h: 200, s: 2 }, ctx = A.screen(W.cv, view), mine = ram.slice(), st = A.create(mine), { M, N } = st;
+  const hand = A.hand(W.cv, view, 8), snd = A.sound(W.sound), sel = W.$('round'), pre = W.$('hex'), out = W.$('out');
+  st.onSid = snd.push;
+  const KIND = [['Take away', -1], ['White', 1], ['Red', 2], ['Cyan', 3], ['Purple', 4], ['Green', 5], ['Blue', 6], ['Yellow', 7], ['Silver', 9], ['Gold', 10]];
+  let paint = 9, playing = false, hot = -1, f = 0;
+  for (let n = 1; n <= 32; n++) sel.add(new Option(n, n));
+  const base = () => 0x8000 + 160 * (sel.value - 1);
+  const get = (r, c) => { const p = base() + 10 * r; return (mine[p] << 8 | mine[p + 1]) & 0x8000 >> c ? mine[p + 2 + (c >> 1)] >> (c & 1 ? 0 : 4) & 15 : -1; };
+  const put = (r, c, t) => {
+    const p = base() + 10 * r, b = 0x8000 >> c, m = mine[p] << 8 | mine[p + 1], v = t < 0 ? m & ~b : m | b, q = p + 2 + (c >> 1), n = t < 0 ? 0 : t;
+    mine[p] = v >> 8; mine[p + 1] = v & 255; mine[q] = c & 1 ? mine[q] & 0xF0 | n : mine[q] & 15 | n << 4;
+  };
+  const bytes = () => {
+    pre.replaceChildren(...Array.from({ length: 16 }, (_, r) => {
+      const d = document.createElement('div'), p = base() + 10 * r; d.className = r === hot ? 'on' : '';
+      const s = document.createElement('span'); s.textContent = hex(mine[p]) + ' ' + hex(mine[p + 1]);
+      d.append(s, '  ' + Array.from(mine.subarray(p + 2, p + 10), v => hex(v)).join(' ')); return d;
+    }));
+  };
+  const show = () => { st.start(+sel.value); bytes(); st.draw(ctx, view); };
+  const stop = () => { playing = false; W.$('play').textContent = '▶ Play this wall'; show(); };
+  KIND.forEach(([name, t], i) => {
+    const b = document.createElement('button'), c = document.createElement('canvas'); b.type = 'button'; b.title = name; b.setAttribute('aria-label', name); b.setAttribute('aria-pressed', i === paint);
+    c.width = 34; c.height = 18; b.append(c);
+    const x = c.getContext('2d'), cs = new Uint8Array(0x800); cs.set(ram.subarray(0xCC00, 0xD000), 0x400);
+    const ch = t < 0 ? null : t < 8 ? [0x80, 0x81, t] : t === 9 ? [0x85, 0x89, 1] : [0x8D, 0x91, 1];
+    if (ch) for (const k of [0, 1]) C.drawGlyphMC(x, cs, ch[k], 1 + 16 * k, 1, 2, [C.PAL[0], C.PAL[12], C.PAL[14], C.PAL[ch[2]]]);
+    else { x.strokeStyle = '#80838a'; x.setLineDash([3, 3]); x.strokeRect(1.5, 1.5, 31, 15); }
+    b.onclick = () => { paint = i; [...W.$('pal').children].forEach((e, k) => e.setAttribute('aria-pressed', k === i)); };
+    W.$('pal').append(b);
+  });
+  const stroke = () => {
+    const r = Math.floor(hand.y / 8) - 1, c = Math.floor((hand.x - 8) / 16);
+    if (r < 0 || r > 15 || c < 0 || c > 12) { if (hot >= 0) { hot = -1; bytes(); } return; }
+    if (hot !== r) { hot = r; bytes(); }
+    const t = KIND[paint][1], p = base() + 10 * r;
+    if (hand.down && get(r, c) !== t) { put(r, c, t); show(); }
+    out.textContent = 'Row ' + (r + 1) + ' is at $' + hex(p, 4) + '. ' + (mine[p] << 8 | mine[p + 1]).toString(2).padStart(16, '0').slice(0, 13).replace(/./g, v => (v === '1' ? '■' : '·')) + ' are its bits.';
+  };
+  hand.onDown = (h, e) => { if (playing) return; if (e.key) { h.down = true; stroke(); h.down = false; } else stroke(); };
+  W.cv.addEventListener('pointermove', () => { if (!playing) stroke(); });
+  W.cv.addEventListener('keydown', () => { if (!playing) stroke(); });
+  W.cv.style.touchAction = 'none';
+  sel.onchange = () => { mine.set(ram.subarray(0x8000, 0x9400), 0x8000); stop(); };
+  W.$('empty').onclick = () => { mine.fill(0, base(), base() + 160); stop(); };
+  W.$('play').onclick = () => { if (playing) { stop(); return; } if (!M[N.bricks_left]) { out.textContent = 'This wall has no brick that can be broken, so the round would be over at once.'; return; } st.start(+sel.value); playing = true; hand.used = false; W.$('play').textContent = '■ Back to the wall'; };
+  sel.value = 5; show(); out.textContent = 'Round 5, as the game stores it.';
+  A.play(W.cv, () => {
+    if (!playing) return;
+    f++;
+    if (M[N.lives_p1] < 2) M[N.lives_p1] = 4;
+    const n = M[N.round_p1];
+    st.step({ x: hand.used ? hand.x + 13 : M[N.capsule_type] && M[N.ball_y] < 0xA0 ? M[N.capsule_x] : st.under((f >> 5) % 5 * 5 - 10), fire: hand.down || f % 20 < 6 });
+    if (M[N.round_p1] !== n || st.stage === 'over') { stop(); out.textContent = 'The wall is cleared.'; return; }
+    st.draw(ctx, view);
+  });
+}
+
+/* ---- twelve objects on six sprites */
+function mux(ram) {
+  const W = w('w-mux'), view = { x: 0, y: 0, w: 224, h: 200, s: 2 }, ctx = A.screen(W.cv, view), ch = W.$('chart'), st = A.create(ram).start(3), { M, N, P } = st;
+  const COL = ['#ff8f6b', '#ffd166', '#7bd88f', '#5ec8f2', '#b39bff', '#ff9bd2'], WHAT = ['Vaus', 'Vaus', 'shot', 'shot', 'ball', 'ball', 'ball', 'capsule', 'enemy', 'enemy', 'enemy'];
+  ch.width = 300; ch.height = 400; const cx = ch.getContext('2d');
+  let list = [], line = 0, held = false, pic = null, wait = 0, f = 0;
+  const scene = () => {                            // play on until most of the objects are out
+    let best = -1;
+    for (let k = 0; k < 900; k++) {
+      f++;
+      if (st.stage !== 'play' || f > 20000) { st.start(3); f = 0; }
+      if (k === 5) st.capsule(4, M[N.vaus_x], 0xD0);
+      if (k === 60) { M[N.laser_power] = 1; M[N.laser_morph] = 0; }
+      if (k > 120 && !M[N.capsule_type]) st.capsule(1 + f % 7, 0x40 + f * 7 % 128, 0x70);
+      M[N.lives_p1] = 4;
+      st.step({ x: st.under(3), fire: k % 14 < 6 });
+      const n = st.sprites().filter(s => s.object < 12 && s.y > 0x34).length;
+      if (k > 300 && n >= 10) { best = n; break; }
+    }
+    // the sprite each object gets: the list from the top down, and the six by turns from the last (mux_first_six, irq_mux)
+    const order = []; for (let k = 11; k >= 0; k--) { const o = M[N.obj_order + k]; if (M[N.obj_y + o]) order.push(o); }
+    list = order.map((o, i) => ({ o, hw: 5 - i % 6, x: M[N.obj_x + o] - 24, y: M[N.obj_y + o] - 50, s: M[N.slot_shapes + o], c: M[N.slot_colours + o] & 15 }));
+    pic = st.pixels().slice();
+    const bare = st.sprites; st.sprites = () => []; st.step(); const bg = st.pixels(); st.sprites = bare;
+    under = bg; line = 0;
+  };
+  let under = null;
+  W.$('pause').onclick = e => { held = !held; e.currentTarget.setAttribute('aria-pressed', held); };
+  W.$('line').oninput = e => { held = true; W.$('pause').setAttribute('aria-pressed', true); line = +e.target.value; wait = 0; paint(); };
+  function paint() {
+    const px = under.slice(); px.set(pic.subarray(0, 320 * (line + 1)));
+    st.draw(ctx, view, px);
+    ctx.lineWidth = 2; ctx.font = '11px "IBM Plex Mono",monospace';
+    cx.fillStyle = '#15171c'; cx.fillRect(0, 0, 300, 400); cx.font = '11px "IBM Plex Mono",monospace'; cx.textAlign = 'center';
+    for (let k = 0; k < 6; k++) { cx.fillStyle = '#22252c'; cx.fillRect(k * 50 + 2, 0, 46, 400); }
+    let next = '';
+    for (const s of list) {
+      const on = line >= s.y;
+      const X = (5 - s.hw) * 50 + 2;
+      cx.globalAlpha = on ? 1 : 0.25; cx.fillStyle = COL[s.hw]; cx.fillRect(X, 2 * s.y, 46, 42); cx.fillStyle = '#15171c'; cx.fillText(WHAT[s.o] || '', X + 23, 2 * s.y + 25); cx.globalAlpha = 1;
+      if (on) { ctx.strokeStyle = COL[s.hw]; ctx.strokeRect(2 * s.x + 1, 2 * s.y + 1, 46, 40); }
+      if (on && line < s.y + 21) next += (next ? ', ' : '') + WHAT[s.o] + ' on sprite ' + (s.hw + 2);
+    }
+    for (const [c, wd] of [[ctx, 448], [cx, 300]]) { c.fillStyle = 'rgba(255,255,255,.85)'; c.fillRect(0, 2 * line, wd, 2); }
+    W.$('out').textContent = 'Line ' + line + (next ? ': ' + next : '');
+    W.$('line').value = line;
+  }
+  scene(); paint();
+  A.play(W.cv, () => {
+    if (held) return;
+    if (line < 199) line++; else if (++wait > 110) { wait = 0; scene(); }
+    paint();
+  });
+}
+
+/* ---- Doh */
+function doh(ram) {
+  const W = w('w-doh'), view = { x: 0, y: 0, w: 224, h: 200, s: 3 }, ctx = A.screen(W.cv, view), st = A.create(ram).start(33), { M, N, P } = st;
+  const hand = A.hand(W.cv, view), snd = A.sound(W.sound), pips = W.$('pips');
+  st.onSid = snd.push;
+  let shots = [null, null, null], auto = true, hits = -1, over = 0;
+  for (let k = 0; k < 23; k++) pips.append(document.createElement('i'));
+  const aim = P.aim_at_vaus;
+  P.aim_at_vaus = x => { aim(x); shots[x] = [M[N.enemy_x + x], M[N.enemy_y + x], M[N.obj_x], M[N.obj_y]]; };
+  const dies = P.show_title_picture; P.show_title_picture = () => { over = 1; };
+  const say = t => { if (W.$('out').textContent !== t) W.$('out').textContent = t; };
+  W.$('auto').onclick = e => { auto = !auto; hand.used = false; e.currentTarget.setAttribute('aria-pressed', auto); };
+  A.play(W.cv, () => {
+    if (hand.used && auto) { auto = false; W.$('auto').setAttribute('aria-pressed', false); }
+    if (over) { over = 0; st.start(33); shots = [null, null, null]; }
+    M[N.lives_p1] = 5;
+    if (st.stage === 'play' && M[N.ball_active] && M[N.ball_y] >= 0xE6 && M[N.ball_dy] === 1 && !M[N.ball_held]) M[N.ball_dy] = 0xFF;
+    // out of the way of the lowest shot, or under the ball
+    let x = st.under(4);
+    for (let k = 0; k < 3; k++) if (M[N.enemy_state + k] === 1 && M[N.enemy_y + k] > 0xA0 && Math.abs(M[N.enemy_x + k] - x) < 34) x = shots[k] && shots[k][2] > 0x7E ? x - 44 : x + 44;
+    st.step({ x: auto ? x : hand.x + 13, fire: M[N.ball_held] && (over + M[0x0201]) % 40 < 8 });
+    const left = P.round() === 0x20 ? M[N.bricks_left] : 0x16, n = left & 0x80 ? 23 : 22 - left;
+    if (n !== hits && n >= 0 && n <= 23) { hits = n; [...pips.children].forEach((e, k) => { e.className = k < n ? 'gone' : ''; }); pips.setAttribute('aria-label', 23 - n + ' hits left'); }
+    say(n > 22 ? 'Doh falls. The ending is below.' : M[N.death_frame] ? 'A shot reached the Vaus' : (23 - n) + ' hits left');
+    st.draw(ctx, view);
+    ctx.setLineDash([4, 6]); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,180,84,.9)';
+    for (let k = 0; k < 3; k++) if (M[N.enemy_state + k] === 1 && shots[k]) { const [a, b, c, d] = shots[k]; ctx.beginPath(); ctx.moveTo((a - 12) * 3, (b - 40) * 3); ctx.lineTo((c - 12) * 3, (d - 40) * 3); ctx.stroke(); }
+    ctx.setLineDash([]);
+  });
+}
+
+if (document.getElementById('frameCv')) C.drawFrame(document.getElementById('frameCv'), ARK_FRAME, 2);
+A.memory().then(ram => {
+  for (const f of [bat, speed, powers, foes, walls, mux, doh, capsules]) { try { f(ram); } catch (e) { console.error(f.name, e); } }
+}).catch(e => { console.error(e); for (const c of document.querySelectorAll('.ak-w .cap')) c.textContent = 'The game\'s bytes did not load, so this cannot run.'; });
 })();
 </script>
 <script>

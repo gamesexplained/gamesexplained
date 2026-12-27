@@ -210,6 +210,21 @@ class Changed(unittest.TestCase):
     def test_a_file_no_test_names_runs_nothing(self):
         self.assertEqual(self.picked("README.md"), [])
 
+    def test_only_a_branch_of_games_and_notes_names_its_games(self):
+        read = self.runner.games_to_read
+        self.assertEqual(read(["games/box/beta/a.js", "games/box/alpha/play.html", "kit/lessons/a.md"]),
+                         "games/box/alpha games/box/beta")
+        self.assertEqual(read(["AGENTS.md"]), "")
+        self.assertIsNone(read(["games/box/alpha/play.html", "kit/scripts/build.py"]))
+
+    def test_the_editor_s_test_reads_the_games_it_is_given(self):
+        for games, wanted in (("games/c64/jupiter-lander", {"games/c64/jupiter-lander"}), ("", set())):
+            p = subprocess.run([sys.executable, "kit/scripts/edit.py", "--test"], cwd=ROOT, capture_output=True,
+                               text=True, env={**os.environ, "KIT_GAMES": games})
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            read = {"/".join(ln.split()[1].split("/")[:3]) for ln in p.stdout.splitlines() if ln.startswith("  ok ")}
+            self.assertEqual(read, wanted)
+
     def test_and_kit_adds_the_kit_s_tests_and_no_game_s(self):
         """On this checkout, compared with itself, so --changed alone picks nothing."""
         p = subprocess.run([sys.executable, RUNNER, "--list", "--changed", "HEAD", "--and-kit"], cwd=ROOT,

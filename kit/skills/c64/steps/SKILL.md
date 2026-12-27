@@ -113,6 +113,10 @@ contract, `mount` and its options, and what the model leaves out.
   `vm.runInNewContext('(' + createDriver + ')', {})`, as the worklet
   makes it: one taken from the page's scope passes a driver that uses the
   page's other names, and on the page that driver is silent.
+- **Look for a driver that reads the chip back**, such as an `INC` of a
+  control register to set the gate. Answer the read from the data bus in
+  the page and in the test (`c64-reference`, "SID essentials"): two sides that both
+  answer 0 agree on every write and play nothing.
 - **Give the player each write's cycle, in `times`.** Without them a
   frame's writes land at one instant, and a driver that turns a gate off
   and on again a few hundred cycles later loses the note
