@@ -102,6 +102,18 @@ The page plays through the site's model of the SID, `site/lib/sid.js`
 (`../../lib/sid.js` on a page). Its header is the manual: the driver's
 contract, `mount` and its options, and what the model leaves out.
 
+Head the section about the tunes `Music`, and add to it (`Music: ...`)
+only whose tunes they are, which they are, or what is truly unusual on
+this machine, as `games/c64/spy-vs-spy/music.html` does for two voices
+that loop at different lengths. Nearly every C64 game does the
+following, so none of it goes in a heading, there or over the section
+about the driver, because it tells the reader nothing about this game:
+
+- tunes on all three of the SID's voices;
+- a list of notes or patterns for each voice;
+- one driver of the game's own, called once a frame, that plays every
+  tune. That the page runs this driver goes in the player's caption.
+
 - **Run the game's own driver on the kit's 6502, or port it.** Write no
   6502 of your own: load `../../lib/cpu6502.js` after `sid.js`, which
   hands it to `createDriver` as `C64Cpu`, in the AudioWorklet too. The
