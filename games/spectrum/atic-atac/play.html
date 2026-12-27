@@ -71,7 +71,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <p class="sub">Click the screen and press 0 to start as the knight. The score flashes just before your character appears. Move with the arrow keys, fire with T and pick up or drop with Z.</p>
 </header>
 <main class="wrap">
-<p class="aa-fail" id="aa-error" role="status">Open this page on the built site to load the Spectrum pictures and controls.</p>
+<p class="aa-fail" id="aa-error" role="status" hidden></p>
 <section id="game">
 <div class="plate">
 <div tabindex="0" id="screen" class="aa-stage" aria-label="Atic Atac game. Press 0 to begin."><canvas id="game-canvas" class="aa-pic" width="256" height="192" aria-label="Atic Atac on the Spectrum" role="img"></canvas></div>
@@ -982,9 +982,9 @@ class Actors extends Atic {
 <script>
 (async function(){
   const $=id=>document.getElementById(id);
-  if(typeof Spectrum==='undefined')return;
+  if(typeof Spectrum==='undefined')throw Error('The shared scripts did not load.');
   const {ram}=await Spectrum.load();
-  $('aa-error').hidden=true;
+  $('aa-error').dataset.loaded='';
   const screenAt=(id,c,phase=0)=>Spectrum.paintScreen($(id),c.m,{s:1,border:0,borderColour:0,phase});
   function pick(id,items,fn,start=0){
     const v=$(id);

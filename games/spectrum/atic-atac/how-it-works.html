@@ -71,7 +71,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <p class="sub">The three pieces of the key fit perfectly in your pack. Five of the six ways to arrange them leave the door locked.</p>
 </header>
 <main class="wrap">
-<p class="aa-fail" id="aa-error" role="status">Open this page on the built site to load the Spectrum pictures and controls.</p>
+<p class="aa-fail" id="aa-error" role="status" hidden></p>
 <section id="pack">
 <p class="fig">01 · The Golden Key of ACG</p>
 <h2 class="t">You’ve got the whole key. Why won’t it turn?</h2>
@@ -79,7 +79,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 
 <div class="plate"><div class="aa-pair"><div class="aa-field"><canvas style="max-width:270px" id="slots" aria-label="Inventory at the top of the scroll"></canvas><small>NEWEST → OLDEST</small></div>
 <div><h3>Pick up all three pieces</h3><div class="aa-rail aa-keys" id="pieces"></div>
-<div class="aa-rail"><button id="empty">Drop last</button><button id="again">Clear pack</button></div>
+<div class="aa-rail"><button id="empty" disabled>Drop last</button><button id="again" disabled>Clear pack</button></div>
 <output id="lock" class="aa-focus" aria-live="polite"></output></div></div>
 <p class="cap">Pick them up in any order. A piece becomes available again when it falls out of the rightmost slot. In play you have to walk back to where you dropped it.</p></div>
 <p>Try picking up the teeth first. By the time you’ve collected the bow, the teeth have worked their way right across the scroll. Each pickup goes on the left. <code>shift_inventory</code> moves the previous two objects one place to the right, after <code>drop_last</code> has put the oldest one at your feet. Press Z on bare floor and an empty space moves in instead. Even with just one item you can drop it by pressing and releasing Z three times.</p>
@@ -1026,9 +1026,9 @@ class Actors extends Atic {
 <script>
 (async function(){
   const $=id=>document.getElementById(id);
-  if(typeof Spectrum==='undefined')return;
+  if(typeof Spectrum==='undefined')throw Error('The shared scripts did not load.');
   const {ram}=await Spectrum.load();
-  $('aa-error').hidden=true;
+  $('aa-error').dataset.loaded='';
   const screenAt=(id,c,phase=0)=>Spectrum.paintScreen($(id),c.m,{s:1,border:0,borderColour:0,phase});
   function pick(id,items,fn,start=0){
     const v=$(id);
@@ -1072,6 +1072,7 @@ class Actors extends Atic {
     const ids=[bag.m[pack+2],bag.m[pack+6],bag.m[pack+10]];
     crop($('slots'),bag,192,16,64,40);
     Array.from($('pieces').children).forEach((el,i)=>el.disabled=ids.includes(140+i));
+    $('empty').disabled=$('again').disabled=!ids.some(Boolean);
     $('lock').textContent=bag.completeKey()?'Open! You can escape.':ids.every(Boolean)?'Locked. Try another order.':'Locked · '+ids.filter(Boolean).length+' of 3';
   }
   ['Teeth','Middle','Bow'].forEach((name,i)=>{
