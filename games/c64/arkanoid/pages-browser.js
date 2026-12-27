@@ -4,7 +4,8 @@
 // promises are played to it: the Vaus sweeps its six zones, the ball at the left wall destroys the
 // enemy and at the right wall does not, the S capsule is undone late in a life and works early in one,
 // a painted brick changes the wall's bytes, a silver brick loses its hits and then breaks when the
-// ball is slow, the second gate stays shut, the exit leaves the score alone, and the menu takes its
+// ball is slow, each kind of enemy comes in and aims at the Vaus, a background's character is chosen
+// and its shadows go, the second gate stays shut, the exit leaves the score alone, and the menu takes its
 // keys. Wide and on a phone's width, with no errors. The pages run on their own clock (pageClock), so
 // that a slow machine sees the same frames.
 const assert = require('assert');
@@ -56,6 +57,22 @@ const SCENES = {
         await until(async () => { await cv.click({ position: { x: 60, y: 60 } }); return (await text('w-wall', 'hex')) !== empty; }, 3000, 'w-wall', 'a painted brick changes the bytes');
         assert(/^(00 00 {2}(00 ?){8})+$/.test(empty), 'an empty wall is all zeros');
         await press('w-wall', 'play'); assert(/Back/.test(await text('w-wall', 'play')) || /no brick/.test(await text('w-wall', 'out')), where('w-wall') + ' plays');
+      }
+      if (tab === 'how-it-works') {
+        await show('w-foes');
+        for (const kind of [1, 2, 3, 4]) {
+          await set('w-foes', 'kind', kind);
+          await until(async () => /^(down|along|pushed|up)/.test(await text('w-foes', 'out')), 12000, 'w-foes', `enemy ${kind} comes in through the gate`);
+          await until(async () => /aimed once/.test(await text('w-foes', 'out')), 40000, 'w-foes', `and enemy ${kind} aims at the Vaus`);
+        }
+      }
+      if (tab === 'graphics') {
+        const cv = page.locator('#w-tiles canvas[data-k="screen"]'), pic = () => cv.evaluate(e => e.toDataURL()), picks = page.locator('#w-tiles [data-k="pick"] button');
+        await cv.scrollIntoViewIfNeeded(); assert.strictEqual(await picks.count(), 5, 'five backgrounds');
+        const lit = page.locator('#w-tiles canvas[data-k="lit"]'); await lit.press('ArrowRight'); await lit.press('ArrowDown');
+        assert(/^Character \$45, shaded \$55\./.test(await text('w-tiles', 'out')), 'the arrow keys choose a character');
+        const on = await pic(); await press('w-tiles', 'shadow'); assert((await pic()) !== on, 'the shadows go'); assert(/shaded 0\./.test(await text('w-tiles', 'out')), 'and none is counted');
+        await picks.nth(4).click(); assert(/on Doh's screen/.test(await text('w-tiles', 'out')), "Doh's tile"); assert((await pic()) !== on, 'and his screen');
       }
       if (tab === 'discoveries') {
         await show('w-far'); await until(async () => /Destroyed from (\d+)/.test(await text('w-far', 'out')) && +RegExp.$1 > 60, 12000, 'w-far', 'the ball at the left wall destroys the enemy');

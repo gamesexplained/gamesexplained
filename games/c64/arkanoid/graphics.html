@@ -84,7 +84,7 @@ section>.cap+p,table+p,.scroll+p{margin-top:22px}
 @media (max-width:760px){.ak-two{grid-template-columns:1fr}.ak-hex{color:var(--ink);font-size:11px;padding:8px}}
 .ak-pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}.ak-pair .lab{margin:8px 0 0}
 @media (max-width:760px){.ak-pair{gap:8px}}
-.ak-acts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.ak-acts canvas{background:#000}.ak-tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.ak-tiles figure{margin:0}.ak-tiles canvas{width:100%;border-radius:4px}.ak-tiles figcaption{font-size:13px;color:var(--ink-mute)}
+.ak-acts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.ak-acts canvas{background:#000}.ak-tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.ak-tiles button{padding:6px;display:block;min-width:0}.ak-tiles canvas{width:100%;height:auto;border-radius:4px;display:block;margin:0 0 5px;image-rendering:pixelated}.ak-tiles span{font-size:12.5px}
 @media (max-width:760px){.ak-acts{grid-template-columns:repeat(2,1fr)}.ak-tiles{grid-template-columns:repeat(3,1fr)}}
 </style>
 
@@ -140,12 +140,21 @@ section>.cap+p,table+p,.scroll+p{margin-top:22px}
     <p class="cap"><b>Characters <code>$80</code>-<code>$91</code> of the play screen's set</b>, at <code>$CC00</code>-<code>$CC8F</code>, drawn four times their size in the play screen's colours: black behind, grey and light blue as the two shared colours (<code>play_screen_colours</code>), and the colour RAM the wall gives them: red here for the coloured pair, which takes each brick's own colour, and white (9) for silver and gold. The two bricks under them shine as the game shines them, one step every fourth frame (<code>silver_shine</code>), over and over here; in the game a shine runs once per hit.</p>
   </div>
   <p>A coloured brick's face is entirely the brick's colour, so one pair, <code>$80 $81</code>, serves all seven colours, and the colour comes from colour RAM. Silver is grey with a white edge, and its shine is a white band that moves across it through <code>$85</code>-<code>$82</code> on the left and <code>$89</code>-<code>$86</code> on the right. Gold uses the same pattern with light blue in place of grey, <code>$8D</code>-<code>$8A</code> and <code>$91</code>-<code>$8E</code>, so on the Commodore 64 the gold bricks are light blue. What each brick is worth and how many hits it takes is on the <a href="levels.html#bricks">Levels</a> tab.</p>
-  <div class="plate">
-    <canvas id="gx-shade" width="400" height="140" role="img" aria-label="A background tile, its shaded copy, and two bricks casting their shadow on the background"></canvas>
-    <p class="cap"><b>The playfield's 4 × 4 background tile</b> (characters <code>$40</code>-<code>$4F</code>, copied in from <code>$EC00</code>), its shaded copy (<code>$50</code>-<code>$5F</code>), and two bricks on the background with the shadow <code>draw_wall</code> gives them.</p>
+  <p>Each background is a tile of 16 characters, four by four, repeated across the playfield. The game keeps every tile twice: once lit, and once for where a shadow falls. Pick a background, then a character, to see its pixels and the bytes behind them.</p>
+  <div class="plate ak-w" id="w-tiles">
+    <div class="ak-tiles" data-k="pick" role="group" aria-label="Background"></div>
+    <div class="ak-pair" style="margin-top:14px">
+      <div><canvas class="ak-c" data-k="lit" role="img" aria-label="The background tile, its characters set apart"></canvas><p class="lab" data-k="name">Lit</p></div>
+      <div data-k="dark"><canvas class="ak-c" data-k="shade" role="img" aria-label="The shaded copy of the tile, its characters set apart"></canvas><p class="lab">In shadow</p></div>
+    </div>
+    <p class="out" data-k="out" aria-live="polite"></p>
+    <pre class="ak-hex" data-k="hex" style="margin-top:10px"></pre>
+    <canvas class="ak-c" data-k="screen" style="margin-top:12px" role="img" aria-label="The background in the game, with the chosen character outlined wherever it is used"></canvas>
+    <div class="row"><button type="button" data-k="shadow" aria-pressed="true">Shadows</button><button type="button" data-k="marks" aria-pressed="true">Outline the character</button></div>
+    <p class="cap">The tile's characters are set a little apart, with their codes. Point at one in either tile or in the game's picture below, or use the arrow keys on a tile. In the bytes, each pair of bits is one pixel, two screen pixels wide: <code data-nolink>·</code> black, <code data-nolink>g</code> grey, <code data-nolink>b</code> light blue (light grey on Doh's screen), and <code data-nolink>#</code> the tile's own colour. Turn the shadows off to see how flat the wall looks without them.</p>
   </div>
-  <div class="plate"><div class="ak-tiles" id="gx-tiles"></div><p class="cap">The backgrounds: four for the rounds, which take them in turn, and Doh's.</p></div>
-  <p>The shadow is a second copy of the background. The 64 background characters copied in each round hold two tiles of 16 characters, one for odd rounds and one for even, and after each its shaded copy, 16 codes higher. <code>draw_wall</code> adds <code>$10</code> to the two cells one row below a brick and one column to the right, the second only if it is not itself a brick, so every brick casts a shadow down and to the right. When a brick breaks, <code>brick_hit</code> puts the background back in its two cells, each shaded when a brick still sits above it or above and to its left, and takes the shadow off the cells below and to its right unless another brick is there.</p>
+  <p>Three of the four shaded copies are the same drawing with its grey turned to black, apart from a few stray pixels. The shaded copy for rounds 1, 5, 9 and so on is a different drawing. Doh's tile is only three characters high, and has no shaded copy, because his screen has no bricks.</p>
+  <p>The shadow is a second copy of the background. The 64 background characters copied in each round hold two tiles of 16 characters, one for odd rounds and one for even, and after each its shaded copy, 16 codes higher. <code>draw_wall</code> adds <code>$10</code> to the two cells one row below a brick and one column to the right, the second only if it is not itself a brick, so every brick casts a shadow down and to the right. The top and left walls cast one in the same way (<code>draw_walls</code>). When a brick breaks, <code>brick_hit</code> puts the background back in its two cells, each shaded when a brick still sits above it or above and to its left, and takes the shadow off the cells below and to its right unless another brick is there.</p>
 </section>
 
 <section id="intro">
@@ -3387,7 +3396,7 @@ function akCapsule(ram, type, roll) {
 })();
 </script>
 <script>
-// The brick characters, their shine and the background's shadow, drawn from the listing's bytes.
+// The brick characters and their shine, drawn from the listing's bytes.
 (function () {
   const C = globalThis.C64, sheet = document.getElementById('gx-bricks');
   if (!C || !sheet) return;
@@ -3421,29 +3430,6 @@ function akCapsule(ram, type, roll) {
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
-    // the five backgrounds: the tile set and first character of each kind of round, and Doh's
-    for (const [name, set, first, colour] of [['Rounds 1, 5, 9', 0xEC00, 0, 0], ['Rounds 2, 6, 10', 0xEC00, 1, 1], ['Rounds 3, 7, 11', 0xEE00, 2, 2], ['Rounds 4, 8, 12', 0xEE00, 3, 3], ['Doh', 0, 0, 0]]) {
-      const f = document.createElement('figure'), cv = document.createElement('canvas'), cap = document.createElement('figcaption'), x = C.canvas(cv, 192, 192);
-      if (set) { const t = new Uint8Array(0x800); t.set(ram.subarray(set, set + 0x200), 0x200); for (let r = 0; r < 12; r++) for (let c = 0; c < 12; c++) C.drawGlyphMC(x, t, ram[0xF54E + first] + (r & 3) * 4 + (c & 3), c * 16, r * 16, 2, cols(ram[0xF54A + colour])); }
-      else { const t = new Uint8Array(0x800); t.set(ram.subarray(0xEA00, 0xEC00), 0x200); t.set(ram.subarray(0x1C00, 0x2000), 0x400); for (let r = 0; r < 12; r++) for (let c = 0; c < 12; c++) C.drawGlyphMC(x, t, ram[0x7B90 + 26 * (16 + (r & 3)) + 4 + (c & 3)], c * 16, r * 16, 2, [P[0], P[15], P[14], P[6]]); }
-      cap.textContent = name; f.append(cv, cap); document.getElementById('gx-tiles').append(f);
-    }
-    // the tile, the shaded tile, and two bricks with their shadow on the background
-    const ctx = C.canvas(document.getElementById('gx-shade'), 400, 140), s = 3, bg = cols(ram[0xF54A]);
-    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 400, 140);
-    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
-      C.drawGlyphMC(ctx, cs, 0x40 + r * 4 + c, c * 8 * s, r * 8 * s, s, bg);
-      C.drawGlyphMC(ctx, cs, 0x50 + r * 4 + c, 112 + c * 8 * s, r * 8 * s, s, bg);
-    }
-    // 6 x 5 cells of background from x 224: bricks at row 1, columns 0-1 and 2-3, as draw_wall shades them
-    const scr = [], colr = [];
-    for (let r = 0; r < 5; r++) for (let c = 0; c < 6; c++) { scr.push(0x40 + (r & 3) * 4 + (c & 3)); colr.push(ram[0xF54A]); }
-    for (const [x, colour] of [[0, 10], [2, 15]]) {
-      const i = 6 + x; scr[i] = 0x80; scr[i + 1] = 0x81; colr[i] = colr[i + 1] = colour;
-      scr[i + 7] |= 0x10; if (!(scr[i + 8] & 0x80)) scr[i + 8] |= 0x10;
-    }
-    for (let r = 0; r < 5; r++) for (let c = 0; c < 6; c++)
-      C.drawGlyphMC(ctx, cs, scr[r * 6 + c], 232 + c * 8 * 3, r * 8 * 3, 3, cols(colr[r * 6 + c]));
   });
 })();
 </script>
@@ -3506,6 +3492,79 @@ function vaus(ram) {
   });
 }
 
+/* ---- the background's characters */
+function tiles(ram) {
+  const W = w('w-tiles'), P = C.PAL, S = 16, STEP = 8 * S + 14, HIGH = 8 * S + 48, view = { x: 0, y: 0, w: 224, h: 200, s: 4 };
+  // each background: where its characters lie, the first one's code on the screen, a round that has it
+  const SETS = [1, 2, 3, 4].map(n => {
+    const k = n - 1, base = ram[0xF54E + k];
+    return { name: `Rounds ${n}, ${n + 4}, ${n + 8}…`, round: n, base, rows: 4, from: (k & 2 ? 0xEE00 : 0xEC00) + 8 * (base - 0x40), cols: [P[0], P[12], P[14], P[ram[0xF54A + k] & 7]] };
+  });
+  SETS.push({ name: 'Doh', round: 33, base: 0x40, rows: 3, from: 0xEA00, cols: [P[0], P[15], P[14], P[6]] });
+  const lit = W.$('lit'), shade = W.$('shade'), big = W.$('screen'), bctx = A.screen(big, view), hex = n => '$' + n.toString(16).toUpperCase().padStart(2, '0');
+  let set = SETS[0], at = 0, shadows = true, marks = true;
+  const char = (ctx, from, n, x, y, s) => { for (let r = 0; r < 8; r++) for (let k = 0; k < 4; k++) { ctx.fillStyle = set.cols[ram[from + 8 * n + r] >> 6 - 2 * k & 3]; ctx.fillRect(x + 2 * k * s, y + r * s, 2 * s, s); } };
+  const tile = (cv, from, base) => {
+    const ctx = C.canvas(cv, 4 * STEP, set.rows * HIGH); cv.style.imageRendering = 'auto';
+    ctx.fillStyle = '#26282d'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.font = '500 30px "IBM Plex Mono", monospace'; ctx.textAlign = 'center';
+    for (let n = 0; n < 4 * set.rows; n++) {
+      const x = (n & 3) * STEP + 7, y = (n >> 2) * HIGH + 7;
+      char(ctx, from, n, x, y, S);
+      if (n === at) { ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 6; ctx.strokeRect(x - 3, y - 3, 8 * S + 6, 8 * S + 6); }
+      ctx.fillStyle = n === at ? '#ffd166' : '#c9ccd2'; ctx.fillText(hex(base + n), x + 4 * S, y + 8 * S + 31);
+    }
+  };
+  // the game's own picture of a round, and the same with the shadow's bit taken off the background's characters
+  const picture = () => {
+    if (!set.st) { set.st = A.create(ram).start(set.round); set.st.sprites = () => []; set.scr = set.st.M.slice(0xC000, 0xC3E8); }
+    const { st, scr, base } = set, doh = set.rows === 3;
+    let used = 0, dark = 0;
+    for (let i = 0; i < 1000; i++) st.M[0xC000 + i] = !shadows && !doh && scr[i] >= base && scr[i] < base + 32 ? scr[i] & ~0x10 : scr[i];
+    st.redraw().draw(bctx, view);
+    bctx.strokeStyle = '#ffd166'; bctx.lineWidth = 3;
+    for (let y = 1; y < 25; y++) for (let x = 1; x < 27; x++) {
+      const c = st.M[0xC000 + 40 * y + x];
+      if (c !== base + at && (doh || c !== base + at + 16)) continue;
+      if (c === base + at) used++; else dark++;
+      if (marks) bctx.strokeRect(x * 32 + 1, y * 32 + 1, 30, 30);
+    }
+    return [used, dark];
+  };
+  const show = () => {
+    const { from, base } = set, doh = set.rows === 3;
+    tile(lit, from, base); if (!doh) tile(shade, from + 128, base + 16);
+    W.$('dark').hidden = doh; W.$('name').textContent = doh ? 'The tile' : 'Lit';
+    const [used, dark] = picture(), px = b => [6, 4, 2, 0].map(k => '·gb#'[b >> k & 3]).join(''), bits = b => [6, 4, 2, 0].map(k => (b >> k & 3).toString(2).padStart(2, '0')).join(' ');
+    const where = set.round === 33 ? "Doh's screen" : 'round ' + set.round;
+    W.$('out').textContent = doh ? `Character ${hex(base + at)}: ${used} times on ${where}.` : `Character ${hex(base + at)}, shaded ${hex(base + at + 16)}. At the start of ${where} it is lit ${used} times and shaded ${dark}.` + (shadows ? '' : ' (Shadows are off.)');
+    const line = (a, r) => { const b = ram[a + 8 * at + r]; return `${hex(a + 8 * at + r)}  ${b.toString(16).toUpperCase().padStart(2, '0')}  ${bits(b)}  ${px(b)}`; };
+    W.$('hex').textContent = [0, 1, 2, 3, 4, 5, 6, 7].map(r => line(from, r) + (doh ? '' : '    ' + line(from + 128, r))).join('\n');
+    W.root.querySelectorAll('[data-k="pick"] button').forEach((b, k) => press(b, SETS[k] === set));
+    press(W.$('shadow'), shadows); press(W.$('marks'), marks); W.$('shadow').disabled = doh;
+  };
+  const choose = n => { if (n !== at && n >= 0 && n < 4 * set.rows) { at = n; show(); } };
+  for (const cv of [lit, shade]) {
+    cv.tabIndex = 0;
+    const on = e => { const r = cv.getBoundingClientRect(); choose(Math.min(3, Math.floor((e.clientX - r.left) / r.width * 4)) + 4 * Math.min(set.rows - 1, Math.floor((e.clientY - r.top) / r.height * set.rows))); };
+    cv.addEventListener('pointermove', on); cv.addEventListener('pointerdown', on);
+    cv.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -4, ArrowDown: 4 }[e.key]; if (d) { choose(at + d); e.preventDefault(); } });
+  }
+  const over = e => {
+    const r = big.getBoundingClientRect(), i = 40 * Math.floor((e.clientY - r.top) / r.height * view.h / 8) + Math.floor((e.clientX - r.left) / r.width * view.w / 8), c = set.scr[i] - set.base;
+    if (c >= 0 && c < (set.rows === 3 ? 12 : 32)) choose(c & 15);
+  };
+  big.addEventListener('pointermove', over); big.addEventListener('pointerdown', over);
+  for (const s of SETS) {
+    const b = document.createElement('button'), cv = document.createElement('canvas'), cap = document.createElement('span'), ctx = C.canvas(cv, 128, 96);
+    b.type = 'button'; set = s;
+    for (let r = 0; r < 6; r++) for (let c = 0; c < 8; c++) char(ctx, s.from, r % s.rows * 4 + (c & 3), c * 16, r * 16, 2);
+    cap.textContent = s.name; b.append(cv, cap); b.onclick = () => { set = s; at = Math.min(at, 4 * s.rows - 1); show(); }; W.$('pick').append(b);
+  }
+  W.$('shadow').onclick = () => { shadows = !shadows; show(); };
+  W.$('marks').onclick = () => { marks = !marks; show(); };
+  set = SETS[0]; show();
+}
+
 /* ---- the unused pictures */
 function cut(ram) {
   const W = w('w-cut'), view = { x: 24, y: 0, w: 176, h: 144, s: 3 }, ctx = A.screen(W.cv, view), st = A.create(ram).start(5), { M } = st;
@@ -3548,7 +3607,7 @@ function intro(ram) {
 }
 const root = window;
 A.memory().then(ram => {
-  for (const f of [acts, vaus, cut, intro]) { try { f(ram); } catch (e) { console.error(f.name, e); } }
+  for (const f of [acts, vaus, tiles, cut, intro]) { try { f(ram); } catch (e) { console.error(f.name, e); } }
 }).catch(e => { console.error(e); });
 })();
 </script>
