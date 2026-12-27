@@ -324,7 +324,7 @@ copy drifts."
 | `kit/START.md` | what a contributor is told to point their agent at |
 | `kit/INSTALL.md` | tools per operating system, how to start and check them |
 | `kit/EMULATOR.md` | what an emulator must do, by phase of use, and the test for each |
-| `kit/style.md` | house style for minisite copy |
+| `kit/style.md` | which style guide for minisite copy to follow, by the model writing and its version; the guides are in `kit/style/` |
 | `kit/CHECKING.md` | the maintainer's check that lets a run on an unproven model be Silver |
 | `kit/lessons/` | what the kit learned, from which game and whom: one entry to a file |
 | `kit/scripts/` | shared tooling; every script prints usage with `-h` |
