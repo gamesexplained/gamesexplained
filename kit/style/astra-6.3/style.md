@@ -12,6 +12,9 @@ reader uses [reader.md](reader.md) alongside the shared review.
 
 ## What copy is for
 
+The questions you ask yourself while planning an article belong in
+your working notes. The answers are usually what belongs on the page.
+
 Give someone who has never played the game enough of the ordinary
 experience to appreciate the surprise. What do you spend your time
 doing? Which decisions matter? On a page about a whole game world,
