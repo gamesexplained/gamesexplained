@@ -1,4 +1,4 @@
-## next · 2026-12-24 · Yie Ar Kung-Fu (Commodore 64) · air with Claude
+## 0.0.419 · 2026-12-24 · Yie Ar Kung-Fu (Commodore 64) · air with Claude
 
 - **Before saying that a routine waits, find every other writer of its
   counter.** The routine that reads the joystick counts to five before it
