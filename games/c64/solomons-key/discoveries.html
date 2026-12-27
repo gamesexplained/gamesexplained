@@ -39,64 +39,71 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
 <header class="hero">
   <p class="eyebrow">{{year}} · {{publisher}}</p>
   <h1>{{title}}</h1>
-  <p class="sub">Secrets, quirks and bugs. Things a player who finished the game would not know, each verified against the code.</p>
+  <p class="sub">A full room editor hides behind the high-score table, and a second kind of key skips a room. Both are things a player who finished the game would not know.</p>
 </header>
 <main class="wrap">
 
 <section id="spell-key">
-  <p class="fig">01 · Secret</p>
-  <h2 class="t">Secret: The spell key skips a room</h2>
-  <p>Walking into cell <code>$31</code>, the spell key (a different graphic from the normal key <code>$03</code>), sets <code>$4A=2</code> before running the normal key collection. <code>$4A</code> is the room step the main loop adds to the room number <code>$1C</code> at a door, normally 1. With <code>$4A=2</code>, the door after this key skips one room. <code>$4A</code> is reset to 1 at the next room start, so the skip applies to exactly one transition. Its only writer in the whole image is <code>walkinto_spell_key</code> <code>$1EEA</code>.</p>
-  <p class="cap">Evidence: <code>walkinto_spell_key</code> <code>$1EEA</code> sets <code>$4A=2</code> then tail-jumps into <code>walkinto_key</code> <code>$1EB0</code>. The main loop at <code>$0885</code> reads <code>$4A</code> and adds it to <code>$1C</code>. Verified in the code 2026-12-22.</p>
+  <p class="fig">01 · The spell key</p>
+  <h2 class="t">Secret: the spell key skips a room</h2>
+  <p>Walk into an ordinary key and the door opens. Walk into the spell key and the door after it advances two rooms instead of one, skipping a room entirely. The skip lasts for exactly one door, because every room start resets the step to one.</p>
+  <p>The game hints at the trick itself. The background of room 3-2 carries the message <q>CAST A SPELL ON THE KEY AT "III - III"</q>, pointing at room 3-3, where the key sits between a blue oval and a blue diamond. A spell here means fire: <code>zap_table</code> toggles a key between its ordinary form <code>$03</code> and the spell key <code>$31</code>, and the spell key draws with the ordinary key graphic, so it looks like any other key until you walk into it.</p>
+  <p class="cap">Evidence: <code>walkinto_spell_key</code> <code>$1EEA</code> sets the room step <code>$4A</code> to 2 and then runs the ordinary key collection in <code>walkinto_key</code> <code>$1EB0</code>; the main loop adds <code>$4A</code> to the room number at the door and resets it at each room start. <code>zap_table</code> <code>$24C0</code> maps <code>$03↔$31</code>, and <code>graphics_remap</code> <code>$2600</code> draws <code>$31</code> with the <code>$11</code> key graphic. The hint text lives in the room's attribute data.</p>
 </section>
 
 <section id="editor">
-  <p class="fig">02 · Secret</p>
-  <h2 class="t">Secret: The built-in level editor</h2>
-  <p>The game carries a full room editor. Entering <strong>ASSISTANCE</strong> as the high-score name sets flag <code>$5A=1</code> (check at <code>$0D5C</code>), and holding RUN/STOP sets bit 7 of the input state <code>$13</code>. The editor loop runs when both hold. All 14 keys are read: F1-F4 move the cursor, N/P change the value, * writes the cell, F/B change room, C clears the activation flag, space erases, Q exits, 1/2 set attribute bits <code>$40</code>/<code>$80</code>. The joystick moves the cursor and fire writes.</p>
-  <p class="cap">Evidence: editor loop <code>$3C03</code>, key handler table <code>$3C8D</code>/<code>$3C9B</code> (14 entries), activation check <code>$0D5C</code> with table <code>$0D72</code>. <a href="how-it-works.html#blocks">How it works explains the attribute bits</a> the editor's 1/2 keys set.</p>
+  <p class="fig">02 · The high-score table</p>
+  <h2 class="t">Secret: a full room editor hides behind the high-score name</h2>
+  <p>The game carries a complete room editor, and it opens with a password. Enter <strong>ASSISTANCE</strong> as the name on the high-score table, then hold RUN/STOP while you play, and the editor runs: a cursor walks the room, keys change the cell under it, and F and B move between rooms. It edits the same room data the game itself loads.</p>
+  <p>Try it: at a game over, enter ASSISTANCE as the high-score name, then start again and hold RUN/STOP. F1-F4 move the cursor, N and P change the value, * writes the cell, space erases it, F and B change room, C clears the flag that opened the editor, Q leaves, and 1 and 2 set the attribute bits that change how a cell looks and whether it is solid. The joystick moves the cursor too, and fire writes the cell.</p>
+  <p class="cap">Evidence: the name check is <code>editor_activation</code> <code>$0D5C</code> against the table at <code>$0D72</code>, which sets the flag <code>$5A</code>; the loop is <code>editor_loop</code> <code>$3C03</code>, gated on <code>$5A</code> and RUN/STOP (bit 7 of the input state <code>$13</code>), with 14 keys dispatched through <code>$3C8D</code>/<code>$3C9B</code>. The check is read in the code and matches the entry C64-Wiki documents. <a href="how-it-works.html#blocks">How it works explains the attribute bits</a>.</p>
 </section>
 
 <section id="destruction">
-  <p class="fig">03 · Secret</p>
-  <h2 class="t">Secret: The $2A DESTRUCTION item phases every star</h2>
-  <p>Walking into cell <code>$2A</code> sets phase 1 on every active type-<code>$03</code>/<code>$04</code> falling star. Each star falls as a white sparkle (sprites <code>$38</code>/<code>$39</code>, colour 1, net 1px/frame) and leaves a pickup block where it lands. The value comes from <code>landing_block_values</code> <code>$2A0D</code> by frame-counter window (<code>$16</code>/2000 pts and <code>$26</code>/fire item observed; 20000 pts = <code>$19</code> is possible). The star then resets to its saved spawn position. Demonstrated live in room 16 with frame-stepped captures.</p>
-  <p class="cap">Evidence: <code>walkinto_destruction</code> <code>$1E8E</code>; live verification 2026-12-22 session 17 (<code>work/s17-destruction.py</code>, screenshots in <code>work/</code>).</p>
+  <p class="fig">03 · The DESTRUCTION item</p>
+  <h2 class="t">Secret: the DESTRUCTION item drops every falling star</h2>
+  <p>Some rooms hold falling stars: creatures that materialise in a burst of white, live a few seconds as a spinning ball, and vanish in another burst. Walking into the item the game's own bonus-items screen calls DESTRUCTION cuts every star down at once. Each one drops out of the air as a white sparkle, falls until it lands, and leaves a collectable block where it stops. The star then returns to the spot it spawned from.</p>
+  <p>Which block a star leaves depends on the moment it lands: the game picks from sixteen values by the frame counter, so the same fall can leave a 2000-point treasure one time and a fire item the next. One corner case: a star that has not woken yet has no saved position, so it returns to the top-left corner of the screen and stays there.</p>
+  <p>Try it in room 6-1 (index 16 on the Levels tab), which holds two of these items and two falling stars: walk into one and watch the stars drop.</p>
+  <p class="cap">Evidence: <code>walkinto_destruction</code> <code>$1E8E</code> sets phase 1 on every active falling star (types <code>$03</code>/<code>$04</code>), scores 1000 panel points and erases the cell. A phased star falls through <code>state_restore</code> <code>$29B3</code> as a white sparkle (sprites <code>$38</code>/<code>$39</code>, colour 1) and lands through <code>block_left_on_landing</code> <code>$29E3</code>, which writes a pickup from <code>landing_block_values</code> <code>$2A0D</code> chosen by the frame counter through <code>landing_window_thresholds</code> <code>$2A1D</code>.</p>
 </section>
 
 <section id="fireball-treasure">
-  <p class="fig">04 · Secret</p>
-  <h2 class="t">Secret: Fireballs turn monsters into treasure</h2>
-  <p>ZZAP!64 described the fireball as "turning every guard into an item of treasure." The code confirms it: a fireball touching a monster sets its phase to 1, sending it into <code>falling_mode</code> <code>$298F</code>. The monster falls, lands, and leaves a block behind via <code>block_left_on_landing</code> <code>$29E3</code>. The value cycles through 16 values by frame-counter window. The block it leaves is a collectable item.</p>
-  <p class="cap">Evidence: <code>fireball_flight</code> <code>$2D2B</code>, <code>falling_mode</code> <code>$298F</code>, <code>block_left_on_landing</code> <code>$29E3</code>. <a href="how-it-works.html#fireball">How it works has the full chain</a>.</p>
+  <p class="fig">04 · The fireball</p>
+  <h2 class="t">Secret: a fireball turns a monster into treasure</h2>
+  <p>ZZAP!64 described the fireball as turning "every guard into an item of treasure", and the game does exactly that. A fireball that touches a creature knocks it out of the air: the creature falls, lands, and leaves a collectable block where it stops, from a small treasure to an extra life.</p>
+  <p>Try it: walk into a FIRE item so the bottom panel's stock strip gains an icon, press C= to cast, and watch the fireball ricochet around the room until it touches a creature.</p>
+  <p class="cap">Evidence: <code>fireball_flight</code> <code>$2D2B</code> sets the touched object's phase to 1, sending it into <code>falling_mode</code> <code>$298F</code>; on landing, <code>block_left_on_landing</code> <code>$29E3</code> writes the block, its value from <code>landing_block_values</code> <code>$2A0D</code> by frame-counter window. <a href="how-it-works.html#fireball">How it works has the full chain</a>.</p>
 </section>
 
 <section id="keyboard">
-  <p class="fig">05 · Quirk</p>
-  <h2 class="t">Quirk: ZZAP says "joystick only". The code reads the keyboard too.</h2>
-  <p>ZZAP!64's review header says "joystick only". The code merges keyboard matrix bits into the same input state byte <code>$13</code> as the joystick: SPACE is fire (bit 4), C= is the fireball (bit 5), A and Z plus two row-5 keys give direction bits. The merge runs through <code>keyboard_merge</code> <code>$199F</code> and the tables <code>$19B7</code>/<code>$19BF</code>/<code>$19C7</code>. Whether the game is fully keyboard-playable is not yet verified end-to-end.</p>
-  <p class="cap">Evidence: <code>play_input_read</code> <code>$1982</code>, <code>keyboard_merge</code> <code>$199F</code>. ZZAP!64 issue 31 (November 1987), page 14.</p>
+  <p class="fig">05 · The controls</p>
+  <h2 class="t">Secret: SPACE, C= and the letter keys play the game too</h2>
+  <p>ZZAP!64's review header says "joystick only". The game reads the keyboard as well: SPACE is fire, C= casts the fireball, and A, Z and two further keys give the directions. The keyboard bits merge into the same input byte as the joystick.</p>
+  <p>Whether every action is reachable from the keyboard alone has not been verified end to end; what is verified is the merge itself, read in the input code.</p>
+  <p class="cap">Evidence: <code>play_input_read</code> <code>$1982</code> reads joystick port 2 and merges the keyboard matrix through <code>keyboard_merge</code> <code>$199F</code> and the tables <code>$19B7</code>/<code>$19BF</code>/<code>$19C7</code> into the input state <code>$13</code>. The "joystick only" header: ZZAP!64 issue 31 (November 1987), page 14.</p>
 </section>
 
 <section id="roomcount">
-  <p class="fig">06 · Quirk</p>
-  <h2 class="t">Quirk: Three sources disagree on the room count</h2>
-  <p>C64-Wiki says 33 levels. ZZAP!64 says "Solomon's mine comprises 20 screens" (and its Lastability box: "Twenty screens"). The code holds 36 room records named 1..30, HI×4, TP, HS, with the main loop wrapping room progression at 34. How these map to each other is not yet resolved.</p>
-  <p class="cap">Evidence: <code>room_to_record</code> <code>$208C</code> (36 entries), <code>room_level_room_table</code> <code>$1B1F</code> (36 entries). <a href="levels.html">Levels draws all 36 records</a>.</p>
+  <p class="fig">06 · The room count</p>
+  <h2 class="t">The code holds 36 rooms; C64-Wiki says 33 and ZZAP!64 says 20</h2>
+  <p>The game's data holds 36 room records: the 34 rooms of the progression, with the count wrapping at 34, plus the two attract screens (TP and HS). Four of the progression rooms are named HI. C64-Wiki counts 33 levels, and ZZAP!64 wrote that "Solomon's mine comprises 20 screens". How the three counts map onto each other is not settled.</p>
+  <p class="cap">Evidence: <code>room_to_record</code> <code>$208C</code> maps each room index to its record, and <code>room_level_room_table</code> <code>$1B1F</code> gives each room's level and room. <a href="levels.html">Levels draws all 36 records</a>.</p>
 </section>
 
 <section id="score-times-ten">
-  <p class="fig">07 · Quirk</p>
-  <h2 class="t">Quirk: The panel shows 10× the stored score</h2>
-  <p><code>score_add_bcd</code> <code>$1F39</code> adds three BCD bytes to the score at <code>$36-$38</code>. The panel plotter <code>j_210D</code> <code>$210D</code> appends a trailing '0' to the score bytes, so the panel displays 10× the stored value. A treasure stored as 10 displays as 100. The walk-into score table matches the game's own attract-cycle bonus-items table row for row under this rule. The attract table shows panel values; the code stores bytes.</p>
-  <p class="cap">Evidence: <code>score_add_bcd</code> <code>$1F39</code>, <code>score_amounts</code> <code>$1F57</code>, <code>j_210D</code> <code>$210D</code>, <code>walkinto_score_amounts</code> <code>$1DDA</code>. Live-verified 2026-12-22 (<code>work/s16-paneltest.py</code>).</p>
+  <p class="fig">07 · The score display</p>
+  <h2 class="t">The panel shows ten times the score the game stores</h2>
+  <p>The score in memory is a tenth of what the panel shows: a treasure stored as 10 displays as 100. The panel's digit plotter appends a trailing zero to the stored bytes, so every award reads ten times larger on screen than in memory. This is why the attract screen's printed values match the walk-into code exactly: the table shows panel values, and the code stores bytes. The BNS clock is plotted without the trailing zero, so it reads as stored.</p>
+  <p class="cap">Evidence: <code>score_add_bcd</code> <code>$1F39</code> adds three BCD bytes from <code>score_amounts</code> <code>$1F57</code> to the score at <code>$36-$38</code>; the plotter <code>j_210D</code> <code>$210D</code> appends the trailing '0'; the walk-into amounts come from <code>walkinto_score_amounts</code> <code>$1DDA</code>.</p>
 </section>
 
 <section id="hirooms">
-  <p class="fig">08 · Secret</p>
-  <h2 class="t">Secret: The HI rooms are the bonus prisons</h2>
-  <p>C64-Wiki's solution section describes hidden extra rooms in levels 5, 14, 22 and 30, reached by casting a spell on the key at room 3-3 first. These are the bonus prison rooms. <code>zap_table</code> <code>$24C0</code> maps <code>$03↔$31</code>: zapping a key toggles between the normal and spell key graphics. This is the "spell on the key".. Four HI rooms exist at indices 5, 15, 24, 33 (records 27, 29, 30, 33), each after the room named 5/14/22/30. The wiki warns the HI rooms crash the game.</p>
-  <p class="cap">Evidence: <code>zap_table</code> <code>$24C0</code> (<code>$03→$31</code>, <code>$31→$03</code>), <code>room_to_record</code> <code>$208C</code>. Solved (contributor).</p>
+  <p class="fig">08 · The hidden rooms</p>
+  <h2 class="t">Secret: four hidden rooms named HI</h2>
+  <p>Four rooms in the progression are named HI instead of a number, and each sits immediately after the room named 5, 14, 22 or 30. These are the hidden extra rooms C64-Wiki describes in those levels; the wiki says they are reached by casting a spell on the key at room 3-3. The wiki also warns that the HI rooms crash the game.</p>
+  <p>The spell is the mechanic in the first discovery on this page: fire toggles a key into its spell form, and the spell key makes the next door skip a room. Whether that skip is what leads into a HI room has not been verified end to end.</p>
+  <p class="cap">Evidence: the room names come from <code>room_name_char1</code> <code>$2044</code> and <code>room_name_char2</code> <code>$2068</code>, drawn by <code>room_name_draw</code> <code>$202D</code>; <code>room_to_record</code> <code>$208C</code> places the HI rooms at indices 5, 15, 24 and 33 (records 27, 29, 30 and 33). <code>zap_table</code> <code>$24C0</code> maps <code>$03↔$31</code>.</p>
 </section>
 
 

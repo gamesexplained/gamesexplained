@@ -712,3 +712,72 @@ against reference/play-round1.png), browser checks (shoot.js), the
 reader review (75-review), and a full listing audit (the verify sample
 was 7/60 wrong, over the mark). The game stays at bronze until a
 maintainer checks the listing on a proven model.
+
+2026-12-27 session 24 (copy-only pass to the Astra 6.3 style, branch
+`game/c64/solomons-key-astra-copy`, model mistral-5-0-flash; the run
+message named `kit/style/astra-6.3/` as the writing guide, which
+`kit/style.md`'s routing rule allows): all five authored pages rewritten
+game-first, code as evidence second. No widget, listing.json or
+symbols.json changes; `copy` stays `agent-draft`; game.json
+`step_models` gains `70-minisite: [mistral-5-0-flash]`.
+
+Provenance moved off the pages (all already in `facts.md` unless noted):
+the discoveries "Evidence:" lines no longer name sessions, dates or
+`work/` scripts (spell-key, destruction/session 17, score-times-ten
+session 16); the removed index.html section 06 (coverage, verify sample,
+audit recommendation, bronze status) lives in this file and in
+`facts.md`'s error-rate section; the music/SFX captions no longer say
+"recorded from the emulator" or "the full driver port is future work"
+(the recording provenance is now in `facts.md`, Sound); the bands caption
+no longer mentions the capture's one-line lag; the graphics caption no
+longer names the VICE palette (measured values in `facts.md`).
+
+Factual errors spotted during the pass (recorded here, not silently
+changed):
+
+- The removed index.html section 06 claimed the BASIC stub reads
+  `0 SYS(2063)`. `orientation.md` and `facts.md` verify the stub is line
+  1001 `SYS 2066` ($0812, the relocator); SYS 2063 ($080F) is the init
+  entry C64-Wiki lists as a restart (`cheats.md`). Do not re-add the old
+  claim.
+- The discoveries HI-rooms section claimed "The HI rooms are the bonus
+  prisons". `facts.md` separates them: the BONUS PRISON flag rooms are
+  indices 3/12/21/30 (3-2, 5-4, 6-6, 8-3, table value $82), while the HI
+  rooms are indices 5/15/24/33 (value $02, no flag). `features.md`'s
+  open-question line carries the same conflation ("The 'HI' rooms ...
+  are the bonus prison rooms — solved") and needs the contributor's
+  ruling. The page now presents the two sets separately.
+- levels.html's caption said cells are "2×2 character blocks";
+  `facts.md` verifies 3×2 char cells (24×16 px). Fixed on the page.
+- graphics.html's cast lede listed the round-1 cast with stale pointers
+  (Dana $10/$11, fairy $47-$4A, "ghost creature" $77-$7A). The
+  pixel-verified round-1 table in `facts.md` is Dana $11-$18 colour $0A,
+  fairy $79/$7A colour $01, flames $43/$44 colour $0E, brown creature
+  $55/$56 colour $08; the page now uses it. Related, left untouched
+  (widget script data): the `SPRITE_NAMES`/`SPRITE_COLOURS` labels inside
+  graphics.html predate the session-14/17 cast identification and
+  conflict with `facts.md` in places ($77-$7A labelled "ghost creature"
+  are the fairy walker's sprites; $6B-$70 are the type-$03 star's active
+  frames; "ghost" was renamed "falling star" in session 17). Needs a
+  verification pass of its own.
+- how-it-works' fireball prose labelled $27 "FIRE GROWS"; the game's own
+  attract table names $26 FIRE GROWS and $27 SCROLL. The page now uses
+  the attract table's names. The walkinto widget table's $27 row still
+  says FIRE GROWS (script text, left untouched).
+- Two links pointed at `how-it-works.html#frame`, a section that does
+  not exist (the frame-rebuild section is still future work, below).
+  Repointed: the index.html round-1 caption now links `#bands`, the
+  levels.html caption now links `graphics.html#screen`.
+- The index.html history-meets-code table dropped its fireball row: a
+  claim the code simply bears out stays off that table
+  (`70-minisite/overview.md`); the fireball discovery is linked from
+  section 01 instead.
+
+Tag decisions: the build tags only headings beginning `Bug:`, `Secret:`,
+`Music:` or `Sound:` (`build.py` `section_tag`; `70-minisite`), so the
+three `Quirk:` headings were remapped — keyboard became `Secret:` (a
+hidden control scheme the review never mentions), roomcount and
+score-times-ten carry no tag with finding headings, since neither a
+secret nor a bug fits them. `Music:`/`Sound:` tags were added to the
+how-it-works h2s, as the skill asks; the fig labels now carry the topic.
+Capitalization after tags is consistent (sentence case) across the game.

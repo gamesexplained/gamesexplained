@@ -53,14 +53,14 @@ canvas{image-rendering:pixelated;display:block;margin:0 auto;border-radius:6px}
 <header class="hero">
   <p class="eyebrow">{{year}} · {{publisher}}</p>
   <h1>{{title}}</h1>
-  <p class="sub">Every block in Solomon's Key obeys two tables. Fire looks up the cell in <code>zap_table</code>; a head-bump looks it up in <code>block_damage_table</code>. This page lets you step through both, and shows what every collectable does when you walk into it.</p>
+  <p class="sub">Fire conjures a block out of empty air or erases one, and two jumps into a block break it. Every block in the game obeys two small tables, and the first widget below lets you step through both.</p>
 </header>
 <main class="wrap">
 
 <section id="blocks">
   <p class="fig">01 · The block mechanics</p>
-  <h2 class="t">Two tables decide what happens to every block</h2>
-  <p class="lede">Fire and head-bumps are the two ways to change a block. Each looks the cell value up in its own table. Pick a cell and an action to see the result.</p>
+  <h2 class="t">What fire and a head-bump do to each block</h2>
+  <p class="lede">Two things change a block: fire, and jumping into it from below. Each looks the block up in its own table, so the same block can vanish under fire and still survive a bump. Pick a block in the first menu and an action in the second, and the result appears below.</p>
   <div class="plate">
     <div class="sk-widget">
       <label for="sk-cell">Cell value:</label>
@@ -73,84 +73,86 @@ canvas{image-rendering:pixelated;display:block;margin:0 auto;border-radius:6px}
       </select>
     </div>
     <div class="sk-result" id="sk-result">Pick a cell and an action.</div>
-    <p class="cap">The tables are <code>zap_table</code> <code>$24C0</code> (fire and monster zaps) and <code>block_damage_table</code> <code>$2700</code> (head-bumps), both read by <code>cell_write</code> <code>$228B</code>. Cell <code>$01</code> is indestructible: both tables map it to itself. Cell <code>$02</code> erases under fire (<code>$02→$00</code>) and takes two bumps (<code>$02→$0A→$00</code>). Cells <code>$5B/$5C</code> are hidden-content blocks: fire reveals the item inside (<code>$5B→$1B</code>, <code>$5C→$1C</code>).</p>
+    <p class="cap">The tables are <code>zap_table</code> <code>$24C0</code> (fire and monster zaps) and <code>block_damage_table</code> <code>$2700</code> (head-bumps), both applied through <code>cell_write</code> <code>$228B</code>, the shared cell writer. Try the orange block (<code>$02</code>): fire erases it (<code>$02→$00</code>), and two head-bumps break it (<code>$02→$0A→$00</code>). The white block (<code>$01</code>) is indestructible: both tables map it to itself. Fire on a hidden-content block (<code>$5B</code>/<code>$5C</code>) reveals the item inside (<code>$5B→$1B</code>, <code>$5C→$1C</code>).</p>
   </div>
-  <p>The attribute bits above bit 5 are visual states, not different cells. <code>$40+v</code> draws solid and orange-looking, <code>$80+v</code> draws invisible and lets you walk through, <code>$C0+v</code> draws solid and cracked-looking. Each zap rotates the flags down one step (<code>$C0→$80→$40→plain</code>), which is how a conjured block can hide an item through several hits. The remap comes from <code>graphics_remap</code> <code>$2600</code> and the solidity from <code>cell_flags</code> <code>$23C0</code>.</p>
+  <p>The top two bits of a cell value change how a block looks and whether it is solid, without changing the block underneath: <code>$40</code>+v draws as a solid orange-looking block, <code>$80</code>+v draws as empty and lets you walk through, and <code>$C0</code>+v draws solid but cracked. Each zap rotates the flags down one step (<code>$C0→$80→$40→plain</code>), so a block can be zapped from cracked to invisible to solid to normal. The look comes from <code>graphics_remap</code> <code>$2600</code> and the solidity from <code>cell_flags</code> <code>$23C0</code>.</p>
 </section>
 
 <section id="walkinto">
-  <p class="fig">02 · The walk-into dispatch</p>
-  <h2 class="t">Every cell below $40 does something when you walk into it</h2>
-  <p class="lede">Each frame the main loop probes the cell in front of Dana. Values below <code>$40</code> dispatch through a 64-entry table; values <code>$40</code> and above do nothing.</p>
+  <p class="fig">02 · Walking into things</p>
+  <h2 class="t">Every collectable is a cell you walk into</h2>
+  <p class="lede">Treasures, time bonuses, fire power, extra lives, the key and the door all work the same way: you walk into them. Every frame the game probes the cell in front of Dana, and a cell valued below <code>$40</code> runs its handler. Cells <code>$40</code> and above, blocks and their visual states, are left to fire and head-bumps.</p>
   <div class="plate">
     <table id="walkinto-table">
       <tr><th>Cell</th><th>Effect</th><th>Handler</th></tr>
     </table>
-    <p class="cap">The dispatch is <code>walkinto_dispatch</code> <code>$1CB0</code>, probing through <code>object_cell_probe</code> <code>$1C4F</code>. The handler table pair is <code>probe_handler_lo</code> <code>$1CCF</code> / <code>probe_handler_hi</code> <code>$1D0F</code>. Score amounts come from <code>walkinto_score_amounts</code> <code>$1DDA</code> via <code>score_add_bcd</code> <code>$1F39</code>; the panel plotter appends a trailing '0', so panel values are 10× the stored bytes.</p>
+    <p class="cap">The dispatch is <code>walkinto_dispatch</code> <code>$1CB0</code>, probing through <code>object_cell_probe</code> <code>$1C4F</code>, with the handler table pair <code>probe_handler_lo</code> <code>$1CCF</code> / <code>probe_handler_hi</code> <code>$1D0F</code>. Score amounts come from <code>walkinto_score_amounts</code> <code>$1DDA</code> via <code>score_add_bcd</code> <code>$1F39</code>; the panel plotter appends a trailing '0', so panel values are 10× the stored bytes. The attract screen's item list (<a href="index.html#attract">Overview</a>) names these same items.</p>
   </div>
 </section>
 
 <section id="fireball">
   <p class="fig">03 · The fireball</p>
   <h2 class="t">A fireball turns a monster into a block</h2>
-  <p class="lede">Once you have collected fire power, C= casts a fireball. It flies, ricochets off walls, and on touching a monster sets its phase to 1. The monster falls, lands, and leaves a block behind.</p>
-  <p>The stock is an 8-slot queue at <code>$42-$49</code> (head <code>$42</code>, empty marker 8), shifted by <code>stock_queue_shift</code> <code>$2293</code> after each cast. <code>fireball_start</code> <code>$3877</code> needs no fireball in flight (<code>$4F=0</code>) and stock head <code>$42≠8</code>. <code>fireball_flight</code> <code>$2D2B</code> counts the lifetime down from <code>$0450,Y</code>, probes ahead with up to 3 patterns and bounces off solid cells. On touching another object it sets that object's phase to 1, sending it into <code>falling_mode</code> <code>$298F</code>; on landing it deactivates and leaves a block via <code>block_left_on_landing</code> <code>$29E3</code>, value from a 16-entry table by frame-counter window.</p>
-  <p>The four walk-into fire handlers fill and upgrade the stock: <code>$24</code> FIRE fills an empty socket with power 0, <code>$25</code> BIG FIRE fills with power 4, <code>$26</code> upgrades a power-0 socket to 4, <code>$27</code> FIRE GROWS increments the stock count <code>$41</code> (capped at 8).</p>
+  <p class="lede">Once you have collected fire power, C= casts a fireball. It flies on its own, ricocheting off walls, and a creature it touches falls out of the air and leaves a block behind.</p>
+  <p>The fire power comes from four walk-into items: <code>$24</code> FIRE fills an empty socket in the stock with a basic fire, <code>$25</code> BIG FIRE fills one with a strong fire, <code>$26</code> FIRE GROWS raises a basic fire to strong, and <code>$27</code> SCROLL lengthens the stock itself. The bottom panel draws the stock as a strip of socket icons, and each item extends or upgrades it.</p>
+  <p>Casting needs a fire in the stock and no fireball already in flight. A basic fire burns for about two seconds, a strong one for about four; the fireball moves two pixels a frame and bounces off solid cells. Touching a creature sets its phase to 1: it falls, lands, and leaves a collectable block, the block's value picked from sixteen entries by the frame counter.</p>
+  <p>The stock is an 8-slot queue at <code>$42-$49</code> (head <code>$42</code>, empty marker 8), shifted by <code>stock_queue_shift</code> <code>$2293</code> after each cast. <code>fireball_start</code> <code>$3877</code> needs no fireball in flight (<code>$4F=0</code>) and a stocked head (<code>$42≠8</code>), and consumes the head as the fireball's lifetime: 100 frames for a basic fire, 200 for a strong one. <code>fireball_flight</code> <code>$2D2B</code> runs the flight, probing ahead with up to three patterns and bouncing through its bounce tables. A hit creature enters <code>falling_mode</code> <code>$298F</code> and lands through <code>block_left_on_landing</code> <code>$29E3</code>.</p>
 </section>
 
 <section id="collision">
-  <p class="fig">04 · The collision probe</p>
+  <p class="fig">04 · Touching things</p>
   <h2 class="t">Touching a monster costs Dana a life; touching a fairy scores</h2>
-  <p class="lede">Every frame <code>object_behavior</code> <code>$2220</code> builds a bounding box for each object and calls <code>object_in_rect</code> <code>$21CE</code> to probe for overlaps. The bounding boxes come from four tables indexed by sprite pointer.</p>
-  <p>An overlapping object of type other than 5 (fireball, ignored) or <code>$0B</code> (collectible) jumps to <code>object_hit_reaction</code> <code>$37AE</code>, which starts an 80-frame death animation (state 4, <code>player_death_anim</code> <code>$3B50</code>) and tune 2. The main loop at <code>$087C</code> then decrements the lives counter <code>$3F</code> (5 at start, capped at 5) and enters game over at <code>$08AC</code> when it goes negative.</p>
-  <p>A type-<code>$0B</code> collectible with sub-state 0 is collected instead: sub-state set to 3, fairy counter <code>$40</code> incremented (plotted as the panel's 'FAIRY n' by <code>fairy_counter_plot</code> <code>$20B0</code>), and every 10th collection grants an extra life (<code>$3F</code> incremented, capped at 5) with sound <code>$0D</code>, plus 5000 panel points and sound 3.</p>
+  <p class="lede">Every frame the game checks whether Dana's box overlaps another creature's. A monster means the death animation and a life lost; the bouncing fairy is collected instead, and every tenth fairy gives an extra life.</p>
+  <p>The probe is software, not the chip's collision bits: <code>object_behavior</code> <code>$2220</code> builds a bounding box for each object from four tables indexed by sprite pointer and calls <code>object_in_rect</code> <code>$21CE</code>. An overlap with anything except a fireball (type 5, ignored) or the fairy (type <code>$0B</code>) runs <code>object_hit_reaction</code> <code>$37AE</code>: an 80-frame death animation (<code>player_death_anim</code> <code>$3B50</code>, about a second and a half) and tune 2. The main loop's <code>lives_check</code> <code>$087C</code> then decrements the lives counter <code>$3F</code> (5 at the start, capped at 5) and enters game over at <code>$08AC</code> when they run out.</p>
+  <p>The fairy is collected instead: its sub-state goes to 3, the fairy counter <code>$40</code> increments (the panel's 'FAIRY n', plotted by <code>fairy_counter_plot</code> <code>$20B0</code>), and it scores 5000 panel points with sound 3. Every tenth collection grants an extra life (<code>$3F</code> incremented, capped at 5) with sound <code>$0D</code>.</p>
 </section>
 
 <section id="timer">
   <p class="fig">05 · The bonus timer</p>
-  <h2 class="t">A 24-bit BCD countdown, different in every room</h2>
-  <p class="lede">The top panel's BNS field counts down from a per-room limit. The limit comes from <code>room_time_bonus_table</code> <code>$1B43</code>: low 7 bits are the time in units of 10000, bit 7 is the BONUS PRISON flag.</p>
+  <h2 class="t">The clock on the top panel is worth points</h2>
+  <p class="lede">Every room starts a countdown in the top panel's BNS field: 10000 in most rooms, 20000 in the bonus prisons and the HI rooms. Reaching the door converts what is left on the clock into bonus points, so a fast room is worth more than a slow one. When the clock reaches zero, Dana loses a life and the room starts again.</p>
   <div class="plate">
     <table id="timer-table">
       <tr><th>Room</th><th>Name</th><th>Time</th><th>Bonus Prison</th></tr>
     </table>
-    <p class="cap"><code>bonus_timer_init</code> <code>$12F7</code> loads the limit into the 24-bit BCD countdown <code>$3B:$3A:$39</code>; <code>bonus_timer_tick</code> <code>$1307</code> subtracts 2 per tick. At 0 it sets <code>$2E=1</code> and calls <code>room_draw</code> <code>$22AE</code>. <code>low_time_warning</code> <code>$11B0</code> sets flag <code>$4E</code> when the timer crosses below per-room limits (tables <code>$1211</code>/<code>$11ED</code>), which gates the <code>$0D</code>/<code>$0E</code> time-doubling items.</p>
+    <p class="cap">The per-room limits live in <code>room_time_bonus_table</code> <code>$1B43</code>: the low 7 bits are the time in units of 10000, and bit 7 flags a bonus prison, where the game also flashes 'BONUS PRISON' at the room start. <code>bonus_timer_init</code> <code>$12F7</code> loads the limit into the 24-bit BCD countdown at <code>$3B:$3A:$39</code>, and <code>bonus_timer_tick</code> <code>$1307</code> subtracts 2 per tick; at 0 it sets <code>$2E=1</code> and calls <code>room_draw</code> <code>$22AE</code>, the same path a lost life takes. The Levels tab shows each room's time limit and bonus-prison flag beside its map.</p>
   </div>
+  <p>Two routines complete the scoring. <code>time_bonus_award</code> <code>$117B</code> runs at the door and adds the remaining time to the score. <code>low_time_warning</code> <code>$11B0</code> sets the flag <code>$4E</code> when the clock crosses below half the room's limit (tables <code>$1211</code>/<code>$11ED</code>) and plays the warning tune; the conditional time items test that flag, <code>$0D</code> doubling the clock only below half time and <code>$0E</code> only above it.</p>
 </section>
 
 <section id="bands">
   <p class="fig">06 · The sprite bands</p>
-  <h2 class="t">Eight hardware sprites, multiplexed across four raster bands</h2>
-  <p class="lede">The VIC-II has eight hardware sprites. The game shows more than eight things on screen by splitting the frame into four raster bands and reusing the sprites in each. Click a band to see what its handler does.</p>
+  <h2 class="t">More creatures on screen than the hardware has sprites</h2>
+  <p class="lede">The Commodore 64 drives eight hardware sprites at once, and a room can hold more moving things than that. The game splits each frame into four horizontal bands and lends the same eight sprites to each band in turn, so the cast can fill the screen. Click a band of the screenshot below to see what runs at that line.</p>
   <div class="plate">
     <div id="sk-bands" style="position:relative;max-width:384px;margin:0 auto;cursor:pointer">
       <img src="reference/play-round1.png" alt="Round 1 play screen with raster band boundaries" style="width:100%;display:block;border-radius:6px;image-rendering:pixelated" id="sk-bands-img">
       <div id="sk-bands-overlay" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none"></div>
     </div>
     <div class="sk-result" id="sk-band-info" style="margin-top:14px">Click a band to see what its raster interrupt handler does.</div>
-    <p class="cap">The screen is 312 raster lines (PAL). The four bands split at lines 40, 94, 148 and 202. Band boundaries are approximate on the screenshot. The capture sees the switches one line late. <a href="graphics.html">Graphics draws every sprite</a>.</p>
+    <p class="cap">The screen is 312 raster lines (PAL), and the four bands split at lines 40, 94, 148 and 202. The band boundaries on the screenshot are approximate. <a href="graphics.html">Graphics draws every sprite</a>.</p>
   </div>
-  <p>Each band's routine runs <code>sprite_band_copy</code> <code>$17B0</code> on its 34-byte table at <code>$062E</code>+band×<code>$22</code> (eight interleaved (X,Y) pairs → <code>$D000-$D00F</code>, pointers → <code>$43F8-$43FF</code>, colours → <code>$D027-$D02E</code>, enable → <code>$D015</code>, X-MSB → <code>$D010</code>) and sets <code>$D012</code> to the next band's line. An object whose Y straddles a boundary is written into both adjacent tables with one shared sprite index.</p>
+  <p>Each band's interrupt routine runs <code>sprite_band_copy</code> <code>$17B0</code> on its 34-byte table at <code>$062E</code>+band×<code>$22</code> (eight interleaved (X,Y) pairs → <code>$D000-$D00F</code>, pointers → <code>$43F8-$43FF</code>, colours → <code>$D027-$D02E</code>, enable → <code>$D015</code>, X-MSB → <code>$D010</code>) and sets <code>$D012</code> to the next band's line. A creature whose Y straddles a boundary is written into both adjacent tables, sharing one sprite index. The last band also runs the per-frame work: <code>band3_object_update</code> <code>$15D7</code> rebuilds all four tables from the object slots, <code>music_tick</code> <code>$C135</code> plays the music, <code>panel_update</code> <code>$1FF3</code> draws the panels, and the frame counter <code>$2F</code> advances.</p>
 </section>
 
 <section id="music">
-  <p class="fig">07 · Music:</p>
-  <h2 class="t">David Whittaker's score, from the game's own SID writes</h2>
-  <p class="lede">The music driver runs from the band-3 raster interrupt: <code>music_tick</code> <code>$C135</code> calls the sequencer <code>$C154</code>, which steps three voices through 23 command handlers. The player runs that driver, so you hear each tune as the game plays it.</p>
+  <p class="fig">07 · The music</p>
+  <h2 class="t">Music: David Whittaker's score, from the game's own sound chip</h2>
+  <p class="lede">The music plays from the same interrupt that draws the screen, three voices through the sound chip. The player below runs the game's own driver, so you hear each tune as the game plays it: the room tune, the warning that plays when the clock runs low, the tune when a monster catches Dana, and the game-over tune. Choose one and listen.</p>
   <div class="plate">
     <div id="sk-music-player"></div>
     <p class="cap">The first tune plays in every room until half the time has gone, when the second takes over. The third plays when a monster catches Dana. The fourth starts at game over and carries on over the title screens.</p>
   </div>
-  <p>The driver architecture: <code>music_init</code> <code>$C000</code> loads a tune's divider and three note-stream pointers from the split tune table at <code>$C720</code> (7 bytes per tune: divider, voice 1 lo/hi, voice 2 lo/hi, voice 3 lo/hi). The sequencer steps each voice through its note stream, dispatching commands through the 23-entry pointer table at <code>$C256</code>. Voice parameters live in three 35-byte tables at <code>$C0C4</code>/<code>$C0E7</code>/<code>$C10A</code>, copied to the SID by <code>sid_write</code> <code>$C172</code>. The frequency table at <code>$C66E</code> holds 51 note periods.</p>
+  <p>The driver architecture: the tick <code>music_tick</code> <code>$C135</code> runs from the last raster band and calls the sequencer <code>music_sequencer</code> <code>$C154</code>, which steps each of the three voices through its note stream, dispatching commands through the 23-entry pointer table <code>music_command_ptrs</code> <code>$C256</code>. <code>music_init</code> <code>$C000</code> loads a tune's divider and three note-stream pointers from <code>tune_table</code> <code>$C720</code> (7 bytes per tune). Voice parameters live in three 35-byte tables at <code>$C0C4</code>/<code>$C0E7</code>/<code>$C10A</code>, copied to the sound chip by <code>sid_write</code> <code>$C172</code>, and <code>note_frequency_table</code> <code>$C66E</code> holds 51 note periods.</p>
 </section>
 
 <section id="sfx">
-  <p class="fig">08 · Sound:</p>
-  <h2 class="t">Fourteen sound effects, from treasure to extra life</h2>
-  <p class="lede">Every action has a sound: collecting a treasure, the key, an extra life, a fireball, a fall. The SFX player at <code>$CA78</code> copies a 20-byte parameter block from the pointer table at <code>$CC2A</code> into <code>$CBF4-$CC07</code> and streams it to the SID.</p>
+  <p class="fig">08 · The sound effects</p>
+  <h2 class="t">Sound: fourteen effects, from a treasure to an extra life</h2>
+  <p class="lede">Every action has its sound: collecting a treasure, taking the key, an extra life, a fall. Choose an effect in the player below and listen; each is the game's own, from the writes its sound code makes to the chip.</p>
   <div class="plate">
     <div id="sk-sfx-player"></div>
-    <p class="cap">Each effect is started through <code>sfx_start</code> <code>$CA78</code>, as the game starts it. Effects 2, 4-10 and 12 are not referenced by any walk-into handler. Their triggers are elsewhere or they are unused.</p>
+    <p class="cap">The effects play through <code>sfx_start</code> <code>$CA78</code>, which copies a 20-byte parameter block from the pointer table at <code>$CC2A</code> into <code>$CBF4-$CC07</code> and streams it to the sound chip. Effects 2, 4-10 and 12 are not referenced by any walk-into handler; their triggers are elsewhere, or they are unused.</p>
   </div>
 </section>
 

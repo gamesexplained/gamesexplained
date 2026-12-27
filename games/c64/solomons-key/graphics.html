@@ -49,24 +49,24 @@ figure img{width:100%;height:auto;display:block;border-radius:6px;image-renderin
 <header class="hero">
   <p class="eyebrow">{{year}} · {{publisher}}</p>
   <h1>{{title}}</h1>
-  <p class="sub">Every sprite the game stores, drawn from its own bytes in the game's colours. The cast, the items, the effects. All 110 non-empty sprites.</p>
+  <p class="sub">The game's whole cast lives in one corner of memory: 110 sprites of 64 bytes each, drawn below from their own bytes in the game's colours.</p>
 </header>
 <main class="wrap">
 
 <section id="cast">
   <p class="fig">01 · The cast</p>
   <h2 class="t">The cast, pixel by pixel</h2>
-  <p class="lede">Each sprite is 64 bytes: 21 rows of 3 bytes, multicolour (2 bits per pixel). Pointer <code>p</code> maps to <code>$4000</code>+p×64. The round-1 cast is Dana (ptr <code>$10</code>/<code>$11</code>, colour <code>$0A</code> light red), a fairy (ptr <code>$47</code>-<code>$4A</code>, colour <code>$01</code> white), and a ghost creature (ptr <code>$77</code>-<code>$7A</code>, colour <code>$01</code>).</p>
+  <p class="lede">The moving things in a room are hardware sprites, each 64 bytes: 21 rows of 3 bytes, two bits per pixel, with a pointer <code>p</code> selecting the bytes at <code>$4000</code>+p×64. Round 1 fields Dana (pointers <code>$11-$18</code>, light red), a fairy (<code>$79</code>/<code>$7A</code>, white), two flame creatures (<code>$43</code>/<code>$44</code>, light blue) and a brown creature (<code>$55</code>/<code>$56</code>).</p>
   <div class="plate">
     <div class="sprite-grid" id="cast-grid"></div>
-    <p class="cap">Multicolour mapping: %00 transparent, %01 → <code>$D025</code> (black here), %10 → the sprite's colour, %11 → <code>$D026</code> (green here). The palette is the measured VICE palette. Sprites are drawn at 3× scale (24×21 pixels each).</p>
+    <p class="cap">The grid draws a selection of the cast and the items; the next section steps through all 110. Multicolour mapping: %00 transparent, %01 → <code>$D025</code> (black here), %10 → the sprite's own colour, %11 → <code>$D026</code> (green here). Sprites are drawn at 3× scale, 24×21 pixels each; colours use the emulator's Commodore 64 palette.</p>
   </div>
 </section>
 
 <section id="all-sprites">
   <p class="fig">02 · All sprites</p>
   <h2 class="t">Every non-empty sprite in the video bank</h2>
-  <p class="lede">110 sprites hold data. Step through them all, or pick one from the list.</p>
+  <p class="lede">110 sprites hold data. Step through them with the arrows or pick one from the menu; each is drawn from its own 64 bytes.</p>
   <div class="plate">
     <div class="sk-picker">
       <button id="prev">← Prev</button>
@@ -85,9 +85,9 @@ figure img{width:100%;height:auto;display:block;border-radius:6px;image-renderin
 
 <section id="screen">
   <p class="fig">03 · How the screen is built</p>
-  <h2 class="t">One bitmap, four raster bands, eight hardware sprites</h2>
-  <p>The play screen is a multicolour bitmap at <code>$6000</code> (char cell <code>i</code> at <code>$6000</code>+i×8, screen matrix at <code>$4000</code>+i, colour RAM at <code>$D800</code>+i, font at <code>$FC00</code>+char×8; <code>$D018=$09</code> decodes to bitmap <code>$6000</code> / matrix <code>$4000</code> in VIC bank 1). The playfield is 13×11 game cells at char cols 0-38 rows 1-22, with the top panel on row 0 and the bottom panel on rows 23-24.</p>
-  <p>Hardware sprites are multiplexed across four raster bands (IRQ at lines 40/94/148/202). Each band's routine copies its 34-byte table to the VIC registers; band 3 additionally rebuilds all four tables from the object slots. <a href="how-it-works.html#bands">How it works has the detail</a>.</p>
+  <h2 class="t">The whole picture is one bitmap the game draws itself</h2>
+  <p>One picture fills the screen: the room, the top panel with the score and the clock, the bottom panel with lives and the round. The game draws all of it into a single bitmap, with no split of the screen into modes during the frame, and the moving creatures are hardware sprites laid over it.</p>
+  <p>The bitmap sits at <code>$6000</code> (char cell <code>i</code> at <code>$6000</code>+i×8), with the screen matrix at <code>$4000</code>+i, colour RAM at <code>$D800</code>+i and the font at <code>font_glyphs</code> <code>$FC00</code>+char×8; <code>$D018=$09</code> selects bitmap <code>$6000</code> and matrix <code>$4000</code> in VIC bank 1. The playfield is 13×11 game cells at char cols 0-38, rows 1-22, with the top panel on row 0 and the bottom panel on rows 23-24. The sprites are multiplexed across four raster bands (interrupts at lines 40/94/148/202); each band copies its 34-byte table to the VIC registers, and the last band rebuilds all four tables from the object slots. <a href="how-it-works.html#bands">How it works has the detail</a>.</p>
 </section>
 
 </main>
