@@ -5,10 +5,10 @@ Current tier and what is missing for the next one. Coverage gaps from
 
 ## Coverage burn-down (step 50, complete at 100 %)
 
-- Figure: **100.0 %** (43405 of 43405 tracked bytes explained; code 21139/21139, data 22266/22266) — 28 Dec 2026, after annotation batches 1-57. Work queue empty.
-- Denominator: 43405 bytes. Regions declared in game.json: video screen $4400 / charset $4800; excludes for low zero page $0000-$003F (6510 port registers + loader workspace), the boot text $0400-$07E7, the runtime screens ($B800-$BBFF, $F000-$F3FF, $F400-$F7FF), the runtime-copied HoF/title areas ($E000-$E7FF, $E800-$EFFF), the dual-use $F800-$FFFF and scratch $5680-$597F; extras for the alphabet page $4300-$43FF, the stratum charsets $6000-$7FFF and the panel font $B000-$B7FF.
-- The 15 startup-copied stretches (1023 bytes) found by listing.py are now typed, labelled and described: sound data $3D3B-$42FF (from $3CBC-$4226 at the hand-over), graphics $9CC5-$9CFB and $A700-$AAC6 (from $8C33-$99D4), bank-2 sprite shapes $BC50-$BCFF (from $A503-$A5A9). The uncounted note clears on the next listing build.
-- Misdecoded blocks repaired in batch 57: the bogus Code blocks at $0000-$000D (port registers/loader bytes) and $A910-$A91D (IRQ vector words $1306/$0C61 + padding, retyped as data); zero-page variables $40-$5A named and described (frame_counter, the $41/$42, $4A/$4B, $4C/$4D, $4E/$4F and $58/$59 pointer pairs, column_index, column_loop_limit, change_latch and others).
+- Figure: **100.0 %** (43430 of 43430 tracked bytes explained; code 21147/21147, data 22283/22283, bare 0) — 28 Dec 2026, after annotation batches 1-59. Work queue empty; listing.json has no uncounted stretches and builds without notes.
+- Denominator: 43430 bytes. Regions declared in game.json: video screen $4400 / charset $4800; excludes for low zero page $0000-$003F (6510 port registers + loader workspace), the boot text $0400-$07E7, the runtime screens ($B800-$BBFF, $F000-$F3FF, $F400-$F7FF), the runtime-copied HoF/title areas ($E000-$E7FF, $E800-$EFFF), the dual-use $F800-$FFFF and scratch $5680-$597F; extras for the alphabet page $4300-$43FF, the stratum charsets $6000-$7FFF and the panel font $B000-$B7FF.
+- 60-verify sample (seed 20261228): **26 of 60 comments wrong (43.3 %, Wilson 31.6-55.9 %)** — over the mark. All 26 corrected in batch 59 with same-belief comments; recorded in facts.md ("The listing's error rate") and game.json's `accuracy` ledger.
+- **Audit recommended**: a full audit of every comment by fresh checkers. About 90 early comments still carry "being identified" open questions this run did not resolve, and the sample says the error rate is far over the mark.
 
 ## Open questions
 
