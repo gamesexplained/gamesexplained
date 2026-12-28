@@ -52,7 +52,7 @@ button{font-size:13px;padding:4px 10px;margin:0 6px 6px 0}
   <h2 class="t">The whole jungle, drawn from the game's bytes</h2>
   <p class="lede">The map is 16 tiles wide and 119 tall, and each tile is a block of 8 by 8 characters, so the jungle is 128 characters across and 952 deep. Rambo starts at the south end, the bottom of this picture.</p>
   <div class="plate"><div id="rb-mapwrap"><canvas id="rb-map"></canvas></div>
-  <p class="cap">Drawn on this page from the clean map at <code>$E770</code>, the 67 tiles at <code>$EF00</code> and the jungle's character set at <code>$D000</code>, in the colours <code>game_init</code> sets (background 11, multicolours 0 and 8, character colour 5). <button id="rb-damage">Show damaged tiles</button> swaps each tile for the one <code>tile_damage</code> puts in its place when an explosion lands on it. <label><input type="checkbox" id="rb-places" checked> Mark the places</label> draws a labelled box on the tile of each of the four items (<code>item_column</code>, <code>item_row_lo</code>) and the hut door (character <code>$E0</code>), a dashed box on every tile with a hole soldiers climb out of (character <code>$93</code>, <code>hole_scan</code>), and a dashed line at map row 768 (<code>$300</code>): after the rescue, landing north of it ends the game.</p></div>
+  <p class="cap">Drawn on this page from the clean map at <code>$E770</code>, the 67 tiles at <code>$EF00</code> and the jungle's character set at <code>$7800</code>, in the colours <code>game_init</code> sets (background 11, multicolours 0 and 8, character colour 5). <button id="rb-damage">Show damaged tiles</button> swaps each tile for the one <code>tile_damage</code> puts in its place when an explosion lands on it. <label><input type="checkbox" id="rb-places" checked> Mark the places</label> draws a labelled box on the tile of each of the four items (<code>item_column</code>, <code>item_row_lo</code>) and the hut door (character <code>$E0</code>), a dashed box on every tile with a hole soldiers climb out of (character <code>$93</code>, <code>hole_scan</code>), and a dashed line at map row 768 (<code>$300</code>): after the rescue, landing north of it ends the game.</p></div>
   <p>Soldiers do not come from places on the map. <code>enemy_spawn</code> brings them in at one of seven entry zones that are edges of the screen, wherever the screen is: the left and right edges at any height, the top edge anywhere across, and the four corners (<code>spawn_x_base</code>, <code>spawn_y_base</code>). Each zone gives the soldier a walking direction into the screen (<code>spawn_type</code>). The holes are on the map: <code>hole_scan</code> looks for character <code>$93</code> on the visible screen, and a soldier may climb out of one whenever it is in view.</p>
   <p>The game draws only the screen's new edge as it scrolls: <code>draw_map_row</code> and the two column drawers read the map byte for the tile, then the character inside that tile. Before every game <code>map_restore</code> copies the clean map over the working copy at <code>$E000</code>, because explosions rewrite tiles in the working copy for the rest of the game.</p>
 </section>
@@ -195,7 +195,7 @@ function sound(ram) {
 }
 
 // The map: 119 rows of 16 tiles from $E770 (row 0 the south end, drawn at the bottom), each tile
-// 8x8 characters at $EF00 + tile*64, each character a multicolour glyph of the set at $D000.
+// 8x8 characters at $EF00 + tile*64, each character a multicolour glyph of the set at $7800.
 function map(ram) {
   const cv = $('rb-map'), W = 128 * 8, H = 952 * 8, S = 0.5;
   cv.width = W; cv.height = H; cv.style.width = (W * S) + 'px';
@@ -212,7 +212,7 @@ function map(ram) {
         const ch = ram[0xEF00 + tile * 64 + cy * 8 + cx];
         const gx = (tc * 8 + cx) * 8, gy = ((118 - row) * 8 + cy) * 8;
         for (let py = 0; py < 8; py++) {
-          const b = ram[0xD000 + ch * 8 + py];
+          const b = ram[0x7800 + ch * 8 + py];
           for (let px = 0; px < 4; px++) {
             const c = cols[(b >> (6 - 2 * px)) & 3], o = ((gy + py) * W + gx + px * 2) * 4;
             d[o] = d[o + 4] = c[0]; d[o + 1] = d[o + 5] = c[1]; d[o + 2] = d[o + 6] = c[2]; d[o + 3] = d[o + 7] = 255;

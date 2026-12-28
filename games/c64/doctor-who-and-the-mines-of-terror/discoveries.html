@@ -8,9 +8,30 @@
 <header class="hero">
   <p class="eyebrow">Commodore 64 · 1986 · Micro Power</p>
   <h1>Doctor Who and the Mines of Terror</h1>
-  <p class="sub">The time bonus drops only once every 21.8 minutes, and saving your game wipes it from memory the moment the save finishes.</p>
+  <p class="sub">The Doctor can go home seconds after he lands, the time bonus drops only once every 21.8 minutes, and saving your game wipes it from memory the moment the save finishes.</p>
 </header>
 <main class="wrap">
+<section id="early-exit">
+  <p class="fig">Secret</p>
+  <h2 class="t">Secret: the Doctor can go straight home and finish the game in seconds</h2>
+  <p class="lede">The TARDIS that brings the Doctor to the mine stays where it landed. Take two or three steps back to it, press F5 with empty hands, and he leaves at once. The game plays its ending and gives him a final score of 4,096.</p>
+  <div class="plate">
+    <canvas id="ee-cv" class="scr" role="img" aria-label="The start of the game: the Doctor and Splinx beside the TARDIS, drawn from the game's map and sprites"></canvas>
+    <div class="row" style="margin-top:14px">
+      <button class="b" type="button" id="ee-l">◀ Walk left</button>
+      <button class="b" type="button" id="ee-r">Walk right ▶</button>
+      <button class="b" type="button" id="ee-f5">F5</button>
+      <button class="b" type="button" id="ee-sp" aria-pressed="false">Move Splinx away</button>
+      <button class="b" type="button" id="ee-re">Land again</button>
+    </div>
+    <div class="out" id="ee-out" aria-live="polite"></div>
+    <p class="cap">Hold a walk button until the Doctor stands in front of the TARDIS, then press F5.</p>
+  </div>
+  <p>The way home is meant to be a second TARDIS, higher up in the mine (<a href="solution.html#step-tardis">Solution</a>). But <code>use_empty_hands</code> accepts either one: it checks only that the Doctor's middle is in front of a TARDIS and that his hands are empty. The first TARDIS disappears when he crosses the middle of the mine, 2,048 pixels from its left edge (<code>$BADD</code>). Until then he can come back to it whenever he likes.</p>
+  <p>The programmer planned for this. <code>doctor_leave_script</code>, which walks the Doctor through the door, has a separate place to stand for each TARDIS (<code>doctor_walk_targets</code>). The scoring also has a rule that can only apply to the first one. A Doctor who leaves from the bottom of the mine loses his whole time bonus, and the other TARDIS and the three escape pods are all higher up (<code>$911D</code>).</p>
+  <p>That leaves the escape bonus. It starts at 1,024, doubles for leaving in the TARDIS, and doubles again for Splinx, who follows the Doctor aboard from up to 63 pixels away on the same level. The Time Lords are only DISPLEASED from 4,100 points, so 4,096 is four short, and they are VERY DISPLEASED.</p>
+  <p>Speedrunners of the BBC Micro version also finish at the first TARDIS, but they fetch the crystal before they leave.<sup class="fn"><a href="about.html#src-17" title="A speedrun of the BBC Micro version, speedrun.com, November 2023">17</a></sup></p>
+</section>
 <section id="countdown">
   <p class="fig">Bug</p>
   <h2 class="t">Bug: the time bonus goes down once every 21.8 minutes</h2>
@@ -70,6 +91,82 @@
   </ul>
 </section>
 </main>
+<script src="../../lib/c64.js"></script>
+<script src="reference/dw-page.js"></script>
+<script>
+// The way home at the start, played by the game's rules: use_empty_hands ($BD1B), doctor_leave_script
+// ($FD4F) and departure_sequence ($FE23), on the map around the landing TARDIS (block column 28).
+(async function () {
+  const $ = (id) => document.getElementById(id), cv = $('ee-cv'), out = $('ee-out');
+  let M; try { M = (await DW.load()).ram; } catch (e) { DW.fail(e); return; }
+  const S = 2, X0 = 24 * 32, YT = 12 * 32, W = 320, H = 5 * 32, FLOOR = 288;    // the window on the mine, in its own pixels
+  const ctx = C64.canvas(cv, W * S, H * S), DOOR = 0xFB80 - 0x80 * 9 + 28;
+  // the TARDIS on the map, shut ($B2) and open ($F9)
+  const view = (door) => { const d = M[DOOR]; M[DOOR] = door; const c = DW.drawMine(M, { c0: 24, c1: 33, r0: 7, r1: 11 }); M[DOOR] = d; return c; };
+  const shut = view(0xB2), open = view(0xF9);
+  // walking frames by the x position (doctor_pick_frames, splinx frames at $B197 and $B19B)
+  const FR = { l: [0xCC16, 0xCC2A], r: [0xCC1E, 0xCC32] };
+  const POS = M.subarray(0xFC70, 0xFC7C), SOURCE = M.subarray(0x09E4, 0x0A24);
+  let doc, cat, still, held = 0, script = null, box = null, back = shut, away = false;
+  const texts = (...n) => n.map((i) => DW.message(M, i)).join('').replace(/\s+/g, ' ').trim();
+  function land() {
+    doc = { x: 877, way: 'l' }; cat = { x: away ? 975 : 857, way: 'l' }; still = true; script = null; box = null; back = shut;
+    out.textContent = 'SCORE 000000'; paint();
+  }
+  function paint() {
+    ctx.drawImage(back, 0, 0, W * S, H * S);
+    const y = (YT - FLOOR - 21) * S;
+    if (cat) DW.sprite(ctx, DW.image(M, still || !cat.on ? 0x79 : M[(cat.way === 'l' ? 0xB197 : 0xB19B) + (cat.x >> 1 & 3)]), (cat.x - X0 - 10) * S, y, S, [2, 1, 8]);
+    if (doc) { const [lo, up] = FR[doc.way], i = doc.x >> 1 & 7; DW.doctor(ctx, M, M[lo + i], M[up + i], (doc.x - X0 - 10) * S, y, S); }
+    if (box) for (let i = 0; i < 6; i++) DW.sprite(ctx, box, (896 - X0 + POS[2 * i] - 0xA8) * S, (YT - FLOOR - 53 + POS[2 * i + 1] - 0x76) * S, S, [6, 0, 9]);
+  }
+  // each yield is one frame of the way out
+  function* leave() {
+    while (doc.x !== 883) { doc.way = doc.x > 883 ? 'l' : 'r'; doc.x += doc.x > 883 ? -1 : 1; yield; }
+    back = open; yield;
+    // Splinx comes too from less than 64 pixels away on the same level ($FDA5-$FDC0)
+    const comes = Math.abs(cat.x - doc.x) < 64;
+    if (comes) { cat.on = true; still = false; while (Math.abs(cat.x - doc.x) > 6) { cat.way = cat.x < doc.x ? 'r' : 'l'; cat.x += cat.x < doc.x ? 1 : -1; yield; } }
+    doc.way = 'r';
+    for (let i = 0; i < 21; i++) { doc.x++; if (comes) { cat.way = 'r'; cat.x++; } yield; }
+    back = shut; doc = null; if (comes) cat = null; yield;
+    // six copies of a patch of cave wall cover it, with fewer pixels cut out of them each time
+    const cut = DW.dissolver(M, { c60: 1, c61: 1 });
+    for (let n = 0x7F; n >= 0; n -= 3) { box = Array.from(SOURCE); cut(box, [], n); for (let i = 0; i < 4; i++) yield; }
+    const score = comes ? '004096' : '002048';
+    out.textContent = (texts(0x55) + (comes ? ' ' + texts(0x2E, 0x22) : '') + ' ' + texts(0x33) + '\n' + texts(0x36, 0x3A, 0x38) + '\nYOUR FINAL SCORE IS ' + score);
+  }
+  function frame() {
+    if (script) { if (script.next().done) script = null; return true; }
+    if (held && doc) { const x = doc.x + held; doc.way = held < 0 ? 'l' : 'r'; if (x >= 861 && x <= 985) { doc.x = x; return true; } }
+    return false;
+  }
+  let last = 0;
+  requestAnimationFrame(function tick(t) {
+    if (!last || t - last > 200) last = t;
+    let moved = false; while (t - last >= 20) { last += 20; moved = frame() || moved; }
+    if (moved) paint();
+    requestAnimationFrame(tick);
+  });
+  for (const [id, d] of [['ee-l', -1], ['ee-r', 1]]) {
+    const b = $(id), stop = () => { if (held === d) held = 0; };
+    b.style.touchAction = 'none';
+    b.addEventListener('pointerdown', (e) => { held = d; b.setPointerCapture(e.pointerId); });
+    for (const n of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur', 'keyup']) b.addEventListener(n, stop);
+    b.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); held = d; } });
+  }
+  $('ee-f5').onclick = () => {
+    if (script || !doc) return;
+    held = 0;
+    const mid = doc.x + 12;                                    // the middle of the Doctor, 24 pixels wide ($9A09)
+    if (mid >> 5 !== 28) { out.textContent = 'SCORE 000000\n(F5 does nothing here: his middle is ' + (mid < 896 ? 896 - mid + ' pixels left of' : mid - 927 + ' pixels right of') + ' the TARDIS.)'; return; }
+    out.textContent = 'SCORE 000000'; script = leave();
+  };
+  $('ee-sp').onclick = (e) => { away = !away; e.target.setAttribute('aria-pressed', away); land(); };
+  $('ee-re').onclick = land;
+  land();
+})();
+</script>
 <script>
 (function () {
   let frames = 0, time = 10800;
