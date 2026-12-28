@@ -11,12 +11,73 @@ from reading the code in the snapshot named in `orientation.md`.
 
 | Thing | Where |
 |---|---|
+| Title screen video matrix | `$F000` (VIC bank 3, `$D018`=`$CF`, `$DD00`=`$C4`), 40x25 codes |
+| Title screen character set | `$F800` (same bank), 256 glyphs x 8 bytes |
+| Play panel video matrix | `$B800` (VIC bank 2, `$D018`=`$ED`, `$DD00`=`$C1`) |
+| Play panel character set | `$B000` — the same font as `$F800`, shifted by `-$80` in code space (panel code `c` shows the glyph of title code `c+$80`) |
+| Play world (top band) tiles | character set at `$4800` (VIC bank 1, `$D018`=`$13`, `$DD00`=`$C2`) — terrain and creature tiles, not text; the world is drawn as tile glyphs in character cells, not hardware sprites |
+| Hardware interrupt vectors | NMI `$FFFA`→`$12D5`, IRQ `$FFFE`→`$12D6` (RAM, live during play); `$12D6` is a trampoline `JMP ($A918)` / `JMP ($A91B)` |
+| Processor port during play | `$01`=`$35` (RAM under both ROMs, I/O visible); `$37` at the hand-over, `$36` one instruction later |
 
 ## Timing
 
 ## Controls
 
+| Control | Effect | Status |
+|---|---|---|
+| Joystick port 2, fire | starts the game from the title; in play, one pulse laser bolt per press (light blue) | live |
+| Joystick up / down | vertical thrust; gravity pulls the hero down; no thrust lands him on the surface | live (30-frame tests from `work/play-round1.vsf`) |
+| Joystick left / right | horizontal thrust with inertia; the world scrolls | live |
+| SPACE | strata bomb: the whole play area flashes pink | live (flash); which aliens die not yet verified |
+| Any key except SPACE and F1 | cloak on: the hero's figure changes, the CLOAK bar drains | live (activation); invulnerability not yet verified |
+| F1 | pause: two screenshots 1 s apart are identical; control run without F1 differs | live; resume key not yet tested |
+
 ## Graphics
+
+**The game font** (character sets at `$F800` title / `$B000` panel, same
+data shifted by `$80` in code space) is a private alphabet, derived by
+rendering every glyph and reading it (`work/font-*.png`, `work/decode2.py`):
+
+| Codes | Glyphs |
+|---|---|
+| `$28`-`$4F` | a baked string sequence: the glyphs at consecutive codes spell `(C) 1984 U.S. GOLD PRODUCED BY ARENA GRAPHICS` — the title streams codes `$28`–`$4F` in order (title matrix row 8), so this line is stored in the font itself, not as letter codes |
+| `$50`-`$59` | digits `0`-`9` (regular style) |
+| `$5A`-`$5F` | `: ; < = > ?` |
+| `$60` | space |
+| `$61`-`$7A` | capitals `A`-`Z` (normal alphabet, used for dynamic text: title row 6 spells `WRITTEN BY ARCHER MACLEAN` with these) |
+| `$7C` | space (second blank code; also the title screen's fill code) |
+| `$80`-`$89` | digits `0`-`9` (second style) |
+| `$8A` | blank |
+| `$97`-`$9A` | `M E N :` |
+| `$A9`-`$AD` | `C L O A K` |
+| `$D6`, `$D7` | `0` (two zero styles) |
+| `$D8` | `1` |
+| `$DA` | `2` |
+| `$DC` | `5` |
+| `$DD` | `7` |
+| `$DE` | `?` |
+| `$8A`-`$8F`, `$B0`-`$FF` (rest) | bar-graph segments, arrows, creature icons — the panel and scanner are drawn with these |
+
+**Title screen creature table** (decoded from the title matrix, rows
+14-24, and read off the screen, `work/title-table-zoom.png`): the names
+use the normal alphabet; each value row is `[icon 1-2 codes][blank][3 digit
+codes]`:
+
+| Creature | Points shown on the title screen |
+|---|---|
+| MAN | `?` (variable) |
+| NEMESITE | 250 |
+| SPORE | 750 |
+| PLANTER | 150 |
+| BLUNDER STORM | 250 |
+| TRAILER | 250 |
+| ANDROID | `?` (variable) |
+| NMEYE | 100 |
+| ANTI MATTER | 150 |
+
+The manual and C64-Wiki's points list say Planter 250 and Nemesite 150 —
+the title screen shows them swapped. Which value the game actually awards
+is an open question for the code (see `features.md`).
 
 ## Mechanics
 
@@ -27,3 +88,12 @@ from reading the code in the snapshot named in `orientation.md`.
 ## The listing's error rate
 
 ## Live tests
+
+- Boot to title: hard reset, autostart `DROPZONE (2010)`, warp on ~30 s
+  (28 December 2026, vice-mcp v4.0.0).
+- Fire on port 2 starts play; 30-frame input tests from
+  `work/play-round1.vsf` for each control (above).
+- Idle 12 s with no input: the hero falls to the surface, aliens act on
+  their own, MEN: OUT drops 8 → 6 (`work/idle-*.png`).
+- F1 pause verified by identical screenshots 1 s apart; control run
+  differs (`work/pause1.py`).
