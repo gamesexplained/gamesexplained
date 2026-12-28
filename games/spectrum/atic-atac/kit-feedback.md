@@ -27,3 +27,7 @@ Listing the selected tests against the requested base branch before running them
 Try the comparison backwards. Would you still recommend the same course on the return journey? Does the clue that helps you find an object work equally well when you find the object first? Here a two-step fall costs eight or twelve steps to undo, and the easiest piece to look for is the least informative one to find. Where the answer changes, give the reader a way to try both directions.
 
 Pause a moving example at a moment you would point to. Check that the picture, selection, caption and source reference all describe that moment. Change the example and read the surrounding prose again. The original Graphics control jumped back to a different pose and the ending still described a T after the reader had changed it to an S.
+
+## From the merge of two runs
+
+Two runs on the same snapshot agreed on every byte's type and still disagreed on about a dozen plain claims, and each run's own sample had missed its share. The mistakes had one thing in common: a name taken from the address or the register instead of the picture or the effect. A port row read as one half-row when A has two bits clear is worth a line in the Spectrum notes: `LD A,$7E` then `IN A,($FE)` reads SPACE and CAPS SHIFT rows together, so Z and Symbol Shift arrive in the same bit.

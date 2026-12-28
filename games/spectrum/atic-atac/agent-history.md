@@ -29,3 +29,11 @@ Codex reports gpt-6.3-astra for the thread that started the Spectrum run. The or
 ## The castle on one plan
 
 Aaron asked for a view of every room at once, and pointed out that the red key and passage buttons changed a picture that had scrolled off the screen. Claude Opus 5.6 placed the rooms from their doorways and added the plans to Maps. The red key and the passages now have pictures of their own beside their buttons. The first render joined the stairs' far ends as ordinary doors, which merged the floors: only one face of a staircase has type 3. A key drawn on the first pass takes the wall's colour, so the red key's picture runs a second pass to tint it.
+
+## Two runs merged
+
+A second run (Gemini Neon, exact id not recorded; PR 1425) analysed the same snapshot without seeing the first. Aaron preferred its pages and asked for them to replace the first run's, keeping what only the first had found, and for the two listings to be compared.
+
+Both listings hold the same 29,957 bytes from $6000 and agree everywhere on what is code and what is data. The first also covers the loading picture and splits the game into 537 blocks against 251. They differed only in what the comments said. Claude Opus 5.6 settled each difference by reading the code again or running it on the kit's Z80. The first run was right about the Z and Caps Shift keys, the acceleration, the 149 rooms, the three spare lives, the mushroom, the chicken's redraw, the spanner's score and the menu order. The second was right about the Serf's sword (the first called it an arrow), the leaf sent to Room 107, the five unused fragments, the two unused room outlines and the monsters that burst as the hero appears. The merged listing keeps the first run's blocks with the second's names and opening lines.
+
+Checking the key tables turned up something neither had: the pieces, the Green Key and the Red Key all use the same three bits of the clock, so one sighting places the rest. Drawing the diagonal sword beside its missing row showed that the row belongs to the hilt, where both the first run and the first draft of the merge had called it the tip. The two health meter drawings had also been named the wrong way round.
