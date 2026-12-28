@@ -5499,9 +5499,9 @@
   },
   {
    "address": 14569,
-   "name": "j_38E9",
+   "name": "add_score_award",
    "type": "Jump",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 14582,
@@ -13689,7 +13689,7 @@
   {
    "address": 2097,
    "type": "line",
-   "text": "Startup loop writing the default hall-of-fame entries into $B9B9/$B9C2/$B9CB (the \"ADM\" names) and zeroing $B995-$B9B0; runs before the main loop starts."
+   "text": "Initialises nine bytes (Y=8 down to 0) in each hall-of-fame table: screen codes A/D/M ($61/$64/$6D) at $B9B9/$B9C2/$B9CB, zeros at $B995/$B9A7/$B9B0 and ones at $B99E. ADM are Archer D. MacLean's initials, probably the programmer's prefilled defaults rather than a cracker credit (contributor note, 28 December 2026); the image does not prove who chose them."
   },
   {
    "address": 2136,
@@ -13749,7 +13749,7 @@
   {
    "address": 2867,
    "type": "line",
-   "text": "State 3 handler: sets SID voice 3 control to $80, silences sound, zeroes $B837 and sets $B842=$20, then runs a threshold loop on $B842 (marks at $30/$34/$3C) writing $B853/$B85F and $B8A6."
+   "text": "State 3 life-loss handler. Calls score award 8 at $0B3D (10 added), runs the $B842/$B837 sequence and clears $B8D8 when $B86B reaches zero. At $0BE7, zero $B8B4 selects state 4; nonzero decrements $B8B4, resets the play variables through $A29B and selects state 1. Live probe: three entries added 10 each while $B8B4 stepped 2\u21921\u21920."
   },
   {
    "address": 3083,
@@ -14069,7 +14069,7 @@
   {
    "address": 7075,
    "type": "line",
-   "text": "Reads $F980,Y & 3, compares with $01, and takes X=$FA80,Y \u2014 column state decoder. Called from $1B4F."
+   "text": "Type-6 removal path, called at $1B4F. Reads the low two bits of $F980,Y: state 1 performs the $FA80-linked pair update; state 3 decrements $B8DC if nonzero and calls award 9 (100) at $1BEA; when $B8EC is zero, read_column_state then pays the common type-6 award (150). States 0 and 2 return without that extra 100. Live on Nemesite glyph $96, awards 9 then 6 total 250."
   },
   {
    "address": 7152,
@@ -14662,14 +14662,19 @@
    "text": "Branches on $B8B3 (compared with $06), zeroes $B8B2 and $B897 on paths, and decrements $B8B3. Called from $382F and $38E3."
   },
   {
+   "address": 14569,
+   "type": "line",
+   "text": "Adds an award to the four-byte BCD score $B829-$B82C and rewrites panel digits $BB20-$BB26 with leading-zero suppression, preserving X and Y. X=$00-$0B selects the interleaved table at $3968 with index X*2; X>=$80 adds caller-preset $B8D4/$B8D5; X=$0C-$7F returns without changing the score. Reached through jump-table entry $A91E from seven JSR sites: $091F, $0A4A, $0B3D, $1B9A, $1BEC, $2929, $2935."
+  },
+  {
    "address": 14696,
    "type": "line",
-   "text": "BCD point value read at $38F8 (LDA $3968,X, X=A*2) into $B8D4 and added to the score at $B82C under SED; paired with table_3969 into $B8D5."
+   "text": "Low BCD bytes of the 12 interleaved award pairs at $3968-$397F, read at $38F8 with X=award_code*2; the pairs decode as 0, 750, 250, 0, 0, 50, 150, 500, 10, 100, 0, 250. Observed live: code 5 paid 50 on Android glyph $5D; code 6 paid 150 on Planter glyph $2C; codes 9 then 6 paid 100+150 on Nemesite glyph $96; code 8 added 10 on loss of life. Other code-to-creature mappings remain open."
   },
   {
    "address": 14697,
    "type": "line",
-   "text": "Mixed table (00 50 07 50 02 00 00 00 00 50 00 50) \u2014 being identified."
+   "text": "High BCD bytes interleaved with $3968, not an independent 8-byte table: $3968/$3969 form code 0, $396A/$396B code 1, through $397E/$397F code 11. Read at $38FE with the same X=award_code*2 and stored to $B8D5; see $3968 for the 12 values and the observed mappings."
   },
   {
    "address": 14720,

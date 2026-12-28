@@ -29,8 +29,8 @@ from reading the code in the snapshot named in `orientation.md`.
 | Joystick up / down | vertical thrust; gravity pulls the hero down; no thrust lands him on the surface | live (30-frame tests from `work/play-round1.vsf`) |
 | Joystick left / right | horizontal thrust with inertia; the world scrolls | live |
 | SPACE | strata bomb: the whole play area flashes pink | live (flash); which aliens die not yet verified |
-| Any key except SPACE and F1 | cloak on: the hero's figure changes, the CLOAK bar drains | live (activation); invulnerability not yet verified |
-| F1 | pause: two screenshots 1 s apart are identical; control run without F1 differs | live; resume key not yet tested |
+| A key (the manual says any key except SPACE and F1) | cloak on: the hero's figure changes, the CLOAK bar drains | live (A activation); other keys and invulnerability not yet verified |
+| F1 | pause: two screenshots 1 s apart are identical; A, SPACE, F1 and joystick left resume, while joystick fire alone does not; `$40` keeps incrementing during pause | live (`work/resume_probe.py`); other keys not tested |
 
 ## Graphics
 
@@ -76,10 +76,41 @@ codes]`:
 | ANTI MATTER | 150 |
 
 The manual and C64-Wiki's points list say Planter 250 and Nemesite 150 —
-the title screen shows them swapped. Which value the game actually awards
-is an open question for the code (see `features.md`).
+the title screen shows them swapped. The observed live Planter and Nemesite
+awards in this image agree with the title screen, not the manual; see
+**Score awards** below.
 
 ## Mechanics
+
+**Score awards** (`add_score_award` at `$38E9`, reached through jump-table entry `$A91E`):
+
+- `X=$00-$0B` selects an interleaved BCD pair at `$3968`+2×X; `X>=$80`
+  adds the caller-preset pair in `$B8D4`/`$B8D5`; `X=$0C-$7F` returns
+  without changing the score. The routine adds to `$B829`-`$B82C` under
+  SED and rewrites panel digits `$BB20`-`$BB26` with leading-zero
+  suppression, preserving X and Y. The seven `JSR $A91E` sites in the play
+  image are `$091F`, `$0A4A`, `$0B3D`, `$1B9A`, `$1BEC`, `$2929`, `$2935`.
+- The 12 table pairs at `$3968`-`$397F` decode as 0, 750, 250, 0, 0, 50,
+  150, 500, 10, 100, 0, 250. Live probes on 28 December 2026
+  (`work/score_probe.py`, `work/score-events-run1.jsonl` through
+  `score-events-run3.jsonl`) found these observed mappings:
+  - Android: world glyph `$5D` matches title Android glyph `$B8` exactly
+    (0/64 pixels different, trying every colour permutation and a horizontal
+    flip) and award code 5 took the score from 220 to 270 (run 2, event 9).
+  - Planter: world glyph `$2C` is 4/64 pixels from title Planter `$C7`;
+    the next-nearest creature glyph is 14/64 away. Award code 6 took the
+    score from 0 to 150 (run 3, event 1).
+  - Nemesite: world glyph `$96` is 4/64 pixels from title Nemesite `$BC`;
+    the next-nearest creature glyph is 14/64 away. Codes 9 then 6 took the
+    score from 160 to 260 to 410, exactly 100+150=250 (run 3, events 3-4).
+    The glyph comparisons are in `work/match_title_glyphs.py` and
+    `work/title-glyph-matches.txt`. These are observed events, not an
+    identification of every animation frame in the shared type-`$06` path.
+- **Loss of life adds 10; it does not subtract 10.** State 3 at `$0B33`
+  calls award code 8 at `$0B3D`. In runs 2 and 3, three calls added 10 each
+  while `$B8B4` stepped 2→1→0, and the following init reset it to 2; for
+  example run 3 event 2 took the score from 150 to 160. The supplied manual
+  prints `Loss of Life 10` without a sign.
 
 **Hall of Fame screen** (reached via the attract loop — title ~14 s, wipe ~4 s,
 HoF ~16 s — and after game over; captured in `work/halloffame.vsf`,
@@ -87,8 +118,12 @@ HoF ~16 s — and after game over; captured in `work/halloffame.vsf`,
 
 - The list shows 8 pre-filled entries, all `ADM` with score `10,000`
   (matrix codes `61 64 6D` = A,D,M; score `51 50 7E 50 50 50` with `7E` the
-  thousands comma). Whether these are the game's defaults or the crack's
-  doing is open.
+  thousands comma). `init_hall_of_fame_defaults` at `$0831`-`$0852` writes
+  the name tables for Y=8 down to 0, so they are defaults in this image.
+  The contributor's note of 28 December 2026 identifies ADM as Archer D.
+  MacLean's initials and assesses them as probably the programmer's
+  prefilled entries, not a cracker credit; the image does not prove who
+  chose them.
 - Entry 1 is highlighted and drawn with 5 hardware sprites (`$D015`=`$1F`,
   Y=`$52`, data near `$E140`-`$E440` in bank 3) — which is why entry 1 is
   absent from the character matrix.
@@ -98,11 +133,10 @@ HoF ~16 s — and after game over; captured in `work/halloffame.vsf`,
   in the `$F000` matrix; a second copy of the list (entries 1-8) sits at
   `$4400`-`$47FF`, which also holds leftover title-screen data (the creature
   names at row 6) — the two screens share the area at different times.
-- The header reads `HALL OF 2010` on screen (green, above the list) while
-  the stored message string at `$39DE` says `HALL OF FAME` — a likely crack
-  modification. Which memory draws the header is an open question for
-  coverage (it is not letter codes anywhere in RAM; not in the `$F000` or
-  `$4400` matrices; the top band reads charset `$E800`).
+- The header reads `HALL OF 2010` on screen (green, above the list). The
+  printed string is at `$84B4`, referenced by `print_crack_banners` at
+  `$84D6`; the original `HALL OF FAME` at `$3B2B` has no code reference
+  (byte-exact details under **The 2010 crack's strings** below).
 
 ## Data tables
 
@@ -150,7 +184,20 @@ rerun it then.
 - Idle 12 s with no input: the hero falls to the surface, aliens act on
   their own, MEN: OUT drops 8 → 6 (`work/idle-*.png`).
 - F1 pause verified by identical screenshots 1 s apart; control run
-  differs (`work/pause1.py`).
+  differs (`work/pause1.py`). A second paired test (`work/resume_probe.py`,
+  28 December 2026) found that A, SPACE, F1 and joystick left resume,
+  while joystick fire alone leaves the display frozen like the paused
+  control. `$40` advanced from 222 to 17 (modulo 256) during the paused
+  control's one-second screenshot interval, so that counter is not a
+  pause flag.
+- Score awards: three breakpoint runs at `$38E9`/`$3963` from
+  `work/play-round1.vsf` (`work/score_probe.py`, 28 December 2026) logged
+  the award code, caller and BCD score before and after each call in
+  `work/score-events-run1.jsonl` through `score-events-run3.jsonl`; runs 2
+  and 3 added tile, column state and life counter. The observed Android,
+  Planter, Nemesite and life-loss results, with exact score transitions,
+  are under **Score awards** above; `work/match_title_glyphs.py` compares
+  the tile pixels with the title icons.
 
 ## Video memory map (verified from frame captures and snapshot comparisons, 28 Dec 2026)
 
@@ -208,5 +255,4 @@ Sample, seed 20261228 (28 Dec 2026): 60 comments drawn at random from the listin
 ## Live tests run (60-verify, 28 Dec 2026)
 
 - Earlier steps (recorded in features.md): fire starts play from the title; 30-frame joystick tests (up/down/left/right, gravity); 6-frame fire test (laser bolt pixels); SPACE flash; cloak activation and CLOAK bar drain; F1 pause (two screenshots 1 s apart identical); MEN: OUT counter 8 → 6 over 12 s idle.
-- This step, from code and snapshot reads (no new emulator runs): the score-award routine j_38E9 (jump-table entry $A91E) takes its award code in X — X<12 selects a BCD pair from the table at $3968 (entries 0-11: 0, 750, 250, 0, 0, 50, 150, 500, 10, 100, 0, 250), X>=$80 adds a caller-preset value in $B8D4/$B8D5; the code is stored in $B8D0 by the event paths (writers at $1962, $19D1, $1A55, $1C81, $1D02, $1D12, $25E0, $26EA, $26F9). Which code each creature's death writes is not yet read, so the Planter/Nemesite 250/150 question stays open.
 - References searches run with `kit/cpu/opcodes.py --refs` (every opcode and index, wrapping included): $0091 is reachable only through wrapping/indexed accesses ($97D0 LDY $FF94,X with X=$FD; $0DB8 LDA $41,Y with Y=$50), never named directly; $4E38 is written at $2A56 (STA $4E38,Y, five rows from table_2a0f,X).
