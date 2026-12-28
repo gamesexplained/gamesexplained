@@ -234,6 +234,26 @@ one game reaches. One door opened only on exactly three of a
 collectable that carried over from game to game, so a second game that
 took the three again could never be won.
 
+## Shortcuts the code allows
+
+Two questions to answer in every game, because a skip shows itself only to
+someone who tries it:
+
+- **What does the ending really test?** List every way into the ending,
+  including a routine that acts on a number another one stored ("A number
+  handed through a request byte", below), and what the code tests on each.
+  Compare that with what the game tells the player to do. Where the code
+  asks for less, try the cheapest way in the emulator from the start of play.
+- **What happens when opposite directions are held?** Two joysticks, or
+  keys, can give left and right, or up and down, at once. Follow both pairs
+  through every place the stick is read: a table looked up by the stick's
+  value may end before the value for both, and code that accepts two
+  requests may carry out only one. Where either happens, hold both in the
+  emulator and see what it does.
+
+A shortcut that works is a lead for Discoveries. Write the answers in
+`facts.md` either way.
+
 ## Live verification
 
 Any claim that can be tested in the emulator in under a few minutes gets
