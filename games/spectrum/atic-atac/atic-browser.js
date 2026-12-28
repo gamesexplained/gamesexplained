@@ -16,19 +16,21 @@ async function check(server,touch){
       return play.apply(this,args);
     };
   });
-  const drawn={'how-it-works':'w-rot',discoveries:'d-room10b',levels:'rm-cv',graphics:'g-font'};
+  const drawn={'how-it-works':['w-rot'],discoveries:['d-sh6','d-room10b','d-pct-cv'],levels:['rm-cv'],graphics:['g-large','g-font']};
   async function open(file){
     console.log(touch?'phone':'desktop',file);
     await page.goto(server.base+'/spectrum/atic-atac/'+file+'.html');
     if(file==='levels'||file==='play')await page.waitForSelector('#aa-error[data-loaded]',{state:'attached'});
     else await page.waitForLoadState('load');
-    if(drawn[file])await page.waitForFunction(id=>{
+    // One canvas from each script that loads the listing.
+    for(const id of drawn[file]||[])await page.waitForFunction(id=>{
       const cv=document.getElementById(id);
       return cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data.some((v,i)=>i%4!==3&&v);
-    },drawn[file]);
+    },id);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),file+' overflows');
   }
-  const text=id=>page.locator('#'+id).innerText();
+  // textContent: innerText is empty while the browser skips drawing a section off the screen.
+  const text=async id=>(await page.locator('#'+id).textContent()).trim();
   const click=s=>touch?page.tap(s):page.click(s);
   const range=(id,n)=>page.locator('#'+id).evaluate((el,n)=>{el.value=n;el.dispatchEvent(new Event('input'));},n);
   const pic=id=>page.locator('#'+id).evaluate(el=>el.toDataURL());
