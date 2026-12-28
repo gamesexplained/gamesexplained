@@ -703,12 +703,15 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 ### how-it-works.html
 
 - It matches the emulator's picture of the same frame in all but 13 of its 104,448 pixels.
-- It was checked against the game's own code run in a 6502 simulator: all 25 registers after every frame, and the order of the writes within each frame, for 3,000 to 22,000 frames of each tune, past every loop point, and for 400 random tunes that use every command of every voice.
 - It was checked against the game in the emulator: over 370 passes of the frame loop, with the stick moved left and right, spin, rotation, speed, height and vertical speed agree on every pass.
 - Gravity adds 1/16 of a pixel a frame to the falling speed (`$B27C`), and the bounce at line 200 sends the ball up at the speed it came down at, so it bounces for ever at the same height: in the emulator, once every 128 frames, rising 126 lines.
 - Checked against the game's own code run in a 6502 simulator on 6,400 random cauldron states across the 16 colours: they agree on every one.
 - In the emulator, with the red cauldron set to 20 on level 1, that took 22 frames.
 - In the emulator, on level 1, the tune started at frame 2,200 and the ship at 2,250.
+
+### sound.html
+
+- It was checked against the game's own code run in a 6502 simulator: all 25 registers after every frame, and the order of the writes within each frame, for 3,000 to 22,000 frames of each tune, past every loop point, and for 400 random tunes that use every command of every voice.
 
 ## Overview sources
 

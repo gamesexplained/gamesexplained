@@ -8,6 +8,7 @@ For every games/<platform>/<slug>/game.json:
   discoveries.html copied through if authored    (Discoveries)
   levels.html  copied through if authored          (Levels, Maps or Map: game.json's "levels_tab")
   graphics.html copied through if authored         (Graphics, or the one word game.json's "graphics_tab" names)
+  sound.html   copied through if authored          (Sound)
   source.html  from site/source.html + listing.json   (Source code)
                + original-source.md, for a game whose authors' source survives
   about.html   from site/about.html + game.json + git log, and features.md's open questions
@@ -117,7 +118,8 @@ PLATFORM_NAMES = {"c64": "Commodore 64", "spectrum": "ZX Spectrum", "bbc": "BBC 
                   "gnw": "Game & Watch"}
 TABS = [("index.html", "How it works"), ("how-it-works.html", "How it works"), ("play.html", "Play"),
         ("discoveries.html", "Discoveries"),
-        ("levels.html", "Levels"), ("graphics.html", "Graphics"), ("source.html", "Source code"),
+        ("levels.html", "Levels"), ("graphics.html", "Graphics"), ("sound.html", "Sound"),
+        ("source.html", "Source code"),
         ("about.html", "About")]
 _warned = set()
 
@@ -467,9 +469,10 @@ def tab_href(f):
 def tabbar(game, present, lib):
     tabs = "".join(f'<a class="tab" href="{tab_href(f)}">{n}</a>' for f, n in tab_order(game, present))
     tier = game.get("tier", "none")
-    custom_tabs = "tabs" in game
-    inner_class = "in many-tabs" if custom_tabs else "in"
-    tabs = f'<span class="tab-list">{tabs}</span>' if custom_tabs else tabs
+    # the tabs take a line of their own under the crumb: with Sound among them they no longer fit beside it
+    own_line = "tabs" in game or "sound.html" in present
+    inner_class = "in many-tabs" if own_line else "in"
+    tabs = f'<span class="tab-list">{tabs}</span>' if own_line else tabs
     plat = game.get("platform")
     # a game with no listing has no Source page, and a withheld one shows none of it, so site.js
     # links none of their addresses

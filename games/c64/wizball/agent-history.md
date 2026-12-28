@@ -161,3 +161,9 @@ sources". The archive.org items for these Zzap!64 scans have no
 n + 1. web.archive.org refused connections, so the archived Martin
 Galway interview that Wikipedia cites was not read, and Retro Gamer 31's
 making-of was not found online.
+
+## 28 December 2026: the Sound tab
+
+The music section moved from `how-it-works.html` to a `sound.html` of its
+own, with its text, player and tune data unchanged. Links to `#sound` on
+the default page and on How it works both go straight to it.
