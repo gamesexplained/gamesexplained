@@ -83,6 +83,37 @@ is an open question for the code (see `features.md`).
 
 ## Data tables
 
+**Stored message strings** (string sweep, `kit/cpu/strings.py` on
+`work/play-round1.vsf`, 28 December 2026): a block at **`$39DE`-`$3D00`**
+holds the game's messages as PETSCII/screencode-printable bytes with
+`$40` as the word-separator byte and control codes (`$9C`/`$9D` pairs,
+`$0C`, `$04`…) between lines. The routine that displays them — and how
+`$40` maps to a space glyph — is open (coverage). Read so far:
+
+- `COMPLETED`, `BONUS`, `NO BONUS AWARDED`
+- `TRAILER INVASION`
+- the creature table text: `MAN`, `NEMESITE`, `SPORE`, `PLANTER`,
+  `BLUNDER STORM`, `TRAILER`, `ANDROID`, `NMEYE`, `ANTI MATTER`
+- `GAME OVER`
+- `WRITTEN BY ARCHER MACLEAN`
+- `YOU HAVE QUALIFIED FOR ENTRY INTO THE DROPZONE HALL OF FAME`
+- `YOUR RANK IS`
+- the ranks, in order: `NOT LISTED  PRACTICE RECOMMENDED`,
+  `DEXTRAL DODGER`, `TREKIE`, `MOON CADET`, `PLANETSMAN`, `ACE`,
+  `PLANET MARSHAL`, `PLANET LORD`, `STAR WARRIOR`, `SOLAR PRODIGY`,
+  `MISSION COMPLETED` / `YOU ARE A MEGASTAR`
+- `DROPZONE` also stored at `$84A9`
+
+**Boot text left in the default screen RAM** `$0400`-`$07E7` (never
+cleared; the game draws elsewhere): `COMMODORE 64 BASIC V2`,
+`64K RAM SYSTEM  38911 BASIC BYTES FREE`, `READY.`,
+`LOAD"DROPZONE (2010)",8,1`, `SEARCHING FOR DROPZONE (2010)`, `LOADING`,
+`READY.`, `RUN` — a textual record of the boot recipe.
+
+**Register census**: deferred — `kit/cpu/census.py` needs code blocks in
+`symbols.json`, which exist only once annotation starts (50-coverage);
+rerun it then.
+
 ## Sound
 
 ## The listing's error rate
