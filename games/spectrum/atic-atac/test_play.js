@@ -77,16 +77,21 @@ for(let role=0;role<3;role++){
 }
 // Read back the actual object rooms after each of the eight starts.
 {
- const columns=[[],[],[]];
+ const columns=[[],[],[]],keys=[];
  for(let seed=0;seed<8;seed++){
    const o=oracle(seed,0);o.begin();
    columns.forEach((rooms,j)=>rooms.push(o.ram[0xeaa9+8*j]));
+   // The Green and Red Keys use the same three bits of the clock, and the
+   // mummy starts beside the Red one: Discoveries, "one sighting".
+   keys.push([o.ram[0xeac1],o.ram[0xeac9]]);
+   assert.equal(o.ram[0xee91],o.ram[0xeac9]);
  }
+ assert.deepEqual(keys,[[5,23],[6,19],[7,9],[109,13],[37,137],[36,135],[35,128],[34,133]]);
  assert.deepEqual(columns.map(rooms=>new Set(rooms).size),[8,8,2]);
  assert.deepEqual(columns[2],[124,43,124,43,124,43,124,43]);
  assert.deepEqual(columns.map(rooms=>rooms[7]),[23,16,43]);
 }
-// Put the knight on either side of the vampire, as on How it works.
+// Put the knight on either side of the vampire.
 // Check the original's position after every call, with and without the cross.
 for(const side of [-1,1])for(const cross of [false,true]){
  const o=oracle(0,0);o.begin();
@@ -277,7 +282,7 @@ for(const passage of [16,23,26]){
  assert.deepEqual([...seen].sort((a,b)=>a-b),Array.from({length:149},(_,i)=>i));
 }
 console.log('connectivity passed for all three characters');
-// The floor plans on Maps: every room once, and each ordinary doorway
+// The floor plans on Rooms: every room once, and each ordinary doorway
 // leads to a room drawn on that side of it. Room 102 sits half a room off
 // the grid between two rows, so doors may be half a room out of line.
 {

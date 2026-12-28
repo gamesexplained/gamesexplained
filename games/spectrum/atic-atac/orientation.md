@@ -18,3 +18,7 @@ Use the Spectrum launcher, then the Python ZRCP client in `kit/spectrum/zesarux.
 The ROM IM 1 interrupt at $0038 advances FRAMES at $5C78. Stops in play included $003A and $003D, with the game's object pointer in IX. The main loop at $7DC3 polls the counter and enters $7EB2 for the fast objects. At $5CB0 the byte $E9 dispatches through HL. Do not start a trace with just the ROM interrupt.
 
 Between the hand-over and play 21 bytes differ from $6000 to $A4FF, including the locations of loose objects, FLASH bits, scratch records and patched operands. None differ from $A500 through $D50B. The large blank area at the top receives the game’s working records. The copy at $8D61 moves $1570 bytes from $600D to $EA90. It ends exactly at $FFFF. Use the hand-over for the original records, illustration and unpatched instructions. SkoolKit reads this image with the control file rebuilt by `kit/scripts/symbols_import.py`.
+
+## Reference images
+
+`loading.png` is the picture at the hand-over, `title.png` the options menu, `play-knight.png`, `play-wizard.png`, `play-serf.png` and `play-explore.png` the first room and a little after, `room-wizard.png` a room with the wizard in it, and `victory.png` the escape screen, reached by writing `$8E` to `$EA91` during play. They were taken from the 48K snapshot in ZEsarUX 13.0 by the second run described in agent-history.md.
