@@ -76,17 +76,45 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .bb-mono{font-family:var(--fm);font-size:13px}
 .bb-sub{font-size:14px;font-weight:700;color:var(--ink-soft);margin:16px 0 0}
 @media (max-width:720px){:root{--gx:16px;--h1:34px;--pp:16px}.bb-pics,.bb-sticks{grid-template-columns:1fr}.bb-picks{grid-template-columns:repeat(8,minmax(0,1fr))}.bb-replies{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.bb-hold-top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0 0 12px;font-size:14px;color:var(--ink-soft)}
+.bb-hold-top input{flex:1 1 180px;max-width:340px}
+.bb-fate{display:grid;grid-template-columns:auto repeat(32,minmax(0,1fr));gap:2px;margin:18px 0 0;align-items:center;font-family:var(--fm);font-size:12px;color:var(--ink-mute)}
+.bb-fate b{font-weight:500;padding-right:6px;white-space:nowrap}
+.bb-fate i{display:block;height:18px;border-radius:2px;background:#e3b3aa}
+.bb-fate i.w{background:#a9cfb3}
+.bb-fate i.on{background:#b3261e;box-shadow:0 0 0 2px var(--ink)}
+.bb-fate i.w.on{background:#1f7a3d}
+.bb-key{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin:0 5px 0 0}
+@media (max-width:720px){.bb-fate{gap:1px;font-size:11px}.bb-fate b{padding-right:3px}.bb-fate i{height:16px}}
 </style>
 <!-- tabs -->
 <header class="hero">
   <p class="eyebrow">1987 · Palace Software</p>
   <h1>Barbarian: The Ultimate Warrior</h1>
-  <p class="sub">A blow that reads its result from the music, a message for Claire, and pictures in the game that never appear in a fight.</p>
+  <p class="sub">A joystick position that beats the first four opponents by itself, a blow that reads its result from the music, a message for Claire, and pictures in the game that never appear in a fight.</p>
 </header>
 <main class="wrap">
 
+<section id="held-chop" data-part="practice">
+  <p class="fig">01 · Holding the stick</p>
+  <h2 class="t">Secret: hold back and fire, and the first four opponents lose their heads</h2>
+  <p class="lede">Start a one-player game, push the joystick away from your opponent, hold the fire button down, and leave both there. Your barbarian swings the flying neck chop over and over, and usually beheads four opponents in a row. The fifth always kills him.</p>
+  <div class="plate" id="bb-hold">
+    <div class="bb-bar"><button type="button" class="bb-btn" id="bb-hold-play" disabled>▶ Hold back and fire</button><button type="button" class="bb-btn" id="bb-hold-next" disabled>⏭ Next opponent</button><button type="button" data-sound aria-pressed="false">🔊 Sound</button><button type="button" data-crt aria-pressed="true" title="Draw the picture as a CRT monitor did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button></div>
+    <canvas id="bb-hold-cv" class="bb-cv" width="320" height="200" role="img" aria-label="Barbarian played by its own code with the joystick held back and the fire button down"></canvas>
+    <p class="bb-out" id="bb-hold-stat" aria-live="polite"><span class="load-late">Loading the game</span></p>
+    <div class="bb-hold-top"><label for="bb-hold-count">The computer's place in its list when the game starts</label><input type="range" id="bb-hold-count" min="0" max="31" value="6"><span class="bb-mono" id="bb-hold-count-out">6</span></div>
+    <div class="bb-fate" id="bb-hold-fate" role="img" aria-label="Which of the eight opponents the held stick beats, for each of the 32 places in the computer's list"></div>
+    <p class="cap"><span class="bb-key" style="background:#a9cfb3"></span>the held stick wins from this place &nbsp; <span class="bb-key" style="background:#e3b3aa"></span>it loses. Each row is an opponent, each column one of the 32 places. The dark squares follow the game chosen above. The picture is side 1's own code running with the stick held.</p>
+  </div>
+  <p>The flying neck chop is the one blow that takes a head, and it kills at any strength (<a href="how-it-works.html#blows">The blows</a>). It is slow: the sword arrives on the fifth step of the move, about a second after it starts. The early opponents spend much of their time standing, walking and crouching, so sooner or later one of them is in the way when it does. The quickest win comes a second and a half after the two men meet.</p>
+  <p>The result is settled before the first swing. The computer picks its moves from a list of 32, in order (<a href="how-it-works.html#computer">The computer's fighter</a>), and with the stick held still, its place in that list is the only thing that differs from one game to the next. The demo leaves it at a random place. From 27 of the 32, the held stick takes four heads. From the other five, places 2, 16, 21, 23 and 28, the first opponent wins.</p>
+  <p>The fifth opponent is beatable: from 13 of the 32 places the same held stick would kill him too. But the place carries over from one fight to the next, and each fight brings different games closer together. The 27 surviving games reach the second opponent at six different places, the third at three and the fourth at three. All of them reach the fifth at place 27, so every game ends in the same fight, blow for blow. He lands twelve and never takes one.</p>
+  <p>Both sides of the disk play out the same way, so in the tournament the trick gets you halfway to Drax. Holding up and fire, the ordinary neck chop, always beats three opponents, by wearing them down. Holding down, back and fire, the overhead chop, always beats two.</p>
+</section>
+
 <section id="hit-record-bug" data-part="practice">
-  <p class="fig">01 · A wrong address</p>
+  <p class="fig">02 · A wrong address</p>
   <h2 class="t">Bug: a blow's second chance is read from the wrong memory</h2>
   <p class="lede">When a blow's list names the other fighter's pose twice and the first record misses, the game reads the second record from somewhere else: the music, or the chips. A flying neck chop that meets a kick four columns away lands, though the records do not reach that far.</p>
   <div class="plate">
@@ -105,7 +133,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="hello-claire" data-part="practice">
-  <p class="fig">02 · A message</p>
+  <p class="fig">03 · A message</p>
   <h2 class="t">Secret: CTRL and V say HELLO CLAIRE</h2>
   <p class="lede">Hold CTRL and V together during a game, and two lines appear in the middle of the arena for as long as V stays down.</p>
   <div class="plate">
@@ -118,7 +146,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="unused-frames" data-part="practice">
-  <p class="fig">03 · Unused frames</p>
+  <p class="fig">04 · Unused frames</p>
   <h2 class="t">Two frames of the rolls that never appear in a move</h2>
   <p class="lede">The game has 91 numbered frames of animation. Two of them, with pictures of their own, are in no move's list: one in the middle of the roll forward and one in the roll back.</p>
   <div class="plate">
@@ -132,7 +160,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="body-pieces" data-part="practice">
-  <p class="fig">04 · Unused sprites</p>
+  <p class="fig">05 · Unused sprites</p>
   <h2 class="t">Two body pieces that are never worn</h2>
   <p class="lede">The right-hand fighter's coloured clothes are 45 sprite shapes, one laid over each frame. Two of them are never laid over any frame.</p>
   <div class="plate">
@@ -144,7 +172,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="mariana" data-part="tournament">
-  <p class="fig">05 · The ending's data</p>
+  <p class="fig">06 · The ending's data</p>
   <h2 class="t">Secret: a second figure of Mariana</h2>
   <p class="lede">The ending has four scenes for its sprites, and it shows three. The fourth is Mariana with a different middle.</p>
   <div class="plate">
@@ -162,7 +190,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="c128" data-part="tournament">
-  <p class="fig">06 · Another computer's code</p>
+  <p class="fig">07 · Another computer's code</p>
   <h2 class="t">Commodore 128 code at the top of side 2's memory</h2>
   <p class="lede">Side 2's last file ends with 32 bytes that do nothing for the game: code for both of the Commodore 128's processors.</p>
   <div class="plate">
@@ -175,6 +203,105 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c64.js"></script>
 <script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/crt.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/c64-machine.js"></script>
+<script src="../../lib/c64-screen.js"></script>
+<script>
+/* bb-hold */
+// The held flying neck chop, held to the game's code by test_hold.js. BEATS has a string for each
+// opponent, level 0 to 7: for each place in the computer's list of picks (ai_counter, $CD, its low
+// five bits) as the walk-on begins, 1 if back and fire held beats him. NEXT has, for the first four, the place
+// the next fight then begins at, or -1 after a loss.
+const BB_HOLD = {
+  BEATS: ['11011111111111110111101011110111',
+    '11111111111111111111111111111111',
+    '00111111111000101110001000000010',
+    '11111111111010111111111110101011',
+    '01011110001110000000011110000001',
+    '10000001000001000000000011000000',
+    '00000000000000000000000000000000',
+    '00000000000000000000000000000000'],
+  NEXT: [[18, 16, -1, 16, 17, 18, 12, 13, 12, 15, 16, 17, 18, 12, 13, 12, -1, 18, 16, 16, 18, -1, 18, -1, 17, 12, 13, 12, -1, 16, 18, 16],
+    [17, 18, 17, 18, 17, 18, 19, 20, 21, 15, 16, 17, 16, 16, 17, 18, 17, 18, 16, 16, 16, 17, 18, 17, 18, 16, 19, 18, 18, 18, 19, 16],
+    [-1, -1, 25, 24, 25, 22, 23, 24, 25, 25, 25, -1, -1, -1, 24, -1, 22, 23, 24, -1, -1, -1, 25, -1, -1, -1, -1, -1, -1, -1, 22, -1],
+    [24, 27, 27, 27, 27, 27, 23, 24, 25, 26, 23, -1, 27, -1, 27, 27, 27, 23, 24, 25, 27, 23, 27, 27, 27, -1, 27, -1, 23, -1, 27, 23]],
+};
+// Side 1 from the loader's hand-over to F7, by the keys, with the computer's place set while the
+// select mode holds it still; back and fire are down from there on. colour is the colour RAM the
+// loader leaves, which the listing does not hold (BB_FRAME's, side 1's first arena).
+function bbHoldMachine(Machine, ram, place, colour) {
+  const m = new Machine({ ram: ram.slice(), pc: 0x8009, port: { dir: 0x2F, data: 0x25 }, passAt: 0x80BB, cia: true });
+  if (colour) m.colour.set(colour);
+  m.runPasses(8);
+  for (let i = 0; i < 8; i++) {                                 // F1 switches between one and two players
+    m.press('F1'); m.runPasses(1); m.release('F1'); m.runPasses(2);
+    if (m.ram[0xB3] === 0 && m.ram[0xBD] === 0) break;          // demo off, one player
+  }
+  m.ram[0xCD] = place;
+  m.joy = 0x1F & ~(4 | 16);
+  m.press('F7'); m.runPasses(1); m.release('F7');
+  return m;
+}
+// end of bb-hold
+</script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id), box = $('bb-hold'), stat = $('bb-hold-stat');
+  const play = $('bb-hold-play'), next = $('bb-hold-next'), count = $('bb-hold-count'), fate = $('bb-hold-fate');
+  const NTH = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth'];
+  const cells = BB_HOLD.BEATS.map((row, l) => {
+    const b = document.createElement('b'); b.textContent = l + 1; fate.appendChild(b);
+    return Array.from(row, (w) => { const i = document.createElement('i'); if (w === '1') i.className = 'w'; fate.appendChild(i); return i; });
+  });
+  function path() {
+    for (const row of cells) for (const c of row) c.classList.remove('on');
+    let p = +count.value;
+    $('bb-hold-count-out').textContent = p;
+    for (let l = 0; l < 8 && p >= 0; l++) { cells[l][p].classList.add('on'); p = l < 4 ? BB_HOLD.NEXT[l][p] : -1; }
+  }
+  path();
+  if (!globalThis.C64Machine || !globalThis.C64Screen) { stat.textContent = 'This needs the site\'s shared scripts, which did not load.'; return; }
+  let ram = null, v = null, over = -1;
+  const say = (t) => { if (stat.textContent !== t) stat.textContent = t; };
+  function onFrame(m, n) {
+    const r = m.ram, l = r[0xBE], dead = r[0xAF];                // level, dead
+    if (dead & 0x80) {
+      if (dead & 1) say('The ' + NTH[l] + ' opponent loses his head.');
+      else {
+        say('The ' + NTH[l] + ' opponent wins. ' + (l ? 'Heads taken: ' + l + '.' : 'This is one of the five unlucky places: try another.'));
+        if (over < 0) over = n;
+        if (n - over > 400) { play.textContent = '▶ Hold back and fire again'; next.disabled = true; return true; }
+      }
+    } else if (r[0xB4] & 0x80) say('The ' + NTH[l] + ' opponent walks on.');
+    else say('The ' + NTH[l] + ' opponent. Strength: you ' + r[0x93] + ', him ' + r[0x94] + '.');
+    return false;
+  }
+  function start() { over = -1; next.disabled = false; play.textContent = '▶ Start again'; v.show(bbHoldMachine(C64Machine.Machine, ram, +count.value, decode64(BB_FRAME.colour)), { onFrame }); }
+  play.addEventListener('click', start);
+  // to the first walk-on after the fight under way; the last fight runs to its end instead
+  next.addEventListener('click', () => { const l = v.machine.ram[0xBE]; v.skip(4000, (m) => m.ram[0xBE] !== l || (m.ram[0xAF] & 0x81) === 0x80); });
+  count.addEventListener('input', path);
+  count.addEventListener('change', () => { if (v) start(); });
+  function load() {
+    C64.load('parts/practice/listing.json').then((L) => {
+      ram = L.ram;
+      v = C64Screen.attach($('bb-hold-cv'), { crop: [32, 35, 320, 200], sound: box.querySelector('[data-sound]') });
+      if (globalThis.CRT) CRT.attach($('bb-hold-cv'), { button: box.querySelector('[data-crt]') });
+      const m = bbHoldMachine(C64Machine.Machine, ram, 6, decode64(BB_FRAME.colour));
+      m.runFrames(150);
+      v.show(m, { onFrame: () => true });
+      stat.textContent = 'Press the button to start a game with the stick held.';
+      play.disabled = false;
+    }).catch((e) => { stat.textContent = 'The game did not load: ' + e.message; });
+  }
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: '600px' });
+    io.observe(box);
+  } else load();
+})();
+</script>
 <script>
 /* bb-frame */
 // One frame of side 1's demo, the goblin dragging the loser off, as kit/c64/frame.py recorded it
@@ -376,7 +503,7 @@ function drawCrop(cv, r, x0, y0, w, h) {
   ctx.putImageData(img, 0, 0);
 }
 
-// ---- 01 the stray records
+// ---- 02 the stray records
 function bugWidget(ram) {
   const PM = poseMoves(ram), sel = $('bb-bug-case'), out = $('bb-bug-out'), tbl = $('bb-bug-tbl');
   const w = (a) => ram[a] | ram[a + 1] << 8, cases = [];
@@ -407,7 +534,7 @@ function bugWidget(ram) {
   show();
 }
 
-// ---- 03 the unused frames
+// ---- 04 the unused frames
 const UNUSED = [[0x26, 'Roll forward, last frame'], [0x27, 'Unused'], [0x28, 'End of the roll'],
   [0x29, 'Roll back, first frame'], [0x2A, 'Unused'], [0x2B, 'Roll back, second frame'], [0x3E, 'Move $95']];
 function framesWidget(ram) {
@@ -422,7 +549,7 @@ function framesWidget(ram) {
   bar.children[1].click();
 }
 
-// ---- 04 the body pieces
+// ---- 05 the body pieces
 function piecesWidget(ram) {
   const cv = $('bb-pieces'), ctx = cv.getContext('2d'), colour = C64.PAL[ram[0xC78A + 4] & 15];
   ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cv.width, cv.height);
