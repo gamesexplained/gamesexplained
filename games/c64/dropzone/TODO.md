@@ -3,14 +3,12 @@
 Current tier and what is missing for the next one. Coverage gaps from
 `coverage.py`. Article ideas.
 
-## Coverage burn-down (step 50, in progress)
+## Coverage burn-down (step 50, complete at 100 %)
 
-- Figure: **57.4 %** (23956 of 41706 tracked bytes explained; code 43.4 %, data 71.0 %) — 28 Dec 2026, after annotation batches 1-6.
-- Denominator: 41706 bytes. Regions declared in game.json: video screen $4400 / charset $4800; excludes for the runtime screens ($B800, $F000, $F400-$F7FF), the runtime-copied HoF/title sprite and charset areas ($E000-$EFFF) and the dual-use $F800-$FFFF; extras for the alphabet page $4300, the stratum charsets $6000-$7FFF and the panel font $B000-$B7FF. Bank-1 data $4800-$7FFF and the panel font are typed as data blocks in the disassembler.
-- Work queue top (code): $16E1 done, next $2D2D, $A4EA, $2012, $119D, $1F22, $3526, $2224 and the long tail of s_/j_ routines (182 still keep disassembler names).
-- Work queue top (data): the $5000-$5FFF sprite/tile page tails ($5280, $59D9, $5BBC stretches marked "being identified"), the world charset fragments past f_4B90/f_4B98/f_4E38/f_4FE3, panel font past $B240.
-- Uncounted data (listing.py): 52 stretches, 5936 bytes — boot text $0400-$07E7 (exclude: not the game's), startup-copied stretches in bank 1 and high RAM, undiscovered code at $92B2-$93BD (decodes as 13 instructions), strings at $39E3-$3AA8. Must all be classified before claiming 100 %.
-- Code gaps to type: $12D5, $1681-$1682, $20F5-$20F7, $28E0-$28E3, $3CD7-$3CE0, and the jump-table data words $A924-$A9E3.
+- Figure: **100.0 %** (43405 of 43405 tracked bytes explained; code 21139/21139, data 22266/22266) — 28 Dec 2026, after annotation batches 1-57. Work queue empty.
+- Denominator: 43405 bytes. Regions declared in game.json: video screen $4400 / charset $4800; excludes for low zero page $0000-$003F (6510 port registers + loader workspace), the boot text $0400-$07E7, the runtime screens ($B800-$BBFF, $F000-$F3FF, $F400-$F7FF), the runtime-copied HoF/title areas ($E000-$E7FF, $E800-$EFFF), the dual-use $F800-$FFFF and scratch $5680-$597F; extras for the alphabet page $4300-$43FF, the stratum charsets $6000-$7FFF and the panel font $B000-$B7FF.
+- The 15 startup-copied stretches (1023 bytes) found by listing.py are now typed, labelled and described: sound data $3D3B-$42FF (from $3CBC-$4226 at the hand-over), graphics $9CC5-$9CFB and $A700-$AAC6 (from $8C33-$99D4), bank-2 sprite shapes $BC50-$BCFF (from $A503-$A5A9). The uncounted note clears on the next listing build.
+- Misdecoded blocks repaired in batch 57: the bogus Code blocks at $0000-$000D (port registers/loader bytes) and $A910-$A91D (IRQ vector words $1306/$0C61 + padding, retyped as data); zero-page variables $40-$5A named and described (frame_counter, the $41/$42, $4A/$4B, $4C/$4D, $4E/$4F and $58/$59 pointer pairs, column_index, column_loop_limit, change_latch and others).
 
 ## Open questions
 
@@ -18,7 +16,9 @@ Current tier and what is missing for the next one. Coverage gaps from
 - $CE00-$CFFF stripe pattern (FF FF 00 00 00 00 FF FF) — flash-effect charset?
 - State semantics: state 0 = init, state 4 = hall-of-fame entry (verified); states 1/2/3/5 mechanisms read but semantics unconfirmed.
 - How the terrain codes $C8-$EF are assigned per column and how scrolling works.
-- The $8588 print routine used by print_crack_banners.
+- What reads the startup-copied graphics runs at $A700-$A909 and $9CC5-$9CFB (no instruction names them; reads go through pointers), and what the $5B6D-$5B7F structure (markers $7E, stride-3 records, writer at $3131) is consumed by.
+- The 156-byte second-stage routine copied to $0333 at startup (orientation.md) never executed in the traced play — which state runs it?
+- facts.md correction pending: the play sprite pointers at $47F8-$47FF read 00 00 00 00 49 6C 00 6C, so pointer $6C points at $5B00, not $6B00 as facts.md currently says.
 - media.json's open item (the packed PRG) still needs its answer before Silver.
 
 ## Article / discoveries ideas (for step 70)

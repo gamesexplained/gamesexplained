@@ -19,7 +19,9 @@
   },
   "model": "Mistral 5 Flash (Preview)",
   "step_models": {
-    "50-coverage": ["Mistral 5 Flash (Preview)"]
+    "50-coverage": [
+      "Mistral 5 Flash (Preview)"
+    ]
   },
   "accuracy": [],
   "kit_version": "0.0.421",
@@ -30,17 +32,68 @@
   },
   "coverage": {
     "exclude": [
-      ["$B800", "$BBFF", "runtime: the play panel screen matrix (score, MEN, CLOAK bar), drawn by the code; VIC bank 2, raster lines 211 and below"],
-      ["$F000", "$F3FF", "runtime: the title and hall-of-fame screen matrix, drawn by the code; VIC bank 3"],
-      ["$F400", "$F7FF", "runtime: the buffer between the title screen and the title charset; nearly empty when the title or hall of fame shows, holds play-state data during play"],
-      ["$E000", "$E7FF", "runtime: title and hall-of-fame sprite shapes, copied in when those screens show and zeroed during play"],
-      ["$E800", "$EFFF", "runtime: the title/hall-of-fame lower-band charset, copied from $AAF8-$B0F7 (every 32nd byte cleared) when those screens show and zeroed during play"],
-      ["$F800", "$FFFF", "runtime: dual-use — the assembled title/hall-of-fame charset while those screens show, a play-state buffer during play; includes the hardware vectors at $FFFA-$FFFF"]
+      [
+        "$0000",
+        "$003F",
+        "hardware and loader workspace, not the game's data: the 6510's processor port registers at $00/$01 (the game writes $01 to bank the ROMs \u2014 install_irq_vector $0E08 and the hand-over trampoline) and the low zero-page bytes $02-$3F, which no instruction names directly (the only symbols there are misdecode artifacts: zpp_0c_jmp_operand at $0C from the vector bytes at $A91B, zp_13_misread at $13 from the IRQ vector bytes at $A918); identical at the hand-over and in play except the pointer pair at $14/$15"
+      ],
+      [
+        "$0400",
+        "$07E7",
+        "not the game's: the loader's boot text (COMMODORE 64 BASIC V2, LOAD\"DROPZONE (2010)\",8,1 and the READY. prompt) left in the default screen RAM; the game shows other video banks"
+      ],
+      [
+        "$B800",
+        "$BBFF",
+        "runtime: the play panel screen matrix (score, MEN, CLOAK bar), drawn by the code; VIC bank 2, raster lines 211 and below"
+      ],
+      [
+        "$F000",
+        "$F3FF",
+        "runtime: the title and hall-of-fame screen matrix, drawn by the code; VIC bank 3"
+      ],
+      [
+        "$F400",
+        "$F7FF",
+        "runtime: the buffer between the title screen and the title charset; nearly empty when the title or hall of fame shows, holds play-state data during play"
+      ],
+      [
+        "$E000",
+        "$E7FF",
+        "runtime: title and hall-of-fame sprite shapes, copied in when those screens show and zeroed during play"
+      ],
+      [
+        "$E800",
+        "$EFFF",
+        "runtime: the title/hall-of-fame lower-band charset, copied from $AAF8-$B0F7 (every 32nd byte cleared) when those screens show and zeroed during play"
+      ],
+      [
+        "$F800",
+        "$FFFF",
+        "runtime: dual-use \u2014 the assembled title/hall-of-fame charset while those screens show, a play-state buffer during play; includes the hardware vectors at $FFFA-$FFFF"
+      ],
+      [
+        "$5680",
+        "$597F",
+        "runtime scratch: zero in every running state except sparse stride-$40 marker bytes (the hand-over image holds depacked leftover here); cleared at startup and written as scratch by the routines at $0F5E and $2F34 \u2014 the stride-3 and stride-$40 references mark sprite row scratch positions"
+      ]
     ],
     "extra": [
-      ["$4300", "$43FF", "the alphabet glyph page (space, A-Z, punctuation); the title charset's $FB00 page is copied from here; identical in every state"],
-      ["$6000", "$7FFF", "the stratum tile charsets for the world band's lower rows (raster lines 178-210, one 2KB charset per row band at $6000/$6800/$7000/$7800); the space is shared with sprite shapes the game updates during play"],
-      ["$B000", "$B7FF", "the panel font (score, MEN, CLOAK glyphs), read by the VIC through $D018 in the panel band; a few glyph bytes are updated at runtime"]
+      [
+        "$4300",
+        "$43FF",
+        "the alphabet glyph page (space, A-Z, punctuation); the title charset's $FB00 page is copied from here; identical in every state"
+      ],
+      [
+        "$6000",
+        "$7FFF",
+        "the stratum tile charsets for the world band's lower rows (raster lines 178-210, one 2KB charset per row band at $6000/$6800/$7000/$7800); the space is shared with sprite shapes the game updates during play"
+      ],
+      [
+        "$B000",
+        "$B7FF",
+        "the panel font (score, MEN, CLOAK glyphs), read by the VIC through $D018 in the panel band; a few glyph bytes are updated at runtime"
+      ]
     ],
     "include": []
   },

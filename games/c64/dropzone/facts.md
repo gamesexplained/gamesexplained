@@ -159,7 +159,7 @@ rerun it then.
 - Panel screen $B800: rows 0-13 graphics/text, rows 14-19 the bar area ($AA/$A9/$6A/$FF), rows 20-23 the bottom box ($0A, $DC-$F0), row 24 a $5F border.
 - Hall of fame: bank 3, screen $F000, charset $F800 above line 212 and $E800 below.
 - The title charset at $F800-$FFFF is assembled at runtime (routine $844A): page copies at $8483 ($4280→$FA80, $4300→$FB00, $B000→$FC00, $B100→$FD00, $B200→$FE00) plus a column transpose at $845D (stride-$28 columns from $AA00+ into $F940+, destination stepping 8). During play $F800-$FFFF holds play-state data instead.
-- The HoF charset at $E800-$EFFF is copied from $AB00+ by $8393 (20 LDA/STA pairs per pass at stride $40, X/Y += $20; skipped destination bytes keep stale values). HoF/title sprites at $E000-$E7FF are runtime copies, zeroed during play; play sprites live in bank 1 (pointers $49/$6C → $5240/$6B00).
+- The HoF charset at $E800-$EFFF is copied from $AB00+ by $8393 (20 LDA/STA pairs per pass at stride $40, X/Y += $20; skipped destination bytes keep stale values). HoF/title sprites at $E000-$E7FF are runtime copies, zeroed during play; play sprites live in bank 1 — the play snapshot's sprite pointers at $47F8-$47FF read `00 00 00 00 49 6C 00 6C`, so pointer $49 → $5240 and pointer $6C → **$5B00** (bank 1 base $4000 + $6C×$40; an earlier note said $6B00, which would need pointer $AC). Bank 2's pointers at $BBF8-$BBFF read `F0 F2 F5 F8 F4 F4 FA F9` → sprite slots $BC00, $BC80, $BD40, $BE00, $BD00, $BD00, $BE80, $BE40.
 - Panel font $B000-$B7FF: panel code c draws the title font's glyph c+$80 (verified: title $FC00 page == play $B000 page). 25 bytes at $B5C9-$B7C2 differ between title and play (runtime-updated; writer not yet found).
 - RAM under the I/O area ($D000-$DFFF) is the power-on fill pattern, identical in every snapshot — the game does not use it.
 - $C000-$CFFF is identical in all states; only $CE00-$CFFF is nonzero (repeating FF FF 00 00 00 00 FF FF stripes) — possible flash-effect charset, unresolved.
@@ -176,3 +176,27 @@ rerun it then.
 - Raster IRQ: trampoline $12D6 through vector $A918, install $12DC (line 20, handler $1306), band handlers $1306/$13C4/$8BBB/$8AB0 chaining via $A918 + $D012, tails $166C/$1676; central jump table $A91E-$A9F8 (JMP every 3 bytes).
 - Title/HoF building: $8393 (HoF charset copy + calls), $844A/$845D/$8483 (title charset), $84D6 (print crack banners), $8328/$836E (bar drawing/clearing via the $82F4 pointer table).
 - Sprite/column machinery: $9AFC (horizontal sprite move with wrap), $9C44/$9C58 (sprite shape copies into $50C0/$5240), $A066 (tile row copies into the stratum charsets), $9E6C (counter-driven scenery byte clears), $2FAA/$9815 (random from SID oscillator 3), $16E1 (counter pair), column-state routines $2728/$28E8/$258D/$9520/$32C1.
+
+## Startup relocation and the copied stretches (batch 57, 28 Dec 2026)
+
+- The startup rearranges the depacked image between the hand-over ($0815) and play: listing.py found 15 stretches in play (1023 bytes) whose bytes the hand-over image holds at other addresses. All are data (none executed in the play trace; none decode as routines). They are now typed, labelled and described in the disassembler:
+  - Sound data: $3D3B-$3D64 ← $3CBC, $3E6B-$3E92 ← $3DBC, $3ED7-$3EF7 ← $3E30, $3F3B-$3F88 ← $3E94, $42C1-$42FF ← $41E8 (the sound-data block $3D3B-$4091 and the block beside the SID voice routines at $4241-$4270).
+  - Graphics: $9CC5-$9CFB ← $8C33 (8-byte glyph bitmaps), $A700-$A731 ← $9655, $A756-$A786 ← $9641, $A78A-$A7BA ← $96C4, $A7F0-$A890 ← $9714, $A899-$A909 ← $97BD, $AA40-$AAC6 ← $994E (bitmap runs under the BASIC ROM; $AA40+ sits in the area the title-charset transpose $845D reads).
+  - Bank-2 sprite shapes: $BC50-$BC7F ← $A503, $BC8A-$BCBF ← $A539, $BCCB-$BCFF ← $A575 (sprite slots $BC40/$BC80/$BCC0; slot $BC80 is pointed to by sprite 1 in play).
+- In play the old source addresses hold relocated code instead (e.g. play $9655 is the column-update code, play $A503 the SID-oscillator random routine) — the shuffle moves data out and code in.
+
+## Zero-page variable map (batch 57, from cross-reference reads)
+
+- $40 frame_counter — incremented at $0C83, referenced in the per-frame IRQ path at $907D; wait_frames ($0FBB) / wait_frames_b ($8181) wait on it; low bits tested for periodic actions ($1822/$23CB/$375D/$2896/$92BE).
+- $41/$42 work pointer pair — LDA ($41,X) at $1681-$1688; periodic_timer_action sets $7C/$68; clear_memory_pages keeps its end page in $41; draw_decrementing_bar loads a bar pointer here.
+- $43/$44 column bytes (from $F800,Y / derived) used as Y indices; $45/$46 copy-loop counter and trip count ($0A3E loop); $47 counter around the setup_hof_and_title_screens calls ($8E4C-$8E55); $48 column byte from $F880,Y.
+- $49 byte from $B893, zero-tested, counted down in the startup wait loop at $8162-$816B.
+- $4A/$4B, $4C/$4D, $4E/$4F — three pointer pairs: ($4A),Y the clear/destination pointer (clear_memory_pages, draw_decrementing_bar), ($4C,X) the aux pointer, ($4E),Y the column pointer (read_column_arrays_c stores through it).
+- $51 column flag (BEQ-tested at $2079-$282B, set from Y at $9956); $52 column loop limit (CPY); $53 column index (read_column_state, $F980,Y); $54 value passed to clear_via_pointers and halved; $57 sum addend (ADC $57 at $1E61-$30B9); $58/$59 walking pointer pair (($58),Y at $1A15-$1A33, mirrored from $4C/$4D); $5A change latch (CMP $5A at $211C-$2814).
+- Page 2/3 buffers: $02FE limit array (written with screen_copy_buffer at $1257, rewritten by advance_limit_counter at $1296-$12A6); $0300-$03FF column buffer (cleared at $0F8F, five bytes written by read_column_arrays_c at $1FE0-$1FF4, read at $11A6/$2836).
+
+## IRQ vector words (batch 57)
+
+- $A918/$A919 = the raster-IRQ chain vector ($1306 = irq_band_top when installed by $12DC); the trampoline at $12D6 does JMP ($A918) and each band handler rewrites it. $A91A is padding.
+- $A91B/$A91C = a second chain vector, word $0C61, written by install_irq_vector ($0E1E-$0E25: #$0C→$A91C, #$61→$A91B) and jumped through by JMP ($A91B) at $12D9. $A91D is padding before the jump table at $A91E.
+- Both vector words sit in what was a bogus Code block ($A910-$A926) that decoded them as ASL/ADC instructions; batch 57 retyped $A910-$A91D as data. Likewise the bogus Code block at $0000-$000D (the 6510 port registers and loader bytes) was retyped to undefined, and $0000-$003F is excluded in game.json as hardware + loader workspace (no instruction names $02-$3F; the only symbols there are misdecode artifacts at $0C and $13).
