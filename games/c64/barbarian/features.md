@@ -61,6 +61,10 @@ right; facing left, left and right swap.
 
 Found in the code, not in the manual.
 
+- Back and fire held from the start of a one-player game take the first
+  four opponents' heads from 27 of the computer's 32 starting counts, and
+  the fifth opponent always wins. *Live* (`work/hold.py`, `test_hold.js`).
+
 - CTRL and V held together print `V 05 10 87` and `HELLO CLAIRE` in the
   arena (`read_keys`, message `$81`). *Live* (`work/claire.py`).
 - When a blow's list names the victim's pose twice and the first record
