@@ -25,12 +25,23 @@
   "kit_version": "0.0.421",
   "created": "2026-12-28",
   "video": {
-    "screen": "",
-    "charset": ""
+    "screen": "$4400",
+    "charset": "$4800"
   },
   "coverage": {
-    "exclude": [],
-    "extra": [],
+    "exclude": [
+      ["$B800", "$BBFF", "runtime: the play panel screen matrix (score, MEN, CLOAK bar), drawn by the code; VIC bank 2, raster lines 211 and below"],
+      ["$F000", "$F3FF", "runtime: the title and hall-of-fame screen matrix, drawn by the code; VIC bank 3"],
+      ["$F400", "$F7FF", "runtime: the buffer between the title screen and the title charset; nearly empty when the title or hall of fame shows, holds play-state data during play"],
+      ["$E000", "$E7FF", "runtime: title and hall-of-fame sprite shapes, copied in when those screens show and zeroed during play"],
+      ["$E800", "$EFFF", "runtime: the title/hall-of-fame lower-band charset, copied from $AAF8-$B0F7 (every 32nd byte cleared) when those screens show and zeroed during play"],
+      ["$F800", "$FFFF", "runtime: dual-use — the assembled title/hall-of-fame charset while those screens show, a play-state buffer during play; includes the hardware vectors at $FFFA-$FFFF"]
+    ],
+    "extra": [
+      ["$4300", "$43FF", "the alphabet glyph page (space, A-Z, punctuation); the title charset's $FB00 page is copied from here; identical in every state"],
+      ["$6000", "$7FFF", "the stratum tile charsets for the world band's lower rows (raster lines 178-210, one 2KB charset per row band at $6000/$6800/$7000/$7800); the space is shared with sprite shapes the game updates during play"],
+      ["$B000", "$B7FF", "the panel font (score, MEN, CLOAK glyphs), read by the VIC through $D018 in the panel band; a few glyph bytes are updated at runtime"]
+    ],
     "include": []
   },
   "io": [],

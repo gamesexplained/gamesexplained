@@ -151,3 +151,28 @@ rerun it then.
   their own, MEN: OUT drops 8 → 6 (`work/idle-*.png`).
 - F1 pause verified by identical screenshots 1 s apart; control run
   differs (`work/pause1.py`).
+
+## Video memory map (verified from frame captures and snapshot comparisons, 28 Dec 2026)
+
+- Play raster bands (from `work/frame-play.json` writes): lines 0-177 VIC bank 1, screen $4400, charset $4800 (sky); line 178 charset $6000; 186 $6800; 194 $7000; 202 $7800 (terrain screen rows 16-19, one 2 KB charset per row); line 211+ bank 2, screen $B800, charset $B000 (panel); line 248+ multicolor off.
+- World screen $4400: rows 0-15 sky = code $00 plus star cells ($22/$2F/$30/$FC/$FE); rows 16-19 terrain = codes $C8-$EF (the same 40 consecutive codes in all four rows — each row band's charset renders them as different tiles); rows 20-24 covered by the panel.
+- Panel screen $B800: rows 0-13 graphics/text, rows 14-19 the bar area ($AA/$A9/$6A/$FF), rows 20-23 the bottom box ($0A, $DC-$F0), row 24 a $5F border.
+- Hall of fame: bank 3, screen $F000, charset $F800 above line 212 and $E800 below.
+- The title charset at $F800-$FFFF is assembled at runtime (routine $844A): page copies at $8483 ($4280→$FA80, $4300→$FB00, $B000→$FC00, $B100→$FD00, $B200→$FE00) plus a column transpose at $845D (stride-$28 columns from $AA00+ into $F940+, destination stepping 8). During play $F800-$FFFF holds play-state data instead.
+- The HoF charset at $E800-$EFFF is copied from $AB00+ by $8393 (20 LDA/STA pairs per pass at stride $40, X/Y += $20; skipped destination bytes keep stale values). HoF/title sprites at $E000-$E7FF are runtime copies, zeroed during play; play sprites live in bank 1 (pointers $49/$6C → $5240/$6B00).
+- Panel font $B000-$B7FF: panel code c draws the title font's glyph c+$80 (verified: title $FC00 page == play $B000 page). 25 bytes at $B5C9-$B7C2 differ between title and play (runtime-updated; writer not yet found).
+- RAM under the I/O area ($D000-$DFFF) is the power-on fill pattern, identical in every snapshot — the game does not use it.
+- $C000-$CFFF is identical in all states; only $CE00-$CFFF is nonzero (repeating FF FF 00 00 00 00 FF FF stripes) — possible flash-effect charset, unresolved.
+- Per-column runtime arrays live at $F400/$F600/$F800/$F880/$F980/$FA00 (excluded regions): written by $9E6C, $32C1, $2728, $28E8, $258D, $9520 and read by the column logic.
+
+## The 2010 crack's strings (byte-exact from play-round1.vsf)
+
+- $84A7: `  DROPZONE  `, $84B4: `HALL OF 2010`, $84C1: ` SUPPLIED BY 2010   ` — $40 encodes a space, $00 terminates. These are the strings actually printed (referenced from $84E7/$8507/$853D in routine $84D6, via the print routine $8588).
+- The original `HALL OF FAME` sits at $3B2B (in the $39DE-$3D00 string block) with no code referencing it — the crack replaced the displayed header with its own copy. This resolves the earlier open question about the header reading "HALL OF 2010".
+
+## Routines understood so far (annotation batches 1-6)
+
+- Main loop $0858, dispatcher $0874 on game state $B8B6, frame wait $08BF on $B909; housekeeping $0EB4 (screen off/IRQ off) and $0EE7 (silence/clear); state handlers: 0 init $08C7, 1 counters $092B, 2 timed sequence $09D6, 3 sequence $0B33, 4 hall-of-fame entry $0C0B (copies $B829-$B82C to the HoF tables $B995+ and asks $A9D2), 5 → $8FB4 via $A9CC.
+- Raster IRQ: trampoline $12D6 through vector $A918, install $12DC (line 20, handler $1306), band handlers $1306/$13C4/$8BBB/$8AB0 chaining via $A918 + $D012, tails $166C/$1676; central jump table $A91E-$A9F8 (JMP every 3 bytes).
+- Title/HoF building: $8393 (HoF charset copy + calls), $844A/$845D/$8483 (title charset), $84D6 (print crack banners), $8328/$836E (bar drawing/clearing via the $82F4 pointer table).
+- Sprite/column machinery: $9AFC (horizontal sprite move with wrap), $9C44/$9C58 (sprite shape copies into $50C0/$5240), $A066 (tile row copies into the stratum charsets), $9E6C (counter-driven scenery byte clears), $2FAA/$9815 (random from SID oscillator 3), $16E1 (counter pair), column-state routines $2728/$28E8/$258D/$9520/$32C1.
