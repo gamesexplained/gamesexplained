@@ -28,13 +28,15 @@ unorig went through every tab, page by page, with the agent; `copy` is
 - Which release the cracked copy came from: it shares City Hall, the music
   pace, the locator and the restart with the cassette, but its Paris
   rules and mine pace match neither the cassette nor the disk.
-- Bond's energy set to 128 by a drink is more rows than his figure has;
-  what `draw_bond_figure` (`$8915`, city-hall) draws then was not tried.
+- Whether the cassette shows a loading picture: the tape recording is
+  needed to look (its turbo blocks were read for the listings, but what
+  the screen shows while they load was not recorded).
 - The review texts of Zzap!64, Commodore User and Your Commodore, which
   could not be read from the session.
 
-## Article ideas
+## Done in the kit-update pass
 
-- The chain of codes as a picture: which program shows which code, and
-  which end test reads the flag.
-- The police in Paris following the player's own turns, shown on the map.
+- The chain of codes drawn on the Mechanics tab (`#code-chain`).
+- The police following the player's turns, as a map widget on the Levels
+  tab (`#police-trail`), checked by `test_police.js` against `police_ai`.
+- Bond's figure after a drink (energy 128), run on the kit's 6502.
