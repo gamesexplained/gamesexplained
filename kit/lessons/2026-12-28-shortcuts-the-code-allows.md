@@ -1,4 +1,4 @@
-## next · 2026-12-28 · Doctor Who and the Mines of Terror, Rambo: First Blood Part II (both Commodore 64) · Aaron Bell with Claude
+## 0.0.422 · 2026-12-28 · Doctor Who and the Mines of Terror, Rambo: First Blood Part II (both Commodore 64) · Aaron Bell with Claude
 
 - **An ending can ask for less than the game says.** Doctor Who's exit by
   the TARDIS tests where he stands and that his hands are empty, and never
