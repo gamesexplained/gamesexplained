@@ -81,6 +81,29 @@ is an open question for the code (see `features.md`).
 
 ## Mechanics
 
+**Hall of Fame screen** (reached via the attract loop — title ~14 s, wipe ~4 s,
+HoF ~16 s — and after game over; captured in `work/halloffame.vsf`,
+`reference/halloffame.png`):
+
+- The list shows 8 pre-filled entries, all `ADM` with score `10,000`
+  (matrix codes `61 64 6D` = A,D,M; score `51 50 7E 50 50 50` with `7E` the
+  thousands comma). Whether these are the game's defaults or the crack's
+  doing is open.
+- Entry 1 is highlighted and drawn with 5 hardware sprites (`$D015`=`$1F`,
+  Y=`$52`, data near `$E140`-`$E440` in bank 3) — which is why entry 1 is
+  absent from the character matrix.
+- The screen is split into bands: top and bottom bands use charset `$E800`,
+  the middle band charset `$F800`, all with screen matrix `$F000`, in
+  multicolor character mode (`$D016` bit 4 set). The list entries 2-8 live
+  in the `$F000` matrix; a second copy of the list (entries 1-8) sits at
+  `$4400`-`$47FF`, which also holds leftover title-screen data (the creature
+  names at row 6) — the two screens share the area at different times.
+- The header reads `HALL OF 2010` on screen (green, above the list) while
+  the stored message string at `$39DE` says `HALL OF FAME` — a likely crack
+  modification. Which memory draws the header is an open question for
+  coverage (it is not letter codes anywhere in RAM; not in the `$F000` or
+  `$4400` matrices; the top band reads charset `$E800`).
+
 ## Data tables
 
 **Stored message strings** (string sweep, `kit/cpu/strings.py` on
