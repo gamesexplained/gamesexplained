@@ -1,0 +1,359 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 24px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+th{font-weight:700;color:var(--ink-soft);font-size:13px}
+.rm-two{display:grid;grid-template-columns:384px 1fr;gap:22px;align-items:start}
+.rm-two>*{min-width:0}
+.rm-cv{display:block;width:100%;height:auto;image-rendering:pixelated;background:#000;border-radius:6px}
+.rm-btns{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.rm-btns button{font-size:12px;padding:5px 9px}
+.rm-meta{font-family:var(--fm);font-size:13px;color:var(--ink-soft);margin:8px 0}
+.rm-list{margin:8px 0 0;padding:0;list-style:none}
+.rm-list li{padding:6px 0;border-bottom:1px solid var(--line-soft);font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rm-list li button{font-size:12px;padding:3px 8px}
+.rm-ent{display:flex;align-items:center;gap:8px}
+.rm-ent canvas{background:#000;border-radius:3px;padding:2px;image-rendering:pixelated}
+.rm-tbl-wrap{overflow-x:auto}
+@media (max-width:760px){.rm-two{grid-template-columns:1fr}:root{--gx:16px;--h1:34px;--sy:36px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">All 150 rooms of the castle, rendered live from their vector polygons, paired doorways, wall ornaments, items, and boss starting positions—including the unreachable Room $95.</p>
+</header>
+<main class="wrap">
+
+<section id="explorer">
+<p class="fig">01 · Room explorer</p>
+<h2 class="t">Walk through all 150 castle rooms directly from the binary</h2>
+<p class="lede">Pick any room or click an exit button to step through the paired doorway table (<code>room_list_ptrs</code>). Notable rooms—including the two A.C.G. Key Bottom rooms ($7C, $2B)—are linked below.</p>
+<div class="plate">
+  <div class="rm-btns" id="rm-quick"></div>
+  <div class="rm-two">
+    <div>
+      <canvas class="rm-cv" id="rm-cv" width="384" height="384" role="img" aria-label="Selected castle room drawn from its vector polygon, static doors, wall ornaments, and initial items"></canvas>
+    </div>
+    <div>
+      <div class="pick">
+        <button type="button" class="step" id="rm-prev" aria-label="Previous room">&lsaquo;</button>
+        <select id="rm-sel" aria-label="Room"></select>
+        <button type="button" class="step" id="rm-next" aria-label="Next room">&rsaquo;</button>
+      </div>
+      <div class="rm-meta" id="rm-meta"></div>
+      <h3 style="font-size:15px;margin:14px 0 4px">Exits &amp; paired doorways</h3>
+      <ul class="rm-list" id="rm-exits"></ul>
+      <h3 style="font-size:15px;margin:14px 0 4px">Items, bosses &amp; key candidates here</h3>
+      <ul class="rm-list" id="rm-items"></ul>
+    </div>
+  </div>
+  <p class="cap">Walls come from <code>room_colour_shape_tbl</code> and <code>room_shape_descs</code>; doors and wall ornaments come from <code>room_list_ptrs</code> and <code>init_doors_part1</code>–<code>init_doors_part5</code>, mapped directly to their 1-based static sprite IDs in <code>static_pixel_ptrs</code> and filtered by <code>door_dispatch_table</code> so decorative wall ornaments are distinguished from real exits.</p>
+</div>
+</section>
+
+<section id="shapes">
+<p class="fig">02 · Room shape census</p>
+<h2 class="t">Thirteen shapes in the table, eleven used in the castle</h2>
+<p class="lede">Every room picks one of 13 polygon shapes from <code>room_shape_descs</code>. Shapes 6 and 7 have complete vertex data but are assigned to zero rooms.</p>
+<div class="plate">
+  <div class="rm-tbl-wrap"><table>
+  <thead><tr><th>Shape ID</th><th>Bounds (minX, minY)</th><th>Edges</th><th>Rooms using it</th><th>Status</th></tr></thead>
+  <tbody id="rm-shapes"></tbody>
+  </table></div>
+  <p class="cap">Shape 12 is reserved for the trapdoor fall tunnel (<code>tunnel_vector_data</code>). See <a href="discoveries.html#cut-content">Discoveries</a> for full drawings of unused Shapes 6 and 7.</p>
+</div>
+</section>
+
+</main>
+<script src="../../lib/spectrum.js"></script>
+<script>
+Spectrum.load('listing.json').then(G => {
+  const { ram } = G, { PAL } = Spectrum;
+  const u16 = a => ram[a] | (ram[a + 1] << 8);
+  const hx = v => '$' + v.toString(16).toUpperCase().padStart(2, '0');
+
+  const notable = [
+    [0x00, 'Entrance Hall ($00)'],
+    [0x8E, 'Victory Room ($8E)'],
+    [0x95, 'Unreachable ($95)'],
+    [0x7C, 'A.C.G. Bot ($7C)'],
+    [0x2B, 'A.C.G. Bot ($2B)'],
+    [0x05, 'Crucifix ($05)'],
+    [0x30, 'Spanner ($30)'],
+    [0x09, 'Leaf ($09)'],
+    [0x6D, 'Dracula ($6D)'],
+    [0x55, 'Frankenstein ($55)'],
+    [0x56, 'Devil ($56)'],
+    [0x43, 'Hunchback ($43)'],
+  ];
+
+  // Build item, boss, and key-preset index by room
+  const roomEntities = Array.from({ length: 150 }, () => []);
+  const addEnt = (r, label, sid, ink, x, y) => { if (r >= 0 && r < 150) roomEntities[r].push({ label, sid, ink, x, y }); };
+  const bossNames = [
+    ['Mummy (initial slot; randomised with Red Key)', 0x70, 15],
+    ['Dracula', 0x7C, 10],
+    ['Hunchback', 0x78, 11],
+    ['Frankenstein', 0x74, 12],
+    ['Devil', 0x9C, 10],
+  ];
+  for (let i = 0; i < 5; i++) {
+    const a = 0x640D + i * 16;
+    addEnt(ram[a + 1], bossNames[i][0], bossNames[i][1], bossNames[i][2], ram[a + 3], ram[a + 4]);
+  }
+  addEnt(ram[0x6085 + 1], 'Crucifix (repels Dracula)', 0x8A, 14, ram[0x6085 + 3], ram[0x6085 + 4]);
+  addEnt(ram[0x608D + 1], 'Spanner (kills Frankenstein)', 0x8B, 13, ram[0x608D + 3], ram[0x608D + 4]);
+  addEnt(ram[0x605D + 1], 'Leaf (Mummy distraction)', 0x80, 10, ram[0x605D + 3], ram[0x605D + 4]);
+  for (let i = 0; i < 8; i++) {
+    const a = 0x6095 + i * 8;
+    addEnt(ram[a + 1], `Treasure #${i + 1}`, ram[a], (ram[a + 5] & 7) | 8, ram[a + 3], ram[a + 4]);
+  }
+  for (let i = 0; i < 16; i++) {
+    const a = 0x6355 + i * 8;
+    if (ram[a]) addEnt(ram[a + 1], 'Fire / Cauldron hazard', 0xA1, 10, ram[a + 3], ram[a + 4]);
+  }
+  // Tag A.C.G. Key & Coloured Key preset candidate rooms
+  const acgPieces = ['A.C.G. Key Top', 'A.C.G. Key Middle', 'A.C.G. Key Bottom'];
+  const acgSids = [0x8C, 0x8D, 0x8E];
+  for (let i = 0; i < 8; i++) {
+    for (let k = 0; k < 3; k++) {
+      const r = ram[0x94DD + i * 3 + k];
+      if (!roomEntities[r].some(e => e.label.startsWith(acgPieces[k])))
+        addEnt(r, `${acgPieces[k]} candidate (preset)`, acgSids[k], 14, null, null);
+    }
+    const gR = ram[0x990C + i], rR = ram[0x9914 + i], cR = ram[0x991C + i];
+    if (!roomEntities[gR].some(e => e.label.includes('Green Key'))) addEnt(gR, 'Green Key candidate', 0x81, 12, null, null);
+    if (!roomEntities[rR].some(e => e.label.includes('Red Key'))) addEnt(rR, 'Red Key + Mummy candidate', 0x81, 10, null, null);
+    if (!roomEntities[cR].some(e => e.label.includes('Cyan Key'))) addEnt(cR, 'Cyan Key candidate', 0x81, 13, null, null);
+  }
+
+  function drawMoving(ctx, sid, x, y, scale, ink) {
+    if (sid < 1 || sid > 0xA0) return;
+    const ptr = u16(0xA4BE + (sid - 1) * 2), h = ram[ptr];
+    if (!h || h > 32) return;
+    ctx.fillStyle = PAL[ink];
+    for (let r = 0; r < h; r++) {
+      const b0 = ram[ptr + 1 + r * 2], b1 = ram[ptr + 2 + r * 2];
+      for (let c = 0; c < 8; c++) {
+        if (b0 & (0x80 >> c)) ctx.fillRect((x + c) * scale, (y + r) * scale, scale, scale);
+        if (b1 & (0x80 >> c)) ctx.fillRect((x + 8 + c) * scale, (y + r) * scale, scale, scale);
+      }
+    }
+  }
+
+  function makeThumb(sid, ink) {
+    const cv = document.createElement('canvas'); cv.width = 24; cv.height = 24;
+    const c = cv.getContext('2d'); c.fillStyle = '#000'; c.fillRect(0, 0, 24, 24);
+    if (sid >= 1 && sid <= 0xA0) drawMoving(c, sid, 4, 2, 1, ink);
+    return cv;
+  }
+
+  function drawStatic(ctx, sid, x, y, scale, orient, fallbackInk) {
+    if (sid < 1 || sid > 39) return;
+    const pp = u16(0xA600 + (sid - 1) * 2);
+    const pa = u16(0xA64E + (sid - 1) * 2);
+    const wB = ram[pp], hPx = ram[pp + 1];
+    if (!wB || !hPx || wB > 12 || hPx > 64) return;
+    const wPx = wB * 8, aw = ram[pa], ah = ram[pa + 1];
+    const swap = (orient & 4) !== 0;
+    for (let py = 0; py < hPx; py++) {
+      for (let px = 0; px < wPx; px++) {
+        const on = (ram[pp + 2 + py * wB + (px >> 3)] >> (7 - (px & 7))) & 1;
+        if (!on) continue;
+        let ink = fallbackInk;
+        if (aw > 0 && ah > 0) {
+          const ax = Math.min(aw - 1, px >> 3), ay = Math.min(ah - 1, py >> 3);
+          const a = ram[pa + 2 + ay * aw + ax];
+          if (a !== 0 && a !== 0xFF) ink = (a & 7) | (((a >> 6) & 1) << 3);
+        }
+        let dx = px, dy = py;
+        if (orient & 1) dx = wPx - 1 - dx;
+        if (orient & 2) dy = hPx - 1 - dy;
+        if (swap) { const t = dx; dx = dy; dy = t; }
+        ctx.fillStyle = PAL[ink];
+        ctx.fillRect((x + dx) * scale, (y + dy) * scale, scale, scale);
+      }
+    }
+  }
+
+  const cv = document.getElementById('rm-cv'), ctx = cv.getContext('2d');
+  const sel = document.getElementById('rm-sel');
+  const noteMap = new Map(notable);
+  for (let r = 0; r < 150; r++) {
+    const o = document.createElement('option');
+    o.value = r;
+    o.textContent = noteMap.has(r) ? noteMap.get(r) : `Room ${hx(r)} (${r})`;
+    sel.appendChild(o);
+  }
+  const qBox = document.getElementById('rm-quick');
+  notable.forEach(([r, lbl]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = lbl;
+    b.onclick = () => { sel.value = r; renderRoom(r); };
+    qBox.appendChild(b);
+  });
+
+  function renderRoom(r) {
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
+    const attr = ram[0xA854 + r * 2], shape = ram[0xA854 + r * 2 + 1];
+    const ink = (attr & 7) | (((attr >> 6) & 1) << 3);
+    const desc = 0xA982 + shape * 6;
+    const vPtr = u16(desc + 2), ePtr = u16(desc + 4);
+    const sc = 2;
+    ctx.strokeStyle = PAL[ink || 7]; ctx.lineWidth = 2;
+    let p = ePtr;
+    while (ram[p] !== 0xFF) {
+      const v0 = ram[p++];
+      const x0 = ram[vPtr + v0 * 2], y0 = ram[vPtr + v0 * 2 + 1];
+      while (ram[p] !== 0xFF) {
+        const v1 = ram[p++];
+        const x1 = ram[vPtr + v1 * 2], y1 = ram[vPtr + v1 * 2 + 1];
+        ctx.beginPath(); ctx.moveTo(x0 * sc, y0 * sc); ctx.lineTo(x1 * sc, y1 * sc); ctx.stroke();
+      }
+      p++;
+    }
+
+    // Parse room_list_ptrs ($757D): each entry points directly into init_doors ($645D-$757C)
+    const lp = u16(0x757D + r * 2);
+    const exits = [];
+    let q = lp;
+    while (q >= 0x76A9 && q < 0x7C18) {
+      const st = u16(q); q += 2;
+      if (st === 0) break;
+      if (st < 0x645D || st + 15 >= 0x757D) continue;
+      const rA = ram[st + 1], rB = ram[st + 9];
+      let mine = null, other = null;
+      if (rA === r) { mine = st; other = st + 8; }
+      else if (rB === r) { mine = st + 8; other = st; }
+      if (mine !== null) {
+        const id = ram[mine], x = ram[mine + 3], y = ram[mine + 4], flg = ram[mine + 5];
+        const orient = (flg >> 5) & 7;
+        // Static sprite ID in $A600 is 1-based directly from (ix+0)
+        drawStatic(ctx, id, x, y, sc, orient, ink || 7);
+        const hdl = u16(0x802A + id * 2);
+        // Only actual doorway/passage handlers are exits ($91FE is static wall decoration only)
+        if (hdl !== 0x91FE && hdl !== 0x807A) {
+          const dest = ram[other + 1];
+          if (dest !== r && dest < 150) {
+            let kind = 'Normal Doorway';
+            if (hdl === 0x961B) kind = 'A.C.G. Main Exit';
+            else if (hdl === 0x91BC || hdl === 0x91C5) kind = 'Trapdoor';
+            else if (hdl === 0x942F) kind = 'Grandfather Clock (Knight)';
+            else if (hdl === 0x9428) kind = 'Bookcase (Wizard)';
+            else if (hdl === 0x9421) kind = 'Barrel (Serf)';
+            else if (hdl === 0x9244 || hdl === 0x9252) kind = 'Locked Coloured Door';
+            else if (hdl === 0x915F || hdl === 0x917D) kind = 'Timed Door';
+            else if (hdl === 0x91ED) kind = 'Wide Archway';
+            exits.push({ dest, kind });
+          }
+        }
+      }
+    }
+
+    // Draw fixed initial entities inside the room canvas
+    const ents = roomEntities[r];
+    ents.forEach(e => {
+      if (e.x !== null && e.y !== null && e.sid <= 0xA0) {
+        drawMoving(ctx, e.sid, e.x, e.y, sc, e.ink);
+      }
+    });
+
+    document.getElementById('rm-meta').textContent =
+      `Room ${hx(r)} (${r}) · Shape ${shape} · Wall attr ${hx(attr)} · ${exits.length} exit(s)` +
+      (r === 0x95 ? ' · UNREACHABLE FROM ENTRANCE HALL' : '');
+
+    const exUl = document.getElementById('rm-exits');
+    exUl.innerHTML = '';
+    if (!exits.length) {
+      exUl.innerHTML = '<li>No room-to-room exits in this room list.</li>';
+    } else {
+      exits.forEach(e => {
+        const li = document.createElement('li');
+        const sp = document.createElement('span');
+        sp.textContent = `${e.kind} → Room ${hx(e.dest)}`;
+        const btn = document.createElement('button');
+        btn.type = 'button'; btn.textContent = `Go to ${hx(e.dest)}`;
+        btn.onclick = () => { sel.value = e.dest; renderRoom(e.dest); };
+        li.append(sp, btn);
+        exUl.appendChild(li);
+      });
+    }
+
+    const itUl = document.getElementById('rm-items');
+    itUl.innerHTML = '';
+    if (!ents.length) {
+      itUl.innerHTML = '<li>No fixed bosses, special items, or key candidates start here (food may appear).</li>';
+    } else {
+      ents.forEach(e => {
+        const li = document.createElement('li');
+        const wrap = document.createElement('span'); wrap.className = 'rm-ent';
+        wrap.append(makeThumb(e.sid, e.ink), e.label);
+        li.appendChild(wrap);
+        itUl.appendChild(li);
+      });
+    }
+  }
+
+  sel.onchange = () => renderRoom(+sel.value);
+  document.getElementById('rm-prev').onclick = () => { sel.value = (+sel.value + 149) % 150; renderRoom(+sel.value); };
+  document.getElementById('rm-next').onclick = () => { sel.value = (+sel.value + 1) % 150; renderRoom(+sel.value); };
+
+  // Check ?room=XX query parameter so links from How it works & Discoveries open the right room
+  const qs = new URLSearchParams(location.search).get('room');
+  let startRoom = 0;
+  if (qs) {
+    const parsed = parseInt(qs, 16);
+    if (!Number.isNaN(parsed) && parsed >= 0 && parsed < 150) startRoom = parsed;
+  }
+  sel.value = startRoom;
+  renderRoom(startRoom);
+
+  // 02 Shape census table
+  const counts = new Array(13).fill(0);
+  for (let r = 0; r < 150; r++) counts[ram[0xA854 + r * 2 + 1]]++;
+  const tb = document.getElementById('rm-shapes');
+  for (let s = 0; s < 13; s++) {
+    const desc = 0xA982 + s * 6;
+    const minX = ram[desc], minY = ram[desc + 1], ePtr = u16(desc + 4);
+    let p = ePtr, edges = 0;
+    while (ram[p] !== 0xFF) { p++; while (ram[p] !== 0xFF) { p++; edges++; } p++; }
+    const tr = document.createElement('tr');
+    const st = s === 12 ? 'Trapdoor tunnel ($96)' : (counts[s] === 0 ? 'Unused (cut content)' : 'Active');
+    tr.innerHTML = `<td><strong>Shape ${s}</strong></td><td>(${minX}, ${minY})</td><td>${edges}</td><td>${counts[s]}</td><td>${st}</td>`;
+    tb.appendChild(tr);
+  }
+});
+</script>

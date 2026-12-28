@@ -1,0 +1,270 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+h3{font-size:16px;margin:20px 0 8px}
+.lede{color:var(--ink-soft);margin:0 0 24px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;white-space:nowrap}
+.g-grid{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 14px}
+.g-card{background:#000;border-radius:6px;padding:10px 12px 8px;color:#ddd;text-align:center;min-width:94px}
+.g-card canvas{display:block;margin:0 auto 6px;image-rendering:pixelated}
+.g-card span{display:block;font-family:var(--fm);font-size:11px;color:#bbb}
+.g-two{display:grid;grid-template-columns:240px 1fr;gap:22px;align-items:start}
+.g-two>*{min-width:0}
+.g-hud-pair{display:flex;gap:10px;align-items:stretch}
+.g-swatch{width:36px;border-radius:6px;border:1px solid var(--line);background:#d70000;flex-shrink:0}
+.g-cv{display:block;width:100%;height:auto;image-rendering:pixelated;background:#000;border-radius:6px}
+.g-btns{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.g-btns button{font-size:12px;padding:5px 10px}
+.g-img{width:100%;max-width:540px;height:auto;image-rendering:pixelated;border-radius:6px;display:block;background:#000}
+@media (max-width:760px){.g-two{grid-template-columns:1fr}:root{--gx:16px;--h1:34px;--sy:36px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">Every moving sprite animated from the binary, the static doors and wall ornaments, the Scroll HUD with its wall-complement colouring rule, the custom 8×8 font, and the 1983 loading screen.</p>
+</header>
+<main class="wrap">
+
+<section id="cast">
+<p class="fig">01 · The cast in motion</p>
+<h2 class="t">Heroes, bosses, weapons, and items animated from <code>moving_sprite_ptrs</code></h2>
+<p class="lede">Every moving sprite is 16 pixels wide and drawn by <code>interleaved_xor_loop</code>, which erases the old frame and draws the new frame scanline by scanline using a self-modifying jump into an unrolled 7-step preshift chain (<code>preshift_xor_blitters</code>) to cut Spectrum flicker.</p>
+<div class="plate">
+  <h3>Playable heroes &amp; weapons</h3>
+  <div class="g-grid" id="g-heroes"></div>
+  <h3>Boss monsters</h3>
+  <div class="g-grid" id="g-bosses"></div>
+  <h3>Key items, counters &amp; collectibles</h3>
+  <div class="g-grid" id="g-items"></div>
+  <p class="cap">All frames are read directly from <code>moving_sprite_ptrs</code> and cycled on a shared preview timer. The unreferenced 31-byte sprite at $BB9E (shown in <a href="discoveries.html#cut-content">Discoveries</a>) sits inside <code>sprites_part2c</code> without a table entry.</p>
+</div>
+</section>
+
+<section id="static">
+<p class="fig">02 · Doors, secret passages &amp; wall ornaments</p>
+<h2 class="t">Static castle fixtures from <code>static_pixel_ptrs</code> and <code>static_attr_ptrs</code></h2>
+<p class="lede">Every door, trapdoor, secret passage, and wall decoration is stored once in its upright orientation and rotated onto any wall by the 8-way dihedral blitter (<code>draw_static_pixels</code>).</p>
+<div class="plate">
+  <div class="g-grid" id="g-static"></div>
+  <p class="cap">Rendered directly from <code>static_pixel_ptrs</code> and <code>static_attr_ptrs</code> using their stored Spectrum attributes (falling back to bright white where a sprite uses dynamic room colours).</p>
+</div>
+</section>
+
+<section id="hud">
+<p class="fig">03 · The Scroll HUD</p>
+<h2 class="t">An 8×24 tilemap that inverts the room's wall colour</h2>
+<p class="lede">Pick a room wall colour to compare the wall swatch (left) beside the resulting scroll colour chosen by <code>colour_scroll_hud</code>.</p>
+<div class="plate">
+  <div class="g-two">
+    <div class="g-hud-pair">
+      <div class="g-swatch" id="g-wall-sw" title="Selected room wall colour"></div>
+      <canvas class="g-cv" id="g-scroll" width="192" height="576" style="max-width:192px" role="img" aria-label="Right-hand Scroll HUD rendered from scroll_hud_tiles and scroll_hud_tilemap"></canvas>
+    </div>
+    <div>
+      <div class="g-btns" id="g-wall-btns"></div>
+      <p id="g-scroll-out" style="font-size:15px;margin:10px 0 0" aria-live="polite"></p>
+      <p class="cap"><code>draw_scroll_hud</code> draws the 8×24 character scroll from <code>scroll_hud_tiles</code> and <code>scroll_hud_tilemap</code>. Whenever you enter a room, <code>colour_scroll_hud</code> XORs the wall ink colour with 7 so the scroll stays readable against bright walls—and substitutes bright green ($44) whenever the complement would land on dark black (0) or blue (1).</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<section id="font">
+<p class="fig">04 · Custom font</p>
+<h2 class="t">59 glyphs with three punctuation slots remapped for the HUD</h2>
+<p class="lede">Drawn directly from <code>custom_font_punct_digits</code> and <code>custom_font_letters</code> (ASCII $20–$5A).</p>
+<div class="plate">
+  <canvas class="g-cv" id="g-font" width="576" height="160" role="img" aria-label="Atic Atac custom 8 by 8 font glyphs from space to Z"></canvas>
+  <p class="cap">Three punctuation codes are repurposed for UI text: <b>#</b> ($23) draws a colon (<b>:</b>), <b>$</b> ($24) draws a percent sign (<b>%</b>), and <b>%</b> ($25) draws the copyright symbol (<b>©</b>) used in <code>menu_strings</code>.</p>
+</div>
+</section>
+
+<section id="loading">
+<p class="fig">05 · The loading screen</p>
+<h2 class="t">The 1983 cassette loading picture</h2>
+<div class="plate">
+  <img class="g-img" src="reference/loading.png" alt="Atic Atac ZX Spectrum loading screen">
+  <p class="cap">Captured from the original 48K ZX Spectrum release before <code>entry_point</code> begins.</p>
+</div>
+</section>
+
+</main>
+<script src="../../lib/spectrum.js"></script>
+<script>
+Spectrum.load('listing.json').then(G => {
+  const { ram } = G, { PAL } = Spectrum;
+  const u16 = a => ram[a] | (ram[a + 1] << 8);
+
+  const anims = [];
+  function addSpriteCard(containerId, label, frames, ink, scale = 3) {
+    const maxH = Math.max(...frames.map(f => ram[u16(0xA4BE + (f - 1) * 2)]));
+    const card = document.createElement('div'); card.className = 'g-card';
+    const cv = document.createElement('canvas');
+    cv.width = 16 * scale; cv.height = maxH * scale;
+    const sp = document.createElement('span'); sp.textContent = label;
+    card.append(cv, sp);
+    document.getElementById(containerId).appendChild(card);
+    anims.push({ cv, frames, ink, scale, maxH });
+  }
+
+  addSpriteCard('g-heroes', 'Knight', [0x01, 0x02, 0x03, 0x04], 15);
+  addSpriteCard('g-heroes', 'Serf',   [0x21, 0x22, 0x23, 0x24], 14);
+  addSpriteCard('g-heroes', 'Wizard', [0x11, 0x12, 0x13, 0x14], 13);
+  addSpriteCard('g-heroes', 'Axe',    [0x40, 0x41, 0x42, 0x43, 0x44, 0x45, 0x46, 0x47], 10);
+  addSpriteCard('g-heroes', 'Sword',  [0x38, 0x39, 0x3A, 0x3B, 0x3C, 0x3D, 0x3E, 0x3F], 14);
+  addSpriteCard('g-heroes', 'Fireball', [0x34, 0x35, 0x36, 0x37], 13);
+
+  addSpriteCard('g-bosses', 'Mummy', [0x70, 0x71, 0x72, 0x73], 15);
+  addSpriteCard('g-bosses', 'Dracula', [0x7C, 0x7D, 0x7E, 0x7F], 10);
+  addSpriteCard('g-bosses', 'Frankenstein', [0x74, 0x75, 0x76, 0x77], 12);
+  addSpriteCard('g-bosses', 'Hunchback', [0x78, 0x79, 0x7A, 0x7B], 11);
+  addSpriteCard('g-bosses', 'Devil', [0x9C, 0x9D, 0x9E, 0x9F], 10);
+
+  addSpriteCard('g-items', 'A.C.G. Top', [0x8C], 14);
+  addSpriteCard('g-items', 'A.C.G. Mid', [0x8D], 14);
+  addSpriteCard('g-items', 'A.C.G. Bot', [0x8E], 14);
+  addSpriteCard('g-items', 'Green Key', [0x81], 12);
+  addSpriteCard('g-items', 'Red Key', [0x81], 10);
+  addSpriteCard('g-items', 'Cyan Key', [0x81], 13);
+  addSpriteCard('g-items', 'Crucifix', [0x8A], 14);
+  addSpriteCard('g-items', 'Spanner', [0x8B], 13);
+  addSpriteCard('g-items', 'Leaf', [0x80], 10);
+  addSpriteCard('g-items', 'Food', [0x50, 0x51, 0x52, 0x53], 14);
+  addSpriteCard('g-items', 'Gravestone', [0x8F], 13);
+
+  let tick = 0;
+  function stepAnim() {
+    anims.forEach(a => {
+      const f = a.frames[tick % a.frames.length];
+      const ptr = u16(0xA4BE + (f - 1) * 2), h = ram[ptr];
+      const ctx = a.cv.getContext('2d');
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, a.cv.width, a.cv.height);
+      ctx.fillStyle = PAL[a.ink];
+      const oy = (a.maxH - h) * a.scale;
+      for (let r = 0; r < h; r++) {
+        const b0 = ram[ptr + 1 + r * 2], b1 = ram[ptr + 2 + r * 2];
+        for (let c = 0; c < 8; c++) {
+          if (b0 & (0x80 >> c)) ctx.fillRect(c * a.scale, oy + r * a.scale, a.scale, a.scale);
+          if (b1 & (0x80 >> c)) ctx.fillRect((8 + c) * a.scale, oy + r * a.scale, a.scale, a.scale);
+        }
+      }
+    });
+    tick++;
+  }
+  stepAnim();
+  setInterval(stepAnim, 180);
+
+  // 02 Static doors, passages & ornaments ($A600 / $A64E)
+  const staticShowcase = [
+    [2, 'Normal Door'],
+    [3, 'Wide Archway'],
+    [8, 'Locked Door'],
+    [12, 'Open Key Door'],
+    [16, 'Grandfather Clock'],
+    [23, 'Bookcase'],
+    [26, 'Barrel'],
+    [24, 'Trapdoor (Closed)'],
+    [25, 'Trapdoor (Open)'],
+    [32, 'Timed Door'],
+    [36, 'A.C.G. Main Exit'],
+    [17, 'Wall Ornament #17'],
+    [27, 'Wall Ornament #27'],
+    [38, 'Wall Ornament #38'],
+  ];
+  const stBox = document.getElementById('g-static');
+  staticShowcase.forEach(([sid, lbl]) => {
+    const pp = u16(0xA600 + (sid - 1) * 2), pa = u16(0xA64E + (sid - 1) * 2);
+    const wB = ram[pp], hPx = ram[pp + 1];
+    if (!wB || !hPx) return;
+    const sc = 2, wPx = wB * 8, aw = ram[pa], ah = ram[pa + 1];
+    const card = document.createElement('div'); card.className = 'g-card';
+    const cv = document.createElement('canvas'); cv.width = wPx * sc; cv.height = hPx * sc;
+    const c = cv.getContext('2d'); c.fillStyle = '#000'; c.fillRect(0, 0, cv.width, cv.height);
+    for (let py = 0; py < hPx; py++) {
+      for (let px = 0; px < wPx; px++) {
+        if (!((ram[pp + 2 + py * wB + (px >> 3)] >> (7 - (px & 7))) & 1)) continue;
+        let ink = 15;
+        if (aw > 0 && ah > 0) {
+          const a = ram[pa + 2 + Math.min(ah - 1, py >> 3) * aw + Math.min(aw - 1, px >> 3)];
+          if (a !== 0 && a !== 0xFF) ink = (a & 7) | (((a >> 6) & 1) << 3);
+        }
+        c.fillStyle = PAL[ink];
+        c.fillRect(px * sc, py * sc, sc, sc);
+      }
+    }
+    const sp = document.createElement('span'); sp.textContent = lbl;
+    card.append(cv, sp);
+    stBox.appendChild(card);
+  });
+
+  // 03 Scroll HUD renderer ($B03A tiles, $B32A 8x24 tilemap)
+  const scCv = document.getElementById('g-scroll'), scCtx = scCv.getContext('2d');
+  const wallNames = ['Black (0)', 'Blue (1)', 'Red (2)', 'Magenta (3)', 'Green (4)', 'Cyan (5)', 'Yellow (6)', 'White (7)'];
+  function drawScroll(wallInk) {
+    const rawComp = wallInk ^ 7;
+    const fallback = rawComp < 2;
+    const hudInk = fallback ? 12 : (rawComp | 8);
+    document.getElementById('g-wall-sw').style.background = PAL[wallInk | 8];
+    scCtx.fillStyle = '#000'; scCtx.fillRect(0, 0, scCv.width, scCv.height);
+    scCtx.fillStyle = PAL[hudInk];
+    const sc = 3;
+    for (let row = 0; row < 24; row++) {
+      for (let col = 0; col < 8; col++) {
+        const tile = ram[0xB32A + row * 8 + col];
+        const base = 0xB03A + tile * 8;
+        for (let y = 0; y < 8; y++) {
+          const b = ram[base + y];
+          for (let x = 0; x < 8; x++) {
+            if (b & (0x80 >> x)) scCtx.fillRect((col * 8 + x) * sc, (row * 8 + y) * sc, sc, sc);
+          }
+        }
+      }
+    }
+    document.getElementById('g-scroll-out').innerHTML =
+      `Room wall colour: <strong>${wallNames[wallInk]}</strong> → complement <b>${wallInk} ^ 7 = ${rawComp}</b> → ` +
+      (fallback ? '<strong>fallback to Bright Green ($44)</strong> (black/blue avoided).' : `Scroll ink: <strong>Bright ${wallNames[rawComp]}</strong>.`);
+  }
+  const wb = document.getElementById('g-wall-btns');
+  wallNames.forEach((n, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = n;
+    b.onclick = () => drawScroll(i);
+    wb.appendChild(b);
+  });
+  drawScroll(2);
+
+  // 04 Custom font ($BF4C, 59 glyphs, ASCII $20-$5A)
+  const fCv = document.getElementById('g-font');
+  Spectrum.drawCharset(fCv, ram.subarray(0xBF4C, 0xBF4C + 59 * 8), { n: 59, per: 16, s: 4, ink: PAL[13], bg: '#000000' });
+});
+</script>
