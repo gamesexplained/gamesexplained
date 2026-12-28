@@ -1,6 +1,6 @@
 ---
 name: 70-minisite
-description: Build the game's minisite. The Overview (index.html), the game, its makers and its reception, compiled from sources it links and linked into the other tabs; the "How it works" page (how-it-works.html) from symbols.json, facts.md and the reference images; the Discoveries tab of secrets, quirks and bugs; the listing behind the Source code tab; the Levels or Maps tab for a game with more than one level; the Graphics tab for a game with things that move; an optional Play tab. Interactivity first and the best of it high on the page, evidence beside every claim, copy written last under the house style.
+description: Build the game's minisite. The Overview (index.html), the game, its makers and its reception, compiled from sources it links and linked into the other tabs; the "How it works" page (how-it-works.html) from symbols.json, facts.md and the reference images; the Discoveries tab of secrets, quirks and bugs; the listing behind the Source code tab; the Levels or Maps tab for a game with more than one level; the Graphics tab for a game with things that move; the Sound tab for a game that makes a sound; an optional Play tab. Interactivity first and the best of it high on the page, evidence beside every claim, copy written last under the house style.
 ---
 
 # The minisite
@@ -27,7 +27,8 @@ authored, the secrets, quirks and bugs), **Levels** or **Maps**
 (`levels.html`, authored, for every game with more than one level, map,
 room, stage or screen; "Maps or levels", below, names it), **Graphics**
 (`graphics.html`, authored, for every game with things that move;
-"Graphics", below), **Source code** (`source.html`, generated from `listing.json`), **About** (generated from `game.json`, the open questions in `features.md`, and git).
+"Graphics", below), **Sound** (`sound.html`, authored, for every game that
+makes a sound; "The sound", below), **Source code** (`source.html`, generated from `listing.json`), **About** (generated from `game.json`, the open questions in `features.md`, and git).
 `kit/scripts/build.py` assembles them; you write the authored ones.
 `facts.md`, `cheats.md` and `orientation.md` stay in the repository and
 no tab shows them, so what a reader should see from them goes on an
@@ -212,8 +213,8 @@ points below are what a demonstration needs, not a recipe.
 
 Not every game has every section below, and they are in no order: each
 page chooses its own ("The order", below). What the game is, who made it
-and how it was received open the Overview (`overview.md`), not this page. The sound is the exception: a game with music gets its player,
-at every tier above Bronze.
+and how it was received open the Overview (`overview.md`), and its music and
+sound effects have a tab of their own ("The sound", below), not this page.
 It is a starting set, not a form: the page is open to any structure that
 works for this game, any number of sections at any depth. The agent
 develops what is interesting and cuts what does not serve the explanation
@@ -250,41 +251,9 @@ in `kit/style.md`.
 - **Enemy movement and AI.** The actual decision rule, steppable.
 - **Progression and difficulty.** The tables, as tables, and what they
    do to play.
-- **The sound.** The player for the stored tunes and effects, tied to
-   the bytes that produce each note ("The sound", below).
 - **Secrets, quirks and bugs.** These have a tab of their own,
    Discoveries (below). A section here whose mechanic leads to one links
    to it.
-
-### The sound
-
-- **Give every tune the game stores a button**, unused ones too. A run
-  that names the music driver and leaves the player to `TODO.md` has not
-  built the page.
-- **A tune the loader plays** while the game loads gets its button here
-  too, played from the bytes `media.json` found on the tape or disk
-  (`12-media`), with its driver and data embedded in the page, since no
-  listing holds them.
-- **The game's own music drives the site's model of the sound chip**: its
-  driver ported, or run on the kit's processor, on the page or ahead of
-  time into a recording of what it wrote to the chip, which a test beside
-  the page makes again from the listing. The driver run on the kit's
-  processor counts as a port, its code and tables embedded in the page as
-  data like any widget's. Music the machine's own ROM plays for the game,
-  from a queue the game fills, is recorded at the chip in the emulator.
-  The platform's steps skill names the model and how its pages drive it
-  (`kit/skills/<platform>/steps`, "sound").
-- **The caption says what the reader hears**: the game's own tune, from
-  its own driver. How it was checked against the game goes in the test's
-  header and `facts.md`.
-- **Say beside a sound below about 100 Hz that laptop and phone speakers
-  barely play it**, since a reader who hears nothing reports it missing.
-  Before believing such a report, render the writes through the model in
-  node and measure the output.
-- **Say what is unusual about the game's sound**, such as two drivers or
-  a tune timed apart from the frame, and leave out what nearly every game
-  does, such as one driver for all its music: a reader learns nothing
-  from it.
 
 ## The order
 
@@ -299,17 +268,14 @@ The reader arrives from the Overview knowing what the game is, so the
 page opens on the best thing it has. In the outline, choose
 the one or two things a reader would most regret missing; once the
 widgets work, check that they deliver that promise. They are often
-things that move or make a sound:
-a tune player, a map to scrub through, a replay of the game playing.
-Sound effects are among them: their player goes straight after the
-music's, not at the foot of the page, where few readers reach it
-(games/c64/speedball, games/c64/power-drift). Move each into the two or
+things that move: a map to scrub through, a replay of the game playing.
+Move each into the two or
 three sections after the opening, as far as the sections it relies on
 allow, and read the moved section again for anything it now mentions
 before the page has explained it. No other
 section has a fixed place, not even the rebuilt frame: it is a natural
 first look inside, the establishing shot, but a page whose best thing is
-its music or its maps can put that first instead.
+its maps can put that first instead.
 
 ## Building it
 
@@ -394,7 +360,7 @@ its music or its maps can put that first instead.
   players, table explorers.
 - Keep every section a top-level `<section>` with the template's label
   line (`<p class="fig">01 · label</p>`) and an `<h2>` heading, on the
-  Discoveries, Play, `levels.html` and `graphics.html` pages too. The build lists each
+  Discoveries, Play, `levels.html`, `graphics.html` and `sound.html` pages too. The build lists each
   page's sections in its left margin by their headings (any further
   `<h2>` gets an entry of its own, and so does a section or heading the
   page's script adds), so the headings are what a reader scans to choose
@@ -589,7 +555,7 @@ and gets no section on any page: its paragraph stays in
 crackers or a name in the loading picture, told as the secret and not
 as a tour of the loader. The loading picture and the loading tune are
 not the loader's workings and are always shown: the picture on the
-Graphics tab and the tune with "The sound".
+Graphics tab and the tune on the Sound tab.
 
 When the run found none, leave the tab out and say so in
 `agent-history.md`.
@@ -663,6 +629,45 @@ is what the tab is about, such as Fighters or Ships. The file is
 `graphics.html` whatever the tab is called. Leave the tab out only when
 nothing drawn moves (a text adventure, a board of fixed squares) and
 the game has no loading picture, and say why in `agent-history.md`.
+
+## The sound
+
+A game that makes a sound gets this tab, `sound.html`, at every tier above
+Bronze, so that a reader finds the music in the same place on every game.
+A section for the tunes comes first, then one for the sound effects, then
+one for a tune the loader plays. A short tab is fine: one player and a
+paragraph is enough for a game with one tune. An older game whose sound
+already has a tab of its own under another name, such as `music.html`,
+keeps it, because links to it are passed around. Leave the tab out only
+when the game is silent, and say so in `agent-history.md`.
+
+- **Give every tune the game stores a button**, unused ones too. A run
+  that names the music driver and leaves the player to `TODO.md` has not
+  built the page.
+- **A tune the loader plays** while the game loads gets its button here
+  too, played from the bytes `media.json` found on the tape or disk
+  (`12-media`), with its driver and data embedded in the page, since no
+  listing holds them.
+- **The game's own music drives the site's model of the sound chip**: its
+  driver ported, or run on the kit's processor, on the page or ahead of
+  time into a recording of what it wrote to the chip, which a test beside
+  the page makes again from the listing. The driver run on the kit's
+  processor counts as a port, its code and tables embedded in the page as
+  data like any widget's. Music the machine's own ROM plays for the game,
+  from a queue the game fills, is recorded at the chip in the emulator.
+  The platform's steps skill names the model and how its pages drive it
+  (`kit/skills/<platform>/steps`, "sound").
+- **The caption says what the reader hears**: the game's own tune, from
+  its own driver. How it was checked against the game goes in the test's
+  header and `facts.md`.
+- **Say beside a sound below about 100 Hz that laptop and phone speakers
+  barely play it**, since a reader who hears nothing reports it missing.
+  Before believing such a report, render the writes through the model in
+  node and measure the output.
+- **Say what is unusual about the game's sound**, such as two drivers or
+  a tune timed apart from the frame, and leave out what nearly every game
+  does, such as one driver for all its music: a reader learns nothing
+  from it.
 
 ## Play
 
@@ -815,7 +820,9 @@ widget exercised, its best thing high on the page; `discoveries.html`
 with every secret, quirk and bug; `levels.html` with
 every level, map or room drawn, or the line in `agent-history.md` saying
 why the game has none; `graphics.html` with every shape the moving
-things are drawn with, or the line saying why it has none; `listing.json` built and passing
+things are drawn with, or the line saying why it has none; `sound.html`
+with a player for every tune and effect, or the line saying the game is
+silent; `listing.json` built and passing
 `check_listing.py`; `game.json` with `copy` set; `build.py` producing the
 minisite without errors; browser checks asserting the widgets' promised
 results; the leads list, each lead with its outcome, for `75-review`
