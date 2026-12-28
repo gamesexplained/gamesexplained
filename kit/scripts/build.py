@@ -1034,6 +1034,17 @@ def links_asset(page, name):
     return re.search(r'<(?:script|link)\b[^>]*\b(?:src|href)="[^"]*/' + re.escape(name) + r'(?:\?[^"]*)?"', page) is not None
 
 
+# Says on the page (class load-failed) that something it needs has failed, so that site.css shows the
+# load-late text of each widget still unfilled: a script of the site's own that did not load, an error
+# no code caught, or a promise that failed with nobody handling it. A machine library calls loadFailed
+# itself when a listing does not load, since a page often catches that. It is in the page, above every other script, because the shared scripts can be what fails.
+# Another site's script does not count: a blocker stops the analytics and the page is whole.
+LOAD_FAILED = ("<script>(function(){function failed(){document.documentElement.classList.add('load-failed');}window.loadFailed=failed;"
+               "addEventListener('error',function(e){var from=e.target===window?e.filename:e.target.tagName==='SCRIPT'&&e.target.src;"
+               "if(from&&from.indexOf(location.origin+'/')===0)failed();},true);"
+               "addEventListener('unhandledrejection',failed);})();</script>\n")
+
+
 def inject(page, nav, lib):
     """Put the tab bar into an authored page and hook the shared css/js.
 
@@ -1056,6 +1067,9 @@ def inject(page, nav, lib):
         page = '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' + page
     if not links_asset(page, "site.js"):
         page += f'\n<script src="{lib}/site.js"></script>\n'
+    if 'class="load-late"' in page:
+        i = page.find("<style")
+        page = page[:i] + LOAD_FAILED + page[i:] if i >= 0 else LOAD_FAILED + page
     return page
 
 

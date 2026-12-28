@@ -316,7 +316,11 @@ its music or its maps can put that first instead.
 - Each page is one self-contained file. Inline CSS and JavaScript; no
   build step; external resources only for fonts. It must open from disk,
   all but the widgets built on the site's shared scripts, which say so
-  when the script is missing. Test for a script with
+  when the script is missing. Text that stands in a widget's place until
+  its script fills it goes in `<span class="load-late">`, which stays
+  unseen until a script or the listing fails to load, so it never
+  flashes, and tells the reader that this part has not loaded. Test for a
+  script with
   `typeof Name === 'undefined'`, never `window.Name`: a script's
   top-level `const`, `let` or `class` is no property of `window`, so the
   widget says its script is missing when it is loaded.
