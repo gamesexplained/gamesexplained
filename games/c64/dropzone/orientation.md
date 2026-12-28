@@ -78,11 +78,11 @@ passed, none failed** (28 December 2026), so no workarounds from
   second-stage routine from `$A6A2` to `$0333`, among others). Code that
   exists only at the hand-over is therefore possible; `listing.py` names
   data copied after the hand-over with both addresses.
-- **Reloaded per level:** not observed so far — the game ran from the
-  depacked image through boot, title and the first wave with no visible
-  load. The KERNAL is banked out during play, so any loader would be the
-  game's own; `12-media`/`15-parts` confirm this before the parts
-  question is closed.
+- **Reloaded per level:** no. `media.json` lists the whole disk: one file
+  and no sectors in use that no file holds, so there is nothing else to
+  load — the game is one load, one part, and runs from the depacked image.
+  (That it reads no free sectors with block commands is confirmed during
+  the sweep, `60-verify` "Negative results".)
 
 ## The loader, in a paragraph
 
