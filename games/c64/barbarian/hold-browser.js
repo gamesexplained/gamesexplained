@@ -29,15 +29,15 @@ const { start, watchErrors, pageClock } = require('../../../kit/scripts/play_bro
       await until('The first opponent loses his head', 12000);
       for (const nth of ['second', 'third', 'fourth', 'fifth']) {
         await page.click('#bb-hold-next');
-        await until(`The ${nth} opponent`, 2000);
+        await until(`The ${nth} opponent`, 20000);
       }
       await page.click('#bb-hold-next');
-      await until('The fifth opponent wins. Heads taken: 4.', 2000);
+      await until('The fifth opponent wins. Heads taken: 4.', 20000);
       await page.locator('#bb-hold-count').evaluate((e) => { e.value = 2; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); });
       assert.strictEqual(await page.locator('#bb-hold-fate i.on').count(), 1);
       await until('The first opponent walks on', 2000);
       await page.click('#bb-hold-next');
-      await until('The first opponent wins. This is one of the five', 2000);
+      await until('The first opponent wins. This is one of the five', 20000);
       const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       assert(over <= 0, `the page is ${over} pixels too wide at width ${width}`);
       assert.deepStrictEqual(errors, [], `console errors at width ${width}`);

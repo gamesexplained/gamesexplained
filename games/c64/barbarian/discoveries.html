@@ -263,7 +263,7 @@ function bbHoldMachine(Machine, ram, place, colour) {
   }
   path();
   if (!globalThis.C64Machine || !globalThis.C64Screen) { stat.textContent = 'This needs the site\'s shared scripts, which did not load.'; return; }
-  let ram = null, v = null, over = -1;
+  let ram = null, v = null, over = -1, job = 0;
   const say = (t) => { if (stat.textContent !== t) stat.textContent = t; };
   function onFrame(m, n) {
     const r = m.ram, l = r[0xBE], dead = r[0xAF];                // level, dead
@@ -278,10 +278,24 @@ function bbHoldMachine(Machine, ram, place, colour) {
     else say('The ' + NTH[l] + ' opponent. Strength: you ' + r[0x93] + ', him ' + r[0x94] + '.');
     return false;
   }
-  function start() { over = -1; next.disabled = false; play.textContent = '▶ Start again'; v.show(bbHoldMachine(C64Machine.Machine, ram, +count.value, decode64(BB_FRAME.colour)), { onFrame }); }
+  function start() { job++; over = -1; next.disabled = false; play.textContent = '▶ Start again'; v.show(bbHoldMachine(C64Machine.Machine, ram, +count.value, decode64(BB_FRAME.colour)), { onFrame }); }
   play.addEventListener('click', start);
-  // to the first walk-on after the fight under way; the last fight runs to its end instead
-  next.addEventListener('click', () => { const l = v.machine.ram[0xBE]; v.skip(4000, (m) => m.ram[0xBE] !== l || (m.ram[0xAF] & 0x81) === 0x80); });
+  // to the first walk-on after the fight under way; the last fight runs to its end instead. The
+  // frames between are never drawn, so the machine runs them alone, a few at a time, and the page
+  // still answers on a slow computer.
+  next.addEventListener('click', () => {
+    const m = v.machine, l = m.ram[0xBE], mine = ++job;
+    v.stop(); next.disabled = true;
+    (function some() {
+      if (mine !== job) return;                                 // a new game was started meanwhile
+      for (let i = 0; i < 40; i++) {
+        m.runFrames(1);
+        if (m.ram[0xBE] !== l || (m.ram[0xAF] & 0x81) === 0x80) { next.disabled = false; v.show(m, { onFrame }); return; }
+      }
+      say('On to the next opponent…');
+      setTimeout(some, 0);
+    })();
+  });
   count.addEventListener('input', path);
   count.addEventListener('change', () => { if (v) start(); });
   function load() {
