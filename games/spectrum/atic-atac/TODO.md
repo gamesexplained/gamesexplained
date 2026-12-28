@@ -5,4 +5,3 @@
 - Plot a route to the three pieces for each of the eight arrangements.
 - Add an overlay for each character's passages to the floor plans on the Rooms tab.
 - **Demonstrations left out of the merged pages**, in this folder's git history before the merge: the walking knight drawn without erasing, the loading picture in layers, the vampire with and without the cross side by side, and the options menu rebuilt from its data.
-- Record the exact model id of the second run, which `game.json` gives as `unknown`.
