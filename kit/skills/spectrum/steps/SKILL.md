@@ -15,7 +15,7 @@ its usage with `-h`, and every JavaScript file's header is its manual.
 | Row | Core step | On the ZX Spectrum |
 |---|---|---|
 | `snapshot` | `10-orient`, `15-parts`, `50-coverage`: the image everything is read from | a `.sna`, saved by ZEsarUX (`tool-zesarux`, "Snapshots"); the hand-over is `work/entry.sna`. A 128K game's is the 128K `.sna`, and `python3 kit/spectrum/banks.py parts` makes a part of each bank the processor did not see |
-| `media` | `10-orient`, step 7; `12-media`; `15-parts`, step 6: the files on the tape | `python3 kit/scripts/media.py scan <game dir> <name>=<image> ...` lists a `.tzx` or `.tap`'s blocks into `media.json`, numbered as SkoolKit's `tapinfo.py` numbers them: a header and the block it describes are one file, and every other block that carries bytes is an item of its own (`python3 kit/spectrum/media.py <image>` prints them). A block a loader of the game's own decodes as it loads is in no listing as it lies on the tape: answer it `part` with `--packed`. A disk image and a snapshot have no reader |
+| `media` | `10-orient`, step 7; `12-media`; `15-parts`, step 6: the files on the tape | `python3 kit/scripts/media.py scan <game dir> <name>=<image> ...` lists a `.tzx` or `.tap`'s blocks into `media.json`, numbered as SkoolKit's `tapinfo.py` numbers them: a header and the block it describes are one file, and every other block that carries bytes is an item of its own (`python3 kit/spectrum/media.py <image>` prints them). A block a loader of the game's own decodes as it loads is in no listing as it lies on the tape: answer it `part` with `--packed`. A disk image and a snapshot have no reader. Prefer a tape image (`.tzx`, `.tap`) over a memory snapshot (`.z80`, `.sna`) so the run can scan `media.json` and render the live tape loader ("The tape load", below) |
 | `disassembler` | `10-orient`, step 6; `50-coverage`, the loop | SkoolKit's control file, `work/<slug>.ctl`, written and read rather than a live session (`tool-skoolkit`); `symbols_export.py <game> --ctl work/<slug>.ctl` exports it. `50-coverage`, "When the disassembler does not follow control flow", applies from the start: `kit/spectrum/codemap.py` holds the typing against what ran |
 | `census` | `40-sweep`, the register census | none: the machine's I/O is ports, not addresses (`zx-spectrum-reference`, "Ports"), and `kit/cpu/census.py` refuses it. List every `IN` and `OUT` in the code and the port each reaches, from its operand or from `BC` for `IN r,(C)` and `OUT (C),r`; a game reads few, usually `$FE` and a joystick's |
 | `references` | `50-coverage`, step 2; `60-verify`, "Negative results" | `python3 kit/spectrum/codemap.py <game> <snapshot.sna> --refs <address>`, which also lists where the address is stored as a word |
@@ -85,6 +85,13 @@ game does the following, so none of it goes in a heading:
   note's volume shaped by the driver rather than by the chip's envelope.
 
 ## The tape load
+
+**Prefer a tape image (`.tzx` or `.tap`) over a snapshot (`.z80` or
+`.sna`).** A memory snapshot has no tape blocks, pulse timings, or
+loader, so it cannot build `media.json` or render the live loader below
+(loading picture, border stripes, and tape audio). If the contributor
+supplies a `.z80` or `.sna` snapshot, tell them this before starting
+`10-orient` and ask whether they have a `.tzx` or `.tap` image instead.
 
 A game that came on tape loads live on How it works, in a section of
 its own: the first, when "The game" is on the Overview tab
