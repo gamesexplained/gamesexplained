@@ -184,3 +184,9 @@ until the human copy pass. The remaining curation is listed in TODO.md.
 Main added a `ram_kb` setting for the Plus/4 memory diagram in PR #876.
 The merge uses that implementation, sets `ram_kb` to 64 for this game,
 and removes the superseded local builder change and tests.
+
+## 29 December 2026: the Sound tab
+
+The music and sound sections moved from `index.html` to a `sound.html` of
+their own, with the text and the players unchanged. Links to the old
+addresses are redirected in `game.json`.

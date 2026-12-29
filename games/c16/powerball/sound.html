@@ -1,0 +1,148 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.pb-screen{display:block;width:100%;image-rendering:pixelated;background:#000;border-radius:4px}
+blockquote{margin:16px 0;padding:2px 0 2px 18px;border-left:3px solid var(--line);color:var(--ink-soft)}
+@media (max-width:700px){.pb-pair{grid-template-columns:1fr}:root{--gx:20px;--h1:36px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">Powerball's one piece of music is a jingle of seven notes. It and every sound effect share a single volume setting, which each of them turns down as it plays.</p>
+</header>
+<main class="wrap">
+
+<section id="music">
+  <p class="fig">01 · The jingle</p>
+  <h2 class="t">Music: One jingle, for each new level and each chalice</h2>
+  <div class="plate">
+    <div id="pb-music"></div>
+    <p class="cap">The jingle as the game plays it: its own sound routine, <code>run_sound_effects</code>, run once a frame on a model of the C16's processor, through a model of TED, the chip that makes the C16's sound and picture.</p>
+  </div>
+  <p>Powerball's only music is a jingle of seven notes, close to D, E, G, E, D, E and C in the octave above middle C, each a little flat. It plays at the start of each level, while the ball waits at the left of the screen (<code>start_ball_for_level</code>), and again when the ball touches a chalice (<code>take_chalice</code>).</p>
+  <p>The jingle keeps time with the volume. Each note starts loud, and <code>jingle_frame</code> turns the volume down one step a frame. When the volume reaches 0, the next note starts. So a note's starting volume (<code>jingle_lengths</code>) is also its length: a note that starts at 15 lasts 16 frames, and one that starts at 9 lasts 10. The first, the third and the last notes are the long ones.</p>
+  <p>Strassen named his model in 2024: "I had played Donkey Kong (listen to the music when the game starts) and Mario Brothers [...] and wanted to write a game that had that style and game play."</p>
+  <p id="pb-music-off" class="cap" hidden>This part of the page has not loaded. Reload the page to try again.</p>
+</section>
+
+<section id="sound">
+  <p class="fig">02 · The sound effects</p>
+  <h2 class="t">Sound: A bounce during the jingle changes its rhythm</h2>
+  <div class="plate">
+    <div id="pb-sound"></div>
+    <p class="cap">Each sound from the game's own routines, as above. The last button plays the jingle with the ball bouncing every 21 frames, as it bounces when it takes a chalice. The bounce is a low note, about 110 Hz, which a laptop's or a phone's speaker plays quietly.</p>
+    <canvas class="pb-screen" id="jg-cv" width="640" height="150" role="img" aria-label="The jingle's notes on a line of frames, alone and with a bounce every 21 frames" style="margin-top:16px"></canvas>
+    <p class="cap">The jingle's seven notes frame by frame, alone and with a bounce every 21 frames, from the same two recordings. Each white tick on the lower line is a bounce.</p>
+  </div>
+  <p>TED has two voices and one volume for both. Every effect in Powerball works like the jingle: it sets the volume to 15 when it starts, turns it down one step a frame, and stops at 0. Voice 1 plays the bounce and the beep. Voice 2 plays the jingle and the noises.</p>
+  <p>When the ball takes a chalice, it is still bouncing. Then two routines turn the same volume down, two steps a frame in all, and the jingle's notes end sooner. Each new bounce also sets the volume back to 15, which makes the note playing at that moment longer. With a bounce every 21 frames, the jingle's last note starts at frame 60 rather than 72, and the notes between come at uneven times.</p>
+  <p>The noises warn about time and mark a lost ball. <code>tick_timer</code> plays a short noise at 90, 80 and each ten down to 10, and one at every unit below 10. <code>lose_ball</code> plays two noises one after the other.</p>
+  <p>The beeps belong to the end of a level: <code>level_bonus</code> plays four, then more while it counts the time left into the score. <code>resume_play</code> asks for a beep each time play starts, too, but the ball lands within a few frames, and its bounce takes voice 1 over. At the start of a level the ball lands before the beep begins, so that beep is never heard. After a lost ball it sounds for three frames, a click.</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c16.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/ted-sound.js"></script>
+<script src="reference/power.js"></script>
+<script>
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+if (typeof C16 === 'undefined' || typeof C64Cpu === 'undefined' || typeof Power === 'undefined') {
+  $('bn-state').textContent = 'This page draws from the site\'s scripts, which did not load: open it from the built site.';
+  $('pb-music-off').hidden = false;
+  return;
+}
+C16.load('listing.json').then(L => {
+  const S = 2;
+  const floor = Power.picture(L, { cols: 40, rows: 12, at: (c, r) => (r === 11 ? 0x55 : 0x20) });
+  const bg = document.createElement('canvas');
+  Power.draw(bg, floor, S);
+
+  // --- 03 and 04: the jingle and the effects, from run_sound_effects on the kit's 6502 ----------
+  if (typeof TEDSound !== 'undefined') {
+    TEDSound.mount($('pb-music'), { tunes: [{ name: 'Jingle', log: Power.sound(L, 2, 1) }] });
+    const withBounces = [{ voice: 2, n: 1, at: 0 }];
+    for (let k = 0; k < 6; k++) withBounces.push({ voice: 1, n: 1, at: 21 * k });
+    TEDSound.mount($('pb-sound'), { bounce: false, message: 'Choose an effect to start.', tunes: [
+      { name: 'Bounce', log: Power.sound(L, 1, 1) },
+      { name: 'Beep, at a level\'s end', log: Power.sound(L, 1, 2, { set: { 0x22: 0xC4 } }) },
+      { name: 'Timer, at 90 to 10', log: Power.sound(L, 2, 2, { set: { 0x24: 0xBD } }) },
+      { name: 'Timer, below 10', log: Power.sound(L, 2, 2, { set: { 0x24: 0x02 } }) },
+      { name: 'Ball lost', log: Power.sound(L, 0, 0, { queue: [{ voice: 2, n: 2, set: { 0x24: 0x80 }, at: 0 }, { voice: 2, n: 2, set: { 0x24: 0x30 } }] }) },
+      { name: 'Jingle with bounces', log: Power.sound(L, 0, 0, { queue: withBounces }) }
+    ] });
+    // the jingle's notes on one line of frames, alone and with bounces: each note starts where
+    // jingle_frame writes voice 2's frequency ($FF0F), and the jingle ends where voice 2 goes off
+    const NOTE = { 0x42: 'D', 0x56: 'E', 0x71: 'G', 0x2A: 'C' };
+    const notes = log => {
+      const out = [];
+      let end = 0;
+      for (const [t, a, v] of log.writes) {
+        const f = Math.floor(t / Power.FRAME);
+        if ((a & 0x1F) === 0x0F) out.push({ f, v });
+        if ((a & 0x1F) === 0x11 && out.length && !(v & 0x60)) end = end || f;
+      }
+      out.forEach((n, i) => { n.to = i + 1 < out.length ? out[i + 1].f : (end || n.f + 16); });
+      return out;
+    };
+    const lanes = [['Alone', notes(Power.sound(L, 2, 1)), []],
+      ['With bounces', notes(Power.sound(L, 0, 0, { queue: withBounces })), withBounces.filter(q => q.voice === 1).map(q => q.at)]];
+    const jg = $('jg-cv'), j = jg.getContext('2d'), X = f => 110 + 5 * f;
+    j.fillStyle = '#111'; j.fillRect(0, 0, 640, 150);
+    j.font = '12px monospace'; j.textBaseline = 'middle';
+    lanes.forEach(([name, ns, bounces], i) => {
+      const y = 22 + 56 * i;
+      j.fillStyle = '#ccc'; j.fillText(name, 6, y + 14);
+      ns.forEach((n, k) => {
+        j.fillStyle = k % 2 ? '#ffd23f' : '#ff9f40';
+        j.fillRect(X(n.f), y, 5 * (n.to - n.f) - 2, 28);
+        j.fillStyle = '#111'; j.fillText(NOTE[n.v] || '?', X(n.f) + 4, y + 14);
+      });
+      j.fillStyle = '#fff';
+      for (const b of bounces) j.fillRect(X(b), y + 32, 2, 8);
+    });
+    j.fillStyle = '#888';
+    j.fillRect(X(0), 126, X(100) - X(0), 1);
+    for (let f = 0; f <= 80; f += 20) { j.fillRect(X(f), 126, 1, 5); j.fillText(String(f), X(f) - 3 * String(f).length, 140); }
+    j.fillText('frames', X(80) + 30, 140);
+  } else $('pb-music-off').hidden = false;
+}, err => {});
+})();
+</script>

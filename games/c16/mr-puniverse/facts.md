@@ -446,13 +446,16 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### how-it-works.html
 
-- Run that way, it makes the same 2,238 writes as the plus4emu emulator's sound log of the title's first 774 frames, with the same values in the same frames.
-- Each effect as the game makes it, recorded on the kit's model of the C16 (`kit/c16/machine.js`) running the game's code from the listing, in room 0 at the start of a game: the refill as the first turn starts, the fall that follows, a jump from the floor, and the D key. plus4emu's sound log of the same steps has the same writes with the same values, each within a fifth of a frame.
 - The last column is the game's `is_solid` (`$22E6`), run on the kit's 6502 on each character: the ones for which it sets the carry, a one-bit flag in the processor, stop him walking into them.
 - The figure is drawn by the game's `merge_player` on the kit's 6502.
 - That is about the speed of the loop in the rooms timed in plus4emu, 0.39 to 0.42 passes a frame.
 - `new_game` (`$31F5`), `read_input` (`$2543`), `player_pass` and `pause_check`; all tried in plus4emu.
 - The vitamin's four pictures, characters `$D7` to `$DA`, turned by the game's `rotate_vitamin_chars` (`$2844`) on the kit's 6502, once a pass at 20 passes a second, in room 0's vitamin colour.
+
+### sound.html
+
+- Run that way, it makes the same 2,238 writes as the plus4emu emulator's sound log of the title's first 774 frames, with the same values in the same frames.
+- Each effect as the game makes it, recorded on the kit's model of the C16 (`kit/c16/machine.js`) running the game's code from the listing, in room 0 at the start of a game: the refill as the first turn starts, the fall that follows, a jump from the floor, and the D key. plus4emu's sound log of the same steps has the same writes with the same values, each within a fifth of a frame.
 
 ### index.html
 
