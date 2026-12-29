@@ -9,7 +9,7 @@ time, operating system and tool versions.
 
 - `kit/skills/core/60-verify`: "Correct every comment the sample found wrong, and every other comment that says the same thing": each of the 17 corrections was carried to the same comment in the other parts, 144 in all, and the round-specific ones (the packed file's name and end) were worked out part by part from the snapshot.
 - `kit/skills/core/75-review`: "Fix each weakness that holds, check any claim a repair adds against the code or a live run": the reader's claims about the clock, the map reset and the score digits were each read in the code before the pages changed, and all three held.
-- `kit/skills/core/70-minisite`: "a Graphics tab drawing every shape its moving things are drawn with": the sprite banks were drawn for every part, which turned up the boss names spelled in sprite letters.
+- `kit/skills/core/70-minisite`: "`graphics.html` with every shape the moving things are drawn with": the sprite banks were drawn for every part, which turned up the boss names spelled in sprite letters.
 
 ## What was changed in the kit
 
