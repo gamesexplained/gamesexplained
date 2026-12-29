@@ -572,7 +572,9 @@ into those operands before they run.
   return handler. The tunes use notes 7 to 89 and every command byte some
   voice has, except voice 1's `$C8`, `$D2` and `$E2` and voice 2's `$D6` and
   `$E4`.
-- **Effects** (`$4553`, records at `$3C5F` through `$BACA`): 26 effects;
+- **Effects** (`$4553`, records at `$3C5F` through `$BACA`): 26 numbers
+  and 26 records, 25 of them reached (the table's entries 10 and 11 are
+  the same);
   a new one replaces the one on its voice if its priority number is not
   higher, or if the voice's first time counter is 0. A record is voice,
   priority, two gate-on times, waveform, attack/decay, a start flag,
@@ -580,7 +582,10 @@ into those operands before they run.
   sustain/release (`$B960`). The shot sound's sustain is the firing
   volume (`$BA82`); with no music the shot alternates voices 1 and 3.
   Effect 10's table entry points at effect 11's record, so the record at
-  `$3D4F` is never played.
+  `$3D4F` is never played. It is effect 21, the explosion's noise, with
+  other times (200 and 200 frames for 255 and 255), priority (10 for 0)
+  and decay (`$0D` for `$0C`). The Sound tab's port plays every record,
+  held to the game's code by `test_effects.js`.
 
 ## Galway's source for the music
 
