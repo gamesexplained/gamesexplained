@@ -79,3 +79,13 @@ share. The leads list (`work/minisite-plan.md`) records each outcome.
 
 **Checks.** `site-browser.js` drives all four tabs in Chromium (every widget, the sound, the
 animation, the loading picture, a 375-pixel phone). `copy_lint.py` found nothing after the edit.
+
+## 29 December 2026: the Sound tab
+
+The music and sound effect sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.
+`port/scripts/build-pages.js` builds the page from `port/sound/`. Edits
+made to the published pages since the run had never reached the files in
+`port/` they are built from, so those were first brought up to date from
+the pages.

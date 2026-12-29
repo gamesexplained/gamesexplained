@@ -51,48 +51,12 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <header class="hero">
   <p class="eyebrow">1986 · Imagine Software (Ocean)</p>
   <h1>Green Beret</h1>
-  <p class="sub">Four stages, a title page, an opening scene and an ending fit in one load, because the game swaps blocks of graphics in and out of memory between stages. The drums under play are a tune that never ends.</p>
+  <p class="sub">Four stages, a title page, an opening scene and an ending fit in one load, because the game swaps blocks of graphics in and out of memory between stages. The music and the sound effects are on <a href="sound.html">Sound</a>.</p>
 </header>
 <main class="wrap">
 
 <section>
-  <p class="fig">01 · Music</p>
-  <h2 class="t">Music: the drums under play never stop</h2>
-  <p class="lede">The game plays thirteen pieces by Martin Galway. The two that start play hand the drums to a loop that runs for as long as you play.</p>
-  <div class="plate">
-    <div id="gb-sid"></div>
-    <p class="cap">The game's own music driver (<code data-address>$E000</code>) running on the page, over the bytes in the listing, called as the game calls it once a frame: the three note readers from the main loop, then the three effects routines from the raster interrupt. The title, the two that start play, the two fights' tunes and the hi-score table's go round until you stop them.</p>
-  </div>
-  <p>The driver plays three voices. Each reads its own pattern, a list of notes and commands: call another pattern and come back, jump, repeat, transpose, load an instrument, slide the pitch, sweep the pulse width. A tune is six bytes in <code>tune_table</code>, where each voice's pattern starts.</p>
-  <p>In "Play starts" and "Play resumes", voices 1 and 2 play one note each and stop. Voice 3 runs a pattern that loops for ever (<code>start_v3_5</code>), and most of its beats are command <code>$DC</code>, which only voice 3 has. That command, <code>v3_crash</code>, strikes all three voices at once: noise on voice 1 and two triangle waves on the others. It is the drum beat under every stage. While a sound effect is using any voice, the strike is skipped, so the drums drop out under a gunshot.</p>
-  <p>Voice 3 also sets the tempo for all three voices. Command <code>$D0</code> copies bytes into a voice's settings, and voice 3's copy runs past the end of its own settings into <code>durations</code>, the table every voice reads its note lengths from.</p>
-  <p>In April 2026 Martin Galway published the source of the game's sound (<a href="https://github.com/MartinGalway/C64_music">MartinGalway/C64_music</a>, <code>greenberet.asm</code>, dated 5 April 1986). Its list has fourteen tunes. Thirteen are the game's, in the same order, except that the helicopters' rotor, last in the source's list, sits in the game's list where the fourteenth was: "HIGH-SCORE TABLE MUSIC". The game has no hi-score table, only the hi score on the status line, and none of that tune's notes are in it, though the four blocks of settings it loads still are. <b>Hi-score table (unused)</b> in the player above plays it: the source's three voices assembled for the game's layout, on the game's own driver. Eleven of the game's seventeen sound effects are in the source too, byte for byte; the bazooka's and the weapon's are not.</p>
-</section>
-
-<section>
-  <p class="fig">02 · Sound effects</p>
-  <h2 class="t">Sound: effects borrow the music's voices</h2>
-  <p class="lede">Seventeen effects of 31 bytes each, played on the same three voices as the music.</p>
-  <div class="plate">
-    <div id="gb-sfx"></div>
-    <p class="cap">Each button runs the game's own routine that starts the effect (<code>sfx_hit</code>, <code>sfx_gun</code> and the rest), then the driver once a frame until the sound has died away.</p>
-  </div>
-  <p>An effect is a voice's whole setting in one block: waveform, envelope, frequency, pulse width, and a frequency slide or arpeggio with a pulse sweep. <code>sfx_start</code> copies it to the voice and marks the voice as taken, and the music's notes on that voice go silent until the effect's sound time runs out. A bigger sound, an explosion, a bazooka shell or a weapon being taken, takes all three voices at once.</p>
-</section>
-
-<section id="loading-tune">
-  <p class="fig">03 · The loading tune</p>
-  <h2 class="t">Music: the loading tune, the one Galway liked least</h2>
-  <p class="lede">The cassette and the disk play a tune of their own while the game loads, by Martin Galway. It is not one of the arcade's tunes. The High Voltage SID Collection, which lists it as the first of the game's tunes, notes that from 54 seconds in it may owe something to Jean-Michel Jarre's "Night in Shanghai", and that it is the one of all his tunes Galway is least happy with. The game itself never plays it.</p>
-  <div class="plate">
-    <div id="gb-load"></div>
-    <p class="cap">The player runs the tune's own code and notes, as the cassette leaves them in memory, once a frame as the cassette calls it. The disk holds the same bytes, and the High Voltage SID Collection holds them too, but for one.</p>
-  </div>
-  <p>The tune plays at full volume and never uses the filter. On the cassette it is already playing when the loading picture starts to arrive (<a href="graphics.html#loading">Graphics</a>); the disk starts it only once the picture is whole, and stops it when a key or the fire button is pressed. After its first 2 minutes 39 seconds it repeats every 1 minute 17 seconds.</p>
-</section>
-
-<section>
-  <p class="fig">04 · One frame, rebuilt from memory</p>
+  <p class="fig">01 · One frame, rebuilt from memory</p>
   <h2 class="t">Twenty-one figures on eight sprites</h2>
   <p class="lede">The C64 has eight sprites. Green Beret moves up to 21 figures, and re-uses each sprite lower down the screen once its first figure has been drawn.</p>
   <div class="plate">
@@ -106,7 +70,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section>
-  <p class="fig">05 · The map</p>
+  <p class="fig">02 · The map</p>
   <h2 class="t">A stage is a strip of tiles</h2>
   <p class="lede">Each new column at the right edge of the screen is read from two tiles, one above the other.</p>
   <div class="plate">
@@ -122,7 +86,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section>
-  <p class="fig">06 · The hero</p>
+  <p class="fig">03 · The hero</p>
   <h2 class="t">A jump is 42 frames</h2>
   <p class="lede">The hero is moved from the raster interrupt, once a frame, and every jump in the game follows one table of heights.</p>
   <div class="plate">
@@ -137,7 +101,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section>
-  <p class="fig">07 · The enemies</p>
+  <p class="fig">04 · The enemies</p>
   <h2 class="t">The soldiers and what each one does</h2>
   <p class="lede">Every enemy is two sprites, a top and legs, and a type number from 0 to 9 that picks its colour, its speed, its points and its behaviour.</p>
   <div class="plate">
@@ -149,7 +113,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section>
-  <p class="fig">08 · Who comes when</p>
+  <p class="fig">05 · Who comes when</p>
   <h2 class="t">The difficulty creeps up while you play</h2>
   <p class="lede">Most enemies come from five lanes, each a timer. A difficulty number rises as you play and changes which enemy each lane sends and how soon.</p>
   <div class="plate">
@@ -167,7 +131,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section>
-  <p class="fig">09 · The end of each stage</p>
+  <p class="fig">06 · The end of each stage</p>
   <h2 class="t">Each stage ends in a fight of its own</h2>
   <p class="lede">When the scroll reaches the stage's last column, an alarm sounds, the hero may walk on across the screen, and the stage's own routine takes over the main loop.</p>
   <p><b>The Missile Base.</b> A lorry drives across the bottom floor, slowing from 6 pixels a frame to 2 as it goes, and leaves the screen. Then eighteen soldiers and kickers come from the right, never more than three on the floor at once.</p>
@@ -178,7 +142,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section>
-  <p class="fig">10 · Memory</p>
+  <p class="fig">07 · Memory</p>
   <h2 class="t">Four stages in one load</h2>
   <p class="lede">The game loads once. Each stage's characters, tiles and tile colours wait elsewhere in memory, and nine block swaps put them where the video chip and the map routine read them.</p>
   <div class="gb-scroll"><table class="gb-tbl" id="gb-swaps"></table></div>
@@ -189,89 +153,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 
 <script src="../../lib/c64.js"></script>
-<script src="../../lib/sid.js"></script>
-<script src="../../lib/cpu6502.js"></script>
 <script type="application/json" id="gb-frame-data">{"schema":1,"standard":"PAL","lines":312,"cycles":63,"about":"","vic":[65,205,55,205,55,205,29,205,65,226,55,226,55,226,29,226,102,27,0,209,0,255,208,0,19,112,241,0,255,0,255,255,240,240,252,254,240,250,240,251,249,246,246,251,249,246,246],"cia2":[144,63],"cpu":[47,53],"writes":[[70,56,53249,0,0],[70,60,53251,0,0],[71,1,53253,0,0],[71,5,53255,0,0],[71,9,53257,0,0],[71,13,53259,0,0],[71,17,53261,0,0],[71,21,53263,0,0],[71,27,53272,15,15],[71,33,56576,146,146],[145,26,17407,136,136],[145,47,53264,230,230],[145,61,53263,157,157],[146,7,53262,51,51],[146,62,17406,136,136],[148,14,53261,157,157],[148,23,53260,50,50],[166,30,53292,246,6],[166,39,17405,50,50],[167,18,53259,178,178],[167,27,53258,51,51],[168,17,53291,246,6],[168,26,17404,50,50],[168,47,53264,246,246],[168,61,53257,178,178],[169,14,53256,50,50],[194,18,53255,205,205],[194,27,53254,31,31],[196,48,53253,205,205],[196,57,53252,54,54],[198,35,53251,205,205],[198,44,53250,53,53],[200,13,53249,205,205],[214,38,17407,54,54],[215,5,53264,118,118],[215,19,53263,226,226],[215,28,53262,31,31],[216,31,17406,50,50],[217,14,53261,226,226],[217,23,53260,54,54],[218,17,53292,249,9],[218,26,17405,68,68],[219,9,53259,226,226],[220,9,53258,53,53],[220,55,53291,251,11],[221,11,17404,25,25],[221,30,53264,102,102],[221,44,53257,226,226],[221,53,53256,65,65],[258,34,53272,19,18],[258,40,56576,144,144]],"colour":"AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEJCQkJCQkJCQkJAQEBAQEBAQEBAQEBAQEBAQEAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQ4JCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkOCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJDgkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQ4JCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkOBQUFCQkJCQkJCQ4OCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkFBQUFBQUFBQkJCQkJCQkODgkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJBQUFBQUFBQUJCQkJCQkJDg4JCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQUFBQUFBQUFCQkJCQkJCQ4OCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkFBQUFBQUFBQ4JDg4ODg4ODgkJCQkJCQkJCQkJCQkJCQkJCQkODgkOBQUFBQUFBQUJDg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4OCQUFBQUFCQkJCQkODgkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQ4ODg4JDg4ODg4ODgkJCQkJCQkJCQkJCQkJCQkJCQkODgkODg4ODg4ODg4OCQ4OCQ4ODg4JCQkJCQkJCQkJCQkJCQkJCQkJDg4JDg4ODg4ODg4ODgkODgkOCQkOCQkJCQkJCQkJCQkJCQkJCQkCAg4OCQ4ODg4ODg4ODg4JDg4ODg4ODgkJCQkJCQkJCQkJCQkJCQoJCQkODgkODg4ODg4ODg4OCQ4ODg4ODg4JCQkJCQkJCQkJCQkJCQkJCQkJDg4JDg4ODg4OCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQ0PAA8ADwAPAA8ADwAPAA8ADwAPAA8IAA==","ram":[{"a":16504,"b":"ISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhX2BhZmdoISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhIV9gYVBQUFBQUGZnaCEhISEhISEhISEhISEhISEhISEhISEhISFfYGFjZFBQUFBQUFDCUFBmZ2ghISEhISEhISEhISEhISEhISEhX2BhUFBQUFBQUMPDw1DBUFBQUFBQZmdoISEhISEhISEhWltZIV9gYVBQUPP08PDw8PDw8PDw8PDw8GlQUFBQUGZnaCFrbG1uUlpbWSFcUFBQUFDx8mJiYmJiYmJiYmJiYmJpUFBQUFBQUGoha2xtblJaW1khXFBQUFBQ8fJiYmJiYmJiYmJiYmJiaVBQUFBQUFBqIWtsbW5SWltZIVxQUFBQUPHyYmJiYmJiYmJiYmJiYmlQUFBQUFBQaiFrbG1uUlpbWZJcUFBQUFDx8mJiYmJiYmJiYmJiYmJpUFBQUFBQUGqSa2xtblJaW1ldUVFRUVFR9fVRUVFRUVFRUVFRUVFRUVFRUVFRUVFRb2tsbW5S8PDw8PDz9PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8FRVU15c8fJQUFBQZWJiYmJiYmJiYmJiYmJpUFBQUFBQUGpwU1RVU1NWV1OSXPHywlBQUGViYmJiYmJiYmJiYmJiaVBQUFBQUFBqkVNWV1NTVFVTkVzx8lBQw8NlYmJiYmJiYmJiYmJiYmnDw1DExFBQapJTVFVTU1ZXU5Fc8fJQUFBQZWJiYmJiYmJiYmJiYmJpUFBQUFBQUGqSU1ZXU1NYWFOSXODgUFBQUGViYmJiYmJiYmJiYmJiaVBQUFBQUFBqkVNYWFNT+/v7+/v7+/v7+/v7+/v7+/v7+/v7+/v7+/v7+/v7+/v7+/v7+/v7+w=="},{"a":17400,"b":"HUiIjBlEMjY="},{"a":17984,"b":"ACoAACqAAKqAAKmgApKgAqCQAoCgCoKgCYuACg+AKg8AKAwAuAwA8AwA8AAAOAAADAAAAAAAAAAAAAAAAAAA"},{"a":18240,"b":"AAAAAAAAAAAAAAAAAAoAACsAAKoAAKUAADUAADUAADUAABQAACgAACgAAJgAAFgAAFgAAFQAAJUAAKUAAPwA"},{"a":19584,"b":"AC4AAC4AAK4AAK4sAK4vAqu/AqvjAqKgAoKAAoAAAoAAAoAAAMAAAMAACsAAD8AAAAAAAAAAAAAAAAAAAAAA"},{"a":19840,"b":"ALgAALgAALoAOLoA+LoA/uqAy+qACoqAAoKAAAKAAAKAAAKAAAMAAAMAAAOgAAPwAAAAAAAAAAAAAAAAAAAA"},{"a":20736,"b":"AD6oAOusAOqwAOrsAOuvAuuvAuyDAvAAAqAAAqAAAqAAAoAAAMAAAMAACsAAD8AAAAAAAAAAAAAAAAAAAAAA"},{"a":20992,"b":"AAAAAAAAAAAAAAAAAAAAAKoAA6oAAr4AAKoAAF8AAFcAABcAACYAAD8AAD4AAK4AAO4AD64AWrqAWuqAAOrg"},{"a":25088,"b":"AAAAAAAAAAAAAAAAAKAAAOgAAKoAAFoAAFwAAFwAAFwAABQAACgAACsAACsAACrA//7AD3rAA18AAyoAAD8A"},{"a":25344,"b":"AAAAAAAAAAAAAAAAAAoAACsAAKoAAKUAADUAADUAADUAABQAACgAAOgAAOgAA6gAA7//A63wAPXAAKjAAPwA"},{"a":30732,"b":"v7/3/w=="},{"a":30796,"b":"V1VVVQ=="},{"a":30852,"b":"f/f/AA=="},{"a":30885,"b":"fUdU"},{"a":30916,"b":"uvoesg=="},{"a":30981,"b":"AAAAqqqqqqqqqqo="},{"a":31149,"b":"Bw0N"},{"a":31316,"b":"wcHBwQ=="},{"a":31360,"b":"VVVVVVVVVVX/AFRU/NTU1KsAAAECAAAAxMTExMTExMQ/Pw8Pw8Pw8Pz88PDDww8P/Pzw8MPDDw8/Pw8Pw8Pw8ABVAP//////dgDQAADgAAC/AMevDx9//3cA//78QeDD1VVV1dVV1dUKDiIiIiwsLP8Az8/w8/z8qqqqqqqrrfWqqqqvtdVVVau91VVVVVVV/1VVAP9VVQBVFcR3UV1UV1VVVVFdRXVVVFRUVFRUVFTqfldVVVVVVaqqqvpeV1VVqqqqqqrqel/FxcXFxcXFxVdXVVdXV1dVtgAPAAALAADvAP8/DwEAAP0A8Pj4/vdfkwAAVIAA4HiooLiIiBg4OPwA8/MPzz8/"},{"a":31652,"b":"MfHFxQ=="},{"a":31748,"b":"/Pz/Dw=="},{"a":31820,"b":"P09PUw=="},{"a":31880,"b":"//z/jzvzvz///////////w=="},{"a":31916,"b":"pZVVVQ=="},{"a":32021,"b":"wAAA"},{"a":32044,"b":"gyMjIw=="},{"a":32172,"b":"/////w=="},{"a":32236,"b":"ExMTEw=="},{"a":32264,"b":"VVVUU1NNNTVVVVVVV1dTTf8AVQBVAFUA//+z/4v//wA="},{"a":32340,"b":"/////w=="},{"a":32512,"b":"VVVVVVVVVVU="},{"a":32605,"b":"gIyM"},{"a":32636,"b":"AAAAAP8AVVVVVQAA0dHR/+rQ0dFcXFz8rAxcXP/A0dH/6sDR/wxcXPysDFz/AFRU/NTU1A=="},{"a":32728,"b":"//8AAAAAAAA="},{"a":32767,"b":"eA=="},{"a":50176,"b":"ICAMCRYFEyA1ICAgEwMPEgUgICAICSAgEwMPEgUgIBMUAQcFIDIgICAgICAgICAgICAgMDAxMDkwMCAgIDAwMTA5MDClBvAYohS1X5VKvYABlYm9lQGVdLU1lSDKEOtgohS1X5VKvYABlYm9lQGVdMoQ72ClCRhp"},{"a":51208,"b":"DAwsJl5G7gA="},{"a":51224,"b":"LmLg4OBiLgA="},{"a":51240,"b":"7mZgbGBm7gDuZmBsYGDwAC5m4O7mZiwA9mZmbmZm9gA8GBgYGBg8AA=="},{"a":51296,"b":"8GBgYGJm/gA="},{"a":51320,"b":"LGZmZmZmLADsZmZs"},{"a":51344,"b":"7GZmbGhk9gAuZmA8BmZsAH5aGBgYGBgA"},{"a":51376,"b":"9mJiYiI8GAA="},{"a":51392,"b":"zsxoMFhMzgA="},{"a":51456,"b":"AAAAAAAAAAA="},{"a":51584,"b":"LGZmZmZmLAA4GBgYGBg8ACxmBgwwBn4A"},{"a":51624,"b":"fhhAbAZmbAA="},{"a":51656,"b":"LGZmLgZmLAA="},{"a":51792,"b":"LY0tjS2NLY0="},{"a":51960,"b":"VVVVVakCq/xVVVVV"},{"a":52040,"b":"//8AAA=="},{"a":52128,"b":"AP+qAAA="},{"a":52224,"b":"AAADDx8/P34="},{"a":52296,"b":"/n4/Pz8="},{"a":52392,"b":"y+s7Ow8PCws="},{"a":52496,"b":"AAAAAP9+PDw="},{"a":52520,"b":"Hx8A/vz4+Hg="},{"a":52648,"b":"zMwzM8zMMzM="},{"a":52712,"b":"AAAA/xFVAAA="},{"a":52816,"b":"DwcHAw=="},{"a":53080,"b":"vZXPjQ=="},{"a":53112,"b":"D6UQjQ=="},{"a":53120,"b":"CdiFEK3Xz5E="},{"a":63620,"b":"BA=="},{"a":63652,"b":"KA=="},{"a":64260,"b":"BA=="},{"a":64788,"b":"aQ=="},{"a":65108,"b":"wA=="},{"a":65372,"b":"AQ=="},{"a":65535,"b":"zg=="}],"capture":{"phase_cycles_uncertain":0,"frame_cycles":19656,"frame_ended_on_line":0,"picture_lines_low":0,"writes_account_for_end_state":true,"ram_bytes_changed_during_frame":58,"colour_cells_changed_during_frame":0}}</script>
-<script>
-/* gb-music */
-// createDriver for C64Sid: runs Martin Galway's driver, the game's own code and tables taken from
-// the listing over GB_DRIVER_RANGES, on the kit's 6502 (C64Cpu, from ../../lib/cpu6502.js, which
-// sid.js passes to createDriver). Each button starts as the game starts it: sound_off ($3E5B) and
-// the volume at $0F, as new_game does, then tune_start ($3E00) with the tune's Y, or the routine
-// that starts an effect (sfx_flame, $3EBC, and the rest). Each frame runs what the game runs: the
-// three note readers frame_wait calls ($E85C, $E4B0, $E103, voice 3 first), then the three effects
-// routines irq_player calls from the raster interrupt ($E357, $E704, $EAB0).
-// A button stops when tune_playing ($3E32) says every voice is done, or, for the tunes that go
-// round for ever (the title and the drums under play), when the reader stops it.
-const GB_DRIVER_RANGES = [[0x00E6, 0x00FC], [0x3E00, 0x3FEF], [0xE000, 0xFEB9]];
-// GB_HISCORE is NOT IN THE GAME: the hi-score table's tune from Martin Galway's source,
-// greenberet.asm (github.com/MartinGalway/C64_music, commit a458a36, GPL-3.0, lines 2516-2578, HIGH0,
-// HIGH1 and HIGH2), assembled for the game's layout: its instruments are the game's LD00 at $F494
-// (shared_tone1), HD00 at $F689 (shared_effect1), TIME at $F05B (tempo_5) and AD20 at $F3E3
-// (shared_sound1). $4400 is only where the player keeps it, with the driver's ranges in the data
-// sound() gives createDriver: the player runs createDriver from its source text alone, where
-// nothing else of this block is defined. Its button starts as tune 0 does, then points the three
-// voices' patterns ($E6-$EB) at it.
-const GB_HISCORE = { addr: 0x4400, voices: [0x4400, 0x444D, 0x449A], bytes: [208,28,14,148,244,212,137,246,53,2,58,8,53,2,62,3,60,1,58,2,55,14,60,2,60,4,58,2,57,3,58,1,57,2,55,2,53,2,50,8,50,2,51,2,52,2,53,2,58,8,53,2,62,3,60,1,58,2,55,14,60,2,60,4,58,2,57,2,53,4,60,2,58,16,196,8,68,208,28,14,148,244,212,137,246,50,2,53,8,50,2,58,3,57,1,55,2,51,14,57,2,57,4,55,2,53,3,55,1,53,2,51,2,50,2,46,8,46,2,48,2,49,2,50,2,53,8,50,2,58,3,57,1,55,2,51,14,57,2,57,4,55,2,53,2,48,4,51,2,50,16,196,85,68,208,68,15,91,240,208,28,28,227,243,204,2,34,2,38,2,29,2,38,2,206,39,2,46,2,34,2,46,2,39,2,36,2,34,2,31,2,41,2,48,2,29,2,48,2,41,2,48,2,36,2,48,2,204,4,34,2,38,2,29,2,38,2,206,39,2,46,2,34,2,46,2,39,2,36,2,34,2,31,2,41,2,48,2,29,2,48,2,41,2,48,2,36,2,48,2,34,2,38,2,29,2,38,2,34,2,29,2,31,2,33,2,196,164,68] };
-const GB_TUNES = [
-  { name: 'Title', y: 0x35 }, { name: 'Rescue the captives', y: 0x05 }, { name: 'Play starts', y: 0x0B },
-  { name: 'Play resumes', y: 0x41 }, { name: 'Alarm', y: 0x47 }, { name: 'The lorry', y: 0x4D },
-  { name: 'The helicopters', y: 0x2F }, { name: 'After the Missile Base', y: 0x17 },
-  { name: 'After the Harbour', y: 0x1D }, { name: 'After the Bridge', y: 0x3B },
-  { name: 'The rescue', y: 0x11 }, { name: 'A death', y: 0x29 }, { name: 'Game over', y: 0x23 },
-  { name: 'Hi-score table (unused)', y: 0x05, voices: GB_HISCORE.voices },
-];
-const GB_EFFECTS = [
-  { name: 'Knife or shot hits', run: 0x3EF4 }, { name: 'A gunshot', run: 0x3EFD },
-  { name: 'Bazooka or grenade', run: 0x3F3F }, { name: 'Flame thrower', run: 0x3EBC },
-  { name: 'Explosion', run: 0x3F0D }, { name: 'The jet', run: 0x3EE4 },
-  { name: 'Weapon taken', run: 0x3F26 }, { name: 'A dog barks', run: 0x3ECE },
-];
-function createDriver(D, C64Cpu) {
-  const base = new Uint8Array(0x10000);
-  for (const [ad, bytes] of D.mem) base.set(bytes, ad);
-  const sid = new Uint8Array(25);
-  let m, cpu, c, writes = [], over = false;
-  const io = {                                                  // the chips at $D000-$DFFF
-    read(ad) { throw new Error('read $' + ad.toString(16)); },
-    write(ad, val) {
-      if (ad >= 0xD400 && ad < 0xD419) { sid[ad - 0xD400] = val; writes.push(ad - 0xD400, val); return; }
-      throw new Error('write $' + ad.toString(16));
-    },
-  };
-  const run = (ad, regs) => cpu.call(ad, regs || {}, { maxSteps: 100000 });
-  return {
-    sid,
-    get writes() { return writes; },
-    get mem() { return m; },
-    init(t) {
-      c = D.list[t];
-      m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x35, io });
-      sid.fill(0); over = false; writes = [];
-      run(0x3E5B);                                              // sound_off
-      io.write(0xD418, 0x0F);                                   // the volume, as new_game sets it
-      if (c.y !== undefined) run(0x3E00, { y: c.y });           // tune_start
-      else run(c.run);                                          // the effect's own start
-      if (c.voices) c.voices.forEach((a, v) => { m[0xE6 + 2 * v] = a & 255; m[0xE7 + 2 * v] = a >> 8; });   // its patterns
-    },
-    stop() { over = true; writes = []; },
-    play() {
-      writes = [];
-      if (over) return;
-      run(0xE85C); run(0xE4B0); run(0xE103);                    // frame_wait's note readers
-      run(0xE357); run(0xE704); run(0xEAB0);                    // irq_player's effects
-      run(0x3E32);                                              // tune_playing: Z set when all is done
-      if (cpu.z) over = true;
-    },
-    playing() { return !over; },
-    voice(v) {
-      if (!m) return {};
-      return { at: m[0xE6 + 2 * v] | m[0xE7 + 2 * v] << 8, transpose: m[0xF2 + v], music: m[0xF8 + v] ? 'yes' : 'effect' };
-    },
-  };
-}
-// end of gb-music
-</script>
 <script>
 /* gb-stage */
 // The memory each stage is played in, and its map drawn from it, as the game does both.
@@ -324,8 +206,7 @@ function gbMines(m, s) {
 </script>
 <script>
 // The page's widgets, drawn from the listing's memory (C64.load): the stages' memory and map by
-// gb-stage's helpers, the two sound players by gb-music's createDriver on the game's own driver,
-// and the frame of section 05 from its recording above.
+// gb-stage's helpers, and the frame of section 01 from its recording above.
 (function () {
 const $ = (id) => document.getElementById(id);
 const P = C64.PAL, hex = C64.hex;
@@ -361,23 +242,10 @@ function sprite(ctx, m, K, n, x, y, s, c) {
 
 C64.load('listing.json').then((L) => {
   const ram = L.ram, mem = [0, 1, 2, 3].map((s) => gbStageMem(ram, s)), K = colours(ram);
-  sound(ram); frame(); map(mem, K); jump(ram, K); enemies(ram); lanes(ram); memory(mem);
+  frame(); map(mem, K); jump(ram, K); enemies(ram); lanes(ram); memory(mem);
 });
 
-// ---- 01 and 02: the music and the effects, on the game's own driver (gb-music).
-function sound(ram) {
-  const mem = GB_DRIVER_RANGES.map(([a, b]) => [a, ram.slice(a, b + 1)]).concat([[GB_HISCORE.addr, GB_HISCORE.bytes]]);
-  const signed = (v) => v > 127 ? v - 256 : v;
-  const rows = [
-    { k: 'Pattern', f: (v) => v.at === undefined ? '' : hex(v.at) },
-    { k: 'Transpose', f: (v) => v.transpose === undefined ? '' : String(signed(v.transpose)) },
-    { k: 'Voice', f: (v) => v.music === undefined ? '' : v.music === 'yes' ? 'music' : 'effect' },
-  ];
-  C64Sid.mount($('gb-sid'), { driver: createDriver, data: { mem, list: GB_TUNES }, tunes: GB_TUNES.map((t) => t.name), rows, filter: '6581' });
-  C64Sid.mount($('gb-sfx'), { message: 'Choose an effect to start.', driver: createDriver, data: { mem, list: GB_EFFECTS }, tunes: GB_EFFECTS.map((t) => t.name), rows: [], filter: '6581' });
-}
-
-// ---- 04: the recorded frame, with each use of a hardware sprite marked. A sprite is drawn
+// ---- 01: the recorded frame, with each use of a hardware sprite marked. A sprite is drawn
 // from line Y + 1 when its Y register still holds Y as the beam reaches line Y; its X is the
 // one in its registers by then.
 function frame() {
@@ -415,7 +283,7 @@ function frame() {
   draw();
 }
 
-// ---- 05: a screen's width of a stage's map, as column_draw and mines_place draw it, rows 3-24.
+// ---- 02: a screen's width of a stage's map, as column_draw and mines_place draw it, rows 3-24.
 // Rows 3-7 are the sky character $21 and row 24 the floor $FB, colour 9; rows 8-11 keep colour 9,
 // since coarse_scroll moves only rows 12-23's colours. The screen shows map columns left to
 // left + 39; the slider stops at $0917, the last column the map draws from memory (the Prison
@@ -455,7 +323,7 @@ function map(mem, K) {
   grid.onclick = () => { gridOn = !gridOn; press(grid, gridOn); draw(); };
 }
 
-// ---- 06: the jump, frame by frame, as player_jump reads jump_arc ($2C20): from entry $14 down
+// ---- 03: the jump, frame by frame, as player_jump reads jump_arc ($2C20): from entry $14 down
 // to 0, then from 0 back up to $14, over a base of the standing Y less entry $14.
 function jump(ram, K) {
   const cv = $('gb-jump'), f = $('gb-jump-f'), btn = $('gb-jump-play'), S = 3, W = 42 * 8 + 40, H = 90;
@@ -489,7 +357,7 @@ function jump(ram, K) {
   f.oninput = draw; draw();
 }
 
-// ---- 07: the ten enemy types: speed (type_speeds), points (enemy_points) and what each does
+// ---- 04: the ten enemy types: speed (type_speeds), points (enemy_points) and what each does
 // (behaviour_table); every type's frames are on the Graphics tab.
 const GB_TYPES = [
   ['Brown soldier', 'walks at you; never climbs'],
@@ -514,7 +382,7 @@ function enemies(ram) {
   $('gb-types-tbl').innerHTML = '<tr><th>Type</th><th>Enemy</th><th>Pixels a frame</th><th>Points</th><th>What it does</th></tr>' + rows.join('');
 }
 
-// ---- 08: the five lanes at a difficulty (lane_types, lane_reload at the lane plus it;
+// ---- 05: the five lanes at a difficulty (lane_types, lane_reload at the lane plus it;
 // lane_sides), and the stages' rates and caps (difficulty_rates, difficulty_caps).
 function lanes(ram) {
   const d = $('gb-diff'), n = $('gb-diff-n');
@@ -540,7 +408,7 @@ function lanes(ram) {
   $('gb-rates').innerHTML = h;
 }
 
-// ---- 10: the nine swaps.
+// ---- 07: the nine swaps.
 const GB_SWAPS = [
   ["the Harbour's characters $40-$C7", 'the Harbour'],
   ["the Bridge's tiles", 'the Bridge'],
@@ -560,37 +428,5 @@ function memory(mem) {
       + td(w(0xFF83 + 2 * n).toLocaleString('en-GB'), 'n') + td(GB_SWAPS[n][0]) + td(GB_SWAPS[n][1]) + '</tr>';
   $('gb-swaps').innerHTML = h;
 }
-})();
-</script>
-<script type="application/json" id="gb-loader-data">{"about":"The loading tune's code and notes, $A000-$ACED, as the cassette leaves them in memory when it starts the tune","blocks":[[40960,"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"]],"init":43722,"play":43569,"before":[[22,100],[24,15]]}</script>
-<script>
-/* gb-loader-tune */
-// createLoaderTune for C64Sid: the loading tune's own code on the kit's 6502 over the cassette's
-// bytes (D.blocks, the block gb-loader-data): the cassette sets the filter cutoff and the volume
-// (D.before), calls $AACA once and then $AA31 once a frame, from the loader's loop at $0120. Only
-// the SID's registers are I/O; the tune reads them as 0.
-function createLoaderTune(D, C64Cpu) {
-  const mem = new Uint8Array(0x10000), sid = new Uint8Array(25);
-  const image = D.blocks.map(([a, s]) => [a, Uint8Array.from(atob(s), (c) => c.charCodeAt(0))]);
-  let writes = [], on = false;
-  const cpu = new C64Cpu.CPU(mem, { port: 0x35, io: {
-    read: (a) => (a >= 0xD400 && a <= 0xD41F ? 0 : mem[a]),
-    write: (a, v) => { if (a >= 0xD400 && a <= 0xD418) { sid[a - 0xD400] = v; writes.push(a - 0xD400, v); } else mem[a] = v; },
-  } });
-  const set = (list) => { for (const [r, v] of list || []) { sid[r] = v; writes.push(r, v); } };
-  return {
-    init() { mem.fill(0); for (const [a, b] of image) mem.set(b, a); sid.fill(0); writes = [];
-      set(D.before); cpu.call(D.init, {}, { maxSteps: 200000 }); set(D.after); on = true; },
-    stop() { on = false; },
-    play() { writes = []; if (on) cpu.call(D.play, {}, { maxSteps: 200000 }); },
-    sid, get writes() { return writes; }, playing: () => on, mem,
-  };
-}
-// end of gb-loader-tune
-(() => {
-  const el = document.getElementById('gb-load');
-  if (typeof C64Sid === 'undefined' || typeof C64Cpu === 'undefined') { el.textContent = 'The player needs the site\'s shared scripts, which the built site serves.'; return; }
-  C64Sid.mount(el, { driver: createLoaderTune, data: JSON.parse(document.getElementById('gb-loader-data').textContent),
-    tunes: ['The loading tune'], loops: [{ from: 7937, period: 3840 }] });
 })();
 </script>

@@ -261,3 +261,9 @@ sentence is about memory (the double-buffer layout, the title screen's
 hidden rows, the colour RAM address the NTSC machine parks at), gives a
 sound value rather than an address ($1414, $0800), or points inside a
 routine.
+
+## 29 December 2026: the Sound tab
+
+The sound effects and the loading sound moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

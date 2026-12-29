@@ -1,5 +1,5 @@
 'use strict';
-// The How it works, Discoveries, Map and Graphics tabs in Chromium (and the Overview at a phone's width): every widget exercised from its
+// The How it works, Discoveries, Map, Graphics and Sound tabs in Chromium (and the Overview at a phone's width): every widget exercised from its
 // first state, each result read back and held to the rule it shows, every canvas drawn, the sound
 // not silent, no errors, and no page wider than a phone's screen.
 //   node games/spectrum/sabre-wulf/site-browser.js   (after python3 kit/scripts/build.py)
@@ -36,13 +36,6 @@ async function check(browser, base) {
   await page.waitForTimeout(3000);
   assert.match(await text('tl-stat'), /^0:0[1-9] of 0:5[56]$/, 'the tape is loading');
   await page.locator('#tl-stop').click();
-  assert.match(await text('hw-tune-out'), /192 notes, 30\.1 seconds/);
-  assert.equal(await page.locator('#hw-tunes button').count(), 5);
-  // the effects make sound: the port's edges for each effect, and the readout after a press
-  const quiet = await page.evaluate(() => ['tone_short', 'snort', 'sweep_tumble', 'death_noise'].filter(n => SWP.edges(P => P[n]({ ix: 0x9702 })).edges.length < 8));
-  assert.deepEqual(quiet, [], 'effects with no sound');
-  await page.locator('#hw-fx button').nth(5).click();
-  assert.match(await text('hw-fx-out'), /An object picked up: \$BF25\. One call keeps the game waiting 24\.\d ms/);
   // the frame drawn again: few pixels differ, the cleared screen is dark, the panel step lights it
   assert.match(await text('hw-frame-out'), /Room \$[0-9A-F]{2}, \d+ frames since the hand-over\./);
   const differ = await page.evaluate(() => { const m = /(\d+) of the 49,152 pixels differ/.exec(document.getElementById('hw-frame-out').textContent); return m ? +m[1] : 0; });
@@ -140,10 +133,21 @@ async function check(browser, base) {
   assert(pic > 0.15, 'the loading picture is drawn: ' + pic);
   await drawn();
 
+  // ---- Sound
+  await go('sound');
+  assert.match(await text('hw-tune-out'), /192 notes, 30\.1 seconds/);
+  assert.equal(await page.locator('#hw-tunes button').count(), 5);
+  // the effects make sound: the port's edges for each effect, and the readout after a press
+  const quiet = await page.evaluate(() => ['tone_short', 'snort', 'sweep_tumble', 'death_noise'].filter(n => SWP.edges(P => P[n]({ ix: 0x9702 })).edges.length < 8));
+  assert.deepEqual(quiet, [], 'effects with no sound');
+  await page.locator('#hw-fx button').nth(5).click();
+  assert.match(await text('hw-fx-out'), /An object picked up: \$BF25\. One call keeps the game waiting 24\.\d ms/);
+  await drawn();
+
   // ---- every page fits a phone's screen
   const phone = await browser.newContext({ viewport: { width: 375, height: 800 } }), small = await phone.newPage();
   watchErrors(small, base, errors);
-  for (const f of ['index', 'how-it-works', 'discoveries', 'levels', 'graphics']) {
+  for (const f of ['index', 'how-it-works', 'discoveries', 'levels', 'graphics', 'sound']) {
     await small.goto(`${base}/spectrum/sabre-wulf/${f}.html`);
     await small.waitForTimeout(800);
     const w = await small.evaluate(() => document.documentElement.scrollWidth);
@@ -151,7 +155,7 @@ async function check(browser, base) {
   }
   await phone.close();
   assert.deepEqual(errors, [], 'browser errors');
-  console.log('OK: four tabs, every widget, the sound, the animation, the loading picture and the phone layout');
+  console.log('OK: five tabs, every widget, the sound, the animation, the loading picture and the phone layout');
   await ctx.close();
 }
 

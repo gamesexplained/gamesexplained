@@ -134,3 +134,10 @@ the top over the legs, while his lying shapes `$B7` and `$B6`, the white
 soldier's `$38` and `$39` and the crawler's read only side by side, as the
 spawn tables place them. Fifteen shapes are in no table: `$52`-`$5D`,
 `$68`, `$8F` and `$D2`.
+
+## 29 December 2026: the Sound tab
+
+The music, sound effect and loading tune sections moved from
+`how-it-works.html` to a `sound.html` of their own, with the text and the
+players unchanged. Links to the old addresses are redirected in
+`game.json`.
