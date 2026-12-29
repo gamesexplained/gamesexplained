@@ -78,6 +78,7 @@ sup.fn + sup.fn::before{content:","}
 .hoh-map{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 .hoh-key{display:inline-block;min-width:1.6em;text-align:center;font:500 12px/1.6 var(--fm);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin:0 2px 0 0;background:var(--surface)}
 button.hoh-b{font-size:13px;padding:4px 10px}
+.hoh-ico{width:32px;height:32px;image-rendering:pixelated;display:inline-block;vertical-align:middle;margin:0 8px 0 0;border-radius:3px}
 </style>
 <!-- tabs -->
 <header class="hero">
@@ -97,7 +98,7 @@ button.hoh-b{font-size:13px;padding:4px 10px}
   <p class="fig">02 · The map</p>
   <h2 class="t">Rooms on a grid of sixteen floors</h2>
   <p class="lede">A room's number is its place in the world: the first hex digit counts along one floor axis, the second along the other, and the third counts floors, from 0 at the top. Walking through a door adds or takes 1 from one of the first two digits, and falling through a missing floor adds 1 to the third (<a href="source.html#5BC0"><code>go_to_room</code></a>). The grid below lays out one floor at a time. A thick edge is a wall, a gap with a bar is a door, and a gap with no bar is a side with no wall, where the next room shows through. Click a room to draw it.</p>
-  <p><label class="ft-lab" for="hohFloor">Floor</label> <select id="hohFloor"></select></p>
+  <p><label class="ft-lab" for="hohFloor">Floor</label> <select id="hohFloor"></select> <label><input type="checkbox" id="hohShared"> Show the rooms that share a visited bit</label></p>
   <div class="plate"><canvas id="hohGrid" class="ft-px" style="max-width:640px;margin:0 auto"></canvas>
   <p class="cap" id="hohLegend"></p></div>
 </section>
@@ -121,6 +122,8 @@ button.hoh-b{font-size:13px;padding:4px 10px}
     <li>The objects, until a byte <code>$FF</code> (<a href="source.html#8E19"><code>proc_entry</code></a>). A byte below <code>$C0</code> is an object type, from 63 kinds (<a href="source.html#7007"><code>obj_defns</code></a>), followed by two bits that say whether it is placed once or repeated, and whether each copy has its own facing; then a 3-bit position on an 8-by-8-by-8 grid for each copy, U and V in steps of 8 and Z in steps of 6. A repeated object ends at the position 7, 7, 0.</li>
     <li>A byte from <code>$C0</code> calls one of 28 macros, little runs of objects shared by many rooms, such as a row of blocks, at an offset given in three more bits (<a href="source.html#CAE9"><code>room_macros</code></a>). Macros can call macros.</li>
   </ol>
+  <p id="hohBitsCap">The room picked on the map above, read the way <a href="source.html#8AF4"><code>read_room</code></a> reads it, field by field. Pick another room and this table follows.</p>
+  <div class="ft-scroll"><table class="ft-table" id="hohBits"><thead><tr><th>Bits</th><th>Field</th><th>Value</th></tr></thead><tbody></tbody></table></div>
   <p>So a room costs about 17 bytes on average, and the whole map, rooms and macros, about 5,400. The items are not in the rooms at all: they are a separate table of 52 records of four bytes, each a room number, a kind and a position, with one bit that says the item has been taken (<a href="source.html#70C5"><code>special_items</code></a>).</p>
 </section>
 
@@ -142,6 +145,15 @@ button.hoh-b{font-size:13px;padding:4px 10px}
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c64.js"></script>
 <script>
+function hohSpriteCanvas(ram, code) {
+  // A 24-by-24 sprite picture (codes $18-$4C at $2E30, 144 bytes each: image then mask), drawn small: ink, paper, and grey where the mask lets the room show.
+  const a = 0x2E30 + 144 * (code - 0x18), cv = document.createElement('canvas'), x = C64.canvas(cv, 24, 24);
+  for (let r = 0; r < 24; r++) for (let b = 0; b < 3; b++) { const im = ram[a + r * 3 + b], mk = ram[a + 72 + r * 3 + b];
+    for (let k = 0; k < 8; k++) { const bit = 0x80 >> k; x.fillStyle = (mk & bit) ? '#cfccc4' : (im & bit) ? '#2f3136' : '#ffffff'; x.fillRect(b * 8 + k, r, 1, 1); } }
+  cv.className = 'hoh-ico'; cv.setAttribute('role', 'img'); return cv;
+}
+// end of hohSpriteCanvas
+
 (function () {
   const $ = id => document.getElementById(id);
   if (typeof C64 === 'undefined') { $('hohGrid').replaceWith('This widget needs the site\'s shared scripts: open the page from the built site.'); return; }
@@ -185,9 +197,12 @@ button.hoh-b{font-size:13px;padding:4px 10px}
         const id = (get(8) << 8) | (get(4) << 4);
         const r = { id, a, list, shape: get(3), scheme: get(3), world: get(3), style: get(3), doors: [get(3), get(3), get(3), get(3)], floor: get(3) };
         r.objs = []; objects(get, [0, 0, 0], r.objs, 0);
-        ROOMS.push(r); BY.set(id, r);
+        r.bit = ROOMS.filter(q => q.list === list).length; ROOMS.push(r); BY.set(id, r);
       }
     }
+    // find_room restarts its count for list 2, so list-2 entry n ticks the same bit as list-1 entry n
+    const PARTNER = new Map();
+    ROOMS.filter(r => r.list === 2).forEach(r => { const q = ROOMS.find(p => p.list === 1 && p.bit === r.bit); PARTNER.set(r.id, q.id); PARTNER.set(q.id, r.id); });
     const SPEC = [];
     for (let i = 0; i < 52; i++) { const b = ram.subarray(0x70C5 + 4 * i, 0x70C5 + 4 * i + 4); SPEC.push({ i, room: (b[1] << 8) | (b[0] & 0xF0), kind: b[2] & 15, u: (b[3] >> 4) * 8 + 12, v: (b[3] & 15) * 8 + 12, z: (b[2] >> 4) * 6 + 0x96 }); }
     const TELE = []; for (let i = 0; i < 22; i++) TELE.push([ram[0x67BC + 4 * i] | ram[0x67BD + 4 * i] << 8, ram[0x67BE + 4 * i] | ram[0x67BF + 4 * i] << 8]);
@@ -242,11 +257,16 @@ button.hoh-b{font-size:13px;padding:4px 10px}
           if (h) { ctx.moveTo(x0 - 4, my); ctx.lineTo(x0 + 4, my); } else { ctx.moveTo(mx, y0 - 4); ctx.lineTo(mx, y0 + 4); }
           ctx.stroke();
         });
+        if ($('hohShared').checked && PARTNER.has(r.id)) {
+          ctx.save(); ctx.beginPath(); ctx.rect(x + 2, y + 2, CELL - 4, CELL - 4); ctx.clip(); ctx.strokeStyle = 'rgba(47,49,54,.35)'; ctx.lineWidth = 1;
+          for (let i = -CELL; i < CELL; i += 6) { ctx.beginPath(); ctx.moveTo(x + i, y + CELL); ctx.lineTo(x + i + CELL, y); ctx.stroke(); }
+          ctx.restore(); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + CELL - 22, y + 4, 19, 12); ctx.fillStyle = '#2f3136'; ctx.font = '500 10px "IBM Plex Mono", monospace'; ctx.fillText(String(r.bit), x + CELL - 21, y + 14);
+        }
         if (r.id === sel) { ctx.strokeStyle = '#c25a00'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]); ctx.strokeRect(x, y, CELL, CELL); ctx.setLineDash([]); }
       });
     }
-    $('hohLegend').innerHTML = WORLDS.map((w, n) => '<span class="hoh-key">' + TAG[n] + '</span>' + w).join(' · ') + '. Marks: T a teleport, * an item, v no floor (the room below is reached by falling), W the victory room on Freedom, where the game is won.';
-    $('hohFloor').onchange = grid;
+    $('hohLegend').innerHTML = WORLDS.map((w, n) => '<span class="hoh-key">' + TAG[n] + '</span>' + w).join(' · ') + '. Marks: T a teleport, hatching and a number (when the box is ticked) a room whose visited bit, that number, another room also ticks, * an item, v no floor (the room below is reached by falling), W the victory room on Freedom, where the game is won.';
+    $('hohFloor').onchange = grid; $('hohShared').onchange = grid;
     $('hohGrid').addEventListener('click', e => {
       const cv = $('hohGrid'), r = cv.getBoundingClientRect(), k = cv.width / r.width;
       const u = Math.floor(((e.clientX - r.left) * k - M) / CELL), v = Math.floor(((e.clientY - r.top) * k - M) / CELL);
@@ -276,6 +296,33 @@ button.hoh-b{font-size:13px;padding:4px 10px}
       }
     }
     const TYPE_NAME = c => { const s = spriteOf(ram[0x7007 + 3 * c]); return (L.names.get(spr(s) ? spr(s).a : -1) || '').replace(/^sprite_(3x32_|4x28_)?/, '') || hex(s, 2); };
+    // the room's own bits, field by field (macros are named, not expanded)
+    function bits(r) {
+      const tb = $('hohBits').tBodies[0]; tb.innerHTML = '';
+      $('hohBitsCap').firstChild.textContent = 'Room ' + rid(r.id) + ', read the way ';
+      const g = reader(r.a + 1, ram[r.a]);
+      const row = (k, field, show) => { const v = g(k), tr = tb.insertRow(); tr.insertCell().innerHTML = '<code>' + v.toString(2).padStart(k, '0') + '</code>'; tr.insertCell().textContent = field; tr.insertCell().textContent = show ? show(v) : v; return v; };
+      const D = d => d === 0 ? 'wall' : d === 1 ? 'no wall' : 'door, height ' + (d - 2);
+      row(8, 'room number, high byte', v => hex(v, 2)); row(4, 'room number, next digit', v => v.toString(16).toUpperCase());
+      row(3, 'shape'); row(3, 'colour scheme'); row(3, 'world', v => WORLDS[v]); row(3, 'door style (ignored)');
+      ['+V', '+U', '-V', '-U'].forEach(w => row(3, w + ' wall', D));
+      row(3, 'floor', v => v === 7 ? 'none' : v === 6 ? 'deadly' : 'tile ' + v);
+      const s3 = v => v & 4 ? v - 8 : v;
+      for (let n = 0; n < 60; n++) {
+        const c = row(8, 'object byte', v => v === 0xFF ? 'end of room' : v >= 0xC0 ? 'macro ' + hex(v, 2) : 'type ' + v + ': ' + TYPE_NAME(v));
+        if (c === 0xFF) return;
+        if (c >= 0xC0) { row(3, 'macro offset U', s3); row(3, 'macro offset V', s3); row(3, 'macro offset Z', v => v - 7); continue; }
+        const once = row(1, 'one facing for every copy?', v => v ? 'yes' : 'no, each copy has its own'), b0 = row(1, once ? 'more than one copy?' : 'unused (copies repeat)', v => once ? (v ? 'yes' : 'no') : v);
+        let per = !once, rep = once ? b0 : 1;
+        if (once) row(1, 'facing', v => v ? 'flipped' : 'as drawn');
+        for (;;) {
+          if (per) row(1, 'facing', v => v ? 'flipped' : 'as drawn');
+          const u = row(3, 'U'), v = row(3, 'V'), z = row(3, 'Z');
+          if (rep && u === 7 && v === 7 && z === 0) { tb.rows[tb.rows.length - 1].cells[2].textContent = '0: with U 7, V 7, the end of the copies'; break; }
+          if (!rep) break;
+        }
+      }
+    }
     let sel = 0x8A40;
     function show(id) {
       sel = id; const r = BY.get(id); if (!r) return;
@@ -287,7 +334,7 @@ button.hoh-b{font-size:13px;padding:4px 10px}
       const names = { 0x8A40: 'Head starts here', 0x8940: 'Heels starts here', 0x8D30: 'the victory room on Freedom, where the game is won' };
       $('hohRoomTitle').textContent = 'Room ' + rid(id) + (names[id] ? ': ' + names[id] : '');
       const DOOR = d => d === 0 ? 'wall' : d === 1 ? 'open' : 'door';
-      $('hohRoomText').innerHTML = WORLDS[r.world][0].toUpperCase() + WORLDS[r.world].slice(1) + ', list ' + r.list + ' entry at ' + src(r.a) + ' (' + ram[r.a] + ' bytes). Shape ' + r.shape + ' (U ' + sh[0] + '-' + sh[2] + ', V ' + sh[1] + '-' + sh[3] + '), colour scheme ' + r.scheme + ', floor ' + (r.floor === 7 ? 'none' : r.floor === 6 ? 'deadly' : 'tile ' + r.floor) + '. Walls: +V ' + DOOR(r.doors[0]) + ', +U ' + DOOR(r.doors[1]) + ', -V ' + DOOR(r.doors[2]) + ', -U ' + DOOR(r.doors[3]) + '.' + (teleIn.has(id) ? ' A teleport leads to ' + TELE.filter(p => p.includes(id)).map(p => roomLink(p[0] === id ? p[1] : p[0])).join(' and ') + '.' : '');
+      $('hohRoomText').innerHTML = WORLDS[r.world][0].toUpperCase() + WORLDS[r.world].slice(1) + ', list ' + r.list + ' entry at ' + src(r.a) + ' (' + ram[r.a] + ' bytes). Shape ' + r.shape + ' (U ' + sh[0] + '-' + sh[2] + ', V ' + sh[1] + '-' + sh[3] + '), colour scheme ' + r.scheme + ', floor ' + (r.floor === 7 ? 'none' : r.floor === 6 ? 'deadly' : 'tile ' + r.floor) + '. Walls: +V ' + DOOR(r.doors[0]) + ', +U ' + DOOR(r.doors[1]) + ', -V ' + DOOR(r.doors[2]) + ', -U ' + DOOR(r.doors[3]) + '.' + (PARTNER.has(id) ? ' Its visited bit, ' + r.bit + ', is also ticked by room ' + roomLink(PARTNER.get(id)) + ' (<a href="discoveries.html#room-count">the room count</a>).' : '') + (teleIn.has(id) ? ' A teleport leads to ' + TELE.filter(p => p.includes(id)).map(p => roomLink(p[0] === id ? p[1] : p[0])).join(' and ') + '.' : '');
       // screen position as uvz_to_xy: X = U - V in steps of 2 pixels, Y = 2Z - U - V
       const S = 2, X = (u, v) => 2 * (u - v), Y = (u, v, z) => 2 * z - u - v;
       const pts = [[sh[0], sh[1]], [sh[2], sh[1]], [sh[2], sh[3]], [sh[0], sh[3]]].map(([u, v]) => [X(u, v), Y(u, v, 0xC0)]);
@@ -304,6 +351,7 @@ button.hoh-b{font-size:13px;padding:4px 10px}
       objs.slice().sort((a, b) => (b.u + b.v) - (a.u + a.v) || b.z - a.z).forEach(o => {
         const [x, y] = P(X(o.u, o.v), Y(o.u, o.v, o.z)); blit(ctx, o.code, x, y, S, o.flip);
       });
+      bits(r);
       const tb = $('hohObjs').tBodies[0]; tb.innerHTML = '';
       objs.forEach(o => {
         const tr = tb.insertRow();
@@ -317,7 +365,9 @@ button.hoh-b{font-size:13px;padding:4px 10px}
     // items and teleports
     SPEC.forEach(s => {
       const tr = $('hohItems').tBodies[0].insertRow(), r = BY.get(s.room);
-      tr.insertCell().textContent = KINDS[s.kind];
+      { const c = tr.insertCell(), sp = L.ram[0x7195 + s.kind] === 0x86 ? 0x2D : L.ram[0x7195 + s.kind];
+        if (sp) { const cv = hohSpriteCanvas(L.ram, sp); cv.setAttribute('aria-label', KINDS[s.kind]); c.append(cv); }
+        c.append(KINDS[s.kind]); }
       tr.insertCell().innerHTML = roomLink(s.room);
       tr.insertCell().textContent = r ? WORLDS[r.world] : '?';
       tr.insertCell().textContent = [s.u, s.v, s.z].join(', ');
