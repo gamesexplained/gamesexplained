@@ -14425,7 +14425,7 @@
   {
    "address": 2298,
    "type": "line",
-   "text": "Reads the voice's pattern from its current byte. $FD to $FF: the next byte is the duration of the notes that follow. $FB: slide down by the next byte; $FC: slide up by it. $FA: the next byte is the instrument, whose pulse width is loaded. Any other byte is a note (0 is a rest, which clears the gate): its frequency comes from $0C91/$0CF1 and the instrument's waveform, envelope and pulse width are written. At the pattern's $FF it moves to the next entry in the order list, where $FF loops back to the start and $FE stops the music. It then sets the note's slide, arpeggio or vibrato from the instrument."
+   "text": "Reads the voice's pattern from its current byte. $FD to $FF: the next byte is the duration of the notes that follow. $FB: slide down by the next byte; $FC: slide up by it. $FA: the next byte is the instrument, whose pulse width is loaded. Any other byte is a note (0 is a rest, which clears the gate): its frequency comes from $0C91/$0CF1 and the instrument's waveform, envelope and pulse width are written. At the pattern's $FF it moves to the next entry in the order list, where $FF loops back to the start and $FE stops the music. It then sets the note's slide, arpeggio or vibrato from the instrument. After a rest the pulse sweep reads its speed ($0E01) with Y still at the place in the pattern, not at the instrument."
   },
   {
    "address": 2674,
@@ -15445,7 +15445,7 @@
   {
    "address": 6905,
    "type": "line",
-   "text": "The game's raster interrupt, four times a frame: $19 counts 3 down to 0 and the next line comes from $9E36. On count 3 it reads the joystick (read_input, $1BA4) and, unless paused, counts the frame ($3F), animates the ship's top layer ($1E51) and, outside the bonus game, scrolls the world ($2055, $20AF), checks the ship's collisions ($1F12) and steps the worker graphics ($1EB7); then it sets the fine scroll in $D016 and $D011. On count 0 it puts the eight sprites into the lower panel ($1D8E); on 1 it moves the workers ($27A5), runs the sprites of play ($3FAD, $1BFB) and the sound (music, or the sound effects at $4E15); on 2 the upper panel ($1BE4)."
+   "text": "The game's raster interrupt, four times a frame: $19 counts 3 down to 0 and the next line comes from $9E36. On count 3 it reads the joystick (read_input, $1BA4) and, unless paused, counts the frame ($3F), animates the ship's top layer ($1E51) and, unless a level is ending or starting ($3BB8), scrolls the world ($2055, $20AF), checks the ship's collisions ($1F12) and steps the worker graphics ($1EB7); then it sets the fine scroll in $D016 and $D011. On count 0 it puts the eight sprites into the lower panel ($1D8E); on 1 it moves the ship's shots ($27A5), runs the sprites of play ($3FAD, $1BFB) and the sound (music, or the sound effects at $4E15); on 2 the upper panel ($1BE4)."
   },
   {
    "address": 7076,
@@ -15615,12 +15615,12 @@
   {
    "address": 8277,
    "type": "line",
-   "text": "Moves the fine scroll ($22A3 X, $22A4 Y) by the ship's speed for this step: the engine ($0D) and the step ($0A) pick a speed from $22B1, and the direction ($229F) picks the sign ($9EA5, $9EAD)."
+   "text": "Moves the fine scroll ($22A3 X, $22A4 Y) by the ship's speed for this step: the speed ($0D) and the step ($0A) pick a number of pixels from $22B1, and the direction ($229F) picks the sign ($9EA5, $9EAD)."
   },
   {
    "address": 8367,
    "type": "line",
-   "text": "Every fourth frame (the coarse step, $0A) moves the world: unless the level is over, scrolls the map into the hidden screen ($22C6, $22FE); then, unless the ship is stopped, steers it ($226F)."
+   "text": "Every fourth frame (the coarse step, $0A) moves the world: unless the ship is exploding or the level is won, reads the stick ($22C6) and turns the ship ($22FE); then moves it ($20E6) and swaps the two screens ($226F). The main loop draws the hidden one meanwhile (render, $95A5)."
   },
   {
    "address": 8422,
@@ -15795,7 +15795,7 @@
   {
    "address": 9277,
    "type": "line",
-   "text": "The starfield behind the play area, every frame from the interrupt (and from the title through $1900). Clears the four star characters 3 to 6 ($7818-$7837), draws their pixels for the fine scroll (stars_pixels, $252D), then on each coarse step (or every fourth frame while the play is frozen, $3BB8) stamps the star characters into the ten star cells of each page of the hidden screen ($9A1D; $7000 or $7400) wherever the cell is empty, in one of two patterns ($9A09, $9A13) that alternate while frozen. In the screen at $7000 it also wipes the last twinkle (character 7) and puts a new one at a random empty cell (SID voice 3's noise, $D41B), through the pointer at $31."
+   "text": "The starfield behind the play area, every frame from the interrupt (and from the title through $1900). Clears the four star characters 3 to 6 ($7818-$7837), draws their pixels for the fine scroll (stars_pixels, $252D), then on each coarse step (or every fourth frame while the play is frozen, $3BB8) stamps the star characters into the ten star cells of each page of the screen being shown ($9A1D; $7000 or $7400) wherever the cell is empty, in one of two patterns ($9A09, $9A13) that alternate while frozen. In the screen at $7000 it also wipes the last twinkle (character 7) and puts a new one at a random empty cell (SID voice 3's noise, $D41B), through the pointer at $31."
   },
   {
    "address": 9517,
@@ -15905,7 +15905,7 @@
   {
    "address": 10331,
    "type": "line",
-   "text": "Moves shot Y one step along its heading ($9B0F, signed by $9B17) and checks the two cells it covers in the screen being drawn (offsets 1 and $9AEF or $9AF7 by heading). A character from $11 to $BF stops it: the cell, its character ($2C3F) and the ship's position are kept for shot_hit ($29C7) and the slot is freed. Otherwise it draws the shot's characters ($9AFF, $9B07) into the empty cells. A shot older than its heading's range ($9B1F) is freed."
+   "text": "Moves shot Y one step along its heading ($9B0F, signed by $9B17) and checks the two cells it covers in the screen being shown (offsets 1 and $9AEF by heading) and the one between them ($9AF7). A character from $11 to $BF stops it: the cell, its character ($2C3F) and the ship's position are kept for shot_hit ($29C7) and the slot is freed. Otherwise it draws the shot's characters ($9AFF, $9B07) into the empty cells. A shot older than its heading's range ($9B1F) is freed."
   },
   {
    "address": 10670,
@@ -16010,7 +16010,7 @@
   {
    "address": 11165,
    "type": "line",
-   "text": "On the bonus game, a shot near one of the eight workers ($9D30 X, $9D38 Y, within 3) marks it hit ($2C2D), scores 250, and shows the workers left on the lower panel ($34AA, text through $3D2C). When all eight are hit the round is won ($3BB6) and voice 1 is cut off (effect $16 on $4DA0)."
+   "text": "On the bonus game, a shot near one of the eight workers ($9D30 X, $9D38 Y, within 3) marks it hit ($2C2D), scores 250, and shows the workers left on the lower panel ($34AA, text through $3D2C). When all eight are hit the round is won ($3BB6) and voice 1 is cut off (effect $16 on $4DA0). Drawing the digit leaves X at 8 times the workers left plus 8, and the loops that call shot_hit ($3141, $35BB) count in X: they go on from there, over the bytes after their tables."
   },
   {
    "address": 11258,
@@ -16095,7 +16095,7 @@
   {
    "address": 11331,
    "type": "line",
-   "text": "Moves the level's workers, from the play loop when the interrupt has finished a step ($14). For each worker ($9D12 down to 0): on the bonus game, a hit worker is skipped and each waits out its own delay ($9D18). A cell of type $10 or more moves as one character (type + 10, or the bonus game's character, $2F52), launching spores (cell_spores, $2F86) and drawing itself (map_put, $36EF). A builder (type below $10) moves every third call (type 4 every sixth) and lays a brick of its type ($9F71) as it goes (map_brick, $370B); now and then (random against $9CBC by star system and $9CA6 by level type, one at a time, while the screen shows it) the level's own builder lays a switch ($B7) instead, with its sound. Each worker turns by its turn amounts ($9D48) at its speeds ($9D40), and a builder bounces off the map's edges (worker_bounce, $36AA). Then the level's special movements (workers_home, workers_flash) and the bonus game's colours ($2F28)."
+   "text": "Moves the level's workers, from the play loop when the interrupt has finished a step ($14). For each worker ($9D12 down to 0): on the bonus game, a hit worker is skipped and each waits out its own delay ($9D18). A cell of type $10 or more moves as one character (type + 10, or the bonus game's character, $2F52), launching spores (cell_spores, $2F86) and drawing itself (map_put, $36EF). A builder (type below $10) moves every third call (type 4 every sixth) and lays a brick of its type ($9F71) as it goes (map_brick, $370B); now and then (random against $9CBC by star system and $9CA6 by level type, one at a time, while the screen shows it) the level's own builder lays a switch ($B7) instead, with its sound. Each worker turns by its turn amounts ($9D48: the low three bits, and the high nybble plus one when bit 3 is set, since the shift leaves that bit in the carry) at its speeds ($9D40), and a builder bounces off the map's edges (worker_bounce, $36AA). Then the level's special movements (workers_home, workers_flash) and the bonus game's colours ($2F28)."
   },
   {
    "address": 11739,
@@ -16105,7 +16105,7 @@
   {
    "address": 11747,
    "type": "line",
-   "text": "Every $9D14 frames: on a level with flag bit 2 the cells (type $10 or more) turn one step towards the ship (worker_aim, $3212); on one with flag bit 4 their speed byte ($9D40) swings between the two values in $9D10's nybbles."
+   "text": "Every $9D14 + 1 steps of the world: on a level with flag bit 2 each cell (type $10 or more) that does not point at the ship (worker_aim, $3212) turns one direction anticlockwise, whichever way is shorter; on one with flag bit 4 their speed byte ($9D40) swings between the two values in $9D10's nybbles."
   },
   {
    "address": 11905,
@@ -16190,7 +16190,7 @@
   {
    "address": 12166,
    "type": "line",
-   "text": "A cell launches a spore when its delay runs out ($2FEE, reloaded from $2FF6 by type): in a free one of the eight spore slots ($9B73) it puts the cell's position ($9B83, $9B8B), the character $19, a speed of 2 and a direction, towards the ship for a cell of type $13 (worker_aim) and random for the others. No spores while $313B is set."
+   "text": "A cell launches a spore when its delay runs out ($2FEE, reloaded from $2FF6 by type): in a free one of the eight spore slots ($9B73) it puts the cell's position ($9B83, $9B8B), the character $19, an age of 2 and a direction, towards the ship for a cell of type $13 (worker_aim) and random for the others. No spores while $313B is set."
   },
   {
    "address": 12270,
@@ -16225,7 +16225,7 @@
   {
    "address": 12378,
    "type": "line",
-   "text": "Once a step ($2B): checks the eight gates ($9B53), the 3 by 3 blocks of $B7-$BF the level's builder lays. A gate whose centre is no longer in the map ($BB, or a spore character $11-$19 over it) is dropped. A live one, when its delay ($9B6B) runs out and no ship's glow blocks it on a flag-bit-5 level, sends out a flying cell of character $BB from its centre into a free slot of $9B73: on level type 4 in the slot's own direction, on type 2 aimed at the ship (worker_aim), otherwise at random; the delay reloads from $9CB1 by level type."
+   "text": "Once a step ($2B): checks the eight gates ($9B53), the 3 by 3 blocks of $B7-$BF the level's builder lays. A gate whose centre is no longer in the map ($BB, or a spore character $11-$19 over it) is dropped. A live one, when its delay ($9B6B) runs out and no ship's glow blocks it on a flag-bit-5 level, sends out a flying cell of character $BB from its centre into a free slot of $9B73: on level type 4 one into every free slot at once, each in the slot's own direction, on type 2 aimed at the ship (worker_aim), otherwise at random; the delay reloads from $9CB1 by level type."
   },
   {
    "address": 12600,
@@ -16250,7 +16250,7 @@
   {
    "address": 12604,
    "type": "line",
-   "text": "Once a step ($2C): for each of the eight flying cells ($9B73): runs shot_hit first, then on level types 5 and 6 turns it towards the ship every 1 or 3 steps ($9BA3), moves it one cell along its direction ($9B93) with the wrap at 128 by 64, and drops it once it leaves the screen. On the screen it keeps the map's character under it ($9B7B); after its first steps ($9B9B) a character from $1A to $F5 there stops it."
+   "text": "Once a step ($2C): for each of the eight flying cells ($9B73): runs shot_hit first, then on level types 5 and 6 turns one that does not point at the ship one direction clockwise, every 2 or 4 steps ($9BA3), moves it one cell along its direction ($9B93) with the wrap at 128 by 64, and drops it once it leaves the screen. On the screen it keeps the map's character under it ($9B7B); after its first steps ($9B9B) a character from $1A to $F5 there stops it. A worker hit on the bonus game changes X in the middle of the loop (bonus_hit, $2B9D), which then runs down from as much as 64 in place of 7."
   },
   {
    "address": 12775,
@@ -16420,7 +16420,7 @@
   {
    "address": 13750,
    "type": "line",
-   "text": "Once a step ($2E): moves every worker one cell along its direction ($9D28 through $9EA5, $9EAD, wrapping at 128 by 64), keeps the map's character under it ($9C65), runs shot_hit, records the trails on a flag-bit-7 level, then draws each worker as character $19 (a white worker cell) and each flying cell with its character ($9BAB). On the bonus game, hit workers and those still waiting are left out."
+   "text": "Once a step ($2E): moves every worker one cell along its direction ($9D28 through $9EA5, $9EAD, wrapping at 128 by 64), keeps the map's character under it ($9C65), runs shot_hit, records the trails on a flag-bit-7 level, then draws each worker as character $19 (a white worker cell) and each flying cell with its character ($9BAB). On the bonus game, hit workers and those still waiting are left out. A worker hit on the bonus game changes X in the middle of the first loop (bonus_hit, $2B9D), which then runs down from as much as 64 in place of 7."
   },
   {
    "address": 13893,
@@ -16535,12 +16535,12 @@
   {
    "address": 15423,
    "type": "line",
-   "text": "Waits for fire to be pressed and let go, keeping the starcells and radar going meanwhile (frame_wait, $3C61). Q held meanwhile goes back to the cold start."
+   "text": "Waits for fire to be let go and then pressed, keeping the starcells and radar going meanwhile (frame_wait, $3C61). Q held meanwhile goes back to the cold start."
   },
   {
    "address": 15457,
    "type": "line",
-   "text": "Once a frame ($65, cleared by the interrupt every fourth call): runs the starcells and radar (and on the bonus game its colours) while the play loop is held, as when waiting for fire."
+   "text": "Once every four frames ($65, which the interrupt clears): runs the starcells and radar (and on the bonus game its colours) while the play loop is held, as when waiting for fire."
   },
   {
    "address": 15481,
@@ -16665,12 +16665,12 @@
   {
    "address": 16087,
    "type": "line",
-   "text": "Once a step ($20): a brick a shot broke ($3FAA) starts crumbling, with its sound, in the next of eight slots ($3FAB): its world position ($9DAA, $9DB2), frame 0 ($9DBA) and live flag ($9DC2); a slot still busy finishes its brick at once. Then every live slot steps (crumble_step, $3F3F)."
+   "text": "Once a step ($20): a brick a shot broke ($3FAA) starts crumbling, with its sound, in the next of eight slots ($3FAB): its world position ($9DAA, $9DB2), frame 0 ($9DBA) and live flag ($9DC2); a slot still busy finishes its brick at once. Then every live slot steps (crumble_step, $3F3F). Finishing a busy slot's brick leaves X at $FF, so the new brick's place would go 255 bytes past the tables; it takes eight broken bricks within seven steps to get there."
   },
   {
    "address": 16191,
    "type": "line",
-   "text": "Draws the next of the crumble's five frames: the 3 by 3 block in the map gets nine consecutive characters from $9D9B's entry for the frame, in $9DA1's order. After the last frame the block is cleared to 0: the brick is gone, and the workers can lay it again."
+   "text": "Draws the next of the crumble's six frames: the 3 by 3 block in the map gets nine consecutive characters from $9D9B's entry for the frame, in $9DA1's order. After the last frame the block is cleared to 0: the brick is gone, and the workers can lay it again."
   },
   {
    "address": 16298,
@@ -17330,7 +17330,7 @@
   {
    "address": 32814,
    "type": "line",
-   "text": "Shows message $38 in the box at the screen's middle, in the screen being drawn ($03): clears the box first ($8414), and for message 0 does no more. Messages 10, 13 and 14 and those below 8 also stop the effects, cut voices 1 and 2 off (effect $16) and play effect $17 on voice 3. The first line is the pilot's name ($828C, PILOT ONE or PILOT TWO by $48); the next three come from $8233 (four text offsets a message, $FF for none, into the lines at $82A2), framed by rows of $51, $4D and $50. Message 9 also names the star system's new enemy on its last line ($827C by $3A) and draws its picture ($8617)."
+   "text": "Shows message $38 in the box at the screen's middle, in the screen being shown ($03): sets all of colour RAM first ($8414). Message 0 draws no box: it quiets the effects as below and keeps the engine and the respray chosen for the player ($9137, $9139). Messages 10, 13 and 14 and those below 8 also stop the effects, cut voices 1 and 2 off (effect $16) and play effect $17 on voice 3. The first line is the pilot's name ($828C, PILOT ONE or PILOT TWO by $48); the next three come from $8233 (four text offsets a message, $FF for none, into the lines at $82A2), framed by rows of $51, $4D and $50. Message 9 also names the star system's new enemy on its last line ($827C by $3A) and draws the system's number ($8617)."
   },
   {
    "address": 33331,
@@ -17565,7 +17565,7 @@
   {
    "address": 34665,
    "type": "line",
-   "text": "The player picks the next level. In the bonus case the star system goes up by one ($3A), its map is copied from $8A42 + 16 x system, the subgame prompt shows, and the bonus round starts from node 6 when fire is let go. Otherwise the current node blinks (character $4F, 10 frames in 20) and the stick, pushed diagonally, moves the choice along the map's links ($897D up-left, $898A up-right, $8997 down-right, $89A4 down-left; only to a node with bit 5), with a sound. On an uncleared node the prompt asks for fire; fire there makes it the next level: $3D = $89E1 (the system's first level) + the node's low nybble. A cleared node is just passed through."
+   "text": "The player picks the next level. In the bonus case the star system goes up by one ($3A), its map is copied from $8A42 + 16 x system, the subgame prompt shows, and the bonus round starts from node 6 when fire is pressed. Otherwise the current node blinks (character $4F, 10 frames in 20) and the stick, pushed diagonally, moves the choice along the map's links ($897D up-left, $898A up-right, $8997 down-right, $89A4 down-left; only to a node with bit 5), with a sound. On an uncleared node the prompt asks for fire; fire there makes it the next level: $3D = $89E1 (the system's first level) + the node's low nybble. A cleared node is just passed through."
   },
   {
    "address": 35071,
@@ -17770,7 +17770,7 @@
   {
    "address": 36541,
    "type": "line",
-   "text": "Shows the high-score table: $D018 = $CE, colour 11 and the table's band colours ($8FDE), drawn ($8016) once fire is up and 159 frames have passed."
+   "text": "Shows the high-score table: $D018 = $CE, colour 11 and the table's band colours ($8FDE), drawn ($8016) once the frame count reaches 159. Fire leaves before that, with nothing drawn."
   },
   {
    "address": 36582,
@@ -18060,7 +18060,7 @@
   {
    "address": 38271,
    "type": "line",
-   "text": "Clears the menu's rows 2 to 4 in the screen being drawn."
+   "text": "Clears the menu's rows 2 to 4 in the screen being shown."
   },
   {
    "address": 38309,

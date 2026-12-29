@@ -1,13 +1,17 @@
 # Way of the Exploding Fist — TODO
 
-Current tier: **Silver** (2 October 2026). Coverage 100 % of 56,996
+Current tier: **Platinum** (23 December 2026): the Play tab is the whole
+game, held in step with the game's own code (`test_play.js`). Silver from
+2 October 2026. Coverage 100 % of 56,996
 tracked bytes; every feature in `features.md` confirmed, traced or open
 with its search described; the minisite built and checked in a browser;
 copy `agent-draft`.
 
-## For Gold
+## For Diamond
 
-A human curates the How it works page section by section (`kit/START.md`):
+Diamond is Platinum and Gold together.
+
+A human curates the pages section by section (`kit/START.md`):
 cut what is dull, expand what is interesting, rewrite what reads as
 agent-written, and set `copy` in `game.json` honestly.
 
@@ -34,16 +38,19 @@ cite code nothing calls (the clearing loop at `$12ED`).
 - Why `blow_reaction` tests CIA 2's timer A (`$2CAE`).
 - Whether a gap of exactly `$15` lines between the fighters makes a
   sprite row a frame late (`$32EA`, `$32FD`).
-- What the sprite images at `$D200`-`$D3BF` and `$E5C0`-`$E63F` are for;
-  nothing found points at them.
-- Keyboard controls were traced, not typed live.
+- Who drew the board-breaking scene (`$4D`, `$4E`, `$D200`-`$D3BF`) out of
+  the game, and when: only its makers can say.
+- What plan 8's store into the first fighter's slot (`$2646`) looks like in
+  the demonstration.
+- The crash when CIA 2's timer A runs as a blow lands (`$2CAE`) has been
+  shown only with the timer started by hand, so it is on no page.
+- Whether the shouts on the Play tab sound right to someone who knows the
+  C64's: their timing was measured, and nobody has listened.
+- The game has no `media.json`, which the kit asks of a Silver since the
+  October run: `orientation.md` lists the disk's files, and leaves `game`,
+  `loader`, `m.spchtbl` and `m.tsound` unread.
 
 ## Article ideas
 
-- A Play tab: the fight loop is small enough to port, and the computer
-  opponent's tables are all read.
-- Shape frames `$4D` and `$4E`: a standing figure built from sprite
-  pointers `$40`-`$47` and `$4F` under the I/O chips, which no animation
-  list uses. Graphics left in the game and never shown, for Discoveries.
-- The bull round as a stepper: the bull's distance frame by frame, with
-  the one window where move 7 lands.
+- A tactics table for every blow and distance, from `port/test/tactics.js`:
+  two of the eleven were tried in full.

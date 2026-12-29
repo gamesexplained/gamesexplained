@@ -33,7 +33,7 @@ const memory = new Uint8Array(65536);
 for (const {a, b} of listing.records) {
   if (b) memory.set(b, a);
 }
-const html = readFileSync(__dirname + '/index.html', 'utf8');
+const html = readFileSync(__dirname + '/how-it-works.html', 'utf8');
 const source = html.match(/\/\/ dd-sid-driver\n([\s\S]+?)\/\/ end dd-sid-driver/)[1];
 const createDriver = vm.runInNewContext(source + '\ncreateDoubleDragonDriver');
 const program = memory.slice(0x0344, 0x1518);

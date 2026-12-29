@@ -206,7 +206,7 @@ KERNAL is out and the game owns the vectors: NMI `$2FF2`, RESET `$1990`
   then lands on a defender's back; the back kick `$0F` and back sweep `$10`
   land on the front of a defender standing behind the attacker. Every
   blow has both profiles, with about as many hittable frames in each
-  (e.g. `$0C` 29 facing, 31 same way). The port in `reference/fist-page.js`
+  (e.g. `$0C` 29 facing, 31 same way). The port in `port/page/rules.js`
   matches `$2B8E` in 262,196 cases (every blow, defender frame `$00`-`$3A`,
   distance -40 to 60, both relative facings, attacker facing either way).
 - **Hit reaction by side** (`$2CA8`): a blow on the defender's front gives
@@ -216,7 +216,13 @@ KERNAL is out and the game owns the vectors: NMI `$2FF2`, RESET `$1990`
   The automatic block needs the blow to come at the front: `$2D00` accepts
   a forward blow between fighters facing each other or a backward blow
   between fighters facing the same way, and `$2AF2` leaves out the sweeps
-  `$0A` and `$10`.
+  `$0A` and `$10`. The distance it wants for a backward blow (3 to `$1F`)
+  is taken towards the attacker's front, where the blow does not go: of
+  the 864 combinations of pose, distance and facing at which the back kick
+  lands, `$2D00` accepts none, and of 1,512 for the back sweep, 10. The
+  computer asks the same routine (`$2363`), so it answers neither, and
+  its plans for them (`$2788`: `$0F` 4, `$10` 7) start only on a kick that
+  cannot reach it (`test_stage.js`).
 - **Points** (`$12A5`, hundreds, halved for a half point): moves 6, 7,
   `$0D`, `$0F`, `$10` 800; `$0A` 400; `$0B`, `$0C` 200; `$0E`, `$11` 1000;
   `$18` 600. *Live*: a whole point with `$0C` scored 200. The score lives
@@ -257,7 +263,7 @@ KERNAL is out and the game owns the vectors: NMI `$2FF2`, RESET `$1990`
   non-zero values (checked by computing the cycle); `$99` is stepped every
   frame (`$1AFF`).
 - **How the computer answers a blow** (`$237D`, ported in
-  `reference/fist-page.js` and matched against the game's code for every
+  `port/page/rules.js` and matched against the game's code for every
   level, blow and all 255 random states): `random AND $9C`; bit 7
   counter-attacks (`$24B1`), bits 4-6 block with `$118F`, a low nibble of 0
   takes move 9 or `$0B` on a second number, anything else starts the plan
@@ -358,6 +364,100 @@ KERNAL is out and the game owns the vectors: NMI `$2FF2`, RESET `$1990`
 - Never reached: `$3754`, `$379A`, the speech entries for samples 4-7
   (`$3170`-`$3185`), the routine at `$12ED` and `JMP $1AED` at `$115A`.
 
+## Findings of 26 December 2026
+
+- **The flying kick is tested twice.** Its list has the strike frame `$0A`
+  in two steps (4 ticks, then 1), the only blow with more than one. Each
+  step's start is a test (`$88,X`), the second 4 units farther on, and
+  `$6E,X` keeps the last that lands. Begun 12 or 16-18 units from a
+  standing opponent it is a whole point, at 13-15 a half
+  (`test_stage.js`, every distance from 2 to 32).
+- **Turning round.** Back and fire held for 7 passes or fewer: the turn
+  `$12` is played back. 8 to 27: the spinning kick `$11` is entered and
+  reversed, and `$2AA8` turns the fighter at its end. 28 or more:
+  it is held, and `$15` brings him back facing as before
+  (`test_stage.js`).
+- **Two plain tactics** (`port/test/tactics.js`, 1,000 exchanges a rank,
+  Novice to 10th Dan, exchanges won in a hundred). The low kick thrown
+  from 6 units or nearer: 86 82 71 76 77 66 97 96 78 86 95. The back kick
+  from 12 or nearer, the back turned: 96 78 59 65 63 52 95 48 63 69 90. In
+  the low kick's wins over the 6th, 7th and 10th Dans the computer was in
+  the flying kick 930 times in 967, 695 in 960 and 755 in 946.
+- **The tie-break's mistake is met in ordinary bouts.** `$2169` and
+  `$216E` use the white fighter's last grade (`$6E`) for both. Of 420
+  one-player bouts of random play that ran out of time, 50 were level on
+  halves and 6 of those were judged on points that were wrong. Three are
+  on Discoveries.
+- **Pictures the game never shows.** Frames `$4D` and `$4E` (pointers
+  `$40`-`$47`, `$4F`) are a karateka with the right hand raised and with
+  the blow struck; `$D200` is a plank, `$D2C0`/`$D300` the plank cracking
+  with splinters, `$D340`/`$D380` and `$D240`/`$D280` its two halves. That
+  this was a board-breaking scene is a reading of the pictures. None of
+  these pointers was on the screen in 9,000 frames of games with bulls,
+  and nothing found in the code produces them. Frames `$43`, `$47`,
+  `$49`-`$4B` (the bull) are in no animation either, and `$E5C0` is a
+  piece of its back.
+- **The pieces.** The fighters' 59 frames fill 305 of 531 slots with 254
+  cells; 25 cells are in more than one frame.
+- **A bout's length.** On the page's clock, which keeps the C64's pace
+  (`test_play.js`), three bouts of random play lasted 33.2, 32.8 and 45.2
+  seconds from 30 to 0, bows and falls included; eight between two
+  computers at 4th Dan, 38.8 to 53.4.
+- **Why the low kick does worse against the 8th and 9th Dans:** their wait
+  before attacking (`$27C1`: 7 and `$0F`, against `$7F` at the 6th and
+  `$3F` at the 10th). With the 8th's set to `$7F` it wins 96 in a hundred
+  instead of 78 (600 exchanges).
+- **A crouch** (frame `$0C`) can be hit only by 7, `$0A`, `$0B` and `$10`
+  from the front.
+- **The computer's shortcuts:** it writes the move it wants (`$63`), blocks
+  included, and turns the fighter itself when the turn is drawn (`$23BD`
+  on), in 8 passes against 14 on the stick.
+- **The bull** cannot touch a fighter in the frames of a somersault
+  (`$142F`); one forwards, begun with the bull 30 to 60 units off, lets it
+  pass for 500 points.
+- **`$2000`-`$2001`** hold `$58` and `$46`, the judge's X for backdrops 2
+  and 3 (the disk's `m.prog`). The listing had them as an undefined gap
+  until this day, so the Play tab, started from the listing, showed no fan
+  there.
+
+## The Play tab's port
+
+`play.html` is the game written again in JavaScript, 203 functions on the
+game's own memory (`port/src`), with none of the game's code on the page.
+
+- **In step with the game.** `port/test/lockstep.js` runs it beside the
+  game's code on the kit's C64 from `$1AED`: at every pass of the exchange
+  loop (`$1AA3`) all of RAM but the stack page, colour RAM and the
+  registers written to the video chip and the SID are the same. Fourteen
+  kinds of session: the demonstration, one and two players on sticks and
+  on the keyboard, a winner through the ranks, a loser, the bull felled
+  and not, bouts out of time and level, fighters at every height, names
+  typed, ranks past 10th dan, the computer at every level.
+- **What the sessions reach:** 5,186 of the listing's 5,367 instructions.
+  The rest are code nothing calls (`$12ED`, `$1990`, `$251E`, `$3170`,
+  `$3754`, `$379A`), the trap on CIA 2's timer A (`$2CB3`), and rare cases
+  held one routine at a time on 3,000 random states each
+  (`port/test/routines.js`): a score going round past 999999, every place
+  in the high-score table, a voice that stops.
+- **The start** needs the speech periods back at `$C700`-`$C8FF`, where the
+  disk's `m.prerun` loads them (512 of 512 bytes equal to `$0200`-`$03FF` in
+  the listing): the listing's memory is a moment of play, in which the
+  sprite buffers have overwritten them, and started without them the game
+  copies the buffers over its speech table.
+- **The pace.** Each routine costs its cycles on the game
+  (`port/scripts/time-routines.js`). In the demonstration's first 6,000
+  frames the page made 5,433 passes and the C64 5,442.
+- **The picture.** Of 305 frames of the demonstration on which both held
+  the same poses, 296 were the same in every pixel below the panel, and
+  the other nine differed on two lines at most, where a sprite is moved a
+  few cycles apart.
+- **The shouts.** Over 900 frames the volume was switched 10,124 times on
+  the C64, 599.0 cycles apart on average, and 10,128 times on the page,
+  599.2 apart.
+- **The filter** of songs 2, 3 and 4 follows voice 3's envelope (`$D41C`,
+  source 3 of instruments 24, 18 and 21); no instrument uses the
+  oscillator, source 4.
+
 ## The listing's error rate
 
 - **Sample 1** (31 October 2026): seed 20261031, drawn from the 884
@@ -436,27 +536,20 @@ KERNAL is out and the game owns the vectors: NMI `$2FF2`, RESET `$1990`
 
 ## Checks behind the pages
 
-How the pages' widgets, pictures and sounds were checked against the game, and which emulator showed what the pages describe. The pages themselves say only what the reader is looking at.
-
-### discoveries.html
-
-- According to secondary sources (see the Overview), some early C64 versions lacked the bull; this one has it, and it was played through in the emulator.
-- Below: the emulator, after felling the bull at a distance of 26.
-- In the emulator, holding down and adding forward when the bull was 28 units away felled it at 26.
-- In the emulator, with the timer started by hand before a blow, the screen filled with garbage and the processor ended up executing the speech table at `$0201`.
-- A pass usually takes one frame, but measured in the emulator a unit took 50 to 66 frames, so a bout lasts 30 to 40 real seconds.
-
-### graphics.html
-
-- The end of a two-player game, captured in the emulator.
-- The cassette's own bytes, recorded in VICE with the picture up and drawn as the video chip draws them, with the border as the loader painted it in that one frame.
-- One frame of a two-player bout, drawn from memory and the recorded writes to the video chip with the site's renderer: all 104,448 pixels match the emulator's own picture of the same frame.
-
-### index.html
-
-- The start of a one-player bout at Novice, captured in an emulator.
-
-### music.html
-
-- The game's own driver (`$09A5`) running on the kit's 6502 simulator in this page, over the music bytes as the game loads them.
-- Each sample byte is one half of a wave: the volume stays where it is for 9 cycles per unit of the table entry the byte picks, plus about 108 for the interrupt itself (measured in the emulator), then flips.
+- **The demonstrations** on How it works, Controls, Discoveries, and
+  Graphics run the Play tab's port (`port/src`, `port/page/runtime.js`) on
+  a stage (`port/page/stage.js`) that leaves out the bow, holds the clock
+  and puts the fighters where the page wants them. `test_stage.js` checks
+  the stage, and the tables and pictures drawn from `port/page/rules.js`,
+  against the port. `pages-browser.js` drives all five tabs in Chromium,
+  wide and on a phone.
+- **The bull** was played through in the emulator: holding down and adding
+  forward with the bull 28 units away felled it at 26.
+- **The loading picture** and the loader's shout: `test_loading_picture.js`,
+  `test_loading_shout.js`.
+- **The tunes** (Music and speech): the game's own driver (`$09A5`) on the
+  kit's 6502 simulator in the page, over the music's bytes as loaded.
+- **The shouts:** the volume stays where it is for 9 cycles per unit of the
+  period, plus about 108 for the interrupt (measured in the emulator).
+- **The tuning demonstration** plays a phrase of its own on plain waves, at
+  the frequencies the table gives with each clock.

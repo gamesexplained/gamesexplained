@@ -12,7 +12,7 @@ const { CPU } = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
 const g = game(__dirname), page = process.argv[2] ? path.resolve(process.argv[2]) : 'controls.html';
 g.lib('cpu6502');
 const { makeKeys } = g.run(page, 'gx-keys', 'makeKeys');
-const base = g.listing().ram.slice();
+const base = g.listing('parts/game/listing.json').ram.slice();
 const K = makeKeys(base);
 const UP = 1, DOWN = 2, LEFT = 4, RIGHT = 8, FIRE = 16;
 const SPACE = [7, 4], KEY1 = [7, 0], ARROW = [7, 1], CTRL = [7, 2], KEY2 = [7, 3], F1 = [0, 4], F3 = [0, 5], F7 = [0, 3];

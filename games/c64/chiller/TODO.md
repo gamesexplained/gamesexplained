@@ -65,8 +65,9 @@ Next: Review Painted scenery against the original collision surfaces before exte
   had written to, saved with the program (copies of one pattern with
   scattered bit flips; `facts.md`). Not provable from the image alone.
 - Which screen `$4B00`-`$4DFF` (a 40-column colour map matching none of
-  the ten) and the unused tile set at `$4E00`-`$50FD` belonged to.
-- Why `$4A90`-`$4AEA`, a 90-step path that drifts upward, was left unused.
+  the ten) and the unused tile set at `$4E00`-`$50FD` belonged to, and why
+  the spare route `$4A90`-`$4AEA` was left unused. All three are drawn on
+  Discoveries, "Leftovers".
 - Whether `(ANTISOFT)` is the cracking group ASI (Antisoft Inc.) named on
   CSDb: the CSDb release and group pages need reading
   (<https://csdb.dk/release/?id=91658>).
@@ -101,3 +102,8 @@ Next: Review Painted scenery against the original collision surfaces before exte
 
 - A new section awaits the steward's pass: the cassette's loading picture, with the
   loader's border stripes, on the Graphics tab (section 03).
+
+The reader review of 21 December 2026 is settled: every point it raised
+was fixed on the pages, with the evidence in `facts.md` (pass rate and
+jump cost, ledge wear, the LEVEL counter, enemy starts in the border, the
+spare route, the shot's direction table, the re-release's tuning).

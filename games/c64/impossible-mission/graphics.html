@@ -6,8 +6,14 @@
 <link rel="stylesheet" href="reference/impossible-mission-page.css">
 <style>
 .im-stage{display:block;width:100%;height:auto;image-rendering:pixelated;background:#000;border-radius:4px}
-.im-pick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
-.im-pick button{font-size:12.5px;padding:5px 10px}
+.im-cast{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.im-cast[data-own-look] button{padding:0;border:2px solid var(--line);border-radius:6px;background:var(--surface-2);color:var(--ink);cursor:pointer;overflow:hidden;font-size:13px;min-width:0}
+.im-cast[data-own-look] button[aria-pressed="true"]{border-color:var(--accent)}
+.im-cast[data-own-look] button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.im-cast canvas{display:block;width:100%;height:112px;object-fit:cover;image-rendering:pixelated}
+.im-cast [data-k=code] canvas{object-fit:contain;background:#75cec8}
+.im-cast span{display:block;padding:6px 8px}
+@media (max-width:640px){.im-cast{grid-template-columns:repeat(2,minmax(0,1fr))}.im-cast canvas{height:84px}}
 .im-sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px;margin-top:6px}
 .im-sheet figure{margin:0;text-align:center;font-family:var(--fm);font-size:11.5px;color:var(--ink-mute);line-height:1.35}
 .im-sheet canvas{width:100%;height:auto;image-rendering:pixelated;display:block;border-radius:3px}
@@ -18,16 +24,16 @@ table.d td.n{font-family:var(--fm);font-size:13px;white-space:nowrap}
 <header class="hero">
   <p class="eyebrow">Commodore 64 · 1984 · Epyx</p>
   <h1>Impossible Mission</h1>
-  <p class="sub">Every sprite the game shows, drawn from its own bytes and moved at its own speed: the agent's 28 frames, the robots, the zap, the lift and the screens the pocket computer and the terminals put up.</p>
+  <p class="sub">The agent, the robots, the zap, the ball, and the lift, all moving at once from the game's own bytes, and the screen that players stared at while the disk loaded.</p>
 </header>
 <main class="wrap">
 
 <section id="cast">
   <p class="fig">01 · Everything that moves</p>
-  <h2 class="t">The agent runs, somersaults and dies in 28 frames of three sprites</h2>
-  <p class="lede">Pick one. Each plays at the game's own speed on a PAL machine, from the game's own tables, in the colours of the room chosen below.</p>
+  <h2 class="t">Everything that moves, all at once</h2>
+  <p class="lede">The whole cast at the game's own speed. Press one to see it large.</p>
   <div class="plate">
-    <div class="im-pick" id="who"></div>
+    <div class="im-cast" id="who" data-own-look></div>
     <div class="ctl" id="opts">
       <label id="roomwrap">Room <select id="room"></select></label>
       <label id="facewrap"><input type="checkbox" id="face"> facing right</label>
@@ -79,6 +85,19 @@ table.d td.n{font-family:var(--fm);font-size:13px;white-space:nowrap}
   </table>
   <p>In the shaft view the raster interrupt runs twice a frame. At line <code>$AA</code>, where the panel begins, it sets the panel's background and multicolours and character set <code>$5800</code>; at line <code>$FF</code> it puts back the shaft's colours and set <code>$4800</code> for the next frame (<code>$82F4</code>). A room fills the whole screen, so there the interrupt runs once a frame and never changes the set. The first eighteen glyphs of the room set are left blank in the program and filled while it runs: with the code rooms' big screen, or with the picture of what a search has found.</p>
   <p>The sprites are shared out the same way in every room: sprites 1 to 3 for the agent, 4 to 7 for the robots, and sprite 0 for the ball, or the zap while a robot fires. In the shaft view sprites 0 and 7 are the lift car, and in the pocket computer sprite 4 is the hand and sprite 6 the map marker.</p>
+</section>
+
+<section id="loading">
+  <p class="fig">04 · While the game loads</p>
+  <h2 class="t">Three framed panels keep the player company while the disk turns</h2>
+  <p class="lede">The disk drive takes its time over the game, and this is what it puts up first.</p>
+  <div class="plate">
+    <div class="ctl"><button type="button" id="ld-again">Load it again</button></div>
+    <canvas id="ld-cv" class="im-stage" width="384" height="272" style="max-width:768px;margin:0 auto" aria-label="The loading screen: Epyx presents, Impossible Mission, loading"></canvas>
+    <p class="cap">The panels appear here at about the pace of the disk drive, some 400 characters a second.</p>
+  </div>
+  <p>The picture is made of the C64's own characters, letters and frame pieces alike. It takes two small files on the disk: the first holds the 1,000 colours and the second the 1,000 characters. The colours arrive first and cannot be seen, because the screen is still full of blanks. The characters then uncover them from the top down.</p>
+  <p>The game loads over the picture and draws nothing from the machine's own character set afterwards, except the letters and digits that it copies as it starts.</p>
 </section>
 </main>
 <script src="../../lib/c64.js"></script>
@@ -162,12 +181,13 @@ const loadImg = src => new Promise(ok => { const i = new Image(); i.onload = () 
   for (let n = 0; n < 32; n++) { const o = document.createElement('option'); o.value = n; o.textContent = 'room ' + C64.hex(n, 2); roomSel.appendChild(o); }
   roomSel.value = 0x1C;
   const RC = () => roomColours(M0, +roomSel.value);
-  const stage = document.getElementById('stage'), sc = stage.getContext('2d');
+  const stage = document.getElementById('stage'), big = stage.getContext('2d');
+  let sc = big;
   const cap = document.getElementById('cap');
   const facing = () => document.getElementById('face').checked ? 0x01 : 0x80;
   const boxes = () => document.getElementById('boxes').checked;
   const TICK = 1000 / 50;                                 // one raster interrupt, one tick, on a PAL machine
-  let who = 'run', st = null, tick = 0, last = performance.now(), acc = 0;
+  let who = 'run', st = null, chosen = null, tick = 0, last = performance.now(), acc = 0;
   let seed = 1; const rand = () => { seed ^= seed << 13; seed >>>= 0; seed ^= seed >>> 17; seed ^= seed << 5; seed >>>= 0; return seed & 0xFF; };
   function agent(P, f, fc, cols = [1, 11, 11], data) {    // the three sprites, 3 drawn first so that 1 is in front
     agentMirror(M, f, fc);
@@ -238,28 +258,39 @@ const loadImg = src => new Promise(ok => { const i = new Image(); i.onload = () 
         for (let i = 7; i >= 0; i--) spr(sc, M0, Pt[i], T[2 * i] + (T[16] & (1 << i) ? 256 : 0), T[2 * i + 1], i < 4 ? r.d022 : C[6 + i], { box: boxes() }); },
       cap: () => `The terminal's screen is characters, but its rounded corners are eight sprites, shapes <code>$18</code> to <code>$1D</code>, placed from the table at <code>$9EF5</code> and drawn here by the page over a screenshot of room <code>$1C</code>'s terminal. Sprites 0 to 3 take the room's first multicolour and sprites 4 to 7 are light grey (<code>$9D87</code>).` },
   };
-  const whoDiv = document.getElementById('who');
-  for (const [k, s] of Object.entries(SUBJECTS)) { const b = document.createElement('button'); b.textContent = s.label; b.dataset.k = k;
-    b.onclick = () => { who = k; SUBJECTS[k].init(); sync(); }; whoDiv.appendChild(b); }
+  // the ball's round in room $1A: its script's own steps, from the entry the room's record gives
+  SUBJECTS.ball = { label: 'The floating ball', h: 120, y0: 0x50, room: 0x1A, init() { st = { pc: 0x24, x: 144, y: 129 }; },
+    step() { for (;;) { const op = M0[0x2232 + st.pc], a = M0[0x2233 + st.pc]; if (op === 3) { st.pc = a; continue; } st.pc = st.pc + 2 & 0xFF; const n = v => (v & 8 ? v - 16 : v); st.x += 2 * n(a >> 4); st.y += n(a & 15); if (st.pc === 0x26) { st.x = 144; st.y = 129; } return; } },
+    draw() { const r = roomColours(M0, 0x1A); spr(sc, M0, 0x1F, st.x, st.y, 0, { mc: true, mc1: r.mc1, mc2: r.mc2, box: boxes() }); },
+    cap: () => 'One shape does for the ball, wherever it goes. This is its round in room <code data-nolink>$1A</code>, which its script gives step by step (<code>ball_run</code>). In the other five ball rooms it heads for the agent.' };
+  const whoDiv = document.getElementById('who'), tiles = {};
+  for (const [k, s] of Object.entries(SUBJECTS)) { const b = document.createElement('button'), c = document.createElement('canvas'), n = document.createElement('span'); b.type = 'button'; n.textContent = s.label; b.append(c, n); b.dataset.k = k;
+    c.width = s.w || 320; c.height = s.h; s.init(); tiles[k] = { c: c.getContext('2d'), st }; tiles[k].c.imageSmoothingEnabled = false;
+    b.onclick = () => { who = k; SUBJECTS[k].init(); chosen = st; sync(); }; whoDiv.appendChild(b); }
   function sync() { const S = SUBJECTS[who];
     for (const b of whoDiv.children) b.setAttribute('aria-pressed', b.dataset.k === who ? 'true' : 'false');
     document.getElementById('facewrap').style.display = S.agent ? '' : 'none';
     document.getElementById('roomwrap').style.display = S.img || S.room !== undefined ? 'none' : '';
     document.getElementById('boxwrap').style.display = S.agent ? 'none' : '';
-    stage.width = S.w || 320; stage.height = S.h; sc.imageSmoothingEnabled = false; }
+    stage.width = S.w || 320; stage.height = S.h; big.imageSmoothingEnabled = false; }
   function frame(now) {
     acc += now - last; last = now;
     if (acc > 500) acc = 500;
-    while (acc >= TICK) { acc -= TICK; tick++; SUBJECTS[who].step(); }
-    const S = SUBJECTS[who], r = S.room !== undefined ? roomColours(M0, S.room) : RC();
-    ST.y0 = S.y0 || 0; ST.img = S.img ? IMG[S.img] : null;
-    if (ST.img) sc.drawImage(ST.img, 0, 0); else { sc.fillStyle = PALC[r.bg]; sc.fillRect(0, 0, stage.width, stage.height); }
-    S.draw(); cap.innerHTML = S.cap();
+    while (acc >= TICK) { acc -= TICK; tick++; for (const k in tiles) { st = tiles[k].st; SUBJECTS[k].step(); tiles[k].st = st; } st = chosen; SUBJECTS[who].step(); chosen = st; }
+    const scene = (S, c) => {                                 // one subject on one canvas
+      const r = S.room !== undefined ? roomColours(M0, S.room) : RC();
+      sc = c; ST.y0 = S.y0 || 0; ST.img = S.img ? IMG[S.img] : null;
+      if (ST.img) sc.drawImage(ST.img, 0, 0); else { sc.fillStyle = PALC[r.bg]; sc.fillRect(0, 0, c.canvas.width, c.canvas.height); }
+      S.draw();
+    };
+    if (!frame.seen || frame.seen()) for (const k in tiles) { st = tiles[k].st; scene(SUBJECTS[k], tiles[k].c); }
+    st = chosen; const S = SUBJECTS[who]; scene(S, big);
+    const words = S.cap(); if (words !== frame.words) { frame.words = words; cap.innerHTML = words; }
     requestAnimationFrame(frame);
   }
-  document.getElementById('face').onchange = () => SUBJECTS[who].init();
-  SUBJECTS.run.init(); sync(); requestAnimationFrame(frame);
-  window.imGraphics = { M, M0, SUBJECTS, pick: k => { who = k; SUBJECTS[k].init(); sync(); } };     // for the page's browser check
+  document.getElementById('face').onchange = () => { SUBJECTS[who].init(); chosen = st; };
+  SUBJECTS.run.init(); chosen = st; sync(); requestAnimationFrame(frame);
+  window.imGraphics = { M, M0, SUBJECTS, tiles, pick: k => { who = k; SUBJECTS[k].init(); chosen = st; sync(); } };     // for the page's browser check
 
   // ---- the shapes that never change ----
   const sheet = document.getElementById('sheet');
@@ -294,7 +325,7 @@ const loadImg = src => new Promise(ok => { const i = new Image(); i.onload = () 
     const kind = f < 7 ? 'walking, first stride' : f < 0x0E ? 'walking, second stride' : f === 0x0E ? 'standing' : f === 0x0F ? 'frame $0F' : 'the somersault';
     document.getElementById('fcap').innerHTML = `<b>Frame ${C64.hex(f, 2)}</b>, ${kind}: sprite 1 <code>${C64.hex(p.s1, 2)}</code>, sprite 2 ` +
       (p.s2 >= 0 ? `<code>${C64.hex(p.s2, 2)}</code>` : 'off') + `, sprite 3 <code>${C64.hex(p.s3, 2)}</code>` + (apart ? ', in yellow, cyan and light red here.' : '.') +
-      ` The pointers and the mirroring come from a port of <code>$8729</code> that gives the same pointers and the same shape bytes as the game's routine for all 28 frames both ways.`;
+      ``;
   }
   fno.oninput = drawFrameNo; document.getElementById('fface').onchange = drawFrameNo; document.getElementById('fapart').onchange = drawFrameNo;
   document.getElementById('fprev').onclick = () => { fno.value = (+fno.value + 27) % 28; drawFrameNo(); };
@@ -320,5 +351,27 @@ const loadImg = src => new Promise(ok => { const i = new Image(); i.onload = () 
   }
   roomSel.addEventListener('change', drawSet);
   drawSet();
+})();
+</script>
+<script>
+// The loading screen: the disk's files SCR (screen codes) and COL (colours, two to a byte here), and
+// the 30 characters they use of Commodore's character ROM 901225-01, upper-case set, 240 bytes.
+(() => {
+  if (typeof C64 === 'undefined') return;
+  const bytes = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
+  const SCR = bytes('ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBwQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ24gICAgICAgICAgQqCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKBCICAgICAgICAgIEKgoKCgoKCg4uLi4uLi4uLi4uLi4uKgoKCgoKCgQiAgICAgICAgICBCoNfX19egYQUQGRggIBASBRMFDhQT4aDX19fXoEIgICAgICAgICAgQqCgoKCgoKBiYmJiYmJiYmJiYmJiYqCgoKCgoKBCICAgICAgICAgIEKgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgQiAgICAgICAgICBtQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ30gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBwQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ24gICAgICAgICAgQqCgoKCg7+/v7+/v7+/v7+/v7+/v7+/voKCgoKBCICAgICAgICAgIEKg19fX6gkNEA8TEwkCDAUgDQkTEwkPDvTX19egQiAgICAgICAgICBCoKCgoKD39/f39/f39/f39/f39/f39/egoKCgoEIgICAgICAgICAgbUNDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0N9ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgcENDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NuICAgICAgICAgIEKgoKCgoO/v7+/v7+/v7+/v7+/v7+/v76CgoKCgQiAgICAgICAgICBCoNfX1+ogICAgIAwPAQQJDgcgICAgICD019fXoEIgICAgICAgICAgQqCgoKCg9/f39/f39/f39/f39/f39/f3oKCgoKBCICAgICAgICAgIG1DQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA=='), COL = bytes('ZmZmZmZmZmZmZmZmZmZmZmZmZmYREREREREREREREREREREREWZmZhERFERERERERERERERERERBZmZmEREUREREREREREREREREREFmZmYRERRERER3d3d3d3d3REREQWZmZhERFERERERERERERERERERBZmZmEREUREREREREREREREREREFmZmYREREREREREREREREREREREWZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmYREREREREREREREREREREREWZmZhEREiIiIiIiIiIiIiIiIiIhZmZmERESIiJ3d3d3d3d3d3ciIiFmZmYRERIiIiIiIiIiIiIiIiIiIWZmZhERERERERERERERERERERERZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZhERERERERERERERERERERERZmZmEREWZmZmZmZmZmZmZmZmZmFmZmYRERZmZmZmZ3d3d3d3d2ZmYWZmZhERFmZmZmZmZmZmZmZmZmZhZmZmERERERERERERERERERERERFmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmY='), CODES = bytes('AQIEBQcJDA0ODxASExQYGSBCQ1dhYmptbm9wdHd9'), ROM = bytes('GDxmfmZmZgB8ZmZ8ZmZ8AHhsZmZmbHgAfmBgeGBgfgA8ZmBuZmY8ADwYGBgYGDwAYGBgYGBgfgBjd39rY2NjAGZ2fn5uZmYAPGZmZmZmPAB8ZmZ8YGBgAHxmZnx4bGYAPGZgPAZmPAB+GBgYGBgYAGZmPBg8ZmYAZmZmPBgYGAAAAAAAAAAAABgYGBgYGBgYAAAA//8AAAAAPH5mZn48APDw8PDw8PDwAAAAAP////8DAwMDAwMDAxgYGB8fAAAAAAAA+PgYGBgAAAAAAAD//wAAAB8fGBgYwMDAwMDAwMD//wAAAAAAABgYGPj4AAAA');
+  const cv = document.getElementById('ld-cv'), c = cv.getContext('2d'), RATE = 400;
+  let t0 = 0, n = -1, seen = false;
+  function draw(k) {                                        // the first k characters have come
+    c.fillStyle = C64.PAL[0]; c.fillRect(0, 0, 384, 272);
+    for (let i = 0; i < k; i++) { const v = SCR[i], g = CODES.indexOf(v & 127) * 8, ink = C64.PAL[i & 1 ? COL[i >> 1] & 15 : COL[i >> 1] >> 4];
+      c.fillStyle = ink;
+      for (let y = 0; y < 8; y++) { const b = ROM[g + y] ^ (v & 128 ? 255 : 0); for (let x = 0; x < 8; x++) if (b & 128 >> x) c.fillRect(32 + i % 40 * 8 + x, 36 + Math.floor(i / 40) * 8 + y, 1, 1); } }
+  }
+  function go(t) { if (seen) { if (!t0) t0 = t; const k = Math.max(0, Math.min(1000, Math.floor((t - t0) / 1000 * RATE) - 200)); if (k !== n) draw(n = k); } requestAnimationFrame(go); }
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; }, { threshold: .3 }).observe(cv);
+  document.getElementById('ld-again').onclick = () => { t0 = 0; };
+  draw(1000); requestAnimationFrame(go);
+  window.imLoading = { shown: () => n };
 })();
 </script>

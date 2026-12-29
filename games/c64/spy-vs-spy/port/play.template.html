@@ -1,0 +1,268 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}: play</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+a{color:var(--link)}
+a:hover{color:var(--link-hover)}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;white-space:nowrap}
+kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 6px;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+th{font-weight:700;color:var(--ink-soft)}
+section table{margin:6px 0 18px}
+/* the game */
+.pl-first{padding-top:22px}
+.pl-plate{padding:18px}
+.pl-screen{position:relative;background:#000;border-radius:6px;overflow:hidden;outline:none;cursor:pointer;line-height:0;touch-action:none}
+.pl-screen:focus-visible,.pl-screen.pl-focus{box-shadow:0 0 0 3px var(--accent)}
+.pl-screen canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.pl-over{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(0,0,0,.55);color:#fff;font-family:var(--fm);font-size:14px;line-height:1.4;text-align:center;padding:20px}
+.pl-over[hidden]{display:none}
+.pl-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.pl-bar button,.pl-over button{font-size:14px;padding:7px 12px}
+.pl-over button{font-size:16px}
+.pl-bar .pl-sep{width:1px;height:26px;background:var(--line);margin:0 4px}
+.pl-status{font-family:var(--fm);font-size:12px;color:var(--ink-mute);margin-left:auto}
+.pl-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 18px;margin:16px 0 0;padding:0;list-style:none;font-size:14px;color:var(--ink-soft)}
+.pl-keys li{margin:0}
+.pl-keys b{color:var(--ink)}
+@media (max-width:700px){:root{--gx:16px;--pp:14px;--h1:36px;--sy:36px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">Play the whole game in your browser: all eight embassies, against the computer at any of its five IQs or a second player at the same keyboard.</p>
+</header>
+<main class="wrap">
+<section class="pl-first" id="game">
+  <div class="plate pl-plate">
+    <div class="pl-screen" id="pl-screen" tabindex="0" aria-label="The game's screen. Click it, then play with the arrow keys and Space.">
+      <canvas id="pl-cv" width="384" height="247" role="img" aria-label="The Commodore 64 screen of Spy vs Spy"></canvas>
+      <div class="pl-over" id="pl-over"><span id="pl-over-msg">Loading the game's data…</span></div>
+    </div>
+    <div class="pl-bar" id="pl-bar">
+      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+      <button type="button" data-crt aria-pressed="true" title="Draw the picture as a CRT monitor did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button>
+      <button type="button" data-act="pause" aria-pressed="false" title="The game's RUN/STOP">Pause</button>
+      <button type="button" data-act="music" aria-pressed="true" title="The game's S: the music on or off, the effects always on">Music</button>
+      <button type="button" data-act="options" title="The game's F5: back to the options">Options</button>
+      <span class="pl-status" id="pl-status" aria-live="polite"></span>
+    </div>
+    <ul class="pl-keys" id="pl-keys">
+      <li><b>The white spy</b>: the arrow keys, and <kbd>Space</kbd> or <kbd>X</kbd> for fire.</li>
+      <li><b>The black spy</b>, in a game for two, needs a keyboard: <kbd>I</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd>, and <kbd>H</kbd> for fire.</li>
+      <li>On the options screen <kbd>↑</kbd> <kbd>↓</kbd> choose a line and <kbd>←</kbd> <kbd>→</kbd> change it. Fire starts the game.</li>
+      <li>Walk up to a door or a piece of furniture until your half of the screen flashes, then press fire to open or search it.</li>
+      <li>Alone in a room, stand still with empty hands and press fire twice for the <b>Trapulator</b>. Both spies start in one room, so leave it first. The arrows choose a trap, the time bomb or the map, and fire takes it.</li>
+      <li>A bomb or a spring goes in furniture, the bucket of water on a closed door. Tie the gun's string to furniture with fire, then fire at a closed door.</li>
+      <li>In the same room as the other spy, hold fire and throw the stick from side to side, or up and down, to swing your club.</li>
+      <li>To pack the passport, money, key or plans, carry it to the furniture that holds the briefcase and press fire, or bring the briefcase to the item. Then carry the briefcase, with all four in it, out through the airport door before your clock runs out.</li>
+      <li><kbd data-key="KeyP">P</kbd> is the C64's <kbd>RUN/STOP</kbd>, which pauses the game and goes on. <kbd data-key="KeyS">S</kbd> turns the music off and on. <kbd data-key="KeyO">O</kbd> is <kbd>F5</kbd>, back to the options.</li>
+    </ul>
+    <p class="cap" id="pl-cap">The game's own screen, drawn from the port's memory each frame as the video chip would draw it, at an NTSC C64's 60 frames a second. <a href="discoveries.html">Discoveries</a> says <a href="discoveries.html#ntsc">why the game runs on no other</a> and lists <a href="discoveries.html#traps">the traps and their remedies</a>. <a href="levels.html">Levels</a> has a plan of each embassy.</p>
+  </div>
+</section>
+<section id="differences">
+  <p class="fig">01 · Differences</p>
+  <h2 class="t">What differs from a C64</h2>
+  <!-- differences -->
+</section>
+</main>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/crt.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/play-controls.js"></script>
+<!-- port -->
+<script>
+/* the page: the port on a virtual NTSC clock, drawn each frame, the joysticks and the keys */
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const cv = $('pl-cv'), screen = $('pl-screen'), over = $('pl-over'), overMsg = $('pl-over-msg'), status = $('pl-status');
+const RGB = C64.PAL.map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)));
+const { V } = SpyPort, FRAME = SpyPage.FRAME, FRAME_MS = 1000 * FRAME / 1022727;
+let data = null, rt = null, running = false;
+
+// --- drawing: the frame the video chip would show at the clock's target
+const ctx = cv.getContext('2d'), img = ctx.createImageData(384, 247);
+function draw(frame) {
+  if (!frame) return;
+  const p = C64.renderFrame(frame).px, d = img.data;
+  for (let i = 0, o = 0; i < p.length; i++, o += 4) { const c = RGB[p[i]]; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255; }
+  ctx.putImageData(img, 0, 0);
+}
+CRT.attach(cv, { button: document.querySelector('[data-crt]') });   // the CRT screen switch (site/lib/crt.js)
+
+// --- sound: the SID writes of each frame, handed to the site's live queue as the frame is shown, in
+// slices of two raster lines, since the game lets a voice go and starts it again within a few
+const SLICES = 131, SLICE = FRAME / SLICES;
+const sound = (function () {
+  let host = null, on = false, pending = new Map(), sent = 0;
+  function attach() {
+    pending.clear(); sent = rt.shown + 1;
+    rt.onSid((r, v, t) => {
+      if (!on) return;
+      const f = Math.max(sent, Math.floor(t / FRAME));
+      let w = pending.get(f); if (!w) pending.set(f, w = Array.from({ length: SLICES }, () => []));
+      w[f === Math.floor(t / FRAME) ? Math.min(SLICES - 1, Math.floor(t % FRAME / SLICE)) : 0].push(r, v);
+    });
+  }
+  async function set(want) {
+    if (want && !on) { pending.clear(); sent = rt ? rt.shown + 1 : 0; }
+    on = want;
+    if (on && !host) {
+      try {
+        host = await C64Sid.host({ live: true, gain: 0.5, period: SLICE, ntsc: true });
+        host.push([rt ? Array.from(rt.sidw.subarray(0, 25)).reduce((a, v, i) => (a.push(i, v), a), []) : []]);
+      } catch (e) { on = false; say('No sound: ' + e.message); }
+    }
+    hold();
+    return on;
+  }
+  function frame() {
+    if (!on || !host || !rt) return;
+    for (; sent <= rt.shown; sent++) { host.push(pending.get(sent) || Array.from({ length: SLICES }, () => [])); pending.delete(sent); }
+  }
+  function hold() { if (host) { if (on && running) host.ctx.resume(); else host.ctx.suspend(); } }
+  return { attach, set, frame, hold };
+})();
+Sound.attach(document.querySelector('[data-sound]'), sound.set);   // the sound switch (site/lib/sound.js)
+
+// --- the loop: one frame of C64 time per frame of real time
+let acc = 0, last = 0;
+function stop(msg) { running = false; sound.hold(); overMsg.textContent = msg; over.hidden = false; }
+function tick(now) {
+  requestAnimationFrame(tick);
+  if (!running || !rt) { last = now; return; }
+  let n = 0, F = null;
+  try {
+    acc += Math.min(250, now - (last || now)); last = now;
+    while (acc >= FRAME_MS && n < 10) { F = rt.runFrame(); sound.frame(); acc -= FRAME_MS; n++; sticks.release(); held.release(); }
+    if (n === 10) acc = 0;
+  } catch (e) { stop('The port stopped: ' + e.message + '. Reloading the page starts it again.'); console.error(e); return; }
+  if (n) { draw(F); panel(); }
+}
+
+// --- input: the sticks in ports 2 and 1, and the C64's keys. A press shorter than the game's wait
+// between two looks at it is held until the game has looked: a spy's stick is read once in his
+// turn, some four frames, and on the options screen once in fifteen after a change; the keys are
+// looked at once a pass, which can take ten while a room is drawn. With his trapulator open the
+// game looks at a spy's stick on every fourth turn only, so there a press is held until it has.
+const STICK = { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 8, Space: 16, KeyX: 16, KeyI: 32, KeyK: 64, KeyJ: 128, KeyL: 256, KeyH: 512 };
+const KEYS = { KeyP: ['STOP'], KeyS: ['S'], KeyO: ['F5'] };
+const playing = () => rt !== null && rt.M[V.irq_mode] === 2;
+const paused = () => playing() && !(rt.M[V.airport] & 0x80) && rt.M[V.clock_on] + rt.M[V.clock_on + 1] === 0 && !rt.M[V.clock_out] && !rt.M[V.clock_out + 1];
+const clock = () => (rt ? rt.frame : null);
+const trapulator = x => playing() && rt.M[V.trapulator + x] >= 0x80;
+const spies = [0, 1].map(x => PlayControls.hold({ clock, least: () => (playing() ? 5 : 16), reads: () => (trapulator(x) ? rt.looks[x] : Infinity), change: input }));
+const down = new Set();                            // the keys and pad ways the player has down
+const sticks = {
+  down(code, v) { if (down.has(code)) return; down.add(code); const x = v < 32 ? 0 : 1; if (trapulator(x)) spies[x].tap(code, v); else spies[x].down(code, v); },
+  up(code) { down.delete(code); for (const h of spies) h.up(code); },
+  has: code => down.has(code),
+  clear() { down.clear(); for (const h of spies) h.clear(); },
+  release() { for (const h of spies) h.release(); },
+  values: () => spies.flatMap(h => [...h.values()]),
+};
+const held = PlayControls.hold({ clock, least: () => 12, change: input });
+const hold = v => (typeof v === 'number' ? sticks : held);
+function input() {
+  if (!rt) return;
+  let bits = 0;
+  const names = new Set();
+  for (const v of sticks.values()) bits |= v;
+  for (const v of held.values()) for (const k of v) names.add(k);
+  rt.input.joy = 0x1F & ~bits; rt.input.joy1 = 0x1F & ~(bits >> 5);
+  rt.input.keys = names;
+}
+const meaning = code => (STICK[code] !== undefined ? STICK[code] : KEYS[code]);
+let active = false;
+screen.addEventListener('focus', () => { active = true; screen.classList.add('pl-focus'); });
+screen.addEventListener('blur', () => { active = false; screen.classList.remove('pl-focus'); sticks.clear(); held.clear(); });
+document.addEventListener('keydown', e => {
+  if (!active || !running || e.metaKey || e.ctrlKey || e.altKey) return;
+  const v = meaning(e.code);
+  if (v === undefined) return;
+  e.preventDefault();
+  if (!e.repeat) hold(v).down(e.code, v);
+});
+document.addEventListener('keyup', e => { for (const h of [sticks, held]) if (h.has(e.code)) { e.preventDefault(); h.up(e.code); } });
+// the row of switches over the screen, full screen and the touch joystick (site/lib/play-controls.js)
+PlayControls.attach({
+  screen, canvas: cv, bar: $('pl-bar'), pad: true, keys: $('pl-keys'),
+  onPad(bits) {
+    if (!running) { if ((bits & 16) && data) start(); return; }
+    for (const b of [1, 2, 4, 8, 16]) if (bits & b) sticks.down('pad-' + b, b); else if (sticks.has('pad-' + b)) sticks.up('pad-' + b);
+  },
+});
+
+// the keys in the list are there to tap
+PlayControls.keys($('pl-keys'), { down: k => { if (running) held.tap('tap-' + k, KEYS[k]); }, up: k => held.up('tap-' + k) });
+
+// --- controls
+let sayTimer = 0;
+function say(t) { status.textContent = t; clearTimeout(sayTimer); sayTimer = setTimeout(() => { status.textContent = ''; }, 20000); }
+const buttons = {};
+for (const b of document.querySelectorAll('#pl-bar [data-act]')) buttons[b.dataset.act] = b;
+// the buttons follow the game: there is nothing to pause or leave on the options screen
+function panel() {
+  buttons.pause.disabled = buttons.options.disabled = !playing();
+  buttons.pause.setAttribute('aria-pressed', String(paused()));
+  buttons.music.setAttribute('aria-pressed', String(rt.M[0x263] === 0));
+}
+function start() {
+  over.hidden = true;
+  rt = SpyPage.create({ data, cost: window.SPY_COST });
+  sound.attach(); input();
+  running = true; last = 0; acc = 0;
+  sound.hold();
+  screen.focus();
+}
+const press = (id, keys) => { held.down(id, keys); held.up(id); };
+$('pl-bar').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const act = b.dataset.act;
+  if (running) press('b-' + act, { pause: ['STOP'], music: ['S'], options: ['F5'] }[act]);
+  screen.focus();
+});
+screen.addEventListener('click', () => { if (!running && data) start(); });
+try {
+  data = JSON.parse($('spy-data').textContent);
+  overMsg.textContent = 'The options come up first. Fire (Space, or the Fire button) starts a game.';
+  const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = 'Start';
+  bt.onclick = ev => { ev.stopPropagation(); bt.remove(); start(); };
+  over.appendChild(bt);
+  requestAnimationFrame(tick);
+} catch (e) { overMsg.textContent = 'The game\'s data did not load: ' + e.message; }
+window.SpyPlay = { get rt() { return rt; }, start, draw };
+})();
+</script>

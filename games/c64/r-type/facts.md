@@ -105,6 +105,38 @@ screen starts a one-player game (`game_over`, `$5E47`, key code 4 in
 - Stage 3 is a window on a map 130 bytes wide that moves in all four
   directions (game, `scroll_battleship` `$3702`); stage 3 alone turns on
   extended colour mode for the panel's line (`irq_panel`).
+  With multicolour on as well, lines `$CA` to `$D6` show black on that
+  stage (`irq_panel` `$0DE6`, `irq_panel_sprites` `$0EC5`; the kit's
+  renderer `site/lib/c64.js` draws that mode black).
+- Band limits (game, `reset_stage`, `$156C`): middle band's Y written at
+  line `$4F`, X at `$64`, limit `$67`; bottom band's Y at `$77`, X at
+  `$8C`, limit `$8F`.
+- Shared sprite colours dark grey (11) and light grey (15), all sprites
+  multicolour; ship sprites 1 and 2 light blue (14) (game, `$1460-$147A`).
+  The ship's pairs are `$40/$41` (climb) to `$48/$49` (dive), `$44` level,
+  stepped two shapes every four frames (`shape_step_up` `$2DE4`,
+  `shape_step_down` `$2DBD`).
+- The Force's shapes per level 1-4 (`force_first` `$2FA4`, `force_last`
+  `$2FA9`): `$4B-$4E`, `$4F-$52`, `$53-$56`, `$57-$5A`, stepped every 5, 7,
+  7, 7 frames (`force_delay`); its colour runs up and down the 31 bytes of
+  `force_colours` once a frame (`animate_force` `$2F2F`).
+- Enemy animation programs (game, `load_anim_program` `$5164`, run at
+  `$539C`): six-byte steps, frames per shape, frames the step lasts,
+  starting index into the shape table (counting down; fixed when bit 7 is
+  set), the table's address, then 0 next step, positive restart, negative
+  stay. Type tables in each level part from `$7AD6`, 62 bytes each:
+  colours `$7C4A`, hit points `$7C88`, animation program `$7DBE`/`$7DFC`.
+- Boss record layout (each level part, `$7AC0`): sprite of row r, sprite
+  s (3 to 7) at index 7(s-3) + r in the shape, colour and X tables, X high
+  bits at index 35 + r; rows 21 lines apart from `$7AC2`. Stage 1's rows
+  3 to 6 are X-expanded and hires (`boss_expand` `$58E2` = 00 00 00 18 18
+  18 18, `$D01C` = its complement).
+- Fire colours in colour memory: shots and the Force's shots 1
+  (`$3ED0`, `$4085`), reflecting lasers 3 (`$4362`), crawling lasers 7
+  (`$4BBA`, character `$DD` rewritten from `crawl_frames` `$4C93`), wave 9
+  (`$4E1B`), beam from `$4297` stepped by `move_beam` (`$4175`), which
+  wraps after five of the six entries. The play area is multicolour
+  (`irq_top` `$0D07` ORs `$10` into `$D016`).
 
 ## Mechanics
 
@@ -179,6 +211,13 @@ the patterns, a sequence table and sequences, and an instrument table and
 instruments of 12 or 16 bytes. A new life starts the stage's music
 through the driver's tune entry (game, `new_life` `$088A`); sound effects go through the same driver (game,
 `play_sound` `$33FB`).
+- Who asks for each effect (game): `play_sound` is called with a constant
+  at `$1C3F` (22), `$29ED` (5), `$2A33` (3), `$31F9` (4), `$32F9` and `$3352`
+  (6), `$3BE0` (0), `$3E93` (15, a shot that breaks scenery whose flag at
+  `$8D6C` is positive), `$4110` (2), `$43DE` (18), `$47A9` (8) and `$4CC5`
+  (21); `kill_object` `$1A74` picks 14, 12 or 9; `$1A43`/`$1A47` pick 19 or
+  17; `boss_dies` `$5E07` adds the timer's low two bits to 14 (14 to 17).
+  No stage file calls `sound_entry` itself. Effects 1, 7, 10, 11, 13 and 20 have no caller: unused.
 
 ## The listing's error rate
 

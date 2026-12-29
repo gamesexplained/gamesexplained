@@ -73,7 +73,8 @@ Found in the code, not in the manual.
 - From 2.45 m on High Jump stops offering a pass: the stick goes straight to the run.
 - A High Jump failure is carried over a passed height, so a jumper who failed once and passed starts the next height on their second attempt.
 - High Jump's crowd roars louder the higher the bar: the cheer's volume is half the bar's height above 1.00 m in 5 cm steps.
-- A Fencing bout level on hits when time runs out goes to sudden death: both set one hit short of the win and a minute on the clock; if that runs out too, BOTH FENCERS ASSESSED A LOSS.
+- A Fencing bout level on hits when time runs out goes to sudden death: both set one hit short of the win and a minute on the clock; if that runs out too, BOTH FENCERS ASSESSED A LOSS: each gets a loss and is recorded as hit five times by the other (`both_lose`, `$2D29`).
+- Fencing standings rank by a hidden score that subtracts a fixed 30 rather than the hits taken, and wraps below 30: a loser on one hit ranks above one on four (`scores`, `$2937`; `test_fencing_score.js`).
 - In Fencing practice the droid's skill is drawn again at random after every hit, whatever level was chosen.
 - Fencing holds an unused name, IDIOT (YOU), beside HUMAN (ANY) and DROID (EPX).
 - Cycling's race clock counts a tenth every 6 frames, the rate for a 60-frame American machine, so on a PAL machine its times run a sixth short of real time, unlike Rowing's.

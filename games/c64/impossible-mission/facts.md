@@ -247,7 +247,7 @@ At the start of each game `new_game_setup` (`$7236`) randomises:
   split by its own second mask); every piece also carries the picture's
   frame, the only part they share;
 - where the 36 pieces, 9 snooze passwords and 9 lift-init passwords are
-  hidden among the 128 searchable pieces of furniture (`hide_items`,
+  hidden among the 126 searchable pieces of furniture (`hide_items`,
   `$B26D`);
 - every room's lifting platforms back to their starting positions
   (`reset_room_platforms`, `$B045`).
@@ -347,9 +347,10 @@ adds two minutes to the clock (`add_minutes` `$83CC` with A = 2).
 ### The code rooms
 
 Searching the computer starts a musical puzzle (`code_room_puzzle`,
-`$A771`): a number of notes (2 the first time, one more after each
-success, up to 14; one level per code room) hidden among 32 squares must
-be pressed in rising pitch. Success gives a lift init when the level was
+`$A771`): a number of notes (3 the first time, one more after each
+success, up to 15; the level each code room keeps, `$75` and `$76`, is one
+less, since the loop at `$A7A6` counts it down through 0) hidden among 32
+squares must be pressed in rising pitch. Success gives a lift init when the level was
 even, a snooze when odd.
 
 ### Score
@@ -373,7 +374,7 @@ Each table is described in the listing; the main ones:
 | `$2232` | ball scripts (command, argument pairs) |
 | `$232C` | 27 furniture types: shape, size, search time |
 | `$2763` | 16 mask shapes of 144 bytes that cut the puzzles into pieces |
-| `$30F3` | the 128 searchable furniture slots |
+| `$30F3` | 128 pointers to the 126 pieces of furniture that hide things: `$11CD` and `$14D0` are in it twice |
 | `$7E6E` | the phone keypad's dual tones |
 | `$8D07`-`$8E22` | the agent's per-frame movement and bounding boxes |
 | `$A9F8` | the code rooms' eight notes |
@@ -485,6 +486,80 @@ Three checks, all verified:
 | Fire in the lift, hand to the bottom left key, fire | the phone menu |
 | Fire from the title state, stop on `say_line` | no voice line at the start of a game |
 
+## The Play port
+
+`reference/mission-port.js` holds every routine of the listing as a
+JavaScript function on the game's own memory map.
+`reference/mission-play.js` gives it a clock, the chips and the speech
+on the page. `test_play.js` holds both to the game's own code.
+
+- *Checked:* the port and the game's code, run on the kit's C64 model
+  from the same state and with the same input, agree on RAM, colour RAM,
+  the VIC-II's registers and every SID write at every pass (`wait_tick`,
+  `$7F6B`, and the waits inside the longer routines). 17 sessions,
+  25,180 passes, 50,446 frames, all 32 rooms, 33 deaths, 28 searches,
+  and both ends of a game. A further 27 sessions with other random
+  numbers, 59,520 passes, agreed too.
+- The lockstep hands the port two things that depend on the exact cycle:
+  the raster line that `random` reads (`$82F0`, four cycles after the
+  checkpoint) and the sprite collisions the interrupt finds.
+- The page has no cycles, so each routine moves its clock on by the
+  average the routine cost in those sessions (`COST`, written by
+  `test_play.js --cost`). *Checked:* over ten stretches of play, the longest
+  300 passes, the page keeps within 1 % of the C64's count in nine and
+  runs 7 % ahead in the other (98 passes against 92).
+- **A death on the tick a search begins can hang the game.**
+  `search_object` (`$97FB`) draws its box through `$10`/`$11`, then calls
+  the agent's update. A death there changes `$10`/`$11`, and the box's
+  colours go to `$C5xx` and, through the colour pointer, `$DCxx`, which is
+  CIA 1. A value that lands in its interrupt register can start an
+  interrupt that is never acknowledged. Seen on the kit's C64 model, not
+  yet in VICE. The page's port drops those writes.
+- **Holding up in an empty spot holds off a kill.** While the agent
+  stands (frame `$0E`) with up held, `room_loop` runs `search_check`
+  (`$726F`) in place of `agent_update`, so on ordinary floor nothing
+  calls `agent_death`. *Checked* in the port with `$43` set to 1, as the
+  interrupt's hit check sets it: at three places on ordinary floor he
+  lived for the 100 frames up was held, and died when it was released. On
+  the lifting platform by the door he died at once, because the platform
+  code calls `agent_death` itself.
+- The start-up speaks lines 2 and 3 after the map is made; the loader's `$DD03` = `$60` (`rts`) and its interrupt vector must be in place before `$3855` runs.
+
+## The live scenes
+
+`reference/mission-scene.js` runs the Play port in pieces for How it works,
+Discoveries, Map, Controls, and Sound. `test_scene.js` holds what those pages
+say to the game's own code, and `scenes-browser.js` drives the pages.
+
+- **Holding up holds off a kill, with the stick alone.** *Checked* on the
+  game's code: a robot with behaviour 5 touches him at frame 116. With up
+  held he still stands at frame 700; let go at 400, he dies at 401. A kill
+  stops the robots (`$47` = 0), for 1,020 frames.
+- **The ball is switched off when it touches a robot.** `agent_hit_check`
+  (`$9504`) measures 2 × the distance across (in half pixels) + the distance
+  down from the ball to the agent: at `$40` or more, or with a robot nearer,
+  it sets `$6D` to `$FF`. *Checked* on the game's code: room `$0C`, in by the
+  right-hand door and standing still, the ball meets a robot in about two
+  seconds, and he lives.
+- **A snooze does not make the ball safe.** With `$47` not `$FF` the check
+  keeps only bit 0 of `$D01E`, the ball's sprite. *Checked* on the game's
+  code: he walks through a sleeping robot, and dies on the sleeping ball.
+- **No robot fires in a room with the ball.** The zap and the ball are both
+  sprite 0. The 15 behaviours that fire are all among the first 16 of
+  `$2212`, and `randomise_robots` deals the six ball rooms (`$07`, `$0A`,
+  `$0C`, `$14`, `$1A`, `$1F`) only the second 16.
+- **The robots' scripts in words** (`reference/robot-script.js`): *checked*
+  against the port, 1,185 steps of the 32 behaviours, each one the words
+  allow. A robot sees him when he is in front of it and sprite 3 is less than
+  20 lines from its own (`robot_test`). 29 of the 32 behaviours differ.
+- The furniture table `$30F3` has 128 entries for 126 pieces: `$11CD` and
+  `$14D0` are in it twice. `hide_items` skips a place that is taken, so
+  nothing is lost.
+- The loading screen is the disk's `COL` (`$D800`) and `SCR` (`$0400`), in
+  the ROM's upper-case set, on black (`$02A7` stores 0 in `$D020` and
+  `$D021`). The Graphics tab carries both, with the 30 characters they use of
+  Commodore's 901225-01.
+
 ## Open questions
 
 - The meaning of the agent's frame `$0F` (tested against lifting
@@ -506,5 +581,11 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 ### mechanics.html
 
 - The port matches the game's own routine, run in a 6502 simulator, on all 36 pieces of the game in the snapshot this page was made from.
+- The puzzle solver (`reference/puzzle-solver.js`) is checked by `test_puzzle.js` on pieces that `$B0F3`, `$B180` and `$9C47` deal and draw in a 6502 simulator, and its page half by `puzzle-browser.js` in Chromium. The practice game is the game's own for the same random numbers. Over 40 games (1,440 pieces), a piece's empty squares and its three fullest squares leave one way it can have been cut for 95 % of pieces, six squares for 99.7 %, and a whole piece for all of them. From three squares a piece it finds all 360 puzzles; 11 false sets are each marked as unsure. One dot copied wrong in three squares: 95 % of pieces are still identified, and 1 in 1,440 is taken for another.
 - The pocket computer, captured in an emulator.
 - A security terminal, captured in an emulator.
+
+### play.html
+
+- `test_play.js` and `play-browser.js`, and "The Play port" above.
+- The 288 bytes of character ROM are those `$396B` and `$3980` copy.

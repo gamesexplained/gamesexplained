@@ -24,6 +24,7 @@ def build():
         'chars': [b64(m, 0xA6E0, 2048), b64(m, 0xAEE0, 2048)],
         'colours': [m[0xC0BC + 2 * i] for i in range(4)],
         'sprites': b64(m, 0x6000, 0x2000),
+        'actors': b64(m, 0xA0E0, 0x600),
         'music': b64(m, 0x8000, 0xE00),
     }
     return ('// Fire Trap data for the pages: the game\'s own bytes, from the listing (build_data.py).\n'

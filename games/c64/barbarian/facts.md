@@ -195,6 +195,20 @@ differ.
   chooses one (`ai_level_picks`). In a game the pick counter only goes up
   by one each call, so the computer works through its 32 picks in order;
   in the demo it is taken from CIA 1's timers (`computer_moves`).
+- With back and fire held from the start of a one-player game, the player
+  repeats the flying neck chop, whose blow (frame `$1A`) comes on the
+  move's fifth pass, and the bout depends only on the level and the low
+  five bits of `ai_counter` (`$CD`) when it begins. `ai_counter` goes up
+  only while a bout is fought (`computer_moves`), so it carries over from
+  bout to bout; the demo leaves it at a value from CIA 1's timers. Of the
+  32 values at the start, 27 take four heads (levels 0 to 3) and lose to
+  level 4, and five (2, 16, 21, 23, 28) lose the first bout. The 27 begin
+  level 1 at six values, levels 2 and 3 at three each, and level 4 always at 27,
+  which loses 12 to 0. Bouts won, of 32 values, by level: 27, 32, 15,
+  27, 13, 5, 0, 0. All 32 starts give the same on both sides, bout for
+  bout (`test_hold.js` for side 1). *Live* ("Live tests"). Held up and fire (the neck chop)
+  wins three bouts from every start and down, back and fire (the overhead
+  chop) two (side 1's routines on the kit's 6502).
 - A fighter left idle long enough taunts (move `$9A`, `idle_taunt`).
 - A one-player win goes up a skill level, to 7 on side 1, and changes the
   backdrop (`walk_off`, `swap_backdrop`). F1 starts a game in backdrop 0
@@ -297,6 +311,12 @@ differ.
   (`work/ending4.py`, 29 October 2026, VICE v3.13.2). A crouch counted
   only once the fighter was down (move `$86`): a star that arrived during
   move `$97`, going down, struck him.
+- Back and fire held on joystick port 2 from F7 on, from each side's G64
+  image. Side 1, four games, `ai_counter`'s low five bits at the start 2,
+  18, 16 and 6: lost, four heads, lost, four heads. Side 2, two games,
+  from 12 and 27: four heads each. Every bout's result and both
+  strengths at its end, and its last counter value, are those of the listing's code on
+  `kit/c64/machine.js` (`work/hold.py`, 28 December 2026, VICE v4.1.0).
 - The stray hit record, side 1, from the one-player play snapshot with
   both moves started by hand on the pass before the blow: the flying neck
   chop against the kick at distance 4 took the victim's strength from 12
@@ -334,6 +354,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### discoveries.html
 
+- The held joystick's grid is every one of the 256 bouts run through side 1's own routines, and the page's whole game is run from two starts, in `test_hold.js`; `hold-browser.js` watches the widget.
 - Every pose a list names twice Screenshots from VICE, side 1, with the two moves started on the pass before.
 - The table comes from a port of `hit_test` (`$8662`), which `test_rules.js` holds to the game's routine on the page's 6502 for all twelve blows, every pose and every distance.
 - In VICE a flying neck chop against a fighter guarding his body four columns away landed: a point of strength gone and his move `$FE`.

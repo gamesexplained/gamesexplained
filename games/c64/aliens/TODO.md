@@ -8,10 +8,8 @@ Missing for Gold: a human curation pass over every page, section by section.
 
 Open for later:
 
-- The timing of level 4's alien and blast frames, and of level 3's burning
-  and flame frames: the Graphics tab shows them as stills or at a step every
-  eight frames.
-- Names for level 2's thirty animations on the Graphics tab (shown by number).
+- Check the names the Graphics tab gives level 2's thirty animations, which
+  were judged by eye from their frames, against the objects that use them.
 - Whether an uncracked disk's engine differs from this one.
 - What the fourteen bytes at `$895C` in the briefing were for.
 - The title's entry byte `$8028` as the file arrives.

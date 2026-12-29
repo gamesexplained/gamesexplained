@@ -15,7 +15,7 @@ const html = g.read(page);
 const mm = html.match(/const MUSIC = (\{.*?\});/);
 if (!mm) { console.error('no MUSIC data'); process.exit(1); }
 const MUSIC = JSON.parse(mm[1]);
-const L = g.listing();
+const L = g.listing('parts/game/listing.json');
 let bad = 0;
 const fail = (...w) => { if (bad++ < 10) console.log('DIFFERS', ...w); };
 for (const [base, hex] of MUSIC.regions) {

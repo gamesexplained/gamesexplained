@@ -138,14 +138,26 @@ sup.fn + sup.fn::before{content:","}
   </div>
 </section>
 
+<section id="figures">
+  <p class="fig">04 · The figures</p>
+  <h2 class="t">A figure skips a frame on the way up</h2>
+  <p>Every figure that rises from the scenery is one or two sprites, and each kind has eight frames in the tables from <a href="source.html#2293"><code>enemy_ptr_top</code></a>: the top sprite's shape and height, then the bottom sprite's. A level's table of places gives each figure its kind as an offset into them, 0, 32, or 64 (<a href="source.html#1D64"><code>enemy_slot_init</code></a>). On the Concert Hall a figure of either of the first two kinds may become one of two other kinds, 96 bytes on in the tables, who are not enemies and are drawn from the level's own shapes.</p>
+  <p>The figure shows its first frame as it appears. Each step of <a href="source.html#1EE1"><code>enemy_appear</code></a> moves the frame on by one, but the slot's frame has already moved on once by then, so the rise shows frames 0, 2, 3, 4, 5, and 6. Frame 7 is the shot (<a href="source.html#1F08"><code>enemy_shoot</code></a>). On the way down <a href="source.html#1F57"><code>enemy_retreat</code></a> counts back through 5, 4, 3, 2, 1, and 0, so frame 1 is seen only as a figure sinks. <a href="source.html#1E34"><code>enemies_update</code></a> steps a rising figure every third frame of play and a waiting or sinking one every fifth.</p>
+  <div class="ft-controls" style="grid-template-columns:repeat(4,auto);justify-content:start" id="tldFigLevels"></div>
+  <div class="plate" style="margin-top:12px">
+    <div class="ft-scroll" style="background:#4a4a4a;border-radius:6px;padding:8px"><canvas id="tldFigCanvas" width="600" height="200" role="img" aria-label="The chosen level's kinds of figure: each animated as the game steps it, then its eight frames numbered"></canvas></div>
+    <p class="cap" id="tldFigCap">Each row is one kind of figure: on the left it rises, waits, shoots, and sinks at the game's pace; then its eight frames, numbered. The shapes are this level's, unpacked as the level starts (<a href="source.html#30CB"><code>unpack_screen</code></a>), in the level's colour for its figures (<a href="source.html#202B"><code>enemy_colour</code></a>) with black and orange shared. The scenery that hides a figure's lower part is left out. On the Concert Hall, The Pipeline, and The Mansion two more rows show the companion who goes with Bond (<a href="source.html#34A5"><code>companion_update</code></a>), drawn in white: his ten running frames from <a href="source.html#350C"><code>companion_shapes</code></a>, each a top sprite and the next shape 21 lines below it, and the six frames of his stumble (<a href="source.html#3520"><code>companion_stumble</code></a>). The game steps them every seventh frame, or sooner as Bond runs faster; here the run steps every fourth frame and the stumble every seventh.</p>
+  </div>
+</section>
+
 <section id="hard-hat">
-  <p class="fig">04 · The hard hat</p>
+  <p class="fig">05 · The hard hat</p>
   <h2 class="t">A hat drawn into 25 shapes, one a frame</h2>
   <p>Choosing the hard hat on The Pipeline puts it on Bond's head, in every pose he can take: the game draws the hat into 25 of his sprite shapes, one shape each frame, by flipping the hat's pixels in with an exclusive-or (<a href="source.html#hard_hat_step" title="$70EF"><code>hard_hat_step</code></a>). The 25 places, and how many rows of hat each gets, are tables at <a href="source.html#713A"><code>$713A</code></a> to <a href="source.html#7185"><code>$7185</code></a>, and the hat's pixels are at <a href="source.html#719E"><code>$719E</code></a>. Flipping the same pixels again takes it off, which the game does at the start of the next level (<a href="source.html#hard_hat_remove" title="$7124"><code>hard_hat_remove</code></a>). Tick "Hard hat on" above to run the game's routine on the shapes and see which 25 change.</p>
 </section>
 
 <section id="packed">
-  <p class="fig">05 · Packing</p>
+  <p class="fig">06 · Packing</p>
   <h2 class="t">Ten screens in 25 KB</h2>
   <p class="lede">Each level unpacks to about 9 KB: its own characters, a map of 3,680 characters, and their colours. Ten such screens, eight levels, Q branch's room, and the title, would not fit beside the game, so they are kept packed three times over and unpacked when needed (<a href="source.html#unpack_screen" title="$30CB"><code>unpack_screen</code></a>).</p>
   <p>The outer layer is a Huffman code: the commonest bytes get the shortest codes of bits. The decoder walks a tree from its root for every byte, taking the left or the right branch for each bit read (<a href="source.html#huff_decode" title="$311E"><code>huff_decode</code></a>). The tree is one table for all ten screens, three pages at <a href="source.html#9D00"><code>$9D00</code></a>: a page of flags saying whether a branch ends in a byte, and a page each of left and right branches. Under the Huffman code is a run-length code, where the byte <code>$27</code> is followed by a byte to repeat and how many times (<a href="source.html#unpack_rle" title="$321E"><code>unpack_rle</code></a>). Last, the colours are packed two to a byte, one in each half, and spread out again (<a href="source.html#expand_nybbles" title="$319D"><code>expand_nybbles</code></a>).</p>
@@ -168,7 +180,7 @@ sup.fn + sup.fn::before{content:","}
 </section>
 
 <section id="loading">
-  <p class="fig">06 · The loading picture</p>
+  <p class="fig">07 · The loading picture</p>
   <h2 class="t">A picture loaded over by the game</h2>
   <figure class="overview-shot"><img src="reference/loading-screen.png" width="384" height="272" alt="The loading picture: Bond in a white circle with his pistol, the Aston Martin, a man on horseback, a soldier with a rifle, and a woman, under JAMES BOND 007 and the Domark and The Living Daylights logos"><figcaption>The loading picture, as the emulator showed it while the disk loaded.</figcaption></figure>
   <p>The picture is a multicolour bitmap kept in two files of its own on the disk: <code>TLD7</code> holds the bitmap and its screen colours, and <code>TLD6</code> the colours that go straight into the colour memory at <code>$D800</code>. The loader shows it while the rest of the game loads, and the game's own files then load over it, so none of it is in memory in play and none of it is on the Source tab.</p>
@@ -296,3 +308,74 @@ sup.fn + sup.fn::before{content:","}
   });
 })();
 </script>
+<script>
+/* tld-figures */
+// The figures as enemies_update ($1E34) steps them. Kind k's frames are at $2293 + 32k: eight top
+// pointers, their heights, eight bottom pointers (0 = none), their heights. Sequence (checked on the
+// kit's 6502 by running enemy_slot_init, enemy_appear, enemy_shoot and enemy_retreat): frames
+// 0, 2, 3, 4, 5, 6 rising, a step every 3 frames; 6 waiting and 7 shooting, every 5; 5 down to 0 sinking, every 5.
+const TLD_FIG_SEQ = [[0, 3], [2, 3], [3, 3], [4, 3], [5, 3], [6, 5], [6, 5], [7, 5], [6, 5], [6, 5], [7, 5], [6, 5], [5, 5], [4, 5], [3, 5], [2, 5], [1, 5], [0, 5], [-1, 40]];
+// end of TLD_FIG_SEQ
+(function () {
+  const cv = document.getElementById('tldFigCanvas'), bar = document.getElementById('tldFigLevels');
+  if (!cv || typeof C64 === 'undefined' || typeof C64Cpu === 'undefined') return;
+  const NAMES = ['Gibraltar', 'Concert Hall', 'The Pipeline', 'The Mansion', 'The Fairground', 'Tangiers', 'Afghanistan', "Whittaker's House"];
+  C64.load('listing.json').then(L => {
+    const ctx = cv.getContext('2d'), Z = 3;
+    let mem = null, kinds = [], colour = 0, tick = 0, comp = false;
+    // The companion (levels 2 to 4): companion_shapes ($350C), ten running frames, top pointer p and
+    // bottom p + 1, the bottom 21 lines lower (companion_init: y $95 and $AA); six stumble frames from $353B.
+    const pair = (p, x, base) => { for (const [q, dy] of [[p + 1, 21], [p, 0]]) C64.drawSpriteMC(ctx, mem.subarray(0x4000 + 64 * q, 0x4000 + 64 * q + 63), x * Z, (base - 44 + dy) * Z, Z, C64.PAL[1], C64.PAL[0], C64.PAL[8]); };
+    function unpack(level) {
+      const m = L.ram.slice(), cpu = new C64Cpu.CPU(m, { port: 0x35, io: { read: () => 0, write: () => {} } });
+      m[0x012D] = 8; cpu.call(0x30CB, {}, { maxSteps: 5e7 });
+      m[0x012D] = level; cpu.call(0x30CB, {}, { maxSteps: 5e7 });
+      return m;
+    }
+    function draw(m, k, f, x, base) {
+      const b = 0x2293 + 32 * k;
+      for (const [pa, ya] of [[b + 16 + f, b + 24 + f], [b + f, b + 8 + f]]) {
+        const p = m[pa]; if (!p) continue;
+        C64.drawSpriteMC(ctx, m.subarray(0x4000 + 64 * p, 0x4000 + 64 * p + 63), x * Z, (base - m[ya] - 20) * Z, Z,
+          C64.PAL[colour], C64.PAL[0], C64.PAL[8]);
+      }
+    }
+    function choose(level) {
+      for (const b of bar.children) b.setAttribute('aria-pressed', String(+b.dataset.level === level));
+      mem = unpack(level); colour = L.ram[0x202B + level] & 15;
+      const t = L.ram[0x2003 + level] | L.ram[0x200B + level] << 8, n = L.ram[0x2013 + level], set = new Set();
+      for (let i = 0; i < n; i++) set.add(L.ram[t + 2 * n + i] >> 5);
+      kinds = [...set].sort();
+      if (level === 1) kinds.push(3, 4);
+      comp = level >= 1 && level <= 3;
+      cv.width = (40 + 10 * 28) * Z; cv.height = ((kinds.length + (comp ? 2 : 0)) * 52 + 6) * Z; cv.style.width = (cv.width / 1.5) + 'px';
+      tick = 0;
+    }
+    function frame() {
+      if (!mem) return;
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.fillStyle = '#ffffff'; ctx.font = (9 * Z) + 'px "IBM Plex Mono", monospace';
+      const total = TLD_FIG_SEQ.reduce((a, s) => a + s[1], 0);
+      let t = tick % total, step = 0; while (t >= TLD_FIG_SEQ[step][1]) { t -= TLD_FIG_SEQ[step][1]; step++; }
+      kinds.forEach((k, r) => {
+        const base = r * 52 + 46, f = TLD_FIG_SEQ[step][0];
+        if (f >= 0) draw(mem, k, f, 4, base);
+        for (let i = 0; i < 8; i++) { draw(mem, k, i, 40 + 28 * i, base); ctx.fillStyle = '#ffffff'; ctx.fillText(String(i), (40 + 28 * i + 10) * Z, (base + 3) * Z); }
+      });
+      if (comp) {
+        const r0 = kinds.length, run = 0x350C, stum = 0x353B;
+        pair(mem[run + (Math.floor(tick / 4) % 10)], 4, r0 * 52 + 46);
+        for (let i = 0; i < 10; i++) { pair(mem[run + i], 40 + 28 * i, r0 * 52 + 46); ctx.fillStyle = '#ffffff'; ctx.fillText(String(i), (40 + 28 * i + 10) * Z, (r0 * 52 + 49) * Z); }
+        const st = Math.floor(tick / 7) % 9;
+        pair(mem[stum + Math.min(st, 5)], 4, (r0 + 1) * 52 + 46);
+        for (let i = 0; i < 6; i++) { pair(mem[stum + i], 40 + 28 * i, (r0 + 1) * 52 + 46); ctx.fillStyle = '#ffffff'; ctx.fillText(String(i), (40 + 28 * i + 10) * Z, ((r0 + 1) * 52 + 49) * Z); }
+      }
+      tick++;
+    }
+    NAMES.forEach((nm, i) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.level = i; b.textContent = nm;
+      b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', () => choose(i)); bar.appendChild(b); });
+    choose(0); setInterval(frame, 20);
+  });
+})();
+</script>
+

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the page's two sound players against the game's own code. index.html's rb-music block
+// Hold the page's two sound players against the game's own code. how-it-works.html's rb-music block
 // (createDriver) runs the music driver on the kit's 6502 over RB_DRIVER_RANGES, for every button of
 // the music player (RB_TUNES) and of the effects player (RB_EFFECTS). Here the same commands run on
 // the kit's simulator over the whole listing, as the game sends them: command 25 with X = 15 (the
@@ -15,7 +15,7 @@
 const path = require('path'), vm = require('vm'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js')), { CPU } = kit;
-const g = game(__dirname), page = process.argv[2] || 'index.html';
+const g = game(__dirname), page = process.argv[2] || 'how-it-works.html';
 const B = g.run(page, 'rb-music', 'createDriver', 'RB_TUNES', 'RB_EFFECTS', 'RB_DRIVER_RANGES');
 const { RB_TUNES, RB_EFFECTS, RB_DRIVER_RANGES } = B;
 const createDriver = vm.runInNewContext('(' + B.createDriver.toString() + ')', {});
@@ -35,6 +35,7 @@ for (const list of [RB_TUNES, RB_EFFECTS]) list.forEach((c, t) => {
   const cmd = (a, x) => cpu.call(0x8100, { a, x: x || 0 }, { maxSteps: 200000 });
   const drv = createDriver({ mem, list }, kit);
   cmd(25, 15); cmd(1); cmd(26, c.mask === undefined ? 7 : c.mask); cmd(c.cmd);
+  if (c.voices) c.voices.forEach((ad, v) => { m[0x20 + 2 * v] = ad & 255; m[0x21 + 2 * v] = ad >> 8; });   // the page's unreached tunes
   drv.init(t);
   if (frame.w.join() !== drv.writes.join()) fail(c.name, 'start', frame.w.join(), '|', drv.writes.join());
   let done = -1, gate = false, quiet = 0;

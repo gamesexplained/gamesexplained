@@ -23,7 +23,27 @@ Sources:
 - Credits, from those summaries: designed by Gregg Barnett, written by
   Beam Software, programming by Gregg Barnett and David Johnston,
   graphics by Greg Holland, music by Neil Brennan; published by Melbourne
-  House, June 1985. The game carries no credits of its own.
+  House, June 1985. The game carries no credits of its own. On 22
+  December 2026 the pages could be read: Wikipedia and C64-Wiki also name
+  Bruce Bayley; *Ahoy!* 28 (April 1986, p. 49) credits the music to Neil
+  Brennan; ACMI's page credits Greg Holland with the fighters' animation.
+- Read off the scans on 22 December 2026, each linked at its page on the
+  Overview: *Commodore User* 22 (July 1985, p. 27, Screen Star, £9.95,
+  five of five in all four ratings); *Computer and Video Games* 46
+  (August 1985, p. 21, Game of the Month, 9/9/9/10, beside news of
+  *International Karate*); *Zzap!64* 4 (August 1985, pp. 30-32, Sizzler,
+  93 %; "over 600 sprite images" from Melbourne House; a surprise "after
+  every fourth screen"); *Ahoy!* 28 (pp. 48-49, Arnie Katz, UXB, $29.95);
+  *Popular Computing Weekly* 20 March 1986 (p. 4, Gallup's 1985 chart);
+  *Computer and Video Games* 55 (May 1986, pp. 90-91, Golden Joysticks);
+  *Next Generation* 33 (September 1997, p. 116, 500,000 in Europe).
+- The maker's words, read 22 December 2026: an undated interview with
+  Gregg Barnett on tsumea (`https://www.tsumea.com/node/6620`); *Edge*'s
+  retrospective, reprinted from the disk magazine EUG 67 at
+  `https://acornelectron.co.uk/eug/67/a-expl.html` (pixel-perfect
+  collision, the leg sweep, two weeks watching players); the readable
+  preview of *Retro Gamer*'s 2023 Ultimate Guide on Everand. The
+  Overview's six claims-against-code rows come from these and the scans.
 - The game's own screens in the emulator, 2 October 2026
   (`reference/`), and the code (facts.md).
 

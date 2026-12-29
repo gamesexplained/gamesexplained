@@ -48,7 +48,7 @@ Sources:
   reading the loader; used for the route.
 - Credits are stored as text in four places in the program, in plain
   PETSCII or screen codes, prefixed "EVEN:", "ALWAYS:" and "AND AGAIN:"
-  (`$36AB`, `$3CFD`, `$429E`, `$5A86`).
+  (`$36AB`, `$3CFE`, `$429E`, `$5A86`).
 
 ## Open questions
 

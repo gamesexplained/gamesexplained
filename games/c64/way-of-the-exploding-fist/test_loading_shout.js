@@ -40,8 +40,8 @@ check('bytes played, cycles in all, the shortest and longest gap', [gaps.length,
 check('the gaps', sha(Buffer.from(JSON.stringify(gaps))), 'fda8cbc59fa458d11253c65fe6a170f07481a03e23b0101f990a0201c298040d');
 // timed live, the gaps from the byte at $2457 on were 253, 466, 306, 407, 295, 431, 243, 471, 277, 468 and 278 cycles
 check('the first gaps timed live', gaps.slice(0x457, 0x457 + 12).join(), '252,468,306,405,297,432,243,468,279,468,279,405');
-check('the page says so', ['Each of the shout\'s 5,591 bytes picks the time to the next switch from a table', 'a byte that picks a count of n gives 9 &times; (n + 1) cycles',
-  'every 394 cycles, a wave of about 1,250 hertz', 'M.TSOUND and M.SPCHTBL', 'Loading stops while it plays, for two and a quarter seconds']
+check('the page says so', ['Each of the shout\'s 5,591 bytes picks a waiting time from a table',
+  'on average every 394 ticks of the machine\'s clock, some 2,500 times a second', 'M.TSOUND and M.SPCHTBL', 'Loading stops while it plays, for two and a quarter seconds']
   .filter((s) => !page.replace(/\s+/g, ' ').includes(s)).join(' | '), '');
 
 console.log(bad ? bad + ' difference(s)' : "way-of-the-exploding-fist loader's shout: the page's bytes are the disk's files, timed as the loader times them");

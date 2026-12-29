@@ -170,6 +170,22 @@ const GOON = (function () {
   }
 
   // Graphics: the shape table of a chosen scene, every shape at its size, with its copies.
+  // Who each shape belongs to, from the routines that set an object's shape ($54,x) or its base
+  // shape ($8B,x): goonie_frame adds frames 0-7 to a base. Shapes with no known owner say so.
+  const FRAME = ['walking right', 'walking left', 'walking right', 'walking left', 'climbing', 'climbing or hanging', 'standing', 'hanging'];
+  const OWNERS = { 16: 'the flier (the bats of scene 4), frame 1', 17: 'the flier (the bats of scene 4), frame 2', 18: 'the flier (the bats of scene 4), frame 3', 19: 'the flier (the bats of scene 4), frame 4',
+    20: 'Mama Fratelli, walking right', 21: 'Mama Fratelli, walking left', 22: 'Mama Fratelli, walking right', 23: 'Mama Fratelli, walking left',
+    24: 'Mama Fratelli, surprised', 25: 'Mama Fratelli, surprised', 26: 'Mama Fratelli, standing', 27: 'Mama Fratelli, frame 7 (hanging)',
+    28: 'a Goonie dying, first', 29: 'a Goonie dying, second', 30: 'a rolling rock (scene 4); also set on a new drip in scene 6 before its first pass', 31: 'an egg, as it drops',
+    32: 'the bird', 33: 'the bird', 34: 'the bird', 35: 'the bird', 36: 'the bird', 37: 'the bird',
+    38: 'an egg cracking, or lost in the lava', 40: 'a hatchling, frame 1', 41: 'a hatchling, frame 2', 42: 'a hatchling, frame 3',
+    43: 'the drip, growing', 44: 'the drip, growing', 45: 'the drip, falling', 46: 'the drip, falling', 47: 'the drip, as it appears',
+    48: "scene 7's crate", 56: "scene 8's second Goonie, hanging; also one of Mama Fratelli's standing frames there", 57: 'Mama Fratelli in scene 8, standing' };
+  function owner(n) {
+    if (n < 16) return (n < 8 ? 'First' : 'Second') + ' Goonie, ' + FRAME[n & 7];
+    if (n >= 49 && n <= 55) return "Scene 8's second Goonie, " + FRAME[n - 49];
+    const o = OWNERS[n]; return o ? o[0].toUpperCase() + o.slice(1) : 'Owner not traced';
+  }
   async function mountShapes(root, shared) {
     let G; try { G = await load(); } catch (e) { root.textContent = 'The shapes need listing.json: ' + e.message; return; }
     const ram = G.ram;
@@ -195,6 +211,7 @@ const GOON = (function () {
         list.forEach((a, i) => drawShape(ctx, ram, a, i * (wmax * 8 * s + gap), 0, s));
         cv.style.background = '#000';
         const cap = el('figcaption');
+        cap.append(el('b', { text: owner(n) }), el('br'));
         cap.append(document.createTextNode('Shape ' + n + ' · ' + ram[ptrs[0]] * 4 + '×' + ram[ptrs[0] + 1] + ' · '));
         cap.append(code(ptrs[0]));
         cap.append(document.createTextNode(uniq.length === 1 ? ' · one copy' : ' · ' + uniq.length + ' copies'));
@@ -253,6 +270,44 @@ const GOON = (function () {
     select(0); return select;
   }
 
+  // Gameplay: the jump arc. A Goonie jumping up and to the right, pass by pass: the lines are the
+  // table above it (move_object's jump from a floor at line 102), x moves two units a pass, and the
+  // frame is the walking frame goonie_frame ($0C36) picks from bit 1 of x, as it does in the air.
+  async function mountJump(root) {
+    let G; try { G = await load(); } catch (e) { root.textContent = 'The jump needs listing.json: ' + e.message; return; }
+    const ram = G.ram, s = 4, t = shapeTable(ram, 0), LINES = [102, 98, 95, 93, 92, 92, 93, 95, 98, 102], X0 = 8, TOP = 80;
+    const cv = el('canvas', { class: 'scr', width: 96 * s, height: 52 * s, role: 'img', 'aria-label': 'A Goonie jumping up and to the right over ten passes, with a numbered dot at the top of its head for each pass' });
+    root.append(cv);
+    const row = el('div', { class: 'row' }); root.append(row);
+    const step = el('button', { class: 'b', type: 'button', text: 'Next pass' });
+    const play = el('button', { class: 'b', type: 'button', 'aria-pressed': 'false', text: 'Jump' });
+    row.append(step, play);
+    const out = el('p', { class: 'kv', 'aria-live': 'polite' }); root.append(out);
+    const ctx = cv.getContext('2d');
+    let n = 0, timer = null;
+    const xAt = (i) => X0 + 2 * i;
+    function draw() {
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
+      const a0 = t[0][xAt(0) & 3], floor = LINES[0] + ram[a0 + 1] - TOP;
+      ctx.strokeStyle = '#b2b2b2'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(0, floor * s + .5); ctx.lineTo(cv.width, floor * s + .5); ctx.stroke(); ctx.setLineDash([]);
+      const x = xAt(n), frame = (x & 2) ? 2 : 0, a = t[frame][x & 3];
+      drawShape(ctx, ram, a, (x >> 2) * 8 * s, (LINES[n] - TOP) * s, s);
+      ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+      for (let i = 0; i <= n; i++) {
+        const px = (2 * xAt(i) + 12) * s, py = (LINES[i] - TOP) * s;
+        ctx.fillStyle = '#ffe14d'; ctx.fillRect(px - 3, py - 3, 6, 6);
+        ctx.fillStyle = '#ffffff'; ctx.fillText(String(i + 1), px, py - 8);
+      }
+      out.textContent = 'Pass ' + (n + 1) + ' · line ' + LINES[n] + ' · x ' + x + (n === 9 ? ' · back on the floor' : '');
+    }
+    function stop() { clearInterval(timer); timer = null; play.setAttribute('aria-pressed', 'false'); play.textContent = 'Jump'; }
+    function adv() { n = (n + 1) % 10; draw(); if (n === 9 && timer) stop(); }
+    step.onclick = () => { stop(); adv(); };
+    play.onclick = () => { if (timer) { stop(); return; } n = 0; draw(); timer = setInterval(adv, 320); play.setAttribute('aria-pressed', 'true'); play.textContent = 'Stop'; };   // a pass is four frames, 80 ms; shown four times slower
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+    n = 9; draw();
+  }
+
   // Music: the four tunes through the port of the Pearl Music Player.
   async function mountMusic(root) {
     if (!window.C64Sid) { root.textContent = 'This player needs the site’s shared script, lib/sid.js.'; return; }
@@ -269,17 +324,18 @@ const GOON = (function () {
     });
   }
 
-  // The 21 sound effects, each started the game's way with every voice free (so on voice 3).
+  // The 21 sound effects, each started the game's way with every voice free: start_sound looks from
+  // voice 3 down ($92FD), so each plays on voice 3.
   const EFFECTS = [
-    [0, 'Sound 0: where it plays was not traced'], [1, 'Sound 1: the water tank tips over (scene 1)'],
+    [0, 'Sound 0: never played; no call starts it'], [1, 'Sound 1: the water tank tips over (scene 1)'],
     [2, 'Sound 2: the money press (scene 1)'], [3, 'Sound 3: the gunman (scene 3)'],
-    [4, 'Sound 4: a vent closes (scene 3)'], [5, 'Sound 5: the spring (scene 2)'],
+    [4, 'Sound 4: the pipe bursts (scene 3)'], [5, 'Sound 5: the spring (scene 2)'],
     [6, 'Sound 6: fire swaps the Goonies'], [7, 'Sound 7: the bell (scene 4)'],
-    [8, 'Sound 8: where it plays was not traced'], [9, 'Sound 9: the flipper lever (scene 7)'],
+    [8, 'Sound 8: never played; no call starts it'], [9, 'Sound 9: the flipper lever (scene 7)'],
     [10, 'Sound 10: a splash (drips, and the sea in scene 8)'], [11, 'Sound 11: the cage’s first pad (scene 6)'],
     [12, 'Sound 12: the cage’s second pad (scene 6)'], [13, 'Sound 13: the cage’s third pad (scene 6)'],
     [14, 'Sound 14: a Goonie in water'], [15, 'Sound 15: a lift creaks (scenes 2 and 8)'],
-    [19, 'Sound 19: where it plays was not traced'], [20, 'Sound 20: the acid drop (scene 3)'],
+    [19, 'Sound 19: never played; no call starts it'], [20, 'Sound 20: the acid drop (scene 3)'],
     [21, 'Sound 21: coins hit the sea (scene 8)'], [22, 'Sound 22: a rolling rock (scene 4)'],
     [23, 'Sound 23: a weight thuds down (scene 2)'],
   ];
@@ -295,6 +351,6 @@ const GOON = (function () {
     });
   }
 
-  return { SCENES, KINDS, load, drawShape, shapeTable, rects, picker, mountMap, mountShapes, mountWalk, mountMusic, mountEffects, hex, el };
+  return { SCENES, KINDS, load, drawShape, shapeTable, rects, picker, mountMap, mountShapes, mountWalk, mountJump, mountMusic, mountEffects, hex, el };
 })();
 if (typeof module !== 'undefined') module.exports = GOON;

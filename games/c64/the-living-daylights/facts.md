@@ -87,7 +87,9 @@ set `$34` to reach the RAM under the I/O chips.
   The Fairground, Tangiers, Afghanistan and Whittakers House (`level_names`;
   "GIBRALTER" is spelt so at `$439E` on the status line).
 - After each of the first six levels, Q branch offers four of the weapons and
-  gives four counts of 90 frames to choose (`main`, `q_branch_choose`); the chosen
+  gives five counts of 90 frames, 450 in all, to choose (`main`, `q_branch_choose`): the
+  packed picture's own 5 for the first count, then `q_countdown` writes 4, 3, 2 and 1
+  over it (characters `$FD $FE / $DE $DF` in the picture, then from `$38EF`); the chosen
   one is the second weapon, with the Walther PPK. Losing a life replays the
   level; losing the last starts a new game (`main`).
 - Weapons (`weapon_names`): Walther PPK, paint gun, crossbow, bazooka, sleep dart

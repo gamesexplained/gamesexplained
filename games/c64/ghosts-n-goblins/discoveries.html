@@ -55,6 +55,9 @@ sup.fn + sup.fn::before{content:","}
 kbd{font:500 12px/1 var(--fm);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:2px 5px;background:var(--surface-2);color:var(--ink);white-space:nowrap}
 .nm-compass{max-width:520px;table-layout:fixed}
 .nm-compass td{text-align:center;padding:10px 6px;border:1px solid var(--line-soft)}
+.gg-pic{margin:16px 0}
+.gg-pic canvas{max-width:100%;image-rendering:pixelated;background:#000;border-radius:4px;display:block}
+.gg-pic figcaption{font-size:14px;color:var(--ink-mute,#80838a);margin-top:8px}
 </style>
 
 <!-- tabs -->
@@ -65,85 +68,230 @@ kbd{font:500 12px/1 var(--fm);border:1px solid var(--line);border-bottom-width:2
 </header>
 <main class="wrap" data-part="">
 
+<section id="roof">
+  <p class="fig">01 · Above the roof of level 4</p>
+  <h2 class="t">The knight can stand on the title screen's credits</h2>
+  <p class="lede">A hit at the right moment of a jump lifts the knight through the roof of the fourth level. Above it lies the text of two screens, and he can walk on some of the letters.</p>
+  <div class="plate" id="gng-roof">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px">
+      <button type="button" id="gng-roof-play" disabled>▶ Watch him go through</button>
+      <button type="button" data-sound aria-pressed="false">🔊 Sound</button>
+      <button type="button" data-crt aria-pressed="true" title="Draw the picture as a CRT monitor did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button>
+    </div>
+    <canvas id="gng-roof-cv" width="320" height="200" style="width:100%;max-width:640px;height:auto;background:#000" aria-label="The fourth level, played by the game's own code: the knight is hit in mid-jump, passes through the roof and walks over the text above it"></canvas>
+    <p id="gng-roof-stat" style="font-family:var(--fm);font-size:13px;color:var(--ink-soft);margin:10px 0 0">Loading the game's bytes</p>
+    <p class="cap">The game's own code, starting at the fourth level, with a recorded joystick. The enemies are the game's own, and start from the same random numbers each time, so the ball always arrives on cue.</p>
+  </div>
+  <p>The knight's jump starts at a speed of 4 pixels a frame and slows down until he falls, 32 pixels up. A hit starts that rise again from wherever he is (<a href="source.html#1129" title="$1129"><code>check_knight_hit</code></a>). When the hit comes near the top of a jump, he goes much higher than a jump alone can take him.</p>
+  <p>The roof does not stop him, because the game treats solid characters differently on the way up and on the way down (<a href="source.html#2D5D" title="$2D5D"><code>knight_move</code></a>). When he is rising, a solid character only stops his sideways movement. When he is falling, it is a floor, and he lands on it. So he rises into the rock and comes down standing on it, and from there ordinary jumps take him up through the rest.</p>
+  <p>To try it, reach the fourth level with the armour on, climb the first ladder and walk towards the spitting statue. Jump so that its ball hits you just after the top of the jump. The hit costs the armour, and a second one is fatal.</p>
+  <p>The garbled tiles above the roof are the words of the title screen and of an <a href="#unused-name-entry">unused high score screen</a>. The game keeps them in the same map as the levels, and here they are drawn with the level's scenery in place of letters. The numbers of the letters N and P to W belong to solid scenery (<a href="source.html#2E2A" title="$2E2A"><code>char_attributes</code></a>), which is why the knight can stand on those.</p>
+</section>
+
+<section id="unused-name-entry">
+  <p class="fig">02 · A second name entry screen</p>
+  <h2 class="t">An unused high score screen in the level map</h2>
+  <p class="lede">The map holds a complete screen for typing your name after a high score. The game shows a different one.</p>
+  <div class="ft-two">
+    <figure class="gg-pic"><canvas id="ggNameMap" role="img" aria-label="The screen in the map: NEW HIGH SCORE, the letters A to Z in three rows, and ENTER YOUR NAME USING THE JOYSTICK in one line near the bottom"></canvas>
+      <figcaption>The unused screen, from the map</figcaption></figure>
+    <figure class="gg-pic"><canvas id="ggNameGame" role="img" aria-label="The screen the game shows: NEW HIGH SCORE, ENTER YOUR NAME and USING THE JOYSTICK in two lines under it, then the letters A to Z in three rows"></canvas>
+      <figcaption>The screen the game shows</figcaption></figure>
+  </div>
+  <p>The unused screen is in map rows <code>$24</code> to <code>$35</code>, columns 40 to 79 (<a href="source.html#6400" title="$6400"><code>map_rows_24</code></a>), beside the title screen. The title screen is drawn by pointing the level-drawing code at its part of the map, and this one is laid out to be drawn the same way. But <a href="source.html#0B0D" title="$0B0D"><code>hiscore_name_entry</code></a> prints a separate copy of the words (<a href="source.html#0B88" title="$0B88"><code>hiscore_screen_text</code></a>), with the instructions moved from the bottom of the screen to the top. The map's version was probably the earlier of the two, though that is a guess from the layout.</p>
+</section>
+
 <section id="continue">
-  <p class="fig">01 · A continue screen nobody sees</p>
+  <p class="fig">03 · A continue screen the game never shows</p>
   <h2 class="t">PRESS FIRE TO CONTINUE</h2>
-  <p class="lede">The game holds a GAME OVER screen with a continue offer, and nothing ever shows it.</p>
-  <p><a href="source.html#0E34" title="$0E34"><code>show_game_over</code></a> prints GAME OVER and PRESS FIRE TO CONTINUE (<a href="source.html#0E78" title="$0E78"><code>game_over_text</code></a>) in the title screen's colours, puts a 9 on the screen, and sets the clock to nine seconds for a countdown. That is as far as it goes: no routine counts the nine down or reads fire for it, and no instruction in the game calls it. When the last life goes, <a href="source.html#0936" title="$0936"><code>lose_life</code></a> sends the score to the <a href="controls.html#name">high score table</a> and the game back to the title. The arcade game let players continue; on the C64, losing the last life is the end.</p>
-  <p>A second routine is left over too. <a href="source.html#0FF8" title="$0FF8"><code>scroll_knight_to_column</code></a> would run whole frames until the knight reached a set place on the screen, the kind of thing an ending or a cut scene does, and nothing calls it either.</p>
+  <p class="lede">The game holds a GAME OVER screen with a continue offer, and never shows it.</p>
+  <p><a href="source.html#0E34" title="$0E34"><code>show_game_over</code></a> prints GAME OVER and PRESS FIRE TO CONTINUE (<a href="source.html#0E78" title="$0E78"><code>game_over_text</code></a>) in the title screen's colours, puts a 9 on the screen, and sets the clock to nine seconds for a countdown. That is as far as it goes: the game never counts the nine down or reads fire for it, and never calls the routine. When the last life goes, <a href="source.html#0936" title="$0936"><code>lose_life</code></a> sends the score to the <a href="controls.html#name">high score table</a> and the game back to the title. The arcade game let players continue; on the C64, losing the last life is the end.</p>
+  <p>A second routine is left over too. <a href="source.html#0FF8" title="$0FF8"><code>scroll_knight_to_column</code></a> would run whole frames until the knight reached a set place on the screen, the kind of thing an ending or a cut scene does, and the game never calls it either.</p>
+  <figure class="gg-pic"><canvas id="ggContinue" role="img" aria-label="The continue screen's text as show_game_over would place it: GAME OVER, PRESS FIRE TO CONTINUE and a 9 below"></canvas>
+    <figcaption>The screen's text where <code>show_game_over</code> would put it (rows 4, 8 and 12 of the screen at <code>$F400</code>), in the game's own letters, drawn here in white on black: the colours it would get were not traced.</figcaption></figure>
 </section>
 
 <section id="extra-life">
-  <p class="fig">02 · The one extra life</p>
+  <p class="fig">04 · The one extra life</p>
   <h2 class="t">Exactly 50,000</h2>
   <p>Scores are kept in hundreds, as four decimal digits in two bytes. <a href="source.html#0F88" title="$0F88"><code>add_score</code></a> gives a life when the top byte becomes 5, that is when the score passes 50,000. That is the only check in the game. There is no life at 100,000 or any score after, and going round the levels again after the <a href="gameplay.html#ending">ending</a>, with the score kept, earns no other, short of the four digits passing 999,900 and starting again from 0.</p>
 </section>
 
 <section id="shield">
-  <p class="fig">03 · The shield</p>
+  <p class="fig">05 · The shield</p>
   <h2 class="t">Through walls and through enemies</h2>
   <p>Every other weapon stops at the first thing it hits: <a href="source.html#1085" title="$1085"><code>weapon_hits_object</code></a> parks the weapon as it scores the hit, unless the weapon is the shield. The shield's own flight, <a href="source.html#282A" title="$282A"><code>shield_flight</code></a>, also has no wall check. So a shield thrown at a row of zombies kills every one in its way, and flies on through the scenery behind them. It is the last weapon in the pots' order, after the axe, and the one most worth keeping.</p>
 </section>
 
 <section id="ground-pot">
-  <p class="fig">04 · The pot on the ground</p>
+  <p class="fig">06 · The pot on the ground</p>
   <h2 class="t">A pot that is only a pot</h2>
   <p>A pot that falls when its carrier dies turns into a money bag, a statuette or a weapon (<a href="gameplay.html#pots">Gameplay</a>). The pot placed on the ground from the start (<a href="source.html#25CA" title="$25CA"><code>spawn_pot</code></a>) never does. It is a pickup already, with the pot's own picture, cycling through colours, and <a href="source.html#16F8" title="$16F8"><code>obj_pickup</code></a> treats it like the money bag: 200 points, the same sound, and nothing else.</p>
 </section>
 
 <section id="hidden-row">
-  <p class="fig">05 · The eighth place</p>
+  <p class="fig">07 · The eighth place</p>
   <h2 class="t">A high score table with a hidden row</h2>
   <p>The table shows seven names, but it has room for eight. <a href="source.html#0949" title="$0949"><code>insert_hiscore</code></a> moves every score no higher than the player's down one row, and a score that is not good enough for the table still goes somewhere: into the eighth row, which is never drawn and never asks for a name. The next score to beat it pushes it off the end.</p>
 </section>
 
 <section id="no-o">
-  <p class="fig">06 · The missing letter</p>
+  <p class="fig">08 · The missing letter</p>
   <h2 class="t">A font with no O</h2>
   <p>The panel's font (<a href="source.html#F2C0" title="$F2C0"><code>panel_font</code></a>) has the digits, a full stop, the letters A to N and P to Z, and no O. Every O in the game is the digit 0: in GH0STS'N G0BLINS on the screens, in WELL D0NE Y0U HAVE SAVED THE PRINCESS, and on the letter grid of the <a href="controls.html#name">name entry</a>, where picking O types a zero.</p>
+  <figure class="gg-pic"><canvas id="ggFont" role="img" aria-label="The panel font's 40 characters in order, from the digits to Z, with no O"></canvas>
+    <figcaption>All 40 characters of the panel font from <code>$58</code>, in order. Between N and P there is nothing: the letter after N is P.</figcaption></figure>
 </section>
 
 <section id="tuning">
-  <p class="fig">07 · The tuning</p>
+  <p class="fig">09 · The tuning</p>
   <h2 class="t">Half a semitone flat</h2>
   <p>The note table holds the frequencies an American (NTSC) C64 needs. On the European (PAL) machines the game was sold for in Britain, every note sounds about 4 % low, a little over half a semitone. <a href="music.html#tuning">Music</a> has the numbers and both tunes to play.</p>
 </section>
 
 <section id="effects">
-  <p class="fig">08 · Silent sound effects</p>
+  <p class="fig">10 · Silent sound effects</p>
   <h2 class="t">Seven sounds never played</h2>
-  <p>The sound driver carries twelve effects (<a href="source.html#CC20" title="$CC20"><code>effect_table</code></a>). The game asks for five: a pickup, the armour, the demon, a kill and the knight's death. The other seven, one of them the same as the pickup, are finished sounds that no code asks for. All eleven distinct ones can be played on the <a href="music.html#effects">Music</a> tab.</p>
+  <p>The sound driver carries twelve effects (<a href="source.html#CC20" title="$CC20"><code>effect_table</code></a>). The game asks for five: a pickup, the armour, the demon, a kill and the knight's death. The other seven, one of them the same as the pickup, are finished sounds that the game never asks for. All eleven distinct ones can be played on the <a href="music.html#effects">Music</a> tab.</p>
 </section>
 
 <section id="poke">
-  <p class="fig">09 · A zombie of any kind</p>
+  <p class="fig">11 · A zombie of any kind</p>
   <h2 class="t">The byte behind a magazine POKE</h2>
   <p>C64-Wiki lists a POKE from the German magazine 64'er, POKE 7086 with a number, that turns the rising zombies into birds, plants and other creatures.<sup class="fn"><a href="about.html#src-1">1</a></sup> Address 7086 is <code>$1BAE</code>, inside <a href="source.html#1B9B" title="$1B9B"><code>obj_zombie_rising</code></a>: it is the 4 in the instruction that makes a zombie that has finished rising into object type 4, a walking zombie. Any other type number makes it that object instead, from the <a href="gameplay.html#enemies">enemy list</a> through <a href="source.html#11BF" title="$11BF"><code>object_handlers</code></a>.</p>
 </section>
 
 <section id="commando">
-  <p class="fig">10 · Borrowed from Commando</p>
+  <p class="fig">12 · Borrowed from Commando</p>
   <h2 class="t">Code shared with the year before</h2>
   <p>Chris Butler wrote <a href="../commando/index.html">Commando</a> for Elite in 1985, and parts of it reappear here byte for byte. Matching the two games' code finds runs of identical instructions in the high score name entry (<a href="source.html#09DA" title="$09DA"><code>hiscore_cell_under_cursor</code></a>, the same as Commando's <a href="../commando/source.html#0AFD"><code>hiscore_read_cell</code></a>), in drawing the high score table (<a href="source.html#0C53" title="$0C53"><code>draw_hiscore_table</code></a>, <a href="source.html#0CAA" title="$0CAA"><code>draw_hiscore_place</code></a>, <a href="source.html#0CBF" title="$0CBF"><code>draw_hiscore_name</code></a>), in setting up the video chip (<a href="source.html#2929" title="$2929"><code>video_setup</code></a>), and in the tail of the raster interrupts that place the sprites.</p>
 </section>
 
 <section id="one-load">
-  <p class="fig">11 · One load</p>
+  <p class="fig">13 · One load</p>
   <h2 class="t">The whole game in memory</h2>
-  <p>After the loading picture, three files fill almost all of the C64's 64K, and nothing more is loaded during play. The four levels lie in one map of 128 rows of 256 characters, from <code>$4000</code> to <code>$BFFF</code>, stacked top to bottom as the first level, the third, the fourth and the second (<a href="source.html#2919" title="$2919"><code>level_start_row</code></a>). The title screen and the high score screen are drawn from the same map, in the fourth level's part of it, at its far left (<a href="levels.html#screens">Maps</a>). The sprites and the character sets fill the memory under the I/O chips and the Kernal ROM, which the game switches out for good once it starts.</p>
+  <p>After the loading picture, three files fill almost all of the C64's 64K, and nothing more is loaded during play. The four levels lie in one map of 128 rows of 256 characters, from <code>$4000</code> to <code>$BFFF</code>, stacked top to bottom as the first level, the third, the fourth and the second (<a href="source.html#2919" title="$2919"><code>level_start_row</code></a>). The title screen is drawn from the same map, in the fourth level's part of it, at its far left (<a href="levels.html#screens">Maps</a>). The sprites and the character sets fill the memory under the I/O chips and the Kernal ROM, which the game switches out for good once it starts.</p>
 </section>
 
 <section id="bridge-strip">
-  <p class="fig">12 · A flicker in the characters</p>
+  <p class="fig">14 · A flicker in the characters</p>
   <h2 class="t">Two characters that swap</h2>
   <p>Every 16 frames the panel's raster interrupt (<a href="source.html#3243" title="$3243"><code>irq_panel</code></a>) swaps the pictures of two characters of the play area's set (<a href="source.html#FFE0" title="$FFE0"><code>chars_fc</code></a>). The map uses them for a red strip along the floor of the third level, so the strip flickers without a single byte of the map changing.</p>
+  <figure class="gg-pic"><canvas id="ggStrip" role="img" aria-label="A row of characters $FC and $FD in the third level's colours, swapping their pictures every 16 frames"></canvas>
+    <figcaption>Characters <code>$FC</code> and <code>$FD</code> side by side in the third level's colours, swapping pictures every 16 frames as <code>irq_panel</code> swaps them.</figcaption></figure>
 </section>
 
 <section id="c128">
-  <p class="fig">13 · The disk</p>
+  <p class="fig">15 · The disk</p>
   <h2 class="t">A boot sector for the C128</h2>
   <p>The copy studied here is a cracked release, not Elite's own disk, and the crackers added a small extra. The first sector of the disk's first track is a boot sector in the format a Commodore 128 looks for when it starts: on a C128 it switches the machine to C64 mode and loads the game by itself. A C64 never reads that sector, and the game is loaded with LOAD and RUN as usual. Every file on the disk is listed on the <a href="about.html">About</a> tab.</p>
 </section>
 
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/crt.js"></script>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/c64-machine.js"></script>
+<script src="../../lib/c64-screen.js"></script>
+<script>
+(function () {
+  if (typeof C64 === 'undefined') return;
+  C64.load('listing.json').then(L => {
+    const r = L.ram, P = C64.PAL, S = 3, font = r.subarray(0xF000, 0xF400);
+    // The continue screen: game_over_text at row 4 column 15, game_over_text_2 at row 8 column 9, the 9 ($58 + 9) at row 12 column 19.
+    const text = a => { const t = []; while (r[a] !== 0xFF) t.push(r[a++]); return t; };
+    const cc = document.getElementById('ggContinue'); cc.width = 40 * 8 * 2; cc.height = 17 * 8 * 2;
+    const c1 = cc.getContext('2d'); c1.fillStyle = P[0]; c1.fillRect(0, 0, cc.width, cc.height);
+    [[text(0x0E78), 4, 15], [text(0x0E82), 8, 9], [[0x58 + 9], 12, 19]].forEach(([t, row, col]) =>
+      t.forEach((ch, i) => C64.drawGlyph(c1, font, ch, (col + i) * 16, row * 16, 2, P[1])));
+    // The two name entry screens: the map's (rows $24-$35, columns 40-79) and hiscore_screen_text ($0B88), printed from
+    // row 1, column 10 ($F432), with $FF for a new row and $FE for the end. Both in the yellow of row_colours_hiscore.
+    const nameScreen = (id, cells) => {
+      const cv = document.getElementById(id); cv.width = 40 * 16; cv.height = 18 * 16;
+      const x = cv.getContext('2d'); x.fillStyle = P[0]; x.fillRect(0, 0, cv.width, cv.height);
+      for (const [ch, row, col] of cells) C64.drawGlyph(x, font, ch, col * 16, row * 16, 2, P[7]);
+    };
+    const inMap = [], shown = [];
+    for (let row = 0; row < 18; row++) for (let col = 0; col < 40; col++) inMap.push([r[0x6400 + row * 256 + 40 + col], row, col]);
+    for (let a = 0x0B88, row = 1, col = 10; r[a] !== 0xFE; a++) if (r[a] === 0xFF) { row++; col = 10; } else shown.push([r[a], row, col++]);
+    nameScreen('ggNameMap', inMap); nameScreen('ggNameGame', shown);
+    // The panel font: 40 characters from $58.
+    const cf = document.getElementById('ggFont'); cf.width = 40 * 9 * S; cf.height = 9 * S;
+    const c2 = cf.getContext('2d'); c2.fillStyle = P[0]; c2.fillRect(0, 0, cf.width, cf.height);
+    for (let i = 0; i < 40; i++) C64.drawGlyph(c2, font, 0x58 + i, i * 9 * S, 0, S, P[1]);
+    // The bridge strip: $FC and $FD from the play area's set ($F800), multicolour in level index 2's colours (as the Graphics tab
+    // draws that set), colour RAM red; irq_panel swaps the two characters' bytes every 16 frames.
+    const cs = r.slice(0xF800, 0x10000), cs2 = document.getElementById('ggStrip'), lv = 2, n = 12, Z = 4;
+    cs2.width = n * 8 * Z; cs2.height = 8 * Z;
+    const c3 = cs2.getContext('2d'), cols = [P[0], P[r[0x296C + lv] & 15], P[r[0x2970 + lv] & 15], P[2]];
+    let swapped = false;
+    function strip() {
+      c3.fillStyle = P[0]; c3.fillRect(0, 0, cs2.width, cs2.height);
+      for (let i = 0; i < n; i++) C64.drawGlyphMC(c3, cs, ((i & 1) ^ swapped) ? 0xFD : 0xFC, i * 8 * Z, 0, Z, cols);
+    }
+    strip(); setInterval(() => { swapped = !swapped; strip(); }, 320);
+  });
+})();
+</script>
+<script>
+/* gng-roof: through the roof of the fourth level, run by the game's own code with a recorded joystick */
+(() => {
+  const box = document.getElementById('gng-roof'), cv = document.getElementById('gng-roof-cv');
+  const play = document.getElementById('gng-roof-play'), stat = document.getElementById('gng-roof-stat');
+  if (!globalThis.C64Machine || !globalThis.C64Screen) { stat.textContent = 'This widget needs the site\'s shared scripts: open the page from the built site.'; return; }
+  // The stick on each pass of main_loop, as runs of bits x passes: 1 up, 4 left, 8 right
+  const STICK = '0x29 8x152 1x65 0x2 8x40 0x31 5x1 4x41 8x6 9x6 8x12 9x6 8x42 9x6 8x36 9x6 8x33 0x6 5x6 8x36 4x30 5x6 8x24 4x6 5x6 8x48 9x6 8x12 4x6 5x6 8x30 4x12 5x6 8x18 4x90 5x6 8x12 4x6 9x6 8x18'
+    .split(' ').flatMap((s) => { const [j, n] = s.split('x').map(Number); return Array(n).fill(j); });
+  let ram = null, v = null, pass = 0, hit = false, doneAt = -1;
+
+  function machine() {
+    // the loader's hand-over: the game's entry, with the screen on as the KERNAL leaves it
+    const m = new C64Machine.Machine({ ram: ram.slice(), pc: 0x0850, port: { dir: 0x2F, data: 0x35 }, cia: true });
+    m.cpu.sp = 0xFF; m.ioWrite(0xD011, 0x1B);
+    pass = -2; hit = false; doneAt = -1;
+    // the title is skipped, and the first pass of play goes back to start_level with the fourth level set
+    m.hooks[0x0892] = () => { m.cpu.pc = 0x0895; return true; };
+    m.hooks[0x08E0] = () => {
+      if (pass === -2) { pass = -1; m.ram[0x3536] = 3; m.cpu.pc = 0x08AA; return true; }
+      // frame_counter and random as they stand in the listing, so that every run is the same
+      if (pass === -1) { pass = 0; for (const a of [0x3448, 0x3450, 0x3451]) m.ram[a] = ram[a]; }
+      m.joy = 0x1F & ~(STICK[pass] || 0); pass++;
+      return false;
+    };
+    return m;
+  }
+  const say = (t) => { if (stat.textContent !== t) stat.textContent = t; };
+  function onFrame(m, n) {
+    const row = m.ram[0x344C], col = m.ram[0x344B];       // map_row, map_col: the map cell at the screen's top left
+    if (m.ram[0x3527] === 0x80) hit = true;               // armour: $80 once it is gone
+    if (doneAt < 0 && pass >= STICK.length) doneAt = n;
+    if (!hit) say('Up the ladder, then towards the spitting statue');
+    else if (row > 0x35) say('The ball hits him just after the top of his jump, and he rises into the roof');
+    else if (col > 20) say('Above the roof, among the letters of the unused high score screen');
+    else say('He walks and jumps along the words of the title screen');
+    if (doneAt >= 0 && n - doneAt >= 40) { say(row <= 0x27 && col === 0 ? 'He stands on the credits of the title screen' : 'The run went another way'); play.textContent = '▶ Watch it again'; return true; }
+    return false;
+  }
+  play.addEventListener('click', () => { v.show(machine(), { onFrame }); play.textContent = '▶ Start again'; });
+
+  function load() {
+    C64.load('listing.json').then((L) => {
+      ram = L.ram;
+      v = C64Screen.attach(cv, { crop: [32, 35, 320, 200], sound: box.querySelector('[data-sound]') });
+      if (globalThis.CRT) CRT.attach(cv, { button: box.querySelector('[data-crt]') });
+      const m = machine();
+      m.runFrames(519);
+      v.show(m, { onFrame: () => true });
+      stat.textContent = 'Above the roof of the fourth level';
+      play.disabled = false;
+    }).catch((e) => { stat.textContent = 'The game did not load: ' + e.message; });
+  }
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: '600px' });
+    io.observe(box);
+  } else load();
+})();
+</script>

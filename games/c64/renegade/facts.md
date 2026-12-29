@@ -89,6 +89,15 @@ from reading the code in `work/entry.vsf` (`orientation.md`).
   (`vic_init_table` `$91EA`); each fighter's own colour comes from the
   level's colour table `$8DC0`.
 
+- `build_sprites` (`$9C56`) takes each fighter's odd-pixel bit from bit 7 of
+  `$9066,x` with X = slot*3, the sprite-list index, not the fighter-table
+  index. Enemy slots 1-3 therefore read `$9069`, `$906C` and `$906F`: slot 1's
+  handler low byte, flags (bit 7 = dying) and recovery counter. Run on the
+  kit's 6502: slot 2's `$3A,x` moves from 84 to 85 when slot 1's `$906C` is
+  `$80` (traced, 2026-12-22).
+- The motorbikes of level 2 are set 1 type 1 action `$0D` (rider, 1 frame)
+  and type 2 action `$0D` (bike, 3 frames), from `bike_respawn` `$B770`.
+
 ## Mechanics
 
 ### Levels

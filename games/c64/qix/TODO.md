@@ -1,10 +1,9 @@
 # Qix — TODO
 
-Tier: Silver (100 % coverage on the ledger, facts and features complete,
-the minisite built with a player for all eleven tunes, verify done with
-a sample checked by a second agent). Copy is `agent-draft`.
+Tier: Platinum: Silver, and a Play tab that is the whole game, held in step
+with the game's own code (`test_play.js`). Copy is `agent-draft`.
 
-## For Gold
+## For Diamond (Gold as well)
 
 - A human pass over the page, section by section (`kit/style.md`).
 - The 375 generated comments ("part of a table, referred to by a routine",
@@ -19,8 +18,6 @@ a sample checked by a second agent). Copy is `agent-draft`.
 ## Open questions
 
 - What the 500 points for trapping a Spritz are: no such constant was found.
-- What `TITLE1` and `TITLE2` are (both loaded at `$7F00` during boot and
-  overwritten by `ALIEN` before the game starts).
 - Why the game loads `TAITO` between levels when nothing runs it.
 - The purpose of the unreferenced bytes at `$B6A8` and `$C853`-`$C9FF`.
 - Test in the emulator whether a line drawn fast and finished with fire held
@@ -33,6 +30,11 @@ a sample checked by a second agent). Copy is `agent-draft`.
   are shuffled): a name for each would help the music section.
 
 ## Ideas for the page
+
+- The four loading pictures on the disk (facts.md, "The disk's files"), which
+  no page shows: the FUN TIME ARCADE, the same behind Taito's sign, CONVERTED
+  BY and ALIEN TECHNOLOGY GROUP. They belong on the Graphics tab, drawn from
+  their own bytes.
 - Any British review of the C64 version: the Overview pass of 21 December 2026
   searched only American magazines of 1989 (Compute!, Compute!'s Gazette, Commodore
   Magazine, RUN, Info, Computer Gaming World and VG&CE).
@@ -44,4 +46,10 @@ a sample checked by a second agent). Copy is `agent-draft`.
   junction choice towards the Qix.
 - The spiral death trap from the attract demonstration, replayed from
   `demo_spiral_dirs`/`demo_spiral_len`.
-- A Play tab: the drawing, filling and claim rules are all known.
+
+## The Play tab
+
+- Its sound, by someone who knows the C64's: its writes to the chip are the
+  game's, and nobody has listened.
+- The page is a PAL C64. An NTSC one, which the game was made for, needs the
+  kit's machine and the site's frame renderer to know its 263 lines.

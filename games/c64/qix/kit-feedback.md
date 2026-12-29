@@ -41,3 +41,35 @@ Linux x86_64, Ubuntu 24.04.5 cloud container, four cores, no display. vice-mcp v
 
 - `scan_find.py`'s leaf rule held for most scans (leaf nN is printed page N+1), but not for RUN 72, where leaf n67 is printed page 66. Reading the page number off the image, as the skill says, caught it. No kit change.
 - An old page that took a score from a database because the scan's text had lost it (Info's stars) is worth a second look: the stars were plainly on the page image. No kit change; `overview.md` already says to read scores off the image.
+
+## The Play tab (23 December 2026)
+
+### Skill text that changed what I did
+
+- `70-minisite`: "The Play tab is always a port": the game's own code ran from the listing on the kit's machine within an hour, and stayed in the tests.
+- `70-minisite`: "Then check the pace itself": the port matched every byte while the page ran 44 frames early between the title and a game, which no lockstep shows.
+- `12-media`: "decode a family of data far enough": answering for every sector meant unpacking three files nobody had opened, and they are the four loading pictures.
+
+### What was changed in the kit
+
+Nothing.
+
+### Candidates
+
+- **A wait for the line the interrupt comes on.** The kit's `play.md` has the page
+  see every line a polling loop waits for. Where the raster interrupt is set to
+  the same line, the C64 sometimes loses the race and the loop waits another
+  frame. Compare the frames each checkpoint falls on, page against machine, and
+  look for a wait that drifts. Only this game shows it here.
+- **Compare pictures with the same chance on both.** Hand the page's port and the
+  game the same numbers for chance, then look for the C64's picture among the
+  page's of the frames about it (`test_play.js`). It showed in one run that the
+  page draws right and how far its clock is off.
+
+### What cost the most time
+
+Matching the page's clock to the C64 on the title: a line in `play.md` on the race
+above would have saved most of it.
+
+Ubuntu 24.04 in a cloud container, x86_64, node 22, the container's Chromium. No
+emulator was used.

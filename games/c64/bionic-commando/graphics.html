@@ -1,0 +1,191 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bionic Commando — graphics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.plate{margin:0 0 22px}
+@media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.bc-two{grid-template-columns:1fr}}
+.bc-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.bc-table{border-collapse:collapse;font-size:14px;width:100%}
+.bc-table td,.bc-table th{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:top}
+.bc-px{image-rendering:pixelated;display:block;max-width:100%;height:auto}
+.bc-sheet{display:flex;flex-wrap:wrap;gap:6px}
+.bc-sheet figure{margin:0;background:#222;border-radius:4px;padding:3px;text-align:center}
+.bc-sheet figcaption{font:500 10px/1.3 var(--fm);color:#fff}
+.bc-sheet canvas{image-rendering:pixelated;display:block}
+.bc-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.bc-note{font-size:14px;color:var(--ink-mute)}
+sup.fn{font-size:.7em;line-height:0}
+sup.fn a{text-decoration:none}
+sup.fn + sup.fn::before{content:","}
+.overview-shot{margin:22px 0}
+.overview-shot img{width:100%;max-width:768px;height:auto;aspect-ratio:384/272;image-rendering:pixelated;display:block}
+.overview-shot figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;max-width:768px}
+
+.hscroll{overflow-x:auto;max-width:100%}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1988 · Go!</p>
+  <h1>Bionic Commando: graphics</h1>
+  <p class="sub">Every sprite shape the game stores, drawn from its own bytes: the commando and his walk, the soldiers, shots, crates and explosions every stage shares, and the shapes each pair of stages brings with it from the disk.</p>
+</header>
+<main class="wrap">
+
+<section id="commando">
+  <p class="fig">01 · The commando</p>
+  <h2 class="t">Four frames to a step</h2>
+  <p>The commando walks a pixel a frame and turns his walking frame over every second frame, stepping back through four shapes, <code>$48</code>, <code>$4E</code>, <code>$4C</code> and <code>$4A</code> facing right and the odd numbers beside them facing left (<a href="source-engine.html#1BDA" title="$1BDA"><code>player_walk</code></a>): the bit that says which way he faces is the lowest bit of the frame number. The figures below walk at the game's rate, 50 frames a second.</p>
+  <div class="plate"><canvas id="walk" class="bc-px" style="width:100%;max-width:640px;height:auto"></canvas>
+  <div class="bc-row"><button type="button" id="walk-go" aria-pressed="true">Pause</button> <span class="bc-note" id="walk-out"></span></div></div>
+  <p>His other shapes are stills the game chooses by what he is doing: standing and crouching, throwing the <a href="gameplay.html#arm">bionic arm</a> up or sideways, hanging and swinging, climbing over a ledge (<code>$54</code>/<code>$55</code>, <a href="source-engine.html#5B72" title="$5B72"><code>swing_end</code></a>) and being knocked back. At the start of stage 1 he floats down under a parachute of three sprites, <code>$72</code> to <code>$74</code> (<a href="source-engine.html#1DF5" title="$1DF5"><code>parachute_drop</code></a>).</p>
+  <div class="plate"><div class="bc-sheet" id="sheet-commando"></div></div>
+</section>
+
+<section id="shared">
+  <p class="fig">02 · Every stage</p>
+  <h2 class="t">The shapes in the engine</h2>
+  <p>Sprite frames <code>$48</code> to <code>$AF</code> load with the game and stay for all five stages, at <code>$D200</code> to <code>$EBFF</code>, in the RAM under the I/O chips and the KERNAL. After the commando come the shots (<code>$6E</code> to <code>$71</code>: the rifle's and the enemies' bullet, and the third weapon's shot facing each way, <a href="source-engine.html#0984" title="$0984"><code>weapon_tables</code></a>), the parachute, the soldiers who run, shoot, fall and fly back when hit (<code>$80</code> to <code>$9D</code>), the explosion (<code>$9E</code> to <code>$A3</code>, stepped two frames at a time every four frames, <a href="source-engine.html#4994" title="$4994"><code>enemy_explosion</code></a>), and the crates that drop by parachute with the pick-ups inside them (<code>$A4</code> to <code>$AF</code>, <a href="gameplay.html#pickups">Gameplay</a>).</p>
+  <div class="plate"><div class="bc-sheet" id="sheet-engine"></div></div>
+  <p class="cap">Every sprite is multicolour, with red and white shared by all of them (<code>$D025</code> and <code>$D026</code>, set by <a href="source-engine.html#1420" title="$1420"><code>restart_stage</code></a>) and a colour of its own. The shapes are drawn in the colours the game gives them: the commando light blue, the soldiers purple, the explosion grey, each crate and pick-up the colour of its type in <a href="source-engine.html#0CD0" title="$0CD0"><code>enemy_type_tables</code></a>. Frames <code>$75</code> to <code>$7E</code> are the claw on the end of the <a href="gameplay.html#arm">bionic arm</a>, one frame for each way it can be thrown and pulled (<a href="source-engine.html#1A3E" title="$1A3E"><code>player_fire_test</code></a> picks them), in the black that <a href="source-engine.html#1F71" title="$1F71"><code>start_stage_setup</code></a> gives its sprite, with the shared red and white. A shape with a <b>dashed frame</b> was not seen in play, and its colour was not traced, so it is drawn in light grey.</p>
+</section>
+
+<section id="files">
+  <p class="fig">03 · Each pair of stages</p>
+  <h2 class="t">Shapes that come with the stages</h2>
+  <p>Frames <code>$B0</code> to <code>$FE</code> are not in the engine. Each pair of stage files brings its own (the odd-numbered file of the pair, loaded to <code>$EC00</code> by <a href="source-engine.html#03A5" title="$03A5"><code>load_stage_pair</code></a>), so the same frame number is a different enemy in each pair. The engine finds a type's first frame in <a href="source-engine.html#0CD0" title="$0CD0"><code>enemy_type_tables</code></a>, whatever the file holds there.</p>
+  <h3>Stages 1 and 2</h3>
+  <div class="plate"><div class="bc-sheet" id="sheet-f12"></div></div>
+  <h3>Stage 3</h3>
+  <div class="plate"><div class="bc-sheet" id="sheet-f3"></div></div>
+  <h3>Stages 4 and 5</h3>
+  <div class="plate"><div class="bc-sheet" id="sheet-f45"></div>
+  <p class="cap">Frames <code>$EC</code> to <code>$FE</code> of this file have no pixels set: the stage 4-5 files leave them blank.</p></div>
+  <p class="cap">Colours as above: the colour the game showed the frame in during play, or its type's colour when the frame is a type's first frame; a <b>dashed frame</b> marks a shape whose colour was not traced. Large enemies are put together from two or four of these frames side by side: type 2 two sprites wide, 12 pixels apart (<a href="source-engine.html#3342" title="$3342"><code>enemy_big</code></a>), and the giant, type <code>$3C</code>, four in a square (<a href="source-engine.html#3FD1" title="$3FD1"><code>enemy_giant</code></a>).</p>
+</section>
+
+<section id="multiplexer">
+  <p class="fig">04 · Twenty-four sprites from eight</p>
+  <h2 class="t">The multiplexer</h2>
+  <p>The video chip shows eight sprites at once; the game keeps 24, with their heights, x positions, frames and colours in tables at <code>$0598</code> to <code>$0627</code>. Every second frame <a href="source-engine.html#4DE3" title="$4DE3"><code>sort_sprites</code></a> sorts them by height, dropping each sprite's number into a bucket for half its y position and reading the buckets out in order. The raster interrupts then hand the eight hardware sprites from one group to the next as the beam goes down the screen. A sprite pointer can only change between lines without a glitch, and the game writes the new frames into the operands of a run of instructions (<a href="source-engine.html#5499" title="$5499"><code>f_5499</code></a>) that the timer interrupt <a href="source-engine.html#5428" title="$5428"><code>nmi_split</code></a> runs at the right moment, so the copy takes as few cycles as possible.</p>
+</section>
+</main>
+<script src="../../lib/c64.js"></script>
+<script>
+/* bc-sprites */
+// A multicolour sprite frame from the game's memory: frame f at $C000 + 64 f (the video bank the
+// game uses), 24 x 21, two bits a pixel: 0 clear, 1 $D025 (red, 2), 2 the sprite's own colour,
+// 3 $D026 (white, 1). Returns 24 x 21 colour numbers, -1 where clear.
+function bcSprite(ram, f, colour) {
+  const out = new Int8Array(24 * 21).fill(-1), shared = [-1, 2, colour, 1];
+  for (let y = 0; y < 21; y++) for (let xb = 0; xb < 3; xb++) {
+    const b = ram[0xC000 + f * 64 + y * 3 + xb];
+    for (let p = 0; p < 4; p++) { const v = b >> (6 - 2 * p) & 3, x = xb * 8 + p * 2; out[y * 24 + x] = out[y * 24 + x + 1] = shared[v]; }
+  }
+  return out;
+}
+// end of bc-sprites
+
+(function () {
+  if (typeof C64 === 'undefined') return;
+  const $ = id => document.getElementById(id);
+  // The colour of each frame: the commando's frames light blue (14), the parachute blue (6),
+  // the rifle's bullet white and the third weapon's shot yellow (weapon_tables), the soldiers purple (4),
+  // the explosion grey (12), as seen in play; each type's first frame in its type's colour from
+  // enemy_type_tables ($0CD0 colour, $0CF3 frame); stage-file frames as seen in play.
+  const SEEN = {
+    eng: { 0x6E: 1, 0x6F: 1, 0x70: 7, 0x71: 7, 0x72: 6, 0x73: 6, 0x74: 14 },
+    f12: { 0xCE: 4, 0xCF: 4 }, f3: { 0xB6: 4, 0xB7: 4 }, f45: {},
+  };
+  for (let f = 0x48; f <= 0x6D; f++) SEEN.eng[f] = 14;
+  for (let f = 0x75; f <= 0x7E; f++) SEEN.eng[f] = 0;
+  for (let f = 0x80; f <= 0x9D; f++) SEEN.eng[f] = 4;
+  for (let f = 0x9E; f <= 0xA3; f++) SEEN.eng[f] = 12;
+  for (let f = 0xB0; f <= 0xC3; f++) SEEN.f12[f] = 4;
+  for (let f = 0xD0; f <= 0xD9; f++) SEEN.f3[f] = 5;
+  function colours(engine, file) {
+    const c = Object.assign({}, SEEN[file]);
+    for (let t = 0; t < 35; t++) {
+      const f = engine[0x0CF3 + t], col = engine[0x0CD0 + t];
+      if (f === 0 || f === 0x7F || f === 0xFF || col > 15) continue;
+      if ((file === 'eng') === (f < 0xB0) && c[f] === undefined) c[f] = col;
+    }
+    return c;
+  }
+  const rgb = C64.PAL;
+  function frameCanvas(ram, f, col, scale) {
+    const c = document.createElement('canvas'); c.width = 24 * scale; c.height = 21 * scale;
+    const g = c.getContext('2d'), px = bcSprite(ram, f, col === undefined ? 15 : col);
+    g.fillStyle = '#5a5a66'; g.fillRect(0, 0, c.width, c.height);
+    for (let i = 0; i < px.length; i++) if (px[i] >= 0) { g.fillStyle = rgb[px[i]]; g.fillRect((i % 24) * scale, (i / 24 | 0) * scale, scale, scale); }
+    return c;
+  }
+  function sheet(id, ram, lo, hi, cols, skip) {
+    const root = $(id);
+    for (let f = lo; f <= hi; f++) {
+      if (skip && skip(f)) continue;
+      const fig = document.createElement('figure'), col = cols[f], c = frameCanvas(ram, f, col, 3);
+      if (col === undefined) { fig.style.outline = '2px dashed #fff'; fig.title = 'colour not traced'; }
+      const cap = document.createElement('figcaption'); cap.textContent = '$' + f.toString(16).toUpperCase().padStart(2, '0');
+      fig.append(c, cap); root.append(fig);
+    }
+  }
+  Promise.all(['engine', 'stage-3', 'stages-4-5'].map(p => C64.load(`parts/${p}/listing.json`))).then(([E, S3, S45]) => {
+    const ce = colours(E.ram, 'eng');
+    sheet('sheet-commando', E.ram, 0x48, 0x74, ce, f => f >= 0x6E && f <= 0x71);
+    sheet('sheet-engine', E.ram, 0x6E, 0xAF, ce, f => f >= 0x72 && f <= 0x74);
+    sheet('sheet-f12', E.ram, 0xB0, 0xFE, colours(E.ram, 'f12'));
+    sheet('sheet-f3', S3.ram, 0xB0, 0xFE, colours(E.ram, 'f3'));
+    sheet('sheet-f45', S45.ram, 0xB0, 0xFE, colours(E.ram, 'f45'));
+    // the walk: frame (f - 2) & 7 | facing every second frame, a pixel a frame
+    const W = $('walk'), S = 3; W.width = 160 * S; W.height = 29 * S;
+    const g = W.getContext('2d'); let t = 0, run = true, last = 0;
+    const figs = [{ x: 0, d: 1, f: 0x48 }, { x: 136, d: -1, f: 0x49 }];
+    function draw() {
+      g.fillStyle = '#000'; g.fillRect(0, 0, W.width, W.height);
+      for (const p of figs) { const px = bcSprite(E.ram, p.f, 14);
+        for (let i = 0; i < px.length; i++) if (px[i] >= 0) { g.fillStyle = rgb[px[i]]; g.fillRect((p.x + i % 24) * S, (4 + (i / 24 | 0)) * S, S, S); } }
+      $('walk-out').textContent = figs.map(p => (p.d > 0 ? 'right: frame $' : 'left: frame $') + p.f.toString(16).toUpperCase()).join(' · ');
+    }
+    function step() {
+      t++;
+      for (const p of figs) { p.x += p.d; if (p.x > 136) p.x = 0; if (p.x < 0) p.x = 136; if (t % 2 === 0) p.f = ((p.f - 2) & 7) | (p.f & ~7); }
+    }
+    function loop(now) { if (run && now - last >= 20) { const n = Math.min(5, Math.floor((now - last) / 20)); for (let i = 0; i < n; i++) step(); last = now; draw(); } requestAnimationFrame(loop); }
+    draw(); requestAnimationFrame(loop);
+    $('walk-go').onclick = () => { run = !run; $('walk-go').textContent = run ? 'Pause' : 'Play'; $('walk-go').setAttribute('aria-pressed', String(run)); };
+  });
+})();
+</script>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>

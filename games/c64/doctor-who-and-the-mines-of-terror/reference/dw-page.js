@@ -43,19 +43,21 @@ const DW = (function () {
     return x < 0x640 ? 2 : x < 0x9C0 ? 5 : 3;
   }
   // Each part of the mine is drawn with its own zone's set of the 16 swapped characters.
-  function drawMine(M) {
+  // With part, only the blocks of columns c0 to c1 and rows r0 to r1 are drawn, on a canvas of that size.
+  function drawMine(M, part) {
+    const { c0, c1, r0, r1 } = part || { c0: 0, c1: 127, r0: 0, r1: 55 };
     const sets = game && game.sets, SW = new Set(M.subarray(0xABAC, 0xABBC));
-    const W = 128, H = 56, full = document.createElement('canvas');
+    const W = c1 - c0 + 1, H = r1 - r0 + 1, full = document.createElement('canvas');
     full.width = W * 32; full.height = H * 32;
     const ctx = full.getContext('2d'), img = ctx.createImageData(full.width, full.height), P = rgb(), bg = [0, 9, 8];
     const plot = (x, y, c) => { const o = (y * full.width + x) * 4, k = P[c]; img.data[o] = k[0]; img.data[o + 1] = k[1]; img.data[o + 2] = k[2]; img.data[o + 3] = 255; };
-    for (let r = 0; r < H; r++) {
+    for (let r = r0; r <= r1; r++) {
       const row = 0xFB80 - 0x80 * r;
-      for (let c = 0; c < W; c++) {
+      for (let c = c0; c <= c1; c++) {
         const b = M[row + c], ba = M[0x1400 + b] | M[0x1500 + b] << 8;
         for (let i = 0; i < 16; i++) {
-          const ch = M[ba + i], px = c * 32 + (i & 3) * 8, py = (H - 1 - r) * 32 + (3 - (i >> 2)) * 8;
-          const z = sets && SW.has(ch) ? sets[M[0xABA3 + zoneAt(px + 4, r * 32 + (i >> 2) * 8 + 4)]][ch] : null, col = (z ? z[1] : M[0x2F00 + ch]) & 15;
+          const ch = M[ba + i], px = (c - c0) * 32 + (i & 3) * 8, py = (r1 - r) * 32 + (3 - (i >> 2)) * 8;
+          const z = sets && SW.has(ch) ? sets[M[0xABA3 + zoneAt(c * 32 + (i & 3) * 8 + 4, r * 32 + (i >> 2) * 8 + 4)]][ch] : null, col = (z ? z[1] : M[0x2F00 + ch]) & 15;
           for (let y = 0; y < 8; y++) {
             const g = z ? z[0][y] : M[0x4000 + ch * 8 + y];
             if (col & 8) for (let x = 0; x < 4; x++) { const v = (g >> (6 - 2 * x)) & 3, k = v === 3 ? col & 7 : bg[v]; plot(px + 2 * x, py + y, k); plot(px + 2 * x + 1, py + y, k); }

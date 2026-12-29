@@ -185,3 +185,12 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 ### music.html
 
 - The game's own music player (`music_tick`, `$249E`) and frame effects (`effects_tick`, `$27FB`) running on the kit's 6502 simulator over the bytes on the Source tab, heard through the site's model of the SID with a 6581's filter.
+- Level 3 runs once a frame. Burning: count 7 from lane_hit $8721, burn_tick
+  $861C shows entry count/2 for counts 7 to 2 (entries 3, 2, 1, two frames
+  each); entry 0 (frames $16, $1A) is never shown. The marine's frame is
+  (y / 4) & 3 with y moving $18 sixteenths a frame ($049A, split by
+  add_score_digits); the flame's frame and colour are a random 0-7 each frame.
+- Level 4 runs once every two frames: appearing $05-$02 a frame every eight
+  passes, fading (count 3) $02-$04 and the blast (count 8) $06-$0D a frame
+  a pass.
+

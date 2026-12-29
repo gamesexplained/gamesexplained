@@ -73,6 +73,17 @@ sup.fn + sup.fn::before{content:","}
 .overview-shot{margin:22px 0}
 .overview-shot img{width:100%;max-width:768px;height:auto;aspect-ratio:384/272;image-rendering:pixelated;display:block}
 .overview-shot figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;max-width:768px}
+.rc-pw-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;font-family:var(--fm);font-size:13px}
+.rc-pw-row button:disabled{opacity:.45;cursor:default}
+.rc-pw-bar{display:flex;gap:6px;margin:6px 0 10px}
+.rc-pw-ch{display:flex;gap:2px;padding:3px;border:1px solid var(--ink);border-radius:3px}
+.rc-pw-ch i{display:block;width:12px;height:22px;border:1px solid var(--ink-mute);background:repeating-linear-gradient(45deg,transparent 0 3px,#e0ded8 3px 5px)}
+.rc-pw-ch i.on{background:var(--ink);border-color:var(--ink)}
+.rc-pw-nums{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-family:var(--fm);font-size:13px;margin:0 0 6px}
+.rc-pw-nums dd{margin:0;font-weight:700}
+.rc-pick{border-collapse:collapse;width:100%;font-size:15px}
+.rc-pick th,.rc-pick td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+.rc-pick canvas{display:block;background:#d5d3cc;image-rendering:pixelated;width:72px;height:63px}
 </style>
 <!-- tabs -->
 <header class="hero">
@@ -106,8 +117,16 @@ sup.fn + sup.fn::before{content:","}
 <section id="power">
   <p class="fig">02 · Power</p>
   <h2 class="t">One power bar for the whole game</h2>
-  <p>RoboCop has no lives. His power is a number from 0 to 24, shown in the <a href="graphics.html#screen">status panel</a> as a bar of six characters, each of four units. Damage does not take effect at once. A hit adds to a store of damage waiting, and the game deals out one unit of it each time its slower jobs run, which is one frame in six (<span data-part="level-1"><code>power_damage</code></span>). Baby food goes into a store of its own. While there is food in store, a unit of damage takes a unit of food instead of a unit of power, and the store also gives power back one unit at a time, up to the full 24 (<span data-part="level-1"><code>power_refill</code></span>). So the bar drains and fills a character at a time. At 0 RoboCop dies and the game is over.</p>
-  <p>Walking into an enemy in levels two and three costs six units at once. On stage nine, a shot that hits the hostage puts 24 units of damage in the store, which is all the power there is.</p>
+  <p>RoboCop has no lives. His power is a number from 0 to 24, shown in the <a href="graphics.html#screen">status panel</a> as a bar of six characters, each of four units. Damage does not take effect at once. A hit puts its damage in a store of damage waiting, and the game deals it out one unit at a time: in level one each time its slower jobs run, one frame in six, and in levels two and three every frame (<span data-part="level-1"><code>power_damage</code></span>). Baby food goes into a store of its own. While there is food in store, a unit of damage takes a unit of food instead of a unit of power, and the store also gives power back one unit at a time, up to the full 24 (<span data-part="level-1"><code>power_refill</code></span>). So the bar drains and fills a unit at a time. At 0 RoboCop dies and the game is over.</p>
+  <p>The levels do not fill the store the same way. Levels one and two write a hit's damage over whatever is still waiting, so a second bullet that lands before the first has been dealt out replaces it rather than adding to it, and a quick run of hits costs little more than one. Level three adds each hit to the store (<span data-part="level-3"><code>enemy_bullets_hit</code></span>). A bullet is 2 units everywhere, and walking into an enemy in levels two and three is 6. On stage nine, a shot that hits the hostage puts 24 units of damage in the store, which is all the power there is.</p>
+  <div class="plate" id="rcPower">
+    <div class="rc-pw-row" role="group" aria-label="Level"><span>Level</span>
+      <button type="button" data-level="1" aria-pressed="true">One</button><button type="button" data-level="2" aria-pressed="false">Two</button><button type="button" data-level="3" aria-pressed="false">Three</button></div>
+    <div class="rc-pw-row"><button type="button" class="rc-pw-shot">A bullet hits him (2)</button><button type="button" class="rc-pw-walk">He walks into an enemy (6)</button><button type="button" class="rc-pw-eat">He picks up baby food (8)</button><button type="button" class="rc-pw-reset">Start again</button></div>
+    <div class="rc-pw-bar" role="img"></div>
+    <dl class="rc-pw-nums"><dt>Power</dt><dd class="rc-pw-power"></dd><dt>Damage waiting</dt><dd class="rc-pw-damage"></dd><dt>Food in store</dt><dd class="rc-pw-food"></dd></dl>
+    <p class="cap">The power bar as the game keeps it, at the game's speed. Press a hit several times quickly on level one or two and the damage waiting goes back to 2 each time; on level three it grows. The rules are the game's: <code>test_power.js</code> runs each level's <code>power_damage</code> and <code>power_refill</code> on the kit's 6502 beside this page's copy, and checks the instructions that store each hit.</p>
+  </div>
 </section>
 
 <section id="clock">
@@ -138,6 +157,22 @@ sup.fn + sup.fn::before{content:","}
   <p class="fig">05 · Pickups</p>
   <h2 class="t">Every fifth kill leaves a pickup</h2>
   <p>A run of kills is counted, and every fifth enemy killed drops a pickup instead of disappearing. It stays for a while and then vanishes. What it gives is chosen by a table of routines (<span data-part="level-1"><code>$9CEB</code></span> in level one): baby food, which adds 8 units to the <a href="#power">store</a>; three-way shots, which fire three bullets in a spread; and better bullets for 25 shots, some of which pass through enemies. A better bullet does not replace one that is better still, but the 25 shots are given either way.</p>
+  <div class="plate" id="rc-pickups">
+    <table class="rc-pick">
+      <thead><tr><th>Type</th><th>Picture</th><th>Shape, colour</th><th>Gives</th></tr></thead>
+      <tbody>
+      <tr><td>1</td><td><canvas data-type="1" width="72" height="63" aria-label="Pickup type 1: shape $B8, white"></canvas></td><td><code>$B8</code>, white</td><td>Bullet type 2 for 25 shots, unless a better type is in use (the 25 shots either way) (<span data-part="level-1"><code>pickup_bullets_2</code></span>)</td></tr>
+      <tr><td>2</td><td><canvas data-type="2" width="72" height="63" aria-label="Pickup type 2: shape $B6, cyan"></canvas></td><td><code>$B6</code>, cyan</td><td>Baby food: 8 units into the food store (<span data-part="level-1"><code>pickup_baby_food</code></span>)</td></tr>
+      <tr><td>3</td><td><canvas data-type="3" width="72" height="63" aria-label="Pickup type 3: shape $BA, white"></canvas></td><td><code>$BA</code>, white</td><td>Bullet type 3, which passes through enemies, for 25 shots (<span data-part="level-1"><code>pickup_bullets_3</code></span>)</td></tr>
+      <tr><td>4</td><td><canvas data-type="4" width="72" height="63" aria-label="Pickup type 4: shape $B8, yellow"></canvas></td><td><code>$B8</code>, yellow</td><td>Bullet type 4 for 25 shots (<span data-part="level-1"><code>pickup_bullets_4</code></span>)</td></tr>
+      <tr><td>5</td><td><canvas data-type="5" width="72" height="63" aria-label="Pickup type 5: shape $BC, white"></canvas></td><td><code>$BC</code>, white</td><td>Fifteen three-way shots (<span data-part="level-1"><code>pickup_three_way</code></span>)</td></tr>
+      <tr><td>6</td><td><canvas data-type="6" width="72" height="63" aria-label="Pickup type 6: shape $BA, yellow"></canvas></td><td><code>$BA</code>, yellow</td><td>Bullet type 5, which passes through enemies, for 25 shots (<span data-part="level-1"><code>pickup_bullets_5</code></span>)</td></tr>
+      <tr><td>7</td><td><canvas data-type="7" width="72" height="63" aria-label="Pickup type 7: shape $B6, cyan"></canvas></td><td><code>$B6</code>, cyan</td><td>Baby food, as type 2 (<span data-part="level-1"><code>pickup_baby_food</code></span>)</td></tr>
+      <tr><td>8</td><td><canvas data-type="8" width="72" height="63" aria-label="Pickup type 8: shape $BA, white"></canvas></td><td><code>$BA</code>, white</td><td>Bullet type 3, as type 3 (<span data-part="level-1"><code>pickup_bullets_3</code></span>)</td></tr>
+      </tbody>
+    </table>
+    <p class="cap">Level one's eight pickup types, drawn from the game's own shapes and colours (<span data-part="level-1"><code>pickup_frames</code></span>, <span data-part="level-1"><code>pickup_colours</code></span>). Two shapes in two colours cover the bullets, so a white <code>$BA</code> and a yellow <code>$BA</code> give different bullets, and types 3 and 8 are the same pickup twice.</p>
+  </div>
   <p>In level three an armoured carrier leaves the Cobra cannon (<span data-part="level-3"><code>carrier_choose</code></span>). It fires bullet type 6, of strength 51, which goes through enemies, and has eight shots.</p>
 </section>
 
@@ -159,9 +194,95 @@ sup.fn + sup.fn::before{content:","}
 <section id="stairs">
   <p class="fig">08 · Stairs and ED-209</p>
   <h2 class="t">Stairs, and a robot that can only be punched</h2>
-  <p>Stages five and seven have stairs. RoboCop climbs them by pushing the joystick diagonally when he stands at the right place at the foot or the top of a flight, and on the stairs fire and down shoots downward. Level three carries a copy of level two's stair code, but nothing in level three calls it, so stage eight has no stairs (<a href="discoveries.html#stairs">Discoveries</a>).</p>
+  <p>Stages five and seven have stairs. RoboCop climbs them by pushing the joystick diagonally when he stands at the right place at the foot or the top of a flight, and on the stairs fire and down shoots downward. Level three carries a copy of level two's stair code, but level three never calls it, so stage eight has no stairs (<a href="discoveries.html#stairs">Discoveries</a>).</p>
   <p>On stage six RoboCop meets ED-209 and Dick Jones. His programming will not let him fire at either, so fire and down throws a punch instead. Six punches on ED-209 destroy it. In level three an ED-209 returns as an enemy that can be shot: it has 50 hit points, scores 5,000, and while it is in view the street does not scroll when RoboCop walks left, and every armed enemy reloads in 2 frames instead of 30, so they fire almost without pause (<span data-part="level-3"><code>enemy_reload_set</code></span>).</p>
 </section>
 </main>
 
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script>
+/* rc-power */
+// RoboCop's power, as the three levels keep it. A hit stores its damage in the damage waiting:
+// levels one and two write it over what is there (lda #n, sta), level three adds it (adc). Baby food
+// adds 8 to the food store. Each time the game's power jobs run, power_damage then power_refill:
+// one unit of damage is taken, from the food store while it has any, else from power (0 = dead);
+// then one unit of food is given back as power, up to 24. Level one runs them one frame in six
+// ($EA), levels two and three every frame (stage five only when it is not scrolling).
+const RC_POWER_LEVELS = {
+  1: { damage: 0x07B9, power: 0x07BA, food: 0x07C2, adds: false, every: 6, damageAt: 0xACD1, refillAt: 0xACFB },
+  2: { damage: 0x07BB, power: 0x07BC, food: 0x07C2, adds: false, every: 1, damageAt: 0xB01B, refillAt: 0xB045 },
+  3: { damage: 0x07BF, power: 0x07C0, food: 0x07C5, adds: true, every: 1, damageAt: 0xA748, refillAt: 0xA772 },
+};
+function rcPowerHit(level, s, n) { s.damage = RC_POWER_LEVELS[level].adds ? (s.damage + n) & 255 : n; }
+function rcPowerFood(s) { s.food = (s.food + 8) & 255; }
+function rcPowerJobs(s) {
+  if (s.damage) {
+    s.damage--;
+    if (s.food) s.food--;
+    else if (s.power) { s.power--; if (!s.power) s.dead = true; }
+  }
+  if (s.food && s.power !== 24) { s.power++; s.food--; }
+}
+// end of rc-power
+(function () {
+  const root = document.getElementById('rcPower');
+  if (!root) return;
+  const $ = q => root.querySelector(q);
+  let level = 1, s, frame = 0, last = 0;
+  const reset = () => { s = { power: 24, damage: 0, food: 0, dead: false }; frame = 0; show(); };
+  function show() {
+    const bar = $('.rc-pw-bar'); bar.textContent = '';
+    for (let c = 0; c < 6; c++) {
+      const ch = document.createElement('span'); ch.className = 'rc-pw-ch';
+      for (let u = 0; u < 4; u++) { const seg = document.createElement('i'); if (c * 4 + u < s.power) seg.className = 'on'; ch.appendChild(seg); }
+      bar.appendChild(ch);
+    }
+    $('.rc-pw-power').textContent = s.dead ? '0 · RoboCop dies' : s.power + ' of 24';
+    $('.rc-pw-damage').textContent = s.damage;
+    $('.rc-pw-food').textContent = s.food;
+    bar.setAttribute('aria-label', `Power ${s.power} of 24`);
+  }
+  root.querySelectorAll('[data-level]').forEach(b => b.onclick = () => {
+    level = +b.dataset.level;
+    root.querySelectorAll('[data-level]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    $('.rc-pw-walk').disabled = level === 1;
+    reset();
+  });
+  $('.rc-pw-shot').onclick = () => { if (!s.dead) { rcPowerHit(level, s, 2); show(); } };
+  $('.rc-pw-walk').onclick = () => { if (!s.dead) { rcPowerHit(level, s, 6); show(); } };
+  $('.rc-pw-eat').onclick = () => { if (!s.dead) { rcPowerFood(s); show(); } };
+  $('.rc-pw-reset').onclick = reset;
+  function tick(t) {
+    // about 59.8 frames a second, the American machine the disk was made for
+    while (t - last > 1000 / 59.8) {
+      last += 1000 / 59.8;
+      if (t - last > 500) last = t;
+      if (s.dead) continue;
+      if (++frame % RC_POWER_LEVELS[level].every === 0) { rcPowerJobs(s); show(); }
+    }
+    requestAnimationFrame(tick);
+  }
+  reset(); $('.rc-pw-walk').disabled = true;
+  requestAnimationFrame(t => { last = t; requestAnimationFrame(tick); });
+})();
+</script>
+<script src="../../lib/c64.js"></script>
+<script>
+/* rc-pickups */
+// The eight pickup types of level one, drawn as the game draws them: the shape from pickup_frames
+// ($845C) as a black outline over the next shape as a multicolour body, in the type's colour from
+// pickup_colours ($8464) and the street's shared colours, neither stretched.
+(function () {
+  const rows = document.querySelectorAll('#rc-pickups canvas[data-type]');
+  if (!rows.length || typeof C64 === 'undefined') return;
+  C64.load('parts/level-1/listing.json').then(L => {
+    const m = L.ram, S = 3, P = C64.PAL, shape = f => m.subarray(0x4000 + f * 64, 0x4000 + f * 64 + 63);
+    rows.forEach(cv => {
+      const t = +cv.dataset.type, f = m[0x845C + t - 1], c = m[0x8464 + t - 1], ctx = cv.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      C64.drawSpriteMC(ctx, shape(f + 1), 0, 0, S, P[c], P[8], P[6], 1, 1);
+      C64.drawSprite(ctx, shape(f), 0, 0, S, P[0]);
+    });
+  });
+})();
+</script>
