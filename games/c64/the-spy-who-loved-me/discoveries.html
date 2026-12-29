@@ -161,6 +161,7 @@ function createDriver(M, C64Cpu) {
   // ($F087) with A = n. play() calls music_play ($E9E1), as the panel interrupt does once a frame;
   // a tune plays while $E962 is non-zero. The player reads three SID registers back (the DEC at
   // $F0A8 and the gate release at $EBC3): a read returns the last value written to that register.
+  // M.map, when a page passes it, turns a button's number into the tune it plays.
   // Each write keeps the cycle of the call it came on (times), counted from the call's start.
   const mem = new Uint8Array(0x10000), sid = new Uint8Array(25);
   let writes = [], times = [], on = false, fresh = false, t0 = 0;
@@ -169,7 +170,7 @@ function createDriver(M, C64Cpu) {
     write: (a, v) => { if (a >= 0xD400 && a <= 0xD418) { sid[a - 0xD400] = v; writes.push(a - 0xD400, v); times.push(cpu.cycles - t0); } },
   } });
   return {
-    init(n) { mem.set(M.ram); sid.fill(0); writes = []; times = []; mem[0xF4] = 1;
+    init(n) { if (M.map) n = M.map[n]; mem.set(M.ram); sid.fill(0); writes = []; times = []; mem[0xF4] = 1;
               t0 = cpu.cycles; cpu.call(0xF087, { a: n }, { maxSteps: 1e6 }); on = !!mem[0xE962]; fresh = true; },
     stop() { on = false; writes = []; times = []; for (const r of [4, 11, 18]) { sid[r] &= 0xFE; writes.push(r, sid[r]); times.push(0); } },
     play() { if (!fresh) { writes = []; times = []; } fresh = false; if (!on) return;
@@ -188,11 +189,12 @@ const SPY_TUNES = ['0: the James Bond theme', '1: a missile', '2: a shot', '3: a
   const root = document.getElementById('spyUnheard');
   if (!root) return;
   if (typeof C64 === 'undefined' || typeof C64Cpu === 'undefined' || typeof C64Sid === 'undefined') { root.textContent = 'This player needs the site\'s shared scripts: open the page from the built site.'; return; }
-  // the same driver as the Music tab, with its buttons cut to the two tunes no call starts
+  // the same driver as the Music tab, given a map to the two tunes no call starts (the AudioWorklet
+  // runs createDriver from its source text alone, so the map goes in data, never in a wrapper)
   const ONLY = [6, 7];
   C64.load('parts/main/listing.json').then(L => {
-    C64Sid.mount(root, { driver: (M, C) => { const d = createDriver(M, C), init = d.init; d.init = n => init(ONLY[n]); return d; },
-      data: { ram: L.ram }, tunes: ONLY.map(n => 'Tune ' + SPY_TUNES[n]), rows: [{ k: 'Gate', f: v => v.gate }] });
+    C64Sid.mount(root, { driver: createDriver,
+      data: { ram: L.ram, map: ONLY }, tunes: ONLY.map(n => 'Tune ' + SPY_TUNES[n]), rows: [{ k: 'Gate', f: v => v.gate }] });
   });
 })();
 </script>
