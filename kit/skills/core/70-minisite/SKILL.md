@@ -724,6 +724,26 @@ or works against it:
   since each shows what it does, and no key of a Play tab is Right Ctrl,
   since a MacBook has none. The controls' test fails both.
 
+Wire the shared switches and controls verbatim rather than inventing custom
+buttons or a custom control bar. Match a recent Play page on the same platform,
+using this contract:
+
+```html
+<div id="pl-bar">
+  <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+  <button type="button" data-crt aria-pressed="true" title="Draw the picture as a CRT television did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button>
+</div>
+<script src="../../lib/crt.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/play-controls.js"></script>
+```
+
+```js
+Sound.attach(document.querySelector('[data-sound]'), setSound);
+PlayControls.attach({ screen, canvas: cv, bar: document.getElementById('pl-bar'), pad: true, keys });
+CRT.attach(cv, { button: document.querySelector('[data-crt]') });
+```
+
 A Play tab has no Start again or Reset button, since reloading the page
 starts the game again. It has a Pause button only for a game whose
 action goes on in time and that has no pause of its own: look in the

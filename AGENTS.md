@@ -82,7 +82,19 @@ in order:
 
    Commit as the contributor, under the GitHub noreply address checked
    at the start (`kit/START.md`); the agent appears only in the commit
-   trailers. Push the branch. Open the pull request yourself if the
+   trailers. Re-check `kit/models.json` before finalizing `game.json`,
+   since a model can become proven while a run is under way.
+
+   **Deliver the whole commit atomically.** Never open a pull request
+   missing files from the local commit, and never push binary or large
+   files through a text-only API or tool that drops, truncates or
+   re-encodes files. If direct `git push` is unavailable, deliver a
+   single verified `git bundle` (`git bundle verify`) rather than a
+   partial file-by-file upload. Verify the remote tree matches the local
+   commit before opening the pull request, and update the pull request's
+   description whenever the branch changes underneath it.
+
+   Push the branch. Open the pull request yourself if the
    contributor said at the start that you may, and file the
    retrospective's asks for a maintainer as issues ("Finishing", below);
    otherwise tell them it is ready and open it when they say so. If you
@@ -374,7 +386,11 @@ Set `tier` in `game.json` to the highest tier every requirement of which
 is met, and list what is missing for the next one in `TODO.md`. Do not
 round up: an unattended run cannot reach Gold, however good its copy
 reads, because Gold is defined by a human having gone through it. The
-judgement is the requirement, not the diff.
+judgement is the requirement, not the diff. Likewise, never describe a
+Silver run as Platinum or "Platinum-scope" when its Play tab is missing
+or is not a routine-by-routine lockstep port of the whole game, and check
+that the verify sample's outcome (not merely its presence) meets
+`kit/CHECKING.md`'s mark before promoting a run.
 
 **The contributor's chosen tier is the job.** Once they have named one,
 work to it. Do not stop at a convenient boundary to ask whether to carry
