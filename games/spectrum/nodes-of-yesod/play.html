@@ -25,8 +25,13 @@ h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;color:var(--ink);margin:0}
 .hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
 section{padding:var(--sy) 0 24px}
 .plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.pl-screen{position:relative;background:#000;border-radius:6px;overflow:hidden;outline:none;cursor:pointer;line-height:0;max-width:768px;margin:0 auto}
+.pl-screen:focus-visible{box-shadow:0 0 0 3px var(--accent)}
+.pl-screen canvas{image-rendering:pixelated;width:100%;height:auto;display:block;background:#000}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
-canvas{image-rendering:pixelated;width:100%;max-width:768px;height:auto;display:block;margin:0 auto;border-radius:6px;background:#000}
+.pl-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 16px;margin:14px 0 0;padding:0;list-style:none;font-size:14px;color:var(--ink-soft)}
+.pl-keys li{margin:0}
+kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 6px;white-space:nowrap}
 .cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
 code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px}
 .hud{display:flex;flex-wrap:wrap;gap:14px;font-family:var(--fm);font-size:13px;margin-top:10px;padding:10px 12px;background:#111;color:#eee;border-radius:6px}
@@ -41,17 +46,21 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <main class="wrap">
 <section id="play">
   <div class="plate">
-    <canvas id="pl-cv" width="256" height="192" tabindex="0" aria-label="Nodes of Yesod 128K playable screen"></canvas>
-    <div class="hud" id="pl-hud"></div>
-    <div class="bar">
-      <button type="button" id="pl-reset">New Game</button>
-      <button type="button" id="pl-mole">Toggle Mole (M)</button>
-      <button type="button" id="pl-stick">Drop Gravity Stick (Space)</button>
-      <button type="button" id="pl-pause">Pause (Enter)</button>
-      <button type="button" id="pl-snd" data-sound aria-pressed="true">🔊 Sound</button>
-      <button type="button" id="pl-crt" data-crt aria-pressed="true">📺 CRT</button>
+    <div class="pl-screen" id="pl-screen" tabindex="0" aria-label="Nodes of Yesod 128K playable screen">
+      <canvas id="pl-cv" width="256" height="192" role="img" aria-label="Nodes of Yesod 128K playable screen"></canvas>
     </div>
-    <p class="cap"><b>Controls:</b> Arrow keys or <code>O/P/Q/A</code> to move and jump across all 256 rooms (wrapping east–west and north–south). Press <code>M</code> at any surface mole hole (<code data-nolink>$02,$06,$08,$09,$0C,$0F</code>) to toggle the Lunar Mole and chew through the 39 edible cavern walls. Press <code>Space</code> to drop a gravity stick (freezes monsters for <code data-nolink>$0200</code> ticks), <code>Enter</code> to crouch-pause, and <code>Delete</code> to toggle the 128K AY soundtrack. Collect 8 alchiems matching the Monolith's colour to open the entrance floor.</p>
+    <div class="hud" id="pl-hud"></div>
+    <div class="bar" id="pl-bar" data-own-look>
+      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+      <button type="button" data-crt aria-pressed="true" title="Draw the picture as a CRT television did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button>
+    </div>
+    <ul class="pl-keys" id="pl-keys">
+      <li><kbd data-key="LEFT">←</kbd> <kbd data-key="RIGHT">→</kbd> <kbd data-key="UP">↑</kbd> <kbd data-key="DOWN">↓</kbd> or <code>O/P/Q/A</code> move across all 256 rooms</li>
+      <li><kbd data-key="M">M</kbd> toggle the Lunar Mole at surface holes (<code data-nolink>$02,$06,$08,$09,$0C,$0F</code>)</li>
+      <li><kbd data-key="SPACE">Space</kbd> drop a gravity stick (freezes monsters for <code data-nolink>$0200</code> ticks)</li>
+      <li><kbd data-key="ENTER">Enter</kbd> crouch-pause</li>
+    </ul>
+    <p class="cap">Collect 8 alchiems matching the Monolith's colour to open the entrance floor. Reload the page to start a fresh run.</p>
   </div>
 </section>
 </main>
@@ -60,6 +69,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <script src="../../lib/ay.js"></script>
 <script src="../../lib/sound.js"></script>
 <script src="../../lib/crt.js"></script>
+<script src="../../lib/play-controls.js"></script>
 <script>
 /* port/src/core.js */
 (function (root) {
@@ -298,18 +308,66 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     if (e.code === 'ArrowDown' || e.key === 'a') keys.down = false;
   });
 
-  $('pl-reset').addEventListener('click', () => { st = P.createGame(W, Math.floor(Math.random() * 16)); });
-  $('pl-mole').addEventListener('click', () => { st.mode = st.mode === 'charlie' ? 'mole' : 'charlie'; });
-  $('pl-stick').addEventListener('click', () => P.dropGravityStick(st));
-  $('pl-pause').addEventListener('click', () => { st.paused = !st.paused; });
+  const padKeys = { left: false, right: false, up: false, down: false };
+  let padFire = false;
+  function currentInput() {
+    return {
+      left: keys.left || padKeys.left,
+      right: keys.right || padKeys.right,
+      up: keys.up || padKeys.up,
+      down: keys.down || padKeys.down,
+    };
+  }
   Sound.attach(document.querySelector('[data-sound]'), on => {
     if (!on) { if (ayPlayer) ayPlayer.stop(); ayPlayer = null; return false; }
     if (!globalThis.SpectrumAY) return false;
     ayPlayer = SpectrumAY.play(SpectrumAY.unpack(A.ingame));
     return !!ayPlayer;
   });
+  CRT.attach(cv, { button: document.querySelector('[data-crt]') });
+  PlayControls.attach({
+    screen: $('pl-screen'),
+    canvas: cv,
+    bar: $('pl-bar'),
+    pad: true,
+    keys: $('pl-keys'),
+    onPad(bits) {
+      padKeys.up = !!(bits & 1);
+      padKeys.down = !!(bits & 2);
+      padKeys.left = !!(bits & 4);
+      padKeys.right = !!(bits & 8);
+      const fire = !!(bits & 16);
+      if (fire && !padFire) P.dropGravityStick(st);
+      padFire = fire;
+    },
+  });
+  PlayControls.keys($('pl-keys'), {
+    down(k) {
+      if (k === 'LEFT') keys.left = true;
+      else if (k === 'RIGHT') keys.right = true;
+      else if (k === 'UP') keys.up = true;
+      else if (k === 'DOWN') keys.down = true;
+      else if (k === 'M') st.mode = st.mode === 'charlie' ? 'mole' : 'charlie';
+      else if (k === 'SPACE') P.dropGravityStick(st);
+      else if (k === 'ENTER') st.paused = !st.paused;
+    },
+    up(k) {
+      if (k === 'LEFT') keys.left = false;
+      else if (k === 'RIGHT') keys.right = false;
+      else if (k === 'UP') keys.up = false;
+      else if (k === 'DOWN') keys.down = false;
+    },
+  });
 
-  setInterval(() => { P.step(st, keys); render(); }, 40);
+  const timer = setInterval(() => {
+    try {
+      P.step(st, currentInput());
+      render();
+    } catch (err) {
+      clearInterval(timer);
+      $('pl-hud').textContent = 'The port stopped (' + err.message + '). Reload the page to start it again.';
+    }
+  }, 40);
   render();
 })();
 </script>
