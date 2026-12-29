@@ -16,16 +16,10 @@ Gold: Euan's pass over every tab on 8 November 2026 (copy
 
 ## Open questions
 
-- Scene 8: whether the wiki's fixed roles for the two Goonies come from
-  the second Goonie's taller shapes (49-56, `$9D63`) against the scene's
-  rectangles (`features.md`).
 - Which tune, if any, is the film's song ("The Goonies 'R' Good
   Enough"): listen to the four on the Music tab.
 - The start-up check at `$0800`: what comparing `$CF79` with `$CF99`
-  was meant to catch.
-- Where sounds 0, 8 and 19 are started: no `jsr start_sound` with those
-  numbers was found; look for a sound number taken from a table or a
-  variable.
+  was meant to catch (the two differ only in `$CF82`-`$CF83`; facts.md).
 - Why the L key turns a joystick a quarter turn.
 
 ## Ideas

@@ -1,0 +1,263 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nebulus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+
+.nb-t{border-collapse:collapse;width:100%;font-size:14.5px}
+.nb-t th{font-family:var(--fm);font-size:11.5px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);text-align:left;padding:6px 10px;border-bottom:1px solid var(--line)}
+.nb-t td{padding:8px 10px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+.nb-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px}
+.nb-wrap{margin-bottom:22px}
+.nb-row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:14px;font-size:14.5px}
+.nb-row label{display:flex;gap:8px;align-items:center}
+.nb-row input[type=range]{width:180px;max-width:50vw}
+.nb-scr{display:block;width:100%;background:#000;border-radius:6px;image-rendering:pixelated;touch-action:pan-y;cursor:grab}
+.nb-out{font-family:var(--fm);font-size:13px;color:var(--ink-soft)}
+.nb-shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.nb-shots img{width:100%;border-radius:6px;image-rendering:pixelated;display:block}
+.nb-shots figure{margin:0}
+.nb-shots figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;line-height:1.5}
+.nb-cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.nb-cast figure{margin:0;text-align:center}
+.nb-cast canvas{background:#000;border-radius:6px;image-rendering:pixelated;width:100%;max-width:144px}
+.nb-cast figcaption{font-size:13.5px;line-height:1.4;color:var(--ink-soft);margin-top:6px}
+.nb-wide{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.nb-wide canvas{max-width:none}
+.nb-src{font-family:var(--fm);font-size:13px;line-height:1.5;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:14px;overflow-x:auto;white-space:pre;tab-size:14}
+.nb-pix{display:flex;gap:4px;flex-wrap:wrap}
+section p{max-width:none}
+a{color:var(--link)}
+@media(max-width:640px){:root{--gx:18px;--pp:14px;--h1:36px}
+#nb-mon tr{display:block;padding:12px 0;border-bottom:1px solid var(--line-soft)}#nb-mon tr:first-child{display:none}#nb-mon td{display:block;border:0;padding:3px 4px}#nb-mon td:nth-child(2){font-weight:700}#nb-mon td:nth-child(4)::before{content:'A snowball: ';color:var(--ink-mute)}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1987 · Hewson Consultants</p>
+  <h1>Nebulus</h1>
+  <p class="sub">All eight towers, drawn from the game's own maps, with the ledges that crumble and slide marked for once.</p>
+</header>
+<main class="wrap">
+<section id="towers">
+  <p class="fig">01 · The towers</p>
+  <h2 class="t">The eight towers, from the sea to the top door</h2>
+  <div class="plate"><div class="pick"><button type="button" class="step" id="nb-prev" aria-label="The tower before">‹</button><select id="nb-lv" aria-label="Tower"></select><button type="button" class="step" id="nb-next" aria-label="The tower after">›</button></div>
+    <p class="nb-out" id="nb-lv-out" aria-live="polite" style="position:sticky;top:56px;z-index:2;background:var(--surface);padding:6px 0;margin:8px 0"></p>
+    <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start">
+      <div style="flex:1 1 300px;min-width:0"><canvas class="nb-scr" id="nb-full" aria-label="The whole tower. Drag to turn it."></canvas></div>
+      <div style="flex:1 1 300px;min-width:0"><canvas id="nb-face" width="640" height="14" style="width:100%;display:block" aria-hidden="true"></canvas><canvas id="nb-map" style="width:100%;display:block;border-radius:6px" aria-label="The tower's wall, laid out flat"></canvas></div>
+    </div>
+    <div class="nb-row" id="nb-key"></div>
+    <p class="cap">First the whole tower, drawn by the game's own routines without its robots and balls; drag it to turn it. Then the same wall laid out flat, 16 columns wide, with its left edge joined to its right and the robots and balls where they start. The yellow bar above it marks the half of the wall that faces you.</p></div>
+  <p>Doors lead straight through the tower. A door in one column comes out in the column eight further on, which is why every door on the flat map has a partner half the width away. The door at the top has no partner, since the climb ends there.</p>
+</section>
+<section id="table">
+  <p class="fig">02 · The numbers</p>
+  <h2 class="t">The time grows by 20 seconds a tower, whatever its height</h2>
+  <div class="nb-wrap"><table class="nb-t" id="nb-tab"><tr><th>Tower</th><th>Rows</th><th>Seconds</th><th>Seconds a row</th><th>Lifts</th><th>Crumbling</th><th>Slippery</th><th>Blocks</th><th>Balls and robots</th></tr></table></div>
+  <p>The limits follow the order of the towers and take no notice of their size. Trap of Tricks is the second shortest and has 2.9 seconds for each row. Broken Path is twice as high and has 1.9.</p>
+</section>
+<section id="format">
+  <p class="fig">03 · How a tower is stored</p>
+  <h2 class="t">The smallest tower takes 207 bytes</h2>
+  <p>Most of a tower's wall is empty, and the game does not store the empty cells. Each row has 16 bits, one for each column, that say whether the cell holds something. Only the cells that do have a byte, and those bytes follow each other in one list (<code>tower_1_list</code>). When a tower starts, <code>tower_unpack</code> reads the bits and hands out the bytes in order, and the result is a map of 16 columns with 256 places each. Trap of Tricks takes 207 bytes, and all eight towers together take 2,483.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script>
+/* nb-tower */
+// The tower, drawn from the listing's bytes. NbTower keeps a copy of the game's memory and runs the
+// game's own unpacking and drawing routines on the site's 6502 (C64Cpu): charset_build makes the
+// characters, tower_unpack the map, and draw() calls block_animate's result, tower_draw, sky_clear,
+// stars_draw and sea_line_draw as tower_step does, on an empty screen at $7000. pixels() turns the
+// 20 rows of characters into colour indices: pair 00 is the background, 01 and 10 the tower's two
+// colours, 11 black, and the sea's three colours below the split.
+const NB_NAMES = ['Tower of Eyes', 'Realm of Robots', 'Trap of Tricks', 'Slippery Slide', 'Broken Path', 'Swimmers Delight', 'Nasty One', 'Edge of Doom'];
+function NbTower(listingRam, C64Cpu) {
+  const ram = listingRam.slice();
+  const cpu = new C64Cpu.CPU(ram, { port: 0x35, io: { read: () => 0, write: () => {} } });
+  const call = (a, r) => cpu.call(a, r || {}, { maxSteps: 400000 });
+  call(0xAC6A);
+  let phase = 0;
+  const T = {
+    ram, cpu, call, n: 0, height: 0,
+    select(n) { T.n = n; ram[0x4A] = n; call(0xB043); T.height = ram[0x4B]; ram[0x4E] = 0; return T; },
+    cell(col, row) { return ram[((col & 15) + 2) * 256 + (row & 255)]; },
+    // camera: the view's height in units of 2 pixels, 4 to a row; turn: 0 to 127
+    draw(camera, turn, blocks) {
+      camera &= 0x3FF; ram[0x45] = camera & 255; ram[0x46] = camera >> 8; ram[0x47] = turn & 127; ram[0x28] = 0x70;
+      ram.fill(0, 0x70C8, 0x73E8);
+      ram[0x4D] = blocks === undefined ? 8 : blocks;
+      call(0xC33E); call(0xC294); call(0xBEC6, { a: cpu.a }); call(0xC203);
+      T.split = ram[0x4C]; T.fine = ram[0x32];
+      return T;
+    },
+    colours() { return [ram[0x2A], ram[0x2B], ram[0x2C]]; },
+    // the 20 rows as 320 x 160 colour indices, scrolled as the video chip scrolls them
+    pixels(out) {
+      const px = out || new Uint8Array(320 * 160); px.fill(0);
+      const cs = 0x7800, up = [ram[0x2A], ram[0x2B], ram[0x2C], 0], sea = [3, 6, 14, 0];
+      const cut = T.split ? T.split - 94 : 999;
+      for (let r = 0; r < 20; r++) for (let l = 0; l < 8; l++) {
+        const y = r * 8 + l + T.fine - 6;
+        if (y < 0 || y >= 160) continue;
+        const pal = y >= cut ? sea : up;
+        for (let c = 0; c < 40; c++) {
+          const v = ram[cs + ram[0x70C8 + r * 40 + c] * 8 + l];
+          for (let i = 0; i < 4; i++) { const p = pal[(v >> (6 - 2 * i)) & 3], o = y * 320 + c * 8 + i * 2; px[o] = p; px[o + 1] = p; }
+        }
+      }
+      return px;
+    },
+  };
+  return T;
+}
+// a sprite's 63 bytes as pixels into px (w wide): cols[1..3] for multicolour, or cols.one for one colour
+function nbSprite(px, w, h, ram, addr, x, y, cols) {
+  for (let r = 0; r < 21; r++) for (let b = 0; b < 3; b++) {
+    const v = ram[addr + r * 3 + b];
+    for (let i = 0; i < 8; i++) {
+      let c;
+      if (cols.one !== undefined) c = (v >> (7 - i)) & 1 ? cols.one : -1;
+      else { const p = (v >> (6 - (i & 6))) & 3; c = p ? cols[p] : -1; }
+      const X = x + b * 8 + i, Y = y + r;
+      if (c >= 0 && X >= 0 && X < w && Y >= 0 && Y < h) px[Y * w + X] = c;
+    }
+  }
+}
+// Pogo: a multicolour body and a black outline over it; frame is pogo_shape's number, left mirrored
+function nbPogo(px, w, h, ram, frame, x, y, left) {
+  const a = 0x4000 + frame * 128;
+  if (!left) { nbSprite(px, w, h, ram, a, x, y, [0, 0, 13, 1]); nbSprite(px, w, h, ram, a + 64, x, y, { one: 0 }); return; }
+  const m = new Uint8Array(128), rev2 = (v) => ((v & 3) << 6) | ((v & 12) << 2) | ((v & 48) >> 2) | (v >> 6);
+  const rev1 = (v) => { let o = 0; for (let i = 0; i < 8; i++) if (v >> i & 1) o |= 128 >> i; return o; };
+  for (let r = 0; r < 21; r++) for (let b = 0; b < 3; b++) { m[r * 3 + b] = rev2(ram[a + r * 3 + 2 - b]); m[64 + r * 3 + b] = rev1(ram[a + 64 + r * 3 + 2 - b]); }
+  nbSprite(px, w, h, m, 0, x, y, [0, 0, 13, 1]); nbSprite(px, w, h, m, 64, x, y, { one: 0 });
+}
+const nbRGB = C64Pal => C64Pal.map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
+function nbPaint(ctx, px, w, h, rgb) {
+  const im = ctx.createImageData(w, h), d = im.data;
+  for (let i = 0; i < w * h; i++) { const c = rgb[px[i]]; d[i * 4] = c[0]; d[i * 4 + 1] = c[1]; d[i * 4 + 2] = c[2]; d[i * 4 + 3] = 255; }
+  ctx.putImageData(im, 0, 0);
+}
+// end of nb-tower
+</script>
+<script>
+/* nb-cells */
+// what a map cell holds, by its number: [kind, words, colour index of the C64]
+function nbCell(v) {
+  if (!v) return null;
+  if (v & 0x80) {
+    const t = v & 3;
+    if (t === 3) return v & 0x40 ? ['top', 'The door at the top', 7] : ['door', 'A door', 0];
+    if (t === 2) return ['block', 'A flashing block, which a snowball destroys', 1];
+    if (t === 0) return ['post', 'A post', 15];
+    if (v & 0x0C) return ['lift', 'A lift, at the bottom of its shaft', 13];
+    const k = v & 0x30;
+    return k === 0x10 ? ['crumble', 'A ledge that crumbles', 10] : k ? ['slip', 'A slippery ledge', 3] : ['ledge', 'A ledge', 12];
+  }
+  const m = v & 0x70;
+  if (!m) return v & 4 ? ['stop', 'A stop of the lift on its way', 5] : ['stop', 'The top of a lift shaft', 5];
+  return [['roller', 'A rolling ball', 15], ['ball', 'A bouncing ball', 4], ['ball', 'A ball that bounces on the spot', 4], ['updown', 'A robot that goes up and down, slow', 8], ['updown', 'A robot that goes up and down, fast', 8], ['round', 'A robot that goes round, slow', 2], ['round', 'A robot that goes round, fast', 2]][(m >> 4) - 1];
+}
+// a tower's rows from its bits and its list, as tower_unpack makes them
+function nbUnpack(ram, n) {
+  let bits = ram[0xB03B + n] << 8, p = 0x2000 + ram[0x3000 + n] + (ram[0x3008 + n] << 8); const rows = [];
+  for (let r = 0; r < ram[0x3010 + n]; r++) { const row = []; for (let b = 0; b < 2; b++) { const v = ram[bits++]; for (let i = 0; i < 8; i++) row.push(v >> i & 1 ? ram[p++] : 0); } rows.push(row); }
+  return rows;
+}
+// end of nb-cells
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  if (typeof C64 === 'undefined' || typeof C64Cpu === 'undefined') { $('nb-lv-out').textContent = 'The towers need the site\'s scripts, which did not load.'; return; }
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  C64.load('listing.json').then((L) => {
+    const rgb = nbRGB(C64.PAL), T = NbTower(L.ram, C64Cpu), sel = $('nb-lv'), full = $('nb-full'), map = $('nb-map');
+    const all = NB_NAMES.map((_, n) => nbUnpack(L.ram, n));
+    NB_NAMES.forEach((n, i) => sel.add(new Option((i + 1) + '. ' + n, i)));
+    let n = 0, turn = 0, drag = null, vis = true, big, ctx, H, idle = 0; const part = new Uint8Array(51200);
+    function drawFull() {
+      const rows = T.height + 2;
+      for (let cam = -4, y1 = H; y1 > 0; cam += 72, y1 -= 144) {
+        T.draw(cam, turn, 8); T.pixels(part);
+        for (let y = 0; y < 144; y++) { const Y = y1 - 144 + y; if (Y < 0) continue; big.set(part.subarray((y + 10) * 320 + 24, (y + 10) * 320 + 296), Y * 272); }
+      }
+      nbPaint(ctx, big, 272, H, rgb);
+      const fc = $('nb-face'), q = fc.getContext('2d'); q.clearRect(0, 0, 640, 14); q.fillStyle = '#e8b93c'; const mid = (36 - turn + 128) & 127; for (const o of [-640, 0, 640]) q.fillRect((mid - 32) * 5 + o, 3, 320, 8);
+    }
+    const CW = 40, CH = 20, PIC = { roller: 0x6C00, ball: 0x6C00, updown: 0x6A00, round: 0x6A00 };
+    function drawMap() {
+      const rows = all[n], x = map.getContext('2d'); map.width = 16 * CW; map.height = rows.length * CH;
+      x.fillStyle = C64.PAL[L.ram[0xB023 + n * 3]]; x.fillRect(0, 0, map.width, map.height); x.fillStyle = 'rgba(0,0,0,.45)'; x.fillRect(0, 0, map.width, map.height);
+      const robot = (n & 3) === 0 ? 0x6A00 : 0x1800 + (n & 3) * 512, late = [];
+      rows.forEach((row, r) => row.forEach((v, c) => {
+        const k = nbCell(v); if (!k) return; const X = c * CW, Y = (rows.length - 1 - r) * CH; x.fillStyle = C64.PAL[k[2]];
+        if (k[0] === 'ledge' || k[0] === 'crumble' || k[0] === 'slip') { x.fillRect(X, Y + 2, CW, CH - 6); if (k[0] === 'slip') { x.fillStyle = '#000'; x.beginPath(); x.moveTo(X + 13, Y + 3); x.lineTo(X + 27, Y + 9); x.lineTo(X + 13, Y + 15); x.fill(); } if (k[0] === 'crumble') { x.fillStyle = 'rgba(0,0,0,.55)'; for (let i = 0; i < 4; i++) x.fillRect(X + 4 + i * 10, Y + 2, 3, CH - 6); } }
+        else if (k[0] === 'post') x.fillRect(X + 14, Y, 12, CH);
+        else if (k[0] === 'door' || k[0] === 'top') { x.fillRect(X + 5, Y, 30, CH); }
+        else if (k[0] === 'block') { x.fillRect(X + 6, Y + 1, 28, CH - 2); x.fillStyle = '#000'; x.fillRect(X + 10, Y + 5, 20, CH - 10); }
+        else if (k[0] === 'lift') { x.fillRect(X + 3, Y + 2, 34, 7); x.fillRect(X + 16, Y + 9, 8, 11); }
+        else if (k[0] === 'stop') { x.strokeStyle = C64.PAL[k[2]]; x.lineWidth = 2; x.setLineDash([4, 3]); x.strokeRect(X + 4, Y + 3, 32, 8); x.setLineDash([]); }
+        else late.push([k, X, Y]);
+      }));
+      for (const [k, X, Y] of late) { const p = new Uint8Array(504), t = document.createElement('canvas'), q = C64.canvas(t, 24, 21); nbSprite(p, 24, 21, L.ram, PIC[k[0]] === 0x6C00 ? 0x6C00 : robot + (k[0] === 'round' ? 128 : 0), 0, 0, [0, 0, k[2], 1]);
+        const im = q.createImageData(24, 21); p.forEach((c, i) => { if (!c) return; im.data.set([...rgb[c], 255], i * 4); }); q.putImageData(im, 0, 0); x.imageSmoothingEnabled = false; x.fillStyle = 'rgba(0,0,0,.75)'; x.beginPath(); x.ellipse(X + 20, Y + 9, 21, 18, 0, 0, 7); x.fill(); x.drawImage(t, X + 2, Y - 7, 36, 32); }
+    }
+    function go(i) {
+      n = (i + 8) % 8; sel.value = n; T.select(n); H = (T.height + 1) * 8; ctx = C64.canvas(full, 272, H); big = new Uint8Array(272 * H); turn = 32; drawFull(); drawMap();
+      $('nb-lv-out').textContent = NB_NAMES[n] + ': ' + T.height + ' rows, ' + (100 + 20 * n) + ' seconds. Point at the flat map to see what a cell holds.';
+    }
+    sel.onchange = () => go(+sel.value); $('nb-prev').onclick = () => go(n - 1); $('nb-next').onclick = () => go(n + 1);
+    full.onpointerdown = (e) => { drag = { x: e.clientX, t: turn }; full.setPointerCapture(e.pointerId); idle = 1; };
+    full.onpointermove = (e) => { if (drag) { turn = (drag.t - Math.round((e.clientX - drag.x) * 110 / full.clientWidth) + 1024) & 127; drawFull(); } };
+    full.onpointerup = full.onpointercancel = () => { drag = null; };
+    map.onpointermove = map.onpointerdown = (e) => { const b = map.getBoundingClientRect(), c = Math.floor((e.clientX - b.left) / b.width * 16), r = all[n].length - 1 - Math.floor((e.clientY - b.top) / b.height * all[n].length), v = (all[n][r] || [])[c], k = nbCell(v || 0); $('nb-lv-out').textContent = 'Row ' + r + ', column ' + c + ': ' + (k ? k[1].toLowerCase() : 'nothing') + '.'; };
+    const key = [['A ledge', 12], ['Crumbling', 10], ['Slippery', 3], ['Post', 15], ['Door', 0], ['Top door', 7], ['Lift', 13], ['Lift stop', 5], ['Flashing block', 1]];
+    $('nb-key').innerHTML = key.map(([t, c]) => '<span style="display:inline-flex;gap:6px;align-items:center"><i style="width:14px;height:14px;border:1px solid #888;background:' + C64.PAL[c] + '"></i>' + t + '</span>').join('');
+    all.forEach((rows, i) => {
+      const f = (s) => rows.flat().filter((v) => { const k = nbCell(v); return k && s.includes(k[0]); }).length, s = 100 + 20 * i, tr = document.createElement('tr');
+      const bar = (v, w, t) => t + '<div style="height:5px;margin-top:3px;width:' + Math.round(v * w) + 'px;background:' + (i === 7 ? '#80838a' : C64.PAL[L.ram[0xB023 + i * 3]]) + '"></div>';
+      tr.innerHTML = '<td><a href="#towers">' + NB_NAMES[i] + '</a></td><td>' + bar(rows.length, .7, rows.length) + '</td><td>' + bar(s, .28, s) + '</td><td>' + (s / rows.length).toFixed(1) + '</td><td>' + f(['lift']) + '</td><td>' + f(['crumble']) + '</td><td>' + f(['slip']) + '</td><td>' + f(['block']) + '</td><td>' + f(['roller', 'ball', 'updown', 'round']) + '</td>';
+      tr.querySelector('a').onclick = () => go(i); $('nb-tab').tBodies[0].appendChild(tr);
+    });
+    go(0);
+    new IntersectionObserver((e) => { vis = e[e.length - 1].isIntersecting; }).observe(full);
+    let last = 0; (function loop(t) { if (vis && !drag && !idle && !calm && t - last > 40) { last = t; turn = (turn + 127) & 127; drawFull(); } requestAnimationFrame(loop); })(0);
+  }).catch((e) => { console.error(e); });
+})();
+</script>

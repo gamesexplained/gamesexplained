@@ -127,3 +127,74 @@ delays from a table, and plays no recording.
 `mechanics.html` is now `how-it-works.html`, the name the kit's template uses. `game.json` sends the old address to the new one, keeping any `#section` on the end, and the old `mechanics.html#quirks` redirect now starts from `how-it-works.html#quirks`. Every link inside the game, `facts.md` and `ending-browser.js` follow the new name.
 
 Six sentences on the Discoveries, Graphics, Levels and Music tabs that `copy_lint.py` flagged for building a claim on "no" or "nothing" now state the same fact directly. None of the facts changed.
+
+## The Play tab (24 December 2026)
+
+The contributor asked for a Play tab and for the kit's requirements to be
+looked into first. The game's own code booted from `listing.json` in the
+kit's C64 and played round 1 within minutes, so no disk image or emulator
+was needed. The port (`port/src`, eight groups) was written routine by
+routine from the listing. It ran in step for 2,500 frames after two
+fixes: `++M[a]` giving 256, and one operand read in place of its twin
+(`$FC17` for `$F976`). Longer sessions then showed the laser firing on the
+wrong edge of the button. Two more came from interrupts inside others:
+the multiplexer's place in its list, and an enemy near the bottom of the
+screen reading the sprite pointers as if they were bricks.
+
+The port showed five comments wrong, now corrected: `fire_prev` and
+`fire_laser` (a press for a release), `drum_play` (the drums play in the
+ending too), `move_balls` (the time's floor also acts when it equals the
+speed) and `ball_enemy_h` (which passes at the left wall; the Discoveries
+entry was rewritten). In Chromium the menu, round 10 and Doh's round were
+looked at by eye, wide and on a phone; the rest is held by `play-browser.js` and
+`test_play.js`. Written by one agent; no separate reader reviewed the new
+page.
+
+CI then failed `play-browser.js` in two of its first four slowed runs, at the
+right arrow and at the moving ball. The check pressed keys by the test
+machine's clock, so on a slowed machine the ball, which launches itself, was
+lost before the Vaus had been moved, and a Vaus that is blowing up answers no
+control. The fault was the check's, not the page's. It now runs the page on
+its own clock (`pageClock`), as the kit advises for anything that plays out
+over time.
+
+## The pages rebuilt round live demonstrations (26 December 2026)
+
+The contributor asked for every tab but the Overview and Play to meet the
+minisite skill's "Design the demonstrations". Written on claude-opus-5-6 by
+one agent. The scenes run the Play tab's port on a small stage of its own
+(`port/page/stage.js`), which plays the game's loop a frame at a time and
+draws a close-up, so that the pages needed no second copy of any rule.
+
+Playing the port for hours, with counters on suspected oddities, gave most of
+the new Discoveries: the undone S capsule, the clock that a catch sets back,
+and the enemies on the sprite pointers. It also showed that ordinary play
+reaches the left-wall bug, which had rested on an enemy held in place. The
+page's "all at once" extra lives had rested on a score set by hand, and no
+simulated game gave two lives together, so that claim is gone.
+
+Two mistakes on the Graphics tab came to light. The Vaus's halves were drawn
+24 pixels apart instead of 8, which gave the laser Vaus a gap, and the four
+"scattering pixels" said to be unused are the burst of a laser shot. The
+protection section moved to `orientation.md`, since the skill gives a
+protection no section. The sheets of all the sprite shapes went too, because
+nearly every shape now plays in an animation; the unused ones have a section.
+
+## The enemies that never came in (27 December 2026)
+
+The contributor saw no enemies in the enemies scene on How it works. The
+three slots for enemies share one timer, and each that is empty adds one to
+it. The scene followed the third slot and cleared the other two. With all
+three empty the timer goes up by three a frame, and from where the scene set
+it, it always ran out on the first slot, which the scene then cleared. The
+browser check had passed because the gate opened and shut, so the picture
+changed. It now waits for each of the four kinds to come in and take aim.
+The scene lets only the third slot run. That check then found a second fault:
+the only gap in the wall's top row was one brick wide, and in five simulated
+minutes no enemy got below it. The wall now has wider gaps, which bring an
+enemy to its dive in 9 to 17 seconds.
+
+The contributor also asked for the background's tiles in more detail. Drawing
+them one by one showed that Doh's tile, which the Graphics tab had drawn as
+four rows, is three, and that one of the four shaded copies is a drawing of
+its own.

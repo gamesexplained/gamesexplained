@@ -73,7 +73,9 @@ release resumes.
 
 - The screen is text above line 124 (the panel), a 24-row text band for
   the horizon's hills (`irq_horizon`, `$134C`, scrolled sideways with
-  `$D016` as the road bends), and a multicolour bitmap below line 179.
+  `$D016` as the road bends; when they move a whole character the free
+  end is filled after the move, with the wrong cell, so one column is
+  lost for good and the hills go round in 39 columns), and a multicolour bitmap below line 179.
 - The road is drawn by `draw_road_rows` (`$289C`): 72 rows, four lines
   each (left edge, two lane lines, right edge) whose X on each row comes
   from straight lines in perspective (`compute_road_lines`, `$3508`)
@@ -151,11 +153,36 @@ release resumes.
 - LO gear accelerates fast at low speed and loses speed above `$A5`
   (165 km/h); HI accelerates slowly from a standstill, fastest in the
   middle band, up to `$E2` (226 km/h) (`$B4A2`).
+- Another vehicle (object type $1B, `$BA20`) drives at about 100 km/h
+  (`road_speed` `$10`, 96 to 103 on the speedometer): the buggy catches
+  it above that speed and loses it below. The lists hold 4 on Offroad, 3
+  on North, 4 on East, 2 on West and 4 on South. Close up it
+  takes six moves in turn, left, right or straight on (`$BE0C`), 24 pixels further left than right
+  each time round. Its place starts at 1 and steps by 2, and the limits
+  are tests for `$30` and `$D0` (`$BC6A`, `$BC89`), so neither ever stops
+  it. Five of its 23 frames, `$A5C0`, `$A6C0`, `$A7C0`, `$A8C0` and
+  `$A9C0`, are never copied (`$BD71`-`$BD96` take offsets 0, `$40`, `$80`). A touch
+  crashes a buggy whose stick is centred; one that is steering is turned
+  the other way with a thud. Water, a tunnel, a ramp or a wall in front
+  of it hides it.
+- Points come from the kerbs' colour swaps (10), gates, flags, the
+  football and the bonus screen, and from nowhere else: those are the
+  only writers of the two counters the score is added from (`$9BF5`,
+  `$9BF6`). Time in the air and on two wheels scores nothing.
+- In a structure's first stages the road drawer compares the left edge
+  with the wrong row when the structure's side is off the screen: the
+  branch at `$29E4` skips the `LDX` that fetches the row.
 - The bonus screen (`$F2C1`) shows 2,000, 3,000, 4,000 and 7,000 for legs
   one to four, 10,000 for the finish, 250 for each unit of time left and
   500 for each time gate. It pays a little more than it shows: each step
   of a leg bonus or a gate counts 500 off the screen and adds 510
   (`$F4C6` with A=`$32`), and each unit of time adds 260 (A=`$19`).
+- Those are the figures of the other four courses. Offroad shows 2,000 for
+  each of legs one to four and 5,000 for the finish, and pays 2,040 and
+  5,100.
+- `show_time_left` takes ten off the time only once, so a REST TIME of 20
+  or more would print a character that is no digit. No fair race was seen
+  to finish with that much.
 - Each course keeps eight high scores of four digits and three letters
   (`$C557`); the title shows the top five.
 
@@ -178,6 +205,36 @@ count, 10 the start lights. None of the 13 calls to `play_tune` (`$C803`) is in 
 screen's code; tune 4 comes from `start_screen_flash` (`$F42C`), before a race. `$C80C` starts the engine's voices, not a tune. Effects 1 to 5: the jump's rise, a fall, a thud, a splash, the
 kick.
 
+## The Play tab's port
+
+`play.html` is the game written again in JavaScript on the game's own
+memory (`port/src`), with none of the game's code on the page.
+
+- **In step with the game.** `port/test/lockstep.js` runs it beside the
+  game's code on the kit's C64 from the first instruction (`$0800`). At
+  every checkpoint, in a race each routine of the main loop and each row
+  of the road, all of RAM but the stack page, colour RAM and the
+  registers written to the video chip and the SID are the same. The
+  sessions: the title and its tables, races given up and run out,
+  pauses, wild driving and clean on each of the five courses, a race to
+  the goal, the bonus screen, the score table and a name. Thirteen of
+  them ran 21,000 frames each, seven minutes of play.
+- **One allowance.** A race ends in an interrupt that never returns
+  (`$11C5` goes to `$BF7E`), so the main program is left in the middle
+  of a row the port has drawn whole or not begun. At the next checkpoint
+  the drawing's own bytes may differ there and nothing else may; the
+  rows are made equal and the comparison goes on.
+- **One routine at a time.** `port/test/routines.js` runs each routine on
+  400 random states beside the game's own: no differences.
+- **The pace.** Each routine and each stretch between two checkpoints
+  costs its cycles on the game (`port/scripts/time-routines.js`), with
+  the bytes drawn counted. In 821
+  frames of driving from Offroad's start, with the same stick, the page
+  made 122 passes of the road and the C64 123, and the buggies stayed
+  within 2 steps of each other.
+- **The picture.** Of 434 frames of the title and the menu on which both
+  stood at the same moment, 433 were the same in every pixel.
+
 ## The listing's error rate
 
 Sample 1217 (17 December 2026): 60 of the listing's 1,090 comments drawn
@@ -190,7 +247,9 @@ variable's range, a caller list, near and far swapped. Rate 33 %, 95 %
 interval 23 % to 46 %. All 20 were corrected, with every other comment
 that held the same belief (the engine call in four more places, the
 whole sprite-byte family recomputed, the bonus amounts). The sample is
-over the mark; an audit of every comment is recommended.
+over the mark; an audit of every comment is recommended. The port of 24
+December 2026 showed 28 more comments wrong or missing; they are
+corrected.
 
 ## Live tests
 
@@ -199,8 +258,11 @@ over the mark; an audit of every comment is recommended.
   game is one load.
 - *live*: up on the stick from the start line gave 51 km/h after 4
   seconds and 135 km/h after 8 seconds. Those figures match HI from a
-  standstill (every fourth frame below 90, then every frame), not LO:
-  the buggy starts a race in HI.
+  standstill (every fourth frame below 90, then every frame), so fire
+  must have been pressed. A race starts in LO: on the kit's C64,
+  `gear_high` is 0 as the lights go out, and up alone gives 50, 90, 113,
+  125, 138, 150 and 163 km/h after one to seven seconds, then 165
+  (24 December 2026).
 - *live* (17 December 2026): from `work/play-offroad.vsf`, 480 frames took
   TIME from 37 to 27 on Offroad's first leg: 48 frames a unit, as
   `clock_rates` (`$ECB0`) says.

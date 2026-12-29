@@ -8298,12 +8298,12 @@
   {
    "address": 3097,
    "type": "line",
-   "text": "Starts a life: the title interrupt, an empty status line and the lives, the status colours of the current player (status_colours), then the launch screen: \"Player 1\" or \"Player 2\", the lives left and \"Game On!\", with the Manta's sprite (record $32CC). Waits for fire to be released, stirs the random table (stir_random), plays effects 3, 4 and 5, and waits for fire or about four seconds ($62 from $BF). Then builds the Dreadnought (level_setup), starts its wave list (waves_start), runs the launch out of the transporter (launch_sequence), sets the Manta's movement limits from $32ED into $35-$3C and enters the play loop."
+   "text": "Starts a life: the title interrupt, an empty status line and the lives, the status colours of the current player (status_colours), then the launch screen: \"Player 1\" or \"Player 2\", the lives left and \"Game On!\", with the Manta's sprite (record $32CC). Waits for fire to be released, stirs the random table (stir_random), plays effects 3, 4 and 5, and waits for fire or about 2.3 seconds ($62 from $BF). Then builds the Dreadnought (level_setup), starts its wave list (waves_start), runs the launch out of the transporter (launch_sequence), sets the Manta's movement limits from $32ED into $35-$3C and enters the play loop."
   },
   {
    "address": 3321,
    "type": "line",
-   "text": "The play loop, once a frame: waits for the frame flag $2F to clear (at line 97, irq_frame_start), then draws the shots (draw_bullets), scrolls (scroll_step), copies the map to the screen (draw_map), draws the stars (draw_stars), the generator ports (draw_ports) and the enemies (enemies_frame); counts the frame ($62), reads the stick, calls one of eight routines in turn by the frame counter (table $36CD/$36D5, through the operand at $0D25), then fire, vertical movement, speed, manoeuvres and the Manta's sprites, and the landing check. A pass sometimes takes longer than a frame: 382 passes in 400 frames from play-level1.vsf. Leaves when the Manta is lost ($32) or the Dreadnought is destroyed ($85 bit 7, end_level)."
+   "text": "The play loop, once a frame: waits for the frame flag $2F to clear (at line 97, irq_frame_start), then draws the shots (draw_bullets), scrolls (scroll_step), copies the map to the screen (draw_map), draws the stars (draw_stars), the generator ports (draw_ports) and the enemies (enemies_frame); counts the frame ($62), reads the stick, calls one of eight routines in turn by the frame counter (table $36CD/$36D5, through the operand at $0D25), then fire, vertical movement, speed, manoeuvres and the Manta's sprites, and the landing check. A pass always fits in its frame: 550 passes in 550 frames of play in the emulator. Leaves when the Manta is lost ($32) or the Dreadnought is destroyed ($85 bit 7, end_level)."
   },
   {
    "address": 3366,
@@ -8418,7 +8418,7 @@
   {
    "address": 4935,
    "type": "line",
-   "text": "The chamber's countdown: when the counter $62 wraps, one less ($A8), its digit's glyph from $3C8B into the countdown character, effect $15, the counter reloaded from $AE, and four bytes at $491C-$4963 (the screen cells of the countdown's moving marks) moved two places."
+   "text": "The chamber's countdown: when the counter $62 wraps, one less ($A8), its digit's glyph from $3C8B into the countdown character, effect $15, the counter reloaded from $AE, and the four screen cells of each of the two countdown digits ($491C, $491D, $4944, $4945, and the same 30 columns on) stepped two characters back."
   },
   {
    "address": 5006,
@@ -8443,7 +8443,7 @@
   {
    "address": 5139,
    "type": "line",
-   "text": "After a landing. The Manta drifts down onto the runway: frames run on autopilot (frame_autopilot), the height $3D lowered by one every fourth frame until it is below 5, then 160 frames more. The sprites go and the screen is wiped from both sides (shift_rows_left, shift_rows_right, 31 times) into the fuel rod chamber (fuel_rod_chamber). If the countdown ran out there ($A8 = 0) the Manta is lost (out_of_time). Otherwise \"Destruct sequence primed!\", then the formation annihilation bonus (one count for each formation destroyed, $87) and the ship destruct bonus (the chamber's $AD), each counted up in hundreds (count_bonus). Then the take-off ($150F on): the Dreadnought's tiles and colours back, the autopilot pushes right ($5F = 1) and the Manta climbs one a frame to height $18; the turn at the map's end (manta_limits) half-loops it to face left; then, with its speed held at 7 and a random full roll one frame in 64, it flies back while the hull vaporises from column 480 (vaporise_column, once the map position is below $0E00), one column a frame, faster than the Manta, so the edge overtakes it. Below map position $0200 the next level ($27) and the play loop ends ($32). Recorded live: 568 frames from the start of the take-off to level 2."
+   "text": "After a landing. The Manta drifts down onto the runway: frames run on autopilot (frame_autopilot), the height $3D lowered by one every fourth frame until it is below 5, then 96 frames more ($62 from $A0 round to 0). The sprites go and the screen is wiped from both sides (shift_rows_left, shift_rows_right, 31 times) into the fuel rod chamber (fuel_rod_chamber). If the countdown ran out there ($A8 = 0) the Manta is lost (out_of_time). Otherwise \"Destruct sequence primed!\", then the formation annihilation bonus (one count for each formation destroyed, $87) and the ship destruct bonus (the chamber's $AD), each counted up in hundreds (count_bonus). Then the take-off ($150F on): the Dreadnought's tiles and colours back, the autopilot pushes right ($5F = 1) and the Manta climbs one a frame to height $18; the turn at the map's end (manta_limits) half-loops it to face left; then, with its speed held at 7 and a random full roll one frame in 64, it flies back while the hull vaporises from column 480 (vaporise_column, once the map position is below $0E00), one column a frame, faster than the Manta, so the edge overtakes it. Below map position $0200 the next level ($27) and the play loop ends ($32). Recorded live: 568 frames from the start of the take-off to level 2."
   },
   {
    "address": 5565,
@@ -8453,12 +8453,12 @@
   {
    "address": 5588,
    "type": "line",
-   "text": "The chamber wipe's left half: shifts the screen and colour rows from row 2 on, columns 0-29, one character to the left, narrowing by one row each time from $1E down to 9, with a space and colour $F8 at the right end."
+   "text": "The chamber wipe's left half: shifts the screen and colour rows from row 4 on, columns 0-29, one character to the left, one column fewer on each row down, from $1E to 9, with a space and colour $F8 at the right end."
   },
   {
    "address": 5671,
    "type": "line",
-   "text": "The wipe's right half: shifts each row's columns from $1D to $26 one character to the right, from row 2 on."
+   "text": "The wipe's right half: shifts each row's columns from $1D to $26 one character to the right, from row 4 on."
   },
   {
    "address": 5741,
@@ -8503,7 +8503,7 @@
   {
    "address": 6136,
    "type": "line",
-   "text": "At game over: compares the score $20-$23 with the hall of fame's eight entries (22-byte string records from $35F0 to $368A, each followed by its score as four BCD bytes) from the bottom up, moving lower entries down a place. If it made the list: \"You have amassed a great score!\", \"Please enter your initials.\" and three letters (enter_letter), then the entry's initials and digits are written, and a new best score also becomes the status line's hi-score string ($352A) and the giant message's (\"High - ...\", $34C3)."
+   "text": "At game over: compares the score $20-$23 with the hall of fame's eight entries (22-byte string records from $35F0 to $368A, each followed by its score as four BCD bytes) from the bottom up, moving lower entries down a place. The comparison goes byte by byte from the top, but its end test at $181B is CMP #$16 where CPY was meant: two equal bytes of $16 or more end it there as a win, so a score can go in above a higher one that shares those digits (seen in the emulator: 12,310 above 12,390). If it made the list: \"You have amassed a great score!\", \"Please enter your initials.\" and three letters (enter_letter), then the entry's initials and digits are written, and a new best score also becomes the status line's hi-score string ($352A) and the giant message's (\"High - ...\", $34C3)."
   },
   {
    "address": 6426,
@@ -8698,7 +8698,7 @@
   {
    "address": 9307,
    "type": "line",
-   "text": "The Manta is lost: its sprites become an explosion of eight sprites thrown out at random around it, with effect $0C on two voices, while the Dreadnought coasts to a stop (frame_coast), for six frames plus 16 more; in two-player games the score is reprinted. Fire can cut it short except in play."
+   "text": "The Manta is lost: its sprites become an explosion of eight sprites thrown out at random around it, with effect $0C on two voices, while the Dreadnought coasts to a stop (frame_coast), for 22 rounds of three frames ($59 from 6 down to $F0), one more piece thrown in each of the first seven; in a game the score is reprinted each round. Fire can cut it short except in play."
   },
   {
    "address": 9508,
@@ -8753,7 +8753,7 @@
   {
    "address": 10543,
    "type": "line",
-   "text": "The fire button. A press fires a pair of shots at once (manta_fire). While fire stays held $49 counts down from 7; at 0 the next up or down rolls the Manta (manta_vertical). Releasing fire re-arms it."
+   "text": "The fire button. A press fires a pair of shots at once (manta_fire). While fire stays held $49 counts down from 7; at 0 the next up or down rolls the Manta (manta_vertical). Releasing fire fires a second pair and re-arms it."
   },
   {
    "address": 10550,

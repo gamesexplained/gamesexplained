@@ -337,11 +337,14 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### how-it-works.html
 
-- `test_music.js` holds every button to the game's code, every write to the sound chip in order, for 3,000 frames each.
-- Each button runs the game's own routine that starts the effect (`sfx_hit`, `sfx_gun` and the rest), then the driver once a frame until the sound has died away, checked by `test_music.js` like the tunes.
-- The player runs the tune's own code and notes, as the cassette leaves them in memory, on the kit's 6502 simulator, once a frame as the cassette calls it.
-- It was checked against the cassette loading in VICE: the sound chip's registers after each of the first 12,200 calls, four minutes of music, are the player's.
 - One frame of the Harbour, drawn by the page from memory and from every write the game made to the video chip during the frame, recorded in the emulator.
 - All 104,448 pixels match the emulator's own picture of the frame.
 - `test_map.js` runs the game's own drawing routine, `column_draw`, for every column of every stage and checks that it writes what the page draws.
 - Measured in the emulator, the hero's legs went from line 226 to 196 and back in 42 frames.
+
+### sound.html
+
+- `test_music.js` holds every button to the game's code, every write to the sound chip in order, for 3,000 frames each.
+- Each button runs the game's own routine that starts the effect (`sfx_hit`, `sfx_gun` and the rest), then the driver once a frame until the sound has died away, checked by `test_music.js` like the tunes.
+- The player runs the tune's own code and notes, as the cassette leaves them in memory, on the kit's 6502 simulator, once a frame as the cassette calls it.
+- It was checked against the cassette loading in VICE: the sound chip's registers after each of the first 12,200 calls, four minutes of music, are the player's.

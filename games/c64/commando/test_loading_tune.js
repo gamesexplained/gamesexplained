@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold index.html's loading tune player (the blocks cm-loader-tune and cm-loader-data) to the
+// Hold sound.html's loading tune player (the blocks cm-loader-tune and cm-loader-data) to the
 // cassette. The page runs the cassette's own code on the kit's 6502 over the bytes in
 // cm-loader-data, the RAM as VICE 3.10 (vice-mcp 3.14.0) held it on 11 November 2026 when Elite's
 // 1985 cassette, the Ultimate Tape Archive's "Commando.tap" (606,572 bytes, SHA-256
@@ -25,13 +25,13 @@ const ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const C64Cpu = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
 const g = game(__dirname);
-const { createNovaloadTune } = g.run('index.html', 'cm-loader-tune', 'createNovaloadTune');
+const { createNovaloadTune } = g.run('sound.html', 'cm-loader-tune', 'createNovaloadTune');
 const sha = (b) => crypto.createHash('sha256').update(Buffer.from(b)).digest('hex');
 let bad = 0;
 const check = (what, got, want) => { if (got !== want) { bad++; console.log('DIFFERS', what, got, 'want', want); } };
 
-const m = /<script type="application\/json" id="cm-loader-data">([^<]*)<\/script>/.exec(g.read('index.html'));
-if (!m) { console.log('index.html has no cm-loader-data block'); process.exit(1); }
+const m = /<script type="application\/json" id="cm-loader-data">([^<]*)<\/script>/.exec(g.read('sound.html'));
+if (!m) { console.log('sound.html has no cm-loader-data block'); process.exit(1); }
 const D = JSON.parse(m[1]);
 const bytes = D.blocks.map(([, s]) => Buffer.from(s, 'base64'));
 check('blocks', D.blocks.map(([a], i) => a + ':' + bytes[i].length).join(), '57347:5,57620:589,61312:1357');

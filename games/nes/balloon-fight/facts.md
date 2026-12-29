@@ -613,9 +613,12 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### how-it-works.html
 
+- Compared pixel by pixel with the emulator's own picture of the same frame, 0 of 61,440 pixels differ.
+
+### sound.html
+
 - Both run on this page, on the kit's model of the console's 6502 processor.
 - The page was checked against the emulator.
-- Compared pixel by pixel with the emulator's own picture of the same frame, 0 of 61,440 pixels differ.
 
 ### levels.html
 

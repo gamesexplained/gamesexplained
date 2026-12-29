@@ -1,0 +1,27 @@
+<section id="music">
+<p class="fig">01 · Music</p>
+<h2 class="t">Music</h2>
+<p class="lede">Press a tune to hear it. The Spectrum 48K has only a beeper, a speaker that the program switches on and off, so a note is the program itself switching it at the note's pitch, in a delay loop. While a tune plays, the game does nothing else, and its clock stops.</p>
+<div class="plate">
+<div class="sw-btns" id="hw-tunes"></div>
+<canvas class="sw-roll" id="hw-roll" width="960" height="200" role="img" aria-label="A piano roll of the tune: each note a bar, higher notes higher up, time running left to right"></canvas>
+<p class="sw-out" id="hw-tune-out" aria-live="polite">&nbsp;</p>
+<p class="cap">The Play tab's port of the note routine, <code>$BD7B</code>, goes through the tune's bytes, and the site's model of the beeper switches the speaker at the moments the game's delay loops would. Each bar on the roll is one byte of the tune: its low six bits choose one of 61 entries in the note table at <code>$BDD2</code>, and its top two bits make the note one to four units long. A gap is a rest.</p>
+<p class="sw-need"></p>
+</div>
+<p>The title tune is 192 notes and lasts 30 seconds; it plays over the menu, and any key stops it. The other three are short: eleven notes as a game starts, seventeen for each piece of the amulet, and ten when the game is over. Each tune turns off the interrupts before it starts (<code>play_tune</code>). The interrupts are what count the game's clock, 50 times a second, so the clock stops while a tune plays, and the game goes on from where it was when the tune ends.</p>
+</section>
+
+<section id="sound">
+<p class="fig">02 · Sound</p>
+<h2 class="t">Sound: the whole jungle stands still while an effect plays</h2>
+<p class="lede">Press an effect to hear it and see the beeper's level over its length.</p>
+<div class="plate">
+<div class="sw-fx" id="hw-fx"></div>
+<canvas class="sw-roll" id="hw-wave" width="960" height="70" role="img" aria-label="The beeper's level over the effect, high and low, time running left to right"></canvas>
+<p class="sw-out" id="hw-fx-out" aria-live="polite">&nbsp;</p>
+<p class="cap">Each effect is the Play tab's port of its routine, set up as the game sets it up, played on the site's model of the beeper. A creature's death takes its wave lengths from bytes of the Spectrum's ROM. This page carries only the top bit of those bytes, so here the death is a burst of the same kind with other lengths.</p>
+<p class="sw-need"></p>
+</div>
+<p>An effect is a delay loop too, so the game waits for it to finish. Most last a few milliseconds and pass unseen. Sabre Man's tumble is the longest, about two frames, and a creature's death lasts up to nearly two, and the whole jungle stands still for them. The interrupts stay on during an effect, so the clock goes on counting, and Sabre Man's next turn comes as soon as the effect ends.</p>
+</section>

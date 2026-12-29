@@ -8,6 +8,7 @@ For every games/<platform>/<slug>/game.json:
   discoveries.html copied through if authored    (Discoveries)
   levels.html  copied through if authored          (Levels, Maps or Map: game.json's "levels_tab")
   graphics.html copied through if authored         (Graphics, or the one word game.json's "graphics_tab" names)
+  sound.html   copied through if authored          (Sound)
   source.html  from site/source.html + listing.json   (Source code)
                + original-source.md, for a game whose authors' source survives
   about.html   from site/about.html + game.json + git log, and features.md's open questions
@@ -117,7 +118,8 @@ PLATFORM_NAMES = {"c64": "Commodore 64", "spectrum": "ZX Spectrum", "bbc": "BBC 
                   "gnw": "Game & Watch"}
 TABS = [("index.html", "How it works"), ("how-it-works.html", "How it works"), ("play.html", "Play"),
         ("discoveries.html", "Discoveries"),
-        ("levels.html", "Levels"), ("graphics.html", "Graphics"), ("source.html", "Source code"),
+        ("levels.html", "Levels"), ("graphics.html", "Graphics"), ("sound.html", "Sound"),
+        ("source.html", "Source code"),
         ("about.html", "About")]
 _warned = set()
 
@@ -467,9 +469,10 @@ def tab_href(f):
 def tabbar(game, present, lib):
     tabs = "".join(f'<a class="tab" href="{tab_href(f)}">{n}</a>' for f, n in tab_order(game, present))
     tier = game.get("tier", "none")
-    custom_tabs = "tabs" in game
-    inner_class = "in many-tabs" if custom_tabs else "in"
-    tabs = f'<span class="tab-list">{tabs}</span>' if custom_tabs else tabs
+    # the tabs take a line of their own under the crumb: with Sound among them they no longer fit beside it
+    own_line = "tabs" in game or "sound.html" in present
+    inner_class = "in many-tabs" if own_line else "in"
+    tabs = f'<span class="tab-list">{tabs}</span>' if own_line else tabs
     plat = game.get("platform")
     # a game with no listing has no Source page, and a withheld one shows none of it, so site.js
     # links none of their addresses
@@ -1034,6 +1037,17 @@ def links_asset(page, name):
     return re.search(r'<(?:script|link)\b[^>]*\b(?:src|href)="[^"]*/' + re.escape(name) + r'(?:\?[^"]*)?"', page) is not None
 
 
+# Says on the page (class load-failed) that something it needs has failed, so that site.css shows the
+# load-late text of each widget still unfilled: a script of the site's own that did not load, an error
+# no code caught, or a promise that failed with nobody handling it. A machine library calls loadFailed
+# itself when a listing does not load, since a page often catches that. It is in the page, above every other script, because the shared scripts can be what fails.
+# Another site's script does not count: a blocker stops the analytics and the page is whole.
+LOAD_FAILED = ("<script>(function(){function failed(){document.documentElement.classList.add('load-failed');}window.loadFailed=failed;"
+               "addEventListener('error',function(e){var from=e.target===window?e.filename:e.target.tagName==='SCRIPT'&&e.target.src;"
+               "if(from&&from.indexOf(location.origin+'/')===0)failed();},true);"
+               "addEventListener('unhandledrejection',failed);})();</script>\n")
+
+
 def inject(page, nav, lib):
     """Put the tab bar into an authored page and hook the shared css/js.
 
@@ -1056,6 +1070,9 @@ def inject(page, nav, lib):
         page = '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' + page
     if not links_asset(page, "site.js"):
         page += f'\n<script src="{lib}/site.js"></script>\n'
+    if 'class="load-late"' in page:
+        i = page.find("<style")
+        page = page[:i] + LOAD_FAILED + page[i:] if i >= 0 else LOAD_FAILED + page
     return page
 
 

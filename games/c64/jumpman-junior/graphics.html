@@ -21,8 +21,17 @@
   <p>Jumpman walks in two frames each way, climbs in four, and jumps in a single frame, leaning the way he goes (<a href="source.html#A3B8"><code>start_jump</code></a>). Hit, he takes a random shape from <code>$91</code> to <code>$98</code> and tumbles through four more as he bounces down the screen (<a href="source.html#A4C0"><code>death_task</code></a>). A new Jumpman does not use a shape from this table at all: <a href="source.html#9A56"><code>new_life</code></a> points his sprite at <code>$BD</code>, the block after the last one, and copies his rows into it a few at a time, each with a rising note, so he appears from the top down.</p>
 </section>
 
+<section id="motion">
+  <p class="fig">02 · In motion</p>
+  <h2 class="t">The shapes as the game plays them</h2>
+  <p class="lede">Most of what moves keeps time with the run speed the player chose: a move comes every so many frames, as many as the speed. Pick a speed to see the figures at it.</p>
+  <div class="plate"><p><label for="jjSpeed">Run speed</label> <select id="jjSpeed"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></p>
+    <div class="jj-gal" id="motionRoot"></div>
+    <p class="cap">Each figure steps through the shapes its routine picks, in frames of a fiftieth of a second. On each move the interrupt counts <code>anim2</code> round 0 and 1 and <code>anim4</code> round 0 to 3 (<a href="source.html#86F6"><code>$86F6</code></a>). Jumpman walks on <code>anim2</code> and climbs on <code>anim4</code> (<a href="source.html#A33C"><code>climb</code></a>); a hit Jumpman tumbles on <code>anim4</code> and flickers on <code>anim2</code> once he lands, but <a href="source.html#A4C0"><code>death_task</code></a> sets the speed to 2 for the fall and 4 for the flicker, so those two look the same at every speed; the hatchling and the debris take <code>anim4</code> on the enemies' moves, which come at the same speed. The fires, the transporter, the runner under a level's name, and the ending count frames instead, so they ignore the speed: the fires change shape every 2 frames (<a href="source.html#AB55"><code>l02_fire_task</code></a>), the transporter every 16 with a new colour every 8 (<a href="source.html#B782"><code>l10_anim_task</code></a>), the runner every 2 (<a href="source.html#9D58"><code>intro_task</code></a>), and the ending's Jumpman every 16, through the list at <a href="source.html#9EEA"><code>ending_frames</code></a>.</p></div>
+</section>
+
 <section id="shapes">
-  <p class="fig">02 · Level shapes</p>
+  <p class="fig">03 · Level shapes</p>
   <h2 class="t">Eight shapes build every level</h2>
   <p class="lede">The levels are not drawn from tiles or characters but stamped into a bitmap, one shape at a time, by the <a href="levels.html#scripts">draw scripts</a>.</p>
   <div class="plate"><div class="jj-gal" id="shapeRoot"></div>
@@ -31,7 +40,7 @@
 </section>
 
 <section id="screen">
-  <p class="fig">03 · The screen</p>
+  <p class="fig">04 · The screen</p>
   <h2 class="t">A multicolour bitmap with a text bar under it</h2>
   <p class="lede">Play is a multicolour bitmap of 160 by 200 double-width pixels. The bottom two text rows are the status bar, in hires.</p>
   <p>The game keeps everything in the VIC-II's second bank: the bitmap at <code>$4000</code>, its screen at <code>$6000</code>, and the sprite blocks from <code>$6400</code> (<code>$D018</code> = <code>$81</code>). Each level is painted the same three colours (<a href="source.html#8BD4"><code>level_colours</code></a>): orange for the bombs, green for girders and up ropes, and blue for ladders and down ropes. Those colours are the whole of the game's map, because Jumpman's movement reads them back from the bitmap (<a href="gameplay.html#floor">the floor</a>).</p>
@@ -42,3 +51,46 @@
 <script src="../../lib/c64.js"></script>
 <script src="reference/jj-page.js"></script>
 <script>JJ.mountSprites(document.getElementById('spriteRoot')); JJ.mountShapes(document.getElementById('shapeRoot'));</script>
+<script>
+(function () {
+  if (typeof C64 === 'undefined' || typeof JJ === 'undefined') return;
+  JJ.load().then(L => {
+    const ram = L.ram, P = C64.PAL, root = document.getElementById('motionRoot');
+    // each figure: name, colour, and pick(frame, move) -> [shape, colour]; move counts the run-speed ticks
+    const F = [
+      ['Jumpman walking right', (f, m) => [0x9C | (m & 1), 2]],
+      ['Jumpman walking left', (f, m) => [0x9E | (m & 1), 2]],
+      ['Jumpman climbing', (f, m) => [0x94 + (m & 3), 2]],
+      ['Jumpman sliding down a rope', (f, m) => [0x92 | (m & 1), 2]],
+      ['Jumpman tumbling, hit', f => [0xA0 + ((f >> 1) & 3), 2]],
+      ['Jumpman dead, flickering', f => [0x9A | ((f >> 2) & 1), 2]],
+      ['A fire (level 2)', f => [0xA5 + ((f & 7) >> 1), 2]],
+      ['The transporter (level 10)', f => [0xAA + ((f >> 4) & 3), (2 + (f >> 3)) & 15]],
+      ['The hatchling (level 11)', (f, m) => [0xB2 + (m & 3), 7]],
+      ['Debris in the hurricane (level 12)', (f, m) => [0xB6 + (m & 3), 14]],
+      ['The runner under a level\'s name', f => [0x9C | ((f >> 1) & 1), 2]],
+      ['The ending\'s Jumpman', f => [ram[0x9EEA + ((f >> 4) % 32)], 2]],
+    ];
+    const cells = F.map(([name, pick]) => {
+      const cv = document.createElement('canvas'), cap = document.createElement('figcaption'), fg = document.createElement('figure');
+      cv.width = 16; cv.height = 10; cv.className = 'jj-sprite'; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', name);
+      cap.textContent = name; fg.append(cv, cap); root.append(fg);
+      const g = cv.getContext('2d'); let last = '';
+      return (f, m) => {
+        const [ptr, col] = pick(f, m), key = ptr + ',' + col; if (key === last) return; last = key;
+        const a = 0x82B8 + 20 * (ptr - 0x90), cols = [null, P[1], P[col], P[4]];
+        g.fillStyle = '#000'; g.fillRect(0, 0, 16, 10);
+        for (let y = 0; y < 10; y++) for (let x = 0; x < 8; x++) {
+          const v = (ram[a + 2 * y + (x >> 2)] >> (6 - 2 * (x & 3))) & 3;
+          if (v) { g.fillStyle = cols[v]; g.fillRect(2 * x, y, 2, 1); }
+        }
+      };
+    });
+    const t0 = performance.now(), sel = document.getElementById('jjSpeed');
+    (function tick() {
+      const f = Math.floor((performance.now() - t0) / 20), m = Math.floor(f / +sel.value);
+      cells.forEach(d => d(f, m)); requestAnimationFrame(tick);
+    })();
+  });
+})();
+</script>

@@ -70,6 +70,10 @@ raster waits are `wait_line16` `$5BB0` (before swapping sprites and on the
 poison flicker) and `scroll_wait` `$C46B` (in the scroller nothing uses).
 So the game's speed depends on how much each pass does, and slows when
 many enemies are on screen.
+Measured on `port/machine.js` (the game's code, 500 frames from each
+screen's start, 21 December 2026): 776 passes a second standing in the
+forest, 688-779 standing on the other screens, and walking right as low as
+289 and 444 on the sixth and seventh screens while enemies touched him (he lost 147 and 128 steps in those ten seconds).
 
 ## Controls
 
@@ -172,8 +176,8 @@ coming back (`$7300`-`$7500`). A screen ends when its crosses are all
 taken: `crosses_left` `$7F00` counts `$5A15` down from the record's
 `+$72` (5 going out, 10 coming back, *live*), then `next_screen` `$7680`
 shows the next card and builds the next screen. After level byte `$12`
-it passes `$FE`, which ends the game in a win. There is no car: the last
-screen is the forest.
+it passes `$FE`, and `next_screen` starts the forest again with the score
+kept: there is no win screen. No car is drawn; only the title card names it.
 
 **The way back reuses the screens as they were left.** Going out,
 `next_screen` copies the finished screen (rows 1-24) into a store before
@@ -250,12 +254,19 @@ turning his sprite position into a screen cell: row `(Y-$2C)>>3`,
 column `(X-$0C)>>3` with the VIC's X MSB folded in, then `probe_offset`
 `$5145` picks the cell to look at (his own row for up, two rows down,
 the next row over for left or right). Tiles `$2A`-`$4C` are solid.
-Tiles `$4D`-`$53` are a crumbling ledge: every 8th step on one advances
-it a stage, and `$53` becomes a space (`tile_touch_a` `$5A9A`). Tiles
+Tiles `$4D`-`$53` are a crumbling ledge: `tile_touch_a` `$5A9A` counts
+only the downward probe (`probe_offset` +1 = `$50`), and every 8th one
+on a ledge cell advances it a stage, `$53` becoming a space. The probe
+down comes from `fall_step` every `$534B` = 12 passes whether he stands
+or walks (and from `fall_blocked` each falling step of a jump), so
+standing wears a ledge as fast as walking: a stage per 96 passes, seven
+stages in 672, about 0.9 s at the forest's 776 passes a second (code
+read, 21 December 2026). The timer `$5A0F` is shared by every ledge. Tiles
 `$58`-`$61` and `$70`-`$7F` (`tile_touch_b` `$5AC7`, `$5B89`, `$7673`)
-are solid only when the probe is straight down, so they can be walked
-into from the side but not fallen onto from above; `$62`-`$65` let him
-sink the same way, one try in three (`$5A14`); `$66`-`$6F` are solid
+are solid only when the probe is straight down (`j_5B8D`), so he stands
+and lands on them but walks through them from the side and jumps up
+through them from below; `$62`-`$65` hold him the same way except that
+every third look down lets him sink a pixel (`$5A14`); `$66`-`$6F` are solid
 from every direction, with no test of which probe it was.
 
 **The boy's own position is capped at row 22.** `move_sprite` `$C900`
@@ -276,7 +287,7 @@ but only unused code reaches them, so an empty bar ends the game
 | What | Effect | Where |
 |---|---|---|
 | Walking | a step off per about 765 passes with a direction held | `walk_drain` `$5A20` |
-| Jumping | a step off each time `$5A09` runs out in the air | `drain_step` `$59E6` |
+| Jumping | a step off each time `$5A09` runs out in the air: it is reset to 0, so one per 256 passes; four jumps on the spot in the forest cost 4, 4, 5, and 4 steps (the game on `port/machine.js`, 21 December 2026) | `drain_step` `$59E6` |
 | Standing still | nothing | `drain_step` |
 | An enemy touching the one under control | two steps of poison | `sprite_touch` `$CE87`, `poison_add` `$5B44` |
 | A toadstool, tile `$55` | 24 steps of poison, each with a border flash | `tile_touch_b` `$5AC7`, `poison_tick` `$5B2C`, `flash_border` `$72BA` |
@@ -304,6 +315,18 @@ a random slot (`extra_enemy` `$CCF5`). When every slot's lives are used
 up, `level_up` `$2C19` counts the LEVEL counter on, shows "LEVEL nnn"
 over the play area, and `speed_up` `$5681` halves each slot's move and
 frame delays, down to a floor read from `$34E8`.
+**The LEVEL counter never goes up in the released game** (code read and
+settings read on `port/machine.js` for all ten screens, 21 December
+2026). `collect_check` `$2D4B` treats a slot as gone when its count at
+`$CF76` is 0 and its sprite is off, or when `$45F7,x` is 0; `$45F7` is
+0, 1, 0, 0, 0 on every screen, so only slot 1 is tested. `respawn_timer`
+`$2FB2` takes a life as a slot comes on, `enemy_gone` `$CEEE` gives it
+back when `path_step` takes it off at an edge (`$4538` is 0 on every
+screen), and `enemy_dying` is the only other routine that turns an
+enemy's sprite off; it runs only while `enemy_dying_flag` `$CF4F` is set,
+and its two stores (`$C63C`, `$C6D2`) both write 0. So slot 1 holds 199
+or 200 of its 200, and `level_up` is never reached. Each new screen
+reloads the counts (`enemy_setup` `$2D00`).
 
 **Enemy paths, decoded.** Each slot's `+$3B`-`+$3F` (low bytes) and
 `+$40`-`+$44` (high bytes) point into `path_scripts` `$4A00`-`$4A8F`
@@ -324,6 +347,17 @@ it), `path_step` picks a random one of the script's first 64 bytes
 instead of stepping through it in order. At an edge, a slot leaves the
 screen unless its `$4538` byte (per slot, part of the level settings)
 allows it to stay (`enemy_gone`).
+
+**Starts outside the visible area.** 21 of the fifty slots start with Y
+outside `move_sprite`'s `$32`-`$E3`: three on the forest (Y 16), four on
+the cinema (Y 0), one on the ghetto (48), two on the house (240 and 48),
+two on the house going home, one on the ghetto going home, four on the
+cinema going home, and four on the forest going home (16, and 255). Run
+on the game's own code (`port/machine.js`, 6,000 frames a screen with the
+bar held full, 21 December 2026, screens 0, 1, 2, 4, 5, 7, 8, and 9),
+every one was placed where its record says, in the border, and walked
+into view, spending 1,600 to 4,600 of its frames with Y inside
+`$32`-`$E3`.
 
 **Score.** Six digits on screen (`$0406`-`$040B`), stepped a point at a
 time (`score_inc` `$CE11`, `add_score` `$CE42`). Points come only from
@@ -441,7 +475,7 @@ same 464 sit 33 to 36 cents off, which is 65 cents flat of the note above
 (`work/sweep-tune-ntsc.txt`, `work/sweep-tune.txt`). That is the 0.65 of
 a semitone the platform reference gives for an NTSC table played on PAL,
 the machine this image was run on. Named at the NTSC clock, voice 1
-opens C2, D2, F2, G2, D2, F3. The other 14 values are open.
+opens C2, D2, F2, G2, D2, F3. The other 14 values are open. The re-release's in-play tune (`reference/music-v2.json`, walked from `$61F9` to its loop command at `$68C3`) has 435 frequency values, and 417 of them come within 2 cents at the NTSC clock, none at PAL (21 December 2026).
 
 `$02FF` counts `mcmd_count` commands (cleared by `music_start`). Two
 places poll it: `$5DAD` waits for it to leave zero and then calls
@@ -493,7 +527,16 @@ start) executed or read it; each is described in `symbols.json`.
   on the Play page, 24 October 2026): with `$45FF` = 0 and the stick up,
   sprite 1 appeared on the boy; `joy_move` ran 0 times in 4,700 passes.
   With `player_step` made to return 8 every eighth call, sprite 1 flew in
-  a straight line to the screen edge (x 134 to 8) and stayed there. No
+  a straight line to the screen edge (x 134 to 8) and stayed there.
+  Run again on the game's own code (`port/machine.js`, 21 December 2026:
+  forest, `$45FF` = 0, stick up for three frames, then `joy_move` called
+  every eighth pass by hand): standing (frame `$E2`) the copy flew up from
+  y 224 to 50; after walking left (`$D9`) up as well; after walking right
+  (`$DD`) left from x 142 to 8. `switch_check` picks the entry
+  `$4508 + ($07F8 - $D8) / 2`, and the table (0, 1, 2, 3, 2, 0) gives up
+  (`$D8`/`$D9`) or down (`$DA`/`$DB`) for the left-walking frames, left
+  (`$DC`/`$DD`) or right (`$DE`/`$DF`) for the right-walking ones, and up
+  for standing (`$E2`), so it no longer matches the boy's frames. No
   code links the shot touching an enemy to `unused_shot_hit`: the slot
   mask it starts from, `$CF4D`, is read there and written nowhere in the
   image (a byte search for its address finds only that read). Two

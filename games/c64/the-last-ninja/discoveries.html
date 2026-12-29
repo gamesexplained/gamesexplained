@@ -27,19 +27,21 @@
 <section id="speed-keys">
 <p class="fig">02 · The speed keys</p>
   <h2 class="t">Shift changes the speed of play</h2>
-  <p>Hold Shift and press the C64’s plus key to speed up play. Shift and minus slow it down. The keys change how long CIA 1 waits between game ticks. In a 24-frame Wastelands test, the default timer gave 25 ticks. Holding Shift and minus gave 18 and holding Shift and plus gave 58.</p>
+  <p>Hold Shift and press the C64’s plus key to speed up play. Shift and minus slow it down. The keys change how long CIA 1 counts between game ticks. Play starts at $4800 cycles a tick. Half a second of Shift and minus stretches that to $7000, about two thirds of the speed. Half a second of Shift and plus shortens it to $1F00, more than twice as fast. F7 pauses: the tick counter stops until play resumes.</p>
   <p><a href="source-resident.html#6F6D">Follow the speed check at $6F6D</a>.</p>
 </section>
 <section id="chapter-exit">
 <p class="fig">03 · Room transitions</p>
   <h2 class="t">The chapter exit is a room number</h2>
-  <p>An ordinary screen exit packs the next room and the entrance into one byte. When the room number is zero, the game sets the flag that starts the next tape load. The same boundary code can lead to another room or end a chapter.</p>
+  <p>An ordinary screen exit packs the next room and the entrance into one byte. When the room number is zero, the game sets the flag that starts the next tape load. The same boundary code can lead to another room or end a chapter: of the 302 exits stored across the six chapters, five start a load.</p>
+  <p>Before the load, the game settles Armakuni’s lives. An apple he has not used becomes an extra life, and its slot is cleared. Leaving the Wastelands with a single life also adds one, as the manual promises for the second section; later chapters give nothing for it. The rest of the inventory is saved and carried into the next chapter.<sup><a href="index.html#source-manual" aria-label="Source: the original manual">1</a></sup></p>
   <p><a href="levels.html">Browse the exits and their destinations</a>. <a href="source-resident.html#74F5">See how the game decodes the destination at $74F5</a>.</p>
 </section>
 <section id="pitch-sweep">
 <p class="fig">04 · The Dungeons driver</p>
   <h2 class="t">A Dungeons pitch sweep restores the wrong countdown</h2>
   <p>The Dungeons tune can borrow a new pitch step for a few ticks. The driver loads the old countdown into Y. The next instruction saves A, which still holds the high byte of the pitch step. When the sweep ends, that byte goes back into the countdown. In a test of the original routine, a countdown of 31 changed to 22 for the temporary sweep and returned as 7.</p>
+  <p>The countdown times one swing of the note’s pitch wobble, which alternates between rising and falling. A listener hears the falling swing that the slide interrupted come back cut short: it turns upward after 7 ticks instead of the 31 the note had left, so the rest of that note wobbles around a higher pitch than it was written.</p>
   <p><a href="source-dungeons.html#BADF">See which register the save uses at $BADF</a>. <a href="source-dungeons.html#BB10">Follow the restore at $BB10</a>.</p>
 </section>
 <section id="ending">
@@ -51,6 +53,18 @@
     <figcaption>The closing card after collecting the scrolls. This capture starts from a staged final room.</figcaption>
   </figure>
   <p><a href="source-inner-sanctum.html#BF99">See what starts the final pose at $BF99</a>. <a href="source-inner-sanctum.html#4C98">Follow the closing card at $4C98</a>.</p>
+</section>
+<section id="forfeit">
+<p class="fig">06 · Run/Stop</p>
+  <h2 class="t">Run/Stop gives up a life</h2>
+  <p>Holding Run/Stop does not pause the game. It sets the same request as an empty power meter: the joystick stops answering, and when Armakuni’s current move ends he falls as if beaten, losing a life.</p>
+  <p><a href="source-resident.html#6FAF">See the key check</a>. <a href="source-resident.html#6687">Follow the fall it starts</a>.</p>
+</section>
+<section id="unused-pictures">
+<p class="fig">07 · Unused rooms</p>
+  <h2 class="t">Two room pictures outside every route</h2>
+  <p>Palace Gardens picture 32 and Dungeons picture 37 repeat all five bytes of their own chapter’s picture 22, so they draw the same room. None of the 115,020 room exits tested selects either one.</p>
+  <p><a href="levels.html">Browse the room pictures</a>.</p>
 </section>
 
 </main>

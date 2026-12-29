@@ -1,0 +1,224 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line-soft)}
+th{font-weight:700;color:var(--ink-soft)}
+@media (max-width:700px){:root{--gx:16px;--pp:14px;--h1:36px;--sy:36px}.hw-strip{grid-template-columns:repeat(8,1fr)}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">The engine's note comes from the car's speed, the stick, and whether the wheels are on the road. The first button below plays twenty seconds of a race that ends in a wreck, and the others play one effect each.</p>
+</header>
+<main class="wrap">
+
+<section id="sound">
+  <p class="fig">01 · Sound</p>
+  <h2 class="t">Sound: the engine is two voices an octave apart</h2>
+  <p class="lede">There is no music in this game. The engine is two of the SID's voices an octave apart, and the sound effects come and go over it on the third.</p>
+  <div class="plate">
+    <div id="sfx"></div>
+    <p class="cap">Each button runs the game's own sound code, its bytes from the listing, on a 6502 in the page. <b>A practice race on Little Ramp</b> is twenty seconds of a race played on the Play tab: the crane sets the car down, it pulls away and speeds up, runs off the edge of the track, lands hard and is wrecked. Every call the race made to the sound's routines is played back in the frame it came in, with the bytes they read: the car's speed, whether its wheels are on the road, the stick and the random number. The other buttons start one effect each, as the game's own callers start it, with the engine's voices silent.</p>
+  </div>
+  <table>
+    <tr><th>Effect</th><th>When</th><th>What voice 2 plays</th><th>Where</th></tr>
+    <tr><td class="n">0</td><td>a key is taken on the keys screen</td><td>a square wave at <code data-nolink>$5000</code>, its gate held 4 frames</td><td class="m">REDEFINE_KEYS $97AF</td></tr>
+    <tr><td class="n">1</td><td>every pass while a wheel is over the road's edge, and while a wrecked car's pieces fly</td><td>noise at the pitch the caller puts at <code>$AF8C</code>: the speed plus 2, from <code>$0A</code> to <code>$34</code>, and now and then <code>$05</code> or <code>$0F</code>; <code>$0A</code> on a wreck; held 30 frames</td><td class="m">DUST $2C6F, DUST_WRECKED $2C51</td></tr>
+    <tr><td class="n">1</td><td>a bump of 20 or more takes one of the car's parts: on that pass and the next</td><td>the same noise at <code data-nolink>$2000</code></td><td class="m">DAMAGE $10D9</td></tr>
+    <tr><td class="n">2</td><td>the cars push each other</td><td>noise at <code>$1400</code>, held 30 frames</td><td class="m">OPP_PUSH $2176</td></tr>
+    <tr><td class="n">3</td><td>a wheel lands hard</td><td>noise at <code>$0300</code>, at full volume from the start, held 3 frames</td><td class="m">WHEELS_ON_ROAD $0A97</td></tr>
+    <tr><td class="n">4</td><td>a bump adds damage and takes no part</td><td>a square wave at <code data-nolink>$6400</code>, held 1 frame</td><td class="m">DAMAGE $10D9</td></tr>
+    <tr><td class="n">5, 6</td><td>the race starts</td><td>nothing: they set voices 3 and 1 up for the engine, with no waveform and the gate off</td><td class="m">START_SOUNDS $3F27</td></tr>
+  </table>
+  <p>The engine's note follows the car's speed along the road, forwards or backwards (<code>ENGINE_SOUND</code>, once a pass). The note it aims for is the speed plus 5, times 32, and it sets the step the raster interrupt adds to the note every frame (<code>$CF0F</code>) to an eighth of the way there, so a pass of seven frames covers most of the gap. Voice 1 plays the note and voice 3 half of it, an octave down, both a pulse wave a little narrower than square, whose width each pass sets at random. At rest the note is 160, a low buzz of about 9 Hz; at the speed the race above reaches it is about 1,850, 109 Hz.</p>
+  <p>With no wheel on the road the speed counts as 0, the engine idling, unless the stick is pushed forward or back: then it counts as 200, the engine racing with nothing to push against. The note climbs at most 256 a frame, and falls at most 256 a frame on the road and 32 in the air, so the revs die away slowly while the car flies. Both voices go through the filter, with all three of its modes on, its resonance at 15 and its cut-off rising with the speed, from <code>$6E</code> to <code>$E6</code>. The volume is 5 of 15.</p>
+  <p>A sound effect is seven bytes at <code>$AF80</code>, eight apart: the voice, the waveform, the envelope, the pitch, the pulse width and how many frames its gate is held (<code>START_EFFECT</code>). Every effect in a race is on voice 2, and the interrupt counts its frames down (<code>EFFECT_TICK</code>): it lets the gate go, waits as long as the release takes, and then silences the voice. An effect that starts while another plays cuts it off, so the stones are one long hiss, started again every pass, and their pitch follows the speed.</p>
+</section>
+
+</main>
+
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script type="application/json" id="sfx-race">{"start":[130,81,59,144,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"engine":[0,0,0,0,130,81,59,144,2],"sid":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,60,245,0],"events":[[1,0,0,0,0,0,5,253,130,81,59,-1],[11,0,59,0,0,0,17,135,5,253,130,-1],[22,0,161,0,0,0,243,38,17,135,5,-1],[32,0,147,0,0,0,231,209,243,38,17,-1],[43,0,103,0,0,0,103,174,231,209,243,-1],[53,0,69,0,0,0,21,146,103,174,231,-1],[63,0,57,0,0,0,18,174,21,146,103,-1],[74,0,55,0,0,0,235,147,18,174,21,-1],[85,0,59,0,0,0,55,254,235,147,18,-1],[96,0,21,0,0,0,22,246,55,254,235,-1],[106,0,0,0,0,0,122,128,22,246,55,-1],[117,0,0,0,0,0,12,147,122,128,22,-1],[128,0,0,0,0,0,13,233,12,147,122,-1],[139,0,0,0,0,0,22,135,13,233,12,-1],[149,0,0,0,0,0,247,172,22,135,13,-1],[160,0,0,0,0,0,68,169,247,172,22,-1],[171,0,0,0,0,0,239,44,68,169,247,-1],[181,0,0,0,0,0,108,150,239,44,68,-1],[192,0,0,0,0,0,17,239,108,150,239,-1],[202,0,0,0,0,0,199,5,17,239,108,-1],[213,0,0,0,0,0,212,103,199,5,17,-1],[223,0,0,0,0,0,158,244,212,103,199,-1],[234,0,0,0,0,0,163,252,158,244,212,-1],[245,0,0,0,0,0,133,149,163,252,158,-1],[255,0,0,0,0,0,9,71,133,149,163,-1],[266,0,0,0,0,0,178,158,9,71,133,-1],[276,0,0,0,0,0,111,58,178,158,9,-1],[287,0,0,0,0,0,255,236,111,58,178,-1],[297,0,0,0,0,0,248,227,255,236,111,-1],[308,0,0,0,0,0,64,8,248,227,255,-1],[318,0,0,0,0,0,120,113,64,8,248,-1],[329,0,0,0,0,0,55,3,120,113,64,-1],[339,0,0,0,0,0,143,184,55,3,120,-1],[349,0,0,0,0,0,19,122,143,184,55,-1],[360,0,0,0,0,0,230,43,19,122,143,-1],[370,0,0,0,0,0,183,143,230,43,19,-1],[381,0,0,0,0,0,8,253,183,143,230,-1],[391,0,0,0,0,0,11,56,8,253,183,-1],[401,0,0,0,0,0,4,125,11,56,8,-1],[412,0,0,0,0,0,213,171,4,125,11,-1],[422,0,0,0,0,0,63,244,213,171,4,-1],[432,0,0,0,0,0,169,10,63,244,213,-1],[443,0,0,0,0,0,181,10,169,10,63,-1],[453,0,0,0,0,0,255,21,181,10,169,-1],[463,0,0,0,0,0,5,212,255,21,181,-1],[473,0,0,0,0,0,191,119,5,212,255,-1],[483,0,0,0,0,0,121,189,191,119,5,-1],[493,0,0,0,0,0,8,64,121,189,191,-1],[503,0,0,0,0,0,188,74,8,64,121,-1],[513,0,0,0,0,0,175,36,188,74,8,-1],[523,0,0,0,0,0,20,231,175,36,188,-1],[533,0,0,0,0,0,38,236,20,231,175,-1],[543,0,0,0,0,0,72,189,38,236,20,-1],[552,0,0,0,0,0,199,29,72,189,38,-1],[561,0,0,0,0,0,120,223,199,29,72,-1],[570,0,0,0,0,0,104,20,115,120,223,-1],[579,0,0,0,0,0,127,141,104,20,115,-1],[588,0,0,0,0,0,227,2,127,141,104,-1],[597,0,0,0,0,0,145,182,227,2,127,-1],[606,0,0,0,0,0,24,186,145,182,227,-1],[616,0,0,16,0,0,233,192,24,186,145,-1],[625,0,0,16,0,0,2,81,233,192,24,-1],[634,0,0,16,0,0,100,245,2,81,233,-1],[643,0,0,16,0,0,215,135,100,245,2,-1],[652,0,0,16,0,0,207,50,215,135,100,-1],[662,0,0,16,0,0,199,48,207,50,215,-1],[671,0,0,16,0,0,107,106,199,48,207,-1],[680,0,0,16,0,0,197,238,107,106,199,-1],[689,0,0,16,0,0,217,11,197,238,107,-1],[697,0,0,16,0,0,223,167,217,11,197,-1],[705,0,0,16,13,0,145,31,223,167,217,-1],[713,0,201,16,34,0,22,34,145,31,223,-1],[720,1,3,100,-1],[721,0,133,16,1,0,233,157,22,34,145,-1],[728,0,68,16,253,255,213,248,233,157,22,-1],[736,0,150,16,10,0,121,209,213,248,233,-1],[743,0,23,16,17,0,125,161,121,209,213,-1],[750,0,105,16,13,0,171,114,125,161,121,-1],[757,0,121,16,12,0,148,7,171,114,125,-1],[764,0,228,16,12,0,44,9,148,7,171,-1],[772,0,71,16,12,0,88,195,44,9,148,-1],[779,0,119,16,12,0,163,200,88,195,44,-1],[786,0,117,16,12,0,38,237,163,200,88,-1],[793,0,89,1,12,0,131,90,38,237,163,-1],[800,0,65,1,249,0,59,147,131,90,38,-1],[808,0,51,1,229,1,114,20,59,147,131,-1],[815,0,49,1,207,2,218,120,114,20,59,-1],[822,0,53,1,184,3,180,173,218,120,114,-1],[830,0,59,1,161,4,182,150,180,173,218,-1],[837,0,63,1,137,5,177,31,182,150,180,-1],[844,0,63,1,111,6,160,42,177,31,182,-1],[852,0,61,1,82,7,114,29,160,42,177,-1],[859,0,61,1,54,8,135,148,114,29,160,-1],[866,0,61,1,23,9,241,39,135,148,114,-1],[873,0,61,1,248,9,60,56,241,39,135,-1],[881,0,61,1,218,10,123,128,60,56,241,-1],[888,0,63,1,185,11,25,84,123,128,60,-1],[896,0,61,1,150,12,124,245,25,84,123,-1],[903,0,61,1,114,13,91,53,124,245,25,-1],[910,0,61,1,77,14,235,57,91,53,124,-1],[918,0,61,1,37,15,51,169,235,57,91,-1],[926,0,61,1,251,15,102,38,51,169,235,-1],[933,0,61,1,210,16,255,230,102,38,51,-1],[941,0,61,1,166,17,92,253,255,230,102,-1],[948,0,61,1,120,18,170,140,92,253,255,-1],[955,0,61,1,73,19,100,54,170,140,92,-1],[962,0,61,1,23,20,51,229,100,54,170,-1],[969,0,61,1,227,20,97,85,51,229,100,-1],[977,0,61,1,175,21,207,71,97,85,51,-1],[984,0,61,1,120,22,204,190,207,71,97,-1],[991,0,61,1,64,23,11,88,204,190,207,-1],[998,0,61,1,5,24,230,26,11,88,204,-1],[1005,0,61,1,200,24,171,157,230,26,11,-1],[1012,0,61,1,137,25,169,228,171,157,230,-1],[1019,0,61,1,73,26,159,240,169,228,171,-1],[1027,0,61,1,6,27,93,109,159,240,169,-1],[1034,0,61,1,194,27,154,14,93,109,159,-1],[1041,0,61,1,123,28,71,102,154,14,93,-1],[1049,0,61,1,51,29,41,33,71,102,154,-1],[1056,0,61,1,232,29,49,65,41,33,71,-1],[1064,0,61,1,157,30,135,4,49,65,41,-1],[1071,0,61,1,78,31,208,176,135,4,49,-1],[1079,0,61,1,254,31,78,249,208,176,135,-1],[1086,0,61,1,173,32,252,215,78,249,208,-1],[1094,0,61,1,87,33,216,145,252,215,78,-1],[1101,0,61,1,0,34,227,162,216,145,252,-1],[1108,0,61,1,166,34,194,194,227,162,216,-1],[1115,0,61,1,74,35,93,109,194,194,227,-1],[1122,0,61,1,237,35,180,199,93,109,194,-1],[1130,0,61,1,142,36,213,234,180,199,93,-1],[1137,0,61,1,44,37,119,173,213,234,180,-1],[1144,0,61,1,199,37,189,47,119,173,213,-1],[1152,0,61,1,98,38,64,164,189,47,119,-1],[1159,0,61,1,251,38,154,77,64,164,189,-1],[1166,0,61,1,146,39,249,214,154,77,64,-1],[1174,0,61,1,38,40,162,139,249,214,154,-1],[1182,0,61,1,183,40,198,243,162,139,249,-1],[1189,0,61,1,72,41,237,234,198,243,162,-1],[1196,0,61,1,214,41,77,23,237,234,198,-1],[1203,0,61,1,99,42,2,164,77,23,237,-1],[1211,0,61,1,237,42,230,81,2,164,77,-1],[1218,0,61,1,118,43,31,247,230,81,2,-1],[1225,0,61,1,253,43,130,71,31,247,230,-1],[1232,0,61,1,130,44,247,143,130,71,31,-1],[1240,0,61,1,4,45,62,139,247,143,130,-1],[1247,0,61,1,132,45,72,63,62,139,247,-1],[1255,0,61,1,2,46,107,38,72,63,62,-1],[1262,0,61,1,126,46,194,157,107,38,72,-1],[1270,0,61,1,249,46,233,170,194,157,107,-1],[1277,0,61,1,115,47,79,228,233,170,194,-1],[1284,0,61,1,234,47,48,203,79,228,233,-1],[1291,0,61,5,96,48,148,14,48,203,79,-1],[1298,0,61,5,211,48,113,229,148,14,48,-1],[1306,0,61,5,72,49,29,73,113,229,148,-1],[1313,0,61,5,193,49,41,102,29,73,113,-1],[1321,0,61,5,60,50,236,114,41,102,29,-1],[1328,0,61,5,136,50,58,36,236,114,41,-1],[1336,0,61,5,14,51,53,123,58,36,236,-1],[1344,0,61,5,91,51,174,181,53,123,58,-1],[1351,0,61,1,177,51,192,102,174,181,53,-1],[1358,0,61,1,52,52,187,60,192,102,174,-1],[1365,0,61,1,130,52,171,48,187,60,192,-1],[1373,0,243,1,5,53,87,173,171,48,187,-1],[1378,1,1,52,5],[1381,0,63,1,99,53,103,145,38,227,170,-1],[1387,1,1,52,-1],[1390,0,0,1,106,53,232,80,199,182,9,-1],[1399,0,0,1,59,53,34,109,174,232,80,-1],[1407,0,0,1,203,52,133,146,34,109,174,-1],[1416,0,0,1,111,52,185,31,133,146,34,-1],[1424,0,0,1,7,52,185,24,185,31,133,-1],[1433,0,0,1,179,51,87,30,185,24,185,-1],[1442,0,0,1,100,51,185,29,87,30,185,-1],[1449,1,3,10,-1],[1451,0,167,1,44,51,240,254,185,29,87,-1],[1451,1,1,10,-1],[1462,1,4,10,-1],[1464,0,143,1,77,42,116,123,161,51,157,-1],[1464,1,1,10,-1],[1477,0,115,1,3,35,47,102,38,110,155,-1],[1477,1,1,10,-1],[1491,0,9,1,90,29,246,45,36,72,232,-1],[1491,1,1,10,-1],[1503,0,131,1,114,24,51,87,14,13,198,-1],[1503,1,1,10,-1],[1515,0,191,1,129,20,117,8,165,77,94,-1],[1516,1,1,10,-1],[1527,0,197,1,127,17,107,115,2,206,23,-1],[1528,1,1,10,-1],[1541,0,13,1,24,15,66,200,206,62,92,-1],[1541,1,1,10,-1],[1554,0,51,1,49,13,91,81,64,77,31,-1],[1554,1,1,10,-1],[1566,0,101,1,155,11,126,196,161,243,136,-1],[1567,1,1,10,-1],[1580,0,105,1,80,10,92,139,255,76,39,-1],[1580,1,1,10,-1],[1593,0,87,1,67,9,119,141,116,56,225,-1],[1593,1,1,10,-1],[1606,0,73,1,106,8,0,102,206,201,57,-1],[1606,1,1,10,-1],[1618,0,63,1,188,7,30,113,114,40,51,-1],[1618,1,1,10,-1],[1631,0,59,1,44,7,58,225,91,155,30,-1],[1631,1,1,10,-1],[1644,0,57,1,187,6,175,178,115,26,17,-1],[1644,1,1,10,-1],[1656,2,-1]],"frames":1675,"from":695}</script>
+<script>
+/* sfx */
+// createDriver for C64Sid (site/lib/sid.js): the game's own sound code, its bytes from the listing
+// over SFX_PAGES, run on the kit's 6502 (C64Cpu, from ../../lib/cpu6502.js, which sid.js passes to
+// createDriver). The first frame is the start; each frame after it runs the part of the race's
+// lower interrupt that makes the sound ($CF0F to $CF37: the engine's note moved on into voices 1
+// and 3, and EFFECT_TICK, $86EF, for the effect on voice 2), and then what the race's main loop
+// did before the next interrupt. A frame's writes reach the player's SID at one instant, so a gate
+// the main loop opens stays open until the next interrupt's frame: a frame, where on the C64 it is
+// the time from the call to the interrupt, up to a frame.
+// - the race (D.race, block sfx-race: race-sound.js recorded it from the Play tab's port): the
+//   bytes START_SOUNDS ($3F27) found, then START_SOUNDS; each ENGINE_SOUND ($E104) with the bytes
+//   it read put back first (the wheels on the road $6A, the stick $66, the speed $0156/$0159 and
+//   the random number $02-$06), each EFFECT ($CF68) with the stones' pitch at $AF8C as the caller
+//   set it, and STOP_EFFECTS ($E0F9). Where the interrupt came between two of a call's writes to
+//   the SID, it runs there, on a second 6502 over the same memory. The button starts at
+//   D.race.from, the frames before it run unheard;
+// - an effect's button: the effect started as its caller starts it, through EFFECT, with $AF8C
+//   set first for effect 1, and again every b.every frames, b.times in all. The engine's voices
+//   stay as the start-up leaves them (the test bit, silent), the volume and filter as in a race.
+// The SID's registers before START_SOUNDS are as the race found them (D.race.sid): the start-up's
+// writes and the last race's.
+function createDriver(D, C64Cpu) {
+  const base = new Uint8Array(0x10000);
+  for (const [ad, bytes] of D.mem) base.set(bytes, ad);
+  const R = D.race, START = D.start, ENGINE = D.engine;
+  const sid = new Uint8Array(25), last = new Uint8Array(25);
+  // what each voice plays, for the player's panels: the engine on 1 and 3, the last effect on 2
+  const FX = ['effect 0, a key', 'effect 1, stones', 'effect 2, the cars touch', 'effect 3, a landing', 'effect 4, damage'];
+  let fx = -1, pitch = 0;
+  let m, cpu, irqCpu, b, writes = [], pending = [], tick = 0, next = 0, n = 0, over = true, cut = -1, inIrq = false, fresh = false;
+  const io = {
+    read(ad) { throw new Error('read $' + ad.toString(16)); },
+    write(ad, val) {
+      if (ad < 0xD400 || ad >= 0xD419) throw new Error('write $' + ad.toString(16));
+      if (!inIrq && cut >= 0 && cut-- === 0) irq();       // the interrupt, between two of a call's writes
+      sid[ad - 0xD400] = val; writes.push(ad - 0xD400, val);
+    },
+  };
+  const call = (ad, regs) => cpu.call(ad, regs || {}, { maxSteps: 100000 });
+  // the race's lower interrupt, its part that makes the sound, from $CF0F to $CF37
+  function irq() {
+    inIrq = true;
+    irqCpu.setRegs({ sp: 0x7F }); irqCpu.pc = 0xCF0F; irqCpu.run({ until: 0xCF37, maxSteps: 1000 });
+    inIrq = false; tick++; last.set(sid);
+  }
+  // one frame of the race: the interrupt's sound, then the main loop's calls before the next; a
+  // call the next interrupt comes into is left for the next frame, which it begins, the interrupt
+  // inside it
+  function event(e) {
+    cut = e[e.length - 1];
+    if (e[1] === 1) { m[0xAF8C] = pitch = e[3]; fx = e[2]; call(0xCF68, { a: e[2] }); }
+    else if (e[1] === 2) call(0xE0F9);
+    else { ENGINE.forEach((ad, i) => { m[ad] = e[2 + i]; }); call(0xE104); }
+    cut = -1;
+  }
+  function calls() {
+    const E = R.events;
+    while (next < E.length && E[next][0] <= tick && E[next][E[next].length - 1] < 0) event(E[next++]);
+  }
+  function raceFrame() {
+    const E = R.events, t = tick;
+    if (next < E.length && E[next][0] === t && E[next][E[next].length - 1] >= 0) event(E[next++]);
+    else irq();
+    calls();
+  }
+  return {
+    sid,
+    last,                                                // the registers as the last interrupt left them
+    get tick() { return tick; },                         // the interrupts run
+    get writes() { return writes; },
+    voice(x) {
+      const on = (sid[7 * x + 4] & 0xF0) !== 0;
+      return { what: !on ? '-' : x === 1 ? (fx === 1 && pitch === 0x20 ? 'effect 1, a part breaks' : FX[fx] || '-') : x ? 'the engine, an octave down' : 'the engine' };
+    },
+    get mem() { return m; },
+    init(t) {
+      b = D.list[t];
+      m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x35, io }); irqCpu = new C64Cpu.CPU(m, { port: 0x35, io });
+      sid.fill(0); writes = []; tick = 0; next = 0; n = 0; over = false; fx = -1; fresh = true;
+      START.forEach((ad, i) => { m[ad] = R.start[i]; });
+      R.sid.forEach((v, r) => io.write(0xD400 + r, v));
+      if (b.race) {
+        ENGINE.forEach((ad, i) => { m[ad] = R.engine[i]; });
+        call(0x3F27); calls();
+        if (R.from) { while (tick < R.from) raceFrame(); writes = []; }
+      } else {
+        io.write(0xD418, 0xF5);
+        if (b.fx === 1) m[0xAF8C] = pitch = b.pitch;
+        fx = b.fx; call(0xCF68, { a: b.fx }); n = 1;
+      }
+      pending = writes; writes = [];
+    },
+    stop() { over = true; writes = []; },
+    // the first frame is what init wrote, the start; each after it an interrupt's
+    play() {
+      writes = pending; pending = [];
+      if (over || fresh) { fresh = false; return; }
+      if (b.race) {
+        raceFrame();
+        if (tick >= R.frames) over = true;
+        return;
+      }
+      irq();
+      if (n < b.times && tick % b.every === 0) {
+        if (b.fx === 1) m[0xAF8C] = pitch = b.pitch;
+        call(0xCF68, { a: b.fx }); n++;
+      }
+      if (n >= b.times && !m[0x86C9] && !m[0x86D5]) over = true;
+    },
+    playing() { return !over; },
+  };
+}
+// end of sfx
+</script>
+<script>
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+(function () {
+  const el = $('sfx');
+  const missing = () => el.insertAdjacentHTML('afterend', '<p class="cap">The player needs the site\'s shared scripts, which did not load.</p>');
+  if (typeof C64 === 'undefined' || typeof C64Sid === 'undefined' || typeof C64Cpu === 'undefined') { missing(); return; }
+  // the pages of memory the sound's code reads and runs: RANDOM, START_SOUNDS, START_EFFECT and its
+  // tables, the effects at $AF80, the helpers at $C8BD and $C9BF, the interrupt's part, ENGINE_SOUND
+  // and STOP_EFFECTS
+  const SFX_PAGES = [0x29, 0x3F, 0x86, 0x87, 0xAF, 0xC8, 0xC9, 0xCF, 0xE0, 0xE1];
+  const START = [0x02, 0x03, 0x04, 0x05, 0x06, 0x09, 0x0A, 0x10, 0x11];
+  for (let a = 0x86C5; a <= 0x86DB; a++) START.push(a);
+  const ENGINE = [0x6A, 0x66, 0x0156, 0x0159, 0x02, 0x03, 0x04, 0x05, 0x06];
+  const LIST = [{ name: 'A practice race on Little Ramp', race: true },
+    { name: 'Stones at the road\u2019s edge (1)', fx: 1, pitch: 0x34, every: 8, times: 12 },
+    { name: 'A hard landing (3)', fx: 3, every: 1, times: 1 },
+    { name: 'Damage (4)', fx: 4, every: 1, times: 1 },
+    { name: 'A part breaks (1)', fx: 1, pitch: 0x20, every: 8, times: 2 },
+    { name: 'The cars touch (2)', fx: 2, every: 1, times: 1 },
+    { name: 'A key taken (0)', fx: 0, every: 1, times: 1 }];
+  C64.load('listing.json').then(L => {
+    const mem = SFX_PAGES.map(p => [p << 8, Array.from(L.ram.subarray(p << 8, (p << 8) + 256))]);
+    const race = JSON.parse($('sfx-race').textContent);
+    C64Sid.mount(el, { driver: createDriver, data: { mem, race, start: START, engine: ENGINE, list: LIST },
+      tunes: LIST.map(b => b.name), filter: '6581', noise: true, rows: [{ k: 'Playing', f: v => v.what }] });
+  }).catch(missing);
+})();
+})();
+</script>

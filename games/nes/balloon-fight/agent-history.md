@@ -246,3 +246,9 @@ two reads make one milestone. It reads the count itself now.
 The replay of the seven on MesenCE and jsnes was started and stopped
 by Claude Code when the Mac ran short of memory, before it printed
 anything; it is in `TODO.md`.
+
+## 29 December 2026: the Sound tab
+
+The music and sound effect sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

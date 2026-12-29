@@ -29,12 +29,12 @@ GALWAY" at `$922B`); tape loader Bill.
 | Screen (video bank 1) and sprite pointers | `$4000`-`$43FF` |
 | Panel sprites (ENERGY, SCORE, the bar, the digits) | `$4400`-`$447F` (pointers `$10`, `$11`) |
 | Sprite shapes | `$4480`-`$77FF` (pointers `$12`-`$DF`) |
-| Character set: front end's at the hand-over, the jungle's in play | `$7800`-`$7FFF` |
+| The jungle's character set, at the hand-over and in play; the front end's while a message or front-end page shows | `$7800`-`$7FFF` |
 | Arc table of thrown shots | `$8000`-`$801B` |
 | Music and effects driver | `$8100`-`$90B8`; tables `$90B9`-`$9290`; tune data `$92DA`-`$AFB3` |
 | Heroes table: scores, names, order | `$B000`, `$B0F0`, `$B41A` |
 | Front end: printer, attract pages, name entry, front-end interrupt | `$C000`-`$CFFF` |
-| The jungle's character set at the hand-over (RAM under I/O) | `$D000`-`$D7FF` |
+| The front end's character set, swapped with `$7800` for messages (RAM under I/O) | `$D000`-`$D7FF` |
 | Working map (rewritten every game) | `$E000`-`$E76F` |
 | Clean map, 119 rows of 16 tiles, row 0 the south end | `$E770`-`$EEDF` |
 | Tiles, 8 by 8 characters each, tiles 0-66 | `$EF00`-`$FFBF` |
@@ -82,11 +82,27 @@ move through the front end and the name wheel.
 
 ## Mechanics
 
+- **Left and right together** (*live*; stick value 12, from two joysticks or one).
+  `rambo_anim_start` (`$12CD`) has entries for 0-10, so 12 reads `$46` from
+  the code after it, and the frame list runs on into `$131E`: 54 wrong
+  sprite pointers, some of them in the screen and the character set.
+  The scroll cancels out unless both are held when `$E4` is 7: then
+  `scroll_jungle` asks for a coarse scroll each way, `coarse_scroll_dispatch`
+  (`$1D1B`) does only the west one, and `$E4` is back at 7. The map moves
+  eight pixels west a pass until `rambo_ground_check` meets scenery.
+- After a coarse scroll the next pass scrolls only in directions that were
+  held during it (`scroll_mask_keep`).
 - Energy `$0CC3` starts at `$30`; damage accumulates in `$0B` and drains
   one unit a frame (`energy_tick`). A walking enemy touching Rambo adds
   4, an enemy bullet 7, the gunship's shot 5; in the helicopter the fuel
-  timer adds one unit every `$3064` frames.
+  timer adds one unit each time it runs out, reloaded from `heli_fuel_rate`
+  (`$3064`): 18 on the first flight, 200 once the gunship pursues, so the
+  bar drains about eleven times more slowly with the gunship behind.
 - Rambo carries weapons 0-2 at the start (`$19ED` = 7); items add bits.
+- `item_kind` (`$0BC3`) is `$10`, `$08`, `$FF`, `$20` against `weapon_bits` 01 02 04 08 10 20: item 0 gives weapon 4 (the machine gun), item 1 weapon 3 (grenades), item 2 (shape `$D7`) no weapon but sets `$0AFF`, the unlimited spawn flag, and item 3 the helicopter stage and weapon 5 (the rocket launcher).
+- `item_pickup_check` (`$0A73`) returns at once unless the selected weapon `zpa_0E` is 0, so items are picked up only with the knife selected.
+- The seven entry zones are positions on the screen, not the map (`spawn_x_base`, `spawn_y_base`, `spawn_type`): the left and right edges at any height, the top edge anywhere across, and the four corners. The 49 holes soldiers climb out of are map characters `$93`.
+- `heli_landing_check` (`$356E`) accepts characters `$1B`-`$1D` under the helicopter. Once `zpa_E6` is set by the first landing, a landing counts only when the map row's high byte (`$FF`) is 3 or more; it adds the stage's points and calls `jt_lose_life` with 4.
 - Enemies come from seven entry zones (`$11EF`-`$120B`), limited by a
   spawn budget `$119B` that explosions, thrown weapons and a 1-in-200
   chance a frame raise; once `$0AFF` is set they spawn without limit.
@@ -146,7 +162,9 @@ move through the front end and the name wheel.
 The tune table `$91E3` holds twelve tunes (three sequence pointers
 each); the effect sequence tables are at `$9241`-`$929A`. `$B6FB`-`$BFFE`
 holds data in the driver's sequence format that no pointer found here
-reaches.
+reaches. Its two sets of three voice pointers at `$B700` and `$B709`, played with command 28, give a copy of tune 12 (every write the same over 12,000 frames) and a copy of tune 5 (the same for 5,955 frames, then voice 3 differs); `test_music.js` checks both buttons.
+
+The jungle character set holds 156 characters at `$3A00`-`$3EDF` that no map tile uses: letters and digits in a stencil style (drawn on Discoveries from `reference/unused-glyphs.png`).
 
 ## Sound
 
@@ -155,6 +173,8 @@ Martin Galway's driver: three copies of one voice routine (`$870C`,
 `$C0`-`$DC` (return, call, jump, repeat, instrument loads, transpose,
 native code), arpeggios and four-segment slides, pulse sweeps, and a
 master volume sweep.
+
+The cassette's loading tune sets voice 1 to `$224B` when its Morse starts (`$3174`); its music sequences call `$2E2B` and `$2E31` through command `$D4` (at `$2CEA` and `$2CF1`), which set voice 1 to `$1B38` at call 819 and `$19B1` at call 1331 (`test_loading_tune.js`).
 
 ## Register census
 
@@ -191,6 +211,12 @@ recommended (TODO.md).
   autostart and plays (`orientation.md`).
 - *Live:* `$C006` is the first instruction run outside the loader's
   pages after the fast loader, with `$01` = `$37`.
+- *Live, 28 December 2026, VICE 4.0.0, the Ocean disk:* left held, right
+  added when `$E4` was 7: about 28 columns west in 50 frames, 4.5 pixels a
+  frame, stopping at the scenery that stops a walk. At any other `$E4` Rambo
+  flickers in place. One joystick in each port did the same.
+- *Live, the same session:* in play `$D018` is `$0F` and the jungle's
+  characters are at `$7800`.
 
 ## Checks behind the pages
 
@@ -198,13 +224,14 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### discoveries.html
 
+- The dash: `test_zip.js` runs the page's rules against the game's routines from the listing, pass by pass, and compares the wrong pictures. Its speed on the page is the one measured in VICE 4.0.0.
 - This was read in the code and reproduced on the driver in `test_music.js`; it has not been checked by ear in the emulator.
 
 ### graphics.html
 
 - The cassette's own bytes, recorded in VICE once the picture was in, and drawn as the video chip draws them.
 
-### index.html
+### index.html and how-it-works.html
 
 - The first instructions page and the start of play, from the emulator.
 - The game's own driver (`$8100`-`$AFB3`, from the listing) runs on this page on the kit's 6502, once a frame, through a model of the SID with a 6581's filter.

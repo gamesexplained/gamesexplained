@@ -43,8 +43,9 @@
   <p class="fig">03 · Painted into the picture</p>
   <h2 class="t">The sewer monster, the shots, and the bonuses</h2>
   <p class="lede">Nineteen shapes are not sprites. <code>draw_items</code> copies them straight into the hidden bitmap after the street has been drawn, so they need no rubbing out: the next loop draws the street again over them.</p>
+  <canvas class="bt-strip" id="bt-monster-play" width="200" height="130" aria-label="The sewer monster rising and sinking, playing at the game's speed, with a label on the frames that hurt"></canvas>
   <canvas class="bt-strip" id="bt-monster" width="640" height="112" aria-label="The sewer monster rising and sinking, frame by frame"></canvas>
-  <p class="cap">The sewer monster's eight frames (shapes 10 to 17), in the sewer's colours. It hurts the active hero in frames 3 and 4, at the top of its rise, so a hero who is walking past has to time it (<a href="gameplay.html#monsters">the sewer monsters</a>).</p>
+  <p class="cap">The sewer monster rising and sinking at the game's speed, a frame a game loop, about ten a second, and below it its eight frames side by side (shapes 10 to 17), in the sewer's colours. It hurts the active hero in frames 3 and 4, at the top of its rise, so a hero who is walking past has to time it (<a href="gameplay.html#monsters">the sewer monsters</a>).</p>
   <canvas class="bt-strip" id="bt-shapes" width="640" height="112" aria-label="The other bitmap shapes: shots and bonuses"></canvas>
   <p class="cap">The other eleven, numbered as the game numbers them: shots 0 to 3 (Jack’s bullet, Egg Shen’s magic and the enemies’ throws), then the bonuses 4 to 9 (gun, strength potion, Egg Shen's potion, food, Wang Chi's sword and the prize), and 18, the panel icon. A shape's colours are the street part's, so they change as the street does.</p>
 </section>
@@ -124,6 +125,15 @@
     const sewer = BTILC.partColours(m, 1), street = BTILC.partColours(m, 0);
     const mc = $('bt-monster').getContext('2d'); mc.fillStyle = '#000'; mc.fillRect(0, 0, 640, 112);
     for (let i = 10; i <= 17; i++) BTILC.drawShape(mc, m, i, (i - 10) * 80 + 4, 4, 2, sewer);
+    // the monster in place: one frame a game loop (items_update steps obj_frame_4), hurting in frames 3 and 4
+    const pm = $('bt-monster-play').getContext('2d'); let mf = 0;
+    setInterval(() => {
+      pm.fillStyle = '#000'; pm.fillRect(0, 0, 200, 130);
+      BTILC.drawShape(pm, m, 10 + mf, 20, 4, 2, sewer);
+      pm.fillStyle = '#fff'; pm.font = '12px monospace';
+      pm.fillText('frame ' + mf + (mf === 3 || mf === 4 ? ' · hurts' : ''), 8, 122);
+      mf = (mf + 1) % 8;
+    }, 100);
     const sc = $('bt-shapes').getContext('2d'); sc.fillStyle = '#000'; sc.fillRect(0, 0, 640, 112);
     sc.font = '11px monospace';
     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 18].forEach((i, k) => {

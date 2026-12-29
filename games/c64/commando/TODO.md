@@ -2,8 +2,7 @@
 
 The game is at **Silver**: 100.0 % coverage (62,913 of 62,913 tracked bytes),
 `facts.md` with the listing's measured error rate, every feature traced or
-confirmed, and the How it works page with a player for all three tunes and
-the sound effects. Coverage and verify ran on a proven model, so no
+confirmed, and a player for all three tunes and the sound effects on the Sound tab. Coverage and verify ran on a proven model, so no
 maintainer's check is needed. The first steps of the contributor's run were
 on a model that was not recorded, and this run redid them.
 

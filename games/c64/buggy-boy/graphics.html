@@ -59,9 +59,12 @@ canvas{image-rendering:pixelated;max-width:100%}
 </section>
 <section id="vehicle">
   <p class="fig">03 · Another vehicle</p>
-  <h2 class="t">One kind of object on the road is a red vehicle drawn from 23 frames of its own</h2>
-  <div class="plate"><canvas id="bb-other" width="640" height="150"></canvas><p class="cap">Every frame at <code>$A500</code> (top) and <code>$A800</code> (bottom), in red as <code>start_type_1B</code> colours it, two pixels to each of the sprite's.</p></div>
-  <p>Object type $1B has no shapes of its own in the sprite sheet: <code>start_type_1B</code> gives it sprite shape 255, and while it is on the road <code>update_type_1B</code> copies one frame after another into that shape from the stores drawn here. The frames look like a buggy and its driver, from behind and from the side, in four sizes. The arcade game has other buggies on the road. Whether this is the C64's version of them, and how it moves, the listing does not settle. Each course has three or four of them (the <a href="levels.html">Levels tab</a> lists where).</p>
+  <h2 class="t">The other vehicle on the road drives at 100 km/h and drifts to the left</h2>
+  <div class="plate"><canvas id="bb-other" width="640" height="150"></canvas><p class="cap">Every frame of the vehicle, in red as <code>start_type_1B</code> colours it, two pixels to each of the sprite's. The two rows, from <code>$A500</code> and <code>$A800</code>, take turns while it drives. The five frames in boxes are never shown.</p></div>
+  <p>The arcade game has other buggies on the road, and this is the C64's. It drives at about 100 km/h, so the player's buggy catches it when it goes faster and loses it when it goes slower. Each course's own lists hold two to four of them, and since legs four and five repeat, a whole race meets from three (West) to eight (Offroad and South). <a href="levels.html">Levels</a> lists where.</p>
+  <p>Touch it with the stick centred and the player's buggy crashes. Touch it while steering and the buggy is only knocked the other way.</p>
+  <p>Close up the vehicle weaves, in six moves it repeats (<code>type1B_offsets</code>): straight on, a little right, further left, and so on. The moves go further left than right, 24 pixels each time round. <code>update_type_1B</code> has a limit on each side to hold it to the road, but a slip lets it past both: its place starts at 1 and changes by 2, so it is always an odd number, and the limits are even numbers it has to equal. The longer the buggy stays behind it, the further left it goes.</p>
+  <p>The frames show a buggy and its driver from behind, straight or turned a little either way, and were drawn in four sizes. The game copies the one it needs into sprite shape 255, and uses only the three larger sizes. The smallest, a few pixels across, never appear.</p>
 </section>
 <section id="sheet">
   <p class="fig">04 · Every shape</p>
@@ -91,7 +94,8 @@ canvas{image-rendering:pixelated;max-width:100%}
       ['Stones', [[0x59,0],[0x5A,0],[0x5B,0],[0x5C,0]], 12], ['Barrel', [[0x61,0],[0x62,0],[0x63,0],[0x64,0],[0x65,0]], 7], ['Football', [[0x66,0],[0x67,0],[0x68,0],[0x69,0]], 7]];
     { const o = $('bb-other').getContext('2d'); o.fillStyle = PAL[12]; o.fillRect(0, 0, 640, 150);
       for (let i = 0; i < 12; i++) spr(o, i, 6 + i * 52, 6, 2, 2, 1, 1, 0xA500);
-      for (let i = 0; i < 11; i++) spr(o, i, 6 + i * 52, 78, 2, 2, 1, 1, 0xA800); }
+      for (let i = 0; i < 11; i++) spr(o, i, 6 + i * 52, 78, 2, 2, 1, 1, 0xA800);
+      o.strokeStyle = PAL[1]; for (const [i, y] of [[3, 0], [7, 0], [11, 0], [3, 1], [7, 1]]) o.strokeRect(4.5 + i * 52, 3.5 + y * 72, 50, 48); }
     const g = $('bb-grow').getContext('2d'); let t = 0;
     const bg = $('bb-buggy').getContext('2d');
     const bumpL = R[0x14C5 + 6], bumpR = R[0x14C6 + 6], levL = R[0x14D3 + 6], levR = R[0x14D4 + 6];

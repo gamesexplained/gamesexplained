@@ -88,7 +88,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="eyebrow">1986 · Players</p>
   <h1>Varmit</h1>
   <p class="sub">A gold mine can hold 26 loads that look like gold. Only ten of them count towards the next mine.</p>
-<p class="v-failload" id="offline">The interactive figures need the shared scripts and listing on the built Games Explained site.</p>
+<p class="v-failload" id="offline" hidden>The interactive figures on this page could not load. Reload the page to try again.</p>
 </header>
 <main class="wrap">
 <section id="gold">
@@ -357,9 +357,9 @@ function paint(canvas, image, x=0,y=0,w=image.w,h=image.h) {
 
 
 async function display() {
-  if (typeof C16 === 'undefined' || typeof C64Cpu === 'undefined' || typeof TEDSound === 'undefined') return;
+  if (typeof C16 === 'undefined' || typeof C64Cpu === 'undefined' || typeof TEDSound === 'undefined') throw Error('The shared scripts did not load.');
   const {ram} = await C16.load('listing.json');
-  el('offline').hidden = true;
+  el('offline').dataset.loaded = '';
   let choice;
   function restart() {
     choice = room(ram,2,0,false,true);

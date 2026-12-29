@@ -154,6 +154,36 @@ class DuplicateIds(unittest.TestCase):
             self.assertEqual(n, 0, (body, out))
 
 
+def built_site(body):
+    """What check_docs.py reports for one page with this text."""
+    with tempfile.TemporaryDirectory() as d:
+        page = Path(d) / 'graphics.html'
+        page.write_text(body, encoding='utf-8')
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            n = check_docs.built_site_text([str(page)])
+        return n, out.getvalue()
+
+
+class BuiltSiteText(unittest.TestCase):
+    def test_a_reader_told_about_the_built_site_fails(self):
+        # Atic Atac's red line, Varmit's and Storm's
+        for body in ('<main>\n<p id="aa-error">Open this page on the built site to load the Spectrum pictures.</p>',
+                     '<main>\n<p>The figures need the listing on the built Games Explained site.</p>',
+                     '<main>\n<p>The figures are drawn by the game\'s own code in the <b>built</b> site.</p>'):
+            n, out = built_site(body)
+            self.assertEqual(n, 1, (body, out))
+            self.assertIn('graphics.html:2', out)
+
+    def test_what_a_reader_does_not_see_passes(self):
+        for body in ('<p><span class="load-late">This part of the page has not loaded.</span></p>',
+                     '<script>el.textContent = "It works in the built site.";</script>',
+                     '<!-- drawn in the built site -->',
+                     '<p>The game runs the shared scripts, then the area\'s own.</p>'):   # Driller's scripts
+            n, out = built_site(body)
+            self.assertEqual(n, 0, (body, out))
+
+
 def tabs_place(body):
     """What check_docs.py reports for one page with this markup."""
     with tempfile.TemporaryDirectory() as d:
@@ -454,6 +484,11 @@ class SkillDatedRecords(unittest.TestCase):
             self.write(self.CORE, "# Verify\nOn a test (11 October 2026), the strongest model found 16.\n"
                        + added)
             self.assertEqual(self.found(), 1, added)
+
+    def test_the_skill_text_in_the_default_style_guide_is_read(self):
+        self.write("kit/style/opus-5.5/copy.md", "# Copy\nA test on 2026-10-18 left 17 of 90 wrong.\n")
+        self.write("kit/style/opus-5.5/style.md", "# Style\nA study of 2026-10-18.\n")
+        self.assertEqual(self.found(), 1)
 
     def test_a_cutoff_a_lesson_and_a_platform_skill_pass(self):
         self.write(self.CORE, "# Verify\nGames checked before 12 October 2026 keep a check row.\n"

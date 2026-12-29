@@ -196,6 +196,12 @@ CONTINUE` (`game_over_text` `$0E78`); the default names `CHRIS`,
 `MUSICMAN`, `ELITE`, `CAPCOM`, `ALISTAIR`, `DAVE`, `KAY` (`hiscore_names`
 `$0D30`).
 
+The name entry screen is in memory twice: `hiscore_screen_text`, which
+`hiscore_name_entry` (`$0B0D`) prints, and an unused one with another
+layout in map rows `$24`-`$35`, columns 40-79. `copy_map_to_screen` is
+the only routine that draws from the map; outside play only the title
+calls it, for column 0.
+
 ## The listing's error rate
 
 Sample, seed 1612: 60 of the listing's 649 comments drawn at random
@@ -221,3 +227,11 @@ recommended.
   `reference/`.
 - *live*: the high score table and the name entry seen after a game
   ended (`reference/high-scores.png`).
+- *run* on the kit's machine (`kit/c64/machine.js`), level 4 with its own
+  enemies: a hit near the top of a jump (`check_knight_hit` sets y speed
+  -4 again) lifts the knight through the roof, because `knight_move`
+  makes a solid cell a floor only while he falls. Above it the screen
+  shows the title's text and the unused name entry. The recorded joystick
+  is in `discoveries.html` (`roof`), held by `roof-browser.js`. A search
+  of level 4 without enemies found no other way to bring the text into
+  view. Not tried in VICE.

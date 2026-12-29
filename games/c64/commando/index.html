@@ -95,53 +95,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section>
-  <p class="fig">02 · The music</p>
-  <h2 class="t">Music: Rob Hubbard's three tunes, on the game's own driver</h2>
-  <p class="lede">The title tune runs under the whole game, from the title screen through every area, and starts again at each new area. A second tune plays while a name goes into the high-score table, and a short third one between areas.</p>
-  <div class="plate"><div id="cm-music"></div>
-  <p class="cap">Rob Hubbard's driver (<code>music_start_tune</code>), ported to JavaScript and played through the site's model of the SID. The game never sets the SID's filter, so the player leaves it out. The bass on the third voice goes down to 41 Hz, which laptop and phone speakers barely play.</p></div>
-  <p>The tunes are listed at <code>$56FF</code>: for each voice, a track, which is a list of pattern numbers, and a speed. All three are built from 45 patterns of notes (<code>$5711</code>) and thirteen instruments of eight bytes each (<code>$5591</code>).</p>
-  <table class="cm-tbl"><thead><tr><th>Tune</th><th>Plays</th><th>A step every</th><th>Length</th></tr></thead><tbody>
-    <tr><td class="cm-n">0</td><td>on the title screen and through every area</td><td class="cm-n">3 frames</td><td>3,936 steps, 3 min 56 s, then repeats</td></tr>
-    <tr><td class="cm-n">1</td><td>while a name goes into the high-score table</td><td class="cm-n">4 frames</td><td>768 steps, 1 min 1 s, then repeats</td></tr>
-    <tr><td class="cm-n">2</td><td>between areas</td><td class="cm-n">3 frames</td><td>128 steps, 7.7 s, then stops</td></tr>
-  </tbody></table>
-  <p>An instrument is a waveform, an envelope, a pulse width and a byte of effects that the driver applies every frame (<code>voice_effects</code>): vibrato, a pulse width that sweeps up and down, a drum that drops its pitch, a slide, and a trill an octave up on every other frame. The driver changes its own data as it plays. A sweeping pulse width is written back into the instrument it came from, so an instrument does not sound the same the second time it is used.</p>
-</section>
-
-<section>
-  <p class="fig">03 · The sound effects</p>
-  <h2 class="t">Sound: the game never asks for half its sound effects</h2>
-  <p class="lede">The driver holds sixteen effects (<code>$55F9</code>) and the game asks for eight of them. Each button plays one alone.</p>
-  <div class="plate"><div id="cm-sfx"></div>
-  <p class="cap">The same port as the music, starting one effect as the game's call at <code>$500F</code> does. The effect's frequencies come from the music's note table.</p></div>
-  <p>An effect is sixteen bytes: the start of the first two voices' registers, a first and a last note, and a byte that says whether to step the notes up or down, how many frames each step lasts and whether to flip each voice's gate as it goes (<code>$5531</code>, <code>$53A5</code>). While an effect sounds, the music gives up voices 1 and 2 to it and keeps playing on voice 3 (<code>voice_next</code>). In the title tune that third voice carries the bass and nearly all the drums, so under a grenade the tune loses its upper parts and keeps its rhythm.</p>
-  <table class="cm-tbl"><thead><tr><th>Effect</th><th>Asked for when</th><th>Where</th></tr></thead><tbody>
-    <tr><td class="cm-n">0</td><td>a box of grenades is picked up</td><td class="cm-n"><code>$2AA6</code></td></tr>
-    <tr><td class="cm-n">1</td><td>a grenade is thrown</td><td class="cm-n"><code>$3913</code></td></tr>
-    <tr><td class="cm-n">2</td><td>a grenade destroys a bunker</td><td class="cm-n"><code>$37BC</code></td></tr>
-    <tr><td class="cm-n">4</td><td>Super Joe is hit, or falls</td><td class="cm-n"><code>$1060</code>, <code>$3C17</code></td></tr>
-    <tr><td class="cm-n">5</td><td>the jeep comes up from behind</td><td class="cm-n"><code>$1ECB</code></td></tr>
-    <tr><td class="cm-n">9</td><td>the third area is won</td><td class="cm-n"><code>$0933</code></td></tr>
-    <tr><td class="cm-n">11</td><td>a letter is shot in the name entry</td><td class="cm-n"><code>$0DCC</code></td></tr>
-    <tr><td class="cm-n">12</td><td>an extra life</td><td class="cm-n"><code>$136B</code></td></tr>
-    <tr><td class="cm-n">3, 6-8, 10, 13-15</td><td>never</td><td></td></tr>
-  </tbody></table>
-</section>
-
-<section id="loading-tune">
-  <p class="fig">04 · The loading tune</p>
-  <h2 class="t">Music: the cassette's tune, which fades out every minute and starts again</h2>
-  <p class="lede">The 1985 cassette plays a tune of its own while the game loads, from its grey title screen until the last block is in, a little over three minutes later. Most of that time it plays over the cassette's picture of an arcade cabinet (<a href="graphics.html#loading">Graphics</a>). The 1985 disk loads without it.</p>
-  <div class="plate">
-    <div id="cm-load"></div>
-    <p class="cap">The player runs the cassette's own code and notes, as the cassette leaves them in memory,, once a frame as the cassette does.</p>
-  </div>
-  <p>The notes and everything else the tune does come from one list (<code>$EF80</code>), read a byte at a time: a note and how long it lasts, or a run of bytes to write into memory, the sound chip's registers among them. The fade is written into the list, fifteen steps of the volume. Each pass plays for 53 seconds at full volume, fades away over the next 12, is silent for a second and starts again, so the tune comes round every 66 seconds. It uses the pulse and triangle waveforms and never the filter.</p>
-</section>
-
-<section>
-  <p class="fig">05 · The battlefield</p>
+  <p class="fig">02 · The battlefield</p>
   <h2 class="t">Every area's map, from the start line to the gate</h2>
   <p class="lede">Each area is one map, 40 characters wide and 200 rows deep, built from the area's own character set. Play starts near the bottom and the gate is at row 0. The screen shows 21 rows at a time.</p>
   <div class="plate" id="cm-maps">
@@ -166,7 +120,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section>
-  <p class="fig">06 · Enemy fire</p>
+  <p class="fig">03 · Enemy fire</p>
   <h2 class="t">A soldier fires only where he already faces</h2>
   <p class="lede">Point at the field to move Super Joe. The shading shows which way the soldier would have to face to shoot at him from each place, and the line shows a shot when the facing matches.</p>
   <div class="plate" id="cm-aim1"></div>
@@ -175,7 +129,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="progression">
-  <p class="fig">07 · Progression</p>
+  <p class="fig">04 · Progression</p>
   <h2 class="t">Soldiers fire faster in each area, until the third loop starts over</h2>
   <p class="lede">A rifle soldier may fire once every 64 frames in the first area, every 32 in the second and every 16 in the third. The game keeps counting areas after the third, and the rate follows the count.</p>
   <div class="plate" id="cm-loop">
@@ -189,7 +143,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="ending">
-  <p class="fig">08 · The ending</p>
+  <p class="fig">05 · The ending</p>
   <h2 class="t">The fortress burns, and the first area starts again</h2>
   <p class="lede">When the last of the fortress's twenty soldiers is down, Super Joe walks in through its door. Eleven fires flicker along the roof and in the windows for about five seconds, and then CONGRATULATIONS and MISSION COMPLETE are typed on a black screen.</p>
   <div class="plate" id="cm-end">
@@ -206,7 +160,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section>
-  <p class="fig">09 · The play screen</p>
+  <p class="fig">06 · The play screen</p>
   <h2 class="t">One frame, rebuilt from memory</h2>
   <p class="lede">The first area at the start of play, drawn by this page from the game's memory and the video chip's registers.</p>
   <div class="plate"><canvas id="cm-frame" class="cm-cv" width="768" height="544" role="img" aria-label="The play screen rebuilt from one frame of memory"></canvas>
@@ -218,7 +172,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section>
-  <p class="fig">10 · Weapons</p>
+  <p class="fig">07 · Weapons</p>
   <h2 class="t">Super Joe's weapons</h2>
   <p class="lede">A press of fire gives two bullets and no more until the button is let go (<code>shot_ready</code>). Space throws a grenade.</p>
   <p>A counter set to <code>$FF</code> while fire is up counts once a frame for each free bullet slot. A bullet goes when the counter reaches 0 and again when it reaches 8, two frames later with all four shot slots free, and there the counter stops. Held down for 40 frames at a time, four presses make eight bullets. A bullet flies for 15 frames and stops at a wall.</p>
@@ -233,7 +187,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section>
-  <p class="fig">11 · This copy</p>
+  <p class="fig">08 · This copy</p>
   <h2 class="t">What REMEMBER's crack changed in the game</h2>
   <p class="lede">Set beside the 1985 release, this copy differs in 29 of the game's 19,450 bytes. The maps, the character sets and the sprites are the same, apart from two bytes of a glyph that is not used by any map. Everything else REMEMBER added sits in memory the 1985 game never uses: a menu, two pages of instructions, a trainer, and a saver for the high scores.</p>
   <div class="plate cm-scroll"><table class="cm-tbl"><thead><tr><th>Where</th><th>The 1985 release</th><th>This copy</th></tr></thead><tbody>
@@ -265,281 +219,6 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <script src="../../lib/sid.js"></script>
 <script src="../../lib/cpu6502.js"></script>
 <script>
-/* commando-music */
-/* Commando (Elite, 1985), music by Rob Hubbard: the game's music and sound-effect driver
-   ($5000-$5F69), ported line by line so the site's SID model (../../lib/sid.js) can play it.
-   data = { base, hex }: the driver's tables, variables, tunes and patterns ($5428-$5F0B) as the
-   game is loaded, at its entry ($0850). The port keeps the driver's own memory, because the
-   driver writes into its tables as it plays (the pulse widths in the instruments, $5591).
-   init(0-2) starts a tune as $5000 does; init(3-18) plays sound effect 0-15 alone, as $5003 and
-   then $500F would, and with data.sfx set init(0-15) does the same for effect 0-15. effect(n) asks
-   for an effect over whatever plays, as the game's $500F does. test_music.js holds every frame's SID writes against the game's own code. */
-function createDriver(data) {
-  'use strict';
-  const m = new Uint8Array(0x10000);
-  for (let i = 0; i < data.hex.length / 2; i++) m[data.base + i] = parseInt(data.hex.substr(i * 2, 2), 16);
-  const FREQ = 0x5428, VOFF = 0x54E8, CUROFF = 0x54EB, TRK = 0x54EC, PAT = 0x54EF, CNT = 0x54F2,
-    LEN = 0x54F5, WAVE = 0x54F8, NOTE = 0x54FB, INS = 0x54FE, GATE = 0x5501, LENB = 0x5502,
-    FLO = 0x5503, TMP = 0x5504, WTMP = 0x5505, VIBD = 0x5506, PW6 = 0x5507, VSTEP = 0x5508,
-    VFREQ = 0x550A, VPOS = 0x550C, PWCNT = 0x550D, PWDIR = 0x5510, TEMPO = 0x5513, SPEEDS = 0x5514,
-    SPEED = 0x5517, IOFF = 0x5518, STATE = 0x5519, FHI = 0x551A, FLOV = 0x551D, SLIDE = 0x5520,
-    EFX = 0x5523, PWSTEP = 0x5524, FRAME = 0x5525, SFXOFF = 0x5526, SFX = 0x5527, OWN = 0x5528,
-    ENOTE = 0x5529, ECNT = 0x552A, EEND = 0x552B, EINT = 0x552C, EFLAGS = 0x552D, EW1 = 0x552E,
-    EW2 = 0x552F, EMODE = 0x5530, INSTR = 0x5591, SFXTAB = 0x55F9, CURTRK = 0x56F9, TUNES = 0x56FF,
-    PATLO = 0x5711, PATHI = 0x573E;
-  const sid = new Uint8Array(25);
-  let writes = [], effUp = false;            // $53DE: DEC $5529 as loaded, INC for a rising effect
-  let trk = 0, pat = 0, tune = 0, track = [0, 0, 0];
-  const W = (r, v) => { v &= 255; sid[r] = v; writes.push(r, v); };
-
-  function effects() {                                     // $53A5: a frame of the sound effect
-    m[OWN] = 0xFF;
-    if (m[SFXOFF] !== 0 || m[SFX] & 0x80) return;
-    if (m[SFX] & 0x40) setupEffect();
-    m[ECNT] = (m[ECNT] - 1) & 255;
-    if (!(m[ECNT] & 0x80)) return;
-    m[ECNT] = m[EMODE] & 0x0F;
-    const a = m[ENOTE];
-    if (a === m[EEND]) { W(4, 0); W(11, 0); m[SFX] = 0xFF; return; }
-    m[ENOTE] = (a + (effUp ? 1 : -1)) & 255;
-    let y = (a << 1) & 255;
-    const mode = m[EMODE];
-    if (!(mode & 0x80)) {
-      if (!(mode & 0x40)) { W(0, m[FREQ + y]); W(1, m[FREQ + y + 1]); }
-      y = (y - m[EINT]) & 255;
-      W(7, m[FREQ + y]); W(8, m[FREQ + y + 1]);
-    }
-    const f = m[EFLAGS];
-    if (f & 0x80) { m[EW1] ^= 1; W(4, m[EW1]); }
-    if (f & 0x40) { m[EW2] ^= 1; W(11, m[EW2]); }
-  }
-
-  function setupEffect() {                                 // $5531
-    W(4, 0); W(11, 0); m[ECNT] = 0;
-    m[SFX] &= 0x0F;
-    const y = m[SFX] << 4, e = SFXTAB + y;
-    m[EMODE] = m[e]; m[ENOTE] = m[e + 1]; m[EEND] = m[e + 15];
-    m[EFLAGS] = m[e + 8]; m[EINT] = m[e + 8] & 0x3F;
-    m[EW1] = m[e + 5]; m[EW2] = m[e + 12];
-    for (let x = 0; x < 14; x++) W(x, m[e + 1 + x]);
-    effUp = (m[EMODE] & 0x30) === 0x20;
-  }
-
-  function play() {                                        // $5012, once a frame
-    writes = [];
-    m[FRAME] = (m[FRAME] + 1) & 255;
-    const st = m[STATE];
-    if (st & 0x80) {
-      if (st & 0x40) { W(4, 0); W(11, 0); W(18, 0); W(24, 15); m[STATE] = 0x80; }
-      effects(); return;
-    }
-    if (st & 0x40) {
-      m[FRAME] = 0;
-      for (let x = 2; x >= 0; x--) m[TRK + x] = m[PAT + x] = m[CNT + x] = m[NOTE + x] = 0;
-      m[STATE] = 0;
-    }
-    m[TEMPO] = (m[TEMPO] - 1) & 255;                       // $5052
-    if (m[TEMPO] & 0x80) m[TEMPO] = m[SPEED];
-    for (let x = 2; x >= 0; x--) {
-      if (voice(x)) { effects(); return; }                 // the track's $FE: stop, and only effects
-      let y = 0xFF;                                        // $538F
-      if (m[SFXOFF] === 0 && !(m[SFX] & 0x80)) y = 0;
-      m[OWN] = y;
-    }
-    effects();
-  }
-
-  function voice(x) {                                      // $505F: one voice's frame
-    m[CUROFF] = m[VOFF + x];
-    if (m[TEMPO] === m[SPEED]) {
-      trk = m[CURTRK + x] | m[CURTRK + 3 + x] << 8;
-      m[CNT + x] = (m[CNT + x] - 1) & 255;
-      if (m[CNT + x] & 0x80) return readNote(x);
-      release(x);
-    }
-    frameEffects(x);
-    return false;
-  }
-
-  function readNote(x) {                                   // $5086
-    let a;
-    for (;;) {
-      a = m[(trk + m[TRK + x]) & 0xFFFF];
-      if (a === 0xFF) { m[CNT + x] = m[TRK + x] = m[PAT + x] = 0; continue; }
-      if (a === 0xFE) { m[STATE] = 0xC0; return true; }
-      break;
-    }
-    track[x] = a;
-    pat = m[PATLO + a] | m[PATHI + a] << 8;               // $50AA
-    m[SLIDE + x] = 0;
-    let y = m[PAT + x];
-    m[GATE] = 0xFF;
-    a = m[(pat + y) & 0xFFFF];
-    m[LEN + x] = a; m[LENB] = a; m[CNT + x] = a & 0x1F;
-    if (a & 0x40) {
-      m[GATE] = 0xFE;                                      // a rest: the gate drops
-    } else {
-      m[PAT + x] = (m[PAT + x] + 1) & 255;
-      if (m[LENB] & 0x80) {
-        y = (y + 1) & 255; a = m[(pat + y) & 0xFFFF];
-        if (a & 0x80) m[SLIDE + x] = a; else m[INS + x] = a;
-        m[PAT + x] = (m[PAT + x] + 1) & 255;
-      }
-      y = (y + 1) & 255; a = m[(pat + y) & 0xFFFF];        // $50ED: the note
-      m[NOTE + x] = a;
-      y = (a << 1) & 255;
-      if (m[OWN] & 0x80) {
-        m[FLO] = m[FREQ + y];
-        const r = m[CUROFF];
-        W(r + 1, m[FREQ + y + 1]); m[FHI + x] = m[FREQ + y + 1];
-        W(r, m[FLO]); m[FLOV + x] = m[FLO];
-      }
-    }
-    const r = m[CUROFF], i = (m[INS + x] << 3) & 255;      // $511B: the instrument
-    m[TMP] = x;
-    m[WTMP] = m[INSTR + 2 + i];
-    if (m[OWN] & 0x80) {
-      W(r + 4, m[INSTR + 2 + i] & m[GATE]);
-      W(r + 2, m[INSTR + i]); W(r + 3, m[INSTR + 1 + i]);
-      W(r + 5, m[INSTR + 3 + i]); W(r + 6, m[INSTR + 4 + i]);
-    }
-    m[WAVE + x] = m[WTMP];
-    m[PAT + x] = (m[PAT + x] + 1) & 255;
-    if (m[(pat + m[PAT + x]) & 0xFFFF] === 0xFF) { m[PAT + x] = 0; m[TRK + x] = (m[TRK + x] + 1) & 255; }
-    return false;
-  }
-
-  function release(x) {                                    // $5174: the last tick of a note
-    if (!(m[OWN] & 0x80)) return;
-    const r = m[CUROFF];
-    if (!(m[LEN + x] & 0x20) && m[CNT + x] === 0) { W(r + 4, m[WAVE + x] & 0xFE); W(r + 5, 0); W(r + 6, 0); }
-  }
-
-  function frameEffects(x) {                               // $519B
-    if (!(m[OWN] & 0x80)) return;
-    let y = (m[INS + x] << 3) & 255, c = (m[INS + x] >> 5) & 1;   // ASL x3: carry is bit 5
-    m[IOFF] = y;
-    m[EFX] = m[INSTR + 7 + y]; m[PW6] = m[INSTR + 6 + y]; m[VIBD] = m[INSTR + 5 + y];
-    const r = m[CUROFF];
-    if (m[VIBD] !== 0) {                                   // vibrato
-      let a = m[FRAME] & 7;
-      if (a >= 4) a ^= 7;
-      m[VPOS] = a;
-      y = (m[NOTE + x] << 1) & 255;
-      let lo = m[FREQ + 2 + y] - m[FREQ + y];
-      const b = lo < 0 ? 1 : 0;
-      m[VSTEP] = lo & 255;
-      a = (m[FREQ + 3 + y] - m[FREQ + 1 + y] - b) & 255;
-      do {                                                 // LSR A / ROR $5508, depth + 1 times
-        c = a & 1; a >>= 1;
-        const c2 = m[VSTEP] & 1; m[VSTEP] = (m[VSTEP] >> 1) | (c << 7); c = c2;
-        m[VIBD] = (m[VIBD] - 1) & 255;
-      } while (!(m[VIBD] & 0x80));
-      m[VSTEP + 1] = a;
-      m[VFREQ] = m[FREQ + y]; m[VFREQ + 1] = m[FREQ + 1 + y];
-      if ((m[LEN + x] & 0x1F) >= 6) {
-        c = 1;
-        for (let n = m[VPOS] - 1; n >= 0; n--) {
-          let s = m[VFREQ] + m[VSTEP]; m[VFREQ] = s & 255;
-          s = m[VFREQ + 1] + m[VSTEP + 1] + (s >> 8); m[VFREQ + 1] = s & 255; c = s >> 8;
-        }
-      } else c = 0;
-      W(r, m[VFREQ]); W(r + 1, m[VFREQ + 1]);
-    }
-    if (m[EFX] & 0x08) {                                   // $5230: pulse width added every frame
-      const i = m[IOFF], s = m[INSTR + i] + m[PW6] + c;
-      m[INSTR + i] = s & 255;
-      W(r + 2, s & 255);
-    } else if (m[PW6] !== 0) {                             // $524C: pulse width sweep
-      const i = m[IOFF];
-      m[PWCNT + x] = (m[PWCNT + x] - 1) & 255;
-      if (m[PWCNT + x] & 0x80) {
-        m[PWCNT + x] = m[PW6] & 0x1F;
-        m[PWSTEP] = m[PW6] & 0xE0;
-        let lo, hi;
-        if (m[PWDIR + x] === 0) {
-          const s = m[PWSTEP] + m[INSTR + i]; lo = s & 255;
-          hi = (m[INSTR + 1 + i] + (s >> 8)) & 0x0F;
-          if (hi === 0x0E) m[PWDIR + x] = (m[PWDIR + x] + 1) & 255;
-        } else {
-          const s = m[INSTR + i] - m[PWSTEP]; lo = s & 255;
-          hi = (m[INSTR + 1 + i] - (s < 0 ? 1 : 0)) & 0x0F;
-          if (hi === 0x08) m[PWDIR + x] = (m[PWDIR + x] - 1) & 255;
-        }
-        m[TMP] = x;
-        m[INSTR + 1 + i] = hi; W(r + 3, hi);
-        m[INSTR + i] = lo; W(r + 2, lo);
-      }
-    }
-    const sl = m[SLIDE + x];                               // $52B3: a slide
-    if (sl !== 0) {
-      m[TMP] = sl & 0x7E;
-      if (sl & 1) {
-        const s = m[FLOV + x] - m[TMP]; m[FLOV + x] = s & 255; W(r, s & 255);
-        m[FHI + x] = (m[FHI + x] - (s < 0 ? 1 : 0)) & 255; W(r + 1, m[FHI + x]);
-      } else {
-        const s = m[FLOV + x] + m[TMP]; m[FLOV + x] = s & 255; W(r, s & 255);
-        m[FHI + x] = (m[FHI + x] + (s >> 8)) & 255; W(r + 1, m[FHI + x]);
-      }
-    }
-    if (m[EFX] & 0x01 && m[FHI + x] !== 0 && m[CNT + x] !== 0) {   // $52FA: a drum
-      const a = ((m[LEN + x] & 0x1F) - 1) & 255;
-      let w;
-      if (a >= m[CNT + x]) {
-        W(r + 1, m[FHI + x]); m[FHI + x] = (m[FHI + x] - 1) & 255;
-        w = m[WAVE + x] & 0xFE;
-        if (w === 0) { W(r + 1, m[FHI + x]); w = 0x80; }
-      } else { W(r + 1, m[FHI + x]); w = 0x80; }
-      W(r + 4, w);
-    }
-    if (m[EFX] & 0x02 && (m[LEN + x] & 0x1F) >= 3 && m[FRAME] & 1 && m[FHI + x] !== 0) {   // $5336
-      const a = m[FHI + x]; m[FHI + x] = (a + 2) & 255; W(r + 1, a);
-    }
-    if (m[EFX] & 0x04) {                                   // $535E: an octave up every other frame
-      let n = m[NOTE + x];
-      if (m[FRAME] & 1) n = (n + 12) & 255;
-      const y2 = (n << 1) & 255;
-      m[FLO] = m[FREQ + y2];
-      W(r + 1, m[FREQ + y2 + 1]); W(r, m[FLO]);
-    }
-  }
-
-  function effect(n) {                                     // $500F: ask for sound effect n
-    if (m[SFXOFF] !== 0) { m[SFX] = m[SFXOFF]; return; }
-    m[SFX] = (n | 0x40) & 255; W(24, 15);
-  }
-
-  function init(t) {
-    writes = [];
-    if (data.sfx) t += 3;                                  // the effects' own player
-    if (t >= 3) {                                          // a sound effect alone: $5003, $5006, $500F
-      m[STATE] = 0xC0; m[SFXOFF] = 0;
-      tune = t; effect((t - 3) & 0x0F); return;
-    }
-    tune = t;                                              // $5F0C
-    m[SPEED] = m[SPEEDS + t];
-    m[TMP] = (t << 1) & 255;
-    for (let y = 0; y < 6; y++) m[CURTRK + y] = m[TUNES + t * 6 + y];
-    W(4, 0); W(11, 0); W(18, 0); W(24, 15);
-    m[STATE] = 0x40;
-  }
-
-  return {
-    sid, init, play, effect(n) { writes = []; effect(n); },
-    stop() { m[STATE] = 0xC0; },
-    playing() { return tune >= 3 ? m[SFX] !== 0xFF : !(m[STATE] & 0x80); },
-    voice(x) {
-      return { track: m[TRK + x], pattern: track[x], at: m[PATLO + track[x]] | m[PATHI + track[x]] << 8,
-        ins: m[INS + x], note: m[NOTE + x], len: m[LEN + x],
-        effect: tune < 3 ? -1 : m[SFX] === 0xFF ? -1 : m[SFX] & 0x0F };
-    },
-    get writes() { return writes; },
-    get memory() { return m; },
-  };
-}
-// end of commando-music
-</script>
-<script>
 /* commando-aim */
 /* Where a soldier sees the player, ported from the game: the same eight-way test turns a rifle
    soldier or the jeep to face the player ($310A) and decides whether a shot goes ($33C7). Both
@@ -567,9 +246,6 @@ function fires(e, p, f) { const h = aim(e, p); return h >= 0 && (f & 0xFE) === h
 // end of commando-aim
 </script>
 <script>
-// The bytes the music player needs, $5428-$5F0B of the listing: the driver's note table, its
-// variables, instruments, effects, tunes and patterns. test_music.js checks them against the listing.
-const CM_MUSIC = { base: 0x5428, hex: '1601270138014b015f0173018a01a101ba01d401f0010e022d024e0271029602bd02e702130342037403a903e0031b045a049b04e2042c057b05ce0527068506e8065107c1073708b4083709c409570af50a9c0b4e0c090dd00da30e820f6e1068116e128813af14eb1539179c18131aa11b461d041fdc20d022dc2410275e29d62b722e3831263442378c3a083eb841a045b849204ebc52ac57e45c70624c68846e1875107c7083408b7093409c78a558afc8b9e0c498d008dd30ea20f82efd00070e00000000000000000000000000000000000000000902000000000000000000000000000000000000000203020200c000000000000000000000000000ff000000000000000000a9008d04d48d0bd48d2a55ad2755290f8d27550a0a0a0aa8b9f9558d3055b9fa558d2955b908568d2b55b901568d2d55293f8d2c55b9fe558d2e55b905568d2f55a200b9fa559d00d4c8e8e00ed0f4ad30552930a0eec920f002a0ce8cde5360000941295f02e000800141064b000005800141099f0016080002810a090000050002430fc400000380084105a900020d000841387a02e0008001150dfb010005000841495b020308000821046f030005000341096b02010d0002430709010001000841090a0000011050248011117c3011008008154c00186038588011810a3000008008150a9058513f0f8011810a1020008008810a1027116f500008410d40030f8008150d4000115f0080084100c0c40080084100c030a333010000510ff000020000570ff05f6600020000510ff000030000570ff02861000780024100ff002700044300ff4f1230080001810c4004040008150c00106100180008810700c5010002850600485030140008810c0025010001430a0008505f208008810b0000270002150a00272226148003410d0006100006410d0053a200188008410920ce37000215091026a2360a8008810a000017a002810a004f503009800881090000020002810900070000000000006bacec5757576872745858587e818458585887cde3f90f253b89fa884151d2677d265d7391cdf115395d7d9dba4a7891aac393b4d5f61729343d5c7f91bae3585c5c5c5d5d5d585859595d595d5d5a5a5a5a5a5a5b5b5b5b5b5b5c5c5c5c5c5d5d5d5d5e5e5e5e5e5e5e5e5e131313130707090c0c101010100f0f11111217171717171717171010101017171717101017171a1b1c1c1c1c1d1d1d1d1e1e1e1e0f17171f101017111712171fff0808080a080a0808081313141414141515161618181818181818181313181818181318181313131313131313131314141414141418181f131815181616181fff010102030101020301010203040405060101020304040506010b0301010102030101020301010b0b0d0d0e0e0d0d0e0e0b0b0b0b03030303191919191919191901010b0b19191919010b191901010b0b01010b0b01010b0b01010b0b01010b0b0d0d0e0e0d0d0e0e0d0d0e0e19191f010b190b0b1903030303191fff242524262724262828ff29ff202022212023232323ff2a00fe2b00fe2c00fe5fff81033281003903390339033907390539033901400340034003400740870c2c87004107400741074041013b033b033b033b073b870c2c81033281003c033c033c033c073c053c033c01430343034303430743870c2c87004407430744074341013e033e033e033e073e830c2f012c012cff81046801680168016883013403340535053403328104680168016801688301340334073447810468016801680168830134033405350534033241810134033403340334073447ff81046801680168016883013703370538053703358104680168016801688301370337073747810468016801680168830137033705380537033541810137033703370337073747ff83033203328300390339013901390339033b033c013e013e033e033e033e073e830c2c81003e0140014101410340033e033c033b0339073881033281003903390339033b0739870c2cff81053c033b013a0339013c033b013a0339013c033b013a0339013c033b013a0339013c033b01390341034001410340013f033e01410340013f033e03410340013b033a01390338013b033a01390338033c033bff8b0642a3cf420740033d033ba3bf3b033a033a830c2c032c81063a013a033b033d0b3d033d0540053da3a83b073d8fd13d830c2c032cff81063c033b013a0339013c033b013a0339033c033eff87063e830c2c81063e013e0540053ea3a83c073e830c2f0b2c032f032cff870640830c2c810640014005420540a3a83e0740830c2f0b2c032f032c870640830c2c810640014005420540a3a83e054005420344054205440345ff8307580351830139033905390539053701390339033903370139013703398307580351ff830755034e830131033105310531052f013103310331032f0131012f0331830755034eff83075d03568301320332053205320530013203320332033001320130033283075d0356ff83075f03588301340334053405340532013403340334033201340132033483075f0358ff81054601460146014601460146014401460146014403460146014601440144ff81054301430143014301430143014101430143014103430143014301410141ff810527012701270127830c2c8105250327012501270127830c2f032cffa70637a7a837173903370339033e033c0739273ca7aa3c173e033e03430342033e07392737a790371739a7a93f033e033c0739273ea7a93e173c033e034003430342034303452743a7b4430745014503450145014503450143034501430342014303420340033e013e033e013c033e013c033b013c033b033903370139033901370339013b033c013e034003420343ff2747a7b147174503430345014801480345014a014a0348274ca7d14c1f4a41014c014c0140014d01400148014aff014c014c0340034a0140034801400347014801400148014aff014c014c0340034b0140034901400347014901400149014bff01490149033d0347013d0346013d03440142013d01470149ff8707684f830c2c032cff850215012183032e830215071583032e81021f0121ff850216012283032e830216071683032e8102210122ff850210011c83032e830210071083032e81021a011cff850218012483032e830218071883032e8102220124ff850219012583032e830219071983032e8102240125ff850213011f83032e830213071383032e81021c011cff85021a012683032e83021a071a83032e8102240126ff850212011e83032e830212071283032e81021c011eff850219012583032e830219071983032e8102230125ff87021583032e830215071583032e830215071383032e830213071383032e830213071a83032e83021a071a83032e83021a071c83032e83021c071c83032e83021cff071e83032e83021e071e83032e83021e071983032e830219071983032e830219ff071583032e830215071583032e830215071a83032e83021a071c83032e83021cff97083d073b033e073d073b0b3d17390739ff033907380b3603380339ff0339073807360b34ff17340336033907390f380339033b073d0f3b033d033e073e073d073b0739ff1f3943033203340332033903380334033b1f39430332033403320339033803340332ff83092d0334033903340339033903340339ff810a34013403340334033407370739013401340334033403340737073941013b033b033b033d0f3bff810a31013103310331033107340736013101310331033103310734073641013803380338033a0f38ff810a2d012d032d032d032d07300732012d012d032d032d032d073007324101340334033403360f34ff' };
 // One frame of play recorded by kit/c64/frame.py and trimmed to the memory the drawing reads.
 const CM_FRAME = {"schema":1,"standard":"PAL","lines":312,"cycles":63,"about":"","vic":[100,194,100,194,100,194,151,163,28,126,100,40,100,40,100,40,231,23,0,209,0,255,216,0,133,126,241,8,255,0,254,255,240,240,241,242,249,255,240,240,240,240,246,251,241,248,241],"cia2":[196,63],"cpu":[47,54],"writes":[[31,4,53265,21],[31,12,53281,249],[31,20,53282,240],[31,28,53283,252],[31,34,53264,0],[31,38,53275,0],[32,4,53263,30],[32,39,53294,240],[32,55,53264,128],[33,53,53261,30],[34,41,53264,192],[35,39,53259,30],[36,11,53292,248],[36,27,53264,224],[37,25,53257,30],[37,34,53256,100],[37,51,58364,255],[37,60,53291,248],[38,13,53264,240],[39,11,53255,30],[39,20,53254,100],[39,46,53290,248],[39,62,53264,248],[40,60,53253,30],[41,32,53289,251],[41,48,53264,252],[42,46,53251,30],[43,18,53288,251],[43,34,53264,254],[44,32,53249,30],[45,4,53287,251],[45,20,53264,255],[46,25,53272,129],[50,53,53264,15],[51,12,53263,40],[51,36,53294,241],[51,52,53264,143],[52,17,53261,40],[52,57,53264,207],[54,2,53259,40],[54,26,53292,241],[54,42,53264,239],[55,7,53257,126],[55,15,53256,29],[55,23,58364,168],[55,31,53291,251],[161,57,53264,224],[162,16,53255,163],[162,24,53254,151],[162,32,58363,154],[162,40,53290,246],[163,9,53275,8],[163,21,53253,194],[163,45,53289,240],[163,61,53264,228],[164,30,53251,194],[164,54,53288,240],[165,12,53264,230],[166,24,53249,194],[166,48,53287,240],[167,6,53264,231],[214,45,53265,117],[214,54,58363,255],[215,52,53265,119],[215,60,53281,240],[216,9,53272,133],[222,57,53265,23],[222,63,53282,241],[223,6,53283,242]],"colour":"DQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ==","ram":[{"a":49160,"b":"/F/3/+q///XwfH9/3/9f9wAPPzrv/9zXAADA8LDsfNztlEEHHx45NB9/+u+91EAD97nb3X////V6X1/X/a17e/CwvOzs7HBw"},{"a":49240,"b":"Aw8NBAAAAAD2WioqKhoqGnu+jo4DAwMAMMDAwAAAAAA="},{"a":49288,"b":"qmqoaKhoqGgAACAQAAAAAAAACCoqGQQA"},{"a":49320,"b":"AgECAgEBAQGoqKCgoKCgoA=="},{"a":49344,"b":"AAAgGAQAAAA="},{"a":49360,"b":"ARFFEUQRRAGgpGBoaFhYVQBEEUQRRBFAAAAAQABAAAAAKJqqKAAAIKgkAIAACACA"},{"a":49536,"b":"AAAAAAAAAAA="},{"a":49560,"b":"AAAAJAAAAAAAAAAAAAAAAAAAAAAAAAgk"},{"a":49792,"b":"qqqppVWVqapQVFRUVFVVVQ=="},{"a":49992,"b":"AAAAAAAP//8AAAADz8Pz/wAAPP//////AD8PP/////8A8P///////w8PDw8/P/////////////8="},{"a":50080,"b":"//zzx9UEBgbPP/z9dXWJmf///z9TVGmq//8/TFFVWmr/MUVVVlpamv//fU2VlaWmBQUFBQEBAQGqpqammlpaWqmZpqampqaVWqqqqqqqqqqmpqpqapqamqqapqaqqqqqAQ=="},{"a":50184,"b":"Wg=="},{"a":50192,"b":"lQ=="},{"a":50200,"b":"amqqqampqWRqampqWlpVRaqqqqqmVloA"},{"a":50456,"b":"AAADDw47PTcA8Pys+/831w89/f33//XfP/Xf/6v+/18AwEDw/Lzv7w8OPjs7Ow0NrfX113967e3fbud3/f//X/T9r/t+FwHAexZB0PS0bBwMAwMDAAAAAO2+srLAwMAAn6WoqKikqKTA8HAQAAAAAAQAAAAAAAAADPMQffdNFAA="},{"a":50592,"b":"qqkqKSopKik="},{"a":50632,"b":"KioKCgoKCgqAQICAQEBAQA=="},{"a":50656,"b":"AAAAAQABAAAAEUQRRBFEAQoaSSlpJWVVQERRRBFEEUQAAABAAEAAAA=="},{"a":50920,"b":"AQEAAAAAAAA="},{"a":50960,"b":"AAMADz8++/s="},{"a":51072,"b":"AAAAAAAAAAAVBQEBAAAAAGpaampaFgEA"},{"a":51168,"b":"AIBAAgAgEoA="},{"a":51192,"b":"ACAQAIAIBAA="},{"a":53504,"b":"AAAAAAAAAAAobMbGxsZsKA=="},{"a":53544,"b":"DAwsTIzuDB5y/IDcDgbOXA=="},{"a":53584,"b":"WMzG5nYGzFg="},{"a":53728,"b":"PjtVrlauXCg="},{"a":53752,"b":"AAAA/gD+AAA="},{"a":53992,"b":"NmbCwMDCYjQ="},{"a":54008,"b":"7mZiaGhiZu4="},{"a":54032,"b":"5mZmZn5mZuZ8ODg4ODg4fA=="},{"a":54072,"b":"xsZubra2lpbG4vJ6PJ6OxmzGxsbGxsZs"},{"a":54112,"b":"7GZmZmxsZuZ65uJ4PI7OvA=="},{"a":55554,"b":"AAAAAAAA"},{"a":55562,"b":"lVVVlaWp"},{"a":55570,"b":"qmpaVlVV"},{"a":55578,"b":"lpaWlpaW"},{"a":55586,"b":"qqqqqqqq"},{"a":55594,"b":"lpZWlpaW"},{"a":55602,"b":"lpaVlpaW"},{"a":55610,"b":"pqampqam"},{"a":55618,"b":"pqZVpqam"},{"a":55626,"b":"qqqqqaml"},{"a":55634,"b":"qqqqampa"},{"a":55642,"b":"qaRRRAAA"},{"a":55650,"b":"alIWEQQA"},{"a":55658,"b":"lpVRBEAA"},{"a":55666,"b":"AAAwMAAA"},{"a":55674,"b":"AEBVlWSq"},{"a":55682,"b":"AAAAAAAA"},{"a":55690,"b":"mppqampq"},{"a":55698,"b":"IKioqSUA"},{"a":55706,"b":"ACQAAAAA"},{"a":55714,"b":"AAEVWmma"},{"a":55722,"b":"AAAAAAgk"},{"a":55730,"b":"AAAAAACQ"},{"a":55738,"b":"CSCoqSQA"},{"a":55746,"b":"ABRVZaZm"},{"a":55754,"b":"GAFQFEVB"},{"a":55762,"b":"ABgAFFEU"},{"a":55770,"b":"VlIQFFUU"},{"a":55778,"b":"GEEVVEQA"},{"a":55786,"b":"UFFQUFSU"},{"a":55794,"b":"FSQkRUEl"},{"a":55801,"b":"FRRlZQWUlA=="},{"a":55809,"b":"GBBQZGQECA=="},{"a":55817,"b":"EBCRUVJgkQ=="},{"a":55825,"b":"UEBBUlERlA=="},{"a":55833,"b":"FBYmRRVVGQ=="},{"a":55841,"b":"YEFRERABEA=="},{"a":55849,"b":"mZmZZmZmZg=="},{"a":55857,"b":"mpqaampqag=="},{"a":55865,"b":"qamppqampg=="},{"a":57344,"b":"MDAwMDAwEjAwMDAwMDAwMBIw8AUGBwgJ8DASMDAwMDDx8lBRg1CEhTAwEjAwMDAwMDASMDAwMDAwMPDwCwwNDvAwMDAwEjAwMDP///z8//wwMDAwMDAwMDAwMDAwMDAwMDDw8PAR8PDwMDAwMDAwMDAwEjAwMDAwMDAwMDAwMDCyMDAwMDAwMDAw8PAVFvDw8DAwMDAwMDAwMDAwMDAwMDA0MDAwMDAwMDAwMDATMDAwMPC8GhscHfAwEjAwMDAwMBIwMDASMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMBIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDASMDAwMDAwMDAwMDAwMDAwMDASMDAwMDAwHjAwMBIwMDAwMDAwMDAwMDAwMDASMDAwMDDiAQIDBDAwMDAwMDAwMB8wMDAwMDAwMDAwMDAwMDAwMDAwMDAwo6SlBQYHCAkDBPAwMBIwMBIwMDAwMDAwMDASMDAwMDAzNTAwMDAw8KipqqusDAYHCAnwEjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMPCtrq+wsRELDA0O8DAwMDAwMDAwMDAwEjAwMDAwGDAwMDAwMDASMDAw8PC08BUW8BHw8PAwMDAwMDAwMDAwMDAwMDAwMDAw8KOkpaanMDAw8PDwubq9G70W8PDwMDAwMDAwMDAwMDAwMDAwMDAwMPCoqaqrrPAwMPC8vb6/HbwaGxwd8DAwMzAwMDAwEjAwMDASMDAwMDDwra6vsPDwMBIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAw8PDwtPDw8DAwMDAwMDAwMDAw8DDwMPAwMDAwGDAwMDD8MDAwMDAwMPDw8Lm68PAwMBgwMDAwMPz/MPDwaWprbG0wMDAwMDAwMDAwMDAwMDDw8PC+v8DwMDAwMDAwMDAwMDDwbm9vb29vMDAwMDAwMDAwMDAw/zAwMDAwMDAwMDAwMDAwMDAwMDAwMHR1dnd4eTAwMDAwMDAwGDAwMDAwMDAwMDAwMDAwMDAwMDAw3RgwMDB6e3x9fn8wMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMB4wMDAwMDAwgIGCg4SFbV1pbF8gISEhISEhICAgPD8hJiAgZ19oICElICAgIGJjICEhKiEhISAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA=="},{"a":58360,"b":"/////6f///8="},{"a":59008,"b":"ADgAAOrAAKpAAOpAAuvACr7ACqpgCqmgCqmQAqZQAqZQAprQAZrwAlXAAqrAAqoADFrAA1owDMrMAzowAMXA"},{"a":59904,"b":"AA4AADqAADqAADqAACpAAKlAAJYAAmmDAa6vAea9CZbcBpVQCWVwCq8wAr+wAq+ADqoAOpjABhcwMcTADHMA"},{"a":63999,"b":"AA=="},{"a":65472,"b":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}],"capture":{"phase_cycles_uncertain":0,"frame_cycles":19655,"frame_ended_on_line":0,"picture_lines_low":0,"writes_account_for_end_state":true,"ram_bytes_changed_during_frame":15,"colour_cells_changed_during_frame":0}};
 </script>
@@ -598,28 +274,7 @@ function pick(root, names, go, start) {
   return set;
 }
 
-// ---- the music and the sound effects (sections 02 and 03), the port above through ../../lib/sid.js
-(function music() {
-  const S = window.C64Sid;
-  const roots = [$('#cm-music'), $('#cm-sfx')];
-  if (!S) { roots.forEach((r) => r.innerHTML = '<p class="cm-miss">' + NEED + '</p>'); return; }
-  S.mount(roots[0], {
-    driver: createDriver, data: CM_MUSIC, tunes: ['Title and play', 'Name entry', 'Between areas'],
-    rows: [
-      { k: 'Pattern', f: (v) => v.pattern + ' (' + hx(v.at) + ')' },
-      { k: 'Instrument', f: (v) => v.ins + ' (' + hx(0x5591 + 8 * v.ins) + ')' },
-      { k: 'Note', f: (v) => String(v.note) },
-    ],
-  });
-  const USED = { 0: 'Box', 1: 'Grenade', 2: 'Bunker', 4: 'Hit', 5: 'Jeep', 9: 'Mission', 11: 'Letter', 12: 'Life' };
-  S.mount(roots[1], {
-    driver: createDriver, data: Object.assign({ sfx: true }, CM_MUSIC),
-    tunes: Array.from({ length: 16 }, (_, n) => n + ' ' + (USED[n] || 'unused')),
-    rows: [{ k: 'Effect', f: (v) => v.effect < 0 ? '-' : String(v.effect) }],
-  });
-})();
-
-// ---- the maps (section 05)
+// ---- the maps (section 02)
 // What the game uses for area a (0-3): $3EB0 map page, $40BC colour, $14A5 terrain table, $148D and
 // $149D the spawn list's rows and handlers, $3ED0 the restart rows; the character set is $C000 +
 // $800 * a ($1427 sets $D018's low bits to a * 2).
@@ -769,7 +424,7 @@ function terrainImage(D, ar) {
   }).catch((e) => miss(root, e));
 })();
 
-// ---- one frame (section 08)
+// ---- one frame (section 05)
 (function frame() {
   const cv = $('#cm-frame'), box = $('#cm-bands');
   if (!window.C64) { miss(cv.parentNode, new Error(NEED)); return; }
@@ -802,7 +457,7 @@ function terrainImage(D, ar) {
   box.onchange = draw; draw();
 })();
 
-// ---- the fire rate by area played (section 07)
+// ---- the fire rate by area played (section 04)
 (function loop() {
   const root = $('#cm-loop'), cv = $('canvas', root), read = $('.cm-read', root);
   const COUNTERS = [0, 1, 3, 4, 5, 7, 8, 9, 11, 12, 13, 15];
@@ -819,7 +474,7 @@ function terrainImage(D, ar) {
   }).catch((e) => miss(root, e));
 })();
 
-// ---- where a soldier sees the player (section 06), aim() and fires() from the port above
+// ---- where a soldier sees the player (section 03), aim() and fires() from the port above
 const HEAD = { 0: 'up', 2: 'up and right', 4: 'right', 6: 'down and right', 8: 'down', 10: 'down and left', 12: 'left', 14: 'up and left' };
 const PLACE = { 0: 'above him', 2: 'above and to his right', 4: 'to his right', 6: 'below and to his right', 8: 'below him',
   10: 'below and to his left', 12: 'to his left', 14: 'above and to his left' };
@@ -887,37 +542,6 @@ function mountAim(root, sx0, fixed) {
   sel.value = 12; draw();
 }
 mountAim($('#cm-aim1'), 200, false);
-</script>
-<script type="application/json" id="cm-loader-data">{"about":"The cassette's loading tune as the cassette leaves it in memory when the tune starts: its five settings at $E003-$E007, its player and note table at $E114-$E360, and the list of notes and register settings it reads from $EF80, as it stands once the tape has brought in the whole list ($EF80-$F4CC)","blocks":[[57347,"QUFBAQA="],[57620,"rVbj8AONBNStV+PwA40L1K1Y4/ADjRLUqQCNVuONV+ONWOPOVePwA0zn4a0G4I1V485Z49AxIFDirV/jqjALrQPgjVbjKfCNBNSK0AWNVuPwDwqqvbHi6I0A1L2x4o0B1K1g441Z485a49AxIFDirV/jqjALrQTgjVfjKfCNC9SK0AWNV+PwDwqqvbHi6I0H1L2x4o0I1K1g441a485b49AxIFDirV/jqjALrQXgjVjjKfCNEtSK0AWNWOPwDwqqvbHi6I0O1L2x4o0P1K1g441b46AGOCCN4oggjeKIiCCN4oggjeKIiCCN4qWr8Aqlp81T4/AYjVPjTJDgqQCiE53/08rQ+qkIjRbQYID/eKASuTDimR8AiND3TCIAAAGRIMjQ++Yh0PepN4UBbPz/IIHiqiCB4o6C4o2D4iCB4sn+8Ayw6o1f4yCB4o1g42AggeKNeeIggeKNeuIggeKoogAggeKdeOLoiND28M+tgO/uguLQA+6D4mCxZGkByTqQBqkwkWQYYJFkwALQBMk28PBoaEz/4QoMAQMFBggAAFoEnATiBCwFewXPBScGhQboBlEHwAc2CLMIAAAAADYIswg4CcQJWQr2Cp0LTgwJDdANog6BD20QZxEAAAAAbRBnEXASiBOyFO0VOhecGBMaoBtEHQEf2SDOIgAAAADZIM4i3yQRJ2Mp2St1LjgxJTQ/N4g6Az6zQZtFAAAAALNBm0W/SSFOx1KzV+pccGJKaH5uEHUGfGaDNosAAAAAADIZcQEAAAABAQEGAAAAAA=="],[61312,"/vUDA0wWCP4D4AVBEUELAAABAAEAAf4A1BkAAAAoQBlJAAAAA0AZSQAAAApAGWkAAAAP/h/iAUwACAAIBgEWAQYBFgEBAREBAgESAQAIAAgEARQBBAEUAQQBFAEEARQBAAgACAYBFgEGARYBAQERAQIBEgEACAAIBAEUAQQBFAEEARQBBAEUATkBNgEGATYBMQEWATkBNgEGATEBKQEWATkBNgEBATYBMQERATkBNgECATQBMQESATsBOAEEATQBKwEUATsBOAEEATQBKwEUATkBNAEEATgBNAEUATkBNAEEATYBNAEUATkBNgEGATYBMQEWATkBNgEGATEBKQEWATkBNgEBATYBMQERATkBNgECATQBMQESATsBOAEEATQBKwEUATsBOAEEATQBKwEUATkBNAEEATgBNAEUATkBNAEEATYBNAEUAQAIAAgGARYBBgEWAQEBEQECARIBAAgACAQBFAEEARQBBAEUAQQBFAEACAAIBgEWAQYBFgEBAREBAgESAQAIAAgEARQBBAEUAQQBFAEEARQBNgIxAgYBFgE2ATEBBgE4ATEBFgE5ATYBAQEyAisCEQECAbQBsQESAbQBsQEEATQBMQEUATYBMQEEATQBMQEUATsBNgEEATkBNgEUATgCMQIEARQBNgIxAgYBFgE2ATEBBgE4ATEBFgE5ATYBAQEyAisCEQECAbQBsQESAbQBsQEEATQBMQEUATYBMQEEATQBMQEUATsBNgEEATkBNgEUATgCMQIEARQBNgJJAQYBRgEWATYBSQEGATgBQQEWATkBSQEBATICRgERAUkBAgG0AUQBEgG0AUsBBAE0AUQBFAE2AUsBBAE0AUQBFAE7AUsBBAE5AUgBFAE4AksBBAFGARQBNgJJAQYBRgEWATYBSQEGATgBQQEWATkBSQEBATICRgERAUkBAgG0AUQBEgG0AUsBBAE0AUQBFAE2AUsBBAE0AUQBFAE7AUsBBAE5AUgBFAE4AksBBAFGARQBMQIrAgYBFgE2ATEBBgE4ATEBFgE5AjYCAQERATgBMQECATYBMQESATsCNgIEARQBOQE2AQQBOAExARQBOQE2AQQBOAExARQBNgExAQQBNAErARQBNgExAQYBOQI2AhYBBgE4ATEBFgE5AjYCAQERATgBMQECATYBMQESATsCNgIEARQBOQE2AQQBOAExARQBOQE2AQQBOAExARQBNgExAQQBNAErARQBNgQxBAYBFgEGARYBRgJBAgEBEQFEATsBAgHGAcEBEgHGAcEBBAFJAUYBFAFIAUQBBAFJAUYBFAFLAUYBBAFJAUYBFAFIAUEBBAFJAUYBFAFGAUEBBgE5AjYCFgEGATgBMQEWATkCNgIBAREBOAExAQIBNgExARIBOwI2AgQBFAE5ATYBBAE4ATEBFAE5ATYBBAE4ATEBFAE2ATEBBAE0ASsBFAE2CDEIBgEWAQYBFgEBAREBAgESAQAIAAgEARQBBAEUAQQBFAEEARQB/hjUAQ4ACAAIBgEWAf4Y1AENBgEWAf4Y1AEMAQERAf4Y1AELAgESAf4Y1AEKAAgACAQBFAH+GNQBCQQBFAH+GNQBCAQBFAH+GNQBBwQBFAH+GNQBBgAIAAgGARYB/hjUAQUGARYBAQERAf4Y1AEEAgESAQAIAAgEARQB/hjUAQMEARQBBAEUAQQBFAH+GNQBAgAIAAgGARYBBgEWAQEBEQECARIBAAgACAQBFAEEARQB/hjUAQEEARQBBAEUAQAIAAgGARYBBgEWAQEBEQECARIB/hjUAQAABAAEAAT+GNQBD/+47w=="]],"play":57620,"until":57831}</script>
-<script>
-/* cm-loader-tune */
-// createNovaloadTune for C64Sid: the cassette's loading tune on the kit's 6502 over the bytes the cassette
-// leaves in memory (D.blocks, the block cm-loader-data). Once a frame the cassette's interrupt runs the
-// stretch from $E114 to $E1E7 (D.play, D.until), which plays the tune: so does the page. The player reads
-// its list of notes and settings from $EF80 through the pointer at $E282. Only the SID's registers are
-// I/O; the tune reads none of them.
-function createNovaloadTune(D, C64Cpu) {
-  const mem = new Uint8Array(0x10000), sid = new Uint8Array(25);
-  const image = D.blocks.map(([a, s]) => [a, Uint8Array.from(atob(s), (c) => c.charCodeAt(0))]);
-  let writes = [], on = false;
-  const cpu = new C64Cpu.CPU(mem, { port: 0x35, io: {
-    read: (a) => (a >= 0xD400 && a <= 0xD41F ? 0 : mem[a]),
-    write: (a, v) => { if (a >= 0xD400 && a <= 0xD418) { sid[a - 0xD400] = v; writes.push(a - 0xD400, v); } else mem[a] = v; },
-  } });
-  return {
-    init() { mem.fill(0); for (const [a, b] of image) mem.set(b, a); sid.fill(0); writes = []; cpu.sp = 0xFF; on = true; },
-    stop() { on = false; },
-    play() { writes = []; if (on) { cpu.pc = D.play; cpu.run({ until: D.until, maxSteps: 200000 }); } },
-    sid, get writes() { return writes; }, playing: () => on, mem,
-  };
-}
-// end of cm-loader-tune
-(() => {
-  const el = document.getElementById('cm-load');
-  if (typeof C64Sid === 'undefined' || typeof C64Cpu === 'undefined') { el.textContent = 'The player needs the site\'s shared scripts, which the built site serves.'; return; }
-  C64Sid.mount(el, { driver: createNovaloadTune, data: JSON.parse(document.getElementById('cm-loader-data').textContent),
-    tunes: ['The loading tune'], loops: [{ from: 354, period: 3300 }] });
-})();
 </script>
 <script src="../../lib/sound.js"></script>
 <script src="../../lib/crt.js"></script>

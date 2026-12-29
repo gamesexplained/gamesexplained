@@ -1,7 +1,8 @@
 # Buggy Boy — TODO
 
-The game is at Silver once the reader review is settled. Gold needs a
-human pass over every section of copy (`AGENTS.md`, "Definition of done").
+Platinum: a Silver whose Play tab is the whole game, held in step with
+the game's own code (`test_play.js`). Diamond needs Gold too, a human
+pass over every section of copy (`AGENTS.md`, "Definition of done").
 
 ## Recommended: an audit of the listing
 
@@ -16,10 +17,8 @@ splash and wall) and sprite-byte arithmetic.
 
 ## Leads still open
 
-- The arcade's second buggy: object type $1B (`start_type_1B`,
-  `update_type_1B`, frames at `$A500` and `$A800`) looks like it. Trace
-  how `update_type_1B` moves it, and watch one live (Levels lists where
-  each course has them).
+- The Play tab's sound, by someone who knows the C64's: its writes to the
+  chip were compared with the game's, and nobody has listened.
 - Drawing improvements the reader review asked for and still left: the
   flag panel turning round, the road edge drawn both ways for
   `build_row_bend_unused`, a per-leg strip on Levels in place of the long
@@ -32,8 +31,6 @@ splash and wall) and sprite-byte arithmetic.
   the wall and the double bridge were watched live.
 - A joystick in port 1 shares the keyboard's lines: down pulls line PB1,
   which ends the game. Untested.
-- Points for air time and for driving on two wheels (arcade): none found
-  in `jump_sequence` or the tip routines.
 - Banked bends (C64-Wiki): none found; a bend moves only the road's far end (`bend_rows_right`).
 
 ## Questions for the contributor
@@ -46,7 +43,6 @@ splash and wall) and sprite-byte arithmetic.
 
 ## Ideas for follow-ups
 
-- A Play tab: the road drawer (`$289C`) and the perspective table
-  (`$913C`) are small enough to port.
+- A leg picker on the Play tab, to start at any leg of a course.
 - A Levels view that drives along a leg, placing each object at its
   distance.

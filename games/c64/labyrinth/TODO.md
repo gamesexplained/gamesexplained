@@ -33,6 +33,8 @@ For a full-game Silver contribution:
 - Verify the documented encounters, map changes, failure conditions and puzzles. Forced scene captures establish initial imagery rather than reachability.
 - Complete feature verification and take a fresh independent sample after the remaining annotations.
 
+The Graphics tab shows the sprite figures recorded from each scene's saved state with the stick left alone, and the player walking in scene 4. Figures that appear only after an event (a chase, a throw) and the player in the other scenes' poses need runs with those inputs.
+
 Possible follow-ups: a playable word wheel, a complete city map extending the cinema workflow, audible tune players and a browser for the maze’s scene data.
 
 For the first corridor:

@@ -151,3 +151,19 @@ changed as the clip shows. A real exit, room 0's shaft into room 5,
 lowered S by 2. The Discoveries entry replays the freeze from the game's
 own main loop and the KERNAL's behaviour written in JavaScript, since a
 page may not carry the ROM.
+
+## 22 December 2026: the title's colours, shown
+
+air asked whether the Discoveries entry on the title's colours could show
+them. Drawing the title with each of the three bytes changed showed that
+only the first, the background, is on the screen: the title has no
+multicolour cell. The entry had described all three as the title's
+colours. The bytes `$4C $4A $F0` read as an instruction, `JMP $F04A`, and
+`$F04A` is the KERNAL's own LOAD, so the tape's first file was decoded
+with `kit/c16/media.py`: Novaload's LOAD hook is at `$0229` with that
+`JMP` in it, and a loop at `$0166` copies the hook to `$0333`. The game
+then ran in `kit/c16/machine.js` with the KERNAL's ROM, through eight
+deaths and back to the title, which came back on black. Watching the
+title run on also showed that its second pass draws the dots in blue and
+never clears them; three places on the pages and in `facts.md` had it
+rubbing the letters out.

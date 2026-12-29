@@ -35,7 +35,7 @@ Sources:
 | Time limit: "YOU RAN OUT OF TIME BEFORE YOU FOUND HIM." | live | `danger_clock` `$0821` at `$C0`; poked to `$BE`, the screen came 13.1 s later |
 | Win: "CONGRATULATIONS ! JASON IS DEAD.....BUT FOR HOW LONG ?" and a bonus | confirmed | `round_won` `$925E`, run on the kit's processor: 100 points a survivor |
 | Five levels | confirmed | five rounds, one for each counsellor; each round won adds 1 to the strength Jason's blow takes (`$09EF`, `jason_blow_lands` `$BD9D`) |
-| Title music and sampled scream | differs | the introduction plays the scream and no music (intro `$2900`); the theme, tune 0, plays in the game (`play_tune` `$C4D8`); the scream is a 1-bit sample (`play_scream` `$3600`) |
+| A sampled scream over the title, music in the game | confirmed | the introduction plays the scream and no music (intro `$2900`); the theme, tune 0, plays in the game (`play_tune` `$C4D8`); the scream is a 1-bit sample (`play_scream` `$3600`). No source read says the title has music, so the row records what the code does rather than a claim it differs from |
 
 ## Beyond the documentation
 

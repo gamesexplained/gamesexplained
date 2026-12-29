@@ -56,6 +56,14 @@ from reading the code in the snapshot named in `orientation.md`.
   game_irq_bottom at line `$FC` plays the music again and copies the
   sprites' positions and frames to the video chip. game_loop, the main
   program, checks collisions once a frame, when frame_done_flag is set.
+- Animation rates, in passes of game_irq_top (one a frame): animate_slot and
+  step_chase_frame show the next entry of a frame list every fourth pass
+  (anim_delay, chase_delay compared with 3); appear_enemy every third
+  (appear_delay with 2); Jack's walk every fourth step (walk_delay with 3);
+  the robot every fifth step (robot_frame_delay with 4), and it steps only
+  on every other pass before round 10; clear_dance every ten passes;
+  jack_dying every dying_speed passes (4 blinking in the air, 15 on the
+  ground).
 - play_music runs twice a frame, so a tempo of 4 (tempo) is a step every
   two frames.
 - extra_timer, set to 100 at each life and counted down once a frame in

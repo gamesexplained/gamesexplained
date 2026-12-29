@@ -164,3 +164,20 @@ recommended.
 - 17 November 2026: stages five, six and seven started by setting the
   program counter at stage five's start; all three build and play
   (`reference/`).
+
+## Power, by level (checked 2026-12-22)
+
+- Damage waiting, power and food store: level one `$07B9`, `$07BA`,
+  `$07C2`; level two `$07BB`, `$07BC`, `$07C2`; level three `$07BF`,
+  `$07C0`, `$07C5`.
+- Levels one and two store a hit with `lda #n, sta` (bullet 2 at `$9C64`
+  and `$9FA7`, walking into an enemy 6 at `$A016`), so a hit replaces the
+  damage still waiting. Level three adds it (`lda #n, clc, adc, sta` at
+  `$991E` and `$9996`). `test_power.js` runs all three levels'
+  `power_damage` and `power_refill` against the Gameplay page.
+- Level one runs the power jobs when `$EA` is 0, one frame in six; levels
+  two and three every frame (stage five only while not scrolling).
+- The third figure (`place_figure_c` `$8875`): sprite 6 the first shape
+  (outline top), moved 21 lines down by `reuse_sprite6` `$861C` for the
+  second shape; sprite 7 the third (multicolour body). No move when the
+  lower place is at line `$DE` or below.

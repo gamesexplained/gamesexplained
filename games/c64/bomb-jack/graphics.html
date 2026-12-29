@@ -80,6 +80,7 @@ sup.fn + sup.fn::before{content:","}
 .bj-grid figure.unused canvas{border:2px dashed var(--ink-mute)}
 .bj-grid figure.unused figcaption::after{content:" · never shown";font-weight:700}
 .bj-group{margin-top:22px}
+.bj-anim figcaption{line-height:1.35}
 .bj-bg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
 .bj-bg figure{margin:0}
 .bj-bg canvas{width:100%;height:auto;image-rendering:pixelated;background:#000;border-radius:4px}
@@ -100,6 +101,10 @@ sup.fn + sup.fn::before{content:","}
   <h2 class="t">105 sprite frames</h2>
   <p class="lede">The sprite frames sit at <code>$5800-$723F</code>, in the video chip's bank at <code>$4000</code>, so frame <i>n</i> is at <code>$4000</code> + 64 × <i>n</i>, from <code>$60</code> to <code>$C8</code>.</p>
   <p>All are multicolour sprites: each sprite's own colour, plus black and red shared by all of them. During a <a href="gameplay.html#power">P</a> the second shared colour turns yellow, and the frozen faces are drawn that way here. The frames are drawn here in the colours the game gives each one, on the blue of the first round's sky so that the black shows. Frames with a dashed border are in memory, but no instruction or frame table of the game ever shows them: see <a href="discoveries.html#unused-sprites">Discoveries</a>.</p>
+  <h3 class="bj-group">Moving, at the game's speed</h3>
+  <p>The game runs once a frame, fifty times a second, from its raster interrupt (<a href="source.html#162D"><code>game_irq_top</code></a>). Most things change frame every fourth pass (<a href="source.html#2D56"><code>animate_slot</code></a>), taking their frames from a list that may name a frame twice to hold it; the walking robot changes every fifth step it takes, and before round 10 it steps only on every other pass. Each figure below plays its list at that rate.</p>
+  <div class="bj-grid bj-anim" id="bjAnim"></div>
+  <h3 class="bj-group">Every frame</h3>
   <div id="bjSprites"></div>
 </section>
 
@@ -161,6 +166,42 @@ sup.fn + sup.fn::before{content:","}
         C64.drawSpriteMC(C64.canvas(cv, 24, 21), m.subarray(0x4000 + f * 64, 0x4000 + f * 64 + 63), 0, 0, 1, P[col], P[0], P[a === 0x81 ? 7 : 2]);
       }
     }
+    // The animations: each a frame list from memory (ending 0) or the frames named, the passes each entry is shown for,
+    // and the colour the game gives it. One pass is one frame, 1/50 s (game_irq_top).
+    const list = a => { const r = []; while (m[a]) r.push(m[a++]); return r; };
+    const ANIMS = [
+      ['Jack walking right', list(0x37D7), 4, 1, 'walk_frames_right, a frame every 4 steps of 2 pixels'],
+      ['Jack walking left', list(0x37D2), 4, 1, 'walk_frames_left'],
+      ['Jack dancing after a round', list(0x1B2B), 10, 1, 'dance_frames, every 10 passes'],
+      ['Jack hit in the air', list(0x1BE7), 4, 1, 'blink_frames, every 4 passes until he lands'],
+      ['The spirit rising from Jack', list(0x1BDE), 15, 1, 'dying_frames, every 15 passes'],
+      ['Appearing', list(0x37E4), 3, 8, 'appear_frames, every 3rd pass'],
+      ['The robot walking right, rounds 1 to 9', list(0x380D), 10, 15, 'every 5th step: 10 passes before round 10, 5 from it'],
+      ['The robot walking left, rounds 1 to 9', list(0x3808), 10, 15, 'robot_left_frames'],
+      ['The orb', list(0x382E), 4, 1, 'orb_frames'], ['The spotted ball', list(0x3835), 4, 11, 'ball_frames'],
+      ['The bird climbing', list(0x383F), 4, 11, 'bird_frames_up'], ['The bird flying left', list(0x3846), 4, 11, 'bird_frames_left'],
+      ['The bird flying right', list(0x384D), 4, 11, 'bird_frames_right'], ['The snail heading left', list(0x3864), 4, 12, 'snail_frames_left'],
+      ['The snail heading right', list(0x3869), 4, 12, 'snail_frames_right'], ['The television', list(0x385B), 4, 12, 'tv_frames'],
+      ['The flying saucer', list(0x3872), 4, 12, 'ufo_frames'], ['A frozen enemy', list(0x3839), 4, 8, 'frozen_frames'],
+      ['The P', list(0x3854), 4, 7, 'power_ball_frames'], ['The B', list(0x3265), 4, 7, 'b_frames'], ['The E', list(0x326E), 4, 7, 'e_frames']];
+    const anims = ANIMS.map(([name, frames, passes, col, note]) => {
+      const fig = document.createElement('figure'), cv = document.createElement('canvas'), cap = document.createElement('figcaption');
+      cv.setAttribute('role', 'img');
+      cv.setAttribute('aria-label', name + ', frames ' + frames.map(f => '$' + f.toString(16).toUpperCase()).join(' ') + ', each for ' + passes + ' passes');
+      cap.innerHTML = '<b>' + name + '</b><br>' + passes + ' passes a frame, ' + (50 / passes).toFixed(1).replace('.0', '') + ' a second<br><span class="fr"></span>';
+      fig.title = note; fig.appendChild(cv); fig.appendChild(cap); document.getElementById('bjAnim').appendChild(fig);
+      return { frames, passes, col, ctx: C64.canvas(cv, 24, 21), fr: cap.querySelector('.fr'), i: -1, t: 0 };
+    });
+    function step() {
+      for (const a of anims) {
+        if (a.i >= 0 && ++a.t < a.passes) continue;
+        a.t = 0; a.i = (a.i + 1) % a.frames.length; const f = a.frames[a.i];
+        a.ctx.clearRect(0, 0, 24, 21);
+        C64.drawSpriteMC(a.ctx, m.subarray(0x4000 + f * 64, 0x4000 + f * 64 + 63), 0, 0, 1, P[a.col], P[0], P[f >= 0x81 && f <= 0x85 ? 7 : 2]);
+        a.fr.textContent = 'frame $' + f.toString(16).toUpperCase();
+      }
+    }
+    step(); setInterval(step, 20);
     // One character cell: colour RAM bit 3 set means multicolour (pairs of bits: $D021, $D022, $D023, colour & 7),
     // clear means hires in the cell's colour.
     function cell(ctx, cs, code, x, y, colour, bg, c1, c2) {

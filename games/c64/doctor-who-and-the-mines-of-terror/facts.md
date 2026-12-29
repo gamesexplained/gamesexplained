@@ -280,11 +280,21 @@ picture by a frame capture (*live*: `frame.py compare`, 104,448 of
 - **The end** (`$9102`, `$E8` = 2 escape pod, 4 TARDIS): the countdown is
   added to the score (zeroed first if object 0's Y high byte is below 3),
   then a bonus of 1024 doubled once for each of the CRYSTAL, the TIRU
-  plans (the CAPSULE, `$3E`) and Splinx held or pocketed, once for the
+  plans (the CAPSULE, `$3E`) and Splinx in his hands, once for the
   TARDIS, and once if heatonite production was halted (`$4F` with a
   qualifying object, or `$51`). The rating: below 4100 VERY DISPLEASED,
   below 20000 DISPLEASED, below 40000 PLEASED, else VERY PLEASED. F1 plays
   again (`$9282`).
+- **Splinx at the end.** Splinx cannot be pocketed (`$A58C`), and the
+  TARDIS wants empty hands (`use_empty_hands`, `$BD1B`). `departure_sequence`
+  puts Splinx in the Doctor's hands itself when Splinx is on the same level
+  and under 64 pixels away (`$FDA5`-`$FDC0`). A pod counts Splinx only if held.
+- **The landing TARDIS also ends the game** (*live*). F5 with empty hands and
+  the Doctor's middle in its block column leaves in it, until he crosses x
+  `$0800` and it is removed (`$BADD`). `doctor_walk_targets` has a place to
+  stand for it, (`$0373`, `$0120`). It is the only exit below y `$0300`, so
+  the zeroed countdown can only apply there. Both are written for this exit
+  alone, so it was planned; the BBC Micro box's papers do not mention it.
 - **Saving** (`$94FF`): F1 cassette, F3 disc, F5 back. It copies zero page,
   the object tables and the status rows into `$7800`-`$7D7F`, sets `$7800`
   to `$FF` and saves that block as "DRWHO"; the start-up restores it when
@@ -350,11 +360,18 @@ See `features.md`, Open questions, which the About tab shows.
 | Restart point moved to the crystal room, a life lost | the room on screen matches the Maps tab, railing gap included |
 | CIRCUITs `$44` and `$45` put at x `$0208` and `$0228`, y `$0390` | slots read S T O P T; `$4F` = `$FF`; `$42`/`$43` put back: `$4F` = 0 |
 | Restart beside the madrag | head and body drawn above the legs, as on Gameplay |
+| Play start, right, then F5 at the landing TARDIS (VICE 4.0.0, original disk, 28 December 2026) | `$E8` = 4 at frame 303 after `$484D`; the ending plays, WITH SPLINX, VERY DISPLEASED, score 4096 |
+| The same with Splinx moved about 70 pixels away | the ending leaves out WITH SPLINX, score 2048 |
+| F5 there at Doctor x 877, 881, 885-907, 917, 937 | leaves only at 885-907 |
 | Title screen, after N | SID voice 2 plays the title tune; stops when space is pressed |
 
 ## Checks behind the pages
 
 How the pages' widgets, pictures and sounds were checked against the game, and which emulator showed what the pages describe. The pages themselves say only what the reader is looking at.
+
+### discoveries.html
+
+- The exit by the landing TARDIS was played in VICE 4.0.0 from the original disk; the places F5 works, the messages and both scores are the ones seen there.
 
 ### graphics.html
 

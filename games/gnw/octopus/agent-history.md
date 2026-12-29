@@ -40,3 +40,9 @@ agent's benefit. This is the only file that narrates; `facts.md` and
   The 1982 review's "24-hour clock" is wrong. Two photographs came from
   Wikimedia Commons under CC BY-SA; a patent drawing found there shows
   the two-screen case and was left out.
+
+## 29 December 2026: the Sound tab
+
+The sound section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.

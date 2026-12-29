@@ -1,6 +1,6 @@
 ---
 name: 70-minisite
-description: Build the game's minisite. The Overview (index.html), the game, its makers and its reception, compiled from sources it links and linked into the other tabs; the "How it works" page (how-it-works.html) from symbols.json, facts.md and the reference images; the Discoveries tab of secrets, quirks and bugs; the listing behind the Source code tab; the Levels or Maps tab for a game with more than one level; the Graphics tab for a game with things that move; an optional Play tab. Interactivity first and the best of it high on the page, evidence beside every claim, copy written last under the house style.
+description: Build the game's minisite. The Overview (index.html), the game, its makers and its reception, compiled from sources it links and linked into the other tabs; the "How it works" page (how-it-works.html) from symbols.json, facts.md and the reference images; the Discoveries tab of secrets, quirks and bugs; the listing behind the Source code tab; the Levels or Maps tab for a game with more than one level; the Graphics tab for a game with things that move; the Sound tab for a game that makes a sound; an optional Play tab. Interactivity first and the best of it high on the page, evidence beside every claim, copy written last under the house style.
 ---
 
 # The minisite
@@ -13,6 +13,10 @@ start from what the analysis found ("Plan the explanation"), and the
 finished site goes on to a reader who wrote none of it
 (`kit/skills/core/75-review`).
 
+Before you plan the pages, read the `style.md` in the folder that
+`kit/style.md` gives for your model, because a guide can cover the plan
+and the demonstrations as well as the copy.
+
 Every game is a small site with the same tabs in the same order:
 **Overview** (`index.html`, authored, what surrounds the game: its
 backstory, its makers and its reception, from sources it links:
@@ -23,7 +27,8 @@ authored, the secrets, quirks and bugs), **Levels** or **Maps**
 (`levels.html`, authored, for every game with more than one level, map,
 room, stage or screen; "Maps or levels", below, names it), **Graphics**
 (`graphics.html`, authored, for every game with things that move;
-"Graphics", below), **Source code** (`source.html`, generated from `listing.json`), **About** (generated from `game.json`, the open questions in `features.md`, and git).
+"Graphics", below), **Sound** (`sound.html`, authored, for every game that
+makes a sound; "The sound", below), **Source code** (`source.html`, generated from `listing.json`), **About** (generated from `game.json`, the open questions in `features.md`, and git).
 `kit/scripts/build.py` assembles them; you write the authored ones.
 `facts.md`, `cheats.md` and `orientation.md` stay in the repository and
 no tab shows them, so what a reader should see from them goes on an
@@ -208,8 +213,8 @@ points below are what a demonstration needs, not a recipe.
 
 Not every game has every section below, and they are in no order: each
 page chooses its own ("The order", below). What the game is, who made it
-and how it was received open the Overview (`overview.md`), not this page. The sound is the exception: a game with music gets its player,
-at every tier above Bronze.
+and how it was received open the Overview (`overview.md`), and its music and
+sound effects have a tab of their own ("The sound", below), not this page.
 It is a starting set, not a form: the page is open to any structure that
 works for this game, any number of sections at any depth. The agent
 develops what is interesting and cuts what does not serve the explanation
@@ -246,41 +251,9 @@ in `kit/style.md`.
 - **Enemy movement and AI.** The actual decision rule, steppable.
 - **Progression and difficulty.** The tables, as tables, and what they
    do to play.
-- **The sound.** The player for the stored tunes and effects, tied to
-   the bytes that produce each note ("The sound", below).
 - **Secrets, quirks and bugs.** These have a tab of their own,
    Discoveries (below). A section here whose mechanic leads to one links
    to it.
-
-### The sound
-
-- **Give every tune the game stores a button**, unused ones too. A run
-  that names the music driver and leaves the player to `TODO.md` has not
-  built the page.
-- **A tune the loader plays** while the game loads gets its button here
-  too, played from the bytes `media.json` found on the tape or disk
-  (`12-media`), with its driver and data embedded in the page, since no
-  listing holds them.
-- **The game's own music drives the site's model of the sound chip**: its
-  driver ported, or run on the kit's processor, on the page or ahead of
-  time into a recording of what it wrote to the chip, which a test beside
-  the page makes again from the listing. The driver run on the kit's
-  processor counts as a port, its code and tables embedded in the page as
-  data like any widget's. Music the machine's own ROM plays for the game,
-  from a queue the game fills, is recorded at the chip in the emulator.
-  The platform's steps skill names the model and how its pages drive it
-  (`kit/skills/<platform>/steps`, "sound").
-- **The caption says what the reader hears**: the game's own tune, from
-  its own driver. How it was checked against the game goes in the test's
-  header and `facts.md`.
-- **Say beside a sound below about 100 Hz that laptop and phone speakers
-  barely play it**, since a reader who hears nothing reports it missing.
-  Before believing such a report, render the writes through the model in
-  node and measure the output.
-- **Say what is unusual about the game's sound**, such as two drivers or
-  a tune timed apart from the frame, and leave out what nearly every game
-  does, such as one driver for all its music: a reader learns nothing
-  from it.
 
 ## The order
 
@@ -295,24 +268,25 @@ The reader arrives from the Overview knowing what the game is, so the
 page opens on the best thing it has. In the outline, choose
 the one or two things a reader would most regret missing; once the
 widgets work, check that they deliver that promise. They are often
-things that move or make a sound:
-a tune player, a map to scrub through, a replay of the game playing.
-Sound effects are among them: their player goes straight after the
-music's, not at the foot of the page, where few readers reach it
-(games/c64/speedball, games/c64/power-drift). Move each into the two or
+things that move: a map to scrub through, a replay of the game playing.
+Move each into the two or
 three sections after the opening, as far as the sections it relies on
 allow, and read the moved section again for anything it now mentions
 before the page has explained it. No other
 section has a fixed place, not even the rebuilt frame: it is a natural
 first look inside, the establishing shot, but a page whose best thing is
-its music or its maps can put that first instead.
+its maps can put that first instead.
 
 ## Building it
 
 - Each page is one self-contained file. Inline CSS and JavaScript; no
   build step; external resources only for fonts. It must open from disk,
   all but the widgets built on the site's shared scripts, which say so
-  when the script is missing. Test for a script with
+  when the script is missing. Text that stands in a widget's place until
+  its script fills it goes in `<span class="load-late">`, which stays
+  unseen until a script or the listing fails to load, so it never
+  flashes, and tells the reader that this part has not loaded. Test for a
+  script with
   `typeof Name === 'undefined'`, never `window.Name`: a script's
   top-level `const`, `let` or `class` is no property of `window`, so the
   widget says its script is missing when it is loaded.
@@ -328,6 +302,9 @@ its music or its maps can put that first instead.
   served as in "Check it in a browser" below. A widget the next game could use as it is belongs
   there, not in the page. One that grew inside a page moves there with a
   test that the page still gives the same result.
+- A message that a page's data or scripts could not load starts `hidden`,
+  and the script shows it only on failure: one that is visible until the
+  data arrives flashes up on every visit.
 - A page draws from the listing through its machine library's loader,
   such as `C64.load('listing.json')`, or `parts/<id>/listing.json` for a part,
   fetches the whole listing, one download the browser caches for every
@@ -383,7 +360,7 @@ its music or its maps can put that first instead.
   players, table explorers.
 - Keep every section a top-level `<section>` with the template's label
   line (`<p class="fig">01 · label</p>`) and an `<h2>` heading, on the
-  Discoveries, Play, `levels.html` and `graphics.html` pages too. The build lists each
+  Discoveries, Play, `levels.html`, `graphics.html` and `sound.html` pages too. The build lists each
   page's sections in its left margin by their headings (any further
   `<h2>` gets an entry of its own, and so does a section or heading the
   page's script adds), so the headings are what a reader scans to choose
@@ -524,94 +501,8 @@ test the port against the game itself before it goes on the page.
 
 ## Copy
 
-Write the copy **last**, under `kit/style.md`, from the outline and the
-working demonstrations. It takes three steps: a draft, the lint, and one
-edit. An agent reads a rule list once and drifts back to its own voice
-while it drafts, so the lint and the edit are where the house style
-lands.
-
-**Draft** each page for its reader from the start. Each section answers
-the question the outline gave it with the finding, its consequence
-during play and the example, so the depth is written in rather than
-added later (`kit/style.md`, "Depth and clarity"). Write to the sentence
-rules (`kit/style.md`, "Sentences"). Check any claim the outline did not
-have before keeping it. Then commit the pages, so that `git diff` puts
-each sentence the edit changes beside the one it replaced.
-
-**Lint** the pages:
-
-```
-python3 kit/scripts/copy_lint.py games/<platform>/<slug>
-```
-
-It prints each sentence that breaks a rule a pattern can catch: a dash
-joining two clauses, a sentence that announces the next one, an
-instruction to the reader, "it's not X, it's Y", "no X" or "nothing"
-in place of a thing ("nothing reads it", "found by no player"), a hype
-word, and "pay" for points ("a star pays 500"). Fix each line it
-prints, or keep it for a reason you can state. It skips the game's own
-words in a
-`<blockquote>` or `<q>`, in quotation marks or in capitals; mark any
-other quotation with `data-copy-lint="off"`. It cannot see the strings a
-widget writes from script, so the edit reads those. Run it again after
-the edit.
-
-**Edit** each authored page once, paragraph by paragraph, for what a
-pattern cannot catch. The Source tab stays as it is, since its reader
-came for the code.
-
-1. Give every paragraph its purpose, in a line written to yourself
-   (`kit/style.md`, "Paragraphs"). First check that purpose against the
-   page's subtitle and the section's heading, and move the paragraph to
-   the tab or section it serves if it serves another. Then read each
-   sentence against it. Move or cut any sentence that serves another
-   point, however interesting; split a paragraph whose purpose needs an
-   "and"; put the point first or last; reorder sentences until each
-   opens with something the last one gave the reader; and replace any
-   "it" that could mean more than one thing. Do this first, before
-   polishing sentences that are about to move.
-2. Read each heading where it stands, then alone, as the section list
-   shows it, and rewrite any that is an inventory of the section or a
-   telegram that needs the section to make sense (`kit/style.md`,
-   "Section headings"). Never write a tautology ("Every character is a
-   character").
-3. Collapse triplets written for rhythm into a plain list or two
-   sentences. Three genuine items are fine; three arranged for a
-   drumbeat are not.
-4. Read each sentence for compression, which a pattern cannot catch
-   (`kit/style.md`, "Sentences"). Length is not the test: rewrite the
-   sentence a reader would have to read twice, long or short. Keep the
-   code, the addresses and the numbers, which are the evidence.
-5. Read the standfirst, the captions, the table cells and the text the
-   widgets write. They are copy too, and follow `kit/style.md` like the
-   rest.
-6. Check the diff sentence by sentence against the draft. Every fact the
-   draft gave (a number, a name, an address, a condition, a cause) is
-   still on the page, and every explanation added is true. Put back what
-   was lost, and check what was added against `facts.md` and the
-   platform reference.
-
-Before/after, from real drafts:
-
-- "Using the font for graphics is a classic C64 move — it costs almost no
-  memory and the hardware draws it for free."
-  → "Using the font for graphics costs almost no memory, and the hardware
-  draws it for free."
-- "Not a screenshot — a reconstruction."
-  → "A reconstruction, not a screenshot."
-- "That's the whole renderer — there is no interpolation, no sprite
-  multiplexing, no in-between frames."
-  → "That's the whole renderer. There is no interpolation, no sprite
-  multiplexing and no in-between frames."
-- "Listen to the last note: it's held twice as long as the rest."
-  → "The last note is held twice as long as the rest."
-- A story paragraph doing four jobs: the plot, where it is set, who else is
-  there, and why one enemy looks the way it does (a licensing detail placed
-  in the middle of the plot).
-  → Two paragraphs. The first is the plot, each sentence the cause of the
-  next: what was stolen, why the villain needs the place, what the hero is
-  sent to do. The second is who else is there, ending on that enemy and
-  why it looks the way it does.
+Write the copy **last**, by the steps in `copy.md` in the folder that
+`kit/style.md` gives for your model.
 
 Set `copy` in `game.json` as `kit/style.md`, "Declare provenance", says.
 An unattended run ends at `agent-draft` and at Silver.
@@ -664,7 +555,7 @@ and gets no section on any page: its paragraph stays in
 crackers or a name in the loading picture, told as the secret and not
 as a tour of the loader. The loading picture and the loading tune are
 not the loader's workings and are always shown: the picture on the
-Graphics tab and the tune with "The sound".
+Graphics tab and the tune on the Sound tab.
 
 When the run found none, leave the tab out and say so in
 `agent-history.md`.
@@ -677,14 +568,15 @@ puzzle game's boards, the bonus stages between levels. Draw every one
 of them as a picture from the extracted bytes, with the per-level
 parameter tables beside them, and reuse the How it works page's
 renderers. A scrolling level is drawn whole, or scrolled at the game's
-speed. A level drawn whole sits in a box that scrolls sideways
-(`overflow-x: auto`), and `site/lib/site.js` puts an arrow at each edge
-of it with more to see, because phones and Macs hide the scroll bar. A
-box the page moves with a slider or a drag of its own carries
-`data-own-scroll` and gets no arrows; a wide picture on another tab gets
-them from the class `hscroll`. The How it works page keeps the format,
-shown on one level, and links here for the rest, so the levels are never
-a run of sections on that page.
+speed. A level drawn whole sits in a box that scrolls (`overflow: auto`,
+with a `max-height` for a tall one), and `site/lib/site.js` puts an arrow
+at each edge of it with more to see, because phones and Macs hide the
+scroll bar. A box the page moves with a slider or a drag of its own
+carries `data-own-scroll` and gets no arrows. On another tab a picture
+that scrolls up and down gets them too, and one that scrolls only
+sideways gets them from the class `hscroll`. The How it works page keeps
+the format, shown on one level, and links here for the rest, so the
+levels are never a run of sections on that page.
 
 Leave the tab out only when every level is the same screen (one arena,
 or one board whose contents a table changes), and say why in
@@ -737,6 +629,45 @@ is what the tab is about, such as Fighters or Ships. The file is
 `graphics.html` whatever the tab is called. Leave the tab out only when
 nothing drawn moves (a text adventure, a board of fixed squares) and
 the game has no loading picture, and say why in `agent-history.md`.
+
+## The sound
+
+A game that makes a sound gets this tab, `sound.html`, at every tier above
+Bronze, so that a reader finds the music in the same place on every game.
+A section for the tunes comes first, then one for the sound effects, then
+one for a tune the loader plays. A short tab is fine: one player and a
+paragraph is enough for a game with one tune. An older game whose sound
+already has a tab of its own under another name, such as `music.html`,
+keeps it, because links to it are passed around. Leave the tab out only
+when the game is silent, and say so in `agent-history.md`.
+
+- **Give every tune the game stores a button**, unused ones too. A run
+  that names the music driver and leaves the player to `TODO.md` has not
+  built the page.
+- **A tune the loader plays** while the game loads gets its button here
+  too, played from the bytes `media.json` found on the tape or disk
+  (`12-media`), with its driver and data embedded in the page, since no
+  listing holds them.
+- **The game's own music drives the site's model of the sound chip**: its
+  driver ported, or run on the kit's processor, on the page or ahead of
+  time into a recording of what it wrote to the chip, which a test beside
+  the page makes again from the listing. The driver run on the kit's
+  processor counts as a port, its code and tables embedded in the page as
+  data like any widget's. Music the machine's own ROM plays for the game,
+  from a queue the game fills, is recorded at the chip in the emulator.
+  The platform's steps skill names the model and how its pages drive it
+  (`kit/skills/<platform>/steps`, "sound").
+- **The caption says what the reader hears**: the game's own tune, from
+  its own driver. How it was checked against the game goes in the test's
+  header and `facts.md`.
+- **Say beside a sound below about 100 Hz that laptop and phone speakers
+  barely play it**, since a reader who hears nothing reports it missing.
+  Before believing such a report, render the writes through the model in
+  node and measure the output.
+- **Say what is unusual about the game's sound**, such as two drivers or
+  a tune timed apart from the frame, and leave out what nearly every game
+  does, such as one driver for all its music: a reader learns nothing
+  from it.
 
 ## Play
 
@@ -889,7 +820,9 @@ widget exercised, its best thing high on the page; `discoveries.html`
 with every secret, quirk and bug; `levels.html` with
 every level, map or room drawn, or the line in `agent-history.md` saying
 why the game has none; `graphics.html` with every shape the moving
-things are drawn with, or the line saying why it has none; `listing.json` built and passing
+things are drawn with, or the line saying why it has none; `sound.html`
+with a player for every tune and effect, or the line saying the game is
+silent; `listing.json` built and passing
 `check_listing.py`; `game.json` with `copy` set; `build.py` producing the
 minisite without errors; browser checks asserting the widgets' promised
 results; the leads list, each lead with its outcome, for `75-review`
