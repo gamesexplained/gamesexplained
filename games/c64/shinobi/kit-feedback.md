@@ -7,7 +7,7 @@ time, operating system and tool versions.
 
 ## Skill text that changed what I did
 
-- `kit/skills/core/15-parts`: "a folder, snapshot and route for each part": the engine and each mission file got a part of its own, each snapshot taken in play of that mission, so the mission listings hold real mission bytes.
+- `kit/skills/core/15-parts`: "The game's own loader puts the part in memory. Never assemble an image from the disk's files": the engine and each mission file got a part of its own, each snapshot taken in play of that mission, so the mission listings hold real mission bytes.
 - `kit/skills/core/75-review`: "Fix each weakness that holds, check any claim a repair adds against the code or a live run": the pause claim and the PRACTICE OR DEMO claim were re-read in the code before the pages changed.
 
 ## What was changed in the kit
