@@ -50,14 +50,14 @@ table.d td.n{font-family:var(--fm);font-size:13px;text-align:right}
 <header class="hero">
   <p class="eyebrow">Commodore 64 · 1987 · Ocean</p>
   <h1>Wizball</h1>
-  <p class="sub">Martin Galway wrote nine tunes for Wizball and a tenth that the game does not have. The player here has all ten, and shows what each of the three voices is reading as it plays.</p>
+  <p class="sub">Martin Galway wrote nine tunes for Wizball and a tenth that the game does not have. The first player here has all ten, and the second has the sound effects, each on a button of its own.</p>
 </header>
 <main class="wrap">
 
 <section id="sound">
   <p class="fig">01 · The sound</p>
   <h2 class="t">Music: Martin Galway's tunes, from the stored bytes</h2>
-  <p class="lede">Nine tunes and 26 sound effects share the SID's three voices. A music mode (<code>music_voices</code>) says which voices the music has: none, voice 3 only, or all three; the effects get the rest.</p>
+  <p class="lede">Nine tunes and the <a href="#effects">sound effects</a> share the SID's three voices. A music mode (<code>music_voices</code>) says which voices the music has: none, voice 3 only, or all three; the effects get the rest.</p>
   <div class="plate"><div id="music"></div>
   <p class="cap">A port of the driver (<code>$45BD</code>-<code>$5524</code>, with the two routines in the tune data that command <code>$D6</code> calls and the clock at <code>$B8F3</code>), started as the game starts each tune, playing through the site's model of the SID.</p>
   <p class="cap">Eight of the nine tunes put a voice, or all three, through the SID's filter at full resonance, and a four-step filter program sweeps its cutoff every tick (<code>update_filter_sweep</code>). Only Colour completed leaves it off. The title selects low-, band- and high-pass together, the others low-pass alone (<code>start_tune</code>). The Filter switch plays each tune three ways, and changes it while it plays. <b>Off</b> leaves the filter out. <b>6581</b> is the original C64's chip, on the cutoff curve the reSID emulator (version 0.16) measured from one such chip. That curve is nearly flat low down: every setting up to 500 of 2047 lands between 220 and 400 Hz, so Police alarm's sweep, from 200 to 550, moves the cutoff only from about 240 to 500 Hz. <b>8580</b>, the chip of later C64s, is close to a straight line, and takes the same sweep from about 1,240 to 3,540 Hz. Real 6581s differ from one another in where each setting puts the cutoff, and they distort, which this model does not (<code>site/lib/sid.js</code>).</p></div>
@@ -68,6 +68,18 @@ table.d td.n{font-family:var(--fm);font-size:13px;text-align:right}
   <p>Leave K out and the source assembles to the game's music data byte for byte: the note tables, the tune table and the tune data from <code>$5525</code> to <code>$6387</code> (all but the two short machine-code routines at <code>$5AFF</code> and <code>$5F2E</code>, which were not compared). The music ends one byte before the game's own code, which starts at <code>$6389</code>. K needs 84 bytes: a 7-byte record in the tune table and a 77-byte track. Its first command calls <code>CfS0</code> (<code>$59F7</code>), a short track fragment that sets the voice's instrument and filter. The game-over tune and the first bonus-stage tune call it too, so it is still in the game.</p>
   <p class="cap">Tune K is Martin Galway's, from his source published under the GPL 3.0; the player assembles it from that source for the layout above and keeps it at <code>$6400</code>, outside the game's memory map.</p>
   <p>The band <code>$B90C</code> runs the sound once a frame in every display list, and three more bands (<code>$B903</code>, <code>$B8FC</code>, <code>$B8F3</code>) run the music again when its speed says two or four ticks a frame.</p>
+</section>
+
+<section id="effects">
+  <p class="fig">02 · The sound effects</p>
+  <h2 class="t">Sound: every effect in the game, one at a time</h2>
+  <p class="lede">The sound effects have a small player of their own in the game, separate from the music driver. Each one is a record of 24 bytes that says which voice to use, what waveform to play, how long to hold it, and how fast its pitch slides up and down.</p>
+  <div class="plate"><div id="effects-player"></div>
+  <p class="cap">The game's effect player (<code>start_sound_effect</code> and <code>sfx_update_voice</code>) rewritten in JavaScript and checked against the original. The shots play at the firing volume the game starts with, 10 out of 15. Each button plays one record alone until its time runs out. In play, the next effect often cuts it short. Three buttons play what the game builds from its records: <b>Police siren</b> swaps between its two halves every 60 frames, <b>Wizball explodes</b> plays three records together, one on each voice, for the four seconds the explosion lasts, and <b>Background hum</b> starts a new hum each time the last one runs out. Five records (the hum, the lab blip, Level completed and two parts of the explosion) also bend their sound with the pitch of another voice, so in the game they change with whatever that voice is doing.</p></div>
+  <p>Two effects that want the same voice compete for it. Each record has a priority from 0 to 120, and while an effect is in the first of its two hold times, a new one can take its voice only with a priority number that is the same or lower. The extra life, the tube and the explosion have 0, so they always get through. The hum has 120, and gives way to everything. The shot has 14, which loses to every other effect except the hum, so it has a second record for another voice: with the music off, shots take voices 1 and 3 in turn, and a shot that finds voice 1 taken tries voice 3.</p>
+  <p>The hum is the only effect that is different every time. Before each one, the game writes six random numbers over the record's pitch, its slide and the length of the slide (<code>sfx_24_random_base</code>).</p>
+  <h3>A sound effect the game skips</h3>
+  <p>The game's list of effects has 26 entries, but entries 10 and 11 both point at the fast half of the police siren. The record that sits where effect 10 belongs, between 9 and 11, is never played (<code>sfx_record_unused_3d4f</code>). Only the finale after level 8, which picks its sounds at random, can ask for effect 10, and it gets the siren. <b>Never played</b> in the player above plays the skipped record: eight seconds of noise. It is nearly the same as the noise in the Wizball's explosion, with the same pitch and slide, and differs only in its length, its priority and how fast it fades.</p>
 </section>
 
 </main>
@@ -95,7 +107,7 @@ const WIZ_MUSIC = {"source":"entry.vsf: Wizball (Ocean, 1987), the game in memor
                   test_music_playing, test_music_voice3
      $5AFF, $5F2E the two routines in the tune data that command $D6 calls
      $B8F3-$B94D  the clock: the band routines that run the music once to four times a frame
-   Not ported: the sound effects ($4553, $B960). With music on one voice (mode 1) or none (mode
+   Not here: the sound effects ($4553, $B960), which the block wiz-effects below ports. With music on one voice (mode 1) or none (mode
    0) the effect player owns the other voices; the port plays it with no effect running, which
    writes 0 to those voices' seven registers every frame.
 
@@ -737,7 +749,7 @@ function mountMusic(root) {
     driver: createDriver, data: WIZ_MUSIC, tunes: NAMES,
     filter: '6581', gain: 0.5,                     // the tunes' filter; 0.5 keeps its resonance from clipping
     rows: [
-      { k: 'Plays', f: (v) => v.on ? (v.active ? 'music' : 'music, track ended') : 'sound effects (none here)' },
+      { k: 'Plays', f: (v) => v.on ? (v.active ? 'music' : 'music, track ended') : 'sound effects (in the player below)' },
       { k: 'Track', f: (v) => v.on && v.track != null ? hex(v.track, 4) : '-' },
       { k: 'Read', f: (v) => v.read ? hex(v.read.addr, 4) + ': ' + bytes(Array.from(v.read.bytes)) : null },
       { in: true, f: (v) => v.read ? (v.read.rest ? 'rest' : noteName(v.read.note)) + ', ' + v.read.ticks + ' ticks' : null },
@@ -750,4 +762,146 @@ function mountMusic(root) {
 mountMusic(document.getElementById('music'));
 })();
 
+</script>
+<script>
+/* wiz-effects */
+// Wizball's sound effects: the game's effect player ported from its 6502 code (start_sound_effect
+// $4553, sfx_update_voice $B960), and the three routines that ask for more than one effect. Held
+// to the game's own code, write by write, by test_effects.js. This is not the music's driver.
+const WIZ_EFFECTS = {
+  // the 26 records of 24 bytes from $3C5F, in memory order: voice, priority, two gate-on times,
+  // control, attack/decay, start flag, frequency and step (lo, hi), frames up and down, pulse
+  // width and step (lo, hi), frames up and down, sweep state (4), sustain/release
+  records: [
+    '010e1a002000000096ff05010000000000010100000000f0',
+    '030c1e46200c0000000041010a000f000000010000000000',
+    '010d0a00200c0000000038010a78010000640a0000000000',
+    '01009664400d0000050100016400025000640a0000000000',
+    '020b1414200d00006400ff14140000140014140000000000',
+    '010b1e00100d00005a000f040a00000a01640a0000000000',
+    '010d05144009000a050020640a00010000640a0000000000',
+    '0304ffff140f000000400000010000000001010000000000',
+    '010c1414100b000000002d0a0a14001e000a0a0000000000',
+    '020b1e00400d0086030000040a00001e000f0f0000000000',
+    '020ac8c8800d0000001e38000100001e000f0f0000000000',
+    '020affff100d00001e0004070700013c000f0f0000000000',
+    '020affff100d00001e8000383800013c000f0f0000000000',
+    '020a9600800d0000020200010000013c000f0f0000000000',
+    '020a6400100f00002800020a0f00013c000f0f0000000000',
+    '02093c01200d00006400ff08030000140014140000000000',
+    '030e1a002000000096ff05010000000000010100000000f0',
+    '02006464400f0000960021050a00025000640a0000000000',
+    '030a4600200c000000172d020a00025000640a0000000000',
+    '030a4600200c0000002e5a020a00025000640a0000000000',
+    '020a4600800c0000002e01050400025000640a0000000000',
+    '0200ffff800c0000001e38000100001e000f0f0000000000',
+    '0100ffff140c000000320c070500013c000f0f0000000000',
+    '0300ffff220c000000640001640000140014140000000000',
+    '0278ffff1400000000000000000001000000000000000020',
+    '01042f00140b000096ff0501000000000001010000000000'
+  ],
+  volume: 10,               // firing_volume $BA81 as the game starts: the shots' sustain level
+  // what the game's random routine $7533 gave the hum, request by request, in the test's run
+  random: [204, 41, 36, 230, 160, 92, 38, 102, 236, 165, 189, 121, 119, 197, 217, 59, 16, 135, 65, 188, 15, 24,
+    44, 4, 82, 163, 227, 55, 164, 216, 173, 213, 57, 119, 139, 92, 199, 117, 168, 34, 193, 11],
+  // each button: the records it starts, or the routine of the game that starts them
+  buttons: [
+    ['Shot', 0], ['Shot, voice 3', 16], ['Alien fires', 6], ['Alien destroyed', 5], ['Pearl left behind', 2],
+    ['Icon lights up', 9], ['Icon taken', 8], ['Smart bomb', 13], ['Colour sphere shot', 1], ['Extra life', 17],
+    ['Wizball shield ending', 18], ['Cat shield ending', 19], ['Cat hit', 4], ['Cat lost', 15],
+    ['Wave cleared', 20], ['Into a tube', 3],
+    ['Police siren', 'siren'], ['Siren, fast half', 11], ['Siren, slow half', 12], ['Police ship destroyed', 14],
+    ['Wizball explodes', 'explosion'], ['Explosion, voice 1', 22], ['Explosion, voice 2', 21], ['Explosion, voice 3', 23],
+    ['Level completed', 7], ['Background hum', 'hum'], ['Wiz-lab blip', 25], ['Never played', 10],
+  ],
+};
+function createEffects(D) {
+  const recs = D.records.map((h) => Uint8Array.from(h.match(/../g), (b) => parseInt(b, 16)));
+  recs[0][23] = recs[16][23] = D.volume << 4;               // adjust_firing_volume $BA82
+  const sid = new Uint8Array(25), slots = [0, 1, 2].map(() => new Uint8Array(24));
+  let writes = [], what = null, frame = 0, on = false, asked = 0, count = 0, tone = 0, clock = 0;
+  const names = [null, null, null];                         // the record each voice took last
+  const W = (r, v) => { sid[r] = v; writes.push(r, v); };
+
+  // $4553 start_sound_effect: a voice that is still in its first gate time gives way only to a
+  // priority number as low as its own or lower
+  function start(n) {
+    const rec = recs[n], x = rec[0] - 1, s = slots[x];
+    if (n === 24) for (let i = 6; i > 0; i--) rec[6 + i] = D.random[asked++ % D.random.length];
+    if (s[2] && rec[1] > s[1]) return;
+    s.set(rec); names[x] = n;
+  }
+  // $B960: a value sweeps up for s[up] frames, then down for s[up + 1], and round again. lo is
+  // its low byte, its step two bytes on; dir its direction, with the frames left after it
+  function sweep(s, lo, up, dir) {
+    if (!s[dir + 1]) { s[dir] ^= 1; s[dir + 1] = s[dir] ? s[up] : s[up + 1]; }
+    s[dir + 1]--;                                           // 0 wraps: 256 frames
+    const v = s[lo] | s[lo + 1] << 8, step = s[lo + 2] | s[lo + 3] << 8, to = s[dir] ? v + step : v - step;
+    s[lo] = to & 0xFF; s[lo + 1] = to >> 8 & 0xFF;
+  }
+  function update(x) {
+    const s = slots[x], r = 7 * x;
+    if (!s[6]) { s[6] = 1; W(r + 4, 0); }
+    sweep(s, 7, 11, 19); sweep(s, 13, 17, 21);
+    W(r + 5, s[5]); W(r + 6, s[23]); W(r, s[7]); W(r + 1, s[8]); W(r + 2, s[13]); W(r + 3, s[14]);
+    if (s[2]) { s[2]--; W(r + 4, s[4] | 1); }
+    else if (s[3]) { s[3]--; W(r + 4, s[4] | 1); }
+    else W(r + 4, 0);
+  }
+  function silence() {                                      // $BAAD silence_sid
+    for (let r = 22; r >= 0; r--) W(r, 0);
+    for (const s of slots) s[2] = s[3] = 0;
+    on = false;
+  }
+  function request() {                                      // what the game asks for in this frame
+    if (what === 'siren') {                                 // $A974 sound_police_siren
+      if (++clock === 60) { clock = 0; tone ^= 7; start(tone); }
+    } else if (what === 'hum') {                            // $7DF7, in update_wizball
+      if (!slots[1][2] || !(count = count + 1 & 0xFF)) start(24);
+    } else if (!frame) {
+      if (what === 'explosion') { start(21); start(22); start(23); }   // $7DC6
+      else start(what);
+    }
+  }
+  const LAST = { siren: 360, explosion: 200, hum: 1020 };   // frames; the rest end by themselves
+  return {
+    sid,
+    get writes() { return writes; },
+    init(t) {
+      what = D.buttons[t][1]; frame = asked = count = 0; tone = 11; clock = 59; on = true;
+      writes = []; sid.fill(0); names.fill(null);
+      for (const s of slots) s.fill(0);
+    },
+    play() {
+      writes = [];
+      if (!on) return;
+      if (frame === LAST[what]) { silence(); return; }
+      request(); frame++;
+      W(24, 15);                                            // $B916, with no music playing
+      update(2); update(1); update(0);                      // $B94E
+      if (!LAST[what] && slots.every((s) => !s[2] && !s[3]) && !((sid[4] | sid[11] | sid[18]) & 1)) on = false;
+    },
+    stop() { writes = []; silence(); },
+    playing() { return on; },
+    voice(x) {
+      const s = slots[x];
+      return { effect: names[x], priority: s[1], left: s[2] + s[3] };
+    },
+  };
+}
+// end of wiz-effects
+(function () {
+  const root = document.getElementById('effects-player');
+  if (!globalThis.C64Sid) { root.textContent = 'The player needs the site\u2019s shared sound script, ../../lib/sid.js: open this page from the built site.'; return; }
+  const idle = (v) => v.effect == null || !v.left;
+  C64Sid.mount(root, {
+    message: 'Choose an effect to start.', noise: true,
+    driver: createEffects, data: WIZ_EFFECTS, tunes: WIZ_EFFECTS.buttons.map((b) => b[0]),
+    rows: [
+      { k: 'Effect', f: (v) => idle(v) ? '-' : v.effect === 10 ? 'unused record' : String(v.effect) },
+      { k: 'Priority', f: (v) => idle(v) ? '-' : String(v.priority) },
+      { k: 'Frames left', f: (v) => idle(v) ? '-' : String(v.left) },
+    ],
+  });
+})();
 </script>
