@@ -33,6 +33,7 @@ jobs:
           fi
 
       - uses: actions/checkout@v4
+        token: ${{ secrets.BUNDLE_INGEST_TOKEN || github.token }}
         if: steps.check_secret.outputs.configured == 'true'
         with:
           fetch-depth: 0
@@ -49,7 +50,7 @@ jobs:
       - name: Ingest git bundles from Google Drive
         if: steps.check_secret.outputs.configured == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.BUNDLE_INGEST_TOKEN || github.token }}
           GDRIVE_BUNDLE_SA_JSON: ${{ secrets.GDRIVE_BUNDLE_SA_JSON }}
           GDRIVE_INBOX_FOLDER_ID: ${{ vars.GDRIVE_INBOX_FOLDER_ID || '1uyVEVJhQhAZLbb6Tso6cHMUbZp5oLqpC' }}
           GDRIVE_PROCESSED_FOLDER_ID: ${{ vars.GDRIVE_PROCESSED_FOLDER_ID || '1a6yHzNthFWF1x85DVQtDt1vMU7t8rcUi' }}
