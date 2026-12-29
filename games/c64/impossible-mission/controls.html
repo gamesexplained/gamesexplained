@@ -26,11 +26,8 @@
 .im-name span{font-family:var(--fm);font-size:18px;width:34px;height:40px;display:flex;align-items:center;justify-content:center;background:#000;color:#b77cf0;border-radius:4px}
 .im-name span.cur{box-shadow:inset 0 -5px 0 #ffd54a}
 table.d td.n{font-family:var(--fm);font-size:13px;white-space:nowrap}
-#places table.d{width:100%;table-layout:fixed}
-#places table.d td,#places table.d th{overflow-wrap:anywhere}
-#places table.d code{white-space:normal}
-@media (max-width:640px){#places table.d{font-size:13px}#places table.d td,#places table.d th{padding:6px 4px}}
-@media (max-width:640px){[data-own-look] .im-kb button{width:30px;height:34px;font-size:9px}[data-own-look] .im-kb button b{font-size:11px}[data-own-look] .im-kb button.w2{width:46px}[data-own-look] .im-kb button.w3{width:62px}[data-own-look] .im-kb button.sp{width:200px}}
+.cp-keys{margin:0 0 14px}.cp-keys td:first-child{white-space:nowrap;font-family:var(--fm);font-size:13px}.cp-keys tr.on td{background:var(--hl)}
+.rs-bar{max-width:720px;margin:12px auto 0}
 </style>
 <!-- tabs -->
 <header class="hero">
@@ -62,24 +59,31 @@ table.d td.n{font-family:var(--fm);font-size:13px;white-space:nowrap}
   </div>
   <p>The game reads the stick in port 2 straight from the chip, at <code>$DC00</code>: five bits, each 0 while its direction or the button is held. Three routines share the work. The room's loop (<code>room_loop</code>) runs every tick; it counts each new press of fire (<code>$51</code>, with <code>$DE</code> set while the button stays down, so holding it counts once) and sends up to the search when the agent is standing still. Every third tick the agent's update reads left and right (<code>agent_read_stick</code>), moves him (<code>agent_move</code>) and picks his next frame (<code>agent_animate</code>).</p>
   <p>Left and right set the facing and a step of five pixels. With neither held the agent drops straight to his standing frame and stops: there is no slowing down. A counted fire press turns any walking or standing frame into the first frame of the somersault, and the somersault then runs its twelve frames with the stick ignored. Its steps come from tables (<code>$8D07</code>-<code>$8D42</code>), not from the walking speed, so from the moment he leaves the ground a standing somersault carries him as far as a running one. On the last frame the stick is read again: he lands running if left or right is held, and standing if not.</p>
-  <p>Up wins over everything else while the agent stands. When up is held and he is on his standing frame, the room's loop calls the search (<code>$92A0</code>) instead of the agent's update, so pushing the stick up and to one side leaves him standing where he is. Down does nothing in a room unless he stands on a lifting platform.</p>
+  <p>Up wins over everything else while the agent stands. When up is held and he is on his standing frame, the room's loop calls the search (<code>$92A0</code>) instead of the agent's update, so pushing the stick up and to one side leaves him standing where he is. In a room, down works only while he stands on a lifting platform.</p>
 </section>
 
 <section id="places">
   <p class="fig">02 · What the stick does where</p>
-  <h2 class="t">Each part of the game reads the stick in its own loop</h2>
-  <p class="lede">There is no table of controls in the program. Each loop reads <code>$DC00</code> itself and decides what a direction means there.</p>
+  <h2 class="t">The same stick does seven different jobs</h2>
+  <p class="lede">Go to each place, and try the stick there. A lit row is what your press is doing now.</p>
+  <div class="plate">
+    <div class="ctl" id="cp-pick"></div>
+    <div class="ms-lab">
+      <div><canvas id="cp-cv" class="ms-cv" width="960" height="600" aria-label="The chosen place in the game. Use the arrow keys and the space bar."></canvas><div id="cp-stick"></div></div>
+      <div><h3 id="cp-name"></h3><table class="d cp-keys" id="cp-keys"></table><div class="ctl"><button type="button" id="cp-sound" data-sound aria-pressed="false">🔊 Sound</button></div><p class="ms-say" id="cp-say" role="status" data-scene></p></div>
+    </div>
+  </div>
   <table class="d">
-    <tr><th>Where</th><th>Stick</th><th>Fire</th><th>Read by</th></tr>
-    <tr><td>In a room</td><td>Left and right walk. Up, standing in front of furniture or a terminal, searches it or switches it on.</td><td>Somersault, from walking or standing</td><td><code>$7249</code>, <code>$87ED</code></td></tr>
-    <tr><td>Searching</td><td>Hold up. Letting go stops the search; the time left is counted down in the object's own record (<code>$4F59</code>), so pushing up again carries on where it stopped.</td><td>Not read</td><td><code>$98C2</code></td></tr>
-    <tr><td>On a lifting platform</td><td>Up raises it and down lowers it while he stands on it, once for each push of the stick</td><td>Somersault</td><td><code>lift_platforms</code></td></tr>
-    <tr><td>At a security terminal</td><td>Up and down move the pointer between the choices, once for each push</td><td>Carries out the choice</td><td><code>$9F6A</code>-<code>$9FA7</code></td></tr>
-    <tr><td>In a corridor or the lift</td><td>Left and right walk. In the lift car, standing, up and down start the lift; it then runs on by itself to the next level with a door, and pushing the other way on the way turns it round.</td><td>Standing, opens the pocket computer; walking, a somersault</td><td><code>lift_loop</code></td></tr>
-    <tr><td>The pocket computer and the code rooms' screen</td><td>Moves the hand one pixel a tick, within the panel</td><td>Presses the button under the hand, once for each press</td><td><code>$3DC2</code>, <code>$3AD8</code>, <code>$A808</code></td></tr>
-    <tr><td>A message, or the pause button's TIME IS SUSPENDED</td><td>Not read</td><td>Waits for fire to be pressed and let go</td><td><code>$81F7</code></td></tr>
+    <tr><th>Place</th><th>What happens there that the others do not have</th><th>Routine</th></tr>
+    <tr><td>In a room</td><td>Up wins over everything while he stands still.</td><td><code>room_loop</code></td></tr>
+    <tr><td>Searching</td><td>The time left is kept in the furniture, so a search that is broken off goes on where it stopped.</td><td><code>search_object</code></td></tr>
+    <tr><td>On a lifting platform</td><td>One push moves it one stop, however long the push lasts.</td><td><code>lift_platforms</code></td></tr>
+    <tr><td>At a terminal</td><td>The robots and the clock stand still.</td><td><code>terminal_menu</code></td></tr>
+    <tr><td>In the lift</td><td>A short push starts the lift, and it runs on by itself to the next corridor. A push the other way turns it round.</td><td><code>lift_loop</code></td></tr>
+    <tr><td>The pocket computer</td><td>The hand moves one dot a frame, so it takes three seconds to cross the panel.</td><td><code>show_hand</code></td></tr>
+    <tr><td>A code room</td><td>The hand presses the squares of the big screen in the same way.</td><td><code>code_room_puzzle</code></td></tr>
   </table>
-  <p>The lift is the one place where a short push does a long job. Once up or down has started the car, the loop keeps calling <code>$8592</code> or <code>$855C</code> until a corridor's opening is level with the car (<code>$1F</code> or <code>$20</code> = <code>$0B</code>), reading only the opposite direction on the way. At the top or bottom of a shaft the car stops whatever the stick says (<code>$1D</code>, <code>$1E</code>). The pocket computer's buttons, the phone among them, are on <a href="mechanics.html#computer">How it works</a>.</p>
+  <p>There is no list of controls in the program. Each of these loops reads the joystick's register, <code>$DC00</code>, for itself and decides what a direction means there. The keys of the pocket computer are explained on <a href="mechanics.html#computer">How it works</a>.</p>
 </section>
 
 <section id="keyboard">
@@ -99,12 +103,26 @@ table.d td.n{font-family:var(--fm);font-size:13px;white-space:nowrap}
 
 <section id="restore">
   <p class="fig">04 · RESTORE</p>
-  <h2 class="t">RESTORE starts a new game from anywhere, except while a voice line plays</h2>
-  <p>The RESTORE key is wired to the processor's non-maskable interrupt, not to the keyboard's rows. The game points that interrupt at <code>$388C</code>, the part of its start-up that sets up a new game (<code>nmi_normal</code>), so pressing RESTORE at any time abandons the mission and starts again in the lift. The hall of fame's prompt, HIT RESTORE OR RUN/STOP FOR NEW GAME, names both ways.</p>
-  <p>While a voice line plays, the speech driver uses the same interrupt for its samples, nearly ten thousand a second, and points the vector at its own handlers in page <code>$08</code>. RESTORE then lands in the speech driver and starts nothing. The start-up, a death and the end of a line point the vector back at the new game (<code>irq_normal</code>). The speech is on <a href="music.html#speech">Sound</a>.</p>
+  <h2 class="t">RESTORE starts a new game from anywhere, except while Elvin is speaking</h2>
+  <p class="lede">Press RESTORE, and the mission is over. Make Elvin speak first, and the key does nothing until he has finished.</p>
+  <div class="plate">
+    <div class="ctl"><button type="button" id="rs-key">RESTORE</button><button type="button" id="rs-speak">Make Elvin speak</button><button type="button" id="rs-sound" data-sound aria-pressed="false">🔊 Sound</button></div>
+    <canvas id="rs-cv" class="ms-cv ms-mid" width="768" height="544" aria-label="The lift, with the agent and the pocket computer"></canvas>
+    <div class="ms-bar rs-bar"><i id="rs-left"></i></div>
+    <p class="ms-say" id="rs-say" role="status" data-scene></p>
+  </div>
+  <p>RESTORE is not wired like the other keys. It interrupts the processor directly, whatever the processor is doing, and the game has made it start a new game (<code>nmi_normal</code>). The hall of fame mentions the key: HIT RESTORE OR RUN/STOP FOR NEW GAME.</p>
+  <p>Elvin's voice uses the same interrupt. A timer raises it nearly ten thousand times a second, once for each sample of his voice. While he speaks, the interrupt therefore leads to the speech routine, and a press of RESTORE plays one more sample and nothing else. When the line ends, the game gives the key its old job back (<code>irq_normal</code>). His lines are on <a href="music.html#speech">Sound</a>.</p>
 </section>
 </main>
 <script src="../../lib/c64.js"></script>
+<script src="../../lib/collide.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="reference/speech.js"></script>
+<script src="reference/mission-port.js"></script>
+<script src="reference/mission-play.js"></script>
+<script src="reference/mission-scene.js"></script>
 <script>
 // ---- port: the stick (room_loop $7249, lift_loop $39CF, agent_read_stick $87ED, agent_animate $8817),
 // the keyboard (read_key $BE2D, the name entry $BD18) and, as on the Graphics tab, the agent's sprites
@@ -344,3 +362,4 @@ function glyphName(v) {                              // the $4800 set's order (f
   window.imControls = { s, P, setHeld: v => { held = v; }, hit, name: () => name };   // for the page's browser check
 })();
 </script>
+<script src="reference/controls-demos.js"></script>

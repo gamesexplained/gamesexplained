@@ -271,3 +271,9 @@ The browser reload check also exposed a game-local navigation fault: generated t
 ## Preserve retired page links · 21 October 2026
 
 Merging reading tabs removed their old URLs, leaving open browser tabs and bookmarks with stale navigation or404 pages. This was a presentation regression introduced by the reorganisation. Added optional game.json redirects to the site builder so retired page paths forward to a published tab without joining its navigation. The forwarding page preserves query strings and fragments. A builder regression test executes that redirect logic and checks that aliases stay out of the tab bar. The minisite skill documents the option and requires checking an old bookmark when renaming or merging a page. Labyrinth declares its three retired paths. No maintainer issue is needed.
+
+
+## Snapshot video bank · 22 December 2026
+
+`kit/c64/machine.js`, `Machine.fromSnapshot`: the machine starts with CIA 2's port A at its default, so the video chip looks at bank 0 whatever the snapshot held. Labyrinth's scenes run in bank 3 (sprite pointers at `$CFF8`), and the first frames drew noise until the run set `m.pra2` by hand. We expected the snapshot's CIA 2 port A and direction register to be restored as the VIC-II's registers are. A possible fix: read the CIA2 module in `readSnapshot` and set `pra2` and `ddra2` from it, with a test on a snapshot saved in bank 3. Ask for a maintainer: whether to make that change.
+

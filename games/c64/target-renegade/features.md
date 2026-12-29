@@ -28,11 +28,11 @@
 | Endurance, lives, score, stage and timer panel | live/traced | HUD copy, live game view and state fixtures. Timer decrement interval is 51 normal-loop calls. |
 | Supplied edition starts with five lives | differs/live | $8000, $020C and native HUD. Manual says three; Zzap!64 38 says five, as the cartridge does. Why the manual differs is open. |
 | Extra life at 50,000 then 100,000 intervals | differs/traced/live | $FC00 requires strictly greater. Equal, greater and nine-life native cases agree; threshold advances by 100,000. |
-| Attack scores from 200 to 2,000 in manual | partly traced, full schedule open | $A0AD stores per-type awards and $A0F9 applies pending BCD score. Documented event-by-event schedule remains open. |
+| Attack scores from 200 to 2,000 in manual | traced; does not match | A blow scores the type's value from $A0AD (100 to 800); a held weapon's hit ($8C82) takes two health and scores 500. $A0F9 is the only path into the score besides the reset (`test_hit_score.js`). |
 | Commodore pause/resume | live | Two key presses toggled $0689 from 0 to 1 to 0. |
 | Space switches MUSIC and FX | phase-specific live | Title selection changed on release. $0200 chooses the music tick ($07BF) when zero and the effects tick ($21F5) otherwise (main loop $811E). Normal-play passes tested did not change $0200; no whole-game absence claim is made. |
 | Music and effects | traced/verified | All nine cues and thirteen requests have page players and native ordered-write comparisons. |
 
 ## Open questions
 
-The remaining open items concern exact visual move/type names, the documented reload/event-score schedule and the supplied edition's provenance. They are explicit gaps, rather than inferred absences. Listing coverage describes the scoped bytes; it does not resolve these historical or observational questions.
+The remaining open items concern exact visual move/type names, the documented reload schedule and the supplied edition's provenance. They are explicit gaps, rather than inferred absences. Listing coverage describes the scoped bytes; it does not resolve these historical or observational questions.

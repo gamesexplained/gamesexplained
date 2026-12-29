@@ -73,7 +73,21 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .ft-steps .d{font-size:14px;color:var(--ink-soft)}
 .ft-dead{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
 .ft-dead button{font-size:12px;padding:4px 8px}
-@media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.ft-two,.ft-four,.ft-controls,.ft-steps{grid-template-columns:1fr}.ft-steps li+li::before{content:"\2193";left:50%;top:-12px}}
+.sw-room{width:100%;display:block;border-radius:6px;background:#4a4a4a;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.sw-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:14px 0 0}
+.sw-pick{display:flex;flex-wrap:wrap;gap:8px}
+.sw-pick button{display:inline-flex;align-items:center;gap:4px;padding:4px 12px 4px 2px}
+.sw-pick canvas{width:36px;height:31.5px;image-rendering:pixelated;display:block;margin:0 -4px}
+.sw-three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0 0;padding:0;list-style:none}
+.sw-three li{background:var(--surface-2);border:2px solid var(--line);border-radius:8px;overflow:hidden}
+.sw-three li.on{border-color:var(--amber)}
+.sw-three li.hit{background:#fbe6e1}
+.sw-three canvas{width:100%;display:block;aspect-ratio:44/28;background:#4a4a4a}
+.sw-three p{margin:0;padding:10px 12px 12px;font-size:14px;line-height:1.45}
+.sw-three b{display:block}
+#swSay{min-height:calc(1.6em + 20px)}
+.sw-say{color:var(--ink-soft)}
+@media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.ft-two,.ft-four,.ft-controls,.ft-steps{grid-template-columns:1fr}.ft-steps li+li::before{content:"\2193";left:50%;top:-12px}.sw-three{grid-template-columns:1fr}.sw-three li{display:grid;grid-template-columns:45% 1fr;align-items:center}#swSay{min-height:calc(4.8em + 20px)}}
 </style>
 <!-- tabs -->
 <header class="hero">
@@ -96,13 +110,13 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="fig">02 · Bug</p>
   <h2 class="t">Bug: Jason picks a victim he has already killed</h2>
   <p>When <a href="gameplay.html#jason">Jason reveals himself</a>, <a href="source-game.html#A24C"><code>jason_reveal</code></a> looks through the ten others for the one with the highest exposure. The loop leaves out Jason himself and anyone sheltering in the safe room, and nothing else: a dead friend keeps the exposure they had, so a body can be the victim.</p>
-  <p>The hunt that follows does not check either. <a href="source-game.html#B7B4"><code>jason_hunt</code></a> walks Jason to the body's room and sets the victim's state to panicking, which brings the body back into play to be killed a second time. With friend 6 dead, Jason as friend 5, and friend 6 given the highest exposure, the next try revealed Jason and friend 6's state at <a href="source-game.html#090E"><code>actor_state</code></a> went through the three steps below.</p>
+  <p>The hunt that follows does not check either. <a href="source-game.html#B7B4"><code>jason_hunt</code></a> walks Jason to the body's room and sets the victim's state to panicking, which brings the body back into play to be killed a second time. A dead friend who is still the most exposed is revealed as the victim, set panicking, and struck down again. Their state at <a href="source-game.html#090E"><code>actor_state</code></a> goes through the three steps below.</p>
   <div class="plate"><ol class="ft-steps">
     <li><span class="n">Step 1</span><span class="v">0</span><span class="w">Dead</span><span class="d">Killed earlier in the round, but still the most exposed.</span></li>
-    <li><span class="n">Step 2</span><span class="v">$88</span><span class="w">Panicking, struck</span><span class="d">Jason reaches the body, and the hunt marks it as a victim in panic.</span></li>
-    <li><span class="n">Step 3</span><span class="v">$80</span><span class="w">Killed again</span><span class="d">The blow lands on someone who was already dead.</span></li>
+    <li><span class="n">Step 2</span><span class="v">$88</span><span class="w">Panicking</span><span class="d">Jason reaches the body, and the hunt marks it as a victim in panic.</span></li>
+    <li><span class="n">Step 3</span><span class="v">$80</span><span class="w">Dead again</span><span class="d">Jason's blow lands (bit 7 marks it) on someone who was already dead.</span></li>
   </ol>
-  <p class="cap">Friend 6's state at <a href="source-game.html#090E"><code>actor_state</code></a>, read at each step.</p></div>
+  <p class="cap">A dead friend's state at <a href="source-game.html#090E"><code>actor_state</code></a>, read at each step.</p></div>
   <p>Every attack also raises everyone's exposure and your fear, so a second death of the same friend costs you as much as the first.</p>
 </section>
 
@@ -123,14 +137,14 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <div class="plate"><label class="ft-lab">Friends alive when Jason dies: <b id="bnV"></b><input type="range" id="bnN" min="0" max="9" value="0" class="ft-range"></label>
     <p class="ft-read" id="bnOut"></p>
     <p class="cap">The page runs the bonus part of <a href="source-game.html#925E"><code>round_won</code></a>, from <code>$9266</code> to <code>$928C</code>, on a copy of the C64's processor and reads the score it leaves.</p></div>
-  <p><a href="source-game.html#925E"><code>round_won</code></a> counts the survivors, multiplies by 10, and calls <a href="source-game.html#C40B"><code>add_score</code></a> ten times with that number. <code>add_score</code> counts down the points to add with <code>DEX</code> and <code>BNE</code>, which with a count of 0 goes round 256 times, not none. Ten calls of 256 points add 2,560, shown as 25,600, where nine survivors earn 9,000. The bonus line on the next screen still says 0.</p>
+  <p><a href="source-game.html#925E"><code>round_won</code></a> counts the survivors, multiplies by 10, and calls <a href="source-game.html#C40B"><code>add_score</code></a> ten times with that number. <code>add_score</code> counts down the points to add with <code>DEX</code> and <code>BNE</code>, which with a count of 0 goes round 256 times, not none. Ten calls of 256 points add 2,560, shown as 25,600, where nine survivors earn 9,000.</p>
 </section>
 
 <section id="shelter-anywhere">
   <p class="fig">05 · Quirk</p>
   <h2 class="t">One visit to the safe room lets you shelter friends from anywhere</h2>
   <p><a href="source-game.html#BE18"><code>send_to_shelter</code></a> sends a friend you touch to the <a href="gameplay.html#safe-room">safe room</a> only if <a href="source-game.html#09ED"><code>safe_room_seen</code></a> is set. The flag looks as if it means "the player is in the safe room", but <a href="source-game.html#A2A2"><code>draw_room</code></a> sets it when it draws the safe room, and the game does not clear it until <a href="source-game.html#9A7D"><code>start_play</code></a> begins the next round. After one visit, any friend you bump into, in any room, turns round and walks to shelter.</p>
-  <p>With the safe room in room 25 and you in room 38, a friend placed on top of you kept wandering while the flag was 0. With the flag set to 1, as a visit leaves it, the same touch sent the friend to shelter: state 5, heading for room 25, with 32 counts of shelter time, which is 90 minus that friend's exposure of 58.</p>
+  <p>So you can visit the safe room once, walk back to the church, bump into a friend there, and watch them turn and head across the camp for the safe room.</p>
 </section>
 
 <section id="footstep">
@@ -142,7 +156,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section id="tune-4">
   <p class="fig">07 · Quirk</p>
   <h2 class="t">A room tune with no room</h2>
-  <p>The six places that start a tune of their own are at <a href="source-game.html#CA6B"><code>tune_places</code></a>, one for each of tunes 1 to 6. Five are rooms. The fourth is $FF, a packed place that does not match any room (area 3, column 7, row 7), so <a href="source-game.html#CA51"><code>place_tune</code></a> never starts tune 4 and it is heard only when Jason reveals himself. The <a href="music.html#music">Music</a> page plays all seven.</p>
+  <p>The six places that start a tune of their own are at <a href="source-game.html#CA6B"><code>tune_places</code></a>, one for each of tunes 1 to 6. Five are rooms. The fourth is $FF, which would be room 7 across and 7 down in the barn, a building only 2 rooms by 2, so no room matches and <a href="source-game.html#CA51"><code>place_tune</code></a> never starts tune 4 and it is heard only when Jason reveals himself. The <a href="music.html#music">Music</a> page plays all seven.</p>
 </section>
 
 <section id="leftovers">
@@ -160,7 +174,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">Oddities: a fixed exposure and a second axe</h2>
   <ul>
     <li>Every friend's <a href="gameplay.html#jason">exposure</a> is random, from 10 to 74, except friend 1's, which <a href="source-game.html#AEE0"><code>init_actors</code></a> sets to 60 every round (<a href="source-game.html#092F"><code>$092F</code></a>).</li>
-    <li>Object types 7 and 9 have the same picture, the axe (<a href="source-game.html#A59F"><code>object_sprite</code></a>), and the same damage and points, so two of the eleven <a href="gameplay.html#weapons">weapons</a> are the same one.</li>
+    <li>Object types 7 and 9 have the same picture, the axe (<a href="source-game.html#A59F"><code>object_sprite</code></a>), and the same damage and points, so two of the ten <a href="gameplay.html#weapons">weapons</a> are the same one.</li>
+    <li>Wikipedia says the player is a random character each round. In the code, each round won moves you on to the next <a href="gameplay.html#counsellors">counsellor</a>, Gerry to Stuart and round again (<a href="source-game.html#925E"><code>round_won</code></a>).</li>
   </ul>
 </section>
 
@@ -170,9 +185,37 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>The story screen of the introduction (<a href="source-intro.html#2B68"><code>text_story</code></a>) sends you to Crystal Lake with nine friends. The game has ten others walking about besides you, at <a href="source-game.html#08E2"><code>actor_place</code></a> and the tables after it, because one of them is Jason in disguise.</p>
 </section>
 
+<section id="swing-over">
+  <p class="fig">11 · Bug</p>
+  <h2 class="t">Bug: in your room, Jason can swing over a short friend's head for ever</h2>
+  <p>Jason walks up to his victim, stops beside them, and swings until they fall. Friends 3 and 7 are the shortest of the ten. When one of them panics in the room you are in, and Jason comes at them from the left, every blow passes over their head. The friend is frozen in panic and Jason is already close enough to swing, so neither of them moves again.</p>
+  <div class="plate" id="swPlate">
+    <canvas id="swRoom" class="sw-room" width="1024" height="512" tabindex="0" role="img" aria-label="The church, with Jason swinging at a friend. The arrow keys move the friend."></canvas>
+    <div class="sw-bar"><div class="sw-pick" id="swPick" role="group" aria-label="Choose the friend"></div><button type="button" id="swGo">Pause</button><button type="button" id="swSlow" aria-pressed="false">Slow motion</button><button type="button" id="swSound" data-sound aria-pressed="false">🔊 Sound</button></div>
+    <p class="ft-read" id="swSay"></p>
+    <ol class="sw-three">
+      <li id="sw1"><canvas width="440" height="280" aria-hidden="true"></canvas><p><b>First picture: tested</b><span class="sw-say"></span></p></li>
+      <li id="sw2"><canvas width="440" height="280" aria-hidden="true"></canvas><p><b>Second picture: tested</b><span class="sw-say"></span></p></li>
+      <li id="sw3"><canvas width="440" height="280" aria-hidden="true"></canvas><p><b>Third picture: never tested</b><span class="sw-say"></span></p></li>
+    </ol>
+    <p class="cap">The game's own code runs the church. Drag the friend and Jason follows. In the right half of the room he stops on their left and swings right; in the left half he stops on their right and swings left. Each friend here stands for everyone with the same figure: 0 for 4 and 8, 1 for 5 and 9, 2 for 6, and 7 for 3. Below the room are the three pictures of his last swing. Red marks where the blow and the friend touch, and the dashed line runs between a blow and the head it missed. You stand out of the way at the front, and the sound is the scream at a death.</p></div>
+  <p>A blow is a sprite, a small picture that the C64's video chip moves over the room, and the chip reports which sprites touch. The game draws each swing as three pictures, but <a href="source-game.html#BD9D"><code>jason_blow_lands</code></a> sees only the first two. The game reads the chip's report at the start of each pass through its main loop (<a href="source-game.html#9D84"><code>$9D84</code></a>), so each test is about the picture drawn a pass earlier. By the time the report on the third picture arrives, <a href="source-game.html#BC6B"><code>jason_swing</code></a> is holding the blow still and has stopped testing.</p>
+  <p>To the right, the first picture is no use either. It should sit 8 pixels to the left of Jason's own position, and the game adds that &minus;8 as 248. The sum passes 255, and the carry (<a href="source-game.html#BD16"><code>$BD16</code></a>) moves the sprite another 256 pixels to the right, off the screen. That leaves the second picture, which touches the top of a taller friend's head and passes just above a shorter one. To the left, the second picture reaches lower and hits everyone.</p>
+  <p>Two things can end it. In a room you are not in, the game skips the test and every swing lands, so if you walk out, the friend dies. The other is someone walking through the friend. The chip reports which sprites are touching something, but not what each one touches. When several are, <a href="source-game.html#B537"><code>sprite_hit</code></a> picks one that is close enough, trying the blow before any of the people, and the blow lands.</p>
+  <p>In one round of <a href="gameplay.html#camp">the camp from above</a>, where you never leave the church, Jason swung at friend 7 by the font for the last nine and a half minutes, until the time ran out.</p>
+</section>
+
+<section id="cartridge">
+  <p class="fig">12 · Another copy</p>
+  <h2 class="t">A cartridge from 2025 carries the same game, byte for byte</h2>
+  <p>A cartridge version of the game, made in 2025 (its first bank carries the text "STATMAT 2025"), was compared with the disk on 10 November 2026. Its first eight banks of 8 KB hold the game part's whole 64 KB at their own addresses, behind a short starter, and its last two hold the title picture. Every byte of the game's code and data matches the disk's, except 35 short runs the game itself writes while it plays: the panel's characters, <a href="source-game.html#A85A"><code>cell_source</code></a>, <a href="source-game.html#AA5A"><code>backdrop_colours</code></a>, <a href="source-game.html#AEB4"><code>walker_is_actor</code></a> and <a href="source-game.html#BBAD"><code>work_byte</code></a>. That suggests the cartridge was copied from memory after the game had started. It leaves out the introduction: the licence, the story and the portraits. The two copies come from the same release, and neither says which release that was.</p>
+</section>
+
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c64.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
 <script src="../../lib/cpu6502.js"></script>
 <script>
 (function () {
@@ -201,6 +244,511 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
       $('bnOut').textContent = 'Points added: ' + v.toLocaleString('en-GB') + ', shown on screen as ' + (v * 10).toLocaleString('en-GB') + '.';
     };
     $('bnN').oninput = bonus; bonus();
+  });
+})();
+</script>
+<script>
+/* friday-camp */
+// fridayCamp(ram, Cpu, opts): a round of the game run by the game's own code on the kit's 6502 (Cpu,
+// C64Cpu on a page) over a copy of the listing's memory (ram). The round is set up as
+// choose_counsellor ($92AD) and start_play ($9A7D) set it up, for counsellor opts.counsellor (0 Gerry
+// to 4 Stuart), with the player in room 38, the church, where every round starts.
+//   step()   one count of pass_count, as fast as it runs: two passes of the game's loop, main_loop
+//            ($9BE2) to frame_tail ($9CFF), which move all ten others (update_actors, every other
+//            pass), let Jason reveal himself (jason_reveal, every 256 counts), hunt and strike, and
+//            run the danger clock. The player stands still.
+//   frame()  one PAL frame of 19,656 cycles: the game's loop runs for FRAME_CYCLES of them, what the
+//            interrupt, the screen and the sprites leave it (13,300 makes the loop count at 4.48
+//            frames a count, the rate measured in play), then the interrupt's part. It returns
+//            'scream' on the frame the scream starts; the interrupts are off while it plays, so the
+//            next SCREAM_FRAMES frames (two seconds) run nothing, as on the C64.
+//   stick(x, y)  the joystick: -1, 0 or 1 across and down, where read_stick ($A6C6) leaves them.
+//   enter(room)  draws a room as walking into it does (draw_room, $A2A2), with no jumpscare.
+// The interrupt itself is not run: no music, and the joystick is what stick() sets. Its waits are
+// passed as frames go by. The sound chip's noise, which the game's random ($B4A7) reads, comes from
+// opts.seed's own sequence; opts.scare, when 'head' or 'skulls', makes scare_check ($C8E9) bring up
+// that picture whenever it finds a body. Sprites touching ($D01E) is worked out from the sprites the
+// game places in the player's room, so a blow there lands only where it touches, as on the C64;
+// nothing touches the room's picture ($D01F reads 0).
+const FRAME_CYCLES = 13300, SCREAM_FRAMES = 100;
+function fridayCamp(ram, Cpu, opts) {
+  const o = opts || {}, m = ram.slice(), vic = new Uint8Array(0x30), colour = new Uint8Array(1024);
+  let seed = (o.seed >>> 0) || 1, force = -1, screams = 0;
+  const rnd = () => { seed ^= seed << 13; seed >>>= 0; seed ^= seed >>> 17; seed ^= seed << 5; seed >>>= 0; return seed & 255; };
+  // Sprites touching: each enabled sprite's pixels (multicolour, 24 by 21, x doubled) against every other's
+  function collisions() {
+    const on = vic[0x15], spr = [];
+    for (let s = 0; s < 8; s++) {
+      if (!(on >> s & 1)) continue;
+      spr.push({ s, x: vic[s * 2] + (vic[0x10] >> s & 1 ? 256 : 0), y: vic[s * 2 + 1], p: m[0x57F8 + s] * 64 + 0x4000, mc: vic[0x1C] >> s & 1 });
+    }
+    let hit = 0;
+    for (let i = 0; i < spr.length; i++) for (let j = i + 1; j < spr.length; j++) {
+      const a = spr[i], b = spr[j];
+      if (Math.abs(a.x - b.x) < 24 && Math.abs(a.y - b.y) < 21 && touch(a, b)) hit |= 1 << a.s | 1 << b.s;
+    }
+    return hit;
+  }
+  function px(sp, x, y) {
+    if (x < 0 || x >= 24 || y < 0 || y >= 21) return false;
+    const byte = m[sp.p + y * 3 + (x >> 3)];
+    return sp.mc ? (byte >> (6 - (x & 6)) & 3) !== 0 : (byte >> (7 - (x & 7)) & 1) !== 0;
+  }
+  function touch(a, b) {
+    for (let y = 0; y < 21; y++) for (let x = 0; x < 24; x++) if (px(a, x, y) && px(b, x + a.x - b.x, y + a.y - b.y)) return true;
+    return false;
+  }
+  const cpu = new Cpu.CPU(m, { port: 0x36, io: {
+    read(a) {
+      if (a === 0xD41B) { if (force >= 0) { const v = force; force = -1; return v; } return rnd(); }
+      if (a === 0xD012) return rnd() & 1;
+      if (a === 0xD01E) return collisions();
+      if (a === 0xD01F) return 0;
+      if (a >= 0xD000 && a < 0xD030) return vic[a - 0xD000];
+      if (a >= 0xD800 && a < 0xDC00) return colour[a - 0xD800];
+      if (a === 0xDC00 || a === 0xDC01) return 0xFF;
+      return 0;
+    },
+    write(a, v) {
+      if (a >= 0xD000 && a < 0xD030) vic[a - 0xD000] = v;
+      else if (a >= 0xD800 && a < 0xDC00) colour[a - 0xD800] = v & 15;
+    },
+  } });
+  // CHROUT and PLOT, as much of them as the game uses: the screen at $0288's page, the cursor at
+  // $D6 (row) and $D3 (column), the colour at $0286, clear screen ($93), return, and colour codes.
+  const INK = { 0x90: 0, 0x05: 1, 0x1C: 2, 0x9F: 3, 0x9C: 4, 0x1E: 5, 0x1F: 6, 0x9E: 7, 0x81: 8, 0x95: 9, 0x96: 10, 0x97: 11, 0x98: 12, 0x99: 13, 0x9A: 14, 0x9B: 15 };
+  function chrout(a) {
+    const scr = m[0x0288] << 8;
+    if (a === 0x93) { m.fill(0x20, scr, scr + 1000); colour.fill(m[0x0286] & 15, 0, 1000); m[0xD6] = m[0xD3] = 0; return; }
+    if (a === 0x0D) { m[0xD6]++; m[0xD3] = 0; return; }
+    if (INK[a] !== undefined) { m[0x0286] = INK[a]; return; }
+    const code = a < 0x20 || (a >= 0x80 && a < 0xA0) ? -1 : a < 0x40 ? a : a < 0x60 ? a - 0x40 : a < 0x80 ? a - 0x20 : a < 0xC0 ? a - 0x40 : a < 0xFF ? a - 0x80 : 0x5E;
+    if (code < 0) return;
+    const o = m[0xD6] * 40 + m[0xD3];
+    if (o < 1000) { m[scr + o] = code; colour[o] = m[0x0286] & 15; }
+    if (++m[0xD3] >= 40) { m[0xD3] = 0; m[0xD6]++; }
+  }
+  function plot(c) { if (c.p & 1) { c.x = m[0xD6]; c.y = m[0xD3]; } else { m[0xD6] = c.x; m[0xD3] = c.y; } }
+  const FC = 0x08C7, IRQF = 0x09B7;
+  let stop = false, resumed = false, wait = 0, frames = false, scream = false, over = '', count = 0;
+  const hooks = {
+    0xFFD2: c => { chrout(c.a); c.rts(); }, 0xFFF0: c => { plot(c); c.rts(); }, 0xFFE4: c => { c.a = 0; c.rts(); },   // the KERNAL's CHROUT, PLOT, GETIN
+    0x9D2E: () => { if (m[FC] >= 2) return false; wait = 2; stop = true; return true; },   // frame_tail's waits for the
+    0x9D4C: () => { if (m[FC] >= 4) return false; wait = 4; stop = true; return true; },   // interrupt's frames
+    0xC3B4: () => { m[IRQF] = 1; },                                                    // scream's wait
+    0x3600: c => { screams++; c.rts(); if (frames) { scream = true; return true; } },  // play_scream: the page plays it
+    0xC8E9: () => { if (o.scare) force = 0xF5; },                                      // scare_check: a number of 40 or more of 50
+    0xC93B: () => { if (o.scare) force = o.scare === 'head' ? 5 : 25; },               // show_gore: below 20 of 40 is the head
+    0x9BE2: () => { m[IRQF] = 0; if (frames || resumed) { resumed = false; return false; } stop = true; return true; },
+    0x921E: () => { over = m[0x0918] === 0 ? 'dead' : 'time'; return true; },          // new_game: the player is dead, or the time is up
+    0x925E: () => { over = 'won'; return true; },                                      // round_won: Jason is dead
+  };
+  // choose_counsellor's settings, then start_play to its first pass
+  const c = o.counsellor || 0;
+  m[0x09EE] = c; m[0x09EF] = 0;
+  m[0x0826] = m[0x0827] = 0;
+  m[0x0820] = m[0x9414 + c]; m[0x0938] = 5; m[0x0943] = m[0x941E + c]; m[0x09F0] = m[0x9423 + c];
+  for (let i = 0; i < 10; i++) m[0x09F1 + i] = 0;
+  cpu.call(0x9A7D, {}, { maxSteps: 5e6, hooks });
+  // The interrupt's part at line 256 of each frame that the game's logic needs: clear_hits ($BFA4),
+  // which ends blows and hits, forgets Jason's victim once he is no longer hunting, and sends a
+  // panicking friend who is not the victim back to wandering; and frame_count ($08C7), counted up.
+  function irq() {
+    const r = { a: cpu.a, x: cpu.x, y: cpu.y, p: cpu.p }, pc = cpu.pc, sp = cpu.sp, cy = cpu.cycles;
+    cpu.call(0xBFA4, { sp: (sp - 8) & 0xFF }, { maxSteps: 1e4 });
+    cpu.a = r.a; cpu.x = r.x; cpu.y = r.y; cpu.p = r.p; cpu.pc = pc; cpu.sp = sp; cpu.cycles = cy; m[FC]++;
+    vic[0x21] = m[0x08DA];                                      // the room's background, from play_background
+    if (frames) { m[0x0826] = sx; m[0x0827] = sy; }            // read_stick, from the interrupt
+  }
+  function pass() {
+    resumed = true;
+    for (;;) {
+      stop = false; wait = 0;
+      cpu.run({ hooks, maxSteps: 2e6 });
+      if (wait) { while (m[FC] < wait) irq(); continue; }
+      break;
+    }
+  }
+  let quiet = 0, half = 0;
+  function frame() {
+    if (over) return '';
+    if (quiet > 0) { quiet--; return ''; }
+    frames = true; scream = false;
+    const end = cpu.cycles + FRAME_CYCLES;
+    let said = '';
+    while (cpu.cycles < end && !over) {
+      wait = 0;
+      cpu.run({ hooks, cycles: end - cpu.cycles });
+      if (scream) { said = 'scream'; quiet = SCREAM_FRAMES; break; }
+      if (wait) break;                                          // waiting for the interrupt
+    }
+    if (!scream) irq();
+    frames = false;
+    const now = m[0x08D5];                                      // pass_count, for count
+    if (now !== half) { count += (now - half) & 0xFF; half = now; }
+    return said;
+  }
+  half = m[0x08D5];
+  function step() {
+    if (over) return;
+    pass(); if (!over) pass();
+    count++; half = m[0x08D5];
+  }
+  let sx = 0, sy = 0;
+  function stick(x, y) { sx = x & 0xFF; sy = y & 0xFF; }
+  function enter(room) {
+    const A = [[0, 4], [24, 3], [36, 2], [40, 2]];
+    let a = 0;
+    for (let i = 3; i >= 0; i--) if (room >= A[i][0]) { a = i; break; }
+    const col = (room - A[a][0]) % A[a][1], row = Math.floor((room - A[a][0]) / A[a][1]);
+    m[0x08B9] = a; m[0x086A] = col; m[0x086B] = row; m[0x086C] = room; m[0x08EC] = a * 64 + col * 8 + row;
+    const pc = cpu.pc, sp = cpu.sp, sc = o.scare;
+    o.scare = null;
+    cpu.call(0xA2A2, { sp: (sp - 8) & 0xFF }, { maxSteps: 5e6, hooks: Object.assign({}, hooks, { 0xC8E9: k => k.rts() }) });
+    cpu.pc = pc; cpu.sp = sp; o.scare = sc;
+  }
+  return { m, vic, colour, cpu, step, frame, stick, enter,
+    get over() { return over; }, get count() { return count; }, get screams() { return screams; } };
+}
+
+// The screen as the C64 shows it in play, from the game's memory, colour RAM and the VIC's
+// registers: rows 0 to 15 the multicolour bitmap at $4000 with its colours at $5400 (columns 4 to 35;
+// the room's background from $D021), rows 16 to 24 the panel's text at $5400 in the
+// characters at $5800, as irq_play ($A71B) switches it at line $B2 (background black, shared colours
+// 10 and 6), and over the play area the sprites the game placed, behind the room's foreground where
+// their priority bit says.
+function fridayScreen(s, PAL, out) {
+  const m = s.m, colour = s.colour, vic = s.vic, W = 320, H = 200;
+  const rgb = PAL.map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)));
+  const px = out || new Uint8ClampedArray(W * H * 4), fg = new Uint8Array(W * 128);
+  const put = (x, y, c) => { const i = (y * W + x) * 4, k = rgb[c & 15]; px[i] = k[0]; px[i + 1] = k[1]; px[i + 2] = k[2]; px[i + 3] = 255; };
+  const bg = vic[0x21] & 15;
+  for (let cy = 0; cy < 16; cy++) for (let cx = 0; cx < 40; cx++) {
+    const o = cy * 40 + cx, sc = m[0x5400 + o], cr = colour[o];
+    for (let y = 0; y < 8; y++) {
+      const b = m[0x4000 + o * 8 + y];
+      for (let p = 0; p < 4; p++) {
+        const v = (b >> (6 - 2 * p)) & 3, c = v === 0 ? bg : v === 1 ? sc >> 4 : v === 2 ? sc & 15 : cr;
+        const X = cx * 8 + p * 2, Y = cy * 8 + y;
+        put(X, Y, c); put(X + 1, Y, c);
+        if (v >= 2) fg[Y * W + X] = fg[Y * W + X + 1] = 1;
+      }
+    }
+  }
+  for (let cy = 16; cy < 25; cy++) for (let cx = 0; cx < 40; cx++) {
+    const o = cy * 40 + cx, code = m[0x5400 + o], cr = colour[o], g = 0x5800 + code * 8;
+    for (let y = 0; y < 8; y++) {
+      const b = m[g + y], Y = cy * 8 + y;
+      if (cr & 8) for (let p = 0; p < 4; p++) { const v = (b >> (6 - 2 * p)) & 3, c = [0, 10, 6, cr & 7][v]; put(cx * 8 + p * 2, Y, c); put(cx * 8 + p * 2 + 1, Y, c); }
+      else for (let p = 0; p < 8; p++) put(cx * 8 + p, Y, (b >> (7 - p)) & 1 ? cr : 0);
+    }
+  }
+  for (let sp = 7; sp >= 0; sp--) {
+    if (!(vic[0x15] >> sp & 1)) continue;
+    const x0 = vic[sp * 2] + (vic[0x10] >> sp & 1 ? 256 : 0) - 24, y0 = vic[sp * 2 + 1] - 50;
+    const d = 0x4000 + m[0x57F8 + sp] * 64, mc = vic[0x1C] >> sp & 1, back = vic[0x1B] >> sp & 1;
+    const cols = [0, vic[0x25] & 15, vic[0x27 + sp] & 15, vic[0x26] & 15];
+    for (let y = 0; y < 21; y++) {
+      const Y = y0 + y;
+      if (Y < 0 || Y >= 128) continue;
+      for (let x = 0; x < 24; x++) {
+        const byte = m[d + y * 3 + (x >> 3)];
+        const v = mc ? (byte >> (6 - (x & 6))) & 3 : ((byte >> (7 - (x & 7))) & 1) * 2;
+        const X = x0 + x;
+        if (!v || X < 32 || X >= 288 || (back && fg[Y * W + X])) continue;
+        put(X, Y, cols[v]);
+      }
+    }
+  }
+  return px;
+}
+
+// The jumpscare as the page plays it: friend 2, who starts each round in room 14, lies dead there
+// (friend 0 when friend 2 is Jason), and the player stands in room 13, to its left, with the
+// joystick held right. opts as for fridayCamp; opts.scare picks the picture.
+function fridayJumpscare(ram, Cpu, opts) {
+  const C = fridayCamp(ram, Cpu, opts), m = C.m, k = m[0x0992] === 2 ? 0 : 2;
+  m[0x090E + k] = 0; m[0x08E2 + k] = 0x13; m[0x08ED + k] = 120; m[0x08F8 + k] = 70;   // room 14: column 2, row 3
+  C.enter(13);
+  m[0x08F7] = 120; m[0x0902] = 60;
+  for (let f = 0; f < 4; f++) C.frame();
+  C.body = k;
+  return C;
+}
+// end of friday-camp
+
+/* friday-swing */
+// fridaySwing(ram, Cpu, opts): Jason hunting one friend in the church (room 38), the player's room,
+// run by the game's own code (fridayCamp) from the moment the friend panics. opts.friend is 0 to 9,
+// opts.x and opts.y where they stand (opts.gap, how far Jason starts to their left or right: he
+// stops 12 pixels away, on the left of a friend at x 116 or more, on the right of any other).
+// The other eight lie dead in another building, so nobody else walks in.
+//   frame()      one PAL frame, as fridayCamp's; it returns 'scream' on the frame the friend dies
+//   place(x, y)  moves the friend, on the steps the game's walkers move by (4 across, 2 down) and
+//                inside the church's floor; Jason follows by the game's code
+//   stages       the swing's three pictures as last drawn, [first, second, third], each
+//                { stage, blow, friend, jason } with a sprite's { x, y, p } (x and y in the room's
+//                pixels, p its picture) and touch, from swingTouch; the game tests the first two
+//   swings, landed   swings started, and blows that took strength
+// jason_blow_lands ($BD9D) runs only while the blow's kind ($09D2) is below 4, and reads the
+// collisions a pass late, so it sees the first two pictures and never the third.
+const SWING_ROOM = 0x81, SWING_JASON = 6;
+function swingFloor(x, y) {
+  y = Math.max(39, Math.min(83, Math.round((y - 1) / 2) * 2 + 1));
+  const edge = (y + 20 - 32) * 0.65, l = Math.ceil((60 - edge) / 4) * 4, r = Math.floor((172 + edge) / 4) * 4;
+  return [Math.max(l, 44, Math.min(r, Math.round(x / 4) * 4)), y];
+}
+// Where the blow's sprite and the friend's touch, in the room's pixels, or how far it passes above:
+// { hit: [[x, y], ...], gap: rows between them in the columns they share (null when they share none), x0, x1, y }
+function swingTouch(m, blow, friend) {
+  const on = (s, x, y) => { const i = x - s.x, j = y - s.y; return i >= 0 && i < 24 && j >= 0 && j < 21 && (m[0x4000 + s.p * 64 + j * 3 + (i >> 3)] >> (6 - (i & 6)) & 3) !== 0; };
+  const hit = []; let gap = null, x0 = 0, x1 = 0, top = 0;
+  for (let x = friend.x; x < friend.x + 24; x++) {
+    let last = -1, first = -1;
+    for (let y = blow.y; y < blow.y + 21; y++) if (on(blow, x, y)) { last = y; if (on(friend, x, y)) hit.push([x, y]); }
+    for (let y = friend.y; y < friend.y + 21 && first < 0; y++) if (on(friend, x, y)) first = y;
+    if (last < 0 || first < 0) continue;
+    const g = first - last - 1;
+    if (gap === null || g < gap) { gap = g; x0 = x; x1 = x + 1; top = last + 1; } else if (g === gap && last + 1 === top) x1 = x + 1;
+  }
+  return { hit, gap, x0, x1, y: top };
+}
+function fridaySwing(ram, Cpu, opts) {
+  const o = opts || {}, V = o.friend === undefined ? 7 : o.friend, J = V === SWING_JASON ? 2 : SWING_JASON;
+  const C = fridayCamp(ram, Cpu, { seed: o.seed || 4 }), m = C.m, v = C.vic;
+  for (let i = 0; i < 10; i++) if (i !== J && i !== V) { m[0x090E + i] = 0; m[0x08E2 + i] = 0xC8; }
+  const at = swingFloor(o.x === undefined ? 160 : o.x, o.y === undefined ? 39 : o.y), gap = o.gap === undefined ? 12 : o.gap;
+  m[0x08F7] = 12; m[0x0902] = 99;                              // the player, out of the way at the front
+  m[0x0992] = J; m[0x0993] = V; m[0x090E + J] = 7; m[0x090E + V] = 8;
+  for (const k of [J, V]) { m[0x08E2 + k] = m[0x0903 + k] = SWING_ROOM; m[0x0944 + k] = m[0x094F + k] = 0; m[0x08F8 + k] = at[1]; }
+  m[0x08ED + V] = at[0]; m[0x08ED + J] = at[0] + (at[0] >= 116 ? -gap : gap); m[0x0939 + V] = o.strength || 39;
+  const stages = [null, null, null];
+  let now = 0, held = 0, swings = 0, landed = 0, str = m[0x0939 + V];
+  const sprite = (s) => ({ x: v[s * 2] + (v[0x10] >> s & 1 ? 256 : 0) - 56, y: v[s * 2 + 1] - 50, p: m[0x57F8 + s], c: v[0x27 + s] & 15 });
+  const person = (k) => { for (let s = 0; s < 4; s++) if ((v[0x15] >> s & 1) && m[0x09BB + s] === k + 1) return sprite(s); return null; };
+  function look() {
+    const s = v[0x15] >> 5 & 1 ? (0xFD - m[0x57FD]) % 3 + 1 : 0;   // sprite 5's picture: $FD, $FC and $FB to the right, $FA, $F9 and $F8 to the left
+    if (s !== now) { now = s; held = 0; if (s === 1) swings++; }
+    held++;
+    if (!s || held > 5) return;                                  // each of the first two is drawn for 5 frames
+    const f = person(V), j = person(J);
+    if (!f || !j) return;
+    const st = { stage: s, blow: sprite(5), friend: f, jason: j };
+    st.touch = swingTouch(m, st.blow, st.friend); stages[s - 1] = st;
+  }
+  function frame() {
+    const said = C.frame(); look();
+    if (said === 'scream' || (m[0x0939 + V] < str && m[0x0939 + V] > 0)) landed++;   // the blow that kills screams first and leaves 0 after
+    str = m[0x0939 + V];
+    return said;
+  }
+  function place(x, y) { const p = swingFloor(x, y); m[0x08ED + V] = p[0]; m[0x08F8 + V] = p[1]; if (m[0x08F8 + J] % 2 === 0) m[0x08F8 + J]++; return p; }
+  return { C, m, J, V, frame, place, stages, get stage() { return now; }, get swings() { return swings; }, get landed() { return landed; },
+    get strength() { return m[0x0939 + V]; }, get dead() { return (m[0x090E + V] & 0x3F) === 0; }, get x() { return m[0x08ED + V]; }, get y() { return m[0x08F8 + V]; } };
+}
+// end of friday-swing
+
+/* createScreamDriver */
+function createScreamDriver(M) {
+  // play_scream ($3600) as a driver that sid.js calls once a bit (every M.period cycles). M.sample
+  // is the bytes from $36A0: two bytes of length ($08FE), then the bits, high bit first, from
+  // $36A2. A 1 bit is scream_click: volume 15, then voice 1 at frequency $F313 with a triangle and
+  // the gate on. A 0 bit is scream_quiet: volume 0. The game's loop checks for the end after each
+  // bit and moves to the next byte after the eighth, so it plays every bit of the length's bytes
+  // and the first bit of the byte after them, then sets volume 0.
+  const S = M.sample, len = S[0] | (S[1] << 8), sid = new Uint8Array(25);
+  let writes = [], i = 0, b = 0, on = false, fresh = false;
+  const w = (r, v) => { sid[r] = v; writes.push(r, v); };
+  return {
+    init() { sid.fill(0); writes = []; w(24, 0); i = 0; b = 0; on = true; fresh = true; },
+    stop() { writes = []; w(24, 0); on = false; },
+    play() {
+      if (!fresh) writes = []; fresh = false;
+      if (!on) return;
+      if ((S[2 + i] << b) & 0x80) { w(24, 15); w(0, 0x13); w(1, 0xF3); w(4, 0x11); } else w(24, 0);
+      if (i >= len) { w(24, 0); on = false; return; }
+      if (++b === 8) { b = 0; i++; }
+    },
+    sid, get writes() { return writes; }, playing: () => on,
+    voice() { return { volume: String(sid[24] & 15) }; },
+  };
+}
+const SCREAM_PERIOD = 107;
+// end of createScreamDriver
+</script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  if (typeof C64 === 'undefined' || typeof C64Cpu === 'undefined') { $('swSay').textContent = 'This widget needs the site\'s shared scripts: open the page from the built site.'; return; }
+  const P = C64.PAL, LOOKS = [0, 1, 2, 7], room = $('swRoom'), rctx = room.getContext('2d');
+  C64.load('parts/game/listing.json').then(L => {
+    const ram = L.ram;
+    // The church, or on a narrow screen the part of it round its middle, 4 or 6 canvas pixels to one of the game's
+    const phone = room.clientWidth > 0 && room.clientWidth < 560;
+    const VIEW = phone ? { x: 52, y: 16, w: 168, h: 112, s: 6 } : { x: 0, y: 0, w: 256, h: 128, s: 4 };
+    room.width = VIEW.w * VIEW.s; room.height = VIEW.h * VIEW.s;
+    const screen = document.createElement('canvas'); screen.width = 320; screen.height = 200;
+    const sctx = screen.getContext('2d'), img = sctx.createImageData(320, 200);
+    const calm = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let who = 7, S, held = null, shown = null, floats = [], running = !calm, slow = false, seen = true, last = 0, owed = 0, dead = 0, lastStage = 0, lastLanded = 0, sound = null, focus = false;
+
+    const start = (x, y, gap) => { S = fridaySwing(ram, C64Cpu, { friend: who, x, y, gap, seed: 1 + Math.floor(Math.random() * 1e9) }); dead = 0; lastStage = 0; lastLanded = 0; floats = []; shown = null; };
+    const sprite = (ctx, s, x, y, k, colour) => C64.drawSpriteMC(ctx, S.m.subarray(0x4000 + s.p * 64, 0x4000 + s.p * 64 + 63), x, y, k, P[colour === undefined ? s.c : colour], P[S.C.vic[0x25] & 15], P[S.C.vic[0x26] & 15]);
+
+    // One frame of the game
+    function step() {
+      const said = S.frame();
+      if (said === 'scream') { dead = 1; if (sound) sound.then(h => h.send({ cmd: 'start', tune: 0 })).catch(() => {}); }
+      else if (dead && ++dead > SCREAM_FRAMES + 110) { start(S.x, S.y); return; }
+      if (S.landed > lastLanded) { lastLanded = S.landed; floats.push({ t: 0, text: said === 'scream' ? 'dead' : '\u22128 strength', x: S.x + 12, y: S.y, hit: true }); }
+      else if (lastStage === 3 && S.stage === 0 && !hitNow) floats.push({ t: 0, text: 'missed', x: S.x + 12, y: S.y, hit: false });
+      if (S.stage === 1 && lastStage !== 1) hitNow = 0;
+      if (S.landed > seenLanded) hitNow = 1;
+      seenLanded = S.landed; lastStage = S.stage;
+      for (const f of floats) f.t++;
+      floats = floats.filter(f => f.t < 45);
+      // The game takes the people off the screen for a frame while it moves them; the picture waits for them
+      let n = 0; for (let i = 0; i < 4; i++) n += S.C.vic[0x15] >> i & 1;
+      if (n >= 3 || dead || ++thin > 3) { thin = 0; grab(); }
+    }
+    let hitNow = 0, seenLanded = 0, thin = 0;
+    // The game's screen, with the friend left out while the reader holds them
+    function grab() {
+      const vic = S.C.vic.slice();
+      if (held) for (let i = 0; i < 4; i++) if ((vic[0x15] >> i & 1) && S.m[0x09BB + i] === S.V + 1) vic[0x15] &= ~(1 << i);
+      fridayScreen({ m: S.m, colour: S.C.colour, vic }, P, img.data);
+      sctx.putImageData(img, 0, 0);
+    }
+    function paint() {
+      const k = VIEW.s, u = room.width / (room.clientWidth || room.width), X = x => (x - VIEW.x) * k, Y = y => (y - VIEW.y) * k;
+      rctx.imageSmoothingEnabled = false;
+      rctx.drawImage(screen, 32 + VIEW.x, VIEW.y, VIEW.w, VIEW.h, 0, 0, room.width, room.height);
+      const fx = held ? held.x : S.x, fy = held ? held.y : S.y;
+      if (held) {
+        const look = S.stages.find(Boolean);
+        rctx.fillStyle = 'rgba(0,0,0,.35)'; rctx.beginPath(); rctx.ellipse(X(fx + 12), Y(fy + 21), 7 * k, 2 * k, 0, 0, 7); rctx.fill();
+        if (look) sprite(rctx, { p: S.m[0xAED6 + (who & 3)], c: look.friend.c }, X(fx), Y(fy - 2), k);
+      }
+      if (!dead) {
+        // the friend's strength over their head, and a ring to drag them by
+        const w = 20 * k, x = X(fx + 12) - w / 2, y = Y(fy - (held ? 9 : 7));
+        rctx.fillStyle = '#000'; rctx.fillRect(x - 3, y - 3, w + 6, 2 * k + 6);
+        rctx.fillStyle = '#4a4a4a'; rctx.fillRect(x, y, w, 2 * k);
+        rctx.fillStyle = S.strength > 20 ? '#8fe07f' : '#f08a6a'; rctx.fillRect(x, y, w * Math.max(0, S.strength) / 39, 2 * k);
+        rctx.strokeStyle = held || focus ? '#fff' : 'rgba(255,255,255,.75)'; rctx.lineWidth = 2 * u; rctx.setLineDash([5 * u, 4 * u]);
+        rctx.beginPath(); rctx.ellipse(X(fx + 12), Y(fy + 21), 10 * k, 3 * k, 0, 0, 7); rctx.stroke(); rctx.setLineDash([]);
+        if (!moved) label('drag me', X(fx + 12), Y(fy + 27) + 6 * u, 13 * u, '#fff');
+      }
+      for (const f of floats) { rctx.globalAlpha = Math.min(1, (45 - f.t) / 15); label(f.text, X(f.x), Y(f.y - 11 - f.t * 0.22), 15 * u, f.hit ? '#ff9a80' : '#fff'); rctx.globalAlpha = 1; }
+    }
+    let moved = false;
+    function label(t, x, y, size, colour) {
+      rctx.font = '700 ' + size + 'px Lato, system-ui, sans-serif'; rctx.textAlign = 'center'; rctx.textBaseline = 'middle';
+      const w = rctx.measureText(t).width / 2 + size * 0.45; x = Math.max(w, Math.min(room.width - w, x));
+      rctx.fillStyle = 'rgba(0,0,0,.72)'; rctx.fillRect(x - w, y - size * 0.72, w * 2, size * 1.44);
+      rctx.fillStyle = colour; rctx.fillText(t, x, y);
+    }
+
+    // The swing's three pictures, close up: 44 by 28 of the game's pixels round the two of them
+    const cards = [1, 2, 3].map(n => ({ box: $('sw' + n), cv: $('sw' + n).querySelector('canvas'), say: $('sw' + n).querySelector('.sw-say'), of: null, text: '' }));
+    function close(n) {
+      const c = cards[n], st = S.stages[n];
+      if (!st || c.of === st) return;
+      c.of = st;
+      const k = 10, W = 44, H = 28, cv = c.cv, ctx = cv.getContext('2d'); cv.width = W * k; cv.height = H * k;
+      const ox = Math.round((st.friend.x + st.jason.x) / 2) + 12 - W / 2, oy = st.jason.y - 6, right = st.jason.x < st.friend.x;
+      const at = s => [(s.x - ox) * k, (s.y - oy) * k];
+      ctx.fillStyle = P[S.m[0x08DA] & 15] === P[0] ? P[11] : P[S.m[0x08DA] & 15]; ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.fillStyle = 'rgba(0,0,0,.25)'; for (const s of [st.jason, st.friend]) { ctx.beginPath(); ctx.ellipse((s.x + 12 - ox) * k, (s.y + 21 - oy) * k, 7 * k, 1.4 * k, 0, 0, 7); ctx.fill(); }
+      for (const s of [st.blow, st.jason, st.friend]) sprite(ctx, s, ...at(s), k);
+      const T = st.touch, off = st.blow.x > 256, hit = T.hit.length > 0;
+      for (const [x, y] of T.hit) { ctx.fillStyle = '#ff5a3c'; ctx.fillRect((x - ox) * k, (y - oy) * k, k, k); }
+      if (!hit && T.gap !== null) {                               // the line between the blow and the head
+        ctx.strokeStyle = '#ffd23c'; ctx.lineWidth = 3; ctx.setLineDash([10, 7]);
+        ctx.beginPath(); ctx.moveTo((T.x0 - 9 - ox) * k, (T.y - oy) * k); ctx.lineTo((T.x1 + 11 - ox) * k, (T.y - oy) * k); ctx.stroke(); ctx.setLineDash([]);
+      }
+      if (off) {
+        ctx.strokeStyle = ctx.fillStyle = '#ffd23c'; ctx.lineWidth = 6; const y = (st.blow.y + 12 - oy) * k, x = cv.width - 90;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 55, y); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x + 80, y); ctx.lineTo(x + 50, y - 16); ctx.lineTo(x + 50, y + 16); ctx.fill();
+      }
+      const text = n === 0
+        ? (off ? 'The blow should start above Jason. The game draws it 256 pixels too far to the right, off the screen.' : 'The blow starts above Jason’s head, clear of the friend.')
+        : n === 1
+          ? (hit ? 'The blow touches the friend, who loses 8 strength.' : 'The blow passes over the friend’s head. One pixel lower and it would touch.')
+          : (hit ? 'The blow goes into the friend, but the game has stopped testing.' : 'The blow misses, and the game has stopped testing.');
+      if (text !== c.text) { c.text = text; c.say.textContent = text; }
+      c.box.classList.toggle('hit', n === 1 && hit);
+    }
+    let said = '';
+    function report() {
+      for (let n = 0; n < 3; n++) { close(n); cards[n].box.classList.toggle('on', S.stage === n + 1); }
+      const J = S.m[0x08ED + S.J], near = Math.abs(J - S.x) < 13 && Math.abs(S.m[0x08F8 + S.J] - S.y) < 4;
+      const text = dead ? 'Friend ' + who + ' is dead after ' + S.landed + ' blows.'
+        : held || !near ? 'Jason walks over to friend ' + who + '.'
+          : 'Jason swings from the ' + (J < S.x ? 'left' : 'right') + '. Swings: ' + S.swings + '. Landed: ' + S.landed + '. Friend’s strength: ' + S.strength + '.';
+      if (text !== said) { said = text; $('swSay').textContent = text; }
+    }
+
+    function loop(now) {
+      const dt = last ? Math.min(100, now - last) : 0; last = now;
+      if (running && seen) { owed += dt * 0.05012 * (slow ? 0.125 : 1); while (owed >= 1) { owed--; step(); } }
+      if (seen) { paint(); report(); }
+      requestAnimationFrame(loop);
+    }
+
+    // Dragging, and the arrow keys
+    const at = e => { const r = room.getBoundingClientRect(); return [VIEW.x + (e.clientX - r.left) / r.width * VIEW.w, VIEW.y + (e.clientY - r.top) / r.height * VIEW.h]; };
+    const over = (x, y, more) => !dead && Math.abs(x - S.x - 12) < 11 + more && Math.abs(y - S.y - 11) < 15 + more;
+    const put = (x, y) => { const min = VIEW.x + 4, max = VIEW.x + VIEW.w - 28; const p = S.place(Math.max(min, Math.min(max, x)), y); moved = true; return p; };
+    let grip = [0, 0];
+    room.addEventListener('pointerdown', e => {
+      const [x, y] = at(e);
+      if (!over(x, y, e.pointerType === 'mouse' ? 0 : 8)) return;
+      grip = [x - S.x, y - S.y]; held = { x: S.x, y: S.y }; room.setPointerCapture(e.pointerId); room.style.cursor = 'grabbing'; grab();
+    });
+    room.addEventListener('pointermove', e => {
+      const [x, y] = at(e);
+      if (!held) { room.style.cursor = over(x, y, 0) ? 'grab' : ''; return; }
+      if (dead) { drop(); return; }
+      const p = put(x - grip[0], y - grip[1]); held.x = p[0]; held.y = p[1];
+    });
+    const drop = () => { if (held) { held = null; room.style.cursor = ''; } };
+    room.addEventListener('pointerup', drop); room.addEventListener('pointercancel', drop);
+    room.addEventListener('touchstart', e => { const [x, y] = at(e.touches[0]); if (over(x, y, 8)) e.preventDefault(); }, { passive: false });   // a finger on the friend drags; anywhere else it scrolls
+    room.addEventListener('keydown', e => {
+      const d = { ArrowLeft: [-4, 0], ArrowRight: [4, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[e.key];
+      if (!d || dead) return;
+      e.preventDefault(); put(S.x + d[0], S.y + d[1]);
+    });
+    room.addEventListener('focus', () => { focus = room.matches(':focus-visible'); }); room.addEventListener('blur', () => { focus = false; });
+
+    // The friends, one for each look
+    const picks = LOOKS.map(n => {
+      const b = document.createElement('button'), cv = document.createElement('canvas'), t = document.createElement('span');
+      b.type = 'button'; cv.width = 24 * 3; cv.height = 21 * 3;
+      const p = ram[0xAED6 + (n & 3)], c = ram[0xBB88 + n] >> 4;
+      C64.drawSpriteMC(cv.getContext('2d'), ram.subarray(0x4000 + p * 64, 0x4000 + p * 64 + 63), 0, 0, 3, P[c], P[6], P[10]);
+      t.textContent = 'Friend ' + n; b.append(cv, t);
+      b.onclick = () => { who = n; const x = S.x, y = S.y; start(x, y); prime(); press(); };
+      $('swPick').appendChild(b); return b;
+    });
+    const press = () => picks.forEach((b, i) => b.setAttribute('aria-pressed', String(LOOKS[i] === who)));
+    $('swGo').onclick = () => { running = !running; go(); };
+    const go = () => { $('swGo').textContent = running ? 'Pause' : 'Play'; };
+    $('swSlow').onclick = () => { slow = !slow; $('swSlow').setAttribute('aria-pressed', String(slow)); };
+    if (typeof Sound !== 'undefined' && typeof C64Sid !== 'undefined') Sound.attach($('swSound'), on => {
+      if (!on) { const h = sound; sound = null; if (h) h.then(k => k.send({ cmd: 'stop' })).catch(() => {}); return false; }
+      host = host || C64Sid.host({ driver: createScreamDriver, data: { sample: ram.slice(0x36A0, 0x3FA1) }, period: SCREAM_PERIOD, digi: 2 });
+      sound = host; return host.then(() => true);
+    }, { widget: true });
+    let host = null;
+    // Run on to the third picture, so that all three show at once
+    const prime = () => { while (!S.stages[2] || S.stage) step(); floats = []; grab(); };
+
+    start(148, 63); prime(); press(); go();
+    if (typeof IntersectionObserver !== 'undefined') new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; }).observe($('swPlate'));
+    room.swing = () => S;
+    requestAnimationFrame(loop);
   });
 })();
 </script>

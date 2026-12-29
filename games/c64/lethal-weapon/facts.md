@@ -66,6 +66,11 @@ n), sorted by line (`$F2B3`) and multiplexed onto eight sprites (`$E1AC`).
 - Damage by weapon level (`$285C`): 1, 2, 3. Weapon level 0, 3, 6 (`$1193`).
 - Points (`$F202`): hit 300, kill 400, boss 1000, points pickup 400.
 - Two continues (`$2865`).
+- Sound effects (`$F88C`, X effect, Y voice): 18 in the table at `$FA71`/`$FA83`;
+  the game calls 14 ($02-$09, $0B-$10). Effect 0 is a lone end mark; $01, $0A
+  and $11 are never called. Weapon level picks the shot's frame: `$77` or
+  `$80` plus 0, 3 or 6 (`$1E5B`-`$1E94`); the character choice is never read
+  by the shooting code.
 - Jumps: Murtaugh 32 steps, Riggs 40, both 40 lines high (`$36A0`, `$36E2`).
 - Stage `$14` (L4AX) is named at `$1AD1` but no exit leads to it and the
   disk has no such file. Five overlays name a sprite file SP03 that the

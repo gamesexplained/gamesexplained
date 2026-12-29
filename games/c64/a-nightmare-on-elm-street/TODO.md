@@ -21,9 +21,13 @@ Tier: Silver, copy `agent-draft`. Coverage is 100 % in all three parts.
 - Find a contemporary review of the Commodore 64 version.
 - A Play tab: the street walk with Freddy chasing is small enough to port
   first.
-- Draw level 10's death pictures (`DEAT1`) on the Graphics tab, and the
-  items and floors as the game draws them.
-- Name the 20 sound effects the Music tab leaves as numbers.
-- The monster-damage multiplier at house `$79B9`, picked through `$741A`,
-  which is always 0: every multiplier is 1, which looks like an unused
-  difficulty setting. Say so on Discoveries once checked.
+- Draw level 10's death pictures (`DEAT1`) on the Graphics tab: the file
+  is loaded only on level 10, and no snapshot holds it; it needs the image.
+- Read the frame lists at `$AFAA` of the art files other than `ART1.ICN`
+  (the end of each `ARTn.ICN`, past the bytes the Maps tab carries): the
+  Maps and Graphics tabs draw the rewritten floor cells of groups 0, 1 and
+  3 with level 2's lists on every level.
+- Measure how many passes of the house's main loop run in a second, live:
+  the Graphics tab steps its walking, monsters and floors at 25 a second.
+- Name sound effects 15 to 19, 25 to 27, 30 and 31 from the level scripts
+  (`SCn.DAT`, operation `$FF`), which the Source tab does not hold.

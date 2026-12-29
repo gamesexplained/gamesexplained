@@ -1,0 +1,269 @@
+{
+  "schema": 1,
+  "platform": "c64",
+  "slug": "io",
+  "title": "IO",
+  "year": 1988,
+  "publisher": "Firebird",
+  "developer": "Kinetic Design",
+  "title_image": "reference/loading.png",
+  "build": "G64 disk image of a freezer backup of the PAL release, IO (Firebird 1988): a two-block autostart file AS, the fast loader GM1 at $0334, a packed loading picture on tracks 12-16, and the frozen game on tracks 19-29 (EORed with $D5), resumed by the stub at $09D0 (SYS 2512), which jumps to the game at $6000",
+  "tier": "silver",
+  "coverage_percent": 100.0,
+  "copy": "agent-draft",
+  "steward": "",
+  "credits": [
+    {
+      "by": "Douglas Hare",
+      "role": "developer (C64-Wiki); Zzap!64 calls it \"Bob 'n' Doug's new shoot 'em up\""
+    },
+    {
+      "by": "Kinetic Design",
+      "role": "the company (C64-Wiki); the title screen reads (C)1987 KINETIC DESIGN"
+    },
+    {
+      "by": "David Whittaker",
+      "role": "music (C64-Wiki)"
+    },
+    {
+      "by": "David John Rowe",
+      "role": "cover art (C64-Wiki)"
+    },
+    {
+      "by": "Firebird",
+      "role": "publisher; £8.95 on cassette, £14.95 on disk (Zzap!64 35)"
+    }
+  ],
+  "tools": {
+    "host": "Linux x86_64 (Claude cloud container)",
+    "emulator": "VICE (vice-mcp build in tools/vice-mcp)",
+    "disassembler": "regenerator2000 0.9.20 (kit/c64/r2000.py)",
+    "publication": "Python 3; symbols_export.py and listing.py",
+    "subagents": "one checker agent for the sample; one reader for the review"
+  },
+  "model": "claude-opus-5-5",
+  "step_models": {
+    "10-orient": [
+      "claude-opus-5-5"
+    ],
+    "12-media": [
+      "claude-opus-5-5"
+    ],
+    "20-features": [
+      "claude-opus-5-5"
+    ],
+    "40-sweep": [
+      "claude-opus-5-5"
+    ],
+    "50-coverage": [
+      "claude-opus-5-5"
+    ],
+    "60-verify": [
+      "claude-opus-5-5"
+    ],
+    "70-minisite": [
+      "claude-opus-5-5"
+    ],
+    "75-review": [
+      "claude-opus-5-5"
+    ],
+    "80-retro": [
+      "claude-opus-5-5"
+    ]
+  },
+  "accuracy": [
+    {
+      "step": "research",
+      "web": true,
+      "models": [
+        "claude-opus-5-5"
+      ]
+    },
+    {
+      "step": "annotate",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "note": "every routine and table described on one model by reading the code; the music voice fields, effect blocks and data-block comments written by script from the snapshot and the driver's reading"
+    },
+    {
+      "step": "sample",
+      "size": 65,
+      "wrong": 12,
+      "fixed": 12,
+      "seed": 2112,
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "note": "the 12 wrong in a detail; the checker's leads outside the sample (16-page graphics swap, ship pictures, flip count, bass patterns) were fixed too"
+    }
+  ],
+  "kit_version": "0.0.411",
+  "created": "2026-12-21",
+  "video": {
+    "screen": "$C000",
+    "charset": "$C800"
+  },
+  "coverage": {
+    "exclude": [
+      [
+        "$0002",
+        "$00FF",
+        "zero page: the game's pointers and the multiplexer's copies of the sprite tables, all state the game rebuilds as it runs"
+      ],
+      [
+        "$0180",
+        "$01FF",
+        "the stack (the page's first half, $0100-$017F, is the multiplexer's sort table, also rebuilt every frame)"
+      ],
+      [
+        "$0200",
+        "$03FF",
+        "the BASIC autostart line ($0200) and the fast loader GM1 ($0334), finished with before the game starts"
+      ],
+      [
+        "$0400",
+        "$07FF",
+        "the game's variables (score, lives, the sprite tables), all set at run time"
+      ],
+      [
+        "$0800",
+        "$09CF",
+        "what is left of the unpacker that ran at $081C before the game started"
+      ],
+      [
+        "$5F80",
+        "$5FFF",
+        "zeros after level 4's map that nothing reads"
+      ],
+      [
+        "$C000",
+        "$C71F",
+        "the two playfield screens' 20 visible rows, drawn at run time"
+      ],
+      [
+        "$C7E8",
+        "$C7FF",
+        "the second screen's unused bytes and sprite pointers, set at run time"
+      ],
+      [
+        "$C800",
+        "$CFFF",
+        "the upside-down character set for the ceiling, which flip_charset builds from $D000 at run time"
+      ],
+      [
+        "$FFFA",
+        "$FFFF",
+        "the processor's vectors, set at run time to the game's handlers"
+      ]
+    ],
+    "extra": [
+      [
+        "$09D0",
+        "$09FF",
+        "the start stub the freezer backup resumes in: SYS 2512 blanks the screen, waits and jumps to the game"
+      ],
+      [
+        "$0A00",
+        "$38FF",
+        "levels 2-4's graphics, 16 pages each, swapped into $D000 for their level"
+      ],
+      [
+        "$3A00",
+        "$4EC3",
+        "the 212 tiles of 5 by 5 characters the maps are built from"
+      ],
+      [
+        "$5080",
+        "$51DF",
+        "rows of character numbers like tile rows, off the tiles' 25-byte grid, that nothing reads"
+      ],
+      [
+        "$5300",
+        "$5F7F",
+        "the four levels' maps, 160 columns of four tiles and an event each"
+      ],
+      [
+        "$B720",
+        "$B7E7",
+        "the score panel's five rows of characters"
+      ],
+      [
+        "$B800",
+        "$BFFF",
+        "the score panel's character set"
+      ],
+      [
+        "$C720",
+        "$C7E7",
+        "the ending's text and the game's messages, in rows the second screen never shows"
+      ],
+      [
+        "$D000",
+        "$DFFF",
+        "level 1's graphics: two character sets and the sprites that share their pages"
+      ],
+      [
+        "$E000",
+        "$FFF9",
+        "sprites $80-$FF"
+      ]
+    ],
+    "include": [
+      [
+        "$D000",
+        "$DFFF",
+        "level 1's graphics in the RAM under the I/O area, which the VIC reads in bank 3"
+      ]
+    ]
+  },
+  "io": [],
+  "links": {
+    "wiki": {
+      "title": "IO – Into Oblivion – C64-Wiki",
+      "url": "https://c64-wiki.com/wiki/IO_%E2%80%93_Into_Oblivion"
+    },
+    "review": {
+      "title": "Zzap!64 35 (March 1988) – Internet Archive",
+      "url": "https://archive.org/details/zzapp_64_issue_035_600dpi"
+    }
+  },
+  "tabs": [
+    [
+      "index.html",
+      "Overview"
+    ],
+    [
+      "gameplay.html",
+      "Gameplay"
+    ],
+    [
+      "controls.html",
+      "Controls"
+    ],
+    [
+      "levels.html",
+      "Maps"
+    ],
+    [
+      "graphics.html",
+      "Graphics"
+    ],
+    [
+      "music.html",
+      "Music"
+    ],
+    [
+      "discoveries.html",
+      "Discoveries"
+    ],
+    [
+      "source.html",
+      "Source code"
+    ],
+    [
+      "about.html",
+      "About"
+    ]
+  ]
+}

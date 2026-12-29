@@ -1,0 +1,744 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.dz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;align-items:start}
+.dz-grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.dz-shot,.dz-canvas{display:block;width:100%;height:auto;image-rendering:pixelated;background:#000;border-radius:5px}
+.dz-shot{border:1px solid var(--line)}
+.dz-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px;font-size:14px}
+.dz-actions button{font-size:14px;padding:7px 12px}
+.dz-actions label{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dz-actions input[type=range]{width:190px;max-width:55vw}
+.dz-actions input[type=number]{width:9ch}
+.dz-readout{font-family:var(--fm);font-size:13px;color:var(--ink-soft);overflow-wrap:anywhere}
+.dz-score{font-family:var(--fm);font-size:clamp(25px,6vw,46px);font-weight:500;letter-spacing:.08em;white-space:pre;color:var(--ink);margin:12px 0}
+.dz-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:14px}
+.dz-table th,.dz-table td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line-soft)}
+.dz-table th{font-family:var(--fm);font-size:12px;color:var(--ink-soft);font-weight:500}
+.dz-note{border-left:4px solid var(--amber);padding:8px 14px;margin-top:16px;background:var(--surface-2);font-size:14px}
+.dz-sprite-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:10px;margin-top:14px}
+.dz-sprite-card{min-width:0;text-align:center;font-family:var(--fm);font-size:10px;color:var(--ink-mute);overflow-wrap:anywhere}
+.dz-sprite-card canvas{display:block;width:100%;height:auto;image-rendering:pixelated;background:#111;border-radius:3px;margin-bottom:4px}
+.dz-sprite-card button{width:100%;padding:4px;font-size:10px;white-space:normal;height:auto;min-height:32px}
+.dz-byte-grid{display:grid;grid-template-columns:repeat(8,minmax(30px,1fr));gap:5px;margin-top:12px;font-family:var(--fm);font-size:11px}
+.dz-byte{padding:6px 2px;text-align:center;border:1px solid var(--line);border-radius:3px;background:var(--surface-2);overflow-wrap:anywhere}
+.dz-byte-small{font-size:9px;color:var(--ink-mute);display:block}
+.dz-stale{opacity:.45;text-decoration:line-through}
+.dz-copied{background:var(--hl)}
+.dz-band{padding:12px;border:1px solid var(--line);border-radius:6px;margin-top:10px;background:var(--surface-2)}
+.dz-band h3{font-size:15px;margin-bottom:8px}
+.dz-meter{height:12px;background:var(--line-soft);border-radius:6px;overflow:hidden;min-width:80px}
+.dz-meter span{display:block;height:100%;background:var(--accent)}
+.dz-ranks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
+.dz-rank{padding:10px;font-size:13px}
+.dz-rank[aria-pressed=true]{background:var(--btn-on-bg);color:var(--btn-on-ink);border-color:var(--btn-on-line)}
+.dz-digits{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}
+.dz-digit{min-width:34px;padding:7px 4px;text-align:center;border:1px solid var(--line);border-radius:4px;font-family:var(--fm);font-size:12px;background:var(--surface-2)}
+.dz-hidden{display:none!important}
+.dz-small{font-size:13px;color:var(--ink-soft)}
+.dz-now{font-weight:700;color:var(--ink)}
+.dz-footer{margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a}
+.dz-footer a{color:#1f5fa8;text-decoration:none}
+.dz-glyph-pair{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;margin-top:12px}
+.dz-glyph-pair figure{margin:0;min-width:72px;text-align:center}
+.dz-glyph-pair canvas{display:block;width:64px;height:64px;margin:0 auto 5px;background:#000;border:1px solid var(--line);image-rendering:pixelated}
+.dz-glyph-pair figcaption{font-family:var(--fm);font-size:11px;color:var(--ink-mute)}
+.dz-glyph-strip{display:block;width:100%;height:auto;background:#000;border:1px solid var(--line);image-rendering:pixelated}
+.dz-panel-location{position:relative;line-height:0}
+.dz-panel-guide{position:absolute;pointer-events:none;border:0 solid #ffd34d;box-sizing:border-box}
+.dz-panel-first{left:0;top:0;width:calc(100% / 28);height:100%;border-width:2px}
+.dz-panel-row{left:0;width:100%;height:0;border-top-width:1px}
+.dz-panel-row-1{top:33.333%}.dz-panel-row-2{top:66.666%}
+.dz-tablewrap{overflow-x:auto;max-width:100%}
+.dz-flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:14px}
+.dz-flow-card{border:1px solid var(--line);border-radius:6px;padding:12px;background:var(--surface-2);font-size:13px}
+.dz-flow-card h3{font-size:14px;margin-bottom:7px}
+.dz-flow-card p{margin:6px 0}
+.dz-flow-arrow{font-family:var(--fm);color:var(--accent);font-weight:700}
+.dz-byte-grid.dz-long{max-height:340px;overflow-y:auto;padding-right:4px}
+.dz-counter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}
+.dz-counter-grid label{font-size:13px}
+.dz-counter-grid input{width:8ch}
+.dz-band-list{display:grid;gap:8px;margin-top:12px}
+.dz-band-row{display:grid;grid-template-columns:minmax(110px,.7fr) minmax(180px,1.3fr);gap:10px;padding:9px;border:1px solid var(--line);border-radius:5px;background:var(--surface-2);font-size:13px}
+.dz-band-row canvas{width:100%;height:auto;image-rendering:pixelated;background:#000}
+.dz-state-flow{font-family:var(--fm);font-size:13px;line-height:1.8}
+.dz-state-flow div{padding:7px 10px;border-left:3px solid var(--accent);margin-top:7px;background:var(--surface-2)}
+.dz-diff-glyph{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:12px}
+.dz-diff-glyph .dz-flow-card{min-width:0}
+.dz-muted{color:var(--ink-mute)}
+@media (max-width:700px){:root{--gx:16px;--pp:14px;--h1:36px;--sy:36px}.dz-grid-2{grid-template-columns:1fr}.dz-byte-grid{grid-template-columns:repeat(4,minmax(30px,1fr))}.dz-table{font-size:12px}.dz-table th,.dz-table td{padding:7px 5px}.dz-band-row{grid-template-columns:1fr}.dz-glyph-pair{gap:10px}.dz-glyph-pair canvas{width:56px;height:56px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">Recorded sprite-pointer targets, every 64-byte slot position in the tracked listing ranges, and all 1,280 world/stratum glyphs are here to inspect. Gaps and unknown consumers stay explicit; a slot is not promoted to a named creature just because its pixels look suggestive.</p>
+</header>
+<main class="wrap">
+
+<section id="shape-viewer">
+  <p class="fig">01 · The shapes</p>
+  <h2 class="t">Inspect recorded pointer targets—and the storage whose consumer is still unknown</h2>
+  <p class="lede">Choose a recorded pointer block, a tracked slot page, or a complete character set. Select any picture for a closer look and its evidence.</p>
+  <div class="plate">
+    <div class="dz-actions">
+      <label>Collection <select id="dz-shape-category"><option value="play">Play pointer blocks · 9 nonzero targets</option><option value="hof">Hall-of-fame frame · 9 fetched slots</option><option value="bank1">Bank 1 listing · 64 slot positions</option><option value="bank2">Tracked bank-2 storage · 4 slots</option><option value="charset">Complete glyph sets · 256 each</option></select></label>
+      <label id="dz-charset-set-label" hidden>Set <select id="dz-charset-set"><option value="4800">Sky · $4800</option><option value="6000">Stratum row 16 · $6000</option><option value="6800">Stratum row 17 · $6800</option><option value="7000">Stratum row 18 · $7000</option><option value="7800">Stratum row 19 · $7800</option><option value="B000">Panel font · $B000</option></select></label>
+      <label id="dz-cell-colour-label" hidden>Representative cell colour <select id="dz-cell-colour"></select></label>
+    </div>
+    <p class="dz-readout" id="dz-shape-out" aria-live="polite"><span class="load-late">The shape viewer has not loaded. Reload the page to try again.</span></p>
+    <div class="dz-sprite-grid" id="dz-shape-grid"></div>
+    <div id="dz-charset-widget" hidden>
+      <canvas id="dz-charset-sheet" class="dz-canvas" width="288" height="288" role="img" aria-label="All 256 glyphs in the selected character set; select one for a closer look"></canvas>
+      <div class="dz-actions"><label>Glyph <input id="dz-charset-code" type="range" min="0" max="255" value="0"><span class="dz-readout" id="dz-charset-code-out">$00</span></label></div>
+    </div>
+    <div class="dz-grid-2" style="margin-top:16px;align-items:center">
+      <canvas id="dz-shape-detail" width="144" height="126" class="dz-canvas" role="img" aria-label="Enlarged selected shape"></canvas>
+      <p class="dz-readout" id="dz-shape-detail-out"><span class="load-late">The shape detail has not loaded. Reload the page to try again.</span></p>
+    </div>
+    <p class="cap"><b>How to read the inventory:</b> dark grey byte cells are not present in the cited source; they are not zeroes. Frame shapes use recorded frame-start sprite colours where a sprite is assigned, and representative colours otherwise. Stored-slot and glyph-sheet colours are representative because real cells and raster bands vary. No animation rate is implied: the per-shape consumer and animation-table mapping is not fully identified. Known title-icon frame selections are demonstrated separately below.</p>
+    <p class="cap">The play collection enumerates distinct nonzero targets in the play snapshot’s bank-1 <code>$47F8-$47FF</code> and bank-2 <code>$BBF8-$BBFF</code> pointer blocks. A recorded pointer is evidence of a target, not proof that the target is visible in every raster band. Bank-1 <code>$5240</code> and <code>$5B00</code> use the play snapshot bytes; the detail text also reports how much of each slot the separate trimmed frame excerpt contains. <code>$5B00</code> is 63 zero bytes in that snapshot, which is different from a missing byte.</p>
+    <p class="cap">The bank-1 collection covers all 64 slot positions in the <em>tracked listing</em>, not the complete depacker page. <code>$5680-$597F</code> is a 768-byte listing gap and excluded runtime-scratch region, so 12 cards have no bytes. A separate trace verified all 4,096 depacker writes to <code>$5000-$5FFF</code> from writers <code data-nolink>$036B</code> and <code data-nolink>$038A</code>, with later writes at <code data-address>$54B9</code> and <code data-address>$54FB</code>; those scratch bytes are not embedded here. The hall-of-fame collection contains nine fetched 63-byte shapes from its trimmed excerpt.</p>
+    <p class="cap">The glyph sets are <code>$4800-$4FFF</code> and the four 2 KB strata sets <code>$6000-$7FFF</code>: 1,280 glyphs in all, plus the 256-glyph panel font.</p>
+  </div>
+</section>
+<section id="sprite-construction">
+  <p class="fig">02 · Positioning and construction</p>
+  <h2 class="t">Two-pixel X units, an out-of-range sentinel, and seven writes at stride three</h2>
+  <p class="lede">Step through the eight recorded initial X positions, then build a blank sprite slot one write at a time on either copy path.</p>
+  <div class="plate">
+    <canvas id="dz-x-canvas" class="dz-canvas" width="384" height="72" role="img" aria-label="A sprite placed at the selected recorded hardware X position"></canvas>
+    <div class="dz-actions" id="dz-x-buttons"></div>
+    <p class="dz-readout" id="dz-x-out" aria-live="polite"></p>
+    <p class="cap">Software positions come from <code>sprite_x_two_pixel_units</code>; the hardware low bytes are the recorded IRQ result. Full X and MSB below are arithmetic derivations from doubling the software value, not a separate MSB trace. The drawn <code data-nolink>$BC80</code> shape is illustrative, from the bank-2 play pointer block; the evidence does not establish that this shape used the separate recorded X sequence. <code>move_sprite_horizontal</code> also contains wrap logic not portrayed here. <code data-nolink>$FF</code> is an out-of-range sentinel, not coordinate 255. <code>shared_b914</code> has several time-separated roles, <a href="how-it-works.html#shared-work">shown on How it works</a>.</p>
+    <hr>
+    <div class="dz-actions">
+      <label>Seven-byte chunk <select id="dz-copy-chunk"></select></label>
+      <button type="button" id="dz-copy-path" aria-pressed="false">Path A · $B822 nonzero</button>
+      <label>Writes <input id="dz-copy-steps" type="range" min="0" max="7" value="0"><span class="dz-readout" id="dz-copy-step-out">0 / 7</span></label>
+      <button type="button" id="dz-copy-all">Write all seven</button>
+    </div>
+    <div class="dz-grid-2" style="margin-top:14px;align-items:center"><canvas id="dz-copy-canvas" width="144" height="126" class="dz-canvas" role="img" aria-label="Blank sprite slot being constructed seven single-byte writes at a time"></canvas><div class="dz-byte-grid" id="dz-copy-grid" style="grid-template-columns:repeat(7,minmax(30px,1fr))"></div></div>
+    <p class="dz-readout" id="dz-copy-out" aria-live="polite"></p>
+    <p class="cap">The 56-byte stream at <code>gfx_copy_stream_9cc4</code> has eight seven-byte chunks and matches hand-over <code>$8C32-$8C69</code>. Path A writes <code>sprite_shape_buffer_a</code> at X=<code data-nolink>$06,$09,…,$18</code>; path B writes <code>sprite_shape_buffer_b</code> at X=<code data-nolink>$08,$0B,…,$1A</code>. This construction canvas starts blank to expose the writes; it is not a claim that the rest of a real slot is zero. <code>$5B40</code> is a VIC sprite slot in the recorded pointer-<code>$6D</code> state; the distinct six three-byte rows at <code>$5B6D-$5B7E</code> remain a structure whose game-level consumer is open.</p>
+    <p class="cap">A contrasting writer occupies bank-2 <code>$BC00-$BC3F</code>: the recorded clear made 18 zero writes from <code>$BC37</code> down to <code>$BC04</code> in steps of 3. Six direct writes and no direct CPU reads were found in that slot; indirect reads are not excluded, and the VIC fetches the shape.</p>
+  </div>
+</section>
+<section id="title-icons">
+  <p class="fig">03 · Title creature icons</p>
+  <h2 class="t">Eighteen screen-code writes assemble nine two-byte icons in three bands</h2>
+  <p class="lede">Choose a frame counter and destination path. The glyph shapes come from the title snapshot’s assembled font; colours are representative, while codes, sources and destinations are exact.</p>
+  <div class="plate">
+    <div class="dz-actions">
+      <label>Frame counter <input id="dz-icon-frame" type="range" min="0" max="15" value="8"><span class="dz-readout" id="dz-icon-frame-out">$08</span></label>
+      <button type="button" data-icon-frame="0">0</button><button type="button" data-icon-frame="4">4</button><button type="button" data-icon-frame="8">8</button><button type="button" data-icon-frame="12">12</button>
+      <label>Destination <select id="dz-icon-path"><option value="1">$B908 nonzero · $4658 / $45B8 / $4518</option><option value="0">$B908 zero · $F3C0 / $F320 / $F280</option></select></label>
+    </div>
+    <p class="dz-readout" id="dz-icon-out" aria-live="polite"></p>
+    <div id="dz-icon-bands"></div>
+    <p class="cap"><code>copy_title_creature_icons</code> returns unless <code>($40&$03)</code> is zero. Otherwise <code>($40&$0C)&gt;&gt;2</code> selects one of four 18-byte source chunks in <code>title_creature_icons_887d</code>. Six source reads per band run backwards through the chunk; destination offsets come from <code>title_copy_offsets_88c9</code>, and the destination pointer steps back <code data-nolink>$A0</code> per band. The probe’s frame-8 path matched all 18 title-snapshot bytes. The last eight source bytes are embedded from the play snapshot because <code>$88BD-$88C4</code> is a gap in the listing.</p>
+  </div>
+</section>
+<section id="panel-font">
+  <p class="fig">04 · Panel font and bottom box</p>
+  <h2 class="t">Three rows use 26 codes in +3 cycles—not one contiguous range</h2>
+  <p class="lede">Sweep all 256 display-loop inputs to <code data-nolink>$F47F</code>. Each input writes 28 cells in each of three rows: 84 stores in total. The input’s driver is not inferred.</p>
+  <div class="plate">
+    <div class="dz-actions"><label>Display-loop input <input id="dz-panel-input" type="range" min="0" max="255" value="0"><span class="dz-readout" id="dz-panel-input-out">$00</span></label><label>Representative cell colour <select id="dz-panel-colour"></select></label></div>
+    <canvas id="dz-panel-canvas" class="dz-canvas" width="448" height="48" role="img" aria-label="Three rows of 28 panel glyphs for the selected display-loop input"></canvas>
+    <p class="dz-readout" id="dz-panel-out" aria-live="polite"><span class="load-late">The panel viewer has not loaded. Reload the page to try again.</span></p>
+    <div class="dz-byte-grid" id="dz-panel-codes" style="grid-template-columns:repeat(14,minmax(30px,1fr))"><span class="load-late">The panel codes have not loaded. Reload the page to try again.</span></div>
+    <div class="dz-grid-2" style="margin-top:16px;align-items:center">
+      <figure><div class="dz-panel-location"><canvas id="dz-panel-location" width="224" height="24" class="dz-canvas" role="img" aria-label="Recorded VICE bottom-box crop showing rows 21 to 23 and columns 6 to 33"></canvas><span class="dz-panel-guide dz-panel-first" aria-hidden="true"></span><span class="dz-panel-guide dz-panel-row dz-panel-row-1" aria-hidden="true"></span><span class="dz-panel-guide dz-panel-row dz-panel-row-2" aria-hidden="true"></span></div><figcaption class="cap">Recorded VICE play-frame crop: rows 21–23, columns 6–33. The first column and row boundaries are HTML guides; the canvas pixels are unmodified.</figcaption></figure>
+      <p class="cap">The three destinations are <code data-nolink>$BB4E</code>, <code data-nolink>$BB76</code> and <code data-nolink>$BB9E</code>: row 21, 22 and 23, beginning at column 6. A trace of the recorded frame’s VIC fetches places their first rows at output <code>y=207</code>, <code>y=215</code> and <code>y=223</code>. The active X scroll is 3, so the 224×24 source crop begins at <code>x=83, y=207</code>; all 24 rows are present in the 384×272 capture.</p>
+    </div>
+    <p class="cap">The port is checked against the original display loop for every input: 256 inputs × 84 stores = 21,504 compared stores, with zero mismatches. Each row has 26 distinct codes in +3 steps, beginning at <code data-nolink>$B2</code>, <code data-nolink>$B3</code> and <code data-nolink>$B4</code>; two values appear twice per row. Glyph shapes come from <code>$B000-$B7FF</code>; colours are representative because the real cells differ.</p>
+    <div class="dz-actions"><button type="button" id="dz-panel-diff">Show the 15 glyphs containing the 25 different bytes</button></div>
+    <div class="dz-diff-glyph" id="dz-panel-diff-grid" hidden></div>
+    <p class="dz-readout" id="dz-panel-diff-out" aria-live="polite"></p>
+    <p class="cap">Exactly 25 bytes from <code>$B5C9</code> through <code>$B7C2</code> differ at the same addresses in the title and play snapshots’ <code>$B000-$B7FF</code> copies. The cards show complete eight-byte glyphs from those two snapshots; colours are representative. Direct-reference searches found no writer for all 25, and an indirect writer remains possible, so the writer is unknown.</p>
+  </div>
+</section>
+<section id="font-map">
+  <p class="fig">05 · Font map and title table</p>
+  <h2 class="t">One font appears under two code spaces, and one title row is baked into the glyphs</h2>
+  <p class="lede">The panel and title fonts share glyph data with an $80 code offset. Separately, title row 8 stores 40 column slices of one continuous copyright bitmap, not ordinary letter codes.</p>
+  <div class="plate">
+    <h3>Panel code <code>c</code> shows title code <code>c+$80</code></h3>
+    <div class="dz-glyph-pair">
+      <figure><canvas id="dz-font-map-panel" role="img" aria-label="Panel glyph code 00"></canvas><figcaption>Panel · code $00 · $B000</figcaption></figure>
+      <figure><canvas id="dz-font-map-title" role="img" aria-label="Title glyph code 80"></canvas><figcaption>Title · code $80 · $FC00</figcaption></figure>
+    </div>
+    <p class="dz-readout" id="dz-font-map-out" aria-live="polite"></p>
+    <p class="cap">These two complete eight-byte glyphs are identical. The colours are representative; the code relationship and bytes are the evidence.</p>
+    <h3>Title row 8 stores 40 column slices</h3>
+    <figure><canvas id="dz-baked-font" class="dz-glyph-strip" role="img" aria-label="High-resolution reconstruction of forty column slices forming the continuous copyright bitmap"></canvas><figcaption class="cap">Rebuilt from the 40 eight-byte glyphs, one high-resolution bit per pixel.</figcaption></figure>
+    <figure><canvas id="dz-baked-font-vice" class="dz-glyph-strip" width="320" height="8" role="img" aria-label="Recorded VICE title row 8 crop"></canvas><figcaption class="cap">Recorded VICE crop: <code>reference/title.png</code>, <code>x=32, y=97, width=320, height=8</code>.</figcaption></figure>
+    <p class="dz-readout" id="dz-baked-font-out"><span class="load-late">The title-font comparison has not loaded. Reload the page to try again.</span></p>
+    <p class="cap">The title matrix at <code data-nolink>$F140</code> contains exactly <code data-nolink>$28,$29,…,$4F</code>. Read as one continuous 320-pixel strip, the slices show <b>(C) 1984 U.S. GOLD PRODUCED BY ARENA GRAPHICS</b>. Each code addresses an eight-pixel column of that bitmap, not a letter; word spacing comes from the bitmap and its blank columns. Five rows are written in each eight-byte cell and three cleared rows complete it. This row is high-resolution white-on-black, not multicolour.</p>
+  </div>
+  <div class="dz-tablewrap"><table class="dz-table" id="dz-title-awards">
+    <thead><tr><th>Creature</th><th>Title icon(s)</th><th>Value printed on title</th><th>Observed award evidence</th></tr></thead><tbody></tbody>
+  </table></div>
+  <p class="cap">These are values displayed on the title screen, not assignments of every score-table consumer. MAN and ANDROID show <b>?</b> on the title. Only the recorded events linked on <a href="how-it-works.html#score-awards">How it works</a> are marked as observed; the other consumers remain unknown. Icon colours are representative.</p>
+</section>
+<section id="screen-construction">
+  <p class="fig">06 · Shared screen memory</p>
+  <h2 class="t">The same memory holds different screens at different times</h2>
+  <p class="lede">A second hall-of-fame list copy occupies <code>$4400-$47FF</code>, the area used by the play world screen. Leftover title data, including creature names at row 6, shares that area too; this is screen sharing, not evidence of cut content.</p>
+  <div class="dz-grid-2">
+    <figure><img class="dz-shot" src="reference/frame-play.png" alt="Recorded play frame using the world screen area"><figcaption class="cap">Play: the world uses <code data-nolink>$4400</code> in VIC bank 1.</figcaption></figure>
+    <figure><img class="dz-shot" src="reference/frame-hof.png" alt="Recorded hall-of-fame frame with a second list copy in shared memory"><figcaption class="cap">Hall of fame: entries 1–8 have a second copy in <code>$4400-$47FF</code>.</figcaption></figure>
+  </div>
+  <p class="cap">Compare these with the <a href="reference/title.png">recorded title screen</a>. The raster-band construction and measured pixel comparisons are on <a href="how-it-works.html#split-frame">How it works</a>; the runtime title-font page copies and transpose are in <a href="how-it-works.html#screen-construction">its construction section</a>, rather than duplicated here.</p>
+  <p class="cap">The media reader lists one packed PRG and no separate loading picture or tune identified in <code>media.json</code>. No loading viewer or sound recording is fabricated here. That absence is bounded to the reader and searches performed.</p>
+</section>
+
+</main>
+<footer class="dz-footer"><a href="https://github.com/gamesexplained/gamesexplained">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script>
+/* dz-mech-data */
+const DZ_MECH = {"scoreTable":[0,0,80,7,80,2,0,0,0,0,80,0,80,1,0,5,16,0,0,1,0,0,80,2],"spriteStream":{"source":35890,"destination":40132,"bytes":[128,128,0,0,0,8,168,128,128,0,32,40,160,136,128,0,160,160,128,136,136,0,160,128,128,128,136,40,2,2,0,0,0,32,42,2,2,0,8,40,10,34,2,0,10,10,2,34,34,0,10,2,2,2,34,40]},"soundCopies":[{"source":15812,"destination":15979,"bytes":[179,28,19,14,195,10,84,8,179,28,19,14,195,10,84,8,179,28,19,14,195,10,84,8,179,28,19,14,195,10,84,8,179,28,19,14,195,10,84,8],"sourceSnapshot":"entry.vsf","destinationSnapshot":"play-round1.vsf"},{"source":15920,"destination":16087,"bytes":[2,94,2,78,2,62,2,45,2,29,2,12,2,0,2,242,1,228,1,215,1,203,1,176,1,160,1,144,1,128,1,128,1],"sourceSnapshot":"entry.vsf","destinationSnapshot":"play-round1.vsf"},{"source":15548,"destination":15675,"bytes":[17,41,159,16,107,10,17,41,159,16,107,10,17,41,159,16,107,10,17,41,159,16,107,10,17,41,159,16,107,10,17,41,159,16,107,10,107,10,128,0,65,102],"sourceSnapshot":"entry.vsf","destinationSnapshot":"play-round1.vsf"},{"source":16020,"destination":16187,"bytes":[57,32,60,16,0,0,0,2,0,2,0,6,0,6,0,8,0,12,0,14,0,16,0,20,0,24,0,28,0,36,0,48,0,56,0,64,0,72,0,80,0,96,0,104,0,112,0,128,0,8,112,0,129,128,129,128,129,128,129,128,129,128,129,128,129,128,129,128,129,128,129,128,129,128,129,128,128,32],"sourceSnapshot":"entry.vsf","destinationSnapshot":"play-round1.vsf"}],"titleIcons":{"source":34941,"bytes":[183,138,190,138,191,192,197,138,201,202,205,138,186,138,203,204,209,138,184,138,189,138,193,213,198,138,201,202,206,138,185,138,203,204,210,138,185,138,188,138,194,195,199,138,201,202,207,138,184,138,203,204,211,138,186,138,187,138,196,192,200,138,201,202,208,138,183,138,203,204,212,138],"sourceOffsets":[17,35,53,71],"copyOffsets":[3,4,16,17,29,30]},"panelTable":[178,181,184,187,190,193,196,199,202,205,208,211,214,217,220,223,226,229,232,235,238,241,244,247,250,253,178,181,184,187,190,193,196,199,202,205,208,211,214,217,220,223,226,229,232,235,238,241,244,247,250,253,178,181,0],"resume":[{"case":"control-running","changed_pixels":247,"diff_bbox":[82,54,279,224],"frame_counter_a":194,"frame_counter_b":246,"joystick_bits":0,"key":null,"pause_first":false},{"case":"control-paused","changed_pixels":0,"diff_bbox":null,"frame_counter_a":222,"frame_counter_b":17,"joystick_bits":0,"key":null,"pause_first":true},{"case":"key-a","changed_pixels":206,"diff_bbox":[74,59,332,224],"frame_counter_a":222,"frame_counter_b":17,"joystick_bits":0,"key":"A","pause_first":true},{"case":"key-space","changed_pixels":249,"diff_bbox":[74,54,332,224],"frame_counter_a":221,"frame_counter_b":16,"joystick_bits":0,"key":"SPACE","pause_first":true},{"case":"key-f1","changed_pixels":249,"diff_bbox":[74,54,332,224],"frame_counter_a":221,"frame_counter_b":16,"joystick_bits":0,"key":"F1","pause_first":true},{"case":"joy-fire","changed_pixels":0,"diff_bbox":null,"frame_counter_a":222,"frame_counter_b":18,"joystick_bits":16,"key":null,"pause_first":true},{"case":"joy-left","changed_pixels":6351,"diff_bbox":[39,54,353,231],"frame_counter_a":222,"frame_counter_b":17,"joystick_bits":4,"key":null,"pause_first":true}],"titleGlyphs":{"8A":[0,0,0,0,0,0,0,0],"B7":[0,0,2,188,60,60,62,128],"B8":[0,0,128,62,60,60,188,2],"B9":[0,0,32,60,62,188,60,8],"BA":[0,0,8,60,188,62,60,32],"BB":[40,170,247,247,170,40,170,130],"BC":[40,170,253,253,170,40,170,130],"BD":[40,170,127,127,170,40,170,130],"BE":[40,170,223,223,170,40,170,130],"BF":[12,12,29,255,255,29,12,12],"C0":[0,0,0,192,192,0,0,0],"C1":[12,76,63,247,247,63,76,12],"C2":[4,12,63,127,127,63,12,4],"C3":[0,0,0,64,64,0,0,0],"C4":[12,55,63,221,221,63,55,12],"C5":[20,170,162,162,170,40,105,65],"C6":[20,170,168,168,170,40,105,65],"C7":[20,170,42,42,170,40,105,65],"C8":[20,170,138,138,170,40,105,65],"C9":[0,0,3,60,255,207,252,63],"CA":[0,0,240,252,63,255,255,252],"CB":[0,0,63,255,207,195,195,63],"CC":[0,0,252,255,207,15,15,252],"CD":[244,244,192,192,192,192,0,0],"CE":[63,63,3,3,1,1,0,0],"CF":[0,0,3,3,3,3,31,31],"D0":[0,0,64,64,192,192,252,252],"D1":[0,0,60,255,245,95,255,60],"D2":[0,0,60,255,95,245,255,60],"D3":[0,0,28,223,223,247,247,52],"D4":[0,0,52,247,247,223,223,28],"D5":[0,64,0,192,192,0,64,0]},"panelDifferences":[{"address":46537,"title":0,"play":3},{"address":46538,"title":0,"play":3},{"address":46663,"title":0,"play":8},{"address":46664,"title":0,"play":8},{"address":46676,"title":0,"play":48},{"address":46677,"title":0,"play":48},{"address":46701,"title":0,"play":12},{"address":46702,"title":0,"play":12},{"address":46726,"title":0,"play":12},{"address":46727,"title":0,"play":12},{"address":46728,"title":0,"play":4},{"address":46729,"title":0,"play":4},{"address":46735,"title":0,"play":10},{"address":46736,"title":0,"play":10},{"address":46759,"title":0,"play":8},{"address":46760,"title":0,"play":8},{"address":46774,"title":0,"play":16},{"address":46775,"title":0,"play":16},{"address":46776,"title":0,"play":16},{"address":46783,"title":0,"play":128},{"address":46784,"title":0,"play":128},{"address":46988,"title":0,"play":3},{"address":46989,"title":0,"play":3},{"address":47041,"title":0,"play":192},{"address":47042,"title":0,"play":192}],"scoreGlyphs":[{"name":"Android","titleCode":184,"worldCode":93,"titleBytes":[0,0,128,62,60,60,188,2],"worldBytes":[0,0,128,62,60,60,188,2],"distance":0,"nextDistance":null,"titleAddress":64960,"worldAddress":19176},{"name":"Planter","titleCode":199,"worldCode":44,"titleBytes":[20,170,42,42,170,40,105,65],"worldBytes":[20,170,162,162,170,40,105,65],"distance":4,"nextDistance":14,"titleAddress":65080,"worldAddress":18784},{"name":"Nemesite","titleCode":188,"worldCode":150,"titleBytes":[40,170,253,253,170,40,170,130],"worldBytes":[40,170,247,247,170,40,170,130],"distance":4,"nextDistance":14,"titleAddress":64992,"worldAddress":19632}],"playPointers":{"snapshot":"play-round1.vsf","snapshotSha256":"4f0f313d9425928575280a221009f32fc31ec79ec2af49ef27fb47b5e254636b","bank1":{"pointerAddress":18424,"base":16384,"pointers":[0,0,0,0,73,108,0,108]},"bank2":{"pointerAddress":48120,"base":32768,"pointers":[240,242,245,248,244,244,250,249]},"slots":{"5240":{"bytes":"AAoAACiAACiAACiAAAoAAKAAAKgAAIoIAIKoALgAAIqgALoAAIoAALoAAIqAAKKgACigAAAgAAAgAAAgAAAo","zeroBytes":33,"source":"play-round1.vsf"},"5B00":{"bytes":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","zeroBytes":63,"source":"play-round1.vsf"}}},"panelDifferenceGlyphs":[{"code":185,"address":46536,"titleBytes":[0,0,0,0,0,0,0,0],"playBytes":[0,3,3,0,0,0,0,0],"differences":[{"address":46537,"row":1,"title":0,"play":3},{"address":46538,"row":2,"title":0,"play":3}]},{"code":200,"address":46656,"titleBytes":[0,0,0,0,0,0,0,0],"playBytes":[0,0,0,0,0,0,0,8],"differences":[{"address":46663,"row":7,"title":0,"play":8}]},{"code":201,"address":46664,"titleBytes":[0,0,68,33,168,170,32,252],"playBytes":[8,0,68,33,168,170,32,252],"differences":[{"address":46664,"row":0,"title":0,"play":8}]},{"code":202,"address":46672,"titleBytes":[0,0,0,0,0,0,0,0],"playBytes":[0,0,0,0,48,48,0,0],"differences":[{"address":46676,"row":4,"title":0,"play":48},{"address":46677,"row":5,"title":0,"play":48}]},{"code":205,"address":46696,"titleBytes":[0,0,0,0,0,0,0,0],"playBytes":[0,0,0,0,0,12,12,0],"differences":[{"address":46701,"row":5,"title":0,"play":12},{"address":46702,"row":6,"title":0,"play":12}]},{"code":208,"address":46720,"titleBytes":[0,0,0,0,0,0,0,0],"playBytes":[0,0,0,0,0,0,12,12],"differences":[{"address":46726,"row":6,"title":0,"play":12},{"address":46727,"row":7,"title":0,"play":12}]},{"code":209,"address":46728,"titleBytes":[0,0,0,0,0,0,0,0],"playBytes":[4,4,0,0,0,0,0,10],"differences":[{"address":46728,"row":0,"title":0,"play":4},{"address":46729,"row":1,"title":0,"play":4},{"address":46735,"row":7,"title":0,"play":10}]},{"code":210,"address":46736,"titleBytes":[0,0,0,170,160,143,0,170],"playBytes":[10,0,0,170,160,143,0,170],"differences":[{"address":46736,"row":0,"title":0,"play":10}]},{"code":212,"address":46752,"titleBytes":[0,0,0,0,0,0,0,0],"playBytes":[0,0,0,0,0,0,0,8],"differences":[{"address":46759,"row":7,"title":0,"play":8}]},{"code":213,"address":46760,"titleBytes":[0,0,0,42,194,252,192,42],"playBytes":[8,0,0,42,194,252,192,42],"differences":[{"address":46760,"row":0,"title":0,"play":8}]},{"code":214,"address":46768,"titleBytes":[0,0,0,0,0,0,0,0],"playBytes":[0,0,0,0,0,0,16,16],"differences":[{"address":46774,"row":6,"title":0,"play":16},{"address":46775,"row":7,"title":0,"play":16}]},{"code":215,"address":46776,"titleBytes":[0,0,0,0,0,0,0,0],"playBytes":[16,0,0,0,0,0,0,128],"differences":[{"address":46776,"row":0,"title":0,"play":16},{"address":46783,"row":7,"title":0,"play":128}]},{"code":216,"address":46784,"titleBytes":[0,0,42,32,168,0,170,170],"playBytes":[128,0,42,32,168,0,170,170],"differences":[{"address":46784,"row":0,"title":0,"play":128}]},{"code":241,"address":46984,"titleBytes":[0,0,0,0,0,0,0,0],"playBytes":[0,0,0,0,3,3,0,0],"differences":[{"address":46988,"row":4,"title":0,"play":3},{"address":46989,"row":5,"title":0,"play":3}]},{"code":248,"address":47040,"titleBytes":[0,0,0,0,0,0,0,0],"playBytes":[0,192,192,0,0,0,0,0],"differences":[{"address":47041,"row":1,"title":0,"play":192},{"address":47042,"row":2,"title":0,"play":192}]}],"fontMap":{"panelCode":0,"titleCode":128,"panelAddress":45056,"titleAddress":64512,"panelBytes":[63,51,51,55,55,55,63,0],"titleBytes":[63,51,51,55,55,55,63,0]},"bakedFont":{"rowAddress":61760,"codes":[40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79],"glyphs":[[0,0,0,0,0,0,0,0],[25,51,51,51,25,0,0,0],[230,51,3,51,230,0,0,0],[1,7,1,1,1,0,0,0],[159,153,159,129,129,0,0,0],[159,153,159,153,159,0,0,0],[155,155,159,131,131,0,0,0],[1,1,129,1,0,0,0,0],[152,152,152,152,243,0,0,0],[30,48,30,3,30,0,0,0],[0,0,0,0,96,0,0,0],[124,193,221,205,120,0,0,0],[243,155,155,155,243,0,0,0],[15,6,6,6,239,0,0,0],[128,192,192,192,128,0,0,0],[0,0,0,0,0,0,0,0],[62,51,62,48,48,0,0,0],[124,102,124,108,102,0,0,0],[121,204,204,204,121,0,0,0],[243,219,219,219,241,0,0,0],[51,54,54,54,227,0,0,0],[207,108,15,108,207,0,0,0],[223,13,13,13,223,0,0,0],[0,128,128,128,0,0,0,0],[249,204,248,204,248,0,0,0],[152,240,96,96,96,0,0,0],[15,25,31,25,25,0,0,0],[62,179,190,182,179,0,0,0],[126,96,120,96,126,0,0,0],[204,237,253,221,205,0,0,0],[240,152,248,152,152,0,0,0],[7,12,13,12,7,0,0,0],[223,25,223,219,153,0,0,0],[30,179,63,51,179,0,0,0],[124,102,124,96,96,0,0,0],[205,204,252,204,205,0,0,0],[249,99,99,99,249,0,0,0],[227,54,3,48,227,0,0,0],[192,0,192,96,192,0,0,0],[0,0,0,0,0,0,0,0]],"kind":"40 eight-pixel column slices of one continuous title bitmap, not one letter per code","pixelWidth":320,"visibleRows":5,"text":"(C) 1984 U.S. GOLD PRODUCED BY ARENA GRAPHICS"},"titleAwards":[{"name":"MAN","icons":[185],"value":"?"},{"name":"NEMESITE","icons":[188],"value":"250","observed":"100+150=250"},{"name":"SPORE","icons":[194,195],"value":"750"},{"name":"PLANTER","icons":[199],"value":"150","observed":"150"},{"name":"BLUNDER STORM","icons":[201,202],"value":"250"},{"name":"TRAILER","icons":[207],"value":"250"},{"name":"ANDROID","icons":[184],"value":"?","observed":"50 in the recorded event"},{"name":"NMEYE","icons":[203,204],"value":"100"},{"name":"ANTI MATTER","icons":[211],"value":"150"}],"titleConstruction":{"snapshot":"title.vsf","snapshotSha256":"4702f3ba149ecc62428f0397579dee9900d25d7fd54ecbfb6830af71a7a56fe7","pages":[{"source":17024,"destination":64128,"expected":"AD42NnZ3d38AOBgYGD4+PgB/AwN/YGB/AH4GBn8HB38AcHBwd3d/BwB/YGB/AwN/AHxsYH9jY38AfwMDHxgYGAA+NjZ/d3d/AH9jY38HBwcAABgYABgYAAAAGBgAGBgwAAYMGDAYDAYAAH4AAH4AAABgMBgMGDBgAH9jAx8cABwAAAAAAAAAAAA/MzN/c3NzAH5mZn9nZ38Af2dnYGNjfwB+ZmZ3d3d/AH9gYH9wcH8Af2Bgf3BwcAB/Y2BvZ2d/AHNzc39zc3MAfxwcHBwcfwAMDAwODm5+AGZmbH9nZ2cAMDAwcHBwfgBnf393Z2dnAGd3f29nZ2cAf2NjZ2dnfw=="},{"source":17152,"destination":64256,"expected":"AAAAAAAAAAAAPzMzf3NzcwB+ZmZ/Z2d/AH9nZ2BjY38AfmZmd3d3fwB/YGB/cHB/AH9gYH9wcHAAf2Ngb2dnfwBzc3N/c3NzAH8cHBwcHH8ADAwMDg5ufgBmZmx/Z2dnADAwMHBwcH4AZ39/d2dnZwBnd39vZ2dnAH9jY2dnZ38Af2Njf3BwcAB/Y2NnZ257AH5mZn93d3cAf2B/A3NzfwB/HBwcHBwcAGdnZ2dnZ38AZ2dnZ28+HABnZ2dvf39nAGN3Phw+d2MAZ2dnfxwcHAB/ZmwYN2d/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAGBgAAAAAAAMDBgAGDx+AAAAAA=="},{"source":45056,"destination":64512,"expected":"PzMzNzc3PwAGDgYGBg8PAD8zAz8wMD8APgYGPwcHPwAwMzM/AwcHAD8wMD8HMz8APjYwPzc3PwA/AwMDBwcHAB8bGz8zMz8APzMzPwMHBwAAAAAAAAAAAACqAAAAqgAAAKrAwMCqAAAAqvDw8KoAAACq/Pz8qgAAAKr///+qAAAAAAAAAAAAAAAADw8PAAAAAIDg6OCAAAAAAAIKAgAAAACA/Pz8gAAAAAAAAAAAAAAAAAAAAAAAAADG7v7GxgAAAP7A+MD+AAAAxub23s4AAAAAwADAAAAAABUREREVAAAAERERERUAAAAVBAQEBAAAAAAAAAAAAAAAAAAAAAAAAA=="},{"source":45312,"destination":64768,"expected":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABUEBAQVAAAAERUVFREAAAAAAAAAAAAAAB8YGBgfAAAAYWFhYX0AAAD3tre29gAAANve3N7bAAAAAgICAgIAAACq////qgAAAKr///+qAAAAqv///6oAAACq////qgAAAKr///+qAAAAqv///6oAAACAgICAgAAAAAAAAAAAAAAAAAAAAAAAAAAAArw8PD6AAACAPjw8vAIAACA8Prw8CAAACDy8PjwgKKr396ooqoIoqv39qiiqgiiqf3+qKKqCKKrf36ooqoIMDB3//x0MDA=="},{"source":45568,"destination":65024,"expected":"AAAAwMAAAAAMTD/39z9MDAQMP39/PwwEAAAAQEAAAAAMNz/d3T83DBSqoqKqKGlBFKqoqKooaUEUqioqqihpQRSqioqqKGlBAAADPP/P/D8AAPD8P////AAAP//Pw8M/AAD8/88PD/z09MDAwMAAAD8/AwMBAQAAAAADAwMDHx8AAEBAwMD8/AAAPP/1X/88AAA8/1/1/zwAABzf3/f3NAAANPf3398cAEAAwMAAQAAAAD8zMzM/AAAAKiIiIioAAAADDwMDAwAAAAEFAQEBAAAAPwM/MD8AAAA/MD8DPwAAAD8wPwM/AAAAPwMDAwMAABURAQUEAAQAAP8AAAAAAA=="}],"transpose":{"sourceStart":43520,"sourceEnd":43718,"destination":63808,"groups":40,"writes":200,"clearedBytesPerGroup":3,"expected":"AAAAAAAAAAAZMzMzGQAAAOYzAzPmAAAAAQcBAQEAAACfmZ+BgQAAAJ+Zn5mfAAAAm5ufg4MAAAABAYEBAAAAAJiYmJjzAAAAHjAeAx4AAAAAAAAAYAAAAHzB3c14AAAA85ubm/MAAAAPBgYG7wAAAIDAwMCAAAAAAAAAAAAAAAA+Mz4wMAAAAHxmfGxmAAAAeczMzHkAAADz29vb8QAAADM2NjbjAAAAz2wPbM8AAADfDQ0N3wAAAACAgIAAAAAA+cz4zPgAAACY8GBgYAAAAA8ZHxkZAAAAPrO+trMAAAB+YHhgfgAAAMzt/d3NAAAA8Jj4mJgAAAAHDA0MBwAAAN8Z39uZAAAAHrM/M7MAAAB8ZnxgYAAAAM3M/MzNAAAA+WNjY/kAAADjNgMw4wAAAMAAwGDAAAAAAAAAAAAAAAA=","copiedStretch":{"entrySource":39246,"destination":43584,"end":43718,"bytes":135,"entrySha256":"1cb4b2351b78caad4100a452b8e965ffab60f910bf070740691cb7d9f7ddd24b","playSha256":"4f0f313d9425928575280a221009f32fc31ec79ec2af49ef27fb47b5e254636b"}}},"hofAlternative":{"initial":{"b904":17,"b905":0},"afterSetup":{"b904":16,"b905":120,"b906":32,"b907":240,"counter45":2},"calls":[{"x":0,"y":0,"b904":16,"b905":120},{"x":16,"y":1,"b904":16,"b905":120}],"storeCount":80,"sourceOffsets":[0,16,32,48],"destinationOffsets":[0,1,32,33],"evidence":"hof-setup-probe-result.json","evidenceSha256":"52e09fd80a734da22ddd52b0c4c162f994f5ebf2f5bd176ab48abd314a3cebaf"},"barCarry":{"storeCount":40,"initialX":240,"initialY":240,"passTwo":{"x":16,"y":17,"carry":1},"final":{"x":49,"y":49,"carry":0}},"depackerTrace":{"writes":4096,"uniqueDestinations":4096,"writerPCs":[875,906],"finalPageSha256":"f7ed0a67708e245306bf5b7e9f07d51ff91d20a979b7b06be8278caf9abb1b26","laterWrites":[21689,21755],"listingGapStart":22144,"listingGapEnd":22911}};
+
+// end of dz-mech-data
+</script>
+<script>
+/* dz-frames */
+const DZ_FRAMES = {"play":{"schema":1,"standard":"PAL","lines":312,"cycles":63,"about":"","vic":[164,221,32,221,30,221,164,247,242,221,80,221,32,221,57,221,68,31,0,0,0,255,192,192,237,112,241,0,192,63,246,200,240,240,248,249,243,246,246,241,244,253,255,246,246,240,240],"cia2":[193,63],"cpu":[47,53],"writes":[[25,34,53265,27,27],[25,46,53270,214,22],[25,52,53272,19,18],[26,1,56576,194,194],[26,17,53282,241,1],[26,33,53283,246,6],[26,39,53271,0,0],[26,49,53277,128,128],[27,12,53269,16,16],[27,18,53276,31,31],[27,26,53285,245,5],[28,1,18430,108,108],[28,28,53262,0,0],[28,37,53294,250,10],[28,46,53263,0,0],[29,9,53260,0,0],[29,18,53293,254,14],[29,27,53261,0,0],[29,53,53258,0,0],[29,62,53292,254,14],[30,8,53259,0,0],[30,34,53256,0,0],[30,43,53291,240,0],[30,52,53257,168,168],[31,15,53254,254,254],[31,24,53290,241,1],[31,33,53255,0,0],[31,59,53252,254,254],[32,5,53289,241,1],[32,14,53253,0,0],[32,40,53250,254,254],[32,49,53288,241,1],[32,58,53251,0,0],[33,21,53248,254,254],[33,39,53249,0,0],[33,55,53264,15,15],[90,58,53259,91,91],[91,1,53261,112,112],[130,57,53259,133,133],[130,63,53261,154,154],[178,57,53270,215,23],[178,63,53272,25,24],[179,10,53282,248,8],[179,61,53283,249,9],[186,56,18430,0,0],[186,62,53272,27,26],[187,63,53277,0,0],[188,11,53264,0,0],[188,28,53261,188,188],[188,42,53276,95,95],[189,23,53293,246,6],[189,29,53285,247,7],[189,35,53286,240,0],[194,59,53272,29,28],[202,59,53272,31,30],[210,51,53265,29,29],[211,2,56576,193,1],[211,8,53272,237,236],[211,14,53270,216,24],[211,20,53282,254,14],[211,26,53283,250,10],[211,38,53269,255,255],[211,44,53277,63,63],[211,50,53271,192,192],[211,54,53276,192,192],[211,60,53264,64,64],[212,8,53255,247,247],[212,17,53263,221,221],[212,26,53294,240,0],[212,40,53254,164,164],[212,49,53262,57,57],[212,58,53293,240,0],[213,9,53253,221,221],[213,61,53261,221,221],[214,7,53292,246,6],[214,21,53252,207,207],[214,30,53260,32,32],[214,39,53291,246,6],[214,53,53251,221,221],[214,62,53259,221,221],[215,8,53290,255,15],[215,22,53250,114,114],[215,31,53258,80,80],[215,40,53289,246,6],[215,54,53249,221,221],[215,63,53257,221,221],[216,9,53288,246,6],[216,23,53248,164,164],[216,32,53256,242,242],[216,41,53287,255,15],[216,51,53285,246,6],[216,55,53286,246,6],[220,56,53265,31,31],[221,3,53270,211,19],[221,9,53282,250,10],[221,15,53283,254,14],[224,33,53250,32,32],[224,39,53252,30,30],[224,45,53264,68,68],[224,51,53288,244,4],[225,13,53289,253,13],[225,19,53287,241,1],[240,34,53282,248,8],[240,42,53283,249,9],[248,48,53270,192,0]],"colour":"Dg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4KCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoHBwcHBwcHAgICAgICCAgICAMKCgoKAwMICAgHBwcHCgoKCgoKCgoADQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0KCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCQkJCgoKCgoKCgoKBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBggICAgICAgICAgICAgICAgICAgICAgICA==","ram":[{"a":17408,"b":"AAAAAAAAAAAAAAAAAAAAAAAAAACSAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAk4oAAAAAHIoAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/gAAAAAAAJKTAB0hAAAAjiAcAIeTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAI8AHSgfIAAAiwCTAAAAHCuOAAAAAACVkQAAAAAAAAAAAAAAAAAAAIkAAAAdAB0gAAAAHSArHwAeAAAAAACRiAAAAAAAAAAAAAAAAAAAAI+VABwAiSCQAACIAB0AACEnICeIAJWJK40AAAAAAAAAAAAAAAAAigAAHQCOAACUlCAAHowAAAAAACuIAJGHAB4AK40AAAAAAAAAAACVjgAAISgfABwoHgAkAACHAAAAAAAAAJAAABwrIh0AAAAAAAAAAAAAAIkAICQAAAAAHQAeHQAAAAAAAAAAAIwAACsjAAAAAAAAAP4AAAAAAAAAAACGAJIoAI4oAAAAAAAAAAAAAIwAACsAjQAAACYAiwAAAAAAAAAAAAAAiBwgACAAHQCSAAAAAAAAAIwAAAAAAAAAAACTAAAAAACSkSUqKCUAk44AJJQoKAAAhgAAAAAAAAAAAAAAAAAAJycmjyYmjgAAAACJHAAAAJSHHRwhk5KNICAAAAAAAAAAAAAfHx+GHh+JIh8AAB+HAAAAjSEhAImIHCQliIYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIshlQAAAJIklZCUiBwAAACTK5MAAAAAAAArlQAqKAAAK5QAAAAAAACIABwcHRwAAAAAAAAAAAAAiIeJjAD8AAAfAAAAAB4eAB0AAAAAAMjJysvMzc7P0NHS09TV1tfY2drb3N3e3+Dh4uPk5ebn6Onq6+zt7u/IycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7vyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u78jJysvMzc7P0NHS09TV1tfY2drb3N3e3+Dh4uPk5ebn6Onq6+zt7u8="},{"a":18428,"b":"SQ=="},{"a":18432,"b":"AAAAAAAAAAA="},{"a":18656,"b":"wIAAAAAAAAAgMAAAAAAAAAwIAAAAAAAAAgMAAAAAAAAAAIDAAAAAAAAAMCAAAAAAAAAIDAAAAAAAAAMCAAAAAAAAAADAgAAAAAAAACAwAAAAAAAADAgAAAAAAAACAwAAAAAAAAAAgMA="},{"a":18768,"b":"AAAAAAAACAwAAAAAAAADAg=="},{"a":19504,"b":"QEDAAAAAAAAQEDAAAAAAAAQEDAAAAAAAAQEDAAAAAAAAwEBAAAAAAAAAEBAwAAAAAAwEBAAAAAAAAAEBAwAAAAAAAABAQMAAAAAAMBAQAAAAAAAABAQMAAAAAAMBAQAAAAAAAADAQEAAAAAAADAQEAAAAAAADAQEAAAAAAADAQE="},{"a":20448,"b":"AAAAgAAAAAA="},{"a":20464,"b":"AAAACAAAAAA="},{"a":21056,"b":"AAoAACiAACiAACiAAAoAAKAAAKgAAIoIAIKoALgAAIqgALoAAIoAALoAAIqAAKKgACigAAAgAAAgAAAgAAAo"},{"a":26176,"b":"AAAAAKQSoqIAAAAAIIWaQAAAAAEFFFiCAAAAACCiCAAAAAAAASiqkAAAAACBhKiWAAAAAIJqFmkAAAAACKkiqAAAAAAAgGqoAAAAAAAAiKoAAAAAAAEmZgAAAAAAEKplAAAAAAAApVoAAAAAAAVWqgAAAAAAVZZaAAAAABVVqqoAAAVVVqqqoABBVYGKooAqAABAWJWpKqoAAAAAYFWpqgAAAAAAoFWYAAAAAACAhlgAAAAAACJGogAAAAAAAkiqAAAAAAAIqIgAAAAAAAChCQAAAAAABFSmAAAAAAAAAFQAAAAAAAAFGgAAAAAAQFVqAAAAAAAAZYgAAAABJFIKqgAAAABAkJCVAAAAAAAAAQYAAACUaGGmqgAAAAAAVaqqAAAAAABVqKoAAAABBFCiqgAAWQEqoqSoAAAAUJWqqqo="},{"a":28224,"b":"iqqqqqqqUqCJqUqqqqqqqiKqqIqqqqqqKAqqqJaCqqYiqoiqmqKqaUKqqaKqpJVYqpIKqZZYgAJKakqKCCqqQoqpiqqqppACqqoqqqqqqqWKqqqqqqqqqqqqqqqqqqqqqqqqSkCqqqqqqqqqqqqqqiqIqqqqqqqqqACgqqqqqZACmgCoqqqpAKqqqgCgaoAAqqqqagKgAAqqqqqqagAqqoqqqpqSqqqqqqqqqqqqqqCqqqqqoKGBBqqpoAFVakqiABkaGkaSpKlQpKmqqqqqKqmqKiqqmpKoKUqSqqqqqqoaaoqqpKCqqqqqqqqqqiqamoqmqKqqqqiqqqqqqmqKgUqKiqqqqoLZQpCmqaqqoEWqqipKiqmgRKqqqqqqKqqVkqpKiqqqKJaqppSYlKqAeaqkqKoKkirwqqqqqaSoqmA="},{"a":30272,"b":"KamppZhQQEGaIAkIKogqKaqSCiqppJBKaImlllhYWFYVWKAACiYkCqARKaqKqCqCKqgqiqSqqqqpqiqKqiqCqqqqlKCqqqqqpKqqKqqqqqqqCpKqqqqmqKqqZACgpaoqqqkAAPAPUKWqAAAA/Pz/A0AAAKqKgADAAAAqqqqJgoAAKqqqqqqqBgqqqqqqqqqaqqqqqqqqqqqqqqqAhAUVFqqqqIIFWKaooQEVaqqqqmpUKaoqSpKoqqoqSoaoapKCqqaoqippCaIqqqqqmoIoKamqqqqqqqqqqiqmpKqqqqiqqqqqGIGqJIKghRZbm19WBdV6sAACCAjWqgACIAAAAq4ACAACKqqqaQgACqqmpKqpACqqqqoqqn8AqKiqqqpawgyqqaqSqqpWgUgqqqqpqlWmmqmkkooqVmiRKqCqppA="},{"a":32320,"b":"qoimJKCqKgAGoKqiCaVWACoCqZZogAIAFZWFBSGoqgACgGBVRVIYAKiaJABQVQEAalCYqgBYRQCqqgKiqgoCAJCiqqqqqqoAqmpCgKqqpQCqqqoqqqoKAKqpqqqmkKoAqgqqqoIqqgBQqalqQKqqAPwPk6SZoKoAAMD8P0+TUwAICAjA/P//AAYgICAgwPAAqlqKgoCAgAAYFhUREBAQAKpqaopiFQEAaomhqJqSoACqqqqEqEqgAKgKYlJCgKoAqgqqpKSqCgCKoKqqKoGqACqFpKiqKgoAqqkkAFpAqgCZiaSSiqqlABVJEKWSQgYAgliVqVJACgAAoFpVpVKVAKoKAGpVqhQAqqoqAllVmQCakKogVUSlAEpAqoiZaUYAqiqqqgIVWQCqqkKQhFmmAKqqqAVaoVsAqiVYBVWkiQA="},{"a":32767,"b":"AA=="},{"a":45056,"b":"PzMzNzc3PwAGDgYGBg8PAA=="},{"a":45136,"b":"AAAAAAAAAAA="},{"a":45176,"b":"AKr///+qAAA="},{"a":45224,"b":"AAAAAAAAAAAAAAAAAAAAAADG7v7GxgAAAP7A+MD+AAAAxub23s4AAAAAwADAAAAAABUREREVAAAAERERERUAAAAVBAQEBAAAAAAAAAAAAAA="},{"a":45312,"b":"AAAAAAAAAAA="},{"a":45336,"b":"AAAAAAAAAAA="},{"a":45352,"b":"AAAAAAAAAAAAFQQEBBUAAAARFRUVEQAAAAAAAAAAAAAAHxgYGB8AAABhYWFhfQAAAPe2t7b2AAAA297c3tsAAAACAgICAgAA"},{"a":45472,"b":"AICAgICAAAAAAAAAAAAAAA=="},{"a":45816,"b":"AAD/AAAAAAA="},{"a":46080,"b":"PzMzNzc3PwA="},{"a":46128,"b":"PjYwPzc3PwA="},{"a":46480,"b":"AAAAAAAAAAAAAAAAwMAAAAAAAQWaqqiAAAAwMAAAAAAAAAAABAwAAAAAEJYpiiqqAAAwEAAAAAAAAAAAAAAAAAAAAABqqaWJAAAAAAAAAAAAAAAAAwMAAAAAAACqZQFEAAAAAAAAAAAADAwAAAAAAAAAACqoKkoqAAAAAAAAAAAAAAAAAAAAAAAAAKilCqKoAAAAAAAAAAAAAAAAAAAAAAAAAAGUogg/AAAAAAAAAAAAAAAAAAAAAAAARCGoqiD8AAAAAAAAAAAAAAAAAAAAAAAAAApqFoKgAAAAAAAAAAAAAAAAAAAAAAAAAGGkkpKkAAAAAAAAAAAAAAAAAAAAAgIAAKqgjwCqAAAAAAAAAAAAAAAAAAAAICAAACrC/MAqAAAAAAAAAAAAAAAAAAAAAAAAKiCoAKqqAAAAAAAAAAAAAAAAAAAAAAAAoiKkiamkAAAAAAAAAAAAMDAAAAAAAAAAQJiqJSaqAAAAAAAAAAAAAAAAAAAAAAAAAJBPs5hpAAAAAAAAAAAAAAAAAAAAAAAAABj5/OVqAAAAAAAAAAAAAAAAAAAAAAAACZRQoooqAAAAAAAAAAAAAAAAAAAAAAAAGAWJsqiqAAAAAAAAAAAAAwMAAAAAAAAAAABalqoqAAAAAAAAAAAAAAAAAAAAAAAAAAKpp6eqAAAAAAAAAAAAAAAAAAAAAAAAAED///+pAAAAAAAAAAAAAAAAAAAAAAAAAAD///+qAAAAAAAAAAAAAAAAAAAAAAAAABhq2thpAAAAAAAAAAAAAAAAAAAAAAAAAKopoqqqAAAAAAAAAAAAAAAAAAAAAAAAACAppZal"},{"a":47904,"b":"CgoKCgoBABUWFxgZGhscHR6GIAoKI4AlJicoKSorLC0PDw8PDw80NQoKCgoKCtzf4uXo6+7x9Pf6/bK1uLu+wcTHys3Q09bZ3N8KCgoKCgoKCgoKCgrd4OPm6ezv8vX4+/6ztrm8v8LFyMvO0dTX2t3gCgoKCgoKCgoKCgoK3uHk5+rt8PP2+fz/tLe6vcDDxsnMz9LV2Nve4QoKCgoKCl9fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX18="},{"a":48120,"b":"8PL1+PT0+vn///DAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAYAAAQAAAAAAAAAA="},{"a":48256,"b":"////AAAAAAAAAGDAANGgANGgANGgAGDAAYMAAcOAAWrQATpwAUKAAXLgAWLAAWLAAKFAAGDAACBAACBAADBg"},{"a":48384,"b":"////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":48448,"b":"////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACBAgD58+CNGjD58+CBAgAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":48640,"b":"wAAw///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":48704,"b":"qqqpqqqpqqqpqqqpqqqpqqqpqqqpqqqpqqqpqqqpqqqpqqqpqqqpAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":48768,"b":"aqqqaqqqaqqqaqqqaqqqaqqqaqqqaqqqaqqqaqqqaqqqaqqqaqqqQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":49151,"b":"AA=="}],"capture":{"phase_cycles_uncertain":0,"frame_cycles":19655,"frame_ended_on_line":0,"picture_lines_low":0,"writes_account_for_end_state":true,"ram_bytes_changed_during_frame":229,"colour_cells_changed_during_frame":0}},"hof":{"schema":1,"standard":"PAL","lines":312,"cycles":63,"about":"","vic":[40,82,88,82,184,82,232,82,24,82,6,138,54,138,244,56,16,24,0,0,0,31,216,31,203,112,241,15,0,31,255,255,240,240,247,242,243,244,246,255,245,245,245,245,247,247,247],"cia2":[196,63],"cpu":[47,53],"writes":[[40,56,53269,0,0],[41,53,53270,208,16],[42,10,53255,56,56],[42,19,62459,138,138],[42,26,53290,247,7],[42,51,53253,56,56],[42,60,62458,137,137],[43,4,53289,247,7],[43,22,53250,136,136],[43,29,53251,56,56],[43,38,62457,136,136],[43,45,53288,247,7],[43,63,53248,88,88],[44,7,53249,56,56],[44,16,62456,135,135],[44,23,53287,247,7],[44,37,53271,0,0],[44,41,53264,0,0],[44,51,53269,15,15],[44,55,53277,15,15],[60,14,53287,248,8],[60,18,53288,248,8],[60,22,53289,248,8],[60,26,53290,248,8],[60,49,53287,250,10],[60,53,53288,250,10],[61,5,53289,250,10],[61,9,53290,250,10],[62,15,53287,242,2],[62,19,53288,242,2],[62,23,53289,242,2],[62,27,53290,242,2],[67,13,53287,245,5],[67,17,53288,245,5],[67,21,53289,245,5],[67,25,53290,245,5],[78,54,53272,207,206],[78,60,53270,200,8],[79,51,53255,82,82],[79,60,62459,142,142],[81,2,53253,82,82],[81,11,62458,141,141],[81,29,53250,88,88],[81,36,53251,82,82],[81,45,62457,140,140],[81,63,53248,40,40],[82,7,53249,82,82],[82,16,62456,139,139],[82,30,53271,31,31],[82,34,53277,31,31],[82,38,53269,31,31],[82,44,53264,16,16],[83,20,53287,255,15],[83,33,53288,250,10],[83,37,53289,250,10],[83,41,53290,250,10],[83,45,53291,250,10],[84,20,53288,244,4],[84,24,53289,244,4],[84,28,53290,244,4],[84,32,53291,244,4],[85,7,53288,254,14],[85,11,53289,254,14],[85,15,53290,254,14],[85,19,53291,254,14],[89,13,53288,255,15],[89,17,53289,255,15],[89,21,53290,255,15],[89,25,53291,255,15],[89,50,53288,247,7],[89,54,53289,247,7],[90,8,53290,247,7],[90,12,53291,247,7],[90,37,53288,243,3],[90,41,53289,243,3],[90,45,53290,243,3],[90,49,53291,243,3],[94,21,53288,244,4],[94,25,53289,244,4],[94,29,53290,244,4],[94,33,53291,244,4],[95,15,53288,254,14],[95,19,53289,254,14],[95,23,53290,254,14],[95,27,53291,254,14],[97,9,53288,253,13],[97,13,53289,253,13],[97,17,53290,253,13],[97,21,53291,253,13],[212,55,53272,203,202],[212,61,53270,216,24]],"colour":"CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA==","ram":[{"a":57792,"b":"AAB+AAAAAABmAAB3AAB3AAB3AAB/AAAAAAAAAAAAcz8wczMwczMwf39wc3Nwc3Nwc3N+AAAAAAAAAAAAAAAA"},{"a":57856,"b":"fn9/AAAAZmNjf2d/d2dwd2dwd39wAAAAAAAAAAAAMAB/MABjMABjcABncABncABnfgB/AAAAAAAAAAAAAAAA"},{"a":57920,"b":"f39nAAAAbGN/GGdvN2dnZ2dnf39nAAAAAAAAAAAAfwB/YAADYAADfwB/cABgcABgcAB/AAAAAAAAAAAAAAAA"},{"a":57984,"b":"fwAAAAAAYAAAfwAAcAAAcAAAfwAAAAAAAAAAAAAAPjg+Nhg2Nhg2dhh2dz53dz53fz5/AAAAAAAAAAAAAAAA"},{"a":58048,"b":"OAAAGAAAGAAAGAAAPgAAPmAAPmAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":58112,"b":"P35nM2Z/M2Z/f3d3c3dnc3dnc39nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":58176,"b":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":58240,"b":"OD4AGDYAGDYAGHYAPncMPncMPn8YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":58304,"b":"Pj4+NjY2NjY2dnZ2d3d3d3d3f39/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":59392,"b":"AAAAAAAAAAD////////////////////////9/fX11erq6urq6urqAP/////////////9/fX11dVVVVVVVVVVqqqqqqqqqqoA///9/fX6+vr6/1VVVVZWWlVVVVVVVVWqqqqqqqqqqgBVVVVVVaqqqqr/f7+/v7+9VVVVVVVVqqqqqqqqqqv/AFVVVVVVqqqqqv/19dXVVVVVVVZWWqqqqqqqqqu///8AVVVVVVWqqqqq/1ZWWlpqaqmpqaWllZWqqurq6urq6gD/f39vb6+vv7//9dWVVVVVVVVVVVVWVqqqqqqqqqurANXV1VVVqqqqqv9VVVVVVWVpaqqqqqqqqq6/v/////8AVVVVVVWqqqqq/1VVVVVVVVVVlaWpqqqqqqrq+v7//wBVVVVVVaqqqqr/VVVVVVZqWlZVVVVVlqqqqqqqqqrrAP9fV1dVqqqqqv9fX22tra219fX11dXV6urq6urq6uoA9fX11dXq6urq/1VVVVVVVVVVVVVVVVWqqqqqqqqqqgBVVVVVVaqqqqr/X19fb29vVVVVVVVVVaqqqqqqqqqqAFVVVVVVqqqqqv/9/f319fVVVVVVVVVVqqqqqqqqqqoAVVVVVVWqqqqq/1VVVVVVVVVWVlZWVlaqqqqqqqurqwBfX19tba6uvr7/fXW1tbW1tbXV1dXV1erq6urq6urqAFVVVVVVqqqqqv9VVVVVVlZWVlZWVlZWqqqqqqqqqqoAVVVVVVWqqqqq/1VVVVWqqqqqqqr//////////////wBVVVVVVaqqqqr/VVVVVaqqqqqqqv//////////////AP9fV1dXq6urq/9XW1urq6urq6////////////////8A1dXV1dXq6urq///////99dXV1dXV1dXq6urq6urq6gBVVVVVVaqqqqr//fXVVVVVVVVVVVVVVaqqqqqqqqqqAFVVVVVVqqqqqv9VVVVVVlpVVVVVVVVVqqqqqqqqqqoAVVVVVVWqqqqq/1dba6urq1VVVVVVVVWqqqqqqqqqqgD19fn5+fr6/v7//v7+/v7+Xl5fX1dXV6urq6urq6urAFVVVVVVqqqqqv9VVZWVlZWVpaWlpaWlqqqqqurq6uoAVVVVVVWqqqqq/19fX1dXV1VVVVVVVVWqqqqqqqqqqgBVVVVVVaqqqqr/+fn5+vr6VVVVVVVVVaqqqqqqqqqqAF9fX1dXq6urq/9VVVVVVVVVVVVVVVVVqqqqqqqqqqoAVVWVlZWqqurq/319fV5eXl5WVlZWVVWqqqqqqqqqqgD/f19XVaqqqqr/VVVVVVVVVZWVlaWlpaqq6urq+vr6AP39/v7+/v7///9VVVVVZVlaWlZWVlVVqqqqqqqqqqoAVVVVVVWqqqqq/1VVVVVVVVWVpamqqqqqqur6/v///wDV1dVlZaqqurr/V1VVVVVVVVVVVVWVpaqqqqqqqur6AFVVVVVVqqqqqv9VlZWlpWVpaVlaWlZWqqqrq6urq6sAVVVVVVWqqqqq/1VVVlZVVVVVVVVVlZWqqqqqqurq6gBXV1VVVaqqqqr/V1WqqqqqVVVVVVVVVaqqqqqqqqqqAP////9/v7+/v/////////9VVVVVVVVVqqqqqqqqqqoA/////////////////////1dXVVVVVVWqqqqqqqqqqgD//////////////////////////39/X6+vr6+vr6+vAA=="},{"a":61440,"b":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB8fHx8fHx8fHx8Un18YWRtfHx8fHx8UVB+UFBQfHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHxTfXxhZG18fHx8fHxRUH5QUFB8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fFR9fGFkbXx8fHx8fFFQflBQUHx8fHx8fHx8fHx8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB8fHx8fHx8fHx8VX18YWRtfHx8fHx8UVB+UFBQfHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHxWfXxhZG18fHx8fHxRUH5QUFB8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fFd9fGFkbXx8fHx8fFFQflBQUHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8WH18YWRtfHx8fHx8UVB+UFBQfHx8fHx8fHx8fHwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVpbXF1eX2BhYmNkZWZnQIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp4DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufBAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoA=="},{"a":62456,"b":"i4yNjo8="},{"a":63488,"b":"AAAAAAAAAAA="},{"a":64128,"b":"AD42NnZ3d38AOBgYGD4+PgB/AwN/YGB/AH4GBn8HB38AcHBwd3d/BwB/YGB/AwN/AHxsYH9jY38AfwMDHxgYGAA+NjZ/d3d/"},{"a":64264,"b":"AD8zM39zc3M="},{"a":64288,"b":"AH5mZnd3d38="},{"a":64360,"b":"AGd/f3dnZ2c="},{"a":64480,"b":"AAAAAAAAAAAAAAAAAABgYAAAAAAADAwY"},{"a":65535,"b":"Eg=="}],"capture":{"phase_cycles_uncertain":0,"frame_cycles":19656,"frame_ended_on_line":0,"picture_lines_low":0,"writes_account_for_end_state":true,"ram_bytes_changed_during_frame":4,"colour_cells_changed_during_frame":0}}};
+
+function dzCompareFrame(frame, rendered, rgba, width, height) {
+  if (rendered.w !== width || rendered.h !== height) throw new Error('reference dimensions differ');
+  const low = (frame.capture && frame.capture.picture_lines_low) || 0;
+  const first = Math.max(0, -low), last = Math.min(height, height - low), votes = new Map();
+  for (let y = first; y < last; y++) for (let x = 0; x < width; x++) {
+    const offset = ((y + low) * width + x) * 4, rgb = rgba[offset] + ',' + rgba[offset + 1] + ',' + rgba[offset + 2];
+    const index = rendered.px[y * width + x];
+    if (!votes.has(rgb)) votes.set(rgb, new Map());
+    const counts = votes.get(rgb); counts.set(index, (counts.get(index) || 0) + 1);
+  }
+  const colourOf = new Map();
+  for (const [rgb, counts] of votes) {
+    let best = -1, bestCount = -1;
+    for (const [index, count] of counts) if (count > bestCount) { best = index; bestCount = count; }
+    colourOf.set(rgb, best);
+  }
+  const lines = frame.lines || 312, line0 = rendered.line0 === undefined ? 16 : rendered.line0;
+  const dots = new Set(), switches = new Map();
+  for (const write of frame.writes) {
+    const line = write[0], cycle = write[1], address = write[2];
+    const y = ((line - line0) % lines + lines) % lines;
+    if (y < 0 || y >= height) continue;
+    const x = 8 * (cycle - 13);
+    if (address >= 0xD020 && address <= 0xD02E) dots.add(y + ',' + x);
+    else if ([0xD011, 0xD016, 0xD018, 0xDD00, 0xDD02].includes(address)) {
+      if (!switches.has(y)) switches.set(y, []); switches.get(y).push(x);
+    }
+  }
+  const nearPixels = 16 + 8 * ((frame.capture && frame.capture.phase_cycles_uncertain) || 0);
+  let different = 0, match = 0, grey = 0, near = 0, unseen = 0;
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    if (y < first || y >= last) { unseen++; continue; }
+    const offset = ((y + low) * width + x) * 4, rgb = rgba[offset] + ',' + rgba[offset + 1] + ',' + rgba[offset + 2];
+    if (colourOf.get(rgb) === rendered.px[y * width + x]) { match++; continue; }
+    if (dots.has(y + ',' + x)) { grey++; continue; }
+    const at = switches.get(y) || [];
+    if (at.some(start => x - start >= 0 && x - start < nearPixels)) { near++; continue; }
+    different++;
+  }
+  return { different, match, total: width * height - unseen, grey, near, unseen };
+}
+
+// end of dz-frames
+</script>
+
+<script>
+/* dz-data-helpers */
+function dzBytes(value) {
+  if (value instanceof Uint8Array) return value;
+  if (Array.isArray(value)) return Uint8Array.from(value);
+  return Uint8Array.from(atob(value), char => char.charCodeAt(0));
+}
+function dzHex(value, width = 4) { return '$' + (value >>> 0).toString(16).toUpperCase().padStart(width, '0'); }
+// end of dz-data-helpers
+</script>
+<script>
+/* dz-glyph */
+function dzPaintGlyph(ctx, bytes, x, y, scale, colours) {
+  const data = dzBytes(bytes);
+  for (let row = 0; row < 8; row++) for (let pair = 0; pair < 4; pair++) {
+    const colour = colours[(data[row] >> (6 - 2 * pair)) & 3];
+    if (!colour) continue;
+    ctx.fillStyle = colour; ctx.fillRect(x + pair * 2 * scale, y + row * scale, 2 * scale, scale);
+  }
+}
+function dzGlyphColours() { return [C64.PAL[0], C64.PAL[1], C64.PAL[3], C64.PAL[15]]; }
+function dzGlyphCanvas(canvas, bytes, scale = 4, colours = dzGlyphColours()) {
+  canvas.width = 8 * scale; canvas.height = 8 * scale;
+  const ctx = canvas.getContext('2d'); ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = colours[0]; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  dzPaintGlyph(ctx, bytes, 0, 0, scale, colours);
+  canvas.style.imageRendering = 'pixelated';
+}
+function dzHighResStrip(canvas, glyphs, scale = 1) {
+  canvas.width = glyphs.length * 8 * scale; canvas.height = 8 * scale;
+  const ctx = canvas.getContext('2d'); ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = C64.PAL[0]; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = C64.PAL[1];
+  glyphs.forEach((bytes, index) => {
+    const data = dzBytes(bytes);
+    for (let row = 0; row < 8; row++) for (let bit = 0; bit < 8; bit++) {
+      if (data[row] & (0x80 >> bit)) ctx.fillRect((index * 8 + bit) * scale, row * scale, scale, scale);
+    }
+  });
+  canvas.style.imageRendering = 'pixelated';
+}
+// end of dz-glyph
+</script>
+<script>
+/* dz-frame-memory */
+function dzFrameMemory(frame) {
+  const mem = new Uint8Array(0x10000), has = new Uint8Array(0x10000);
+  for (const region of frame.ram) {
+    const bytes = Uint8Array.from(atob(region.b), char => char.charCodeAt(0));
+    mem.set(bytes, region.a);
+    for (let i = 0; i < bytes.length; i++) has[region.a + i] = 1;
+  }
+  return { mem, has };
+}
+// end of dz-frame-memory
+</script>
+
+<script>
+/* dz-sprite-copy */
+function dzSpriteCopy(mem, chunk, path, stream, steps = 7) {
+  const base = path === 'A' ? 0x50C0 : 0x5240;
+  const first = path === 'A' ? 0x06 : 0x08;
+  const writes = [];
+  for (let i = 0; i < steps; i++) {
+    const address = base + first + 3 * i, value = stream[chunk * 7 + i];
+    mem[address] = value;
+    writes.push({ address, value, source: 0x9CC4 + chunk * 7 + i, offset: first + 3 * i });
+  }
+  return writes;
+}
+// end of dz-sprite-copy
+</script>
+<script>
+/* dz-title-icons */
+function dzTitleIconWrites(mem, frame, b908) {
+  frame &= 0xFF;
+  if (frame & 3) return [];
+  const selector = (frame & 0x0C) >> 2;
+  let sourceOffset = mem[0x88C5 + selector];
+  let pointer = b908 ? 0x4658 : 0xF3C0;
+  const writes = [];
+  for (let band = 0; band < 3; band++) {
+    for (let x = 5; x >= 0; x--) {
+      const source = 0x887D + sourceOffset, destinationOffset = mem[0x88C9 + x];
+      const value = mem[source], address = pointer + destinationOffset;
+      writes.push({ address, value, source, destinationOffset, band, x });
+      sourceOffset = (sourceOffset - 1) & 0xFF;
+    }
+    pointer = (pointer - 0xA0) & 0xFFFF;
+  }
+  return writes;
+}
+// end of dz-title-icons
+</script>
+<script>
+/* dz-panel */
+function dzPanel(value, table) {
+  value &= 0xFF;
+  const shifted = ((value + 4) & 0xFF) >> 3;
+  let firstY = (shifted + 0x2A) & 0xFF;
+  if (firstY >= 0x36) firstY = (firstY - 0x1A) & 0xFF;
+  const rows = [[], [], []];
+  for (let x = 0; x < 28; x++) {
+    const index = firstY - 27 + x, code = table[index];
+    for (let row = 0; row < 3; row++) rows[row].push((code + row) & 0xFF);
+  }
+  return { firstY, rows };
+}
+// end of dz-panel
+</script>
+
+<script>
+/* dz-graphics-ui */
+(() => {
+  const $ = id => document.getElementById(id);
+  const hex = (value, width = 4) => '$' + (value >>> 0).toString(16).toUpperCase().padStart(width, '0');
+  if (typeof C64 === 'undefined') { $('dz-shape-out').textContent = 'The graphics viewers need the site’s shared C64 library.'; return; }
+  const listingPromise = C64.load('listing.json');
+  const playMemory = dzFrameMemory(DZ_FRAMES.play), hofMemory = dzFrameMemory(DZ_FRAMES.hof);
+  const fillColours = select => {
+    for (let i = 0; i < 16; i++) { const option = document.createElement('option'); option.value = i; option.textContent = i + ' · ' + C64.PAL[i]; select.appendChild(option); }
+    select.value = '8';
+  };
+  fillColours($('dz-cell-colour')); fillColours($('dz-panel-colour'));
+  const spriteColours = (frame, sprite) => {
+    const mc = (frame.vic[0x1C] >> sprite) & 1;
+    return { mc, colours: mc ? [null, C64.PAL[frame.vic[0x25] & 15], C64.PAL[frame.vic[0x27 + sprite] & 15], C64.PAL[frame.vic[0x26] & 15]] : [null, C64.PAL[frame.vic[0x27 + sprite] & 15]] };
+  };
+  const glyphColours = cell => [C64.PAL[DZ_FRAMES.play.vic[0x21] & 15], C64.PAL[DZ_FRAMES.play.vic[0x22] & 15], C64.PAL[DZ_FRAMES.play.vic[0x23] & 15], C64.PAL[cell & 7]];
+  function paintSlot(canvas, get, has, scale, colours, mc) {
+    canvas.width = 24 * scale; canvas.height = 21 * scale;
+    const ctx = canvas.getContext('2d'); ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = '#111'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    for (let y = 0; y < 21; y++) for (let bx = 0; bx < 3; bx++) {
+      const offset = y * 3 + bx;
+      if (!has(offset)) { ctx.fillStyle = '#2b2b2b'; ctx.fillRect(bx * 8 * scale, y * scale, 8 * scale, scale); continue; }
+      const value = get(offset);
+      if (mc) {
+        for (let pair = 0; pair < 4; pair++) {
+          const colour = colours[(value >> (6 - 2 * pair)) & 3]; if (!colour) continue;
+          ctx.fillStyle = colour; ctx.fillRect((bx * 8 + pair * 2) * scale, y * scale, 2 * scale, scale);
+        }
+      } else {
+        ctx.fillStyle = colours[1];
+        for (let bit = 0; bit < 8; bit++) if (value & (0x80 >> bit)) ctx.fillRect((bx * 8 + bit) * scale, y * scale, scale, scale);
+      }
+    }
+  }
+  function paintGlyph(ctx, get, has, code, x, y, scale, colours) {
+    for (let row = 0; row < 8; row++) {
+      if (!has(code * 8 + row)) { ctx.fillStyle = '#2b2b2b'; ctx.fillRect(x, y + row * scale, 8 * scale, scale); continue; }
+      const value = get(code * 8 + row);
+      for (let pair = 0; pair < 4; pair++) {
+        const colour = colours[(value >> (6 - 2 * pair)) & 3]; if (!colour) continue;
+        ctx.fillStyle = colour; ctx.fillRect(x + pair * 2 * scale, y + row * scale, 2 * scale, scale);
+      }
+    }
+  }
+  function glyphCanvas(canvas, get, has, code, scale, colours) {
+    canvas.width = 8 * scale; canvas.height = 8 * scale;
+    const ctx = canvas.getContext('2d'); ctx.fillStyle = colours[0] || '#000'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    paintGlyph(ctx, get, has, code, 0, 0, scale, colours);
+  }
+  function detail(draw, text) { draw($('dz-shape-detail')); $('dz-shape-detail-out').textContent = text; }
+  function slotCard(label, get, has, style, text) {
+    const card = document.createElement('div'); card.className = 'dz-sprite-card';
+    const button = document.createElement('button'); button.type = 'button';
+    const canvas = document.createElement('canvas'); paintSlot(canvas, get, has, 2, style.colours, style.mc);
+    const caption = document.createElement('span'); caption.textContent = label;
+    button.appendChild(canvas); button.appendChild(caption);
+    button.onclick = () => detail(target => paintSlot(target, get, has, 6, style.colours, style.mc), text);
+    card.appendChild(button); $('dz-shape-grid').appendChild(card);
+  }
+  function frameSlots(kind) {
+    const frame = kind === 'play' ? DZ_FRAMES.play : DZ_FRAMES.hof, memory = kind === 'play' ? playMemory : hofMemory;
+    const items = new Map();
+    if (kind === 'play') {
+      for (const bank of [DZ_MECH.playPointers.bank1, DZ_MECH.playPointers.bank2]) {
+        const bankNumber = bank === DZ_MECH.playPointers.bank1 ? 1 : 2;
+        bank.pointers.forEach((pointer, sprite) => {
+          if (!pointer) return;
+          const address = bank.base + pointer * 0x40, pointerAddress = bank.pointerAddress + sprite;
+          if (!items.has(address)) items.set(address, { address, pointer, bank: bankNumber, sprites: [], pointerAddresses: [] });
+          const item = items.get(address); item.sprites.push(sprite); item.pointerAddresses.push(pointerAddress);
+        });
+      }
+      return [...items.values()].map(item => {
+        const sprite = item.sprites.length ? item.sprites[0] : 0, style = spriteColours(frame, sprite), bank1 = item.bank === 1;
+        let get, has, known, frameKnown, sourceText;
+        if (bank1) {
+          const key = item.address.toString(16).toUpperCase().padStart(4, '0'), slot = DZ_MECH.playPointers.slots[key], bytes = dzBytes(slot.bytes);
+          get = offset => bytes[offset]; has = offset => offset >= 0 && offset < 63; known = 63;
+          frameKnown = Array.from({ length: 63 }, (_, i) => !!playMemory.has[item.address + i]).filter(Boolean).length;
+          sourceText = '63/63 bytes from the play-round1 snapshot (' + slot.zeroBytes + ' zero bytes); the separate trimmed play-frame excerpt contains ' + frameKnown + '/63.';
+        } else {
+          get = offset => playMemory.mem[item.address + offset]; has = offset => !!playMemory.has[item.address + offset];
+          known = Array.from({ length: 63 }, (_, i) => has(i)).filter(Boolean).length; frameKnown = known;
+          sourceText = known + '/63 bytes from the trimmed play-frame excerpt; the pointer block is also recorded in the play-round1 snapshot.';
+        }
+        const pointers = item.pointerAddresses.map(address => dzHex(address)).join(', ');
+        const assignment = 'Recorded for hardware sprite' + (item.sprites.length > 1 ? 's ' : ' ') + item.sprites.join('+') + ' in the bank-' + item.bank + (bank1 ? ' world' : ' panel') + ' pointer block.';
+        const label = dzHex(item.address) + ' · B' + item.bank + ' p' + dzHex(item.pointer, 2) + ' s' + item.sprites.join('+');
+        const text = 'Play bank-' + item.bank + ' pointer target ' + dzHex(item.address) + ', pointer ' + dzHex(item.pointer, 2) + ' at ' + pointers + '. ' + assignment + ' ' + sourceText + ' Colours use frame-start sprite ' + sprite + ' and can change during a frame. A pointer target is not proof of visibility in every band or of a game-level consumer.';
+        return { label, get, has, style, text };
+      });
+    }
+    const assigned = new Map();
+    for (let sprite = 0; sprite < 5; sprite++) assigned.set(memory.mem[0xF3F8 + sprite], sprite);
+    for (let pointer = 0x87; pointer <= 0x8F; pointer++) {
+      const address = 0xC000 + pointer * 0x40;
+      let present = false; for (let i = 0; i < 63; i++) if (memory.has[address + i]) present = true;
+      if (present) items.set(address, { address, pointer, sprites: assigned.has(pointer) ? [assigned.get(pointer)] : [] });
+    }
+    return [...items.values()].map(item => {
+      const sprite = item.sprites.length ? item.sprites[0] : 0, style = spriteColours(frame, sprite);
+      const get = offset => memory.mem[item.address + offset], has = offset => !!memory.has[item.address + offset];
+      const known = Array.from({ length: 63 }, (_, i) => has(i)).filter(Boolean).length;
+      const assignment = item.sprites.length ? 'Hardware sprite ' + item.sprites.join('+') + ' in the recorded HoF highlight; entry 1 uses five sprites with Y=$52 and an approximate $E140-$E440 data neighbourhood.' : 'Fetched during the frame; no frame-start sprite assignment.';
+      return { label: dzHex(item.address) + (item.sprites.length ? ' · s' + item.sprites.join('+') : ' · p' + dzHex(item.pointer, 2)), get, has, style,
+        text: 'Hall-of-fame frame slot ' + dzHex(item.address) + ', pointer ' + dzHex(item.pointer, 2) + '; ' + assignment + ' ' + known + '/63 shape bytes are present in the trimmed excerpt. Colours are frame-start values for sprite ' + sprite + (item.sprites.length ? '' : ' (representative for this unassigned shape)') + '; registers can change during a frame.' };
+    });
+  }
+  async function storedSlots(kind) {
+    const L = await listingPromise, bank1 = kind === 'bank1', base = bank1 ? 0x5000 : 0xBC00, count = bank1 ? 64 : 4;
+    const frame = DZ_FRAMES.play, style = spriteColours(frame, bank1 ? 4 : 0);
+    const names = bank1 ? {
+      0x50C0: 'copy buffer A', 0x5240: 'pointer $49 / buffer B', 0x5B00: 'pointer $6C; 63 zero bytes in the play snapshot',
+      0x5B40: 'VIC slot in the pointer-$6D state; the $5B6D-$5B7E game-level consumer is open'
+    } : {
+      0xBC00: 'pointer $F0; VIC-fetched slot with the stride-3 clear loop',
+      0xBC40: 'pointer $F1; $BC50-$BC7F copied from hand-over $A503',
+      0xBC80: 'pointer $F2; $BC8A-$BCBF copied from hand-over $A539; sprite 1 in play',
+      0xBCC0: 'pointer $F3; $BCCB-$BCFF copied from hand-over $A575'
+    };
+    let emptyScratch = 0;
+    for (let i = 0; i < count; i++) {
+      const address = base + i * 0x40, get = offset => L.ram[address + offset], has = offset => !!L.has[address + offset];
+      const known = Array.from({ length: 63 }, (_, x) => has(x)).filter(Boolean).length;
+      const scratch = bank1 && address >= 0x5680 && address <= 0x5940;
+      if (scratch) emptyScratch++;
+      const role = scratch ? 'listing gap / excluded runtime scratch' : names[address] || 'consumer not established';
+      let provenance;
+      if (scratch) provenance = 'No bytes are present in listing.json for this slot. The separate depacker trace wrote all 4,096 bytes at $5000-$5FFF through $036B/$038A, but this excluded scratch span is not embedded; dark cells are not zeroes.';
+      else if (bank1) provenance = known + '/63 bytes are present in listing.json. The depacker trace and any later writes are separate evidence; storage alone does not identify a creature or consumer.';
+      else provenance = known + '/63 bytes are present in listing.json; dark cells are gaps, not zeroes. The hand-over copy source is named where verified; unlisted bytes and consumers remain open.';
+      slotCard(dzHex(address) + ' · ' + (known ? known + '/63' : 'no bytes'), get, has, style,
+        (bank1 ? 'Bank-1 tracked-listing slot ' : 'Tracked bank-2 slot ') + dzHex(address) + ': ' + role + '. ' + provenance + ' Colours are representative from play sprite ' + (bank1 ? 4 : 0) + '.');
+    }
+    return bank1 ? '64 tracked slot positions shown from $5000; ' + emptyScratch + ' have no listing bytes in the excluded $5680-$597F scratch span. This is not the complete depacker page; the separate 4,096-write trace is summarised above.' : '4 tracked bank-2 slots shown from $BC00, with verified hand-over copy sources labelled. This is not a complete bank-2 inventory.';
+  }
+  const charsetNames = { 0x4800: 'sky and star cells', 0x6000: 'stratum row 16', 0x6800: 'stratum row 17', 0x7000: 'stratum row 18', 0x7800: 'stratum row 19', 0xB000: 'panel font' };
+  async function charset() {
+    const L = await listingPromise, base = parseInt($('dz-charset-set').value, 16), sheet = $('dz-charset-sheet'), ctx = sheet.getContext('2d');
+    const get = offset => L.ram[base + offset], has = offset => !!L.has[base + offset], colours = glyphColours(Number($('dz-cell-colour').value));
+    sheet.width = 288; sheet.height = 288; ctx.fillStyle = '#111'; ctx.fillRect(0, 0, 288, 288);
+    for (let code = 0; code < 256; code++) paintGlyph(ctx, get, has, code, (code % 16) * 18, Math.floor(code / 16) * 18, 2, colours);
+    function drawDetail() {
+      const code = Number($('dz-charset-code').value);
+      $('dz-charset-code-out').textContent = hex(code, 2);
+      detail(target => glyphCanvas(target, get, has, code, 12, colours), 'Glyph ' + hex(code, 2) + ' in ' + charsetNames[base] + ', bytes ' + hex(base + code * 8) + '–' + hex(base + code * 8 + 7) + '. ' + Array.from({ length: 8 }, (_, i) => has(code * 8 + i)).filter(Boolean).length + '/8 bytes are present. Multicolour bits are drawn with representative background/shared/cell colours; actual screen cells and bands vary.');
+    }
+    $('dz-charset-code').oninput = drawDetail;
+    sheet.onclick = event => {
+      const rect = sheet.getBoundingClientRect(), x = (event.clientX - rect.left) * sheet.width / rect.width, y = (event.clientY - rect.top) * sheet.height / rect.height;
+      const code = Math.max(0, Math.min(255, Math.floor(y / 18) * 16 + Math.floor(x / 18)));
+      $('dz-charset-code').value = code; drawDetail();
+    };
+    $('dz-cell-colour').onchange = () => charset();
+    drawDetail();
+    const known = Array.from({ length: 2048 }, (_, i) => has(i)).filter(Boolean).length;
+    return 'All 256 glyphs of ' + charsetNames[base] + ' at ' + hex(base) + '; ' + known + '/2048 bytes are present. Select the sheet or use the glyph slider.';
+  }
+  let renderSerial = 0;
+  async function renderShapes() {
+    const serial = ++renderSerial, category = $('dz-shape-category').value;
+    $('dz-shape-grid').innerHTML = ''; $('dz-shape-out').textContent = 'Drawing…';
+    const charsetMode = category === 'charset';
+    $('dz-charset-widget').hidden = !charsetMode; $('dz-shape-grid').hidden = charsetMode;
+    $('dz-charset-set-label').hidden = !charsetMode; $('dz-cell-colour-label').hidden = !charsetMode;
+    let message;
+    if (category === 'play' || category === 'hof') {
+      const items = frameSlots(category); items.forEach(item => slotCard(item.label, item.get, item.has, item.style, item.text));
+      message = category === 'play' ? items.length + ' distinct nonzero pointer targets recorded in the play snapshot’s bank-1 and bank-2 pointer blocks. Select one for its bank, pointer, sprite and provenance.' : items.length + ' distinct 63-byte shapes fetched in the hall-of-fame frame. Select one for its pointer and colour limit.';
+    } else if (category === 'bank1' || category === 'bank2') message = await storedSlots(category);
+    else message = await charset();
+    if (serial === renderSerial) {
+      $('dz-shape-out').textContent = message;
+      if (category !== 'charset') { const first = $('dz-shape-grid').querySelector('button'); if (first) first.click(); }
+    }
+  }
+  $('dz-shape-category').onchange = renderShapes; $('dz-charset-set').onchange = renderShapes;
+  renderShapes().catch(error => { $('dz-shape-out').textContent = 'The viewer could not load: ' + error.message; });
+
+  // Recorded sprite X positions and the two stride-3 copy paths.
+  const software = [0x00, 0x18, 0x30, 0x48, 0x60, 0x78, 0x90, 0xA8], lows = [0x00, 0x30, 0x60, 0x90, 0xC0, 0xF0, 0x20, 0x50];
+  const xStyle = spriteColours(DZ_FRAMES.play, 1), xAddress = 0xBC80;
+  const xGet = offset => playMemory.mem[xAddress + offset], xHas = offset => !!playMemory.has[xAddress + offset];
+  function drawX(index) {
+    const canvas = $('dz-x-canvas'), ctx = canvas.getContext('2d'); canvas.width = 384; canvas.height = 72;
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 384, 72); ctx.strokeStyle = '#333'; ctx.lineWidth = 1;
+    for (let x = 0; x <= 384; x += 32) { ctx.beginPath(); ctx.moveTo(x + .5, 0); ctx.lineTo(x + .5, 72); ctx.stroke(); }
+    if (index >= 0) {
+      const full = software[index] * 2, temp = document.createElement('canvas'); paintSlot(temp, xGet, xHas, 2, xStyle.colours, xStyle.mc);
+      ctx.drawImage(temp, full, 12);
+      $('dz-x-out').textContent = 'Software ' + hex(software[index], 2) + ' (' + software[index] + ') × 2 = ' + hex(full) + ' (' + full + '). Measured hardware low ' + hex(lows[index], 2) + '; derived MSB ' + (full >= 256 ? 1 : 0) + '. Illustrative shape $BC80 from the bank-2 play pointer block; the separate recorded X sequence is not established as belonging to this shape.';
+    } else {
+      $('dz-x-out').textContent = '$FF is the out-of-range sentinel written by the sprite path. No coordinate or sprite is drawn for it.';
+    }
+    [...$('dz-x-buttons').children].forEach((button, i) => button.setAttribute('aria-pressed', String(i === index || (index === -1 && i === 8))));
+  }
+  software.forEach((value, i) => { const button = document.createElement('button'); button.type = 'button'; button.textContent = hex(value, 2); button.onclick = () => drawX(i); $('dz-x-buttons').appendChild(button); });
+  const sentinel = document.createElement('button'); sentinel.type = 'button'; sentinel.textContent = '$FF sentinel'; sentinel.onclick = () => drawX(-1); $('dz-x-buttons').appendChild(sentinel);
+  drawX(6);
+
+  const chunkSelect = $('dz-copy-chunk'), stream = DZ_MECH.spriteStream.bytes;
+  for (let i = 0; i < 8; i++) { const option = document.createElement('option'); option.value = i; option.textContent = 'Chunk ' + i + ' · ' + hex(0x9CC4 + i * 7); chunkSelect.appendChild(option); }
+  let copyPath = 'A';
+  function drawCopy() {
+    const chunk = Number(chunkSelect.value), steps = Number($('dz-copy-steps').value), mem = new Uint8Array(0x10000);
+    const writes = dzSpriteCopy(mem, chunk, copyPath, stream, steps), base = copyPath === 'A' ? 0x50C0 : 0x5240, first = copyPath === 'A' ? 6 : 8;
+    const style = spriteColours(DZ_FRAMES.play, 4);
+    paintSlot($('dz-copy-canvas'), offset => mem[base + offset], () => true, 6, style.colours, style.mc);
+    const grid = $('dz-copy-grid'); grid.innerHTML = '';
+    for (let i = 0; i < 7; i++) {
+      const cell = document.createElement('div'); cell.className = 'dz-byte ' + (i < steps ? 'dz-copied' : '');
+      const address = base + first + 3 * i;
+      cell.innerHTML = hex(stream[chunk * 7 + i], 2) + '<span class="dz-byte-small">→ ' + hex(address) + '</span>'; grid.appendChild(cell);
+    }
+    $('dz-copy-step-out').textContent = steps + ' / 7';
+    $('dz-copy-out').textContent = steps ? 'Last write: source ' + hex(writes[writes.length - 1].source) + ' → ' + hex(writes[writes.length - 1].address) + '. Seven single bytes sit at stride 3; the blank construction canvas is not a real slot snapshot.' : 'No writes yet. First destination on this path: ' + hex(base + first) + '. Raise the slider or choose Write all seven.';
+    $('dz-copy-path').textContent = copyPath === 'A' ? 'Path A · $B822 nonzero' : 'Path B · $B822 zero';
+    $('dz-copy-path').setAttribute('aria-pressed', String(copyPath === 'B'));
+  }
+  chunkSelect.onchange = drawCopy; $('dz-copy-steps').oninput = drawCopy;
+  $('dz-copy-path').onclick = () => { copyPath = copyPath === 'A' ? 'B' : 'A'; drawCopy(); };
+  $('dz-copy-all').onclick = () => { $('dz-copy-steps').value = 7; drawCopy(); }; drawCopy();
+
+  // Title-icon screen-code copies, with small glyph excerpts from the assembled title font.
+  const iconMem = new Uint8Array(0x10000), iconData = DZ_MECH.titleIcons;
+  iconMem.set(iconData.bytes, iconData.source); iconMem.set(iconData.sourceOffsets, 0x88C5); iconMem.set(iconData.copyOffsets, 0x88C9);
+  function drawIcons() {
+    const frame = Number($('dz-icon-frame').value), path = Number($('dz-icon-path').value), writes = dzTitleIconWrites(iconMem, frame, path), holder = $('dz-icon-bands'); holder.innerHTML = '';
+    $('dz-icon-frame-out').textContent = hex(frame, 2);
+    const bases = path ? [0x4658, 0x45B8, 0x4518] : [0xF3C0, 0xF320, 0xF280];
+    for (let band = 0; band < 3; band++) {
+      const box = document.createElement('div'); box.className = 'dz-band';
+      const heading = document.createElement('h3'); heading.textContent = 'Band ' + (band + 1) + ' · base ' + hex(bases[band]); box.appendChild(heading);
+      const grid = document.createElement('div'); grid.className = 'dz-byte-grid'; grid.style.gridTemplateColumns = 'repeat(6,minmax(50px,1fr))';
+      writes.filter(write => write.band === band).sort((a, b) => a.destinationOffset - b.destinationOffset).forEach(write => {
+        const cell = document.createElement('div'); cell.className = 'dz-byte';
+        const code = hex(write.value, 2), glyph = DZ_MECH.titleGlyphs[code.slice(1)];
+        if (glyph) { const canvas = document.createElement('canvas'); canvas.style.width = '100%'; canvas.style.height = 'auto'; canvas.style.imageRendering = 'pixelated'; glyphCanvas(canvas, offset => glyph[offset], () => true, 0, 2, [C64.PAL[0], C64.PAL[3], C64.PAL[1], C64.PAL[15]]); cell.appendChild(canvas); }
+        const text = document.createElement('span'); text.innerHTML = code + '<span class="dz-byte-small">+' + hex(write.destinationOffset, 2) + ' · src ' + hex(write.source) + '</span>'; cell.appendChild(text); grid.appendChild(cell);
+      });
+      box.appendChild(grid); holder.appendChild(box);
+    }
+    if (!writes.length) $('dz-icon-out').textContent = 'Frame $' + hex(frame, 2) + ' has nonzero low two bits, so copy_title_creature_icons returns immediately: 0 writes.';
+    else {
+      const sources = writes.map(write => write.source);
+      $('dz-icon-out').textContent = '18 writes: nine two-byte icons in three bands. Source bytes ' + hex(Math.min(...sources)) + '–' + hex(Math.max(...sources)) + ' are read in six-byte backwards groups; destination offsets are $03/$04/$10/$11/$1D/$1E.';
+    }
+  }
+  $('dz-icon-frame').oninput = drawIcons; $('dz-icon-path').onchange = drawIcons;
+  document.querySelectorAll('[data-icon-frame]').forEach(button => button.onclick = () => { $('dz-icon-frame').value = button.dataset.iconFrame; drawIcons(); }); drawIcons();
+
+  // Exhaustive panel port and the 25 runtime font differences.
+  let panelListing = null;
+  listingPromise.then(L => { panelListing = L; drawPanel(); }).catch(error => { $('dz-panel-out').textContent = 'Panel font could not load: ' + error.message; });
+  function drawPanel() {
+    if (!panelListing) { $('dz-panel-out').textContent = 'Loading panel font…'; return; }
+    const value = Number($('dz-panel-input').value), result = dzPanel(value, DZ_MECH.panelTable), canvas = $('dz-panel-canvas'), ctx = canvas.getContext('2d'), colours = glyphColours(Number($('dz-panel-colour').value));
+    canvas.width = 448; canvas.height = 48; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 448, 48);
+    const grid = $('dz-panel-codes'); grid.innerHTML = '';
+    for (let row = 0; row < 3; row++) for (let x = 0; x < 28; x++) {
+      const code = result.rows[row][x];
+      paintGlyph(ctx, offset => panelListing.ram[0xB000 + offset], offset => !!panelListing.has[0xB000 + offset], code, x * 16, row * 16, 2, colours);
+      const cell = document.createElement('div'); cell.className = 'dz-byte'; cell.textContent = hex(code, 2); cell.title = 'Row ' + (row + 1) + ', cell ' + x; grid.appendChild(cell);
+    }
+    $('dz-panel-input-out').textContent = hex(value, 2);
+    $('dz-panel-out').textContent = 'Display-loop input ' + hex(value, 2) + ': first table Y=' + hex(result.firstY, 2) + '; 84 stores. Distinct codes by row: ' + result.rows.map(row => new Set(row).size).join(', ') + '. The node test compares all 256 inputs with the original loop; the input driver is not inferred.';
+  }
+  $('dz-panel-input').oninput = drawPanel; $('dz-panel-colour').onchange = drawPanel;
+  $('dz-panel-diff').onclick = () => {
+    const grid = $('dz-panel-diff-grid'); grid.hidden = !grid.hidden;
+    if (!grid.hidden && !grid.children.length) DZ_MECH.panelDifferenceGlyphs.forEach(glyph => {
+      const card = document.createElement('div'); card.className = 'dz-flow-card'; card.dataset.panelGlyph = dzHex(glyph.code, 2);
+      const heading = document.createElement('h3'); heading.textContent = 'Glyph ' + dzHex(glyph.code, 2) + ' · ' + dzHex(glyph.address); card.appendChild(heading);
+      const pair = document.createElement('div'); pair.className = 'dz-glyph-pair';
+      for (const [kind, bytes] of [['Title', glyph.titleBytes], ['Play', glyph.playBytes]]) {
+        const figure = document.createElement('figure'), canvas = document.createElement('canvas'), caption = document.createElement('figcaption');
+        dzGlyphCanvas(canvas, bytes, 5); caption.textContent = kind + ' snapshot'; figure.appendChild(canvas); figure.appendChild(caption); pair.appendChild(figure);
+      }
+      card.appendChild(pair);
+      const differences = document.createElement('div'); differences.className = 'dz-byte-grid';
+      glyph.differences.forEach(item => {
+        const cell = document.createElement('div'); cell.className = 'dz-byte dz-diff-byte';
+        cell.innerHTML = dzHex(item.address) + '<span class="dz-byte-small">row ' + item.row + ': ' + dzHex(item.title, 2) + ' → ' + dzHex(item.play, 2) + '</span>'; differences.appendChild(cell);
+      });
+      card.appendChild(differences); grid.appendChild(card);
+    });
+    $('dz-panel-diff-out').textContent = grid.hidden ? '' : '15 complete glyphs contain the 25 differing bytes. Each card shows title and play bytes from the same $B000-based copies; colours are representative. Direct searches found no writer; indirect writing is not excluded.';
+  };
+
+  // Locate the three display rows in the actual VICE picture. VIC fetch tracing of the
+  // recorded frame puts rows 21/22/23 at y=207/215/223; D016=$13 gives X scroll 3,
+  // so column 6 starts at x=83. HTML guides leave every source pixel unmodified.
+  async function drawPanelLocation() {
+    const image = new Image(); image.src = 'reference/frame-play.png'; await image.decode();
+    const canvas = $('dz-panel-location'), ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(image, 83, 207, 224, 24, 0, 0, 224, 24);
+    canvas.title = 'Source crop: reference/frame-play.png, x=83, y=207, width=224, height=24. VIC fetches: raster lines 223, 231 and 239; D016=$13, X scroll 3. HTML guides are not canvas pixels.';
+  }
+  drawPanelLocation().catch(error => { $('dz-panel-location').title = 'Panel crop could not load: ' + error.message; });
+
+  // Private font map, baked title row and the complete title-printed award table.
+  const fontMap = DZ_MECH.fontMap;
+  dzGlyphCanvas($('dz-font-map-panel'), fontMap.panelBytes, 6); dzGlyphCanvas($('dz-font-map-title'), fontMap.titleBytes, 6);
+  const fontMapMatch = fontMap.panelBytes.every((value, index) => value === fontMap.titleBytes[index]);
+  $('dz-font-map-out').textContent = 'Panel $00 at $B000: ' + fontMap.panelBytes.map(value => dzHex(value, 2)).join(' ') + '. Title $80 at $FC00: ' + fontMap.titleBytes.map(value => dzHex(value, 2)).join(' ') + '. ' + (fontMapMatch ? '8/8 bytes match.' : 'Bytes differ.');
+  const baked = DZ_MECH.bakedFont;
+  dzHighResStrip($('dz-baked-font'), baked.glyphs, 1);
+  const bakedDescription = baked.glyphs.length + ' eight-pixel column slices from title matrix ' + dzHex(baked.rowAddress) + ', codes ' + dzHex(baked.codes[0], 2) + '–' + dzHex(baked.codes[baked.codes.length - 1], 2) + ', forming one ' + baked.pixelWidth + '-pixel strip: ' + baked.text + '. These are bitmap columns, not one letter per code.';
+  async function drawBakedFontVice() {
+    const image = new Image(); image.src = 'reference/title.png'; await image.decode();
+    const canvas = $('dz-baked-font-vice'), ctx = canvas.getContext('2d');
+    canvas.width = baked.pixelWidth; canvas.height = 8; ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(image, 32, 97, 320, 8, 0, 0, 320, 8);
+    const rebuilt = $('dz-baked-font');
+    if (rebuilt.width !== canvas.width || rebuilt.height !== canvas.height) throw new Error('Title-strip dimensions differ');
+    const a = rebuilt.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+    const b = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    let different = 0;
+    for (let i = 0; i < a.length; i += 4) if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2]) different++;
+    const total = canvas.width * canvas.height;
+    canvas.title = 'Source crop: reference/title.png, x=32, y=97, width=320, height=8.';
+    $('dz-baked-font-out').textContent = bakedDescription + ' High-resolution reconstruction versus the recorded VICE crop: ' + (total - different) + '/' + total + ' RGB pixels match; ' + different + ' differ.';
+  }
+  $('dz-baked-font-out').textContent = bakedDescription + ' Loading the recorded VICE crop…';
+  drawBakedFontVice().catch(error => { $('dz-baked-font-out').textContent = bakedDescription + ' Recorded crop could not load: ' + error.message; });
+  const awardBody = document.querySelector('#dz-title-awards tbody');
+  DZ_MECH.titleAwards.forEach(award => {
+    const row = document.createElement('tr'), name = document.createElement('td'), icons = document.createElement('td'), value = document.createElement('td'), observed = document.createElement('td');
+    name.textContent = award.name; value.textContent = award.value; observed.textContent = award.observed || 'Not established in this run';
+    const pair = document.createElement('div'); pair.className = 'dz-glyph-pair';
+    award.icons.forEach(code => {
+      const figure = document.createElement('figure'), canvas = document.createElement('canvas'), caption = document.createElement('figcaption'), key = code.toString(16).toUpperCase().padStart(2, '0');
+      dzGlyphCanvas(canvas, DZ_MECH.titleGlyphs[key], 4); canvas.style.width = '32px'; canvas.style.height = '32px'; caption.textContent = dzHex(code, 2);
+      figure.appendChild(canvas); figure.appendChild(caption); pair.appendChild(figure);
+    });
+    icons.appendChild(pair); row.appendChild(name); row.appendChild(icons); row.appendChild(value); row.appendChild(observed); awardBody.appendChild(row);
+  });
+})();
+// end of dz-graphics-ui
+</script>

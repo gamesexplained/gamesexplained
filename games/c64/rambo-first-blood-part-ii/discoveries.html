@@ -43,49 +43,181 @@ button{font-size:13px;padding:4px 10px;margin:0 6px 6px 0}
 <header class="hero">
   <p class="eyebrow">1985 · Ocean Software</p>
   <h1>Rambo: First Blood Part II</h1>
-  <p class="sub">Secrets, quirks and leftovers: a loader that runs into its own data, a rotor you only hear with the music off, and the authors' names in the high-score table.</p>
+  <p class="sub">Secrets, quirks and leftovers: a dash that needs two joysticks, a loader that runs into its own data, a rotor you only hear with the music off, and the authors' names in the high-score table.</p>
 </header>
 <main class="wrap">
+<section id="zip">
+  <p class="fig">01 · A glitch</p>
+  <h2 class="t">Hold left and right together, and Rambo shoots across the jungle</h2>
+  <p class="lede">A joystick can't point left and right at once, but two joysticks can, because the game reads both ports and adds them together. Push left on one and right on the other, and Rambo turns into a flicker of scrambled pictures. Push right at the correct instant, and the jungle also rushes past him at more than four times his walking speed.</p>
+  <div class="plate">
+    <canvas id="rb-zip" width="624" height="272" style="width:100%;max-width:832px;height:auto;display:block;image-rendering:pixelated;border-radius:6px;background:#000" role="img" aria-label="Rambo in a strip of the game's jungle, walking or dashing left until a bush stops him"></canvas>
+    <div style="margin-top:14px"><button type="button" data-z="left">◀ Hold left</button><button type="button" data-z="both">◀ ▶ Hold left and right</button><button type="button" data-z="none">Let go</button><button type="button" data-z="reset">Back to the start</button></div>
+    <label style="font-size:14px"><input type="checkbox" id="rb-zip-time" checked> Press right at the correct instant for me</label>
+    <p class="cap" id="rb-zip-say" aria-live="polite"></p>
+  </div>
+  <p><b>The flicker.</b> The game gives each stick direction a number: left is 4, right is 8, and diagonals are sums. <code>rambo_animate</code> looks that number up in a table to find Rambo's walking pictures. Left and right together make 12, but the table ends at 10 (<code>rambo_anim_start</code>). The game reads on into whatever comes next, ends up in the middle of its own program, and takes the instructions there for picture numbers. So he flickers between soldiers, guns, a grenade, bits of buildings, and even the memory that holds the screen.</p>
+  <p><b>The dash.</b> When Rambo walks against the edge of his part of the screen, the jungle scrolls instead. It slides one pixel at a time, and on every eighth pixel the whole picture moves over by one character, which is eight pixels. Left and right normally cancel out. But if both are held on that eighth pixel, the game asks for a big move in each direction and carries out only one: left always goes first (<code>coarse_scroll_dispatch</code>). The push to the right puts the fine position back on the eighth pixel, so the same thing happens on the next pass, and the next.</p>
+  <p>That is why the dash only goes left, and why it needs the correct instant: one pixel in eight. Bushes and walls still stop him, because the game checks the ground at his feet all the way (<code>rambo_ground_check</code>).</p>
+  <p>The player nymx found the glitch while making a <a href="https://tasvideos.org/7945S">tool-assisted run</a> of the Thunder Mountain release, published in 2023. The run uses it three times: across the prison camp, past the tied-up prisoner, and past the cage. It finishes the game in 5 minutes 24 seconds, about 7 seconds ahead of the best human run at the time.</p>
+</section>
 <section id="protection">
-  <p class="fig">01 · The loader</p>
+  <p class="fig">02 · The loader</p>
   <h2 class="t">A load that switches the KERNAL off under itself</h2>
   <p>The disk is Ocean's original, mastered on 4 December 1985 and "PROTECTED BY XROM SYSTEM . TEQUILA SUNRISE BELGIUM", as a sector of the directory track says in plain text. The boot file loads at <code>$0101</code>, over the stack, so the KERNAL's own return from the load lands in it. It resets the drive and sends it the command <code>&amp;</code>, which runs the 31-byte file of that name as drive code.</p>
   <p>That drive code runs the BAM, the sector the drive keeps in its buffer at <code>$0700</code>, as a program, and the BAM decrypts itself and hooks the drive's job loop: from then on every track and sector the C64 asks for is renumbered, so the directory and the files the C64 sees are not the ones on the disk.</p>
   <p>The second load reads a hidden directory and a two-sector file that loads from <code>$FE0B</code>, runs past <code>$FFFF</code> and ends at <code>$0001</code>. Its last byte goes to the processor port and banks the KERNAL out while the KERNAL's own load loop is running. The processor carries on in the RAM beneath, where the boot file had already written a <code>BRK</code> at <code>$F51E</code>, and the <code>BRK</code> goes through the vector the stream itself left at <code>$FFFE</code>, into the next stage. After two more stages of decryption a fast loader reads the game from 409 sectors the directory does not list.</p>
+  <p>The loader also watches for a cartridge. Every 256 bytes it loads, it flashes the border and checks that <code>$8000</code>-<code>$8004</code> holds whatever it writes there. RAM does; a cartridge's ROM mapped at <code>$8000</code> does not, and then the loader jumps to the KERNAL's reset and the machine starts again.</p>
 </section>
 <section id="rotor">
-  <p class="fig">02 · A quirk</p>
+  <p class="fig">03 · A quirk</p>
   <h2 class="t">The helicopter's rotor only sounds with the music off</h2>
-  <p>The <a href="index.html#heli">flight</a> starts a repeating sound on voice 1 (command 20) and, while the <a href="index.html#heli">gunship</a> is on screen, another on voice 2 (command 22). The routine that repeats them, <code>loop_tick</code>, does nothing while any voice belongs to the music (<code>voice_mask</code>). The game gives the music all three voices unless S has switched it off, so with the music on both loops stay silent.</p>
+  <p>The <a href="how-it-works.html#heli">flight</a> starts a repeating sound on voice 1 (command 20) and, while the <a href="how-it-works.html#heli">gunship</a> is on screen, another on voice 2 (command 22). The routine that repeats them, <code>loop_tick</code>, does nothing while any voice belongs to the music (<code>voice_mask</code>). The game gives the music all three voices unless S has switched it off, so with the music on both loops stay silent.</p>
 </section>
 <section id="credits">
-  <p class="fig">03 · A secret</p>
+  <p class="fig">04 · A secret</p>
   <h2 class="t">The credits are in the high-score table</h2>
   <p>The 80 names of the heroes table start as the credits, ten letters to a name: CODING BY TONY, DAVE, BILL, MARTIN; GRAPHICS BY STEVE, TONY, DAVE; MUSIC AND SOUND FX BY MARTIN; TAPE LOADER BY BILL; DRINKS BY BREWS LEE; ASSISTED BY, followed by friends and colleagues (<code>heroes_names</code>). Every default score is a round thousand, from 80,000 down to 1,000 (<code>table_defaults</code>), so the credits scroll past in the attract pages until someone beats them. The music data also holds MUSIC BY MARTIN GALWAY (<code>$922B</code>), which the game never prints.</p>
 </section>
 <section id="leftovers">
-  <p class="fig">04 · Leftovers</p>
+  <p class="fig">05 · Leftovers</p>
   <h2 class="t">Code and data the game never reaches</h2>
+  <p class="lede">Eight pieces of the program are never run or read: two routines that would freeze the stick, a tune with no caller, a second copy of two tunes, a spare copy of a drawing routine, a clock setter, a RESTORE handler, three markers between modules, and a stencil alphabet. Nine sprite shapes are never shown either (<a href="graphics.html#the-panel">Graphics</a>).</p>
   <table class="tbl"><tr><th>What</th><th>Where</th></tr>
-  <tr><td>Lock and unlock the stick. <code>read_stick</code> tests the lock, but only these two routines write it, and the game never calls them, so the lock is never set.</td><td><code>$07A4</code>, <code>$07AA</code></td></tr>
-  <tr><td>Tune 28, which the game never asks for.</td><td><code>cmd_tune_chain2</code> <code>$84B8</code></td></tr>
-  <tr><td>About 2.3 KB in the driver's sequence format that is not reached by any tune pointer.</td><td><code>orphan_sequences</code></td></tr>
+  <tr><td>Lock and unlock the stick. <code>read_stick</code> tests the lock, but only these two routines write it, and the game never calls them, so the lock is never set. Set, it would freeze Rambo: <code>read_stick</code> would report no direction and no fire button, and the jungle would stop scrolling.</td><td><code>$07A4</code>, <code>$07AA</code></td></tr>
+  <tr><td>Tune 28, which the game never asks for. <a href="how-it-works.html#sound">How it works</a> plays it.</td><td><code>cmd_tune_chain2</code> <code>$84B8</code></td></tr>
+  <tr><td>About 2.3 KB in the driver's sequence format that is not reached by any tune pointer. It begins with six jumps, three for each of two tunes. Started from them, the first plays exactly what the play tune (12) plays, write for write, for the 12,000 frames compared; the second matches the new high score tune (5) for 5,955 frames, about two minutes, then its third voice goes its own way. Both play on <a href="how-it-works.html#sound">How it works</a>.</td><td><code>orphan_sequences</code></td></tr>
   <tr><td>A second copy of the screen-row drawer, assembled for other working bytes.</td><td><code>unused_row_drawer</code></td></tr>
   <tr><td>Code that would set CIA 2's time-of-day clock.</td><td><code>tod_clock_set</code></td></tr>
   <tr><td>Code that would send RESTORE back to BASIC. The game points the NMI at an <code>RTI</code> instead (<code>$FFF9</code>), so RESTORE does nothing.</td><td><code>nmi_to_basic</code></td></tr>
   <tr><td>The bytes <code>$C5 $CE $C4</code>, "END" in shifted PETSCII, between modules.</td><td><code>$801C</code>, <code>$2833</code>, <code>$CF06</code></td></tr>
-  <tr><td>Character-shaped bytes outside the video bank.</td><td><code>unused_glyphs</code></td></tr></table>
+  <tr><td>Character-shaped bytes outside the video bank: 156 characters that look like the halves of a large stencil alphabet and its digits, drawn below.</td><td><code>unused_glyphs</code></td></tr></table>
+  <figure class="plate" style="margin:16px 0"><img src="reference/unused-glyphs.png" width="524" height="124" style="max-width:100%;height:auto;image-rendering:pixelated;display:block" alt="156 unused characters in white on black, the halves of tall stencil letters A to Z and the digits" loading="lazy"><figcaption class="cap">The characters at <code>unused_glyphs</code> and <code>unused_glyphs_2</code>, eight bytes each, drawn in the order they are stored, 26 to a row, twice their size.</figcaption></figure>
+</section>
+<section id="knife-item">
+  <p class="fig">06 · Items</p>
+  <h2 class="t">The item that lets the soldiers loose needs the knife</h2>
+  <p>Of the four items in the jungle, three add a weapon and the last starts the helicopter. Item 2 (shape <code>$D7</code>) gives no weapon: it counts at <code>$0AFF</code>, and once it is taken the spawn budget no longer limits the soldiers (<a href="how-it-works.html#enemies">How it works</a>). <code>item_pickup_check</code> only takes it while the knife is the selected weapon; with any other weapon selected, Rambo walks over it and it stays. Taking the helicopter also adds weapon 5, the rocket launcher, the one weapon the flight can fire.</p>
 </section>
 <section id="north">
-  <p class="fig">05 · Difficulty</p>
+  <p class="fig">07 · Difficulty</p>
   <h2 class="t">The jungle gets more dangerous the further north you go</h2>
-  <p>Each frame <code>bullet_fire</code> picks a soldier and fires with a chance of one in (255 − row/4)/4, where the row is how far north the screen is. At the south end that is one chance in 63; near the top of the map it is about one in 4.</p>
+  <p>Each frame <code>bullet_fire</code> picks one of the five soldier slots and, if a soldier there is walking, fires with a chance of one in (255 − row/4)/4, rounded down, where the row is the map row at the top of the screen, counted in character rows from the south end (<code>$FE</code>/<code>$FF</code>). At the south end that is one chance in 63. Halfway up, at row 476, it is (255 − 119)/4, one in 34. Near the top of the map, around row 930, it is about one in 5.</p>
 </section>
 <section id="morse">
-  <p class="fig">06 · A bug</p>
+  <p class="fig">08 · A bug</p>
   <h2 class="t">The Morse code turns every I into an E</h2>
-  <p>The cassette's loading tune opens with Morse code, tapping out the names of the five people who made the game (<a href="index.html#loading-tune">How it works</a>). It comes out as BELL BARNA, DAVED COLLEER, MARTEN GALWAY, TONY POMFRET and STEVE WAHED. Told about it, Martin Galway, who wrote the tune and the code that sends the Morse, said in the High Voltage SID Collection's notes on the tune: "And I spelt the text right! So - if you're right - the problem must have been the software."</p>
+  <p>The cassette's loading tune opens with Morse code, tapping out the names of the five people who made the game (<a href="how-it-works.html#loading-tune">How it works</a>). It comes out as BELL BARNA, DAVED COLLEER, MARTEN GALWAY, TONY POMFRET and STEVE WAHED. Told about it, Martin Galway, who wrote the tune and the code that sends the Morse, said in the High Voltage SID Collection's notes on the tune: "And I spelt the text right! So - if you're right - the problem must have been the software."</p>
   <p>The text is spelled right. The tune keeps it in memory as <span style="overflow-wrap:anywhere">BILLBARNADAVIDCOLLIERMARTINGALWAYTONYPOMFRETSTEVEWAHID</span> (<code>$319E</code>). The fault is one byte in the table that turns each letter into dots and dashes (<code>$31D5</code>, a byte a letter). A letter's byte holds its dots and dashes in the top bits, 1 for a dash, and how many there are, less one, in the bottom two. I is two dots, which is <code>$01</code>. The table has <code>$10</code>, the same two digits the wrong way round, and that reads as a single dot: an E. The other 25 letters are right.</p>
 </section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script>
+/* rb-zip */
+// Rambo and the scroll, one pass of the game at a time, for the left and right pushes: rambo_ground_check
+// ($15CB), rambo_move ($1B7A), map_edge_limits ($12EC), scroll_jungle ($1C67) and coarse_scroll_dispatch
+// ($1D1B). test_zip.js holds it against those routines. s: { col ($F8, the map column at the left of the
+// screen), fine ($E4), x ($8A), keep }; open(c) says whether map column c is clear ground at his feet.
+// keep is set by a big move: the next pass scrolls only the ways that were held during it ($12CB).
+function rbZipStep(s, left, right, open) {
+  const foot = s.col + (((s.x >> 1) - ((s.fine + 0x16) >> 1)) >> 2);
+  if (left && !open(foot)) left = false;
+  if (right && !open(foot + 2)) right = false;
+  let goLeft = false, goRight = false;
+  if (left) { if (s.x > 0x7A) s.x--; else goLeft = true; }
+  // rambo_right does nothing when rambo_left has just met the edge ($1B3D tests what $1B93 left behind)
+  if (right) { if (!goLeft && s.x < 0xDE) s.x++; else goRight = true; }
+  if (s.keep) { goLeft = goLeft && s.keep.left; goRight = goRight && s.keep.right; }
+  if (s.col === 0) goLeft = false;
+  if (s.col === 0x5A) goRight = false;
+  let west = false, east = false;
+  if (goLeft) { if (s.fine === 7) { s.fine = 0; west = true; } else s.fine++; }
+  if (goRight) { if (s.fine === 0) { s.fine = 7; east = true; } else s.fine--; }
+  s.keep = west || east ? { left, right } : null;
+  if (west) s.col--; else if (east) s.col++;
+  return west || east;
+}
+// The pictures for a stick value: from its place in the frame list at $12D8 up to the next 0.
+function rbZipFrames(R, stick) {
+  const out = [];
+  for (let i = R[0x12CD + stick]; R[0x12D8 + i]; i++) out.push(R[0x12D8 + i]);
+  return out;
+}
+// end of rb-zip
+</script>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id), cv = $('rb-zip'), say = $('rb-zip-say');
+  if (typeof C64 === 'undefined') { say.textContent = 'This picture needs the site\'s shared script, which the built site serves.'; return; }
+  C64.load('listing.json').then(({ ram: R }) => {
+    // the strip: 17 rows of the map, all 128 columns, with Rambo's feet on map row 36
+    const TOP = 47, ROWS = 17, FEET = 11, START = 57, S = 2, W = 312, ctx = cv.getContext('2d');
+    const ch = (row, c) => R[0xEF00 + R[0xE770 + (row >> 3) * 16 + (c >> 3)] * 64 + (7 - (row & 7)) * 8 + (c & 7)];
+    const open = (c) => { const k = ch(TOP - FEET, c); return k >= 0x1B && k < 0x2A; };
+    const strip = document.createElement('canvas'); strip.width = 1024; strip.height = ROWS * 8;
+    const sx = strip.getContext('2d'), INK = [11, 0, 8, 5];
+    for (let y = 0; y < ROWS; y++) for (let c = 0; c < 128; c++) for (let l = 0; l < 8; l++) for (let p = 0; p < 4; p++) {
+      sx.fillStyle = C64.PAL[INK[(R[0x7800 + ch(TOP - y, c) * 8 + l] >> (6 - 2 * p)) & 3]]; sx.fillRect(c * 8 + p * 2, y * 8 + l, 2, 1);
+    }
+    const mem = R.slice(), WALK = rbZipFrames(R, 4), MIX = rbZipFrames(R, 12);
+    const shape = (p) => mem.subarray(0x4000 + 64 * p, 0x4000 + 64 * p + 63);
+    let s, mode, primed, idle, pics, at, delay, wait, frames, from, best = { left: 0, both: 0 };
+    function reset() { s = { col: START, fine: 0, x: 0x7A }; pics = WALK; at = 0; delay = 0; wait = 0; mode = 'none'; primed = false; idle = 0; frames = 0; from = 0; tell(); paint(); }
+    const pos = () => s.col * 8 - s.fine;
+    function pass(left, right) {
+      const list = left && right ? MIX : WALK;
+      if (left || right) {                                       // rambo_animate: a new picture every fourth pass
+        if (list !== pics) { pics = list; at = 0; delay = 0; }
+        if (delay) delay--; else { delay = 3; at = (at + 1) % pics.length; }
+      }
+      const was = pos(), moved = rbZipStep(s, left, right, open);
+      idle = pos() === was ? idle + 1 : 0;
+      return moved;
+    }
+    function frame() {
+      if (mode === 'none') return false;
+      frames++;
+      if (wait >= 1) { wait--; return false; }
+      if (mode === 'left') return pass(true, false), true;
+      if (!primed && (!$('rb-zip-time').checked || s.fine === 7)) primed = true;
+      if (!primed) return pass(true, false), true;
+      if (pass(true, true)) wait += 0.77;                         // moving the whole screen takes the game most of a second frame
+      return true;
+    }
+    function paint() {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(strip, s.col * 8 + 8 - s.fine, 0, W, ROWS * 8, 0, 0, W * S, ROWS * 8 * S);
+      // $4000-$43E7 is the screen itself, and some of the wrong pictures are read from it
+      for (let y = 0; y < ROWS; y++) for (let c = 0; c < 40; c++) mem[0x4000 + y * 40 + c] = s.col + c < 128 ? ch(TOP - y, s.col + c) : 0x1E;
+      const x = (s.x - 32) * S, y = 71 * S, p = pics[at];
+      C64.drawSpriteMC(ctx, shape(p + R[0x12B2] & 255), x, y, S, C64.PAL[R[0x1779]], C64.PAL[R[0x175E]], C64.PAL[R[0x1766]]);
+      C64.drawSprite(ctx, shape(p), x, y, S, C64.PAL[0]);
+    }
+    function tell() {
+      const gone = START * 8 - pos(), stopped = idle > 10 && (mode === 'left' || (primed && gone > 8 && s.fine === 7));
+      if (mode === 'none') say.textContent = gone ? 'Rambo has gone ' + gone + ' pixels.' : 'Rambo waits at the edge of his part of the screen. Hold left to see him walk first, then try both.';
+      else if (stopped) {
+        if (!best[mode] && !from) best[mode] = frames - idle;
+        const t = (k) => (best[k] / 50).toFixed(1) + ' seconds';
+        say.textContent = 'The bush stops him after ' + gone + ' pixels.' + (best.left ? ' Walking took ' + t('left') + '.' : '') + (best.both ? ' With left and right it took ' + t('both') + '.' : '');
+      } else if (mode === 'both' && idle > 10) say.textContent = 'Wrong instant: left and right cancel out, and Rambo only flickers. Let go, walk a little, and try again.';
+      else say.textContent = (mode === 'left' ? 'Walking: one pixel a frame. ' : 'Dashing: eight pixels at a time. ') + gone + ' pixels so far.';
+    }
+    document.querySelectorAll('[data-z]').forEach((b) => b.onclick = () => {
+      const z = b.dataset.z;
+      if (z === 'reset') return reset();
+      if (z !== mode) { from = START * 8 - pos(); frames = 0; mode = z; primed = false; idle = 0; }
+      tell();
+    });
+    let last = 0;
+    requestAnimationFrame(function tick(t) {
+      if (!last || t - last > 200) last = t;
+      let on = false; while (t - last >= 20) { last += 20; on = frame() || on; }
+      if (on) { tell(); paint(); }
+      requestAnimationFrame(tick);
+    });
+    reset();
+  }).catch((e) => { say.textContent = e.message; });
+})();
+</script>

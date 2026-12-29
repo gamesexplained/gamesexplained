@@ -24,10 +24,20 @@ interrupt entry, which reaches `irq` through the vector at `$0314`
 `$C6` and the SHIFT flag in `$0543` (`read_input`, `player_pass`,
 `pause_check`). `$FF3E` and `$FF3F` are never written.
 
-Nothing in the game sets the title's colours: `irq` copies them to TED
-from `room_colours` (`$0339`-`$033B`), which lies in the KERNAL's
-cassette buffer, and the load leaves `$4C`, `$4A` and `$F0` there, a
-blue-green, a yellow-green and black, until `draw_room` writes a room's. The
+Nothing in the game sets the title's background: `irq` copies three
+colours to TED from `room_colours` (`$0339`-`$033B`), which lies in the
+KERNAL's cassette buffer, and the load leaves `$4C`, `$4A` and `$F0`
+there, a blue-green, a yellow-green and black, until `draw_room` writes a
+room's. The title and the menu have no multicolour cell but blanks, so
+only the first of the three shows. The three bytes are the loader's
+`JMP $F04A`: Novaload copies its 21-byte LOAD hook from `$0229` to
+`$0333` (`LDX $AE`, `CPX #1`, `BEQ`, `JMP $F04A`: a device other than the
+tape goes to the KERNAL's own LOAD) and points the LOAD vector `$032E` at
+it. *(read from the tape's first file, the copy loop at `$0166`)* After a
+game the title and the menu are on black, the last room's `$00`; started
+from TOSEC's plain PRG with RUN they are black from the first title,
+since the KERNAL clears `$0333`-`$0344` at power-on. *(live: the game and
+the KERNAL's ROM in `kit/c16/machine.js`, 22 December 2026)* The
 load also leaves `$A1` in `$034B` (`player`), which the first interrupts
 read to flip a TIME label before `new_game` clears it. *(live: the
 bytes at the hand-over, and the title's picture, against plus4emu)*
@@ -137,7 +147,9 @@ force field (`$C6`, `$C7`) up a line, one job a pass;
 255th call of `title_dot_step` with a wait of `delay` (42) on each, from
 `title_path`: strokes of up to 15 dots in eight directions. When the
 path ends it starts again with the colour flipped from yellow (`$D7`)
-to blue (`$D6`), so the letters are drawn and rubbed out in turn.
+to blue (`$D6`), so the letters are drawn over in the other colour in
+turn. The dots are never cleared. About 17 dots a second: 204 in 600
+frames. *(live: `kit/c16/machine.js`)*
 
 ## Mechanics
 

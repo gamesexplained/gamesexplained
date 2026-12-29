@@ -49,6 +49,10 @@ class SkillEdits(unittest.TestCase):
         self.assertEqual(self.run_check(
             "- `kit/skills/core/60-verify`: check callback tables;\n  the same miss is in `games/c64/wizard`"), [])
 
+    def test_the_skill_text_in_the_default_style_guide_counts(self):
+        files = {"games/c64/jumpman/kit-feedback.md": 1, "kit/style/opus-5.5/copy.md": 2}
+        self.assertEqual([s for s, _ in skill_edits.problems(files, self.root)], ["kit/skills/core/70-minisite"])
+
     def test_no_other_game_fails(self):
         found = self.run_check("- `kit/skills/core/60-verify`: check callback tables, as every game with a header table")
         self.assertEqual([s for s, _ in found], ["kit/skills/core/60-verify"])

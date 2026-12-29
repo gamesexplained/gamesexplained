@@ -8,12 +8,6 @@ Tier: Silver (copy `agent-draft`).
   60 wrong, 13.3 %, all fixed, and one more wrong comment was found while
   writing the pages (`knight_obj_dx` / `knight_obj_dy`).
 - A human pass, page by page.
-- Ideas the reader review raised and this run left for the Gold pass:
-  draw sprites beside the Gameplay tables (enemies, weapons, pots);
-  pictures on Discoveries (the unseen continue screen drawn from its
-  text, the font with no O, the flickering strip); the giant, ogre and
-  statue drawn assembled and animated on Graphics, each in its own
-  colour.
 
 ## Open questions
 

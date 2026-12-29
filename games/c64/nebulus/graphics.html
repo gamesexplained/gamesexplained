@@ -1,0 +1,233 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nebulus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+
+.nb-t{border-collapse:collapse;width:100%;font-size:14.5px}
+.nb-t th{font-family:var(--fm);font-size:11.5px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);text-align:left;padding:6px 10px;border-bottom:1px solid var(--line)}
+.nb-t td{padding:8px 10px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+.nb-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px}
+.nb-wrap{margin-bottom:22px}
+.nb-row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:14px;font-size:14.5px}
+.nb-row label{display:flex;gap:8px;align-items:center}
+.nb-row input[type=range]{width:180px;max-width:50vw}
+.nb-scr{display:block;width:100%;background:#000;border-radius:6px;image-rendering:pixelated;touch-action:pan-y;cursor:grab}
+.nb-out{font-family:var(--fm);font-size:13px;color:var(--ink-soft)}
+.nb-shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.nb-shots img{width:100%;border-radius:6px;image-rendering:pixelated;display:block}
+.nb-shots figure{margin:0}
+.nb-shots figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;line-height:1.5}
+.nb-cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.nb-cast figure{margin:0;text-align:center}
+.nb-cast canvas{background:#000;border-radius:6px;image-rendering:pixelated;width:100%;max-width:144px}
+.nb-cast figcaption{font-size:13.5px;line-height:1.4;color:var(--ink-soft);margin-top:6px}
+.nb-wide{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.nb-wide canvas{max-width:none}
+.nb-src{font-family:var(--fm);font-size:13px;line-height:1.5;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:14px;overflow-x:auto;white-space:pre;tab-size:14}
+.nb-pix{display:flex;gap:4px;flex-wrap:wrap}
+section p{max-width:none}
+a{color:var(--link)}
+@media(max-width:640px){:root{--gx:18px;--pp:14px;--h1:36px}
+#nb-mon tr{display:block;padding:12px 0;border-bottom:1px solid var(--line-soft)}#nb-mon tr:first-child{display:none}#nb-mon td{display:block;border:0;padding:3px 4px}#nb-mon td:nth-child(2){font-weight:700}#nb-mon td:nth-child(4)::before{content:'A snowball: ';color:var(--ink-mute)}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1987 · Hewson Consultants</p>
+  <h1>Nebulus</h1>
+  <p class="sub">Pogo in 37 poses, four kinds of robot, a fish that turns somersaults, and the trick that makes room for them.</p>
+</header>
+<main class="wrap">
+<section id="pogo">
+  <p class="fig">01 · Pogo</p>
+  <h2 class="t">Pogo is two pictures on top of each other</h2>
+  <p class="lede">A C64 sprite can have three colours at half the sharpness, or one colour at full sharpness. Pogo is one of each: a green and white body, and a fine black outline over it.</p>
+  <div class="plate"><div class="nb-row" style="margin:0 0 14px"><button type="button" id="nb-body" aria-pressed="true">Body</button><button type="button" id="nb-line" aria-pressed="true">Outline</button><button type="button" id="nb-left" aria-pressed="false">Facing left</button></div><div class="nb-cast" id="nb-pogo"></div><p class="cap">Every movement at the speed of the game. The outline is black in the game; it is drawn in blue here when the body is switched off.</p></div>
+  <p>The game stores the poses facing right and makes the ones facing left when a tower starts. That costs a copy of 37 pairs of pictures, and <code>sprites_mirror</code> uses two tables of reversed bytes to make them quickly. The left-facing Pogo and the submarine use the same memory, so he has to be made again after each trip.</p>
+</section>
+<section id="cast">
+  <p class="fig">02 · Robots and balls</p>
+  <h2 class="t">The robots are kept where the letters of the alphabet should be</h2>
+  <div class="plate"><div class="nb-cast" id="nb-cast"></div><p class="cap">The tower's opponents, animated as in the game. Their colours change from one to the next.</p></div>
+  <p>The program had no room for all four robots in the part of memory that the graphics chip can see. The large letters of the message screens sit there, but a tower never prints any text. So when a tower starts, <code>robot_set_swap</code> takes out the letters from F onwards and puts that tower's robot in their place. When a message is due, it changes them back.</p>
+</section>
+<section id="water">
+  <p class="fig">03 · In the water</p>
+  <h2 class="t">The submarine is made of four sprites, with a shadow on the sand</h2>
+  <div class="plate"><div class="nb-cast" id="nb-water"></div><p class="cap">The submarine, the fish and the bubble that catches it. Fish flash through eight colours.</p></div>
+  <p>The C64 has eight sprites. Three fish, a bubble and four parts of the submarine use them all, and the shadow on the sea bed would be a ninth. It is the submarine's dome: once the picture has been drawn down to line 215, below the submarine, an interrupt gives the dome's sprite a new shape and position, twice as wide and behind the scenery (<code>irq_deep_7</code>).</p>
+</section>
+<section id="stages">
+  <p class="fig">04 · Titles and messages</p>
+  <h2 class="t">Eight little towers count down to the end of the game</h2>
+  <div class="plate"><canvas id="nb-little" width="288" height="70" style="width:100%;display:block;background:#000;border-radius:6px;image-rendering:pixelated" aria-label="The logo and the eight little towers"></canvas><div class="nb-row"><label>Towers destroyed <input type="range" id="nb-gone" min="0" max="8" value="2"></label></div><p class="cap">The logo of the title screen, and the row of towers from the "GAME ON" screen. A destroyed tower leaves ripples.</p></div>
+  <p>The "GAME ON" screen comes before every tower. Each little tower has the colour of the real one, and the ones already brought down are ripples in the sea. Whoever plays sees how far there is to go.</p>
+</section>
+<section id="unused">
+  <p class="fig">05 · Left over</p>
+  <h2 class="t">Ten pictures that the game never shows</h2>
+  <div class="plate"><div class="nb-cast" id="nb-unused"></div><p class="cap">Eight groups of bubbles, and two spare pictures of a little tower and its ruin.</p></div>
+  <p>The bubbles are stored between the fish and the little towers. Nothing in the program asks for them.</p>
+</section>
+<section id="loading">
+  <p class="fig">06 · The loading picture</p>
+  <h2 class="t">The picture shown while the game loads</h2>
+  <div class="plate"><canvas id="nb-load" width="320" height="200" style="width:100%;display:block;border-radius:6px;image-rendering:pixelated" aria-label="The loading picture: a wave, towers and a submarine"></canvas><p class="cap">Hewson's loading picture, drawn from its own bytes. The last part of the game loads over it, but its bottom 8 lines and all of its colours are still in memory during play.</p></div>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script>
+/* nb-tower */
+// The tower, drawn from the listing's bytes. NbTower keeps a copy of the game's memory and runs the
+// game's own unpacking and drawing routines on the site's 6502 (C64Cpu): charset_build makes the
+// characters, tower_unpack the map, and draw() calls block_animate's result, tower_draw, sky_clear,
+// stars_draw and sea_line_draw as tower_step does, on an empty screen at $7000. pixels() turns the
+// 20 rows of characters into colour indices: pair 00 is the background, 01 and 10 the tower's two
+// colours, 11 black, and the sea's three colours below the split.
+const NB_NAMES = ['Tower of Eyes', 'Realm of Robots', 'Trap of Tricks', 'Slippery Slide', 'Broken Path', 'Swimmers Delight', 'Nasty One', 'Edge of Doom'];
+function NbTower(listingRam, C64Cpu) {
+  const ram = listingRam.slice();
+  const cpu = new C64Cpu.CPU(ram, { port: 0x35, io: { read: () => 0, write: () => {} } });
+  const call = (a, r) => cpu.call(a, r || {}, { maxSteps: 400000 });
+  call(0xAC6A);
+  let phase = 0;
+  const T = {
+    ram, cpu, call, n: 0, height: 0,
+    select(n) { T.n = n; ram[0x4A] = n; call(0xB043); T.height = ram[0x4B]; ram[0x4E] = 0; return T; },
+    cell(col, row) { return ram[((col & 15) + 2) * 256 + (row & 255)]; },
+    // camera: the view's height in units of 2 pixels, 4 to a row; turn: 0 to 127
+    draw(camera, turn, blocks) {
+      camera &= 0x3FF; ram[0x45] = camera & 255; ram[0x46] = camera >> 8; ram[0x47] = turn & 127; ram[0x28] = 0x70;
+      ram.fill(0, 0x70C8, 0x73E8);
+      ram[0x4D] = blocks === undefined ? 8 : blocks;
+      call(0xC33E); call(0xC294); call(0xBEC6, { a: cpu.a }); call(0xC203);
+      T.split = ram[0x4C]; T.fine = ram[0x32];
+      return T;
+    },
+    colours() { return [ram[0x2A], ram[0x2B], ram[0x2C]]; },
+    // the 20 rows as 320 x 160 colour indices, scrolled as the video chip scrolls them
+    pixels(out) {
+      const px = out || new Uint8Array(320 * 160); px.fill(0);
+      const cs = 0x7800, up = [ram[0x2A], ram[0x2B], ram[0x2C], 0], sea = [3, 6, 14, 0];
+      const cut = T.split ? T.split - 94 : 999;
+      for (let r = 0; r < 20; r++) for (let l = 0; l < 8; l++) {
+        const y = r * 8 + l + T.fine - 6;
+        if (y < 0 || y >= 160) continue;
+        const pal = y >= cut ? sea : up;
+        for (let c = 0; c < 40; c++) {
+          const v = ram[cs + ram[0x70C8 + r * 40 + c] * 8 + l];
+          for (let i = 0; i < 4; i++) { const p = pal[(v >> (6 - 2 * i)) & 3], o = y * 320 + c * 8 + i * 2; px[o] = p; px[o + 1] = p; }
+        }
+      }
+      return px;
+    },
+  };
+  return T;
+}
+// a sprite's 63 bytes as pixels into px (w wide): cols[1..3] for multicolour, or cols.one for one colour
+function nbSprite(px, w, h, ram, addr, x, y, cols) {
+  for (let r = 0; r < 21; r++) for (let b = 0; b < 3; b++) {
+    const v = ram[addr + r * 3 + b];
+    for (let i = 0; i < 8; i++) {
+      let c;
+      if (cols.one !== undefined) c = (v >> (7 - i)) & 1 ? cols.one : -1;
+      else { const p = (v >> (6 - (i & 6))) & 3; c = p ? cols[p] : -1; }
+      const X = x + b * 8 + i, Y = y + r;
+      if (c >= 0 && X >= 0 && X < w && Y >= 0 && Y < h) px[Y * w + X] = c;
+    }
+  }
+}
+// Pogo: a multicolour body and a black outline over it; frame is pogo_shape's number, left mirrored
+function nbPogo(px, w, h, ram, frame, x, y, left) {
+  const a = 0x4000 + frame * 128;
+  if (!left) { nbSprite(px, w, h, ram, a, x, y, [0, 0, 13, 1]); nbSprite(px, w, h, ram, a + 64, x, y, { one: 0 }); return; }
+  const m = new Uint8Array(128), rev2 = (v) => ((v & 3) << 6) | ((v & 12) << 2) | ((v & 48) >> 2) | (v >> 6);
+  const rev1 = (v) => { let o = 0; for (let i = 0; i < 8; i++) if (v >> i & 1) o |= 128 >> i; return o; };
+  for (let r = 0; r < 21; r++) for (let b = 0; b < 3; b++) { m[r * 3 + b] = rev2(ram[a + r * 3 + 2 - b]); m[64 + r * 3 + b] = rev1(ram[a + 64 + r * 3 + 2 - b]); }
+  nbSprite(px, w, h, m, 0, x, y, [0, 0, 13, 1]); nbSprite(px, w, h, m, 64, x, y, { one: 0 });
+}
+const nbRGB = C64Pal => C64Pal.map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
+function nbPaint(ctx, px, w, h, rgb) {
+  const im = ctx.createImageData(w, h), d = im.data;
+  for (let i = 0; i < w * h; i++) { const c = rgb[px[i]]; d[i * 4] = c[0]; d[i * 4 + 1] = c[1]; d[i * 4 + 2] = c[2]; d[i * 4 + 3] = 255; }
+  ctx.putImageData(im, 0, 0);
+}
+// end of nb-tower
+</script>
+<script>
+const NB_PIC = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPDw8PDw8PD///////////AADAwMDw8PwDAwMDAwMDA///////////8PDw8PDw8PADAwMDAwMDA///////////////////////////////////////////AwMDAwMDAwP//////////////////////P////////8AwPD8/Pz//wMDAwMDAwMD///////////w8PDw8PDw8AAAAAAAAAAAPz8/Pz8/Pz///////////wAAAAAAAAAA///////////8/Pz8/Pz8/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///////////Pz8/Pz8/PwAAAAAAAAAAA8PDw8PDw8P///////////AwMDAwMDAwAAAAAAAAwMDAz8//////////////////8D8////////AAAAwPDwwMAAAAAAAAAAAA8PDw8PDw4P////////7v/8/P/////u/wMDAwPDw8Lz////////7v/w8PDw8PDw8AMDAwMDAwMD////////u//w8PDw8PCw8AAAAAAAAAAAAAAAAAAAAAADAwMDAwMDA////////7v/8PDw8PDwsPA/Dw8PDw8LP////////7v/AwMDAwMDAwP///////+7//Dw8PDw8LDwAAAAAAAAAAA/Pz8/Pz87P////////7v/AAAAAAAAAAD////////u//z8/Pz8/Oz8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA///////u/+78/Pz8/Oz87AAAAAAAAAAADw8PDw8ODw7/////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ARRRVUVVVVUBURURVVVVVUAFVFVVVVVVAEBQRVBVVVUKCBJAEFBFVaqqKiIiAABDqqqqqioiAhCqqqqqqgqqAKqqqqqqqqopqqqqqqqqqlb/qqqqqqqqquqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqWmpqa/mqWm1d7e3t7e3t5qampqappaaqqqqqqqqqqqpZanpqampZZVt9X31fdVt+bm5lbm9ubmpampqampqamfq2+rb6ttqddV11XX/6pV+f/q1fnq+ep777qaWmpqavz/q6qrq6uqDwDAwMDAwPD8AAAAAAAPPQAAAAAAwPB83trWNjUNAwMqqKqiqKhgaCKgA4A8DwwwogAwAADAMAAA8wwDwADAAAMAAAAAAABEUABRAAAQAVEARAAFBRFVXUFBBUVVFVXVVRVVVVVVVVdVVVVVVVV1VVV33Xfdd913VVfdd9133XdVd91X3Xfdd1VX3Xfdf93/VVXVV9333f8Ad11/3Xff/wDy/fb22tvblmqss///AACpqqoi/P9+Xmqapqmpwv7uqqqqqqpqcJOqqqqqqiAIMKqqqqqqgAAMpqampqaiMMPe3t/e3gLIzGpq+rpqKirqqqqqqqqqqqqvpqampqamptX31ffV99X35ubmVuf+5uapqamrrqalqW+rb/+vV6+r11XXVddV11X56vnq+er/6mpqampqauq6qqmpqaurr63wsPPzw8MAAD35+n5en+v/XF9bm5ubm5sNNTY2NjY1DWiqqqCioIilAAAMABRBEYTAAAAEAARxEQABQVAEEdVVAAQAUVFVRVUBBVVVVVddV1XdVVVXV9VdVVVVXdV1VXddd113XXdVd111XXVVV91X3XddV11X1XXdd91/3X/df90/HT8dPw3P3c/NzwHzMPzd/9/////////////9/f39aGxsb6CKhYUaGhr/WlqqopqumkpJ2blnv9ehoadXW7icn6fn5+fn58z/+v//////8Pz/7/////wMzMCv////MAzC77//Pz8+zAA//////78iAAACwPP//6YiiAACwDw/1fVWJogizg/mpqooCrI1wqmpqampofD+b6tvq2+rCL/XVddVwj/v/9Xq+eqpwL+/mlpqamqq8v6vq6upqako6wA/+7u5iT//Pw/z8Py8v/uv//wAAAAAAA0NDwMAAAAApWpratra2tqBAVVZpbdpZ1EVXVVVdd1VVVVdV9133VddV9133Xfdf11XXXddV93f3VfVd9V13f3Vdd113XVdf1V3XdfdV11X3VfVdd193f/ddd1/3Xxd/9x/Tf/dM/z/wzDw8PD8//z888w/DQEB8w8DzVVVVaVa/f1RSU05OR6JhYmFhYmFBYSEo6mpra6tZWl639XVX/BZaaz/rv4XFyk5eUnZtZn1////6////+v8/6///+v+////+//rrv6qDP/////7/r///P////+vqz/q///6///v/7/q++v+r7z//Oj//6/6w/88zP/v//8//zD6/6//8M7//+r////w6P/qrv///z/I/6q/+v/z/////8DDO////r/6M4z/////v/rrr7C/q/qrvMAAAMDw/AAAAAAAAAAAAA81NTYPAAPaWmquvb5/1Z23nV9dVvXW3Xfd993/3b9df11/2drZ393/3f/d/5/v1ffX9d3//f/d/d3/3f//f13/XX9939/31df19d39/f3d/9/PfHzUd///7+vr//o7/7+/v6/v7/r8vr6+7v7//4DszOD8v7/rxgEMA8AMsK8eh0EQDMIDABWF4HofBeA6rqmqAKr/VQBo6Gr/AKr/UQUFD/AKq/0Q3fHCKqzzgAP6PsAzzAM/Aa6v/////9dV/6///////3//q/7wDPzz////r88/////v7oA//////+8zzPz/////8L/v//7////q8v677////877/+u///////7/7/++v//+v//76/r+v8L//r/v////8M/wu/////////P/////////////////7/v7Ov6/v//AAAAwPCwsLANDTU2NjY3N1VVqaqqq6v/911tbWtrb2u7u76re3rX/9b3v+3puv//+uurvqqq6/uvr6qv6r///9r/rsLur//9/a3u/r6/v+r///+/r6L/vH///////6s7O/7//+v7+/7qqvr//////6/7qq6r+///6/qqv//q+v6ru7uu7v///8Pw8/y/////AwAwwPz///8oAPAMwD//9QAA8AAD/VVVAAADMdVVVVbMNdVVVVZZZtVVVWaZZqqvVWWZZpqq/9tVVZlmqv/AAF9VVWaq/wAA/1VVVar/AwD//1VVqar/AP///1VVqv8A////fVWq/wD//fVVVqr/AH9VVZWqv/AB//9fVar/AAD///9ar/wAAf///6r/AAAA////qv8AAAD///+n+g8AAP////+q/wMA/////1+q/wCs7Ozs7KzsLDs+DgMAAAAA/qqq6zv7+9vq7q6/v76/r/7Pv+ur+er+v67q4JZe/7/6v+r/D1///6+gqv776uv6/f6Dr/+//79X/////////6ur7+r7/fVV///99dVVZpr+X1VVZZlmq7+v/VVVVar///99VVVVqv//1VVVVqq//6//VVWq/f9d//39Var/1WX9VVWqv/9UVVVVaq//AAAAVVqr//4AAABZqv//gAIICKqv/GCAAAAAvfkRBAEAAABbWlpWFVUVRVXV1dW5um5tQFVVVVpVWmUAVVVVmVWVVQQAVVZVVWllAARZVWVVWmpAAVZVVWWVqgAVVVVWVWWZQEFVVqlplWkEVVWpllWlVUBVZVWVZalZFVVVqVVVVWYVFVVVVZaWagBVVVVVlZWpAEFZVVVWWWUBD3x4cLyvaiz88AAAAMDwAAAAAAAAAADb2vb29j8PB+/r+//q/wCo/////6f6DwCu+v///qL8AL///9qrgAAF///2qv8AAEWv/ar/AAUAEPVWqv8AQEBVWqu/8AAUFFW//8AAAUAAVv/8AABQABVZ/wAAQFUFUVX/ABEAQBWlZfNBQUFBgUWHrerqpKSl6dqWZpmlKSoKQgWBraVtVpmlQFBUVVVBoKgAAAAAQFAU1SAgICCAgICAAAAAAAAAAAAAAAAAAAAAABEEAQABAAICW1tbWiaVFUVlqVXq6rq6bmlVaaqlqqqVVaVqqmqqqqVVVqWWqppqqlWVaqqqaaqqaVVaZapaqqpapamqmqqWqpWWZaqaqpaqZaqpqmVqqqqVVlalqlqmqmWlqmqlqpqqWaVWqqqmqqqpVlpqlaqqqlpZqqpqqqurvKysrPDAAAAAAAAAAAAAAA0NDT/99vr2kZGV5XVVlbpQVVVWVVVqZgBVVFWlVVWqEVUQVWVVapVUVBWlVVWVVQAAVVVVVVWVBAlVVVVWVVYgVVVValVpVVVVVlVWVZWqVVmVWlWVVWpVVVWVWlVVWlZlVZaWVlWmR4eHR6dbVZnm5tmaVpWmVVCUpWmZmqZZqSkJSkJVlJe6rmpalWYA1VXWVtZWZgJVgEBAQFBEEaoAAAAAAAAQRAAAAAAAAAAACAgIICAgICARBAEEAQABAG1tW1sWVhZWVWqrv/rq6utquvqqqvur76qqqqr6/6qrqqqqqq///6qqqqqqqvquqqqqqqqq/qu6qqqqqqq676qqqqqq+qu6qqqqqqqq+qqvqqqqqqu6+vqqqqqq6quu/qqqqqqv+q+/q6urqqq+88MAwPDwsLCsrAAAAw09NfX2PQ/DfVVWqqr11aqWqqqqqlWalamqVaqqVZWqWapqv7pVqZlVlaqvqpppqllaqv+qlqmqabqqq6qWaqpaqb+q22VVmlmVqqqpVZplVqqqq2pWVqVVqaqu6qWmqVZWqqqqZVVVmlaqqqpVaVaaqqpZqmZlVamqqqqqmZZpqqqqqqqnapqmpqmqqvX+f1WVpWmaVar/VlZVWqtvp/9fX5+3txFEVVXV1dXVAEAQRFFUVVWAgICAgJRhZAAAAAAAABFEFkUVRRVFFUXqu7q6uru/v6qvqv6+7/v/+r+vu77///rv////uuu+/66v//+ru/+//6vu/+v/66++r6q+/7///7q+q+/+////7+/uv6////+r+v7/6////+6qvr/+/vr58MDAwM+7llYPDQ8Pw/Ds7GxsXPzwAAAA9vX9/9/bNjWqqlr///eccKqqqvp+/Q8Dqqqqq6qq63+qqqr+qv6q/6qqqqupquv/qqqq/qqr/uu+qpqqqv///+frqq+v6r+vquqq7/u6/++qqpbq/qr/rqqqqvqqqqu76urq//+//u6qrqr/6vr/qqqrqr+uqv7/qv6r66q/q/+qqv/v+/uv/76qv/uqv6r/l6Wr6KjxoaX1X/9/X1dVVb/v5eX5/n9D1f3/X1XVve9VVdX9/1dV+mFlWVn59lWqEVRVVVVVqr8VVVZWW2+677+/6+/v/////////////////////////////////vr7//////+qqj///////7+qqv+rWtbaa6ys/vrp6eo+AwOvVVVVWq+u6v//X2ur+67++enl5eXl6blWVlpba25uruzs7KywsMDAAAAAAAAAAAAPAAAAAAAAAMAAAAA//v/7DQ0//6pWVfVqau/v/7ygYP+qq//6Lg4O66r7/7/+/v7/q/uqv8DDwL++677XNfUN6r/vvr/v7+/7+/+r/////+///7//qv//vv//+v7/7/+r+v+7+v////7v/++/////v6v/r/+u///q/vv///7//7+/6v/+/7//6/+v77/7q/+t7+uq////v1XV9b/v+v/+Tw08Ovrqvv8lXVcHkKqooP9fenrqqhVF//+v/v+rqlX/6v+///u/W////////v/////uvv7+6qr+6uussLDwwKqq7zAAAAAA+ral6/o/AADwrKysvPAAAP8AAAAAAAAA8w89Nj8DAADw/F+nr/wAAP8/AAAAAAAA/wMDAAAAAAC6vv/8AAAAAL766/wAAAAAwMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+v4/DwMAAAD/r6r+/w8DAFz//q6v//wADg7OzsMAAAC7u6us8w8PDwAAAAPD8/PzPffrlltrauvvvqr/AADAwP7++anq6jo6qlVqpZVfv6qv6r+wbG/7q/+/77o+DwAA///6q6z8AACq/6r+Aw46Of///7+/v19a//////rpqer///+v6/7+ev/v//+qv4/A/v///6v6/g/6///3//+q/uHk9f3p/f2qFVVVVVVVlv5VVVVVVVVVlQVVVVVVVVVVX1VVVVVVVVm/z3B/V1VaVcAAAADAwPBwAAIJJr/q4uKaaqqq+q4uLoqpqaa/6uDiaqqqqvquLq4pqaamv+ri4qCoqKj4rCwsJqapqb/q4OKiqqqq+q4urmqamqa/6uDiiaqqqvquLi6gapqmv+ri4gAAgKD4rCwsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAA8AAAAAAAAAD/AAAAAAAAAMAAAAAAAAAADgMAAAAAAACq/wAAAAAAAL/8AAAAAAAAAAAAAAAAAAAAAAAAAAAAADoOAwAAAAAAa6zwAAAAAAA+DwMAAAAAAKv//wAAAAAAwMAAAAMDAAADAPz///zwAP8DAAAAAAAA//wAAAAAAADPAwMDAwAAAKmplabq/h8AlWWqaaqq/wBVWWVqr7zwAFqWqprr/wAAcLCwsMAAAADi4ODi4uLqPy4uLi4uLq744uDg4uLg6j+urq6uri6u+OLi4uLg4uo/LCwsLCwsrPDi4Orq6uDqP64uLi4uLq7w4uLi4uLg6r8uLi4uLi6u8ODg4ODi4uq/LCwsLCwsrPA+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj47Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Dj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Dj4+Pj4+Pj4+Pj4+Pj4+Pg4+Pj4OPj4+Dj4+Pj4+Pj4+Pj4+Pj4+Dg4ODg4ODj4+Pj4+Pj4+Pj4OPj4+Dj4+Pg4+Pj4+Pj4+Dg4ODg4ODg4ODg4ODg4ODj4+Pj4+Pj4+Dj4+Pg4+Pj4OPj4+Pj4+Pj4ODg4ODg4ODg4ODg4ODj4+Pj4+Pj4+Pj4+Pj4OPj4+Dj4+Pj4+Pj4+Dg4ODg4ODg4ODg4OPj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pg4ODg4ODg4ODg4OPj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Dg4ODg4ODg4ODg4OPj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pg4ODj4ODj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+';
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  if (typeof C64 === 'undefined') return;
+  const rgb = nbRGB(C64.PAL), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // the loading picture, multicolour: 8,000 bytes of pixel pairs, then a byte of two colours for each cell; pair 00 is the background, light green, and 11 colour RAM, blue in every cell
+  { const b = Uint8Array.from(atob(NB_PIC), (c) => c.charCodeAt(0)), p = new Uint8Array(64000), x = C64.canvas($('nb-load'), 320, 200);
+    for (let r = 0; r < 25; r++) for (let c = 0; c < 40; c++) for (let l = 0; l < 8; l++) { const v = b[(r * 40 + c) * 8 + l], k = b[8000 + r * 40 + c]; for (let i = 0; i < 8; i++) p[(r * 8 + l) * 320 + c * 8 + i] = [13, k >> 4, k & 15, 6][v >> (6 - (i & 6)) & 3]; }
+    nbPaint(x, p, 320, 200, rgb); }
+  C64.load('listing.json').then((L) => {
+    const ram = L.ram, items = [];
+    let body = true, line = true, left = false, f = 0;
+    function add(box, name, w, h, draw) { const c = document.createElement('canvas'), fig = document.createElement('figure'), cap = document.createElement('figcaption'), x = C64.canvas(c, w, h); cap.textContent = name; fig.append(c, cap); $(box).appendChild(fig); const it = { x, w, h, draw, p: new Uint8Array(w * h) }; items.push(it); }
+    // frames are pogo_shape's numbers; hold is passes a frame (25 a second)
+    const P = [['Walking', [0, 1, 2, 3, 4, 5, 6, 7], 1], ['Standing', [12], 1], ['Turning round', [8, 9, 10, 11], 1], ['Jumping', [0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3], 1], ['Landing', [14, 13, 12], 3], ['Falling, forward and back', [14, 14, 14, 15, 15, 15], 4], ['Facing a door', [16, 17, 18, 19], 2], ['Going in', [20, 21, 22], 4], ['Coming out', [23, 24, 25], 4], ['Throwing', [26, 27, 26], 3], ['Tumbling', [0, 28, 29, 30], 2], ['Drowning', [31, 32, 33, 34, 35, 36], 4]];
+    for (const [name, fr, hold] of P) add('nb-pogo', name, 32, 28, (p, t) => {
+      const n = fr[Math.floor(t / hold) % fr.length], a = 0x4000 + n * 128, q = { r: ram };
+      if (body && line) nbPogo(p, 32, 28, ram, n, 4, 4, left);
+      else { const tmp = new Uint8Array(896).fill(255); const m = ram.slice(a, a + 128); if (!body) m.fill(0, 0, 63); if (!line) m.fill(0, 64, 127); const fake = new Uint8Array(0x4000 + n * 128 + 128); fake.set(m, a); nbPogo(tmp, 32, 28, fake, n, 4, 4, left); tmp.forEach((c, i) => { if (c !== 255) p[i] = !body ? 14 : c; }); } });
+    const flip = (id, get) => { $(id).onclick = () => { const v = get(); $(id).setAttribute('aria-pressed', v); drawAll(); }; };
+    flip('nb-body', () => (body = !body)); flip('nb-line', () => (line = !line)); flip('nb-left', () => (left = !left));
+    const seq = (a, n, hold, col, bg) => (p, t) => { if (bg) p.fill(bg); nbSprite(p, 32, 28, ram, a + (Math.floor(t / hold) % n) * 64, 4, 4, [0, 0, typeof col === 'function' ? col(t) : col, 1]); };
+    add('nb-cast', 'The eye, towers 1 and 5', 32, 28, seq(0x6A00, 8, 2, 3)); add('nb-cast', 'The round machine, towers 2 and 6', 32, 28, seq(0x1A00, 8, 2, 13)); add('nb-cast', 'The three balls, towers 3 and 7', 32, 28, seq(0x1C00, 8, 2, 7)); add('nb-cast', 'The drum, towers 4 and 8', 32, 28, seq(0x1E00, 8, 2, 8));
+    add('nb-cast', 'The rolling ball', 32, 28, seq(0x6C00, 4, 1, 15)); add('nb-cast', 'Bursting, or appearing', 32, 28, seq(0x6D00, 4, 2, 4)); add('nb-cast', 'The flying cross', 32, 28, seq(0x6E00, 8, 2, 4));
+    add('nb-cast', 'The snowball, getting smaller', 32, 28, (p, t) => nbSprite(p, 32, 28, ram, 0x6580 + (t >> 2) % 4 * 64, 12, 10, [0, 0, 7, 1])); add('nb-cast', 'The lift under Pogo', 32, 28, (p) => nbSprite(p, 32, 28, ram, 0x66C0, 4, 8, [0, 0, 0, 1]));
+    add('nb-water', 'The submarine', 80, 50, (p, t) => { p.fill(6); const m = [0, 0, 15, 1]; nbSprite(p, 80, 50, ram, 0xE0C0 + (t & 7) * 64, 4, 26, m); nbSprite(p, 80, 50, ram, 0xE000, 28, 26, m); nbSprite(p, 80, 50, ram, 0xE040, 52, 26, m); nbSprite(p, 80, 50, ram, 0xE080, 28, 5, m); });
+    const flash = [2, 2, 4, 4, 10, 4, 4, 2];
+    add('nb-water', 'A fish', 32, 28, seq(0xE300, 8, 2, (t) => flash[t & 7], 6)); add('nb-water', 'The bubble closing', 32, 28, seq(0xE500, 6, 3, 14, 6)); add('nb-water', 'A fish in a bubble', 32, 28, seq(0xE680, 4, 2, (t) => flash[t & 7], 6)); add('nb-water', 'The shadow', 56, 28, (p) => { p.fill(7); const q = new Uint8Array(504); nbSprite(q, 24, 21, ram, 0xE2C0, 0, 0, { one: 8 }); q.forEach((c, i) => { if (c) { const o = (4 + Math.floor(i / 24)) * 56 + 4 + (i % 24) * 2; p[o] = p[o + 1] = 8; } }); });
+    for (let i = 0; i < 8; i++) add('nb-unused', 'Bubbles ' + (i + 1), 32, 28, (p) => { p.fill(6); nbSprite(p, 32, 28, ram, 0xE780 + i * 64, 4, 4, [0, 0, 14, 1]); });
+    add('nb-unused', 'A spare ruin', 32, 28, (p) => nbSprite(p, 32, 28, ram, 0x6500, 4, 4, [0, 14, 6, 15])); add('nb-unused', 'A spare tower', 32, 28, (p) => nbSprite(p, 32, 28, ram, 0x6540, 4, 4, [0, 14, 6, 15]));
+    const lx = C64.canvas($('nb-little'), 288, 70);
+    function little() { const g = +$('nb-gone').value, p = new Uint8Array(288 * 70); 
+      for (let i = 0; i < 8; i++) { if (i < 7) nbSprite(p, 288, 70, ram, 0xEE00 + i * 64, 51 + i * 27, 4, [0, 11, 1, 15]); nbSprite(p, 288, 70, ram, i < g ? 0xEB80 : 0xE980 + i * 64, 48 + i * 24, 42, [0, 14, ram[0xAA9C + i], 15]); }
+      nbPaint(lx, p, 288, 70, rgb); }
+    $('nb-gone').oninput = little; little();
+    function drawAll() { for (const it of items) { it.p.fill(0); it.draw(it.p, f); nbPaint(it.x, it.p, it.w, it.h, rgb); } }
+    drawAll();
+    if (!calm) setInterval(() => { if (!document.hidden) { f++; drawAll(); } }, 40);
+  }).catch((e) => { console.error(e); });
+})();
+</script>

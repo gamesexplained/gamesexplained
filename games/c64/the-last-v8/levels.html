@@ -1,0 +1,152 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Last V8 — maps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.plate{margin:0 0 22px}
+@media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.v8-two{grid-template-columns:1fr}}
+.v8-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.v8-table{border-collapse:collapse;font-size:14px;width:100%}
+.v8-table td,.v8-table th{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:top}
+.v8-px{image-rendering:pixelated;display:block;max-width:100%;height:auto}
+.v8-sheet{display:flex;flex-wrap:wrap;gap:6px}
+.v8-sheet figure{margin:0;background:#222;border-radius:4px;padding:3px;text-align:center}
+.v8-sheet figcaption{font:500 10px/1.3 var(--fm);color:#fff}
+.v8-sheet canvas{image-rendering:pixelated;display:block}
+.v8-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.v8-note{font-size:14px;color:var(--ink-mute)}
+sup.fn{font-size:.7em;line-height:0}
+sup.fn a{text-decoration:none}
+sup.fn + sup.fn::before{content:","}
+.overview-shot{margin:22px 0}
+.overview-shot img{width:100%;max-width:768px;height:auto;aspect-ratio:384/272;image-rendering:pixelated;display:block}
+.overview-shot figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;max-width:768px}
+
+.v8-two label{display:block;margin:0 0 12px}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1985 · Mastertronic</p>
+  <h1>The Last V8: maps</h1>
+  <p class="sub">Both places the car drives, the countryside and the city, drawn whole from the game's own maps, with the start, the city gate, the radiation and the sci-base marked.</p>
+</header>
+<main class="wrap">
+
+<section id="how">
+  <p class="fig">01 · How a map is stored</p>
+  <h2 class="t">One byte a character, 128 to a row</h2>
+  <p>Each map is a plain grid of character numbers, 128 characters wide, one byte each, with no compression: the countryside is 56 rows (<a href="source.html#6000" title="$6000"><code>country_map_0</code></a>), the city 96 (<a href="source.html#9000" title="$9000"><code>city_map_0</code></a>). Every frame <a href="source.html#0F32" title="$0F32"><code>draw_map_window</code></a> copies a window of 40 by 10 characters to the screen, starting from the map's top-left corner at <a href="source.html#0347" title="$0347"><code>map_ptr</code></a>, and gives each character its colour from a table of 256 colours, one table for each place (<a href="source.html#8E00" title="$8E00"><code>city_colours</code></a>, <a href="source.html#8F00" title="$8F00"><code>country_colours</code></a>). The colour also decides whether the character is drawn in multicolour, with double-wide pixels, or in high resolution. Between whole characters the window moves smoothly with the video chip's fine scroll.</p>
+  <p>The game never checks the map for walls. It reads the one character under the middle of the car and looks it up (<a href="gameplay.html#crash">Gameplay</a>), so the maps below are also the rules: grass, water and buildings explode the car, roads and streets do not.</p>
+</section>
+
+<section id="country">
+  <p class="fig">02 · The countryside</p>
+  <h2 class="t">The countryside</h2>
+  <div class="v8-row" id="mk-bar"><button type="button" data-v="marks" aria-pressed="true">Markers on both maps</button> <button type="button" data-v="plain" aria-pressed="false">Both maps plain</button></div>
+  <div class="plate" style="overflow:auto"><canvas id="map-country" class="v8-px" style="width:100%;height:auto"></canvas></div>
+  <p class="cap"><b>START</b> is the window a game begins with (<a href="source.html#0D2E" title="$0D2E"><code>init_game</code></a>), with the car five rows down and nineteen across. <b>GATE</b> outlines character 9, the gate to the city, two cells near the bottom left. <b>BRIDGE</b> outlines characters 4 and 5, where the car passes behind and in front of the scenery. The dashed line is row 42, where the BASE screen's count changes direction (<a href="gameplay.html#time">Gameplay</a>): with the window's top above it, driving left takes the distance down; below it, driving right does. Below the 56 rows the game keeps 512 bytes of filler that the window never reaches.</p>
+</section>
+
+<section id="city">
+  <p class="fig">03 · The city</p>
+  <h2 class="t">The city</h2>
+  <div class="plate" style="overflow:auto"><canvas id="map-city" class="v8-px" style="width:100%;height:auto"></canvas></div>
+  <p class="cap"><b>START</b> is the window when the car arrives from the countryside (<a href="source.html#1A66" title="$1A66"><code>start_level2</code></a>), near the bottom. <b>BASE</b> outlines character <code>$46</code>, the sci-base, at the top right. The cells lightened and hatched, labelled RADIATION at the first, are radiation, characters <code>$13</code> to <code>$15</code>, which wear the shield down (<a href="source.html#1EFF" title="$1EFF"><code>radiation</code></a>). The lights on some buildings flash while the game runs (<a href="source.html#1ECC" title="$1ECC"><code>animate_colours</code></a>); the map shows them as the colour tables were at the start. The signs on the map, Zone A to Zone K and Sci-Base, are pictures made of characters: the code reads only what each character does, never the signs.</p>
+  <p>The BASE screen's distance in the city is worked out from the window's row alone (<a href="source.html#1E80" title="$1E80"><code>city_distance</code></a>): 2.0 km where the car arrives, falling by a tenth every four rows of the window's position to 0.0 at the top, whatever column the car is in.</p>
+</section>
+</main>
+<script src="../../lib/c64.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  if (typeof C64 === 'undefined') { $('map-country').replaceWith('This map needs the site\'s shared scripts: open the page from the built site.'); return; }
+  // Each place: map, rows, character set, colour table, background and the two shared colours as
+  // init_game ($0D2E) and start_level2 ($1A66) set them, the start window and the cells to mark.
+  const PLACES = {
+    country: { map: 0x6000, rows: 56, chars: 0xF000, colours: 0x8F00, bg: 0x0B, m1: 0x09, m2: 0x05, start: 0x6330, distRow: 42,
+               marks: [[[9], 'GATE', 1], [[4, 5], 'BRIDGE', 7]] },
+    city: { map: 0x9000, rows: 96, chars: 0xE800, colours: 0x8E00, bg: 0x0B, m1: 0x00, m2: 0x0E, start: 0xB969,
+            marks: [[[0x46], 'BASE', 1], [[0x13, 0x14, 0x15], 'RADIATION', 7, true]] },
+  };
+  let ram, showMarks = true;
+  function draw(id, P) {
+    const W = 128 * 8, H = P.rows * 8, ctx = C64.canvas($('map-' + id), W, H), pal = C64.PAL;
+    $('map-' + id).style.imageRendering = 'auto';   // shown smaller than drawn: smoothed, so no rows drop out
+    ctx.fillStyle = pal[P.bg]; ctx.fillRect(0, 0, W, H);
+    const cs = ram.subarray(P.chars, P.chars + 2048);
+    for (let r = 0; r < P.rows; r++) for (let c = 0; c < 128; c++) {
+      const ch = ram[P.map + r * 128 + c], col = ram[P.colours + ch] & 15;
+      if (col & 8) C64.drawGlyphMC(ctx, cs, ch, c * 8, r * 8, 1, [pal[P.bg], pal[P.m1], pal[P.m2], pal[col & 7]]);
+      else C64.drawGlyph(ctx, cs, ch, c * 8, r * 8, 1, pal[col], pal[P.bg]);
+    }
+    if (!showMarks) return;
+    ctx.lineWidth = 2; ctx.font = '700 11px sans-serif';
+    for (const [chars, label, colour, hatch] of P.marks) {
+      let first = null;
+      for (let r = 0; r < P.rows; r++) for (let c = 0; c < 128; c++) {
+        if (!chars.includes(ram[P.map + r * 128 + c])) continue;
+        const x = c * 8, y = r * 8;
+        if (hatch) { ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fillRect(x, y, 8, 8); for (const [st, lw] of [['#000', 3], ['#fff', 1]]) { ctx.strokeStyle = st; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(x, y + 8); ctx.lineTo(x + 8, y); ctx.moveTo(x, y + 4); ctx.lineTo(x + 4, y); ctx.moveTo(x + 4, y + 8); ctx.lineTo(x + 8, y + 4); ctx.stroke(); } }
+        else { ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.strokeRect(x - 1, y - 1, 10, 10); ctx.strokeStyle = pal[colour]; ctx.lineWidth = 1; ctx.strokeRect(x - 1, y - 1, 10, 10); }
+        if (!first) first = [x, y];
+      }
+      if (first && label) tag(ctx, label, first[0] + 12, first[1] + 4);
+    }
+    if (P.distRow) {                              // count_dist_left/right: map_ptr high byte $75 = row 42
+      const y = P.distRow * 8;
+      ctx.strokeStyle = '#000'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.setLineDash([12, 6]); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); ctx.setLineDash([]);
+      tag(ctx, 'ROW 42 ▲ above: driving LEFT counts down', 600, y - 17);
+      tag(ctx, 'ROW 42 ▼ below: driving RIGHT counts down', 600, y + 2);
+    }
+    const s = P.start - P.map, sx = (s % 128) * 8, sy = Math.floor(s / 128) * 8;
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 4; ctx.setLineDash([]); ctx.strokeRect(sx, sy, 320, 80);
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.setLineDash([8, 4]); ctx.strokeRect(sx, sy, 320, 80); ctx.setLineDash([]);
+    tag(ctx, 'START', sx + 4, sy + 4);
+  }
+  function tag(ctx, text, x, y) {
+    const w = ctx.measureText(text).width + 8;
+    x = Math.min(x, ctx.canvas.width - w); if (x < 0) x = 0;
+    ctx.fillStyle = '#000'; ctx.fillRect(x, y, w, 15); ctx.fillStyle = '#fff'; ctx.fillText(text, x + 4, y + 11);
+  }
+  function all() { draw('country', PLACES.country); draw('city', PLACES.city); }
+  for (const b of document.querySelectorAll('#mk-bar button')) b.onclick = () => {
+    for (const o of document.querySelectorAll('#mk-bar button')) o.setAttribute('aria-pressed', String(o === b));
+    showMarks = b.dataset.v === 'marks'; all();
+  };
+  C64.load('listing.json').then(L => { ram = L.ram; all(); });
+})();
+</script>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>

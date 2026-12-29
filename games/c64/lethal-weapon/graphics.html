@@ -47,28 +47,28 @@ table.t{border-collapse:collapse;margin:0 0 20px;font-size:15px}table.t td,table
 <section id="moving">
   <p class="fig">01 · The things that move</p>
   <h2 class="t">Riggs and the men on the docks</h2>
-  <p class="lede">The player walks, climbs and shoots from scripts of frame numbers; the enemies step through a table that the stage's overlay brings with it. Both play below.</p>
-  <div class="plate"><div class="anims" id="anims"></div><p class="cap"><b>The player's scripts and stage 1A's enemies, animating.</b> The player's walks, climbs and poses come from the scripts at <code>$24AA</code> and <code>$2542</code>, one entry each pass of the main loop. The enemies step through the stage's animation table at <code>$387B</code>, where the byte for each frame is what to add to reach the next. Their steps are shown here at one every eighth pass, because the rate depends on each behaviour's own counters. Every sprite is multicolour: black (<code>$D025</code> = 0) and light red (<code>$D026</code> = $0A, set at <code>$13CD</code>) are shared, and each object brings its own third colour.</p></div>
-  <p>Riggs is drawn in blue (colour 6) and Murtaugh in brown (colour 9), the value the game keeps in <code>$BF</code>. When Murtaugh is chosen, the stage loader reads SP0Z in place of SP00, so the frames shown here are Riggs's. The enemies' colours come from their records at <code>$3970</code>: the gunmen of behaviour $26 are red or brown, the thrower of $2E yellow, the gunman of $28 purple, and the hiding man of $30 dark grey.</p>
+  <p class="lede">The player walks, climbs and shoots from scripts of frame numbers; the enemies and pickups step through a table that the stage's overlay brings with it. All of them play below.</p>
+  <div class="plate"><div class="anims" id="anims"></div><p class="cap"><b>The player's scripts and stage 1A's enemies, animating.</b> The player's walks, climbs and poses come from the scripts at <code>$24AA</code> and <code>$2542</code>, one entry each pass of the main loop. The enemies step through the stage's animation table at <code>$387B</code>, where the byte for each frame is what to add to reach the next. Their steps are shown here at one every eighth pass, because the rate depends on each behaviour's own counters. The pickups step through the same table on one pass in three (<code>animate</code>, held back by <code>anim_divider</code>), drawn in white as stage 1A's records colour them: a magazine, energy, a bigger gun, and points. A fifth loop of four frames, $91 to $94, sits among them in SP00, and none of stage 1A's records uses it. The last three are the player's shot from each size of gun: the shooting code adds <code>weapon_level</code> (0, 3 or 6) to frame $77, or to $80 when he faces the other way, and the shot steps twice as it leaves the muzzle before it flies, drawn here in white. Every sprite is multicolour: black (<code>$D025</code> = 0) and light red (<code>$D026</code> = $0A, set at <code>$13CD</code>) are shared, and each object brings its own third colour.</p></div>
+  <p>Riggs is drawn in blue (colour 6) and Murtaugh in brown (colour 9), the value the game keeps in <code>$BF</code>. When Murtaugh is chosen, the stage loader reads <a href="#disk">SP0Z</a> in place of <a href="#sheet">SP00</a>, so the frames shown here are Riggs's. The enemies' colours come from their records at <code>$3970</code>: the gunmen of behaviour $26 are red or brown, the thrower of $2E yellow, the gunman of $28 purple, and the hiding man of $30 dark grey.</p>
 </section>
 <section id="sheet">
   <p class="fig">02 · Every frame</p>
   <h2 class="t">Seven sprite files</h2>
-  <p class="lede">A stage loads its sprites as files, listed in its overlay at <code>$383C</code>. These are stage 1A's, frame by frame, in the colour of the object that uses each file.</p>
+  <p class="lede">A stage loads its sprites as files, listed in its overlay at <code>$383C</code>. These are <a href="levels.html#l1a">stage 1A</a>'s, frame by frame, in the colour of the object that uses each file.</p>
   <div class="plate"><div id="files"></div><p class="cap"><b>Frames $4E to $F8.</b> Frame $4E is blank: the stage loader clears it, and the player flickers to it after a hit. SP00's later frames ($8F to $A3) also hold hearts, guns, and other shapes that are not the player; they are drawn in his colour here, though the object that shows each one brings its own. SP90, the boss's file, loads first and over the start of the level map. On the last stage the loader clears frames $AD, $AF, $B1 and $B3 (<code>$1D3A</code>), so those enemies are invisible there. The other stages' files follow in the next section.</p></div>
 </section>
 <section id="disk">
   <p class="fig">03 · The rest of the disk</p>
   <h2 class="t">Twenty more sprite files</h2>
   <p class="lede">The other stages bring their own enemies and bosses. Each stage's overlay lists its sprite files at <code>$383C</code>, and the loader puts each at the address the list gives, so a file's frame numbers depend on where it lands.</p>
-  <div class="plate"><div id="diskfiles"></div><p class="cap"><b>Every other sprite file on the disk, read from the disk itself.</b> Each is drawn at the frame numbers its stages load it to, with the stages that load it. The colours of these enemies come from each stage's enemy records, so the frames are drawn here in white over the shared black and light red; Murtaugh's SP0Z is in his own brown. SP02 and SP23 are on the disk, but no stage names them.</p></div>
+  <div class="plate"><div id="diskfiles"></div><p class="cap"><b>Every other sprite file on the disk, read from the disk itself.</b> Each is drawn at the frame numbers its stages load it to, with the stages that load it. The colours of these enemies come from each stage's enemy records, so the frames are drawn here in white over the shared black and light red; Murtaugh's SP0Z is in his own brown. SP02 and SP23 are on the disk, but none of the stages name them.</p></div>
 </section>
 <section id="screen">
   <p class="fig">04 · The screen</p>
   <h2 class="t">A fifth of the screen each frame</h2>
   <p class="lede">A level is a map of 288 by 70 characters, built when the stage loads. Two screens take turns: one is shown while the other is redrawn one character over.</p>
   <p>When the player nears an edge, <code>$2570</code> picks one of eight directions. Each frame the scroll moves the fine-scroll registers one pixel and calls one routine from a table of 128 (<code>$178F</code>, by direction, screen and step). Most of these copy four or five rows of the shown screen into the hidden one, shifted by a character. When the fine scroll wraps, the screens swap (<code>$1579</code>), colour RAM is shifted to match (<code>$2B3F</code> and its seven siblings) and the new edge is drawn from the level map (<code>$1593</code>). Every object on the level moves the other way by the same amount.</p>
-  <p>The map itself is built by <code>$0673</code> from 2&times;2-character tiles: 144 tile columns of 35 tiles. The tiles come from the stage's <code>.BLK</code> file and the tile map from its <code>.MAP</code> file, which holds 64 rows. Stage 1A uses rows 29 to 63 of it; stage 1AX, a door away, uses rows 0 to 34 of the same map. The <a href="levels.html">Maps tab</a> draws every stage.</p>
+  <p>The map itself is built by <code>$0673</code> from 2&times;2-character tiles: 144 tile columns of 35 tiles. The tiles come from the stage's <code>.BLK</code> file and the tile map from its <code>.MAP</code> file, which holds 64 rows. <a href="levels.html#l1a">Stage 1A</a> uses rows 29 to 63 of it; <a href="levels.html#l1ax">stage 1AX</a>, a door away, uses rows 0 to 34 of the same map. The <a href="levels.html">Maps tab</a> draws every stage.</p>
 </section>
 <section id="objects">
   <p class="fig">05 · Sixteen objects</p>
@@ -101,7 +101,10 @@ const LW_SPR = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
     ['Slow walk left ($2542)', script(0x2542), 6, 1], ['Slow walk right ($254F)', script(0x254F), 6, 1],
     ['Climb ($255C)', script(0x255C), 6, 1],
     ['Gunman walking ($B9)', chain(0xB9), 2, 8], ['Gunman walking ($C7)', chain(0xC7), 2, 8],
-    ['Hiding man ($E7)', chain(0xE7), 11, 8], ['Hiding man rising ($E1)', chain(0xE1), 11, 8]];
+    ['Hiding man ($E7)', chain(0xE7), 11, 8], ['Hiding man rising ($E1)', chain(0xE1), 11, 8],
+    ['Magazine ($96)', chain(0x96), 1, 3], ['Energy ($8D)', chain(0x8D), 1, 3], ['Bigger gun ($9A)', chain(0x9A), 1, 3],
+    ['Points ($9E)', chain(0x9E), 1, 3], ['Unused loop ($91)', chain(0x91), 1, 3],
+    ...[0, 3, 6].map((w, i) => ['Shot, gun ' + (i + 1) + ' ($' + (0x77 + w).toString(16).toUpperCase() + ')', [0x77 + w, 0x78 + w].concat(Array(14).fill(0x79 + w)), 1, 1])];
   const box = document.getElementById('anims'), live = [];
   groups.forEach(([name, seq, col, rate]) => {
     const d = document.createElement('div'); d.className = 'cell'; const cv = mk(); d.appendChild(cv);

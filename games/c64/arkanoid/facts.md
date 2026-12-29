@@ -130,7 +130,16 @@ only), and of the sound driver at `$3B8B`-`$3EFF` and `$3F96`-`$3FFE`
   copied each round from `$EC00` or `$EE00` by bit 1 of the round index
   (`$F552`: set A for rounds 1, 2, 5, 6…, set B for 3, 4, 7, 8…), and
   from `$EA00` for round 33 (`doh_setup` `$9C59`, which also copies
-  `$1C00` over characters `$80`-`$FF`).
+  `$1C00` over characters `$80`-`$FF`). That makes four patterns, one
+  for each value of the round index's low two bits
+  (`background_char_base_by_round`), blue, red, blue, red
+  (`background_colour_by_round`). Round 33's is 4 × 3, characters
+  `$40`-`$4B`, in its map at `$7B90`.
+- The shaded copies for rounds 2, 3 and 4 (and every fourth round after
+  each) are the lit tile with grey turned to black, but for 1, 2 and 13
+  of the 512 pixels. The one for rounds 1, 5, 9… is another drawing:
+  406 of its 512 pixels are not what that rule gives
+  (`test_stage.js`).
 - Bricks are character pairs: normal `$80 $81` (colour = type + 8),
   silver `$85 $89`, gold `$8D $91` (`$F40E`). Silver bricks shine
   (`silver_shine` `$AB55`).
@@ -328,8 +337,17 @@ hand-over image. Indexed accesses with a base outside a chip
 ## Open questions and corner cases
 
 - **Ball against an enemy, moving left** (`$9E9B`-`$9EAB`): the test uses
-  `SBC #$18` where an add is needed, so it cannot hit; only the vertical
-  test catches such a ball. Traced, not tried live.
+  `SBC #$18` where an add is needed, so from ball X `$25` on it never
+  passes, and only the vertical test catches such a ball. At X `$24`,
+  against the left wall, the subtraction borrows past 0 and it passes for
+  every enemy to the right within 12 in Y. *Sim*: `ball_enemy_h` called
+  for every ball X `$24`-`$E7` and enemy X `$20`-`$DF`; and in a game run
+  on the kit's C64, an enemy held at X `$AA` at the ball's height was
+  destroyed with the ball at X `$24` (24 December 2026).
+- **The way out of the attract mode**: `break_exit` leads from there to
+  `round_cleared` and a real round, but `$9527` puts the Vaus back under
+  the ball every frame, so its right half never reaches X `$E0` and it
+  never leaves (*sim*, `port/test/lockstep.js`, `escape`).
 - **Neos mouse on port 1** (`$FE86`): `TAX` replaces the port index with
   the X movement, so the later `$DC00,X` accesses reach a CIA 1 register
   chosen by the movement. Not tried: VICE's Neos mouse was not used.
@@ -350,6 +368,64 @@ hand-over image. Indexed accesses with a base outside a chip
   page machine (`kit/c64/machine.js`, 17 December 2026) as 229, 149, 49, 9
   and 2 frames for fire after 20, 100, 200, 240 and 250 frames, and 245 and
   105 frames for 260 and 400.
+
+- **Found with the port in simulated play** (26 December 2026: 40 games by
+  a simple paddle player, 551 minutes; `test_stage.js` repeats shorter
+  ones). The left-wall kill above came 293 times, so ordinary play reaches
+  it. An S capsule was undone within three frames in 104 of 238 catches
+  (78 of 202 in the test): `move_balls` puts the speed back to
+  `frame_counter_hi` / 4. That floor reaches the starting speed of 2 after
+  2,048 frames (41 s) and 11 after 11,264 (225 s), and it zeroes
+  `ball_speed_frac` on every frame it acts, so bricks stop counting then.
+  A silver brick lost a hit to its shine 301 times, nine in a row at most.
+  Seven or more objects shared a line in 6,929 of 1,652,555 frames.
+- **The catch resets the clock** (`$AC9E`): `frame_counter` = 1 at each
+  catch, so `frame_counter_hi` rises only when the ball is away for more
+  than 255 frames. After 9,000 frames in a bare round: speed 2 with a
+  catch at each return, 8 without.
+- **An enemy's sideways push is away from the Vaus** (`enemy_steer`): 3,246
+  of 3,246 in one set of games. It aims at the Vaus once, at Y `$B8`.
+- **Sprite pointers read as bricks**: `enemy_probe` reads two rows below
+  the enemy, and near the bottom that is `$C3F8`-`$C3FF`. `$96` and `$97`
+  (the Vaus's outline) pass for bricks, and so do the capsule's, the
+  explosion's and the cube's shapes.
+- **The second gate**: with `gate_side` set, the game's own code (on the
+  kit's C64) puts the enemy at X `$AF`, Y `$1E`, `enemy_entry` 1, and
+  `$9FCD` leaves it there on every frame.
+- **Sprite pictures**: `$46`-`$49` are a laser shot's burst
+  (`update_lasers`). `$6B`, `$6C` (Doh's shot) and, in the intro's bank,
+  `$CE`-`$D0` are never shown. The Vaus's halves are 8 pixels apart
+  (2 x `vaus_stretch`) and 24 when enlarged: 30 and 46 pixels wide.
+
+## The port
+
+The Play tab runs a port of the whole game (`port/src`), written routine
+by routine from the listing and compared with the game's own code on the
+kit's C64 (`kit/c64/machine.js`, with the CIAs' timers and the cycles the
+video chip takes), started from `listing.json` at `$9400`.
+
+- In lockstep (`port/test/lockstep.js`): at every checkpoint, one a frame
+  or more, all of RAM but the stack and the processor port, colour RAM and
+  the registers written to the video chip and the SID are the same. 28
+  sessions of 14,000 frames and 5 of 9,000 (24 December 2026): the title
+  and its drums, the menu, every control, one player and two, every
+  capsule, rounds 1-33, the attract mode, Doh and the ending.
+- 6,825 instructions of the listing ran in those sessions. What did not:
+  code nothing reaches (`$2615`, `$A8B4`, `$A958`, the serial port's NMI at
+  `$F90B`, the wipe at `$A523`), the second gate (`$9FA3`), paths of the
+  sound driver the tunes and effects never take, and the way back to play
+  when the first of two players has beaten Doh (`$96C2`). The wipe is not
+  ported; the rest is, but for the first four.
+- Two bytes are given and not compared. `bounce_reangle` (`$AF87`) reads the
+  raster line, which depends on the cycle: both sides get the same number.
+  The mouse's nibble `$FEDF` is read from a timer once the movement has
+  replaced the port index, and nothing uses it.
+- The page (`port/page/runtime.js`) charges each routine the cycles it
+  costs the game (`port/cost.json`, `port/scripts/time-routines.js`) and
+  counts the interrupts' and the drums' as they go. Beside the C64 for
+  3,000 frames with the same stick, 2,988 pictures were the same in every
+  pixel; an attract game of 8,500 frames scored the same throughout.
+- `test_play.js` holds the published page in CI.
 
 ## Live tests
 
@@ -376,7 +452,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### discoveries.html
 
-- The chooser on this page is a port of `$B204`-`$B21B`, checked against the game's own code run in a 6502 simulator on 40,000 random cases, with no difference.
+- The demonstrations run the Play tab's port on a stage (`port/page/stage.js`), as do those on the other tabs. `test_stage.js` holds the stage to the Play tab's machine, and `pages-browser.js` drives them in Chromium.
 
 ### controls.html
 

@@ -1,0 +1,146 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="reference/delta-page.css">
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">The shop is an attack wave, the weapons run on clocks, and the shots are letters that the game redraws as they fly.</p>
+</header>
+<main class="wrap">
+<section id="shop">
+  <p class="fig">01 · The corner shop in space</p>
+  <h2 class="t">The shop is an attack wave, and it kills you if you cannot pay</h2>
+  <p class="lede">Some waves are made of weapon icons. Fly into a blue one to buy it. A grey one costs more than you have, and touching it costs a life.</p>
+  <div class="plate">
+    <div class="dm" id="dm-shop"></div>
+    <p class="cap"><b>The shop in stage 1.</b> Until you take the ship, it buys the dearest icon it can afford. Your credits are refilled for every new shop here, which the game does not do.</p>
+  </div>
+  <p>The shop has no screen of its own. The game sends it in like any other wave, with one bit set in the wave's record (bit 4 of byte 2), and gives its seven enemies the shapes of the seven weapons. In stage 1 it is the second wave to arrive, about three seconds in.</p>
+  <p>An icon costs its own number in credits, from 1 for speed to 7 for the shield. The game paints the icons that you can afford light blue and leaves the rest grey (<code>icons_update</code>). When the ship touches an icon, <code>shop_try_buy</code> checks the price. If you cannot pay, the touch counts as a hit. A second icon in the same shop counts as a hit too, so each visit sells one weapon.</p>
+  <p>You cannot save up. A purchase takes the price and turns every credit left over into 100 points. If you buy no weapon at all, the credits still turn into points as soon as the shop has gone (<code>shop_spend_step</code>). The shield, at 7, therefore needs seven credits earned between one shop and the next.</p>
+  <p>Most waves give a credit when you shoot every enemy in them (<code>wave_spawn_step</code>). A few <a href="discoveries.html#credit-loss">take one away</a>.</p>
+</section>
+
+<section id="wear">
+  <p class="fig">02 · Weapons on a clock</p>
+  <h2 class="t">Every weapon wears off, one of them in 82 seconds</h2>
+  <p class="lede">The slow-down goes first, and speed lasts longest, at eight minutes a level. In a weapon's last ten seconds its icon flashes in the bottom row.</p>
+  <div class="plate">
+    <div class="dm" id="dm-weapons"></div>
+    <p class="cap"><b>All seven weapons on the ship at once, or any of them.</b> The time beside each is what the game's own counters have left. The ship cannot be hurt here, so the shield never uses up its three hits.</p>
+  </div>
+  <p>The game keeps a counter for each weapon and takes one from it every second frame (<code>anim_frames_update</code>). When a counter runs out, the weapon drops one level. Speed and fire rate have several levels, so they fade in steps, and each level starts its counter again. The counters stand still between stages.</p>
+  <div class="scroll"><table class="d" id="wearTable">
+    <tr><th>Weapon</th><th>Price</th><th>Lasts</th><th></th></tr>
+    <tr><td>Slow-down</td><td>6</td><td>1:22</td><td><i class="dm-len" style="width:17%"></i></td></tr>
+    <tr><td>Extra weapon</td><td>3</td><td>2:23</td><td><i class="dm-len" style="width:29%"></i></td></tr>
+    <tr><td>Double laser</td><td>4</td><td>2:44</td><td><i class="dm-len" style="width:33%"></i></td></tr>
+    <tr><td>Shield, unless three hits use it up first</td><td>7</td><td>2:44</td><td><i class="dm-len" style="width:33%"></i></td></tr>
+    <tr><td>Orbiter</td><td>5</td><td>4:06</td><td><i class="dm-len" style="width:50%"></i></td></tr>
+    <tr><td>Fire rate, each level</td><td>2</td><td>5:28</td><td><i class="dm-len" style="width:67%"></i></td></tr>
+    <tr><td>Speed, each level</td><td>1</td><td>8:12</td><td><i class="dm-len" style="width:100%"></i></td></tr>
+  </table></div>
+  <p>The slow-down is the second dearest weapon and the first to go. Losing the ship loses every weapon at once (<code>ship_death_weapons</code>).</p>
+  <h3>What each weapon does</h3>
+  <div class="plate">
+    <div class="grid-cards" id="iconCards" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr))"></div>
+    <p class="cap"><b>The seven weapons as the game draws them.</b> At the top of each card is the icon in the shop, light blue when you can afford it and grey when you cannot. Below is its square in the row along the bottom of the screen, at each level. The shield's square counts the hits it has left.</p>
+  </div>
+</section>
+
+<section id="waves">
+  <p class="fig">03 · Attack waves</p>
+  <h2 class="t">Every attack wave is eight bytes</h2>
+  <p class="lede">Eight numbers say what a wave looks like, how tough it is, where it comes in, and which path it flies. Change one and the same enemies attack another way.</p>
+  <div class="plate">
+    <div class="dm" id="dm-wave"></div>
+    <p class="cap"><b>A wave flown from its record.</b> The trails change colour each time an enemy starts another leg of its path. The buttons step through the values that the game's own waves use, and a byte you have changed is marked. The ship stays out of the way in the corner.</p>
+  </div>
+  <p>A stage is a list of these waves (<code>stage_waves_a</code> for stages 1 to 22, <code>stage_waves_b</code> after that), and each entry names one of the records in <code>wave_records</code>. For every enemy <code>enemy_spawn</code> reads the record again. It uses the enemy's place in the wave to look up hit points, a colour, a starting height, and a delay, so seven enemies that share a record can still differ.</p>
+  <p>A path is a list of legs. Each leg names a short list of steps, so many pixels across and so many down, and how many frames each step lasts (<code>path_segments</code>, <code>velocity_lists</code>). The game holds no curves: an arc is a run of short straight steps. Two bits in the record turn a path upside down or send it in from the other side, so 70 paths serve 154 waves. Many waves come as a pair: the wave, and then the same one upside down.</p>
+  <p>The next wave waits until enough of this one has gone. <a href="levels.html#stages">Every wave of the game</a> can be played on the Levels tab.</p>
+</section>
+
+<section id="hits">
+  <p class="fig">04 · Hit points</p>
+  <h2 class="t">How tough an enemy is depends on its wave, not its shape</h2>
+  <p class="lede">The enemy below dies at one hit in stage 5 and takes 32 in stage 2. In stage 6 it cannot be destroyed.</p>
+  <div class="plate">
+    <div class="dm" id="dm-hits"></div>
+    <p class="cap"><b>One shape in five of the game's waves.</b> The number over each enemy is the hits it has left, and ∞ marks one that cannot be destroyed. The ship has the double laser and three bolts, and cannot be hurt.</p>
+  </div>
+  <p>The first byte of a wave's record picks a row of <code>wave_hits_table</code>, which has a number for each of the seven places in the wave. A 0 or a 1 dies at the first hit. The value 255 marks an enemy that cannot be destroyed: <code>enemy_move_1</code> sees it and takes no hit away. The points come from the record too, so a shape tells you neither its toughness nor its worth.</p>
+  <p>The last of the five waves has one enemy that can be hurt and six that cannot. When the weak one dies, all seven go (<a href="discoveries.html#leader">Discoveries</a>). Some enemies take a last hit and turn into something else: one bit in a leg of the path says that the enemy changes shape when its hits run out, and fights on with a new count.</p>
+  <h3 id="points">Points</h3>
+  <p>Enemies are worth 50, 70, 100, 150, 200, 250, 500, or 1,000 points. The game keeps a tenth of that and prints a 0 on the end of the score. An extra life comes every 10,000 points, up to nine lives (<code>extra_life_check</code>).</p>
+</section>
+
+<section id="fire">
+  <p class="fig">05 · Enemy fire</p>
+  <h2 class="t">The enemies share one budget for everything they fire</h2>
+  <p class="lede">A shot costs 5, a bomb 10, and a bullet 1. An enemy whose turn has come holds its fire when the total in the air would reach the stage's budget.</p>
+  <div class="plate">
+    <div class="dm" id="dm-fire"></div>
+    <p class="cap"><b>Four of the game's waves, firing by the rules of the stage chosen.</b> The outlined bar is the budget and the blocks in it are the fire in the air. A ring marks each bomb. The ship cannot be hurt.</p>
+  </div>
+  <p>The game asks one enemy at a time, going round the seven (<code>enemy_fire_decide</code>). The enemy must be on the screen and its wave must allow it to fire. Each enemy counts its own turns, and fires when the count reaches the stage's fire rate. The budget rises from 11 in stage 1 to 36, so two shots fill the sky early on and seven are needed later. <a href="levels.html#table">Every stage's numbers</a> are on the Levels tab.</p>
+  <p>What an enemy fires depends on what you own (<code>enemy_fire_setup</code>). Against a ship without the orbiter, every enemy fires a shot along its own row. Once you own the orbiter, bombs come too, aimed at the ship. With the orbiter and the shield together the bombs steer after you (<code>bombs_home_step</code>). The double laser and the slow-down make the aim of a bomb coarser or finer. The bullets, which fly in eight directions, up to seven at a time, belong to two kinds of wave that first come in stages 6 and 13.</p>
+</section>
+
+<section id="shots">
+  <p class="fig">06 · Bullets made of type</p>
+  <h2 class="t">Every shot is a letter that the game redraws as it flies</h2>
+  <p class="lede">The C64 has eight sprites, and the ship and seven enemies use them all. So the shots are characters, two cells wide, whose shapes change every frame.</p>
+  <div class="plate">
+    <div class="dm" id="dm-shots"></div>
+    <p class="cap"><b>The cells round an enemy's shot.</b> Each square is one character of the screen, with its code. The yellow pair is the shot's. The small picture shows where on the screen this is.</p>
+  </div>
+  <p>A character can sit only in one of 40 columns, eight pixels apart, and a shot moves a few pixels at a time. The game gets round this by drawing the shot into two glyphs of its own (<code>draw_enemy_shot_0</code>). Each frame it copies the two glyphs that lie under the shot, and cuts a ball out of them with one of eight masks (<code>shot_masks</code>), one for each pixel of a cell. After the last mask the pair of characters moves one column along, and the masks start again.</p>
+  <p>Because the ball is cut out of whatever was there, a star that a shot passes over stays visible beside it. The bombs work the same way with four cells, two by two.</p>
+</section>
+
+<section id="cells">
+  <p class="fig">07 · Finding a hit</p>
+  <h2 class="t">The game finds a hit by reading the screen</h2>
+  <p class="lede">The video chip can report when a sprite touches a character. Delta never asks it. It looks at the characters under each sprite instead.</p>
+  <div class="plate">
+    <div class="dm" id="dm-cells"></div>
+    <p class="cap"><b>The cells the game reads each frame.</b> An enemy's four turn red when the game finds one of your shots in them.</p>
+  </div>
+  <p>Your weapons are the glyphs <code data-nolink>$32</code> to <code data-nolink>$3F</code>. For each enemy, <code>enemies_hit_by_weapons</code> works out which cell its corner is in and reads four cells from there. A glyph in that range is a hit, and its number says which weapon it was, so the game knows which shot to use up. The orbiter is the exception, and never runs out.</p>
+  <p>The ship is judged by a single cell under its middle (<code>ship_hit_by_fire</code>). Enemy fire is every glyph below <code data-nolink>$2E</code>. A shot that crosses the nose or the tail of the ship does no harm, so the ship is a much smaller target than it looks.</p>
+  <p>The video chip does report sprites that touch sprites, and the game uses that for the ship and the enemies, the rows of rocks, and the icons in the shop.</p>
+</section>
+
+<section id="charset">
+  <p class="fig">08 · Colour from the gaps</p>
+  <h2 class="t">Delta's characters are black, and the colour is what shows through them</h2>
+  <p class="lede">Every set bit in the character set is drawn black. The stars and the shots are holes.</p>
+  <div class="plate">
+    <div class="two">
+      <canvas id="glyphCv" width="300" height="120"></canvas>
+      <div>
+        <canvas id="starCv"></canvas>
+        <div class="row"><button id="starBtn" class="on">Running</button><button id="starStep">Step one frame</button><span class="lab" id="starLab"></span></div>
+      </div>
+    </div>
+    <p class="cap"><b>Left:</b> the three star glyphs, solid but for one clear pixel each. <b>Right:</b> the stars that those three make, eighteen places repeated in all four quarters of the screen.</p>
+  </div>
+  <p>The screen runs in a mode of the video chip called extended background colour. In that mode there are only 64 glyphs, and the top two bits of each character code choose one of four background colours instead. Delta fills the screen with a solid glyph (<code>clear_screen</code>), so empty space is black, and wherever a bit is clear the background colour shows.</p>
+  <p>A star is a glyph with one clear bit. Three glyphs with three background colours make three layers. To move a layer, the game slides the hole one pixel along inside its glyph (<code>stars_scroll_mid</code>), and every star of that layer moves at once. When the hole reaches the edge it goes back to the other side, and the six stars of the layer move one column. The fast layer moves two pixels a frame, the middle one pixel, and the slow one a pixel every second frame.</p>
+  <p>The background colours step through a cycle every fourth frame (<code>colour_cycle_step</code>), so the stars and the shots shimmer together.</p>
+</section>
+</main>
+
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" aria-label="GitHub" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a href="https://discord.gg/3V9GWyRDWV" aria-label="Discord" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/collide.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="reference/delta-page.js"></script>
+<script src="reference/delta-port.js"></script>
+<script src="reference/delta-demos.js"></script>

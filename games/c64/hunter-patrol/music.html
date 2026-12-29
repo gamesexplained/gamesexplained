@@ -25,6 +25,17 @@
   <p>The bytes from <a href="source.html#1000"><code>$1000</code></a> to <code>$116F</code> hold a second, much simpler player, and its notes are at <a href="source.html#8200"><code>$8200</code></a>. The game never reaches it: there is no instruction or pointer in memory that names <code>$1000</code>. Its start routine would set CIA 1's timer to <code data-nolink>$3000</code> + 1, or 12,289, cycles, about 80 calls a second, and point the interrupt at <a href="source.html#102e"><code>$102E</code></a>.</p>
   <p>The player gives all three voices the same sawtooth sound from the settings at <a href="source.html#8010"><code>$8010</code></a>. It reads its notes two bytes at a time, and whichever voice finishes its note first takes the next one, so one list of notes is shared out among the three voices. The first byte picks one of twelve notes from <a href="source.html#1145"><code>$1145</code></a>, and the second its octave and its length, one of five from 8 to 128 ticks. A note of 32 ticks or more lets go 16 ticks before its end; the shorter ones are held to the last tick. At the end marker (<code>$FF</code> at <code>$8346</code>), after 2,241 ticks or 28 seconds, the player starts the tune again. The <a href="discoveries.html#unused-tune">Discoveries page</a> sets it beside the game's other leftovers.</p>
 </section>
+
+<section id="effects">
+  <p class="fig">02 · The sound effects</p>
+  <h2 class="t">Four effects, one engine underneath</h2>
+  <p class="lede">Press an effect to hear it. Play has no music: once a life starts the sound chip carries the engine, the shot, the explosion of a hit, and the crash.</p>
+  <div class="plate"><div id="hp-sfx"></div>
+    <p class="cap">The game's own sound routines, run on the kit's 6502 from the bytes on the <a href="source.html#2580">Source tab</a>, one call for each pass of the main loop, at about 75 passes a second as measured in play. Each effect starts the way a life does, with the engine running, because the game never turns the engine off.</p></div>
+  <p>Each life starts with <a href="source.html#2580"><code>start_engine_sound</code></a>, which silences the chip and loads all 25 of its registers from <a href="source.html#engine_sid" title="$8850"><code>engine_sid</code></a>: voice 1 a triangle wave ring-modulated by voice 3, and voice 3 noise. Every pass <a href="source.html#25a0"><code>engine_sound</code></a> sets voice 1's pitch from the plane's height turned upside down, so the engine whines higher as the plane climbs. The first effect sweeps the height from the bottom of the sky to the top and back.</p>
+  <p>The same routine calls <a href="source.html#2600"><code>shot_sound</code></a> twice, which plays voice 2 while the shot's counter runs from 1 to <code>$38</code>, retriggering it at the first step and every 16th after: four short bursts in 28 passes. The sound of a hit, on an aircraft, a ground object, or a strafing target, is only a retrigger of voice 3, the noise voice the engine is ring-modulated by (<a href="source.html#23f5"><code>hit_sound</code></a>, <a href="source.html#2dd5"><code>target_hit</code></a>). The crash loads a second register image, <a href="source.html#crash_sid" title="$8B00"><code>crash_sid</code></a>, and gates all three voices as noise at low pitches with long decays (<a href="source.html#2400"><code>plane_crash</code></a>). The engine keeps writing voice 1's pitch on every pass of the crash, so voice 1's noise follows the plane's height.</p>
+  <p>The flak makes no sound at all, though its code prepares one (<a href="discoveries.html#silent">Discoveries</a>).</p>
+</section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 
@@ -74,6 +85,54 @@ function createDriver(M, C64Cpu) {
 }
 // end of createDriver
 // end of hp-music
+/* hp-sfx */
+// The effects: the routines the main loop calls, on the bytes they use. Each starts as a life does,
+// with start_engine_sound ($2580); then once a pass the main loop's plane_crash ($2400) and
+// engine_sound ($25A0), which calls shot_sound ($2600) twice.
+const HP_SFX = ['The engine, climbing and diving', 'A shot', 'A hit', 'The crash'];
+const HP_SFX_RANGES = [[0x23F5, 0x2479], [0x2580, 0x25C8], [0x2600, 0x2626], [0x8850, 0x8869], [0x8B00, 0x8B19]];
+function createSfxDriver(M, C64Cpu) {
+  const mem = new Uint8Array(0x10000), sid = new Uint8Array(25);
+  let writes = [], bus = 0, on = false, fx = 0, pass = 0;
+  const io = {
+    read(a) { if (a >= 0xD400 && a < 0xD800) return bus; return 0; },
+    write(a, v) { if (a >= 0xD400 && a < 0xD800) { const r = (a - 0xD400) & 31; bus = v; if (r < 25) { sid[r] = v; writes.push(r, v); } } },
+  };
+  const cpu = new C64Cpu.CPU(mem, { port: 0x35, io });
+  const call = a => cpu.call(a, {}, { maxSteps: 200000 });
+  const PLANE_Y = 0x8061, SHOT = 0x0A, CRASH = 0x3F, PASS = 0x1E;
+  // the engine sweep: the plane's y from $88 (low) to $50 (high) and back, one step every 4 passes
+  const sweepY = k => { const t = Math.floor(k / 4) % 112; return t < 56 ? 0x88 - t : 0x50 + (t - 56); };
+  return {
+    init(t) {
+      mem.fill(0); for (const [a, b] of M.mem) mem.set(b, a);
+      sid.fill(0); writes = []; bus = 0; fx = t; pass = 0;
+      mem[PLANE_Y] = fx === 0 ? 0x88 : 0x70;
+      call(0x2580);
+      if (fx === 1) mem[SHOT] = 1;               // as the fire button does at $1E73
+      if (fx === 2) call(0x23F5);                // hit_sound
+      if (fx === 3) mem[CRASH] = 1;              // as a collision does at $23D0
+      on = true;
+    },
+    stop() { writes = []; on = false; },
+    play() {
+      writes = []; if (!on) return;
+      if (fx === 0) { if (pass >= 448) { on = false; return; } mem[PLANE_Y] = sweepY(pass); }
+      if ((fx === 1 || fx === 2) && pass >= 110) { on = false; return; }
+      if (fx === 3) {
+        mem[PASS] = (mem[PASS] + 1) & 0xFF;
+        if (mem[CRASH] === 0x9F && !(mem[PASS] & 1)) { on = false; return; }   // the next pass takes the life
+        call(0x2400);
+      }
+      call(0x25A0); pass++;
+    },
+    readback(e3, o3, b) { bus = b; },
+    sid, get writes() { return writes; }, playing: () => on,
+    voice(x) { return { gate: sid[x * 7 + 4] & 1 ? 'on' : 'off' }; },
+    mem,
+  };
+}
+// end of hp-sfx
 (function () {
   const $ = id => document.getElementById(id);
   if (typeof C64 === 'undefined' || typeof C64Sid === 'undefined' || typeof C64Cpu === 'undefined') { $('hp-unused').textContent = ''; $('hp-tunes').textContent = 'This player needs the site\'s shared scripts: open the page from the built site.'; return; }
@@ -81,6 +140,9 @@ function createDriver(M, C64Cpu) {
     const mem = HP_RANGES.map(([a, b]) => [a, L.ram.slice(a, b + 1)]);
     // One player for each tune, because each runs at its own timer period.
     HP_TUNES.forEach((t, i) => C64Sid.mount($(i ? 'hp-unused' : 'hp-tunes'), { driver: createDriver, data: { mem, tunes: [t] }, tunes: [t.name], period: t.period, rows: [{ k: 'Gate', f: v => v.gate }] }));
+    const fxMem = HP_SFX_RANGES.map(([a, b]) => [a, L.ram.slice(a, b + 1)]);
+    // one call a pass: about 75 passes a second (facts.md), 13,137 cycles
+    C64Sid.mount($('hp-sfx'), { message: 'Choose an effect to start.', driver: createSfxDriver, data: { mem: fxMem }, tunes: HP_SFX, period: 13137, noise: true, rows: [{ k: 'Gate', f: v => v.gate }] });
   });
 })();
 </script>

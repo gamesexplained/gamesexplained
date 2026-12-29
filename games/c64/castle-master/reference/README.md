@@ -22,3 +22,7 @@ describes:
   (240 by 120, cut from the frame, three times over) in the Wilderness,
   as the game draws it and with Native resolution on, from the page in
   Chromium on 17 October 2026.
+- `dragons-lair.png`: the dragon in play, a frame of the Play tab's port
+  with the player put in the lair at 56, 14, 18, facing 5 degrees right
+  and 15 up (24 December 2026). The view's colours are the area's own,
+  between two flashes of the sensor's alarm.

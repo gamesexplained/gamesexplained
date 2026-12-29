@@ -51,10 +51,10 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section id="bonus">
   <p class="fig">01 · The bonus screen</p>
   <h2 class="t">Secret: the bonus screen adds 510 for every 500 it counts off, and 260 for every unit of time</h2>
-  <div class="plate"><table class="bb-tbl"><tr><th>Bonus</th><th>The screen says</th><th>The score gets</th></tr>
+  <div class="plate"><table class="bb-tbl"><tr><th>Bonus (all courses but Offroad)</th><th>The screen says</th><th>The score gets</th></tr>
   <tr><td>First leg</td><td>2,000</td><td>2,040</td></tr><tr><td>Second leg</td><td>3,000</td><td>3,060</td></tr><tr><td>Third leg</td><td>4,000</td><td>4,080</td></tr><tr><td>Fourth leg</td><td>7,000</td><td>7,140</td></tr><tr><td>Finish (GOAL)</td><td>10,000</td><td>10,200</td></tr><tr><td>Each unit of time left</td><td>250</td><td>260</td></tr><tr><td>Each TIME gate</td><td>500</td><td>510</td></tr></table>
   </div>
-  <p><code>show_bonus_screen</code> adds every bonus in steps. For a leg bonus it takes 500 off the figure on the screen with <code>count_down_digits</code> and calls <code>add_bonus_hundreds</code> with 50; for the time left it takes one unit off and calls it with 25. <code>add_bonus_hundreds</code> adds ten to the score one time more than it is asked to: 51 tens for 50, 26 for 25. So each step of a leg bonus is worth 510 and each unit of time 260. A course finished with 20 units of time left and three TIME gates taken on the last leg earns 33,250 for what the screen shows as 32,500.</p>
+  <p><code>show_bonus_screen</code> adds every bonus in steps. For a leg bonus it takes 500 off the figure on the screen with <code>count_down_digits</code> and calls <code>add_bonus_hundreds</code> with 50; for the time left it takes one unit off and calls it with 25. <code>add_bonus_hundreds</code> adds ten to the score one time more than it is asked to: 51 tens for 50, 26 for 25. So each step of a leg bonus is worth 510 and each unit of time 260. A course finished with 10 units of time left and three TIME gates taken on the last leg earns 30,650 for what the screen shows as 30,000. Offroad pays less: 2,000 for each of its first four legs and 5,000 for the finish, on the screen, and 2,040 and 5,100 in the score.</p>
 </section>
 
 <section id="pause">
@@ -91,7 +91,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <li><code>restore_kernal_irq</code> puts back the C64's own interrupt routine. The game banks out every ROM and never wants it back, so this looks like a leftover from a loader or from development.</li>
   <li><code>build_row_bend_unused</code> places the road's left edge on each of its 72 rows another way than <code>compute_road_lines</code> does, by repeated subtraction.</li>
   <li><code>lower_turn_rate_unused</code>, <code>raise_turn_rate_unused</code> and <code>turn_and_slow_unused</code> would nudge the turn rate, how fast the road swings round while the stick is held over, by one step every eighth call, between 1 and 16. With them the steering would have stiffened or loosened as a race went on. The game instead picks the rate from a table each time the stick turns, by speed and by the stick's direction (<code>steer_from_stick</code>).</li>
-  <li>The hill tidies the screen as it falls, with one routine for each text row it can cover: rows 13 to 15 above the road, and the ground's rows from 16 to 20. Routines for rows 10 to 12 and 21 to 24 sit beside them, but the hill never rises or sinks that far, so they never run.</li>
+  <li>As the buggy leaves a tunnel the game puts the screen back with one routine for each text row: rows 13 to 15 on the horizon, and the ground's rows from 16 to 20. Routines for rows 10 to 12 and 21 to 24 sit beside them and are never called.</li>
   </ul>
   <p>After the course tables, at <code>leftover_9FF0</code>, are the letters N0:BUGGFSPHASE3 in the C64's own character code. "N0:" begins the 1541 drive's command to format a disk, so the bytes look like a disk command or a file name from the making of the game, carried along when the game was saved.</p>
 </section>

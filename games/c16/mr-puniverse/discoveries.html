@@ -59,6 +59,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .pu-table td.n,.pu-table th.n{text-align:right}
 .pu-table tr.now td,.pu-table td.now{background:var(--hl)}
 .pu-table canvas{image-rendering:pixelated;display:block;border-radius:2px}
+.pu-cols{margin:20px 0 0;table-layout:fixed}
+.pu-cols i{display:block;height:44px;border-radius:4px;margin:2px 0 6px}
 .pu-scroll{overflow-x:auto}
 .pu-strip{display:block;image-rendering:pixelated;background:#000;border-radius:3px;max-width:100%}
 .pu-tune{border-collapse:collapse;font-family:var(--fm);font-size:11.5px;margin:12px 0 0}
@@ -127,7 +129,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     </div>
     <p class="cap">The title as <code>new_game</code> leaves it. Then the game's own routine <code>title_dot_step</code> runs once for each dot, with its wait left out. On the right, the four instructions that read <code>title_path</code> read <code>wimpo_path</code> instead. Make the same change to the game itself and its title draws WIMPO.</p>
   </div>
-  <p>While the title waits for RETURN, <code>new_game</code> calls <code>title_dot_step</code> over and over. Every 255th call draws one dot, a vitamin, and moves on along a path of strokes. Each stroke is one byte, eight bits. Its low four bits count the dots, and its high four bits give the direction. A byte of 0 starts a new stroke somewhere else on the screen. A byte of 1 starts the path again in the background colour, so the letters are drawn and then rubbed out, dot by dot.</p>
+  <p>While the title waits for RETURN, <code>new_game</code> calls <code>title_dot_step</code> over and over. Every 255th call draws one dot, a vitamin, and moves on along a path of strokes. Each stroke is one byte, eight bits. Its low four bits count the dots, and its high four bits give the direction. A byte of 0 starts a new stroke somewhere else on the screen. A byte of 1 starts the path again in the other of two colours, so the letters are drawn in yellow, then gone over in blue, dot by dot, and then in yellow again.</p>
   <p>The routine reads its path at <code>$340D</code>. A second path in the same format lies at <code>$1B77</code>, between the PAUSED message and the title's text, and the game never reads it. It draws the same box round the play area and then WIMPO in tall thin letters, where MR PUNIVERSE goes. The inlay calls the weaklings Mr Puniverse is one of "Wimps".</p>
 </section>
 
@@ -222,9 +224,23 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 
 <section id="colours">
   <p class="fig">10 · Bug</p>
-  <h2 class="t">Bug: the title's colours are whatever the tape left behind</h2>
-  <p class="lede">The game never sets the title screen's colours. Once a frame, the game's interrupt routine copies three bytes into TED, the chip that draws the picture, as the colours for the top of the screen. On the title, those bytes still hold what loading the tape left in them.</p>
-  <p>The top of the screen takes its colours from <code>room_colours</code> (<code>$0339</code>-<code>$033B</code>), which <code>draw_room</code> fills each time it draws a room (<a href="graphics.html#frame">Graphics</a>). Those three bytes lie in the cassette buffer, a part of memory that the C16's built-in program, the KERNAL, uses when it reads a tape. Until the first room is drawn, they hold what the tape's loader left there: <code>$4C</code>, <code>$4A</code> and <code>$F0</code>, a blue-green, a yellow-green and black. A loader that left other bytes behind would give the title other colours.</p>
+  <h2 class="t">Bug: the title is green only because of what the tape loader left behind</h2>
+  <p class="lede">The game never sets a background colour for its title. The title is drawn on whatever colour a byte of memory happens to hold: green when the tape has just loaded, and black after a game.</p>
+  <div class="plate" id="pu-cplate">
+    <div class="pu-pair">
+      <figure style="margin:0"><canvas id="pu-ctape" class="pu-screen" width="640" height="400" aria-label="The title on a green background, with the panel below it in dark blue."></canvas><figcaption class="cap" style="margin-top:6px">The first title, when the tape has loaded</figcaption></figure>
+      <figure style="margin:0"><canvas id="pu-cafter" class="pu-screen" width="640" height="400" aria-label="The same title on a black background."></canvas><figcaption class="cap" style="margin-top:6px">The title when it comes back after a game</figcaption></figure>
+    </div>
+    <table class="pu-table pu-cols">
+      <tr><th>The three bytes</th><th>The background</th><th colspan="2">Two more colours, which only the rooms use</th></tr>
+      <tr><td>Left by the tape loader</td><td><i data-ted="4C"></i><code>$4C</code> blue-green</td><td><i data-ted="4A"></i><code>$4A</code> yellow-green</td><td><i data-ted="F0"></i><code>$F0</code> black</td></tr>
+      <tr><td>Set by the game for every room</td><td><i data-ted="00"></i><code>$00</code> black</td><td><i data-ted="31"></i><code>$31</code> dark grey</td><td><i data-ted="32"></i><code>$32</code> dark red</td></tr>
+    </table>
+    <p class="cap">The title draws its dots in yellow, then goes over them in blue, then in yellow again. The dots, the letters, and the panel have colours of their own, so the background is all that changes between the two pictures.</p>
+  </div>
+  <p>Once a frame, the game's interrupt routine, <code>irq</code>, copies the three bytes of <code>room_colours</code> into TED, the chip that draws the picture, as the colours for the top of the screen (<a href="graphics.html#frame">Graphics</a>). <code>draw_room</code> fills those bytes each time it draws a room. The title and the menu come before the first room, so <code>irq</code> copies whatever was in that memory already.</p>
+  <p>What was there is a piece of the tape's loader. The three bytes are one of its instructions, <code>JMP $F04A</code>, which hands a file that is not on tape to the C16's own LOAD routine. To the processor, the byte <code>$4C</code> means "jump". To TED, the same byte is a blue-green.</p>
+  <p>The green lasts until the first room is drawn. Every room has a black background, so when a game ends and the title comes back, it is on black. A copy of the game saved as a plain program file, without the tape's loader, has a black title from the start, because the C16 clears that memory when it is switched on. The picture of the title on <a href="https://plus4world.com/software/Mr_Puniverse">Plus/4 World's page for the game</a> is a black one.</p>
 </section>
 
 </main>
@@ -237,7 +253,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 (function () {
   const $ = id => document.getElementById(id);
   if (!window.C16 || !window.C64Cpu || !window.Puni || !window.TEDSound) {
-    for (const id of ['pu-fscreen', 'pu-sgrid', 'pu-wtitle', 'pu-rest', 'pu-xfrom', 'pu-rbefore', 'pu-lift', 'pu-oplayer', 'pu-ttable']) {
+    for (const id of ['pu-fscreen', 'pu-sgrid', 'pu-wtitle', 'pu-rest', 'pu-xfrom', 'pu-rbefore', 'pu-lift', 'pu-oplayer', 'pu-ttable', 'pu-ctape', 'pu-cafter']) {
       const el = $(id); if (!el) continue;
       const p = document.createElement('p'); p.className = 'pu-need';
       p.textContent = 'This needs the site\'s scripts (lib/c16.js, lib/cpu6502.js, lib/ted-sound.js): open the page from the built site.';
@@ -505,6 +521,24 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
       for (const n of [16, 20, 17, 21]) rows.push(['in the table', '', n, `${hex(FLO + n, 4)}, ${hex(FHI + n, 4)}`, hz(value(n))]);
       $('pu-ttable').innerHTML = '<tr><th>Where</th><th>The byte read</th><th class="n">Note</th><th>Its pitch, from</th><th class="n">Hz</th></tr>' +
         rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="n">${r[2]}</td><td>${r[3]}</td><td class="n">${r[4].toLocaleString('en-GB')}</td></tr>`).join('');
+    })();
+
+    /* The title's colours: one title, drawn with the loader's three bytes and with a room's */
+    (function () {
+      const DOTS = 233, DOT = 1000 / 17;                    // title_dot_step draws about 17 dots a second
+      for (const el of document.querySelectorAll('.pu-cols [data-ted]')) el.style.background = C16.css(parseInt(el.dataset.ted, 16));
+      const m = base.slice(), c = Puni.cpuFor(m), at = Puni.T.roomColours;
+      const views = [[$('pu-ctape'), base.slice(at, at + 3)], [$('pu-cafter'), records[0].bg]];
+      m[0x2111] = 0x60;                                     // delay returns at once
+      const dot = () => { m[0x4D] = 1; c.call(0x1C46, {}, { maxSteps: 1e5 }); };
+      const draw = () => { for (const [cv, bytes] of views) { m.set(bytes, at); Puni.draw(cv, Puni.picture(m), 2); } };
+      for (let i = 0; i < DOTS; i++) dot();
+      draw();
+      let timer;
+      new IntersectionObserver(es => {
+        clearInterval(timer);
+        if (es[es.length - 1].isIntersecting) timer = setInterval(() => { dot(); draw(); }, DOT);
+      }).observe($('pu-cplate'));
     })();
   }).catch(e => { console.error(e); });
 })();

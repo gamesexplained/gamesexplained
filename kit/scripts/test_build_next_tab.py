@@ -28,7 +28,8 @@ class NextTab(unittest.TestCase):
         self.assertEqual(target(build.next_tab({}, every, "play.html")), ("discoveries.html", "Discoveries"))
         self.assertEqual(target(build.next_tab({}, every, "discoveries.html")), ("levels.html", "Levels"))
         self.assertEqual(target(build.next_tab({}, every, "levels.html")), ("graphics.html", "Graphics"))
-        self.assertEqual(target(build.next_tab({}, every, "graphics.html")), ("source.html", "Source code"))
+        self.assertEqual(target(build.next_tab({}, every, "graphics.html")), ("sound.html", "Sound"))
+        self.assertEqual(target(build.next_tab({}, every, "sound.html")), ("source.html", "Source code"))
         self.assertEqual(target(build.next_tab({}, every, "source.html")), ("about.html", "About"))
         self.assertEqual(build.next_tab({}, every, "about.html"), "")
 
@@ -50,6 +51,11 @@ class NextTab(unittest.TestCase):
         self.assertEqual(target(build.next_tab({"graphics_tab": "Fighters"}, every, "levels.html")),
                          ("graphics.html", "Fighters"))
         self.assertIn(("graphics.html", "Graphics"), build.tab_order({}, every))
+
+    def test_the_tabs_take_their_own_line_once_sound_is_among_them(self):
+        game = {"platform": "c64", "title": "Fixture"}
+        self.assertNotIn("many-tabs", build.tabbar(game, {"index.html", "about.html"}, "../../lib"))
+        self.assertIn("many-tabs", build.tabbar(game, {"index.html", "sound.html", "about.html"}, "../../lib"))
 
     def test_a_tab_the_game_does_not_have_is_skipped(self):
         self.assertEqual(target(build.next_tab({}, {"index.html", "source.html", "about.html"}, "source.html")),

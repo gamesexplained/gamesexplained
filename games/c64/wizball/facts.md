@@ -572,7 +572,9 @@ into those operands before they run.
   return handler. The tunes use notes 7 to 89 and every command byte some
   voice has, except voice 1's `$C8`, `$D2` and `$E2` and voice 2's `$D6` and
   `$E4`.
-- **Effects** (`$4553`, records at `$3C5F` through `$BACA`): 26 effects;
+- **Effects** (`$4553`, records at `$3C5F` through `$BACA`): 26 numbers
+  and 26 records, 25 of them reached (the table's entries 10 and 11 are
+  the same);
   a new one replaces the one on its voice if its priority number is not
   higher, or if the voice's first time counter is 0. A record is voice,
   priority, two gate-on times, waveform, attack/decay, a start flag,
@@ -580,7 +582,10 @@ into those operands before they run.
   sustain/release (`$B960`). The shot sound's sustain is the firing
   volume (`$BA82`); with no music the shot alternates voices 1 and 3.
   Effect 10's table entry points at effect 11's record, so the record at
-  `$3D4F` is never played.
+  `$3D4F` is never played. It is effect 21, the explosion's noise, with
+  other times (200 and 200 frames for 255 and 255), priority (10 for 0)
+  and decay (`$0D` for `$0C`). The Sound tab's port plays every record,
+  held to the game's code by `test_effects.js`.
 
 ## Galway's source for the music
 
@@ -703,12 +708,15 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 ### how-it-works.html
 
 - It matches the emulator's picture of the same frame in all but 13 of its 104,448 pixels.
-- It was checked against the game's own code run in a 6502 simulator: all 25 registers after every frame, and the order of the writes within each frame, for 3,000 to 22,000 frames of each tune, past every loop point, and for 400 random tunes that use every command of every voice.
 - It was checked against the game in the emulator: over 370 passes of the frame loop, with the stick moved left and right, spin, rotation, speed, height and vertical speed agree on every pass.
 - Gravity adds 1/16 of a pixel a frame to the falling speed (`$B27C`), and the bounce at line 200 sends the ball up at the speed it came down at, so it bounces for ever at the same height: in the emulator, once every 128 frames, rising 126 lines.
 - Checked against the game's own code run in a 6502 simulator on 6,400 random cauldron states across the 16 colours: they agree on every one.
 - In the emulator, with the red cauldron set to 20 on level 1, that took 22 frames.
 - In the emulator, on level 1, the tune started at frame 2,200 and the ship at 2,250.
+
+### sound.html
+
+- It was checked against the game's own code run in a 6502 simulator: all 25 registers after every frame, and the order of the writes within each frame, for 3,000 to 22,000 frames of each tune, past every loop point, and for 400 random tunes that use every command of every voice.
 
 ## Overview sources
 

@@ -11,15 +11,11 @@ needs a human's curation pass, section by section.
 
 Reader-review asks left open (work/reports/reader-review.md):
 
-- A scene for the level-three firing bug: a slider for the first enemy
-  slot's height and the street's enemies firing as it crosses.
-- A player for the leftover tune at `$BBCC`, once its patterns from
-  `$B800` are put back together with a tune entry.
-- Stage eight's map shown beside stage five's stairs, for the unreached
-  stairs code.
-- The high-score table and the pickups drawn in the game's own pictures.
-- A power-drain demonstration; each sound effect beside its event.
-- A two-sprite figure beside a three-sprite one on Graphics.
+- A player for the leftover tune at `$BBCC`. Its patterns use commands
+  with inline addresses (`$86 lo hi`, `$8D lo hi`, `$81 lo hi`) that the
+  game's driver, V1.1, does not read that way, so it was written for
+  another version of the driver, and playing it means guessing at that
+  driver. No tune entry for it survives either.
 
 ## Recommended
 

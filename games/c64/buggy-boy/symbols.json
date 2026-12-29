@@ -3336,6 +3336,12 @@
    "kind": "user"
   },
   {
+   "address": 6240,
+   "name": "start_tree_green",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
    "address": 6253,
    "name": "start_brick_wall",
    "type": "UserDefined",
@@ -17539,12 +17545,12 @@
   {
    "address": 699,
    "type": "line",
-   "text": "Stages the falling road has still to go, from $2445."
+   "text": "Stages the tunnel's exit has still to go, from $2445."
   },
   {
    "address": 700,
    "type": "line",
-   "text": "The falling road's stage, 0 when there is none."
+   "text": "The tunnel exit's stage, 0 when there is none."
   },
   {
    "address": 701,
@@ -17779,7 +17785,7 @@
   {
    "address": 824,
    "type": "line",
-   "text": "0 in LO gear, 1 in HI."
+   "text": "0 in LO gear, 1 in HI; cleared for each race, so it starts in LO."
   },
   {
    "address": 825,
@@ -18239,7 +18245,7 @@
   {
    "address": 4940,
    "type": "line",
-   "text": "The race's second interrupt, on line $7B (123): the horizon. Sets the course's sky colour ($F00F), the multicolours $0B and $0C, 24-row text mode ($D011=$13), then scrolls the three rows of hills at $4608-$467F sideways as the road bends: $6F is the fine scroll, $70 the signed amount added each frame; when the fine scroll passes 8 pixels either way the three rows are moved a whole character and the end character wraps round. It does nothing to the hills while the buggy is stopped ($4B=0), in the air or tipped ($02BC, $02B9), or while $24FC is set. Chains to $141A on the line in $02DF."
+   "text": "The race's second interrupt, on line $7B (123): the horizon. Sets the course's sky colour ($F00F), the multicolours $0B and $0C, 24-row text mode ($D011=$13), then scrolls the three rows of hills at $4608-$467F sideways as the road bends: $6F is the fine scroll, $70 the signed amount added each frame; when the fine scroll passes 8 pixels either way the three rows are moved a whole character and the free cell at the end is filled from the other end. The fill comes after the move, so it takes the wrong character: the first move loses one column of each row for good, and the hills go round in 39 columns, not 40. It does nothing to the hills while the buggy is stopped ($4B=0), in the air or tipped ($02BC, $02B9), or while $24FC is set. Chains to $141A on the line in $02DF."
   },
   {
    "address": 5146,
@@ -19099,7 +19105,7 @@
   {
    "address": 10396,
    "type": "line",
-   "text": "Draws the road into the bitmap, one row at a time for the 72 rows of the road ($50 counts 0 to $47; each row's address is in $9578/$95C0 and its pixel pattern set in $9608). For each row it first rubs out the edge and lane strips it drew last time (their addresses kept in $04D8-$06D0, written back with $FF), then draws the four road lines again where the line tables now put them: the left edge from $3E00 ($2931), the second line from $3E48 ($2C66), the third from $3E90 ($3003) and the right edge from $3ED8 (from $3285), each with its kerb pattern from $9420-$94C0, choosing other patterns where water ($02C9, $02D1-$02D2), a double bridge ($0342/$0343), puddles or a raised edge ($02C0-$02C7, $02BE/$02BF) cover that row, and records the new addresses for the next rub-out."
+   "text": "Draws the road into the bitmap, one row at a time for the 72 rows of the road ($50 counts 0 to $47; each row's address is in $9578/$95C0 and its pixel pattern set in $9608). For each row it first rubs out the edge and lane strips it drew last time (their addresses kept in $04D8-$06D0, written back with $FF), then draws the four road lines again where the line tables now put them: the left edge from $3E00 ($2931), the second line from $3E48 ($2C66), the third from $3E90 ($3003) and the right edge from $3ED8 (from $3285), each with its kerb pattern from $9420-$94C0, choosing other patterns where water ($02C9, $02D1-$02D2), a double bridge ($0342/$0343), puddles or a raised edge ($02C0-$02C7, $02BE/$02BF) cover that row, and records the new addresses for the next rub-out. One slip: while a structure is in its first stages ($FB2A under $0A) and its limit $02C1 is off the screen's left side, the branch at $29E4 skips the LDX that fetches the row, and the left edge is judged on row X, which still holds the pattern's number."
   },
   {
    "address": 10555,
@@ -19784,7 +19790,7 @@
   {
    "address": 32704,
    "type": "line",
-   "text": "Sprite shape $FF ($7FC0-$7FFF): drawn while the game runs, from $A500, $A800 or $AAC0 by object type $1B ($BA20)."
+   "text": "Sprite shape $FF ($7FC0-$7FFF): drawn while the game runs, from $A500, $A800 or $AAC0 by object type $1B, the other vehicle ($BA20)."
   },
   {
    "address": 32768,
@@ -20039,12 +20045,12 @@
   {
    "address": 36864,
    "type": "line",
-   "text": "Turns a road line's X (in A, pairs of pixels, negative off the left) into a screen column: A/4 through $9318 for a positive X, -A/4 through $9330 for a negative one. Called by the tunnel ($395A, $3B73), the wall ($3C20), the water ($9019), the log ($F8E9) and the bridge rails ($FB2C); the hill code reads the two tables itself."
+   "text": "Turns a road line's X (in A, pairs of pixels, negative off the left) into a screen column: A/4 through $9318 for a positive X, -A/4 through $9330 for a negative one. Called by the tunnel ($395A, $3B73), the wall ($3C20), the water ($9019), the log ($F8E9) and the bridge rails ($FB2C); the tunnel code reads the two tables itself."
   },
   {
    "address": 36889,
    "type": "line",
-   "text": "Each pass while $033E is set, water across the road: on its first pass with $033E negative it ends the water ($3F75=0) and uses the course's colour; otherwise it sets the first covered road row $3F75 to $48. Then for each of nine rows (unless a hill covers it, $02B9=$48, or a structure is at stage 9) it finds the left edge's column ($3E03 through $9000) and colours the cells from three before it to the end of the row: the course's colour, then 3 (cyan, water)."
+   "text": "Each pass while $033E is set, water across the road: on its first pass with $033E negative it ends the water ($3F75=0) and uses the course's colour; otherwise it sets the first covered road row $3F75 to $48. Then for each of nine rows (unless a tunnel covers it, $02B9=$48, or a structure is at stage 9) it finds the left edge's column ($3E03 through $9000) and colours the cells from three before it to the end of the row: the course's colour, then 3 (cyan, water)."
   },
   {
    "address": 37020,
@@ -20554,7 +20560,7 @@
   {
    "address": 39927,
    "type": "line",
-   "text": "The race clock. $9C4D counts frames; when it runs out the time $9C4E goes down by one and the two big digits at $4462-$4465 turn, and $9C4D is set again from $ECB0, by course and leg ($26E7 + $C251): 40 to 56 frames, fewer on the harder courses, so one unit of TIME is shorter than a second. Nothing happens at the start lights ($EFA6)."
+   "text": "The race clock. $9C4D counts frames; when it runs out the time $9C4E goes down by one and the two big digits at $4462-$4465 turn, and $9C4D is set again from $ECB0, by course and leg ($26E7 + $C251): 36 to 56 frames, fewer on the harder courses, so one unit of TIME is shorter than a second. Nothing happens at the start lights ($EFA6)."
   },
   {
    "address": 40013,
@@ -20934,7 +20940,7 @@
   {
    "address": 46242,
    "type": "line",
-   "text": "The engine, run each frame from $10E3 once $B5A8 runs out. With no time left the buggy only coasts. Otherwise it sets the time to the next step by the gear and the speed: in LO (reached on fire) the buggy gains a step every frame below $50, every 2 frames to $6E, every 4 to $A6, and loses speed above $A5; in HI every 4 frames below $5A, every frame to $B4, every 2 to $DE and every 4 above, up to $E2. The road speed $4B is the shown speed /8 through $91B9 (at least 1 when moving). The rate of the buggy's animation ($EED1) follows the speed. Up on the stick raises the target speed $9A93, down lowers it, fire changes gear ($B586); none of this while the buggy is in the air, crashing, stopped by a wall or at the start lights."
+   "text": "The engine, run each frame from $10E3 once $B5A8 runs out. With no time left the buggy only coasts. Otherwise it sets the time to the next step by the gear and the speed: in LO, which every race starts in, the buggy gains a step every frame below $50, every 2 frames to $6E, every 4 to $A6, and loses speed above $A5; in HI every 4 frames below $5A, every frame to $B4, every 2 to $DE and every 4 above, up to $E2. The road speed $4B is the shown speed /8 through $91B9 (at least 1 when moving). The rate of the buggy's animation ($EED1) follows the speed. Up on the stick raises the target speed $9A93, down lowers it, fire changes gear ($B586); none of this while the buggy is in the air, crashing, stopped by a wall or at the start lights."
   },
   {
    "address": 46470,
@@ -20994,7 +21000,7 @@
   {
    "address": 46712,
    "type": "line",
-   "text": "While the buggy is on the ground and moving and the stick is to one side, moves the buggy's two sprites across the screen by the step in $B72D for the direction, as often as the speed's rate from $26C6 allows (all of it for a sharp turn, a half for a normal one, a quarter for a gentle one). It stops at the road edge it touches ($0335) or at the screen's edge ($54 and $E0)."
+   "text": "While the buggy is on the ground and moving and the stick is to one side, moves the buggy's two sprites across the screen by the step in $B72D for the direction, as often as the speed's rate from $26C6 allows (all of it for a sharp turn, a half for a normal one, a quarter for a gentle one). It does not move right while the wall ($0334 from 7 up) stands between the buggy and the left edge. It stops at the road edge it touches ($0335) or at the screen's edge ($54 and $E0)."
   },
   {
    "address": 46890,
@@ -21089,7 +21095,7 @@
   {
    "address": 47648,
    "type": "line",
-   "text": "Update routine of object type $1B: a sprite ($FE or $FF, its shape copied from $AAC0 into $7FC0 when $02D0 is set) that rides with a structure across the road, its height set by $23DE/$24FD, the hill ($02B9) or $02D2, its life counted by $BE0A."
+   "text": "Update routine of object type $1B, another vehicle on the road: a sprite of shape $FF, whose picture is copied into $7FC0. It drives at about 100 km/h ($10 in $4B): the buggy catches it above that speed, and it draws away below. Near the buggy it takes six moves from $BE0C in turn, left, right or straight on. When it touches the buggy while the stick is centred, the buggy crashes; while the buggy is steering, it is turned the other way with a thud and the next 32 frames' touches do not count. A ramp or wall ($23DE, $24FD), water ($02D0) or a tunnel ($02B9) in front of it hides it."
   },
   {
    "address": 47746,
@@ -21099,7 +21105,7 @@
   {
    "address": 47749,
    "type": "line",
-   "text": "The part of $BA20 that raises the object while a ramp ($23DE, $24FD), the water's approach ($02D0) or a tunnel ($02B9) is under way, growing and colouring it; it copies $AAC0 into shape $FF while $02D0 is set."
+   "text": "The part of $BA20 for a ramp, a wall or a log ahead ($23DE, $24FD, in steps of eight lines): by its lane and its line the vehicle drives on or hides behind it."
   },
   {
    "address": 48584,
@@ -21119,72 +21125,72 @@
   {
    "address": 48640,
    "type": "line",
-   "text": "The state bytes of object type $1B ($BE00-$BE0B), set up by its start routine $EDE0 and run by $BA20: $BE02 its side, $BE03 its height, $BE0A its life, $BE0B its height offset."
+   "text": "The state bytes of object type $1B ($BE00-$BE0B), set up by its start routine $EDE0 and run by $BA20. This one counts eight frames to the picture's next change."
   },
   {
    "address": 48641,
    "type": "line",
-   "text": "Part of type $1B's state: a frame count (see $BE00)."
+   "text": "Type $1B's state: which of its two pictures is shown, 0 from the store at $A500 or 1 from the one at $A800."
   },
   {
    "address": 48642,
    "type": "line",
-   "text": "Part of type $1B's state: the side it moves to (see $BE00)."
+   "text": "Type $1B's state: how it leans, from the bend and its own move; it picks the picture (0, 1 straight on, 2)."
   },
   {
    "address": 48643,
    "type": "line",
-   "text": "Part of type $1B's state: its height (see $BE00)."
+   "text": "Type $1B's state: its place across its lane, a signed number of pixels added to its X."
   },
   {
    "address": 48644,
    "type": "line",
-   "text": "Type $1B's state ($BE00 onwards): a down counter."
+   "text": "Type $1B's state: frames until its distance to the buggy next changes, by the road's speed."
   },
   {
    "address": 48645,
    "type": "line",
-   "text": "Type $1B's state ($BE00 onwards): a column it moves by."
+   "text": "Type $1B's scratch byte, for the distance of its place and of the buggy."
   },
   {
    "address": 48646,
    "type": "line",
-   "text": "Type $1B's state ($BE00 onwards): its movement mode, from the second byte of each $BE0C pair: 1 holds its height, 2 raises $BE03 by 2, 0 lowers it by 2, every second pass."
+   "text": "Type $1B's state: its move, from the second byte of each $BE0C pair: 1 keeps to its line, 2 goes right and 0 left, two pixels every second frame. The limits, $30 and $D0, never hold: its place ($BE03) is always odd."
   },
   {
    "address": 48647,
    "type": "line",
-   "text": "Type $1B's state ($BE00 onwards): a second down counter."
+   "text": "Type $1B's state: the frames its move has left."
   },
   {
    "address": 48648,
    "type": "line",
-   "text": "Type $1B's state ($BE00 onwards): the index into $BE0C."
+   "text": "Type $1B's state: the index of its next move in $BE0C."
   },
   {
    "address": 48649,
    "type": "line",
-   "text": "Type $1B's state ($BE00 onwards): a third down counter."
+   "text": "Type $1B's state: counts two frames to each step sideways."
   },
   {
    "address": 48650,
    "type": "line",
-   "text": "Type $1B's life in frames."
+   "text": "Type $1B's state: 0 while it is in view; behind an obstacle, the frames, from $20, until it is taken away."
   },
   {
    "address": 48651,
    "type": "line",
-   "text": "Type $1B's height offset."
+   "text": "Type $1B's state: the top line of what hides it, in rows of the road."
   },
   {
    "address": 48652,
    "type": "line",
-   "text": "Offsets read by $BA20 by the object's step."
+   "text": "Type $1B's six moves, two bytes each: how many frames, and which way ($BE06)."
   },
   {
    "address": 48653,
    "type": "line",
-   "text": "The second byte of each entry in the offset table ($BE0C)."
+   "text": "The second byte of each move at $BE0C: 0 left, 1 straight on, 2 right."
   },
   {
    "address": 48664,
@@ -22705,6 +22711,11 @@
    "address": 65404,
    "type": "line",
    "text": "Before a tunnel: saves the sky's rows 13 to 15 ($4608-$467F) into $8F4F, and copies the course's colours and characters from $F000-$F023 into the tunnel's settings at $8F40."
+  },
+  {
+   "address": 6240,
+   "type": "line",
+   "text": "Start routine of object type $1E: shape $27 (a tree) in green, not stretched."
   }
  ]
 }

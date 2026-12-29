@@ -1,0 +1,190 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Impossible Mission</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="reference/impossible-mission-page.css">
+<style>
+.pl-screen{position:relative;max-width:768px;margin:0 auto}
+.pl-screen canvas{display:block;width:100%;height:auto;image-rendering:pixelated;background:#000;border-radius:4px}
+.pl-start{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;color:#e9e7e1;font-family:var(--fm);font-size:15px;line-height:1.6;cursor:pointer}
+.pl-start[hidden]{display:none}
+.pl-bar{max-width:768px;margin:12px auto 0}
+.pl-keys{width:100%}
+.pl-keys kbd,.cap kbd{font-family:var(--fm);font-size:13px;border:1px solid var(--line);border-radius:4px;padding:2px 7px;background:var(--surface-2);white-space:nowrap}
+.pl-keys td{vertical-align:top}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1984 · Epyx</p>
+  <h1>Impossible Mission</h1>
+  <p class="sub">The whole game, written again in JavaScript routine by routine. It deals a new stronghold, new puzzles, and a new password each time.</p>
+</header>
+<main class="wrap">
+
+<section id="play">
+  <p class="fig">01 · Play</p>
+  <h2 class="t">Find 36 pieces before six o'clock</h2>
+  <p class="lede">The agent starts in a lift. Ride it up or down to a corridor, then walk out of the side to enter a room.</p>
+  <div class="plate">
+    <div class="pl-screen" id="pl-screen">
+      <canvas id="pl-cv" width="768" height="544" aria-label="The game"></canvas>
+      <div class="pl-start" id="pl-start">Press a key or click here to start.</div>
+    </div>
+    <div class="ctl pl-bar" id="pl-bar">
+      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+      <button type="button" data-crt aria-pressed="true" title="Draw the picture as a CRT monitor did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button>
+      <span id="pl-out"></span>
+    </div>
+    <table class="d pl-keys" id="pl-keys">
+      <tr><th>Keys</th><th>What they do</th></tr>
+      <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>The agent walks.</td></tr>
+      <tr><td><kbd>Space</kbd></td><td>He somersaults in a room. When he stands still in a lift or a corridor, the pocket computer opens.</td></tr>
+      <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>He rides the lift, or the striped platform he stands on.</td></tr>
+      <tr><td><kbd>↑</kbd></td><td>He searches the furniture in front of him while you hold the key, or logs on at a security terminal.</td></tr>
+      <tr><td><kbd data-key="Enter">Enter</kbd> <kbd data-key="Escape">Esc</kbd></td><td>These are the C64's RETURN, which ends your name in the hall of fame, and RUN/STOP, which starts a new game after it.</td></tr>
+    </table>
+    <p class="cap">In the pocket computer and at a terminal, the arrow keys move the pointer and <kbd>Space</kbd> presses the button under it. Of the nine buttons on the right, the first in the middle row switches the computer off. The last in that row stops the clock until you press fire. <a href="controls.html">Controls</a> has every button.</p>
+  </div>
+</section>
+
+<section id="first">
+  <p class="fig">02 · A first game</p>
+  <h2 class="t">What to do first</h2>
+  <p>Search everything. The furniture hides puzzle pieces and two kinds of password, and a search that you break off carries on where it stopped. A snooze stops the robots in a room for about fifteen seconds. A lift init puts the room's platforms back where they started, which helps when you have ridden the wrong one away. You spend both at a security terminal.</p>
+  <p>Watch a robot before you walk past it. The game deals each robot <a href="mechanics.html#robots">one of 32 behaviours</a> at the start of a game, and the robot keeps it until the next one. Each death adds ten minutes to <a href="mechanics.html#clock">the clock</a>.</p>
+  <p>Four pieces make <a href="mechanics.html#pieces">a puzzle</a>, and you put them together in the pocket computer. Pieces join only when they are the right way round and of one colour. The telephone key can turn the two pieces in the window the right way, and the call costs two minutes.</p>
+</section>
+
+<section id="port">
+  <p class="fig">03 · The port</p>
+  <h2 class="t">Where this can differ from a C64</h2>
+  <p>The page does not run the game's own code. Each routine on the <a href="source.html">Source code</a> tab is written again as a JavaScript function, which works on the game's own tables and variables. The page keeps a C64's time by moving a clock on by what each routine costs the C64's processor on average. A room can therefore appear a frame sooner or later than on a C64.</p>
+  <p>The C64 plays Elvin's lines through the volume register of its sound chip. Here they play beside the chip's other sounds. The letters and digits come from the C64's character ROM (Commodore's 901225-01, <code>$D008</code>-<code>$D0D7</code> and <code>$D180</code>-<code>$D1CF</code>), because the game copies them from there as it starts. The page carries those 288 bytes.</p>
+  <p>One bug of the original is left out. When the agent dies in the same instant that he starts a search, <code>agent_death</code> changes a screen address that <code>search_object</code> still needs. The search box's colours can then land in the chip that times the C64's interrupts, and the game can hang. Here the game carries on.</p>
+</section>
+
+</main>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/collide.js"></script>
+<script src="../../lib/crt.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/play-controls.js"></script>
+<script src="reference/speech.js"></script>
+<script src="reference/mission-port.js"></script>
+<script src="reference/mission-play.js"></script>
+<script>
+/* mission-page */
+'use strict';
+const $ = (id) => document.getElementById(id);
+const CLOCK = 985248, FIRE = 16;
+
+// The game as the loader hands it over: the listing holds it as it stands in play, so the blocks
+// the start-up moves under the chips go back to where it moves them from.
+function handover(ram) {
+  ram.copyWithin(0xC800, 0xD000, 0xD800);
+  ram.copyWithin(0xC000, 0xF800, 0xFC00);
+  ram.copyWithin(0xC400, 0xDC00, 0xE000);
+  return ram;
+}
+
+function start(D) {
+  const cv = $('pl-cv'), keep = {};
+  const play = MissionPlay.create({ M: handover(D.ram.slice()), Port: MissionPort, say, keep });
+  let target = 0, last = 0, begun = false, pad = 0;
+
+  // ---- the keys: the arrows and Space are the joystick, and every key the C64 has is held on its
+  // keyboard as well, which the game reads only for the name in the hall of fame
+  const STICK = { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 8, Space: FIRE };
+  const MATRIX = { Backspace: 0x00, Enter: 0x01, NumpadEnter: 0x01, Minus: 0x2B, Period: 0x2C, Semicolon: 0x2D, Equal: 0x35, Space: 0x3C, Escape: 0x3F };
+  '3WA4ZSE 5RD6CFTX7YG8BHUV9IJ0MKON PL  '.split('').forEach((k, i) => { if (k !== ' ') MATRIX[(k < 'A' ? 'Digit' : 'Key') + k] = 8 + i; });
+  Object.assign(MATRIX, { Digit1: 0x38, Digit2: 0x3B, KeyQ: 0x3E });
+  const held = PlayControls.hold({ clock: () => (begun ? play.frames : null), least: () => 3, change() {} });
+  const inView = () => { const r = cv.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+  addEventListener('keydown', (e) => {
+    const t = e.target && e.target.tagName;
+    if (/^(INPUT|SELECT|TEXTAREA)$/.test(t) || (/^(BUTTON|A)$/.test(t) && (e.code === 'Enter' || e.code === 'Space'))) return;
+    if (!(e.code in STICK || e.code in MATRIX) || e.metaKey || e.ctrlKey || e.altKey || !inView()) return;
+    e.preventDefault();
+    if (!begin()) held.down(e.code, e.code);
+  });
+  addEventListener('keyup', (e) => { if (held.has(e.code)) { held.up(e.code); e.preventDefault(); } });
+  addEventListener('blur', () => held.clear());
+  PlayControls.keys($('pl-keys'), { down(k) { if (!begin()) held.tap(k, k); }, up(k) { held.up(k); } });
+  function input() {
+    let bits = pad;
+    play.keys.clear();
+    for (const k of held.values()) { bits |= STICK[k] || 0; if (k in MATRIX) play.keys.add(MATRIX[k]); }
+    play.joy = 0x1F & ~bits;
+  }
+
+  // ---- the first key or click starts the game, so that the browser lets Elvin be heard
+  function begin() {
+    if (begun) return false;
+    begun = true; last = 0;
+    $('pl-start').hidden = true;
+    return true;
+  }
+  $('pl-start').addEventListener('click', begin);
+
+  // ---- the sound: each frame's SID writes to the site's model of the chip, and each spoken line
+  let host = null, soundOn = false, line = null, src = null;
+  const registers = () => { const all = []; for (let r = 0; r < 25; r++) all.push(r, play.sid[r]); return all; };
+  function speak() {
+    if (src) { try { src.stop(); } catch (e) { /* the line was over */ } src = null; }
+    if (!line || !host || !soundOn) return;
+    const past = Math.max(0, Math.floor((play.clock - line.at) / 101));                                   // the driver's timer
+    if (past < line.levels.length - 200) src = speechPlay(host.ctx, line.levels.slice(past), CLOCK / 101).src;
+  }
+  play.onSpeech = (levels) => { line = { levels, at: play.clock }; speak(); };
+  async function sound(on) {
+    soundOn = on;
+    if (on && !host) {
+      try {
+        host = await C64Sid.host({ live: true, gain: 0.5 });
+        host.push([registers()]);
+      } catch (e) { soundOn = false; $('pl-out').textContent = 'No sound: ' + e.message; }
+    }
+    if (host) { if (soundOn) host.ctx.resume(); else host.ctx.suspend(); }
+    speak();
+    return soundOn;
+  }
+
+  CRT.attach(cv, { button: document.querySelector('[data-crt]'), pixel: 2 });
+  Sound.attach(document.querySelector('[data-sound]'), sound);
+  PlayControls.attach({ screen: $('pl-screen'), canvas: cv, bar: $('pl-bar'), keys: $('pl-keys'), pad: true, onPad(bits) { pad = bits; if (bits) begin(); } });
+
+  // ---- the clock: a target one frame on for each frame shown, and the port run up to it
+  function frame(t) {
+    try {
+      if (begun) {
+        const dt = last ? Math.min(0.1, (t - last) / 1000) : 0;
+        last = t;
+        input();
+        target += dt * CLOCK;
+        play.run(target);
+        held.release();
+        const frames = play.sound.splice(0);
+        if (soundOn && host && frames.length) host.push(frames);
+        if (play.shown) C64.drawFrame(cv, play.shown, 2);
+      }
+    } catch (e) {
+      console.error(e);
+      $('pl-out').textContent = 'The port stopped: ' + e.message + '. Reloading the page starts it again.';
+      return;
+    }
+    requestAnimationFrame(frame);
+  }
+  document.addEventListener('visibilitychange', () => { last = 0; });
+  requestAnimationFrame(frame);
+  window.missionPlay = { play, held };                               // for the page's browser check
+}
+
+if (!window.C64 || !window.MissionPort || !window.MissionPlay) {
+  const p = document.createElement('p'); p.className = 'cap';
+  p.textContent = 'The game runs from the listing\'s bytes through the site\'s shared scripts; it works in the built site.';
+  $('pl-screen').replaceWith(p);
+} else C64.load('listing.json').then(start).catch((e) => { console.error(e); $('pl-out').textContent = 'The game could not start: ' + e.message; });
+// end of mission-page
+</script>

@@ -21,3 +21,9 @@ were read and left as they were.
 
 - A publisher's original disk or tape, to compare with the two copies
   studied (About, "The copies studied").
+
+The reader review of 21 December 2026 is settled: every point it raised
+was fixed on the pages (the haunting widget draws the building, the
+effects player, the streams picture, the Play pace figures in facts.md,
+the shop sprites, the PK table and the Keymaster and Gatekeeper, the song's
+length and lines, and three more rows on Discoveries' guides table).

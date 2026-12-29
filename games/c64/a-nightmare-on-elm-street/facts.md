@@ -169,4 +169,21 @@ listing is relied on.
   game's PISTOL, SHOTGUN, BULLETS, and JUMP ROPE.
 - The guide gives CTRL and S for sound; the house's key table has `$13`
   (HOME) for it (house `action_keys` `$396A`).
+- Monster damage is the kind's figure (`kind_damage` `$7430`) times
+  `damage_multipliers` `$79B9` picked by `monster_damage_index` `$741A`;
+  all eight multipliers are 1 and the index is only cleared (`init_monsters`
+  `$1764`) or restored from a save (`load_game`), so the product is the
+  figure (house `monster_damage` `$44EF`).
+- Animated floors: `animate_cells` `$37BD` takes 23 from each type's timer
+  a pass and on a borrow steps to the next frame of `anim_frames` `$74B8`,
+  adding the frame's delay from `$7578`; a floor works on the frames its
+  `anim_masks` `$7638` bit picks (bit 7 frame 0). Groups 0, 1 and 3 rewrite
+  play-set characters from ALTCH.CHA glyphs by the lists at `$1290`
+  (`copy_anim_glyphs` `$38C8`); the art keeps stand-in letters there.
+- Sound effects from tables: `gun_sounds` `$4B63` (TASER 6, PISTOL 11, ICE
+  GUN 4, SHOTGUN 10, powers 32), `strike_sounds` `$4C05` (DAGGER 22, BAT 0,
+  AXE 21, PICK 9, CHAIN SAW 8). Effects 15-19, 25-27, 30, 31 are called by
+  no instruction of the house or the street.
+- Death animation frames last seven `short_delay` `$62EC` waits, about
+  16,800 cycles each.
 

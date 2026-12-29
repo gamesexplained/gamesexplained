@@ -98,3 +98,7 @@ agreed with every byte the listing held except 86 of the game's
 variables; those were written back, so the rebuilt listing keeps every
 byte it had and adds these two. The raw snapshot is kept as
 `work/play-scene1-raw.vsf`.
+
+## Reader review, 21 December 2026
+
+A reader that wrote none of the pages (kit step 75-review, Opus 5.5) reported 11 points. Fixed: Controls no longer gives the L key a purpose that TODO.md lists as open; the protection damage is "within seconds"; Discoveries #small says none of it changes play; a tested sentence cut from Gameplay #points; the score wrap stated plainly and added to facts.md; Graphics' pixel sentence reworded. Kind 7's behaviour (pages and notes disagree), the unsourced fall-death count, the scene 5 bones and the shape names are in TODO.md.

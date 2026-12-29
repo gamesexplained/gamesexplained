@@ -138,7 +138,8 @@ globalThis.Apple2 = (function () {
     return null;
   }
   function fetched(url) {
-    return fetch(url).then(r => { if (r.ok === false) throw new Error(url + ': ' + r.status); return r.json(); });
+    return fetch(url).then(r => { if (r.ok === false) throw new Error(url + ': ' + r.status); return r.json(); })
+      .catch(e => { globalThis.loadFailed?.(); throw e; });   // the page's load-late text shows (kit/scripts/build.py, LOAD_FAILED)
   }
   const READS = typeof document !== 'undefined' && document.currentScript && /[?&]listing-reads(?:[=&]|$)/.test(location.search)
     ? new URL('listing-reads.js', document.currentScript.src).href : null;

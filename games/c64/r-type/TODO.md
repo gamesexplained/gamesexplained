@@ -9,8 +9,6 @@ Tier: Gold (Silver, then curated page by page with Euan on 10 November 2026). Wh
 - **Reference screenshot.** `reference/level-1-later.png` shows a blue
   lattice that is not in stage 1's map. Where it was taken is unknown, so
   it is not used on any page.
-- **Character colours.** The shots image on the Graphics tab is drawn in
-  greys; the colour each shot takes from colour memory was not traced.
 
 ## Loading picture and tune
 

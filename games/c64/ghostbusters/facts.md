@@ -570,7 +570,13 @@ sum share every account.
   a bytecode, low nibble the command (wait, gate + note, sub-commands,
   note, trill, loop count, pulse width, waveform, bend, end); five scripts
   (`$3DB4`/`$3DB9`). Effect 0 is the vacuum (`$8218`), 2 the forklift
-  (`$7867`), 3 started at `$867C`; effects 1 and 4 are never started. The
+  (`$7867`), 3 the trap opening (`$867C`, fire in `st1B_streams_on`); effects
+  1 and 4 are never started (the only three `LDY #n` / `JSR $3D24` sites).
+  `sfx_start` leaves `$EA83` (frequency high) and `$EA7F` (loop count) as
+  the last effect left them, so effect 4's trill starts from whatever
+  pitch came before. The Music page's port (`reference/gb-sfx.js`) matches
+  the game's code write for write on all five (37, 17, 65, 65, and 121
+  frames; `test_sfx.js`, 21 December 2026). The
   typewriter clicks voice 3 directly (`$72BD`).
 - **Speech** (`speech_call` `$F080` → `$F42E`; A = phrase, `$FF` status,
   `$FE` stop): 4-bit samples written to `$D418` by the NMI (Timing).
@@ -613,6 +619,18 @@ sum share every account.
 - `POKE 22014,9` (`$55FE`, "unlimited lives" in cheat lists) lands in the
   screen at `$5400`, which the start-up clears; nothing reads it (agent 2,
   seven states for 900 frames each).
+
+## The Play tab's pace
+
+Each pass of the port is charged the median time of the original's passes
+in the same game state (Play, "Speed"). Over five sessions from the same
+saved moment with the same input, frames on the original against the
+page: walking the map 4,035 / 4,035 passes 4,035; the shop then the map
+2,880 / 2,880 (2,875 passes); a drive, building, and bust 709 / 709 (700
+passes); GHQ's restock and the men walking out 1,409 / 1,400 (1,400
+passes); Zuul's street 356 / 358 (353 passes). The two differences are
+under 1 %. Which passes in GHQ ran long on the original is not
+established: the medians hide it by design.
 
 ## Live tests
 
@@ -674,6 +692,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 ### music.html
 
 - The lyric window follows the game's cue table (`$68F0`) and the ball's script (`$92BC`): each line and landing is at the frame the game shows it, measured in the simulator.
+- The sing-along has 52 lines of lyrics (the page's lyric table, one entry per cue in `$68F0`). The title tune, played by the page's port of the driver until every voice reaches its `$FF` (21 December 2026), lasts 12,209 frames with the PAL tick (about 4 min 4 s at 50 Hz) and 13,953 frames on NTSC (3 min 53 s at 60 Hz).
 - The port writes the same 311,368 values to the volume register, at the same interrupts, as the game does in the simulator.
 
 ### play.html

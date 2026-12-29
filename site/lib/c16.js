@@ -222,7 +222,8 @@ globalThis.C16 = (function () {
     return null;
   }
   function fetched(url) {
-    return fetch(url).then(r => { if (r.ok === false) throw new Error(url + ': ' + r.status); return r.json(); });
+    return fetch(url).then(r => { if (r.ok === false) throw new Error(url + ': ' + r.status); return r.json(); })
+      .catch(e => { globalThis.loadFailed?.(); throw e; });   // the page's load-late text shows (kit/scripts/build.py, LOAD_FAILED)
   }
   // A page of a withheld game opened with ?listing-reads in its address gets the whole listing
   // behind its pieces, with what it reads checked against them (listing-reads.js).
