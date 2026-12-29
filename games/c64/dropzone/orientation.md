@@ -63,7 +63,9 @@ passed, none failed** (28 December 2026), so no workarounds from
   The KERNAL's RAM vectors at `$0314`–`$0319` read `$00` — the KERNAL is
   banked out and unused. `$12D6` is itself a trampoline (`JMP ($A918)`,
   `JMP ($A91B)`), so the real handlers sit behind vectors in RAM under the
-  BASIC ROM, around `$A91E`–`$A9EA`.
+  BASIC ROM. The central table at `$A91E`–`$A9F6` has 72 three-byte JMP
+  entries and one zero slot at `$A9E1`–`$A9E3`; seven zero tail bytes follow
+  at `$A9F9`–`$A9FF`.
 - **Where the code sits at play** (executed-address coverage of about ten
   seconds of wave-1 play, `work/coverage-play.json`): `$0874`–`$4268` in
   low RAM, and `$9520`–`$A133` plus `$A91E`–`$A9EA` under the BASIC ROM
@@ -75,9 +77,9 @@ passed, none failed** (28 December 2026), so no workarounds from
   the depacked program in its original layout; by play the code bytes
   differ at almost every address (6 % identical at the same addresses) —
   the startup copies routines and data to their final homes (a 156-byte
-  second-stage routine from `$A6A2` to `$0333`, among others). Code that
-  exists only at the hand-over is therefore possible; `listing.py` names
-  data copied after the hand-over with both addresses.
+  second-stage routine from `$A6A3`–`$A73E` to `$0334`–`$03CF`, among
+  others). Code that exists only at the hand-over is therefore possible;
+  `listing.py` names data copied after the hand-over with both addresses.
 - **Reloaded per level:** no. `media.json` lists the whole disk: one file
   and no sectors in use that no file holds, so there is nothing else to
   load — the game is one load, one part, and runs from the depacked image.
@@ -95,8 +97,10 @@ bytes to get it out of the way, then RLE-depacks it — token `$19` means
 from `$08F6` upward and writing the depacked image to `$0801` upward, then
 sets `$01` = `$37`, clears the interrupt mask and jumps to `$0815`. A
 trampoline there sets `$01` = `$36` and jumps to `$A682`, where the startup
-copies a 156-byte second-stage routine from `$A6A2` to `$0333` and runs it;
-that stage rearranges the depacked image into the game's final layout
+copies a 156-byte second-stage routine from `$A6A3`–`$A73E` to
+`$0334`–`$03CF`. VICE verified all 156 copied bytes, but the destination
+did not execute in the traced play, so which state runs it remains open.
+The startup rearranges the depacked image into the game's final layout
 (code under the BASIC ROM area, hardware vectors installed at
 `$FFFA`–`$FFFF` with `$01` = `$35`) and reaches the title screen. The
 depacked header at `$0801` carries a new BASIC stub (line 2010

@@ -20,7 +20,7 @@ The contributor approved looking the game up online for this run.
 
 | Feature | Status | Where |
 |---|---|---|
-| Setting: year 2085, moon base on Io mining Ionian crystals for the Tacheon drive; aliens from Jupiter attack | open | the contributor-supplied manual and the wiki describe 2085, Io, the Tacheon drive and aliens from Jupiter; the $39DE-$3D00 string sweep found no mission-briefing text |
+| Setting: year 2085, moon base on Io mining Ionian crystals for the Tacheon drive; aliens from Jupiter attack | open | the contributor-supplied manual and the wiki describe 2085, Io, the Tacheon drive and aliens from Jupiter; the $39CC-$3C2E string sweep found no mission-briefing text |
 | Player: jetpack hero with pulse laser, can carry one extra man, cloak makes him invisible and indestructible for a time | open | |
 | Start game from the title or Hall of Fame with joystick fire | live (title) / open (Hall of Fame) | fire on joystick port 2 starts play from the title (work/boot5.py); starting from the Hall of Fame has not been exercised |
 | Joystick up/down: vertical thrust; gravity pulls the hero down; no thrust ends on the surface | live | 30-frame tests from work/play-round1.vsf (reference/controls-30-frames.png): up rises to the top of the screen, down sits on the surface, no input falls to the surface |
@@ -50,11 +50,11 @@ The contributor approved looking the game up online for this run.
 | Start: 8 men to rescue, 15 s cloak, 3 strata bombs, 3 lives | open | panel shows lives and bombs icons; counts not yet read from memory |
 | Saving and landing all 8 men ends android attacks for that wave; with fewer saved, an android invades the moon base now and then | open | |
 | Losing a life while carrying a man replaces him on the surface | open | |
-| Hall of Fame: top eight, 3-letter initials entry with a colour sequence, 60 s to enter; RESET restarts without erasing it | open | string sweep found `YOU HAVE QUALIFIED FOR ENTRY INTO THE DROPZONE HALL OF FAME` and `YOUR RANK IS` stored at $39DE-$3D00; whether this 2010 crack saves the list to disk (the "Remember" version does, the original does not) is unknown |
-| Mission ranks, from no rank under 10,000 points to Megastar at 1,000,000 | open | string sweep found the rank list at $39DE-$3D00: NOT LISTED / PRACTICE RECOMMENDED, DEXTRAL DODGER, TREKIE, MOON CADET, PLANETSMAN, ACE, PLANET MARSHAL, PLANET LORD, STAR WARRIOR, SOLAR PRODIGY, MISSION COMPLETED / YOU ARE A MEGASTAR; the point threshold per rank is open |
-| Wave-end and event messages: `COMPLETED`, `BONUS`, `NO BONUS AWARDED`, `TRAILER INVASION`, `GAME OVER` | open | stored at $39DE-$3D00 (string sweep); when each appears is open |
+| Hall of Fame: top eight, 3-letter initials entry with a colour sequence, 60 s to enter; RESET restarts without erasing it | open (entry/save/reset) / traced (table and drawing) | string sweep found `YOU HAVE QUALIFIED FOR ENTRY INTO THE DROPZONE HALL OF FAME` and `YOUR RANK IS` in the `$39CC-$3C2E` message data. `init_hall_of_fame_defaults` writes nine entries, `sort_hof_entries` sorts nine, and `sort_and_draw_hof_entries` draws eight; whether this 2010 crack saves the list to disk (the "Remember" version does, the original does not) is unknown |
+| Mission ranks, from no rank under 10,000 points to Megastar at 1,000,000 | open | string sweep found the rank list at $39CC-$3C2E: NOT LISTED / PRACTICE RECOMMENDED, DEXTRAL DODGER, TREKIE, MOON CADET, PLANETSMAN, ACE, PLANET MARSHAL, PLANET LORD, STAR WARRIOR, SOLAR PRODIGY, MISSION COMPLETED / YOU ARE A MEGASTAR; the point threshold per rank is open |
+| Wave-end and event messages: `COMPLETED`, `BONUS`, `NO BONUS AWARDED`, `TRAILER INVASION`, `GAME OVER` | open | stored at $39CC-$3C2E (string sweep); when each appears is open |
 | Scoring (manual): men 100-500 rescued / 100-500 surviving / 0 destroyed; Android 50 descending, 50 chasing, 500 falling from a destroyed Planter; Planter 250; Nemesite 150; Anti-Matter 150; Blunder Storm 250; Spore 750; Trailer 250; Nmeye 100; loss of life 10 | differs (observed Planter/Nemesite) / live (Android 50, those two observed awards, life loss) / traced (remaining table) | `add_score_award` at `$38E9` via `$A91E` and the `$3968` table are traced. Live logs `work/score-events-run1.jsonl` through `score-events-run3.jsonl`: Android glyph `$5D` paid 50 (220→270); Planter glyph `$2C` paid 150 (0→150); Nemesite glyph `$96` paid 100+150=250 (160→260→410). The observed awards therefore agree with the title screen's Planter 150/Nemesite 250 and differ from the manual. State 3 award code 8 **adds** 10 on life loss while `$B8B4` steps 2→1→0. Exact glyph comparisons and transitions are in `facts.md`, "Score awards"; remaining codes and the men-award paths are not assigned |
-| No music, sound effects only (wiki) | open | SID writes to be checked in the sweep |
+| No music, sound effects only (wiki) | open | `select_sound_voice` at `$411A` and its fall-through path through `$4241` were traced, together with the sound-copy sources and selector bounds at `$B89A`/`$B8A4` (`work/sound-bounds-result.json`, `work/sound-copy-trace-result.json`). On 29 December 2026, no stored tune had been identified and not every effect had been recorded; the wiki's no-music claim remains open |
 | Collision detection imprecise; many elements are bitmap graphics rather than sprites (wiki) | open | the hero is drawn as a small bitmap figure in our screenshots, consistent |
 | Crack differences: this image's title reads "SUPPLIED BY 2010" where the original title screen carries a different line; what else the crack changed is unknown | open | reference/title.png vs reference/title-c64-wiki-frame0.png |
 
@@ -67,6 +67,24 @@ Found in the code, not in the manual.
 - `$40` keeps incrementing during an F1 pause. Joystick fire alone does not
   resume play, although joystick left and the tested keys do
   (`work/resume_probe.py`).
+- The Hall of Fame sorts nine entries but draws eight; the first is shown
+  with hardware sprites, so counting only character-matrix rows misses it.
+- The default HoF initials read ADM. The contributor identified them as
+  Archer D. MacLean's; [Wikipedia's Archer Maclean article](https://en.wikipedia.org/wiki/Archer_Maclean),
+  read 29 December 2026, gives the full name Archer Donald Maclean. This
+  corroborates the initials, but who entered the defaults is unknown.
+- Sprite X positions use two-pixel units and an `$FF` out-of-range sentinel.
+  `$B914` is shared by sprite MSBs, title timing, bar arithmetic and a
+  sprite-bitmap mask at different times (`facts.md`, "Sprite and panel
+  probes").
+- The panel's bottom three rows use 26 codes in +3 steps. An exhaustive
+  256-input probe reproduced 84 writes per input (21,504 total) with zero
+  mismatches; the 25 title/play-different font bytes still have no known
+  writer.
+- The depacker trace wrote all 4,096 bytes of `$5000-$5FFF`; the resulting
+  page matches title/HoF exactly and play except two later-written bytes.
+  Several other copied stretches have exact source matches but no proven
+  consumer, and remain explicitly unknown rather than being called graphics.
 
 ## Open questions
 
@@ -76,3 +94,9 @@ Found in the code, not in the manual.
 - Do keys other than the tested A, SPACE and F1 also resume from pause, as the manual says?
 - Do all keys other than SPACE and F1 toggle the cloak, and does it make the hero indestructible as the manual says?
 - Which tune, if any, plays on the title screen, and what does the help whistle sound like? (The contributor may know.)
+- What does the separate `$8E50` caller of `copy_hof_charset` copy, and over what bounds? The measured 31-call pattern belongs to `$828B` only.
+- Which state executes the 156-byte second-stage copy at `$0334` (the full range is recorded in TODO/facts), and what consumes the copied data at `$A7F0-$A890` and `$A899-$A909` whose use is still unknown?
+- What does the code test on every route into the ending, and is there a cheapest-way shortcut? No route enumeration or shortcut probe has been made.
+- What happens when left+right or up+down are held simultaneously? Existing probes tested one direction at a time, so both outcomes are unknown.
+- What writes the 25 title/play-different panel-font bytes from `$B5C9` through `$B7C2`? Direct searches found none, but an indirect writer remains possible.
+- Besides the specific questions above, these documented claims remain unverified and are grouped here rather than promoted to individual page sections: carrying one extra man; mission and landing rules; starting from the Hall of Fame, backwards fire, entry colour sequence, the 60-second entry and RESET behaviour; other cloak keys, invulnerability and its warning; strata victims and released trailers; men walking, the help whistle and attack arrow; Planter/Nemesite, spore/trailer, Blunder Storm, Nmeye, Anti-Matter and volcano behaviour; alien bombs and the matching-velocity contradiction; the scanner and remaining panel rules; wave-end, consignment, bonus and start-count details; carried-man replacement after life loss; and collision imprecision/bitmap construction.
