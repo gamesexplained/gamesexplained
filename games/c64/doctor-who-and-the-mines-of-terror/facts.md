@@ -293,7 +293,8 @@ picture by a frame capture (*live*: `frame.py compare`, 104,448 of
   the Doctor's middle in its block column leaves in it, until he crosses x
   `$0800` and it is removed (`$BADD`). `doctor_walk_targets` has a place to
   stand for it, (`$0373`, `$0120`). It is the only exit below y `$0300`, so
-  the zeroed countdown can only apply there.
+  the zeroed countdown can only apply there. Both are written for this exit
+  alone, so it was planned; the BBC Micro box's papers do not mention it.
 - **Saving** (`$94FF`): F1 cassette, F3 disc, F5 back. It copies zero page,
   the object tables and the status rows into `$7800`-`$7D7F`, sets `$7800`
   to `$FF` and saves that block as "DRWHO"; the start-up restores it when
