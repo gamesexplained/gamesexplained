@@ -489,42 +489,51 @@
       if(document.readyState==='complete') start(); else addEventListener('load',start);
     }
   })();
-  // A picture wider than the page, in a box that scrolls sideways: a level's map. A phone or a Mac
-  // shows no scroll bar until the reader scrolls, so the box gets a shade and an arrow button at each
-  // edge with more to see; a click on the arrow moves the picture most of a box width. On a Levels tab
-  // (levels.html) every box that scrolls sideways and holds a picture gets them, unless it holds a table
-  // or carries data-own-scroll (a slider or a drag of its own moves it); on any other page, a box with
-  // the class hscroll. Boxes a page makes later, and boxes a narrow window makes scroll, are found too.
+  // A picture wider or taller than the box it scrolls in: a level's map. A phone or a Mac shows no
+  // scroll bar until the reader scrolls, so the box gets a shade and an arrow button at each edge with
+  // more to see; a click on the arrow moves the picture most of a box. Every box that scrolls up and
+  // down and holds a picture gets them, on any page; one that scrolls only sideways gets them on a
+  // Levels tab (levels.html), or with the class hscroll. A box that holds a table, or carries
+  // data-own-scroll (a slider or a drag of its own moves it), gets none. Boxes a page makes later, and
+  // boxes a narrow window makes scroll, are found too.
   (function(){
     var smooth=still?'auto':'smooth', levels=/\/levels(\.html)?$/.test(location.pathname), main=document.querySelector('main')||document.body;
+    var sides={ l:['Scroll left','m15 5-7 7 7 7',-1,0], r:['Scroll right','m9 5 7 7-7 7',1,0],
+      u:['Scroll up','m5 15 7-7 7 7',0,-1], d:['Scroll down','m5 9 7 7 7-7',0,1] };
     function arrow(side){
-      var b=document.createElement('button'); b.type='button'; b.className='hs-btn '+side; b.dataset.ownLook='';
-      b.setAttribute('aria-label',side==='l'?'Scroll left':'Scroll right'); b.tabIndex=-1;   /* the box itself takes the arrow keys */
-      b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="'+(side==='l'?'m15 5-7 7 7 7':'m9 5 7 7-7 7')+'" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      var b=document.createElement('button'); b.type='button'; b.className='hs-btn hs-'+side; b.dataset.ownLook='';
+      b.setAttribute('aria-label',sides[side][0]); b.tabIndex=-1;   /* the box itself takes the arrow keys */
+      b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="'+sides[side][1]+'" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       return b;
     }
     function sideways(el){ return /auto|scroll/.test(getComputedStyle(el).overflowX); }
+    function upright(el){ return /auto|scroll/.test(getComputedStyle(el).overflowY); }
+    // a sliver below the edge (a scroll bar's own height, a border) is not worth an arrow
+    function tall(el){ return el.scrollHeight-el.clientHeight>el.clientHeight*0.05+2&&upright(el); }
     function wire(box){
       if(box.hasAttribute('data-hs')) return; box.setAttribute('data-hs','');
       var wrap=document.createElement('div'), sx=box.scrollLeft, sy=box.scrollTop; wrap.className='hs-wrap';
       box.parentNode.insertBefore(wrap,box); wrap.appendChild(box);
       box.scrollLeft=sx; box.scrollTop=sy;   /* a box moved in the page forgets where it was scrolled to */
       var fades={};
-      ['l','r'].forEach(function(s){
-        var f=document.createElement('div'); f.className='hs-fade '+s; f.setAttribute('aria-hidden','true');
+      Object.keys(sides).forEach(function(s){
+        var f=document.createElement('div'); f.className='hs-fade hs-'+s; f.setAttribute('aria-hidden','true');
         var b=arrow(s); wrap.insertBefore(f,box); wrap.insertBefore(b,box); fades[s]=f;   /* the box stays last, for a rule on what follows a plate */
-        b.addEventListener('click',function(){ box.scrollBy({left:(s==='l'?-1:1)*Math.max(80,box.clientWidth*0.8),behavior:smooth}); });
+        b.addEventListener('click',function(){ box.scrollBy({left:sides[s][2]*Math.max(80,box.clientWidth*0.8),top:sides[s][3]*Math.max(80,box.clientHeight*0.8),behavior:smooth}); });
       });
       var own=box.hasAttribute('tabindex'), busy=false;
       function mark(){
         busy=false;
-        var max=sideways(box)?box.scrollWidth-box.clientWidth:0, x=box.scrollLeft, r=getComputedStyle(box).borderRadius;
+        var max=sideways(box)?box.scrollWidth-box.clientWidth:0, x=box.scrollLeft, r=getComputedStyle(box).borderRadius,
+          maxY=tall(box)?box.scrollHeight-box.clientHeight:0, y=box.scrollTop;
         wrap.classList.toggle('more-l',max>2&&x>2);
         wrap.classList.toggle('more-r',max>2&&x<max-2);
-        if(!own){ if(max>2) box.tabIndex=0; else box.removeAttribute('tabindex'); }   /* the arrow keys move it */
+        wrap.classList.toggle('more-u',maxY>2&&y>2);
+        wrap.classList.toggle('more-d',maxY>2&&y<maxY-2);
+        if(!own){ if(max>2||maxY>2) box.tabIndex=0; else box.removeAttribute('tabindex'); }   /* the arrow keys move it */
         wrap.style.setProperty('--hs-top',box.offsetTop+'px');
         wrap.style.setProperty('--hs-h',box.offsetHeight+'px');
-        fades.l.style.borderRadius=r; fades.r.style.borderRadius=r;
+        for(var k in fades) fades[k].style.borderRadius=r;
       }
       box.addEventListener('scroll',function(){ if(!busy){ busy=true; requestAnimationFrame(mark); } },{passive:true});
       if(window.ResizeObserver){
@@ -533,21 +542,22 @@
       }
       addEventListener('resize',mark); mark();
     }
-    function found(pic){   // the nearest box around a picture that scrolls sideways, if it may have arrows
+    function found(pic){   // the nearest box that scrolls around a picture, if it may have arrows
       for(var p=pic.parentElement;p&&p!==main;p=p.parentElement){
         if(p.hasAttribute('data-hs')||p.classList.contains('hs-wrap')) return null;
-        if(sideways(p)) return p.closest('[data-own-scroll],table')||p.querySelector('table')?null:p;
+        if(levels&&sideways(p)||tall(p)) return p.closest('[data-own-scroll],table')||p.querySelector('table')?null:p;
+        if(late&&upright(p)) late.observe(pic);   /* it may yet grow past its box */
       }
       return null;
     }
     // A box is wired as soon as it is found, before a page glides it to a starting place, since a box
     // moved in the page forgets a glide it was making; one found while it moves waits until it stops.
+    var late=window.ResizeObserver&&new ResizeObserver(function(es){ es.forEach(function(e){ seen.delete(e.target); }); again(); });
     var seen=new WeakSet(), soon=0, moved=new WeakMap();
     var again=function(){ if(!soon) soon=setTimeout(function(){ soon=0; scan(); },250); };
     document.addEventListener('scroll',function(e){ if(e.target!==document) moved.set(e.target,Date.now()); },{capture:true,passive:true});
     function scan(){
       [].forEach.call(document.querySelectorAll('.hscroll:not([data-hs])'),wire);
-      if(!levels) return;
       [].forEach.call(main.querySelectorAll('canvas,img,svg:not(svg svg):not(button svg)'),function(pic){
         if(seen.has(pic)) return;
         var b=found(pic); if(!b){ seen.add(pic); return; }

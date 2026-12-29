@@ -112,14 +112,25 @@ sup.fn + sup.fn::before{content:","}
   </div>
 </section>
 
+<section id="bearer">
+  <p class="fig">03 · The torch bearer</p>
+  <h2 class="t">Four sprites to a runner, four to a flame</h2>
+  <p>The opening ceremony builds its torch bearer from three sprites that move together: a black one under the others, the light red one a line lower, and the blue one ten lines lower (<a href="source-opening.html#773B"><code>place_runner</code></a>). Every four frames <a href="source-opening.html#76D7"><code>runner_frame</code></a> takes the next three pointers from <a href="source-opening.html#7D55"><code>runner_frames</code></a>, counting down through the fourteen, and a fourth sprite, the white torch, rides up and down with the stride by <a href="source-opening.html#7D8D"><code>torch_y</code></a>. The flame in the cauldron is four multicolour sprites in a square, in orange and yellow, and it changes frame every eight frames from <a href="source-opening.html#7D9B"><code>flame_frames</code></a>, while <a href="source-opening.html#7757"><code>flame</code></a> writes random bytes into one of its sprites so that it flickers.</p>
+  <div class="plate">
+    <div class="ft-scroll" style="background:#4a4a4a;border-radius:6px;padding:8px"><canvas id="bearerCanvas" width="800" height="200" role="img" aria-label="The torch bearer's fourteen running frames and the flame's four frames, each put together from its sprites in the game's colours"></canvas></div>
+    <p class="ft-controls" style="grid-template-columns:repeat(2,auto);justify-content:start"><button type="button" id="bearerPlay" aria-pressed="false">Play</button></p>
+    <p class="cap" id="bearerCap">The fourteen running frames in the order the bearer shows them, then the flame's four frames. Play runs them at the game's pace: a running frame every four frames, a flame frame every eight.</p>
+  </div>
+</section>
+
 <section id="screens">
-  <p class="fig">03 · How the screens are built</p>
+  <p class="fig">04 · How the screens are built</p>
   <h2 class="t">Bitmaps, character screens, and splits</h2>
   <p>Each part sets its own video bank and its own raster interrupts. The ceremonies and the title are multicolour bitmaps. The events draw their scenery in character sets and scroll it: Rowing and Cycling split the screen into two lanes, each scrolled for its own competitor, and Cycling needs eleven interrupts a frame and two screens drawn in turn to do it. The swimming events scroll a double-buffered bitmap and share their eight sprites between the two swimmers above and below line <code>$BD</code>. Where two competitors share the screen, the other one is drawn again with the same sprites lower down, in another colour, at the distance between them.</p>
 </section>
 
 <section id="title">
-  <p class="fig">04 · The title picture</p>
+  <p class="fig">05 · The title picture</p>
   <h2 class="t">The picture shown while the menu loads</h2>
   <div class="plate"><canvas id="titleCanvas" width="320" height="200" class="ft-px" style="max-width:640px" aria-label="The title picture"></canvas>
     <p class="cap">The title picture, a multicolour bitmap at <a href="source-title.html#4000"><code>$4000</code></a> with its colours at <code>$6000</code> and <code>$6400</code>, shown for about 25 seconds while the menu loads, or until a joystick moves. Its other version is on the <a href="discoveries.html#bummer">Discoveries</a> tab.</p></div>
@@ -169,7 +180,8 @@ const SHEETS = [
     more: { ranges: [[0x9000, 0xAA40, 'legs and arm']], group: 3, slots: [1, 9, 11] },
     cap: 'Javelin: the thrower\'s head and body, two sprites a frame, then his legs and throwing arm, three sprites to each of 44 frames, which show_frame copies into place.' },
   { id: 'fencing', name: 'Fencing', part: 'fencing', ranges: [[0x8000, 0xB000, 'poses']], group: 4, slots: [1, 1, 1, 1], mcBits: 0, mc0: 0, mc1: 0, xe: 0xFF,
-    cap: 'Fencing: the poses, four sprites a page, doubled in width; the left fencer\'s on odd pages, the right\'s on even. Drawn here all in white; the game gives the pieces white, black, and the blades\' green or brown.' },
+    pageSlots: [[9, 0, 1, 0], [5, 0, 1, 0]],
+    cap: 'Fencing: the poses, four sprites a page, doubled in width; the left fencer\'s on odd pages, the right\'s on even. Each piece is in the colour left_sprites ($1C41) and right_sprites ($1C99) give the sprite draw_poses ($2303) copies it into: the first the blade, green on the left and brown on the right, the third the white body, and the second and fourth black.' },
   { id: 'kayak', name: 'Kayaking', part: 'kayaking', ranges: [[0x5000, 0x5800, 'hull']], group: 2, slots: [9, 9], mcBits: 0, mc0: 4, mc1: 0,
     more: { ranges: [[0x5800, 0x5A00, 'paddle']], group: 1, slots: [0] },
     cap: 'Kayaking: the hull, two sprites for each of 16 headings, and the paddle in eight positions.' },
@@ -177,7 +189,7 @@ const SHEETS = [
     cap: 'Swimming: the swimmers\' shapes $08 to $2F, in their skin colour, and the clock\'s colon, point and digits.' },
   { id: 'opening', name: 'Opening', part: 'opening', ranges: [[0x6800, 0x7000, 'bearer and doves'], [0x7000, 0x7400, 'flame'], [0x7400, 0x7600, 'more']], group: 1, slots: [1], mcBits: 0, mc0: 8, mc1: 7,
     flame: [0x7000, 0x7400],
-    cap: 'The opening ceremony: the torch bearer, the doves, and the flame, multicolour in orange and yellow. The bearer\'s pieces are drawn here in white; the ceremony colours each by the sprite that shows it.' },
+    cap: 'The opening ceremony: the torch bearer, the doves, and the flame, multicolour in orange and yellow. The bearer\'s pieces are drawn here in white; the ceremony colours each by the sprite that shows it, as the torch bearer below shows them.' },
   { id: 'closing', name: 'Closing', part: 'closing', ranges: [[0x6C00, 0x7C00, 'fireworks'], [0x8000, 0x9400, 'flame'], [0x9400, 0xA200, 'frames'], [0xA200, 0xC800, 'the flyer'], [0xC800, 0xD000, 'the blimp']], group: 1, style63: true,
     mcBy: [[0x6C00, 8, 7], [0x8000, 8, 7], [0x9400, 2, 1], [0xC800, 15, 12]],
     cap: 'The closing ceremony: each frame\'s last byte gives its multicolour, its width and its colour (sprite_style, $1A86).' },
@@ -253,7 +265,7 @@ const SHEETS = [
             let col, mc, mc0 = sh.mc0, mc1 = sh.mc1, xe = sh.xe >> k & 1;
             if (sh.style63) { const st = d[63]; col = st & 15; mc = st >> 7; xe = st >> 6 & 1;
               for (const [from, m0, m1] of sh.mcBy) if (at >= from) { mc0 = m0; mc1 = m1; } }
-            else { col = pt.slots[k]; mc = sh.mcBits >> k & 1; if (sh.flame && at >= sh.flame[0] && at < sh.flame[1]) mc = 1; }
+            else { col = sh.pageSlots && pt === parts[0] ? sh.pageSlots[g >> 8 & 1][k] : pt.slots[k]; mc = sh.mcBits >> k & 1; if (sh.flame && at >= sh.flame[0] && at < sh.flame[1]) mc = 1; }
             grp.push({ d, col, mc, mc0, mc1, xe });
           }
           if (grp.some(Boolean)) row.items.push(grp);
@@ -293,4 +305,57 @@ const SHEETS = [
   });
 })();
 </script>
+<script>
+/* sg2-bearer */
+// The torch bearer as the opening ceremony puts him together. Bank $4000: pointer p is at $4000 + 64p.
+// place_runner ($773B): sprites 0, 1, and 2 share x; sprite 2 (black, $7E0C) at y, sprite 0 (light red,
+// $0A) at y + 1, sprite 1 (blue, $06) at y + 10; sprite 3, the torch, white, at y + torch_y ($7D8D), its
+// pointer the $C2 that stadium_setup stores at $79DB (the operand at $79DC).
+// runner_frame ($76D7) counts run_frame down from 13, a step every four frames. The flame: sprites 4 to 7
+// at ($26,$8D) ($3E,$8D) ($26,$78) ($3E,$78), multicolour with $D025 orange (8) and $D026 yellow (7),
+// their own colour white, pointers from flame_frames ($7D9B), a frame every eight.
+function sg2BearerFrame(ram, f) {
+  const at = 0x7D55 + 3 * f, ty = ram[0x7D8D + f];
+  return [[ram[0x79DC], 1, ty, 0], [ram[at + 2], 0, 0, 0], [ram[at + 1], 6, 10, 0], [ram[at], 10, 1, 0]];
+}
+function sg2FlameFrame(ram, f) {
+  const at = 0x7D9B + 4 * f, xy = [[0x26, 0x8D], [0x3E, 0x8D], [0x26, 0x78], [0x3E, 0x78]];
+  return [3, 2, 1, 0].map(k => [ram[at + k], 1, xy[k][1] - 0x78, xy[k][0] - 0x26, true]);
+}
+// end of sg2FlameFrame
+(function () {
+  const cv = document.getElementById('bearerCanvas');
+  if (!cv || typeof C64 === 'undefined') return;
+  C64.load('parts/opening/listing.json').then(L => {
+    const ram = L.ram, Z = 3, ctx = cv.getContext('2d'), pal = C64.PAL;
+    const put = (parts, x0, y0) => { for (const [p, col, dy, dx, mc] of parts) {
+      const d = ram.subarray(0x4000 + 64 * p, 0x4000 + 64 * p + 63);
+      if (mc) C64.drawSpriteMC(ctx, d, (x0 + (dx || 0)) * Z, (y0 + dy) * Z, Z, pal[col], pal[8], pal[7]);
+      else C64.drawSprite(ctx, d, (x0 + (dx || 0)) * Z, (y0 + dy) * Z, Z, pal[col]);
+    } };
+    const runOrder = []; for (let f = 13; f >= 0; f--) runOrder.push(f);
+    let t = 0, timer = 0;
+    function still() {
+      cv.width = 7 * 30 * Z; cv.height = (2 * 36 + 50) * Z; cv.style.width = (cv.width / 1.5) + 'px';
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      runOrder.forEach((f, i) => put(sg2BearerFrame(ram, f), (i % 7) * 30 + 3, Math.floor(i / 7) * 36 + 2));
+      for (let f = 0; f < 4; f++) put(sg2FlameFrame(ram, f), f * 52 + 2, 2 * 36 + 2);
+    }
+    function frame() {
+      cv.width = 120 * Z; cv.height = 50 * Z; cv.style.width = (cv.width / 1.5) + 'px';
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      put(sg2BearerFrame(ram, runOrder[Math.floor(t / 4) % 14]), 10, 10);
+      put(sg2FlameFrame(ram, Math.floor(t / 8) % 4), 60, 2);
+      t++;
+    }
+    const btn = document.getElementById('bearerPlay');
+    btn.addEventListener('click', () => {
+      if (timer) { clearInterval(timer); timer = 0; btn.setAttribute('aria-pressed', 'false'); btn.textContent = 'Play'; still(); return; }
+      t = 0; timer = setInterval(frame, 20); btn.setAttribute('aria-pressed', 'true'); btn.textContent = 'Stop';
+    });
+    still();
+  });
+})();
+</script>
+
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>

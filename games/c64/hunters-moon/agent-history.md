@@ -109,3 +109,69 @@ his Atari ST (the 64's text screen still holds an assembler's report for $0500).
 Walker's guide on the bonus round was checked against `bonus_timer` and the code
 at `$3894`: a round survived to the end of its time counts as won and gives the
 craft.
+
+## The Play tab (24 December 2026)
+
+chunkypixel asked for a Play tab. No disk image was at hand and none was
+needed: the listing's memory, started at `$190C` on the kit's C64, goes
+through the title, play, starmaps, bonus rounds and the ending. The port was
+written from the listing before anything ran beside the game.
+
+**The shape of the program.** The interrupt flies the ship, moves the shots
+and swaps the screens, while the main loop builds the world and polls flags,
+10 to 17 times a frame once its work is done. The two share some fifty bytes,
+listed in `port/src/core.js` (`IRQ_BYTES`), found by recording which bytes the
+interrupt writes and the main program reads. Nearly every stretch draws a
+random number too. The lockstep copies the machine to look ahead at each, so
+260 frames took 21 seconds; run on to its next stop in place, it takes 2, with
+the same 171,712 comparisons. That needs every turn of a waiting loop to be a
+checkpoint.
+
+**What the lockstep found in the port:** fire held at the start gives speed 2,
+and the port had it the other way round; the ending's screen has five sets of
+stars; a brick at column 0 writes to the chips' addresses, where nothing is
+stored; and the ending leaves by the cold start from inside its interrupt, so
+the first checkpoint had to come an instruction after the stack reset.
+
+**A difference that was the game's.** On a bonus round, workers past the
+eighth moved. The port was right by the comments and the game was not: the
+register its loop counts in is changed by the routine that draws the workers
+left (`facts.md`, "Bugs").
+
+**The panel cut short.** With every byte the same at every checkpoint, the
+lower panel showed two of its eight sprites. The interrupt sets them at line
+240 for line 247, and the page charged its handler some 30 cycles too many.
+The handlers that place sprites now count their own cycles.
+
+**The listing.** 15 comments were wrong and corrected: `$1AF9`, `$2055`,
+`$20AF`, `$243D`, `$285B`, `$802E`, `$957F`, `$2F86`, `$2DE3`, `$313C`, `$3C3F`,
+`$3C61`, `$3F3F`, `$8769` and `$8EBD`. Six more were completed: `$2B9D`,
+`$35B6`, `$3ED7`, `$305A`, `$2C43` and `$08FA`. How it works said
+that a brick crumbles over five frames; it is six steps.
+
+## The pages again (26 December 2026)
+
+chunkypixel asked for every page but the Overview and the Play tab to be
+brought up to the guidance on demonstrations. `mechanics.html` became
+`how-it-works.html`.
+
+**One engine for all of them.** The Play tab's port runs without its clock in
+`port/page/lab.js`: the interrupt's routine four times a frame, then the main
+loop's routines once each. It draws the whole world, or any part of it, where
+the game shows 40 by 25 characters. The first whole-world pictures of all 128
+levels, side by side, showed what the listing had not: the heart of level 75,
+and sparkling gaps in the unbreakable walls of levels 30 and 86.
+
+**An error on the published pages.** The Levels and Graphics tabs drew the
+third colour the wrong way round, purple on ordinary levels and white on
+darkcell ones. The listing's comment was right. A frame of level 1 on How it
+works had shown the white all along; the level's picture beside it gave the
+difference away.
+
+**Darkcells** had been taken for a colour scheme. The characters they are laid
+with are blank in the listing, and stay blank while a level runs.
+
+**Wrong at first.** Level 128's third worker was going to be a secret about a
+spoilt level; run with `$F8` and with 0 it flies the same path. The starmap's
+fire did nothing in the first version, because the game reads it only while
+the stick is held.

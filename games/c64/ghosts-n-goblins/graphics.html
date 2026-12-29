@@ -55,6 +55,10 @@ sup.fn + sup.fn::before{content:","}
 kbd{font:500 12px/1 var(--fm);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:2px 5px;background:var(--surface-2);color:var(--ink);white-space:nowrap}
 .nm-compass{max-width:520px;table-layout:fixed}
 .nm-compass td{text-align:center;padding:10px 6px;border:1px solid var(--line-soft)}
+.gg-anim{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:12px 0 8px}
+.gg-anim figure{margin:0;font-size:13px;color:var(--ink-mute,#80838a);line-height:1.35}
+.gg-anim canvas{width:144px;height:126px;image-rendering:pixelated;background:#000;border-radius:4px;display:block}
+.gg-anim b{color:var(--ink,#2f3136)}
 </style>
 
 <!-- tabs -->
@@ -77,6 +81,9 @@ kbd{font:500 12px/1 var(--fm);border:1px solid var(--line);border-bottom-width:2
   <h2 class="t">Every moving shape</h2>
   <p class="lede">Everything that moves is a sprite, and every shape the game gives a sprite is drawn below, from the Source tab's bytes, with the block number the game uses for it.</p>
   <p>All the sprites are multicolour, sharing white and red as their two common colours (<a href="source.html#2929" title="$2929"><code>video_setup</code></a>). The third colour is each object's own, set when it appears; here every shape is drawn with light grey in that place. Sixteen objects share the eight hardware sprites: the game sorts them by height every frame (<a href="source.html#311E" title="$311E"><code>sort_objects</code></a>) and moves sprites further down the screen as the raster passes (<a href="source.html#33A2" title="$33A2"><code>irq_sprites_more</code></a>). Big enemies, the giant, the ogre and the statue, are several objects that move together, one sprite each.</p>
+  <h3 id="moving" style="margin:28px 0 8px">Moving, at the game's speed</h3>
+  <p>The game runs once a frame, fifty times a second (<a href="source.html#08E0" title="$08E0"><code>main_loop</code></a>), and each object picks its block from a counter: its own timer, the frame counter, or the knight's walk count. The figures below play those blocks at the same rate, and the big enemies are put together from their parts where the game places them. Each is drawn in the colour its spawn routine gives it; where the routine names none, in light grey.</p>
+  <div class="gg-anim" id="ggAnim"></div>
   <h3 id="knight" style="margin:28px 0 8px">The knight in armour</h3>
   <div class="plate"><canvas data-first="64" data-last="83"></canvas><p class="cap">Walking right and left, jumping, throwing, climbing, and crouching or throwing from a crouch (<a href="source.html#D000" title="$D000"><code>spr_knight</code></a>).</p></div>
   <h3 id="knight-bare" style="margin:28px 0 8px">The knight without armour</h3>
@@ -175,6 +182,48 @@ kbd{font:500 12px/1 var(--fm);border:1px solid var(--line);border-bottom-width:2
         x.fillStyle = '#ddd'; x.fillText('$' + (a + i).toString(16).toUpperCase(), i * CW + 14 * S, 27 * S);
       }
     });
+    // The animations: each step a list of parts [block, x, y] and the frames it is shown for, as the object handlers set them.
+    const one = (blocks, fr) => blocks.map(b => [[[b, 0, 0]], fr]);
+    const pair = (tops, fr) => tops.map(b => [[[b, 0, 0], [b + 1, 0, 21]], fr]);
+    const quad = b => [[b, 0, 0], [b + 1, 24, 0], [b + 2, 0, 21], [b + 3, 24, 21]];
+    const ANIMS = [
+      ['The knight walking right', 'walk_step: a pose every 2 frames', 15, one([0x40, 0x41, 0x42, 0x43], 2)],
+      ['The knight walking left', 'knight_state 4-7', 15, one([0x44, 0x45, 0x46, 0x47], 2)],
+      ['Walking without armour', 'the same poses from block $80', 15, one([0x80, 0x81, 0x82, 0x83], 2)],
+      ['The knight\'s collapse', 'death_blocks, every 8 frames', 15, one([0xBD, 0xBE, 0xBF, 0xBF], 8)],
+      ['The torch in flight', 'weapon_arc_step, every 4 frames', 15, one([0x56, 0x57], 4)],
+      ['The axe in flight', 'weapon_arc_step, every 4 frames', 15, one([0x5A, 0x5B], 4)],
+      ['A spark on a wall', 'spark_blocks, every 4 frames', 15, one([0x9E, 0x9F], 4)],
+      ['A zombie rising', 'zombie_rise_blocks, every 8 frames', 15, one([0x64, 0x65, 0x66], 8)],
+      ['The man-eating plant', 'plant_blocks, every 8 frames', 5, one([0x5D, 0x5D, 0x5D, 0x5D, 0x5D, 0x5D, 0x5E, 0x5F], 8)],
+      ['The raven flying', 'raven_blocks, every 8 frames', 10, one([0x69, 0x6A, 0x6B, 0x6A], 8)],
+      ['The flitter', 'flitter_blocks, every 8 frames', 15, one([0x9C, 0x9D], 8)],
+      ['The bat', 'blocks $B0 and $B1, every 8 frames', 15, one([0xB0, 0xB1], 8)],
+      ['An explosion', 'explosion_blocks, every 4 frames', 7, one([0x6F, 0x70, 0x71, 0x72, 0x73, 0x74], 4)],
+      ['The ogre walking left', 'ogre_blocks, every 8 frames; legs one block on', 11, pair([0xA4, 0xA6], 8)],
+      ['The ogre walking right', 'ogre_blocks', 11, pair([0xA2, 0xA0], 8)],
+      ['The spitting statue', 'turns for 40 frames every 128', 15, [[[[0xB4, 0, 0], [0xB3, 0, 21]], 88], [[[0xB6, 0, 0], [0xB5, 0, 21]], 40]]],
+      ['The demon', 'parts below and to the right', 14, [[[[0x76, 0, 0], [0x78, 0, 21], [0x77, 24, 0]], 1]]],
+      ['The giant, on the ground and in the air', 'four quarters, 24 and 21 pixels apart; 64 frames on the ground, then a jump (40 here)', 12, [[quad(0x98), 64], [quad(0xC7), 40]]]];
+    const grid = document.getElementById('ggAnim'), A = 2;
+    const anims = ANIMS.map(([name, note, col, steps]) => {
+      const fig = document.createElement('figure'), c = document.createElement('canvas'), cap = document.createElement('figcaption');
+      c.width = 48 * A; c.height = 42 * A; c.setAttribute('role', 'img'); c.setAttribute('aria-label', name + ': ' + note);
+      cap.innerHTML = '<b>' + name + '</b><br>' + note + '<br><span></span>';
+      fig.appendChild(c); fig.appendChild(cap); grid.appendChild(fig);
+      return { steps, col, x: c.getContext('2d'), fr: cap.querySelector('span'), i: -1, t: 0 };
+    });
+    function tickAnims() {
+      for (const a of anims) {
+        if (a.i >= 0 && ++a.t < a.steps[a.i][1]) continue;
+        a.t = 0; a.i = (a.i + 1) % a.steps.length;
+        const parts = a.steps[a.i][0];
+        a.x.fillStyle = P[0]; a.x.fillRect(0, 0, 48 * A, 42 * A);
+        for (const [b, dx, dy] of parts) if (b !== 0xFE) C64.drawSpriteMC(a.x, block(b), dx * A, dy * A, A, P[a.col], P[1], P[2]);
+        a.fr.textContent = 'block' + (parts.length > 1 ? 's ' : ' ') + parts.map(q => '$' + q[0].toString(16).toUpperCase()).join(' ');
+      }
+    }
+    tickAnims(); setInterval(tickAnims, 20);
     const cv = document.getElementById('charset'), cs = r.subarray(0xF800, 0x10000), CS = 3;
     cv.width = 32 * 9 * CS; cv.height = 8 * 9 * CS; cv.style.maxWidth = '100%'; cv.style.imageRendering = 'pixelated';
     const cx = cv.getContext('2d');

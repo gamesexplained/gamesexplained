@@ -1,0 +1,602 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+h3{font-size:16px;margin:20px 0 8px}
+.lede{color:var(--ink-soft);margin:0 0 24px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;white-space:nowrap}
+.g-grid{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 14px}
+.g-card{background:#000;border-radius:6px;padding:10px 12px 8px;color:#ddd;text-align:center;min-width:94px}
+.g-card canvas{display:block;margin:0 auto 6px;image-rendering:pixelated}
+.g-card span{display:block;font-family:var(--fm);font-size:11px;color:#bbb}
+.g-two{display:grid;grid-template-columns:240px 1fr;gap:22px;align-items:start}
+.g-two>*{min-width:0}
+.g-hud-pair{display:flex;gap:10px;align-items:stretch}
+.g-swatch{width:36px;border-radius:6px;border:1px solid var(--line);background:#d70000;flex-shrink:0}
+.g-cv{display:block;width:100%;height:auto;image-rendering:pixelated;background:#000;border-radius:6px}
+.g-btns{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.g-btns button{font-size:12px;padding:5px 10px}
+.g-img{width:100%;max-width:540px;height:auto;image-rendering:pixelated;border-radius:6px;display:block;background:#000}
+@media (max-width:760px){.g-two{grid-template-columns:1fr}:root{--gx:16px;--h1:34px;--sy:36px}}
+.g-big{background:#000;border-radius:6px;padding:20px}
+.g-big canvas{display:block;width:128px;height:auto;margin:auto;image-rendering:pixelated}
+.g-board{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:4px;margin-top:16px}
+.g-board[data-own-look] button{background:#000;color:#ddd;font:12px var(--fm);padding:5px 0;border:2px solid transparent}
+.g-board[data-own-look] button[aria-pressed=true]{border-color:#ffdb00;color:#ffdb00}
+.g-board canvas{display:block;width:32px;image-rendering:pixelated;margin:0 auto 3px}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">The cast animated from the binary, every frame of every moving sprite, the static doors and wall ornaments, the Scroll HUD with its wall-complement colouring rule, the custom 8×8 font, and the 1983 loading screen.</p>
+</header>
+<main class="wrap">
+
+<section id="cast">
+<p class="fig">01 · The cast in motion</p>
+<h2 class="t">Heroes, bosses, weapons, and items animated from <code>moving_sprite_ptrs</code></h2>
+<p class="lede">Every moving sprite is 16 pixels wide and drawn by <code>interleaved_xor_loop</code>, which erases the old frame and draws the new frame scanline by scanline using a self-modifying jump into an unrolled 7-step preshift chain (<code>draw_shifted</code>) to cut Spectrum flicker.</p>
+<div class="plate">
+  <h3>Playable heroes &amp; weapons</h3>
+  <div class="g-grid" id="g-heroes"></div>
+  <h3>Boss monsters</h3>
+  <div class="g-grid" id="g-bosses"></div>
+  <h3>Regular monsters</h3>
+  <div class="g-grid" id="g-monsters"></div>
+  <h3>Key items, counters &amp; collectibles</h3>
+  <div class="g-grid" id="g-items"></div>
+  <p class="cap">All frames are read directly from <code>moving_sprite_ptrs</code> and cycled on a shared preview timer. The unused 31-byte sprite shown in <a href="discoveries.html#cut-content">Discoveries</a> (<code>spare_spell</code>) sits among the fireball frames without a table entry.</p>
+</div>
+</section>
+
+<section id="frames">
+<p class="fig">02 · Every frame</p>
+<h2 class="t">All 161 entries of the sprite table</h2>
+<p class="lede">Choose a group, or click a frame to see it large. Each hero has sixteen: four poses for each direction.</p>
+<div class="plate">
+  <div class="g-two">
+    <div class="g-big"><canvas id="g-large" width="16" height="24" role="img" aria-label="Selected sprite enlarged"></canvas></div>
+    <div>
+      <div class="pick"><button type="button" class="step" id="g-prev" aria-label="Previous frame">&lsaquo;</button><select id="g-frame" aria-label="Frame"></select><button type="button" class="step" id="g-next" aria-label="Next frame">&rsaquo;</button></div>
+      <p id="g-detail" style="font-size:15px;margin:10px 0" aria-live="polite"></p>
+      <label><input type="checkbox" id="g-cycle" checked> Animate the group</label>
+      <p style="margin:14px 0 0"><label for="g-group">Show</label> <select id="g-group"></select></p>
+    </div>
+  </div>
+  <div class="g-board" id="g-board" data-own-look></div>
+  <p class="cap">Drawn in white, because <code>moving_sprite_ptrs</code> holds shapes only and the game colours each one as it goes. Some entries share an empty picture: their numbers trigger sounds, or tell the game to build a hero up a row at a time.</p>
+</div>
+</section>
+
+<section id="static">
+<p class="fig">03 · Doors, secret passages &amp; wall ornaments</p>
+<h2 class="t">Static castle fixtures from <code>static_pixel_ptrs</code> and <code>static_attr_ptrs</code></h2>
+<p class="lede">Every door, trapdoor, secret passage, and wall decoration is stored once in its upright orientation and rotated onto any wall by the 8-way dihedral blitter (<code>draw_static_pixels</code>).</p>
+<div class="plate">
+  <div class="g-grid" id="g-static"></div>
+  <p class="cap">Rendered directly from <code>static_pixel_ptrs</code> and <code>static_attr_ptrs</code> using their stored Spectrum attributes (falling back to bright white where a sprite uses dynamic room colours).</p>
+</div>
+</section>
+
+<section id="hud">
+<p class="fig">04 · The Scroll HUD</p>
+<h2 class="t">An 8×24 tilemap that inverts the room's wall colour</h2>
+<p class="lede">Pick a room wall colour to compare the wall swatch (left) beside the resulting scroll colour chosen by <code>colour_scroll_hud</code>.</p>
+<div class="plate">
+  <div class="g-two">
+    <div class="g-hud-pair">
+      <div class="g-swatch" id="g-wall-sw" title="Selected room wall colour"></div>
+      <canvas class="g-cv" id="g-scroll" width="192" height="576" style="max-width:192px" role="img" aria-label="Right-hand Scroll HUD rendered from scroll_hud_tiles and scroll_hud_tilemap"></canvas>
+    </div>
+    <div>
+      <div class="g-btns" id="g-wall-btns"></div>
+      <p id="g-scroll-out" style="font-size:15px;margin:10px 0 0" aria-live="polite"></p>
+      <p class="cap"><code>draw_scroll_hud</code> draws the 8×24 character scroll from <code>scroll_hud_tiles</code> and <code>scroll_hud_tilemap</code>. Whenever you enter a room, <code>colour_scroll_hud</code> XORs the wall ink colour with 7 so the scroll stays readable against bright walls—and substitutes bright green ($44) whenever the complement would land on dark black (0) or blue (1).</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<section id="font">
+<p class="fig">05 · Custom font</p>
+<h2 class="t">59 glyphs with three punctuation slots remapped for the HUD</h2>
+<p class="lede">Drawn directly from <code>custom_font</code> (ASCII $20–$5A).</p>
+<div class="plate">
+  <canvas class="g-cv" id="g-font" width="576" height="160" role="img" aria-label="Atic Atac custom 8 by 8 font glyphs from space to Z"></canvas>
+  <p class="cap">Three punctuation codes are repurposed for UI text: <b>#</b> ($23) draws a colon (<b>:</b>), <b>$</b> ($24) draws a percent sign (<b>%</b>), and <b>%</b> ($25) draws the copyright symbol (<b>©</b>) used in <code>copyright_line</code>.</p>
+</div>
+</section>
+
+<section id="loading">
+<p class="fig">06 · The loading screen</p>
+<h2 class="t">The 1983 cassette loading picture</h2>
+<div class="plate">
+  <img class="g-img" src="reference/loading.png" alt="Atic Atac ZX Spectrum loading screen">
+  <p class="cap">Captured from the original 48K ZX Spectrum release before <code>entry_point</code> begins.</p>
+</div>
+</section>
+
+</main>
+<script src="../../lib/spectrum.js"></script>
+<script>
+/* port/castle.js */
+// The page reads artwork and tables from the listing. All drawing happens
+// in a private Spectrum screen, so overlapping objects combine by XOR.
+class Castle {
+  constructor(source) {
+    this.m = new Uint8Array(65536);
+    for (const [a, b] of Castle.data) this.m.set(source.subarray(a, b), a);
+    this.stage = 'cover';
+    this.ticks = 0;
+    this.keys = new Set();
+    this.refresh = 1983;
+    this.audio = () => {};
+  }
+  static data = [[0x4000,0x5b00],[0x600d,0x7c19],[0x7cea,0x7d8a],
+    [0x83ca,0x83ea],[0x8b6a,0x8b8a],[0x8c59,0x8c63],[0x925c,0x9260],
+    [0x9481,0x9489],[0x94dd,0x94f5],[0x967f,0x96af],[0x9710,0x9731],
+    [0x97a9,0x986a],[0x9883,0x988b],[0x98c4,0x98c8],[0x990c,0x9924],
+    [0xa331,0xa379],[0xa4a0,0xa4b0],[0xa4be,0xd505]];
+  word(p) { return this.m[p] | this.m[p+1]<<8; }
+  put(p,n) { this.m[p]=n; this.m[p+1]=n>>8; }
+  get room() { return this.m[0xea91]; }
+  get pass() { return this.word(0x5e12); }
+  get clock() { return this.m[0x5c78]; }
+  get ink() { return this.m[0x5e1a]; }
+  pixel(x,y) { return 0x4000 | (y&192)<<5 | (y&7)<<8 | (y&56)<<2 | (x&255)>>3; }
+  cell(x,y) { return 0x5800+((y&248)<<2)+((x&255)>>3); }
+  clear() {
+    for (let p=0x4000;p<0x5800;p+=32) this.m.fill(0,p,p+24);
+  }
+  rect(x,y,w,h,ink) {
+    for(let i=0,p=this.cell(x,y);i<h;i++,p+=32) this.m.fill(ink,p,p+w);
+  }
+  glyph(x,y,code,base=0xbe4c) {
+    const m=this.m;
+    for(let j=0;j<8;j++) m[this.pixel(x,y+j)]=m[base+code*8+j];
+  }
+  text(x,y,addr,ink=this.m[addr++]) {
+    let code;
+    do {
+      code=this.m[addr++];
+      this.glyph(x,y,code&127);
+      this.m[this.cell(x,y)]=ink;
+      x+=8;
+    } while(code<128 && addr<65536);
+    return addr;
+  }
+  digits(x,y,p,count) {
+    for(let i=0;i<count;i++){
+      const v=this.m[p+i];
+      this.glyph(x+16*i,y,v>>4,0xbfcc);
+      this.glyph(x+16*i+8,y,v&15,0xbfcc);
+    }
+  }
+  time(x=200,y=64) {
+    this.glyph(x,y,this.m[0x5e3d]&15,0xbfcc);
+    this.digits(x+8,y,0x5e3e,1);
+    this.digits(x+32,y,0x5e3f,1);
+  }
+  panel() {
+    for(let i=0;i<192;i++) this.glyph(192+8*(i%8),i&248,this.m[0xb32a+i],0xb03a);
+    this.digits(200,80,0x5e2a,3);
+  }
+  panelColours() {
+    const ink=this.ink, paper=(~ink)&7, c=paper<2?68:paper;
+    this.rect(192,0,8,24,c);
+    this.rect(200,144,3,3,ink);
+    this.rect(208,168,1,1,ink);
+    this.rect(208,176,2,2,ink);
+    this.rect(208,152,1,1,c);
+    for(const [y,h,col] of [[125,3,71],[95,4,70],[72,1,69],[80,1,71],[56,1,67],[64,1,71]])
+      this.rect(200,y,6,h,col);
+  }
+  line(x,y,u,v) {
+    const dx=Math.abs(u-x),dy=Math.abs(v-y),steep=dy>dx;
+    const n=Math.max(dx,dy), sign=Math.sign(steep?u-x:v-y);
+    const step=sign*Math.min(255,Math.floor(Math.min(dx,dy)*256/(n||1)));
+    const plot=(a,b)=>{this.m[this.pixel(a,b)]|=128>>(a&7);};
+    let frac=step&255;
+    for(let i=0;i<=n;i++,frac+=step){
+      const d=frac>>8;
+      plot(steep?x+d:x+i*Math.sign(u-x),steep?y+i*Math.sign(v-y):y+d);
+    }
+    plot(u,v);
+  }
+  outline(id) {
+    const m=this.m, style=0xa854+id*2, layout=0xa982+m[style+1]*6;
+    m[0x5e1a]=m[style];
+    m[0x5e1d]=m[layout]; m[0x5e1e]=m[layout+1];
+    this.rect(0,0,24,24,this.ink);
+    const points=this.word(layout+2);
+    let p=this.word(layout+4);
+    while(p && p<65536 && m[p]!==255) {
+      const a=points+2*m[p++];
+      while(p<65536 && m[p]!==255) {
+        const b=points+2*m[p++];
+        this.line(m[a],m[a+1],m[b],m[b+1]);
+      }
+      p++;
+    }
+  }
+  sides(room=this.room,live=true) {
+    const out=[],m=this.m;
+    for(let p=this.word(0x757d+room*2);p<65536 && this.word(p);p+=2) {
+      let a=this.word(p)+(live?0x8a83:0);
+      if(m[a+1]!==room) a+=8;
+      out.push(a);
+    }
+    return out;
+  }
+  // Both the attribute tiles and their bitmaps use the same eight
+  // reflections. A rotated bitmap trades rows for individual bit columns.
+  picture(id,x,y,flags,colours=false,cut=0,rows=Infinity) {
+    const m=this.m, p=this.word((colours?0xa64e:0xa600)+2*(id-1));
+    const stride=m[p], w=stride*(colours?1:8), h=Math.min(rows,m[p+1]-cut);
+    const turn=flags&64;
+    const across=turn?h:w, high=turn?w:h;
+    for(let j=0;j<high;j++) for(let i=0;i<across;i++) {
+      const sx=turn?(flags&32?j:w-1-j):(flags&32?w-1-i:i);
+      const sy=turn?(flags&128?h-1-i:i):(flags&128?h-1-j:j);
+      const a=p+2+(cut+sy)*stride;
+      if(colours) {
+        const c=m[a+sx];
+        if(c) m[this.cell(x,y)-32*j+i]=c===255?this.ink:c;
+      } else {
+        const bit=m[a+(sx>>3)]&(128>>(sx&7)), q=this.pixel((x&248)+i,y-j);
+        const mask=128>>(i&7);
+        if(!(flags&3)) m[q]&=~mask;
+        if(bit) {if(flags&2)m[q]^=mask;else m[q]|=mask;}
+      }
+    }
+  }
+  fitting(p,colour) {
+    const m=this.m;
+    this.picture(m[p],m[p+3],m[p+4]-(colour?1:0),m[p+5],colour);
+  }
+  shape(type) { return this.word(0xa4be+2*(type-1)); }
+  sprite(type,x,y,rows=Infinity,skip=0) {
+    if(!type)return;
+    const m=this.m,a=this.shape(type),n=Math.min(rows,m[a]-skip);
+    for(let j=0;j<n;j++) {
+      const p=a+1+2*(j+skip),q=this.pixel(x,y-j);
+      const bits=(m[p]<<16|m[p+1]<<8) >>> (x&7);
+      m[q]^=bits>>16; m[q+1]^=bits>>8;
+      if(x&7)m[q+2]^=bits;
+    }
+  }
+  xor(p) { this.lastColumn=this.m[p+3]>>3; this.sprite(this.m[p],this.m[p+3],this.m[p+4]); }
+  tint(p,height=16,ox=this.m[p+3],oy=this.m[p+4],ink=this.m[p+5],width=0) {
+    const x=this.m[p+3],y=this.m[p+4],w=width||(x&7?3:2),h=(((height+4)>>3)&31)+1;
+    const col=this.cell(x,y),bg=this.ink;
+    const dx=Math.sign(x-ox),dy=Math.sign(y-oy);
+    for(let j=0;j<h;j++){
+      const a=col-32*j;
+      this.m.fill(ink,a,a+w);
+      if(dx)this.m[a+(dx>0?-1:w)]=bg;
+    }
+    if(dy){
+      const a=col+(dy>0?-32*h:32);
+      if(a>=0x5800)this.m.fill(bg,a-(dx>0),a+w+(dx<0));
+    }
+  }
+  pose(p) {return [this.m[p],this.m[p+3],this.m[p+4]];}
+  repaint(p,old) {
+    this.sprite(...old); this.xor(p);
+    this.tint(p,this.m[this.shape(this.m[p])],old[1],old[2]);
+  }
+  icon(id,x,y,attr,clear=true) {
+    if(clear) for(let i=0;i<20;i++){
+      const q=this.pixel(x,y-i);this.m[q]=this.m[q+1]=0;
+    }
+    this.xorIcon(id,x,y,attr);
+  }
+  xorIcon(id,x,y,attr) {
+    const p=0xa17d;
+    this.m[p]=id; this.m[p+3]=x; this.m[p+4]=y; this.m[p+5]=attr;
+    this.xor(p);
+    this.tint(p,this.m[this.shape(id)]);
+  }
+  inventory() {
+    for(let i=0;i<3;i++){
+      const p=0x5e30+4*i;
+      this.icon(this.word(p)?this.m[p+2]:49,200+16*i,44,this.m[p+3]);
+    }
+  }
+  lives() {
+    for(let i=0;i<3;i++){
+      const x=200+16*i;
+      for(let j=0;j<20;j++){
+        const q=this.pixel(x,141-j);
+        this.m[q]=this.m[q+1]=0;
+      }
+      if(i<this.m[0x5e21])this.sprite(1+((this.m[0x5e00]&24)<<1),x,141);
+    }
+  }
+  chicken() {
+    const m=this.m,now=m[0x5e28]>>3,was=m[0x5e29]>>3;
+    if(now===was)return;
+    const gain=now>was, y=gain?119:119-now;
+    this.picture(gain?19:20,200,y,0,false,gain?0:now,gain?now:30-now);
+    const q=this.pixel(200,y-(gain?now:0));
+    m.fill(0,q,q+6);
+    m[0x5e29]=m[0x5e28];
+  }
+  menu(reset=false) {
+    const m=this.m;
+    this.stage='menu';
+    if(reset)m.fill(0,0x5e00,0x5e10);
+    m.fill(0,0x4000,0x5b00);
+    for(let p=0xa331;p<0xa379;p+=8)this.icon(m[p],m[p+3],m[p+4],m[p+5],false);
+    this.captions();
+  }
+  captions() {
+    const m=this.m, choice=m[0x5e00];
+    let addr=0x7cf8;
+    for(let i=0;i<7;i++){
+      const active=i===(choice>>1&3)||i===3+(choice>>3&3);
+      m[0x7cea+i]=(m[0x7cea+i]&127)|(active?128:0);
+      addr=this.text(88,m[0x7cf1+i],addr,m[0x7cea+i]);
+    }
+    this.text(0,184,0x7d51); this.text(32,0,0x7d72);
+  }
+}
+if(typeof module!=='undefined') module.exports=Castle;
+</script>
+<script>
+// All 161 entries, drawn by the Play tab's code
+Spectrum.load('listing.json').then(({ ram }) => {
+  const $ = id => document.getElementById(id), c = new Castle(ram);
+  const groups = [[1, 16, 'Knight', 4], [17, 32, 'Wizard', 4], [33, 48, 'Serf', 4], [49, 49, 'Empty slot'], [50, 51, 'Cursor keys'],
+    [52, 55, 'Fireball', 4], [56, 63, 'Sword', 8], [64, 71, 'Axe', 8], [72, 75, 'Keyboard and joystick halves'], [76, 77, 'Pumpkin', 2], [78, 79, 'Slime', 2],
+    [80, 87, 'Food'], [88, 91, 'Monster forming', 4], [92, 93, 'Skull', 2], [94, 95, 'Spikes', 2], [96, 97, 'Flying creature', 2],
+    [98, 99, 'Ghost', 2], [100, 103, 'Sounds and arrivals'], [104, 105, 'Second ghost', 2], [106, 107, 'Bat', 2], [108, 111, 'Explosion', 4],
+    [112, 115, 'Mummy', 4], [116, 119, 'Frankenstein', 4], [120, 123, 'Hunchback', 4], [124, 127, 'Dracula', 4], [128, 128, 'Leaf'], [129, 129, 'Coloured key'],
+    [130, 137, 'Treasure'], [138, 138, 'Crucifix'], [139, 139, 'Spanner'], [140, 142, 'A.C.G. Key'], [143, 143, 'Gravestone'], [144, 147, 'Witch', 2],
+    [148, 151, 'Hooded figure', 2], [152, 155, 'Creeping creature', 2], [156, 159, 'Devil', 4], [160, 160, 'Eating sound'], [161, 161, 'Mushroom']];
+  const groupOf = id => groups.find(([a, b]) => id >= a && id <= b);
+  function tile(canvas, id) {
+    const s = new Castle(ram), tmp = document.createElement('canvas');
+    s.m.fill(0, 0x4000, 0x5800); s.m.fill(71, 0x5800, 0x5B00); s.sprite(id, 0, 23);
+    Spectrum.paintScreen(tmp, s.m, { s: 1, border: 0, borderColour: 0 });
+    canvas.width = 16; canvas.height = 24; canvas.getContext('2d').drawImage(tmp, 0, 0);
+  }
+  let current = 1, phase = 0;
+  function show() {
+    const [a, , name, n = 1] = groupOf(current), base = current - (current - a) % n;
+    const id = $('g-cycle').checked ? base + (current - base + phase) % n : current, h = c.m[c.shape(id)];
+    tile($('g-large'), id);
+    $('g-detail').textContent = `${name}, frame ${id}: ${h ? `16 × ${h} pixels` : 'an empty picture'}.`;
+  }
+  function choose(id) {
+    current = (id + 160) % 161 + 1; phase = 0;
+    $('g-frame').value = current;
+    for (const b of $('g-board').children) b.setAttribute('aria-pressed', String(+b.value === current));
+    show();
+  }
+  for (let id = 1; id <= 161; id++) $('g-frame').add(new Option(`${id} · ${groupOf(id)[2]}`, id));
+  $('g-group').add(new Option('All 161 frames', -1));
+  groups.forEach(([, , name], i) => $('g-group').add(new Option(name, i)));
+  function board() {
+    const [a, b] = groups[$('g-group').value] || [1, 161];
+    $('g-board').replaceChildren(...Array.from({ length: b - a + 1 }, (_, i) => {
+      const button = document.createElement('button'), cv = document.createElement('canvas');
+      button.type = 'button'; button.value = a + i; button.title = groupOf(a + i)[2]; tile(cv, a + i);
+      button.append(cv, String(a + i)); button.onclick = () => choose(a + i);
+      return button;
+    }));
+    choose(a);
+  }
+  $('g-frame').onchange = () => choose(+$('g-frame').value);
+  $('g-prev').onclick = () => choose(current - 1); $('g-next').onclick = () => choose(current + 1);
+  $('g-group').onchange = board; $('g-cycle').onchange = show;
+  $('g-cycle').checked = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  board();
+  setInterval(() => { if ($('g-cycle').checked) { phase++; show(); } }, 190);
+});
+</script>
+<script>
+Spectrum.load('listing.json').then(G => {
+  const { ram } = G, { PAL } = Spectrum;
+  const u16 = a => ram[a] | (ram[a + 1] << 8);
+
+  const anims = [];
+  function addSpriteCard(containerId, label, frames, ink, scale = 3) {
+    const maxH = Math.max(...frames.map(f => ram[u16(0xA4BE + (f - 1) * 2)]));
+    const card = document.createElement('div'); card.className = 'g-card';
+    const cv = document.createElement('canvas');
+    cv.width = 16 * scale; cv.height = maxH * scale;
+    const sp = document.createElement('span'); sp.textContent = label;
+    card.append(cv, sp);
+    document.getElementById(containerId).appendChild(card);
+    anims.push({ cv, frames, ink, scale, maxH });
+  }
+
+  addSpriteCard('g-heroes', 'Knight', [0x01, 0x02, 0x03, 0x04], 15);
+  addSpriteCard('g-heroes', 'Serf',   [0x21, 0x22, 0x23, 0x24], 14);
+  addSpriteCard('g-heroes', 'Wizard', [0x11, 0x12, 0x13, 0x14], 13);
+  addSpriteCard('g-heroes', 'Axe',    [0x40, 0x41, 0x42, 0x43, 0x44, 0x45, 0x46, 0x47], 10);
+  addSpriteCard('g-heroes', 'Sword',  [0x38, 0x39, 0x3A, 0x3B, 0x3C, 0x3D, 0x3E, 0x3F], 14);
+  addSpriteCard('g-heroes', 'Fireball', [0x34, 0x35, 0x36, 0x37], 13);
+
+  addSpriteCard('g-bosses', 'Mummy', [0x70, 0x71, 0x72, 0x73], 15);
+  addSpriteCard('g-bosses', 'Dracula', [0x7C, 0x7D, 0x7E, 0x7F], 10);
+  addSpriteCard('g-bosses', 'Frankenstein', [0x74, 0x75, 0x76, 0x77], 12);
+  addSpriteCard('g-bosses', 'Hunchback', [0x78, 0x79, 0x7A, 0x7B], 11);
+  addSpriteCard('g-bosses', 'Devil', [0x9C, 0x9D, 0x9E, 0x9F], 10);
+
+  addSpriteCard('g-items', 'A.C.G. Top', [0x8C], 14);
+  addSpriteCard('g-items', 'A.C.G. Mid', [0x8D], 14);
+  addSpriteCard('g-items', 'A.C.G. Bot', [0x8E], 14);
+  addSpriteCard('g-items', 'Green Key', [0x81], 12);
+  addSpriteCard('g-items', 'Red Key', [0x81], 10);
+  addSpriteCard('g-items', 'Cyan Key', [0x81], 13);
+  addSpriteCard('g-items', 'Crucifix', [0x8A], 14);
+  addSpriteCard('g-items', 'Spanner', [0x8B], 13);
+  addSpriteCard('g-items', 'Leaf', [0x80], 10);
+  addSpriteCard('g-items', 'Food', [0x50, 0x51, 0x52, 0x53], 14);
+  addSpriteCard('g-items', 'Gravestone', [0x8F], 13);
+  addSpriteCard('g-items', 'Mushroom', [0xA1], 10);
+
+  addSpriteCard('g-monsters', 'Pumpkin', [0x4C, 0x4D], 14);
+  addSpriteCard('g-monsters', 'Slime', [0x4E, 0x4F], 13);
+  addSpriteCard('g-monsters', 'Skull', [0x5C, 0x5D], 15);
+  addSpriteCard('g-monsters', 'Spikes', [0x5E, 0x5F], 11);
+  addSpriteCard('g-monsters', 'Flying creature', [0x60, 0x61], 12);
+  addSpriteCard('g-monsters', 'Ghost', [0x62, 0x63], 15);
+  addSpriteCard('g-monsters', 'Second ghost', [0x68, 0x69], 13);
+  addSpriteCard('g-monsters', 'Bat', [0x6A, 0x6B], 11);
+  addSpriteCard('g-monsters', 'Witch', [0x90, 0x91], 12);
+  addSpriteCard('g-monsters', 'Hooded figure', [0x94, 0x95], 11);
+  addSpriteCard('g-monsters', 'Creeping creature', [0x98, 0x99], 14);
+
+  let tick = 0;
+  function stepAnim() {
+    anims.forEach(a => {
+      const f = a.frames[tick % a.frames.length];
+      const ptr = u16(0xA4BE + (f - 1) * 2), h = ram[ptr];
+      const ctx = a.cv.getContext('2d');
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, a.cv.width, a.cv.height);
+      ctx.fillStyle = PAL[a.ink];
+      const oy = (a.maxH - h) * a.scale;
+      for (let r = 0; r < h; r++) {
+        const b0 = ram[ptr + 1 + r * 2], b1 = ram[ptr + 2 + r * 2];
+        const dy = oy + (h - 1 - r) * a.scale;
+        for (let c = 0; c < 8; c++) {
+          if (b0 & (0x80 >> c)) ctx.fillRect(c * a.scale, dy, a.scale, a.scale);
+          if (b1 & (0x80 >> c)) ctx.fillRect((8 + c) * a.scale, dy, a.scale, a.scale);
+        }
+      }
+    });
+    tick++;
+  }
+  stepAnim();
+  setInterval(stepAnim, 180);
+
+  // 02 Static doors, passages & ornaments ($A600 / $A64E)
+  const staticShowcase = [
+    [2, 'Normal Door'],
+    [3, 'Wide Archway'],
+    [8, 'Locked Door'],
+    [12, 'Open Key Door'],
+    [16, 'Grandfather Clock'],
+    [23, 'Bookcase'],
+    [26, 'Barrel'],
+    [24, 'Trapdoor (Closed)'],
+    [25, 'Trapdoor (Open)'],
+    [32, 'Timed Door'],
+    [36, 'A.C.G. Main Exit'],
+    [17, 'Wall Ornament #17'],
+    [27, 'Wall Ornament #27'],
+    [38, 'Wall Ornament #38'],
+    [19, 'Roast Chicken'],
+    [20, 'Chicken Skeleton'],
+    [1, 'Second Doorway'],
+    [34, 'Second Timed Door'],
+    [18, 'Table'],
+    [30, 'Suit of Armour'],
+    [39, 'Pile of Barrels'],
+  ];
+  // The rest of the 39, leaving out empty entries and repeats of a picture
+  const shown = new Set(staticShowcase.map(([sid]) => u16(0xA600 + (sid - 1) * 2)));
+  for (let sid = 1; sid <= 39; sid++) {
+    const at = u16(0xA600 + (sid - 1) * 2);
+    if (shown.has(at) || !ram[at]) continue;
+    shown.add(at); staticShowcase.push([sid, `Wall Ornament #${sid}`]);
+  }
+  const stBox = document.getElementById('g-static');
+  staticShowcase.forEach(([sid, lbl]) => {
+    const pp = u16(0xA600 + (sid - 1) * 2), pa = u16(0xA64E + (sid - 1) * 2);
+    const wB = ram[pp], hPx = ram[pp + 1];
+    if (!wB || !hPx) return;
+    const sc = 2, wPx = wB * 8, aw = ram[pa], ah = ram[pa + 1];
+    const card = document.createElement('div'); card.className = 'g-card';
+    const cv = document.createElement('canvas'); cv.width = wPx * sc; cv.height = hPx * sc;
+    const c = cv.getContext('2d'); c.fillStyle = '#000'; c.fillRect(0, 0, cv.width, cv.height);
+    for (let py = 0; py < hPx; py++) {
+      for (let px = 0; px < wPx; px++) {
+        if (!((ram[pp + 2 + py * wB + (px >> 3)] >> (7 - (px & 7))) & 1)) continue;
+        let ink = 15;
+        if (aw > 0 && ah > 0) {
+          const a = ram[pa + 2 + Math.min(ah - 1, py >> 3) * aw + Math.min(aw - 1, px >> 3)];
+          if (a !== 0 && a !== 0xFF) ink = (a & 7) | (((a >> 6) & 1) << 3);
+        }
+        c.fillStyle = PAL[ink];
+        c.fillRect(px * sc, (hPx - 1 - py) * sc, sc, sc);
+      }
+    }
+    const sp = document.createElement('span'); sp.textContent = lbl;
+    card.append(cv, sp);
+    stBox.appendChild(card);
+  });
+
+  // 03 Scroll HUD renderer ($B03A tiles, $B32A 8x24 tilemap)
+  const scCv = document.getElementById('g-scroll'), scCtx = scCv.getContext('2d');
+  const wallNames = ['Black (0)', 'Blue (1)', 'Red (2)', 'Magenta (3)', 'Green (4)', 'Cyan (5)', 'Yellow (6)', 'White (7)'];
+  function drawScroll(wallInk) {
+    const rawComp = wallInk ^ 7;
+    const fallback = rawComp < 2;
+    const hudInk = fallback ? 12 : (rawComp | 8);
+    document.getElementById('g-wall-sw').style.background = PAL[wallInk | 8];
+    scCtx.fillStyle = '#000'; scCtx.fillRect(0, 0, scCv.width, scCv.height);
+    scCtx.fillStyle = PAL[hudInk];
+    const sc = 3;
+    for (let row = 0; row < 24; row++) {
+      for (let col = 0; col < 8; col++) {
+        const tile = ram[0xB32A + row * 8 + col];
+        const base = 0xB03A + tile * 8;
+        for (let y = 0; y < 8; y++) {
+          const b = ram[base + y];
+          for (let x = 0; x < 8; x++) {
+            if (b & (0x80 >> x)) scCtx.fillRect((col * 8 + x) * sc, (row * 8 + y) * sc, sc, sc);
+          }
+        }
+      }
+    }
+    document.getElementById('g-scroll-out').innerHTML =
+      `Room wall colour: <strong>${wallNames[wallInk]}</strong> → complement <b>${wallInk} ^ 7 = ${rawComp}</b> → ` +
+      (fallback ? '<strong>fallback to Bright Green ($44)</strong> (black/blue avoided).' : `Scroll ink: <strong>Bright ${wallNames[rawComp]}</strong>.`);
+  }
+  const wb = document.getElementById('g-wall-btns');
+  wallNames.forEach((n, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = n;
+    b.onclick = () => drawScroll(i);
+    wb.appendChild(b);
+  });
+  drawScroll(2);
+
+  // 04 Custom font ($BF4C, 59 glyphs, ASCII $20-$5A)
+  const fCv = document.getElementById('g-font');
+  Spectrum.drawCharset(fCv, ram.subarray(0xBF4C, 0xBF4C + 59 * 8), { n: 59, per: 16, s: 4, ink: PAL[13], bg: '#000000' });
+});
+</script>

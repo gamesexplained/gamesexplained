@@ -47,7 +47,7 @@
 <section id="shapes">
   <p class="fig">The shapes</p>
   <h2 class="t">A shape moves eight pixels at a time unless it has copies</h2>
-  <p class="lede">A byte of the bitmap holds four pixels, each two bits wide on the screen, so a shape drawn at a byte boundary can only be placed every eight screen pixels. To move more smoothly, a shape needs copies of itself drawn shifted inside its bytes.</p>
+  <p class="lede">A byte of the bitmap holds four double-width pixels, eight screen pixels across, so a shape drawn at a byte boundary can only be placed every eight screen pixels. To move more smoothly, a shape needs copies of itself drawn shifted inside its bytes.</p>
   <p>The shape table at <code>$70BE</code> gives each of its 58 shapes four pointers, one for each value of the two low bits of an object's x position, which is counted in units of two pixels. <code>draw_object</code> takes the pointer the low bits choose and draws that copy at column x divided by four. How finely a shape moves depends on how many different copies its four pointers name:</p>
   <div class="table-scroll" role="region" aria-label="Graphics reference table" tabindex="0"><table class="t">
     <tr><th class="n">Shapes</th><th>Copies</th><th>Step</th><th>Which</th></tr>
@@ -55,7 +55,7 @@
     <tr><td class="n">6</td><td>two, four pixels apart</td><td>4 pixels</td><td>the two Goonies standing still, and shapes 26, 28, 29, and 55</td></tr>
     <tr><td class="n">37</td><td>one</td><td>8 pixels</td><td>everything else, the walking Goonies among them</td></tr>
   </table></div>
-  <p>Shapes 0 to 15 are the scene's two Goonies, eight frames each: walking right, walking left, climbing, standing, and swimming. The game holds seven Goonies, each a different child, in seven blocks of shape pointers at <code>$B797</code>-<code>$B996</code>. When a scene loads, <code>load_scene_graphics</code> copies the scene's two blocks (<code>scene_shape_blocks</code>) into the start of the table, so the pair of Goonies on screen changes from scene to scene. Scene 8 breaks the pattern: its start routine draws the second Goonie from shapes 49 to 56 instead (<code>$9D63</code>), a figure about three lines taller than any of the children. Shapes 16 to 57, the creatures and the other things that move, stay in place for the whole game.</p>
+  <p>Shapes 0 to 15 are the scene's two Goonies, eight frames each: walking right, walking left, climbing, standing, and hanging from a bar. The game holds seven Goonies, each a different child, in seven blocks of shape pointers at <code>$B797</code>-<code>$B996</code>. When a scene loads, <code>load_scene_graphics</code> copies the scene's two blocks (<code>scene_shape_blocks</code>) into the start of the table, so the pair of Goonies on screen changes from scene to scene. Scene 8 breaks the pattern: its start routine draws the second Goonie from shapes 49 to 56 instead (<code>$9D63</code>), a figure about three lines taller than any of the children. Shapes 16 to 57, the creatures and the other things that move, stay in place for the whole game.</p>
   <div class="plate" id="shape-widget"></div>
   <p class="cap">The selected scene’s shapes, as the game draws them. For scene 8, shapes 8 to 15 are the Goonie the scene replaces with the taller figure in shapes 49 to 56.</p>
 </section>

@@ -75,3 +75,16 @@ paragraphs of How it works on composing a frame and its overlay sprites
 moved there; How it works keeps the frame rebuilt from memory and the
 main loop's pace. The plain background is made by clearing the band's
 clean copy (`$AF71`) and the bitmap rows above the band before drawing.
+
+## Follow-up: the held joystick (28 December 2026)
+
+temetavis, a reader, remembered clearing each level up to a certain one
+by holding the joystick at the decapitating blow, and the pages did not
+mention it. The first run of side 1's listing on `kit/c64/machine.js`
+with back and fire held took four heads and lost to the fifth opponent.
+Since a one-player bout reads no random number, all 32 starting counts
+could be tried, which gave the section at the top of Discoveries. A first
+version that ran each bout alone disagreed with the whole game from the
+second bout on: `walk_off` puts only the loser back at the edge of the
+arena, and the winner starts the next walk-on from his mark. VICE agreed
+with the listing's code in all six games played on it.

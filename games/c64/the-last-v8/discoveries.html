@@ -1,0 +1,183 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Last V8 — discoveries</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.plate{margin:0 0 22px}
+@media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.v8-two{grid-template-columns:1fr}}
+.v8-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.v8-table{border-collapse:collapse;font-size:14px;width:100%}
+.v8-table td,.v8-table th{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:top}
+.v8-px{image-rendering:pixelated;display:block;max-width:100%;height:auto}
+.v8-sheet{display:flex;flex-wrap:wrap;gap:6px}
+.v8-sheet figure{margin:0;background:#222;border-radius:4px;padding:3px;text-align:center}
+.v8-sheet figcaption{font:500 10px/1.3 var(--fm);color:#fff}
+.v8-sheet canvas{image-rendering:pixelated;display:block}
+.v8-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.v8-note{font-size:14px;color:var(--ink-mute)}
+sup.fn{font-size:.7em;line-height:0}
+sup.fn a{text-decoration:none}
+sup.fn + sup.fn::before{content:","}
+.overview-shot{margin:22px 0}
+.overview-shot img{width:100%;max-width:768px;height:auto;aspect-ratio:384/272;image-rendering:pixelated;display:block}
+.overview-shot figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;max-width:768px}
+
+.v8-two label{display:block;margin:0 0 12px}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1985 · Mastertronic</p>
+  <h1>The Last V8: discoveries</h1>
+  <p class="sub">What the code shows that playing does not: a tune damaged before it shipped, the tools the developers left in memory, a reset that cannot reach BASIC, and the routines nothing calls.</p>
+</header>
+<main class="wrap">
+
+<section id="music">
+  <p class="fig">01 · The damaged tune</p>
+  <h2 class="t">Seven bytes that knock the music out of time</h2>
+  <p>The tune that plays through the drive is damaged. Its first voice plays pattern 11 (<a href="source.html#88B0" title="$88B0"><code>pattern_11</code></a>) once a loop, and that pattern starts with the same twenty bytes as pattern 10 (<a href="source.html#8908" title="$8908"><code>pattern_10</code></a>), then goes on with seven bytes, <code>$88C4</code> to <code>$88CA</code>, that are not music. Where pattern 10 has short notes, the driver reads note lengths and flags from these bytes, and the pattern lasts 211 ticks instead of 128. The first voice's whole track comes to 3,539 ticks against 3,456 for the other two. The tune comes round every 2 minutes 46 seconds, and each time the melody falls another 4 seconds behind the bass.</p>
+  <div class="plate" style="overflow:auto">
+    <table class="facts" id="pat-bytes"><thead><tr><th>Byte</th></tr></thead><tbody><tr><th>Pattern 10</th></tr><tr><th>Pattern 11</th></tr></tbody></table>
+  </div>
+  <p class="cap">Bytes 16 to 31 of each pattern, read from the game's memory. Bytes 20 to 26 of pattern 11, in bold and underlined, are the seven that are not pattern data. Byte 27 is the same in both; from byte 28 on, pattern 11 has a melody of its own, so it differs from pattern 10 by design.</p>
+  <p>Put pattern 10's seven bytes back in those places and the three voices come round together, frame for frame, so pattern 11 was very likely meant to begin with all of pattern 10's first 27 bytes. How the seven wrong bytes got there is unknown. Players noticed the drift: the Mastertronic fan site's review in 2024 put it down to overwritten music data.<sup class="fn"><a href="about.html#src-5" title="mastertronic.co.uk">5</a></sup> The <a href="music.html#music">Music</a> tab plays the tune both ways.</p>
+</section>
+
+<section id="reset">
+  <p class="fig">02 · The reset button</p>
+  <h2 class="t">A cartridge that is not there</h2>
+  <p>The music driver's block starts at <code>$8000</code> with two start addresses followed by the five letters "CBM80" (<a href="source.html#8000" title="$8000"><code>cart_header</code></a>). Those are what the C64's operating system looks for when the machine is reset, to see whether a cartridge is plugged in. Finding them in memory, it believes there is one and jumps to <code>$0D00</code>, the game's first instruction (<a href="source.html#0D00" title="$0D00"><code>game_entry</code></a>). Pressing a reset button during a game restarts the game at its demonstration instead of dropping to BASIC.</p>
+</section>
+
+<section id="recorder">
+  <p class="fig">03 · The demonstration</p>
+  <h2 class="t">The routine that recorded the demo</h2>
+  <p>Before a game, the car drives itself, following a list of joystick moves (<a href="source.html#7E5B" title="$7E5B"><code>demo_input</code></a>). The routine that recorded that list is still in memory at <code>$7E00</code>, although nothing calls it (<a href="source.html#7E00" title="$7E00"><code>demo_recorder</code></a>). Given a joystick reading, it adds one to the current move's count while the stick stays the same, and starts a new move when it changes or the count reaches 15. Its two variables, <a href="source.html#039E" title="$039E"><code>rec_index</code></a> and <a href="source.html#039F" title="$039F"><code>rec_last</code></a>, are still set up at the start of every game, for a recorder that never runs.</p>
+  <div class="plate"><div id="demo-moves" style="display:flex;flex-wrap:wrap;gap:2px;font:12px var(--fm)"></div></div>
+  <p class="cap" id="demo-cap">What it recorded: the demonstration's moves, read from <a href="source.html#7F00" title="$7F00"><code>demo_moves</code></a>. Each box is one move, an arrow for the stick's direction (a dot for no push) and the number of times the stick is read before the next, one reading every fifth frame.</p>
+</section>
+
+<section id="test-player">
+  <p class="fig">04 · The composer's test player</p>
+  <h2 class="t">Music on its own</h2>
+  <p>Behind the music data sits a small player that the game never uses (<a href="source.html#8C94" title="$8C94"><code>test_irq_on</code></a>). It points the interrupt at its own routine, which plays a frame of music on raster line 128 and then hands over to the operating system's usual interrupt (<a href="source.html#8CAB" title="$8CAB"><code>test_irq</code></a>), and a third routine puts everything back (<a href="source.html#8CC0" title="$8CC0"><code>test_irq_off</code></a>). It plays a frame of music on every frame, where the game's own <a href="source.html#7EAB" title="$7EAB"><code>music_pace</code></a> skips one frame in six, so under the test player the tunes run a fifth faster than in the game. It came along with the driver and nothing calls it.</p>
+</section>
+
+<section id="monitor">
+  <p class="fig">05 · Left in memory</p>
+  <h2 class="t">A monitor fragment and a tag</h2>
+  <p>After the speech player, at <code>$C109</code>, are bytes that are never run (<a href="source.html#C109" title="$C109"><code>monitor_leftover</code></a>). They hold a piece of a machine-code monitor, a tool for reading and changing memory: its command letters X, P, O, V, L, S and Z, and calls to the operating system's routines for opening a file and reading from it. The speech player uses the first byte as a place to keep a copy of a video register, and the rest is whatever was in memory when the file was saved.</p>
+  <p id="tag">At the end of the game's code, at <code>$1FF3</code>, is the text "CARS2000-30Z9" (<a href="source.html#1FF3" title="$1FF3"><code>cars_tag</code></a>). Nothing reads it. It looks like a name or a version tag left by the developers' tools.</p>
+</section>
+
+<section id="hang">
+  <p class="fig">06 · A trap nobody can reach</p>
+  <h2 class="t">The ground that hangs the game</h2>
+  <p>Each map character has an action for the car (<a href="gameplay.html#crash">Gameplay</a>): drive on, explode, pass a bridge, enter the city, take radiation or reach the base. Action 2 flashes the background for ever, an endless loop that freezes the game (<a href="source.html#1841" title="$1841"><code>flash_forever</code></a>). Only one character has it, the city's <code>$48</code>, and no cell of the <a href="levels.html#city">city's map</a> holds that character, so no player can drive onto it.</p>
+  <div class="plate"><canvas id="hang-ch" class="v8-px"></canvas></div>
+  <p class="cap">Character <code>$48</code> from the city's set, in the colour the city's table gives it, drawn eight times larger. It is in the set and has a colour, but no street or building uses it.</p>
+</section>
+
+<section id="speaking">
+  <p class="fig">07 · A flag the interrupt never sees</p>
+  <h2 class="t">Waiting for silence</h2>
+  <p>While a word is spoken, <a href="source.html#8CDE" title="$8CDE"><code>say_word</code></a> sets a flag, <a href="source.html#0398" title="$0398"><code>speaking</code></a>, so that the interrupt leaves the sound chip alone. But both places that call <code>say_word</code> switch interrupts off first (at <code>$17DE</code> and <code>$1AEA</code>), so the interrupt cannot run while the flag is set. The flag guards against something that never happens. <code>say_word</code> also sets BASIC's top of memory (<a href="source.html#0038" title="$0038"><code>memsiz_hi</code></a>) to <code>$90</code>, which would keep BASIC's variables out of the memory from <code>$9000</code> where the speech is swapped in. BASIC stopped running when the game started, so the guard protects against nothing.</p>
+</section>
+
+<section id="speed">
+  <p class="fig">08 · Speed</p>
+  <h2 class="t">The turbo that gives no boost</h2>
+  <p>The dashboard has a gauge marked TURBO, and the manual promises 940 brake horsepower.<sup class="fn"><a href="about.html#src-4" title="Mastertronic's instructions (Atari 8-bit release)">4</a></sup> Nothing in the code gives a boost. The turbo gauge's tick (<a href="source.html#1C79" title="$1C79"><code>turbo_bar</code></a>) only follows the car's speed, moving right while it rises and left while it falls.</p>
+  <p>The speed needle has a branch it can never take (<a href="source.html#171D" title="$171D"><code>speed_needle</code></a>). It first cuts the speed down to 0-31, then halves it to pick one of sixteen shapes, then tests whether the half is 16 or more. The half is at most 15, so the test never passes. And <a href="source.html#1D2A" title="$1D2A"><code>max_speed</code></a>, which picks the larger of the car's across and up-and-down speeds, compares them as signed numbers: were they 128 or more apart, it would pick the smaller, and the speed dial and turbo tick would follow the slower direction. Each speed can climb to 255, so it can happen, but only after twelve seconds of pushing one way, at 16 pixels a frame.</p>
+  <p>There is no score either. The game counts only time, fuel and distance, and the only result is reaching the base or not.</p>
+</section>
+
+<section id="protection">
+  <p class="fig">09 · The disk</p>
+  <h2 class="t">A protection check that moves the speech</h2>
+  <p>The disk carries two sectors written with bad checksums on purpose. After the game's main file is loaded, a small check called S reads them and wants the drive to report error 23, a checksum error. Only then does it call <a href="source.html#7E91" title="$7E91"><code>protect_swap</code></a>, a routine inside the game's own memory, which moves the end of the main file, the speech samples, from <code>$9000</code> up to <code>$C200</code>, and then <a href="source.html#7E9F" title="$7E9F"><code>protect_wipe</code></a> wipes the check from memory. The next file loads the city's map at <code>$9000</code>, where the speech was. So the check is also the step that puts the speech where <a href="music.html#speech">the speech player</a> expects it.</p>
+  <p>The disk also holds two more files, F4 and FB, that are byte-for-byte copies of the main file, F1. The loader never asks for either.</p>
+</section>
+
+<section id="leftovers">
+  <p class="fig">10 · Leftovers</p>
+  <h2 class="t">Code nothing calls</h2>
+  <ul>
+    <li><a href="source.html#1132" title="$1132"><code>dead_reset_map</code></a> resets the map window and stores four bytes at <code>$2000</code>, which in the finished game is the start of the car's first sprite shape (<a href="source.html#2000" title="$2000"><code>car_shapes_0</code></a>, a highlight sprite of a car pointing up). Running it would damage the car's picture.</li>
+    <li><a href="source.html#1782" title="$1782"><code>dead_fill_screen</code></a> fills the top sixteen rows of the screen with character 3 in black, a test pattern.</li>
+    <li><a href="source.html#1281" title="$1281"><code>dead_set_speed</code></a> sets a speed to 1, and <a href="source.html#133E" title="$133E"><code>dead_add_row</code></a> moves the map window by a row; nothing calls either.</li>
+    <li><a href="source.html#1F9E" title="$1F9E"><code>dead_code_copy</code></a> is the last 38 bytes of an older copy of the speech swap and the screen switches, the same instructions as the ones in use at <code>$8D60</code>.</li>
+    <li><a href="source.html#1B19" title="$1B19"><code>copy_params_swap</code></a> holds the speech swap's address ranges in the form the game's block copier reads, but nothing passes them to it.</li>
+    <li>Of the music driver's twelve <a href="music.html#sound">sound effects</a>, the game asks for four.</li>
+    <li>The driver is entered through a row of three-byte jumps. The first two sit at <code>$8009</code> and <code>$800C</code>, so the third belongs at <code>$800F</code>, but a lone jump opcode there pushes the rest to <code>$8010</code>, <code>$8013</code> and on. Three entries are never called: <a href="source.html#8009" title="$8009"><code>music_restart</code></a>, <a href="source.html#800C" title="$800C"><code>effect_continue</code></a> and <a href="source.html#8019" title="$8019"><code>effects_off</code></a>.</li>
+  </ul>
+</section>
+</main>
+<script src="../../lib/c64.js"></script>
+<script>
+(function () {
+  const t = document.getElementById('pat-bytes');
+  if (typeof C64 === 'undefined') { t.replaceWith('This table needs the site\'s shared scripts: open the page from the built site.'); return; }
+  C64.load('listing.json').then(L => {
+    const ram = L.ram, pal = C64.PAL;
+    // the city's character $48, drawn as the map draws it (levels.html): colour from city_colours, multicolour when bit 3 is set
+    { const col = ram[0x8E48] & 15, cs = ram.subarray(0xE800, 0xE800 + 2048), ctx = C64.canvas(document.getElementById('hang-ch'), 64, 64);
+      ctx.fillStyle = pal[0x0B]; ctx.fillRect(0, 0, 64, 64);
+      if (col & 8) C64.drawGlyphMC(ctx, cs, 0x48, 0, 0, 8, [pal[0x0B], pal[0x00], pal[0x0E], pal[col & 7]]);
+      else C64.drawGlyph(ctx, cs, 0x48, 0, 0, 8, pal[col], pal[0x0B]); }
+    // the demonstration's moves, $7F01-$7FCF: stick bits in the high four (8 right, 4 left, 2 down, 1 up), readings in the low four
+    { const box = document.getElementById('demo-moves'), ARROW = { 0: '·', 8: '→', 4: '←', 2: '↓', 1: '↑', 10: '↘', 9: '↗', 6: '↙', 5: '↖' };
+      let n = 0, polls = 0;
+      for (let a = 0x7F01; a <= 0x7FCF; a++) {
+        const b = ram[a], d = b >> 4, t = b & 15, el = document.createElement('span');
+        el.textContent = (ARROW[d] || '?') + t; el.title = `$${a.toString(16).toUpperCase()}: stick ${ARROW[d] || d}, ${t} readings`;
+        el.style.cssText = 'border:1px solid var(--line);border-radius:3px;padding:1px 3px;background:var(--surface)';
+        box.appendChild(el); n++; polls += t;
+      }
+      const secs = polls * 5 / 50;
+      document.getElementById('demo-cap').insertAdjacentText('beforeend', ` ${n} moves, ${polls.toLocaleString('en-GB')} readings: ${Math.floor(secs / 60)} minute ${Math.round(secs % 60)} seconds of driving, if the car lasted that long.`); }
+    const hx = v => v.toString(16).toUpperCase().padStart(2, '0');
+    const head = t.tHead.rows[0], [r10, r11] = t.tBodies[0].rows;
+    for (let i = 16; i < 32; i++) {
+      const a = ram[0x8908 + i], b = ram[0x88B0 + i], odd = i >= 20 && i < 27;
+      head.insertCell().textContent = String(i);
+      const c10 = r10.insertCell(), c11 = r11.insertCell();
+      c10.innerHTML = `<code>${hx(a)}</code>`;
+      c11.innerHTML = odd ? `<code><b><u>${hx(b)}</u></b></code>` : `<code>${hx(b)}</code>`;
+      if (odd) c11.title = `$${(0x88B0 + i).toString(16).toUpperCase()}: not pattern data`;
+    }
+  });
+})();
+</script>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>

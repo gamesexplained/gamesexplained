@@ -102,3 +102,17 @@ them to read. A line in `overview.md` saying that the shell may reach
 archive.org when the fetcher fails, with those two commands, would have
 saved the first half hour. This needs no maintainer's decision, but it
 is left for a kit pull request of its own.
+
+## The Play tab (24 December 2026)
+
+What changed the work:
+
+- `70-minisite/play.md`, "What lockstep cannot match is the game's own races": `bounce_reangle`'s look at the raster line was given the same number on both sides, and the reason went in `facts.md`.
+- `kit/c64/lockstep.js`'s header, on `irqBytes` for a byte two handlers share: the multiplexer's index, `$04`, failed at frame 11,404 of the attract mode and nowhere else until it was listed.
+- `60-verify`, "Distrust your own negative results" (`AGENTS.md`): the collision test that "can never pass" was called for every input, and passes for one.
+
+What was changed in the kit: `kit/lessons/2026-12-24-arkanoid-play.md`. No script or skill.
+
+Candidates, not changed:
+
+- `kit/c64/machine.js` reads `$D419` and `$D41A` as `$FF`, no paddles. This game's tests add two paddles in a class of their own (`port/test/lib.js`, `Game`), with `save` and `restore` extended for the lockstep's copies. A `pot` option on the machine would spare the next paddle game that.

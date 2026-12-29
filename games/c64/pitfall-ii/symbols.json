@@ -6570,7 +6570,7 @@
   {
    "address": 38213,
    "type": "line",
-   "text": "Copies one of the 16 blocks of copy_blocks: 240 bytes (six character rows) from one screen buffer into the other, one row (40 bytes) higher or lower. block_no, the fine scroll, and the column in next_col choose the block. Run every frame while no screen change is under way, it keeps the hidden buffer a row ahead of the shown one, so the next coarse step of the scroll only needs one new row drawn."
+   "text": "Copies one of the 16 blocks of copy_blocks from one screen buffer into the other, one row (40 bytes) higher or lower: 240 bytes (six character rows), from the block's second byte to the first byte of the next, since Y counts $F0 down to 1 and the copy stops before Y is 0. block_no, the fine scroll, and the column in next_col choose the block. Run every frame while no screen change is under way, it keeps the hidden buffer a row ahead of the shown one, so the next coarse step of the scroll only needs one new row drawn."
   },
   {
    "address": 38265,
@@ -6715,7 +6715,12 @@
   {
    "address": 39322,
    "type": "line",
-   "text": "Moves each band's creature, band 4 to 0. The rat (type 4) moves only in Harry's band, a pixel every tick, toward x $8D, where it stops; in any other band, or once caught, it sits still. When it reaches Harry it pushes him ahead of it, and when it passes x $8D (while Harry is right of it, touching or not) Harry goes into a running jump to the right (state 6) and the screen changes. The frog (type 6) is placed by fly_heights. Others move every second tick, the scorpion (type 1) every fourth, turning to face Harry when he is in its band and not too high. A creature leaving the right edge comes back at the left; a bat (type 2) that does so in a band flagged $10 above Harry's turns into a balloon (type 3) unless he already rides one. Then sets each creature's shape (creature_shape plus the flap from creature_flap and its direction) and each item's shape (item_shape plus item_flap)."
+   "text": "Moves each band's creature, band 4 to 0 (but for the rat's push off the screen, $99DF). The rat (type 4) moves only in Harry's band, a pixel every tick, toward x $8D, where it stops; in any other band, or once caught, it sits still. When it reaches Harry it pushes him ahead of it, and when it passes x $8D (while Harry is right of it, touching or not) Harry goes into a running jump to the right (state 6) and the screen changes. The frog (type 6) is placed by fly_heights. Others move every second tick, the scorpion (type 1) every fourth, turning to face Harry when he is in its band and not too high. A creature leaving the right edge comes back at the left; a bat (type 2) that does so in a band flagged $10 above Harry's turns into a balloon (type 3) unless he already rides one. Then sets each creature's shape (creature_shape plus the flap from creature_flap and its direction) and each item's shape (item_shape plus item_flap)."
+  },
+  {
+   "address": 39391,
+   "type": "line",
+   "text": "go_right loads X with harry_col and leaves it at the new column when it starts the change of screen, so the loop goes on from that index, not from the rat's band. The rat is only in column 1, so X is 2: that frame band 2 takes the rat's shape, and the bands between are moved a second time or not at all."
   },
   {
    "address": 39598,

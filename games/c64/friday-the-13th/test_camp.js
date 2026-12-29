@@ -13,7 +13,7 @@ const path = require('path');
 const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_check.js'));
 const kit = require(path.resolve(__dirname, '../../../kit/cpu/cpu6502.js'));
 const g = game(__dirname);
-g.sameBlock('friday-room'); g.sameBlock('createScreamDriver');
+g.sameBlock('friday-room'); g.sameBlock('createScreamDriver'); g.sameBlock('createDriver');
 const { fridayCamp, fridayJumpscare, SCREAM_FRAMES } = g.run('gameplay.html', 'friday-camp', 'fridayCamp', 'fridayJumpscare', 'SCREAM_FRAMES');
 const { fridayRoom } = g.run('gameplay.html', 'friday-room', 'fridayRoom');
 const ram = g.listing('parts/game/listing.json').ram;
@@ -46,6 +46,28 @@ const fail = t => { console.log('FAIL ' + t); bad++; };
   else console.log(`frames a count: ${rate.toFixed(2)}`);
 }
 
+// Discoveries, "swing-over": in seed 4 Jason ends the round in room 38 (place $81, the player's room),
+// swinging at friend 7 twelve pixels to his right; the swing's first frame is drawn with the ninth X bit
+// set (x 452), and friend 7's strength never falls.
+{
+  const C = fridayCamp(ram, kit, { seed: 4 }), m = C.m, v = C.vic;
+  let from = -1, str = -1, far = false;
+  while (!C.over) {
+    C.step();
+    const J = m[0x0992];
+    if (from < 0 && J === 6 && m[0x0993] === 7 && m[0x08E2 + J] === 0x81 && m[0x08ED + J] === 148 && m[0x08F8 + J] === 39) { from = C.count; str = m[0x0939 + 7]; }
+    if (from >= 0) {
+      if (m[0x0939 + 7] !== str) { fail(`seed 4: friend 7's strength changed at count ${C.count}`); break; }
+      if ((v[0x15] & 0x20) && (v[0x10] & 0x20) && v[10] === 196) far = true;
+    }
+  }
+  const J = m[0x0992];
+  if (from < 0) fail('seed 4: Jason should reach x 148, y 39 in room 38 hunting friend 7');
+  else if (m[0x08E2 + J] !== 0x81 || m[0x08ED + J] !== 148 || m[0x08F8 + J] !== 39 || m[0x090E + 7] !== 8) fail('seed 4: Jason should still be swinging at a panicking friend 7 at the end');
+  else if (!far) fail('seed 4: the swing\'s first frame should be drawn at x 452');
+  else console.log(`seed 4: Jason swings at friend 7 from count ${from} to the end (${C.count}); friend 7 keeps strength ${str}; the first frame is drawn at x 452`);
+}
+
 // The jumpscare
 const room14 = fridayRoom(ram, kit, 14).m;
 for (const [scare, colour] of [['head', 9], ['skulls', 1]]) {
@@ -70,5 +92,5 @@ for (const [scare, colour] of [['head', 9], ['skulls', 1]]) {
   if (diff) fail(`${scare}: ${diff} bytes of the play area differ from room 14 as levels.html draws it`);
   else console.log(`${scare}: scream at frame ${at}, picture in colour ${colour}, fear ${fear} to ${m[0x0938]}, room 14 drawn over it`);
 }
-console.log(bad ? `${bad} failure(s)` : 'camp and jumpscare: all checks pass; every copy of friday-room and createScreamDriver is the same');
+console.log(bad ? `${bad} failure(s)` : 'camp and jumpscare: all checks pass; every copy of friday-room, createDriver and createScreamDriver is the same');
 process.exit(bad ? 1 : 0);

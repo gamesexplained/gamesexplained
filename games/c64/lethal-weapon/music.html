@@ -48,7 +48,15 @@ table.t{border-collapse:collapse;margin:0 0 20px;font-size:15px}table.t td,table
   <h2 class="t">Music: Mark Cooksey's title tune</h2>
   <p class="lede">The title program carries a music driver and three tunes. The ending loads the same file again and plays the title tune for ever.</p>
   <div class="plate"><div id="lw-music"></div><p class="cap"><b>The game's own driver, running in your browser.</b> This player runs the bytes of the file MUSI (<code>$E000</code>-<code>$F5D5</code>) on the site's 6502: <code>$E000</code> starts a tune and <code>$E003</code> plays one frame of it, as the title's raster interrupt calls it. Tune 0 plays on the title; tune 2, started when you choose a man, holds a note for a few frames and then stops the music; nothing in the title, the game, or the ending ever starts tune 1, so it is heard only here.</p></div>
-  <p>Each voice reads a stream of notes: a note number, then a byte with its length and instrument. Bytes from $60 are commands: play a pattern (with repeats and a transposition), loop, slide, pick a filter sweep. The game itself has no music: its sound effects come from a smaller engine at <code>$F88C</code>, eighteen effects of a few bytes each.</p>
+  <p>Each voice reads a stream of notes: a note number, then a byte with its length and instrument. Bytes from $60 are commands: play a pattern (with repeats and a transposition), loop, slide, pick a filter sweep. The game itself has no music: its <a href="#effects">sound effects</a> come from a smaller engine at <code>$F88C</code>, eighteen effects of a few bytes each.</p>
+</section>
+<section id="effects">
+  <p class="fig">02 · Sound effects</p>
+  <h2 class="t">Eighteen effects, fourteen heard</h2>
+  <p class="lede">During play the only sounds are effects, from a small engine of its own at the top of memory. The game plays fourteen of its eighteen effects. Three more are complete and never called, and the first is empty.</p>
+  <div class="plate"><div id="lw-sfx"></div><p class="cap"><b>The game's own effects engine, running in your browser.</b> Each button runs the engine's bytes (<code>$F886</code>-<code>$FC94</code>) on the site's 6502 as the game does: <code>sound_init</code>, then <code>play_sound</code> with the effect's number and the voice the game uses for it, then <code>sound_update</code> once a frame, as the panel interrupt calls it. The last three are effects the game never plays.</p></div>
+  <p>Every effect is a short header and a list of steps. The header gives the length of each step, a slide added to the pitch every frame, the envelope, the pulse width, and an optional filter; each step after it is a waveform and a pitch, or a command that changes the slide or the pulse width. <code>sound_update</code> walks each voice through its effect, one step every few frames, until it reads the end mark.</p>
+  <p>The game asks for each effect by number, always with a fixed voice. The player's shots and his empty click use effect $0E on the first voice, and the same effect sounds on the third voice when the thrower lets go of its object or an enemy drops one. The pickups use the second voice, and most of the enemies' shots, hits, and deaths the third, so a pickup never cuts off a death. Effect 0 is a single end mark, and effects $01, $0A, and $11 are never called: <a href="discoveries.html#unused-sounds">Discoveries</a> has more.</p>
 </section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
@@ -83,3 +91,45 @@ function createDriver(D, C64Cpu) {
 // end of lw-music
 </script>
 <script>if (window.C64Sid) C64Sid.mount(document.getElementById('lw-music'), { driver: createDriver, data: { music: LW_MUSIC }, tunes: LW_TUNES });</script>
+
+<script>
+/* lw-sfx */
+// The game's sound-effect engine (the game part's $F886-$FC94) on the kit's 6502. init(t) puts the
+// bytes back as loaded, calls sound_init ($F889) and then play_sound ($F88C) with X = the effect
+// and Y = the voice the game uses for it; play() calls sound_update ($F88F) once, as the panel
+// interrupt does once a frame. The engine only writes the SID.
+const LW_SFX = [
+  ['$02 · Jump', 2, 0], ['$03 · Energy picked up', 3, 1], ['$04 · Extra life picked up', 4, 1],
+  ['$05 · Bigger gun picked up', 5, 1], ['$06 · Points picked up', 6, 1], ['$07 · Magazine picked up', 7, 1],
+  ['$08 · Boss killed', 8, 2], ['$09 · Enemy killed', 9, 2], ['$0B · Enemy hit', 0x0B, 2],
+  ['$0C · Gunman fires', 0x0C, 2], ['$0D · Thrown object lands', 0x0D, 1], ['$0E · Player fires', 0x0E, 0],
+  ['$0F · Boss fires', 0x0F, 1], ['$10 · Hiding man fires', 0x10, 2],
+  ['$01 · Never played', 1, 0], ['$0A · Never played', 0x0A, 0], ['$11 · Never played', 0x11, 0],
+];
+const LW_SFX_CODE = 'AAAATCT6TFr5pftIpfxIogK9UPrwJN5T+tADIMr4vET6vV/6GH1l+p1f+pkA1L1i+n1o+p1i+pkB1MoQ1GiF/GiF+2COa/q8Tfq5cfqF+7mD+oX8vFD6vUT6qrH7yf/wP8n88FXJ/fBbyf7QEMix+50C1Mix+50D1MhM4fidBNTIsftIyLH7yK5r+p1f+midYvqYnVD6oACx+yl/nVP6YK5r+r1Z+vAGvFb6TOH4vET6qQCdUPqZBNRgqQCdZfqdaPrwDMix+51l+six+51o+shM4fil+0il/Ei9cfqF+72D+oX8uUT6jWv6uUf6jWz6uUr6jW/6jG36iplN+q5t+qAAsftIKX+dU/poKYCdWfrIsfudZfrIsfudaPrIrmv6sfudBdTIsfudBtTIsfudAtTIsfudA9TIsfspD/AfyQLwJLH7KfAJD40Y1Mix+40W1K1w+g1s+o1w+kzs+a1w+i1v+o1w+siMbvqx+50E1Mix+50B1EjIsfudANTIrm36nV/6aJ1i+pidUPqtbvqdVvqtcPqNF9RohfxohftgogKgGKkAnVD6nVP6yhD3mQDUiBD6qfCNcPqpD40Y1GAABw4BAgT+/fsAAA0AABIAAAQAAAkAAAAAAAAAAAAAAAoAAAAAAAACBAIJ+/SVobHAESBHaIOwxeECEi5DZYD6+vr6+/v7+/v7+/v8/Pz8/PwBAAAAAAAAAAAAAP8ZAAAIBQAAEciBCgCACgD/CiAACQgGBgBBBQBABkD/AQAABwkICABBZABBMgBBZABAbgBANwBAbgBAggBAQQBAggBAqgBAVQBAqgBA3ABAbgBA3ABA3ABA3ABA3ABA3ABA3ABA3ABA3ABA3ABA3AD/CgAICAgICABBMgBARgD/CgAQCQkICABB3ABA3ABA3ABA3ABA3ABA3ABA3ABA3ABA3ABA3AD/BQD4CQkICABBKABBKABAKABAKABAKABAKABAKABAKAD/BAD4CQkICABBHgBBKABAMgBAPABARgBAUAD/AQAACIgICABBHgCBCgBBFACBCgBBDwCBFABACgCAFABACgCAFABACgCAFAD/CID/CQkICABBCgBBCABABgBABAD/AwD8CQgICBGgQR4AQRoAQBYAQBIAQA4AQAoA/wEAAAgICAgAQQoAQQwAQQoAQA4AQAoAQBAAQAoAQA4A/xkAAAgFAAARyIE8AIA8AP8ZAAALCwAAEaqBCgCBCgCACgCACgCACgCACgD/AwAQKAcAAACBBQCBEQCAHQCAKQD/CgAACgsAADGqgQUAgAUA/QACgQoAgBQAgB4AgCgAgDIA/wMAEAkIAAAAgfAAgfAAgPAAgPAAgPAAgPAA/wIAAAH1AgIAQQUAgXgAQAUAgHgA/w==';
+function createSfxDriver(D, C64Cpu) {
+  const base = new Uint8Array(0x10000), sid = new Uint8Array(25);
+  const bin = atob(D.code); for (let i = 0; i < bin.length; i++) base[0xF886 + i] = bin.charCodeAt(i);
+  let m = null, cpu = null, writes = [], bus = 0, frames = 0;
+  const io = {
+    read(a) { if (a >= 0xD400 && a < 0xD800) return bus; throw new Error('read $' + a.toString(16)); },
+    write(a, v) { if (a >= 0xD400 && a < 0xD800) { const r = a & 0x1F; bus = v; if (r < 25) { sid[r] = v; writes.push(r, v); } return; } throw new Error('write $' + a.toString(16)); },
+  };
+  const call = (a, x, y) => cpu.call(a, { a: 0, x: x || 0, y: y || 0 }, { maxSteps: 200000 });
+  const busy = () => !!(m && (m[0xFA50] | m[0xFA51] | m[0xFA52]));
+  return {
+    sid, get writes() { return writes; },
+    init(t) {
+      m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x35, io }); sid.fill(0); bus = 0; writes = []; frames = 0;
+      call(0xF889);                                      // sound_init
+      call(0xF88C, D.list[t][1], D.list[t][2]);          // play_sound: effect X on voice Y
+    },
+    stop() { if (m) m.fill(0, 0xFA50, 0xFA53); sid[4] = sid[11] = sid[18] = 0; },
+    play() { writes = []; if (!busy()) return; if (++frames > 600) { m.fill(0, 0xFA50, 0xFA53); return; } call(0xF88F); },
+    readback(e3, o3, b) { bus = b; },
+    playing: busy,
+  };
+}
+// end of lw-sfx
+</script>
+<script>if (window.C64Sid) C64Sid.mount(document.getElementById('lw-sfx'), { message: 'Choose an effect to start.', driver: createSfxDriver, data: { code: LW_SFX_CODE, list: LW_SFX }, tunes: LW_SFX.map(e => e[0]) });</script>

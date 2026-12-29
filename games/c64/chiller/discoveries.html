@@ -16,6 +16,7 @@
   <h2 class="t">Was a cross impossible to collect?</h2>
   <p class="lede">A 2022 comment on Lemon64 recalls a cross that could not be reached, and a crack that the player believed fixed it.<sup class="fn"><a href="about.html#src-8" title="Lemon64's entry for Chiller">8</a></sup> In the copy studied, every cross can be taken and the whole journey out and back can be finished, although the game then loops back to the forest.</p>
   <p>The three lowest crosses, in the graveyard, the ghetto, and the cinema on the way home, sit in the bottom two rows. The boy cannot stand lower than row 22 (<code>move_sprite</code> stops him at Y <code>$E3</code>), but the test for what he touches looks below and beside him, reaching rows 23 and 24 (<code>probe_offset</code>). So he takes each of the three by walking left along the ground.</p>
+  <figure style="margin:0 0 24px"><img src="reference/low-crosses.png" width="1128" height="310" style="width:100%;max-width:1128px;image-rendering:pixelated" alt="Three close-ups of the way home, each with a yellow box round a blue cross in the bottom two rows: the graveyard at row 23 column 2, the ghetto at row 24 column 5, and the cinema at row 24 column 12"><figcaption class="cap">The three lowest crosses, boxed, from the game's screens with the crosses placed as each screen's record lists them (<code>+$5E</code>), at three times the C64's pixels.</figcaption></figure>
   <p>Whether another release or a crack moved a cross, or whether some order of play can leave a player stuck, is not known.</p>
 </section>
 <section id="unused">
@@ -28,12 +29,21 @@
     <tr><td>Lives: a starting count, take one, restart the screen</td><td><code>$45ED</code>, <code>new_life</code> <code>$CAED</code>, <code>lose_life</code> <code>$CEDA</code></td><td>called only from the code above</td></tr>
     <tr><td>A scroller that moves the whole play area a cell at a time</td><td><code>scroll_timer</code> <code>$C011</code>, <code>scroll_left</code> <code>$C412</code></td><td>every screen sets its period to <code>$FF</code>, off</td></tr>
     <tr><td>A sound player with a 56-note table</td><td><code>unused_sound_player</code> <code>$CA80</code>, <code>$C300</code></td><td>every sound-chip store in it is aimed at <code>$FFFF</code></td></tr>
-    <tr><td>Fire putting a second sprite on top of the boy, facing his way, with a sound, and that sprite switched off when it hits the scenery</td><td><code>switch_check</code> <code>$C7D4</code>, <code>sprite1_hit_scenery</code> <code>$C4FB</code></td><td>the first works only on a screen with no jumping, and every screen has jumping; the second is switched off on every screen (<code>$45FE</code> = 0)</td></tr>
+    <tr><td>Fire putting a second sprite on top of the boy, with a sound, and that sprite switched off when it hits the scenery</td><td><code>switch_check</code> <code>$C7D4</code>, <code>sprite1_hit_scenery</code> <code>$C4FB</code></td><td>the first works only on a screen with no jumping, and every screen has jumping; the second is switched off on every screen (<code>$45FE</code> = 0)</td></tr>
     <tr><td>Moving that sprite one pixel at a time in the direction its frame names, so it flies in a straight line to the edge of the screen</td><td><code>joy_move</code> <code>$C700</code></td><td><code>main_loop</code> calls it only when <code>player_step</code> hands back 8, and in play it never does</td></tr>
     <tr><td>Screen-editor tools: a box drawer, a character plotter, fills</td><td><code>unused_editor_tools</code> <code>$5198</code>, <code>unused_screen_tools</code> <code>$C038</code></td><td>they call only each other</td></tr>
   </table></div>
-  <p>The code does not say how an enemy was hit; the first routine is named for a shot only because a shot is one possibility. <code>unused_kill_enemy</code> takes the enemy from the boy's last collision (<code>$CF5E</code>, <code>$CF5F</code>, written by <code>sprite_touch</code>), so it may once have been enough to touch an enemy. The row above may be a shot's beginning: fire puts a second sprite on the boy, facing his way, with a sound, and it vanishes when it hits the scenery. The code that moves it along survives too: <code>joy_move</code> steps the second sprite a pixel in the direction of its frame, and <code>main_loop</code> was built to call it every eighth pass. In this release <code>player_step</code> no longer hands back the count that test expects, so it is never called. Calling it every eighth pass in the port, the sprite left the boy and flew in a straight line to the edge of the screen. So the game once had a shot, almost certainly; the end of the kill survives too, unreached, at <code>$CE02</code>: mark the enemy dying, switch the shot off, add the points. What is gone is the start: the hit routine reads which enemy was hit from <code>$CF4D</code>, and the game never writes it.</p>
-  <p>The sound player was silenced without being removed. Its stores all point at the last byte of memory, so it still steps through its notes and makes no sound.</p>
+  <p>The code does not say how an enemy was hit, and the routine is named for a shot only because a shot is the likeliest answer. <code>unused_kill_enemy</code> takes the enemy from the boy's last collision (<code>$CF5E</code>, <code>$CF5F</code>, written by <code>sprite_touch</code>), so touching an enemy may once have been enough. Four pieces of a shot survive, and the third no longer runs:</p>
+  <ol>
+    <li><b>Fire.</b> On a screen without gravity, the jump key puts a second sprite on top of the boy, with a sound (<code>switch_check</code>). Every screen has gravity, so this never happens.</li>
+    <li><b>Aim.</b> The sprite's frame comes from a small table (<code>$4508</code>), and the frame number is its direction. The table no longer matches the boy's frames: standing, the shot would fly up; facing left, up or down; and facing right, left or right, whichever step of his walk he stopped on.</li>
+    <li><b>Fly.</b> <code>joy_move</code> moves the sprite a pixel in that direction, and <code>main_loop</code> was built to call it every eighth pass. <code>player_step</code> no longer hands back the 8 the call waits for, so it never comes.</li>
+    <li><b>Hit.</b> The end of the kill survives at <code>$CE02</code>: mark the enemy dying, switch the shot off, add the points. The start is gone: the hit routine reads which enemy was hit from <code>$CF4D</code>, and the game never writes it.</li>
+  </ol>
+  <figure class="plate">
+    <canvas id="shot" width="384" height="272" class="scr" style="max-width:384px" role="img" aria-label="The forest at the start, the boy standing, and a copy of him flying straight up to the top of the screen"></canvas>
+    <figcaption class="cap">The forced run: the game's own code on the kit's C64, with the forest's gravity switched off (<code>$45FF</code> = 0), the jump key pressed once, and <code>joy_move</code> called every eighth pass. The copy leaves the standing boy straight upwards, a pixel every eight passes (about 97 a second), and stops at the top edge, x 128, y 224 to 50; dots mark its path. Walking right first, it flew left to x 8 instead.</figcaption>
+  </figure>  <p>The sound player was silenced without being removed. Its stores all point at the last byte of memory, so it still steps through its notes and makes no sound.</p>
 </section>
 <section id="silver-crosses">
   <p class="fig">03 · Secret</p>
@@ -65,20 +75,44 @@
   <h2 class="t">Other slips and unused features</h2>
   <p class="lede">Small slips and leftovers in the code.</p>
   <ul class="odd">
-    <li><b>The enemies can speed up, but it has not been seen in play.</b> Each enemy slot has a count the code calls lives. A life here is one entrance: coming back on screen uses one, and leaving by an edge gives it back. When every slot has used up its count and all five are off the screen, a LEVEL counter goes up, is shown over the play area, and every enemy's movement and animation delays are halved. Edges refund a life and most slots start with 200, so play does not seem to get there. (<code>level_up</code> <code>$2C19</code>; <code>speed_up</code> <code>$5681</code>; counts at <code>$CF76</code>, from <code>$45E7</code>)</li>
+    <li><b>The enemies can speed up, but play never gets there.</b> When the LEVEL counter goes up it is shown over the play area and every enemy's movement and animation delays are halved. It goes up when all five enemy slots count as gone (<code>collect_check</code>), and four of the five always do, because the settings pass them over (<code>$45F7</code>), so only slot 1 matters. Slot 1 counts as gone with no lives left and its sprite off. Each slot has a count the code calls lives, and a life here is one entrance: coming on screen spends one (<code>respawn_timer</code>), and leaving by an edge gives it back (<code>enemy_gone</code>). The only other way off is the death animation (<code>enemy_dying</code>), and it waits for a flag, <code>enemy_dying_flag</code>, that the released code only ever clears. So slot 1 never has fewer than 199 of its 200, on every screen, and the speed-up never comes. (<code>level_up</code> <code>$2C19</code>; <code>speed_up</code> <code>$5681</code>; counts at <code>$CF76</code>, from <code>$45E7</code>: 200, 200, 21, 1, 200)</li>
+    <li><b>A stray "N." after the cinema's card.</b> Each level card is text ended by a <code>$01</code> byte. After the cinema card's end come the letters "N." and another <code>$01</code>, outside every pointer the code holds: most likely the tail of a longer card, left behind when the text was rewritten over it. (<code>$41B5</code>-<code>$41B7</code>)</li>
     <li><b>The 5 looks like an S.</b> The MAGIC CROSSES counter adds up every cross taken in the game and is never reset between screens, so the way home opens on 25 and reaches 55 by the cinema. The digit 5 in the game's font is a slanted S, so the counter reads "2S" and "SS". (<code>cross_count</code> <code>$5B5E</code>; the digits at <code>$041C</code>-<code>$041D</code>)</li>
     <li><b>The jump sound should rise as he falls.</b> The routine adds 5 to the frequency's low byte, but its carry test branches to the very next instruction. The high byte goes down by one every step regardless, and the pitch keeps dropping. (<code>jump_pitch_fall</code> <code>$5518</code>; the branch at <code>$5524</code>)</li>
     <li><b>The title should flicker two colours.</b> On the title after a game, the flicker routine is meant to change both multicolour registers, <code>$D022</code> and <code>$D023</code>. Its second store goes to <code>$7523</code>, a byte in the last screen's settings, so only one flickers, and an enemy in the forest changes shape (<a href="#shape-shifter">above</a>). (<code>title_flicker</code> <code>$7580</code>)</li>
   </ul>
 </section>
+<section id="leftovers">
+  <p class="fig">07 · Leftovers</p>
+  <h2 class="t">A tile set, a route, and a screen the game never uses</h2>
+  <p class="lede">Between the enemy routes and the screen tables sit 1,646 bytes the code never reads. Drawn out, they are an enemy route, the colours of a screen, and a set of tiles, all for something the released game does not have.</p>
+  <h3>A spare enemy route</h3>
+  <p>Right after the nine routes the screens use, <code>$4A90</code>-<code>$4AEA</code> holds a tenth in the same form: one direction byte for every eight pixels, ended by <code>$FF</code>, though every screen's settings point elsewhere. It runs right, ties a tight knot of short steps, drops a long way, and climbs further than it dropped, so it finishes 48 pixels right of and 64 above where it began. An enemy looping it would climb off the top of the screen.</p>
+  <div class="plate">
+    <div class="row"><button class="b" type="button" id="lo-run" aria-pressed="false">Walk it</button></div>
+    <canvas id="lo-path" width="320" height="340" class="scr" style="max-width:320px" role="img" aria-label="The spare route drawn as a line from a round start mark to a square end mark, 48 pixels right of and 64 above the start"></canvas>
+    <p class="cap" id="lo-path-kv">Each byte of <code>$4A90</code>-<code>$4AE9</code> as eight pixels, at two times the C64's pixels. The round mark is the start and the square mark the end.</p>
+  </div>
+  <h3>The colours of a screen that is not there</h3>
+  <p><code>$4B00</code>-<code>$4DFF</code> is 768 bytes in runs, laid out best at 40 to a row, a screen's width. Most runs are <code>$F0</code>-<code>$FF</code>, which is how the C64's colour memory reads back, so they look like a screen's colours saved straight from it; the rest are <code>$00</code>-<code>$03</code>, whose meaning is unknown. They match none of the ten screens.</p>
+  <div class="plate">
+    <canvas id="lo-col" width="640" height="320" class="scr" style="max-width:640px" role="img" aria-label="A grid 40 cells wide: the left part of most rows filled with C64 colours, the right part with cells marked 0 to 3"></canvas>
+    <p class="cap">Each byte a cell, 40 to a row. A <code>$F</code> byte is drawn in the colour its low four bits name, with that number in hex; a <code>$00</code>-<code>$03</code> byte is a cell with a dotted frame and its value written in it; anything else is hatched.</p>
+  </div>
+  <h3>A tile set</h3>
+  <p><code>$4E00</code>-<code>$50FD</code> is 95 character shapes: platform edges, arrows, fences, and solid blocks. Only 3 of the 83 that are not blank match a shape in any of the five locations' character sets, so they are tiles for a screen the game does not have, perhaps the one whose colours sit just before them.</p>
+  <div class="plate">
+    <canvas id="lo-tiles" width="640" height="200" class="scr" style="max-width:640px" role="img" aria-label="95 small character shapes in rows of 16, drawn in white on black"></canvas>
+    <p class="cap">Each eight bytes a character, 16 to a row, numbered from <code>$4E00</code> in steps of <code>$80</code>, drawn one bit to a pixel at three times the C64's pixels. How they were coloured is unknown.</p>
+  </div>
+</section>
 <section id="unsure">
-  <p class="fig">07 · Open questions</p>
+  <p class="fig">08 · Open questions</p>
   <h2 class="t">Questions the surviving code leaves open</h2>
   <ul>
     <li>Whether the three <code>NOP</code>s at <code>$7F06</code>-<code>$7F08</code>, the length of one subroutine call, replaced an ending or something else. The surviving code does not say.</li>
-    <li>Whether the LEVEL counter can ever appear in real play. None of the evidence here proves it cannot.</li>
     <li>What <code>$1000</code>-<code>$1FFF</code> held. It is four copies of the same 1 KB of random-looking bytes, each with a few bits different, which is how memory looks when nothing has written to it, so it may be whatever was in the developers' machine when the game was saved.</li>
-    <li>Why <code>$4A90</code>-<code>$4AFF</code> holds a 90-step enemy path that is not used by any screen: right, then a tight loop on the spot, a long drop and a longer climb. It ends higher than it starts, so an enemy on it would drift off the top of the screen.</li>
+    <li>Why the <a href="#leftovers">spare enemy route</a> at <code>$4A90</code> was left unused, and which screen the colours at <code>$4B00</code> and the tiles at <code>$4E00</code> were drawn for.</li>
     <li>Which of the manual's ghouls, zombies, ghosts and bats is which shape. By eye, the green blob is the ghost, the two figures walking with their arms out are zombies, and the two flapping birds are bats. The game never says which, if any, of the crawling and hunched figures are ghouls. The other shapes, a spider, a skeleton, a fighter and a gunman, the manual doesn't name.</li>
   </ul>
 </section>

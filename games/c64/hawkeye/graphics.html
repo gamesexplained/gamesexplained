@@ -55,6 +55,10 @@ sup.fn + sup.fn::before{content:","}
 .gx-grid{display:flex;flex-wrap:wrap;gap:10px}
 .gx-cell{display:flex;flex-direction:column;align-items:center;font:12px/1.3 var(--fm);color:var(--ink-soft)}
 .gx-cell canvas{background:#2e2c9b;border-radius:4px;image-rendering:pixelated}
+.gx-cell.unused canvas{outline:2px dashed var(--ink-mute);outline-offset:-2px}
+.gx-anim{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+.gx-anim figure{margin:0;font-size:13px;color:var(--ink-mute);max-width:260px}
+.gx-anim canvas{background:#2e2c9b;border-radius:4px;image-rendering:pixelated;display:block}
 .gx-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
 
 .mix{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0 0 14px;font-size:15px}
@@ -81,6 +85,10 @@ sup.fn + sup.fn::before{content:","}
   <p>The game never draws from <a href="source-resident.html#3800"><code>player_shapes</code></a> directly. Each frame <a href="source-resident.html#1C52"><code>player_shape_copy</code></a> copies the one shape it needs into sprite block 0 (and, entered at <a href="source-resident.html#1C55"><code>player_shape_copy_x</code></a>, block 1) of the play area's video bank, so Hawkeye's two sprite pointers never change. A frame number picks the shape: its low two bits pick the quarter of a page and the rest the page above <code>$3800</code>, and a Hawkeye facing right has <code>$20</code> added, which moves the copy's source to <code>$4000</code>.</p>
   <p>That second set is made by <a href="source-resident.html#6886"><code>player_mirror_shapes</code></a> whenever a level loads. It copies the eight pages to <code>$4000</code> and turns each shape round with <a href="source-resident.html#68D1"><code>sprite_mirror</code></a>, which swaps the first and third byte of every row and reverses the four two-bit pixels in each byte (<a href="source-resident.html#6903"><code>mirror_pixels</code></a>). It has to be made again each time because the title screen and the bonus room write their own data over the same memory.</p>
   <p>The run is a cycle of frame numbers in <a href="source-resident.html#2A3B"><code>player_frames</code></a>, 0 up to 7 and back down to 1; the numbers after it pick the other poses.</p>
+  <div class="plate"><div class="gx-anim">
+    <figure><canvas id="gxRunL" role="img" aria-label="Hawkeye running left at the game's speed"></canvas><figcaption>Running left, as stored</figcaption></figure>
+    <figure><canvas id="gxRunR" role="img" aria-label="Hawkeye running right at the game's speed"></canvas><figcaption>Running right, mirrored</figcaption></figure></div>
+    <p class="cap" id="gxRunCap">While Hawkeye moves, <a href="source-resident.html#18E4"><code>player_move</code></a> steps the run on every second frame, 25 times a second, through 14 places: the top half from <code>player_frames</code> (0 up to 7 and back) and the legs from the table after it (frames 8 to 21 in turn), 20 lines lower.</p></div>
 </section>
 
 <section id="levels">
@@ -109,6 +117,9 @@ sup.fn + sup.fn::before{content:","}
   <p class="fig">04 · The ending</p>
   <h2 class="t">The cyborg on the pedestal</h2>
   <p class="lede">The ending builds a large figure out of all eight sprites and strikes it with lightning.</p>
+  <div class="plate"><div class="gx-anim">
+    <figure><canvas id="gxEndPlay" role="img" aria-label="The cyborg's figure put together from six sprites, raising and lowering its arms at the ending's pace"></canvas><figcaption id="gxEndCap"></figcaption></figure></div>
+    <p class="cap">The figure as the ending puts it together: three sprites across at x <code>$94</code>, <code>$AC</code>, and <code>$C4</code>, the top row at y <code>$AB</code> and the second row, the same three hardware sprites used again lower down by <a href="source-ending.html#A1FB"><code>end_irq_sprites</code></a>, at y <code>$C0</code>. Each pose is six pointers from <a href="source-ending.html#A2C6"><code>end_pointers</code></a>; the arms go up through poses 0 to 7, each held for its delay in <a href="source-ending.html#A2F6"><code>end_pose_delays</code></a>, and after the lightning come down again. The lightning is left out, and a two-second pause stands in for it.</p></div>
   <div class="plate">
     <div class="gx-grid" id="gxEnd"></div>
     <p class="cap">The figure's 32 shapes, <a href="source-ending.html#C800"><code>end_figure_shapes</code></a> (pointers <code>$20</code>-<code>$3F</code>), and the lightning's 16, <a href="source-ending.html#D000"><code>end_bolt_shapes</code></a> (<code>$40</code>-<code>$4F</code>), drawn in the flesh colours the figure ends on: brown, light red, and orange.</p></div>
@@ -150,6 +161,18 @@ const HK_SHOW = [['WINGS', 0x6800, 0xA0, 4], ['STRANGLERS', 0x73C0, 0xCF, 6], ['
       for (let f = 0; f < 32; f++) { const a = 0x3800 + f * 64, b = R.ram.slice(a, a + 64);
         cell(g, face ? hkMirror(b) : b, 'frame ' + (face ? f + 32 : f), 8, 0, 15); } };
     draw(0);
+    // The run: player_move steps the index every second frame; top = player_frames ($2A3B), legs = the table at $2A4C, 20 lines lower.
+    const run = [], shape = f => R.ram.slice(0x3800 + f * 64, 0x3800 + f * 64 + 64);
+    for (let y = 0; y < 14; y++) run.push([R.ram[0x2A3B + y], R.ram[0x2A4C + y]]);
+    const runCv = [C64.canvas($('gxRunL'), 24 * S + 8, 41 * S + 8), C64.canvas($('gxRunR'), 24 * S + 8, 41 * S + 8)];
+    let ry = 0;
+    const runStep = () => { const [t, l] = run[ry];
+      runCv.forEach((x, face) => { x.clearRect(0, 0, 24 * S + 8, 41 * S + 8);
+        const m = b => face ? hkMirror(b) : b;
+        C64.drawSpriteMC(x, m(shape(l)), 4, 4 + 20 * S, S, P[8], P[0], P[15]);
+        C64.drawSpriteMC(x, m(shape(t)), 4, 4, S, P[8], P[0], P[15]); });
+      ry = (ry + 1) % 14; };
+    runStep(); setInterval(runStep, 40);
     document.querySelectorAll('[data-face]').forEach(b => b.addEventListener('click', () => {
       document.querySelectorAll('[data-face]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); draw(+b.dataset.face); }));
   });
@@ -171,13 +194,23 @@ const HK_SHOW = [['WINGS', 0x6800, 0xA0, 4], ['STRANGLERS', 0x73C0, 0xCF, 6], ['
   C64.load('parts/monsters/listing.json').then(M => {
     const show = i => { const [name, at, ptr, n] = HK_SHOW[i], g = $('gxShow'); g.textContent = '';
       [...$('gxShowTabs').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i ? 'true' : 'false'));
-      for (let k = 0; k < n; k++) cell(g, M.ram.slice(at + k * 64, at + k * 64 + 64), hx(ptr + k, 2), 1, 0, 15); };
+      for (let k = 0; k < n; k++) cell(g, M.ram.slice(at + k * 64, at + k * 64 + 64), hx(ptr + k, 2) + (name === 'THE BATS' && k === 0 ? ' · never shown' : ''), 1, 0, 15);
+      if (name === 'THE BATS') g.firstChild.classList.add('unused'); };
     HK_SHOW.forEach(([name], i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.addEventListener('click', () => show(i)); $('gxShowTabs').append(b); });
     show(0);
   });
   C64.load('parts/ending/listing.json').then(E => {
     const g = $('gxEnd');
     for (let k = 0; k < 48; k++) { const a = 0xC800 + k * 64; cell(g, E.ram.slice(a, a + 64), hx(0x20 + k, 2), 8, 9, 10); }
+    // The assembled figure: pose p is six pointers at end_pointers + 6p, three across 24 pixels apart, two rows 21 lines apart.
+    const ec = C64.canvas($('gxEndPlay'), 72 * S, 42 * S), ptrs = p => [...E.ram.slice(0xA2C6 + 6 * p, 0xA2C6 + 6 * p + 6)];
+    const order = []; for (let p = 0; p < 8; p++) order.push([p, E.ram[0xA2F6 + p]]); order.push([7, 100]);
+    for (let p = 7; p >= 0; p--) order.push([p, E.ram[0xA2F6 + p]]); order.push([0, 100]);
+    let oi = 0, held = 0;
+    const endDraw = () => { const [p] = order[oi]; ec.clearRect(0, 0, 72 * S, 42 * S);
+      ptrs(p).forEach((q, i) => { const a = 0xC800 + (q - 0x20) * 64; C64.drawSpriteMC(ec, E.ram.slice(a, a + 64), (i % 3) * 24 * S, (i < 3 ? 0 : 21) * S, S, P[8], P[9], P[10]); });
+      $('gxEndCap').textContent = 'Pose ' + p + ', pointers ' + ptrs(p).map(q => hx(q, 2)).join(' '); };
+    endDraw(); setInterval(() => { if (++held < order[oi][1]) return; held = 0; oi = (oi + 1) % order.length; endDraw(); }, 20);
   });
 })();
 </script>

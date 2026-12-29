@@ -202,3 +202,82 @@ section became `controls.html`; `game.json` keeps both old addresses in
 lists at `$1300` and draws every other sprite shape as a still,
 including both hazard stores. The game is one cracked file with no
 loading picture, so the tab has none.
+
+## The Overview rebuilt from the sources themselves (22 December 2026)
+
+The October Overview rested on search summaries, because the network policy then refused every page. This session could read archive.org's scans, so the Overview was rebuilt to `kit/skills/core/70-minisite/overview.md`: the reviews in Commodore User 42, Zzap!64 24 and Computer and Video Games 66 and the Delta Patrol piece in Computer Gaming World 45 were read off the page images; Fasoulas's own account came from his 1987 Microhobby interview (issue 141, p. 4), Hubbard's from a 1998 e-mail interview, and his later career from Pelit. The Lemon64 user rating went, as a claim about the present.
+
+Checking the magazines' claims against the code turned up something the first run had missed. Commodore User and Zzap!64 both said the weapons wear off, and the pages said only that they are lost when the ship dies. The table at `$0EFF` (the weapon levels `$0F00`-`$0F06`, indexed 1-7) is counted down by `anim_frames_update`; run in the kit's 6502 simulator from the listing's bytes, every weapon dropped a level after 4,096 to 24,576 frames. Commodore User's claim that flying past the shop loses the credits was traced the same way: after every shop the credits are paid out as points (`$368D`-`$36B7`, `shop_spend_step`). Both are now in `facts.md`, `features.md` and a new Gameplay section, `#wear`. Whether the icon flashes before a weapon wears off, as Commodore User said, was not settled: a run of `icons_update` alone showed no change in the icon's frame before the drop.
+
+The Overview's two code sections moved out, as the rule asks: the rebuilt frame and its raster bands to Graphics `#screen`, and the Discoveries summary into the lead of the new "What was said" table; `game.json` redirects both old ids.
+
+## The Play tab (23 December 2026)
+
+The contributor asked for a Play tab and uploaded their image of the
+Thalamus disk. The committed listing starts at `$1770` as it stands, so
+the port was written from it alone, 296 routines in eight files, before
+anything was run beside the game. The title and the demonstration matched
+on the first run, and so did the first nine sessions of play.
+
+**What the lockstep found** were two slips of the game's own that the port
+had put right without knowing: the lost row distance at `$92FB` and the
+flag read for the wrong enemy at `$92AA` (`facts.md`, Corner cases).
+
+**The original crashed** in a session that forced purchases, with a read of
+the BASIC ROM at `$8151`. Traced back, it was the credits wrapping below 0
+after a game over in the shop, and it came again with only what a player
+can do. A second crash in the same session was the session's own doing: it
+had put the ship above the top of the play area, where its weapons are
+drawn over `$43D4`.
+
+**The picture.** The page's first frames differed from the C64's on one line
+of the title, for a missing `NOP` in a delay, and because the page let the
+video chip stop the processor in the middle of an instruction where the
+kit's C64 stops it after.
+
+**The disk.** Its programs are EORed with `$C7`. Undone, `GMA4` ran on the
+kit's C64 from 2064 to `$1770` and left the same bytes wherever the listing
+has code. No emulator was installed.
+
+## The pages brought up to the newer guidance (26 December 2026)
+
+The contributor asked for the Gameplay tab to become How it works, for
+Levels and Waves to be one tab, and for more demonstrations. Sixteen now
+run on the port. The wave player was moved as it was, without stage 29, as
+they asked.
+
+**One claim was wrong.** The pages said that the shield brings the bombs.
+Counting them with each weapon owned showed that it is the orbiter.
+
+**The random numbers** turned out to be a loop of eight, seen when their
+walk was drawn as a picture.
+
+**The crash** had been shown only with lives and credits set by hand. A
+player written for the purpose, looking ahead 75 frames on the port, earned
+the four credits with the joystick alone, and the C64 crashed. Most of its
+games did not, which showed that the title has to stop a four-frame counter
+at 0.
+
+Dropped from Discoveries: the copy studied and the open question, which
+About shows.
+
+## Stage 29's attack waves (27 December 2026)
+
+The contributor asked whether the port could give the one recording that was
+missing, more accurately than playing the emulator again. It could: the port,
+recorded in the same way, made the other 31 files again without a difference.
+
+**Why stage 29 had differed from VICE.** The game's own code on the kit's C64,
+now with the cycles the video chip takes, showed what VICE had shown: list 90
+two samples short, and its last enemy in slot 6 instead of 7. The stand-in
+shots were counted in turns of the main loop, and the loop misses two frames
+there, so the shots began two frames late. Counted in frames of the picture,
+every enemy of all 32 stages is the same.
+
+**Two faults in the checking.** The first comparison counted stages from 0 and
+began each group a frame late. Later, three stages differed by a frame because
+a late turn of the main loop was written down twice.
+
+**Started at stage 29**, the port brought two enemies in six frames late: the
+wait between two enemies (`$1290`) was left over from the jump. Play leaves it
+at 0.

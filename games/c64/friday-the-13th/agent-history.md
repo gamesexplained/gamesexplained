@@ -32,3 +32,7 @@ Euan asked for his own layout, the one The Goonies and Darkman use. The Overview
 ## 15 November 2026 (Aaron's asks)
 
 Aaron asked for the walk in the Graphics tab to face the right way, Jason in black, the weapons left white, the two body pictures named for what they are, a jumpscare on the page, and a view of the whole camp as Jason hunts. The listing had `walk_frame_offset` the wrong way round, and the page drew from it; both are corrected. The camp view runs whole rounds of the game's own loop on the kit's 6502, and it was there that Jason first showed up standing still in room 11 for the rest of a round; poking the same memory into the game in VICE held him there too. The music fix that came out of the same asks is the site's sound player's, in its own pull request.
+
+## Reader review, 21 December 2026
+
+A reader that wrote none of the pages (kit step 75-review, Opus 5.5) found 11 points and 5 missing findings. Fixed: the dead-victim and shelter-anywhere Discoveries now state the finding instead of the test; the counsellors' weapon swap is described by its damage (it is no weakness); the jumpscare looks only at the highest-numbered body; shelter time in seconds and points added; tune 4's $FF explained in rooms; ten weapons, not eleven; Jason gains 3 strength when he gives up; Wikipedia's "random character each round" set against the code; "bonus line still says 0" cut (no source); Overview links Discoveries. The phone layout of the camp maps and a cartridge note are in TODO.md.

@@ -1,0 +1,237 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Last V8 — music</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.plate{margin:0 0 22px}
+@media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.v8-two{grid-template-columns:1fr}}
+.v8-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.v8-table{border-collapse:collapse;font-size:14px;width:100%}
+.v8-table td,.v8-table th{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:top}
+.v8-px{image-rendering:pixelated;display:block;max-width:100%;height:auto}
+.v8-sheet{display:flex;flex-wrap:wrap;gap:6px}
+.v8-sheet figure{margin:0;background:#222;border-radius:4px;padding:3px;text-align:center}
+.v8-sheet figcaption{font:500 10px/1.3 var(--fm);color:#fff}
+.v8-sheet canvas{image-rendering:pixelated;display:block}
+.v8-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.v8-note{font-size:14px;color:var(--ink-mute)}
+sup.fn{font-size:.7em;line-height:0}
+sup.fn a{text-decoration:none}
+sup.fn + sup.fn::before{content:","}
+.overview-shot{margin:22px 0}
+.overview-shot img{width:100%;max-width:768px;height:auto;aspect-ratio:384/272;image-rendering:pixelated;display:block}
+.overview-shot figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;max-width:768px}
+
+.v8-two label{display:block;margin:0 0 12px}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1985 · Mastertronic</p>
+  <h1>The Last V8: music</h1>
+  <p class="sub">Rob Hubbard's three tunes and the game's sound effects, played here by the game's own sound driver, and the two spoken recordings, decoded bit by bit as the game plays them.</p>
+</header>
+<main class="wrap">
+
+<section id="music">
+  <p class="fig">01 · Music</p>
+  <h2 class="t">Three tunes on Rob Hubbard's driver</h2>
+  <p>The music is Rob Hubbard's, and so is the driver that plays it, a block of code and data at <code>$8009</code> to <code>$8C93</code> that the game calls through a row of jumps: <a href="source.html#8010" title="$8010"><code>music_start</code></a> to start a tune, <a href="source.html#8013" title="$8013"><code>music_stop</code></a> to stop it, and <a href="source.html#801F" title="$801F"><code>sound_effect</code></a> to ask for an effect. The game has three tunes in <a href="source.html#8797" title="$8797"><code>tune_table</code></a>, each a list of patterns for each of the three voices, built from 29 patterns and 19 instruments.</p>
+  <p>The interrupt calls the driver through <a href="source.html#7EAB" title="$7EAB"><code>music_pace</code></a>, which plays a frame of music on five frames and skips the sixth, so the tunes run at five sixths of the speed a driver called every frame would give them. The players below call the driver the same way, over the game's own memory, so what you hear is what the game sends to the sound chip.</p>
+  <div class="plate"><div id="sidRoot"></div></div>
+  <table class="facts" id="tuneTable"><thead><tr><th>Tune</th><th>When the game plays it</th><th>Length</th></tr></thead><tbody></tbody></table>
+  <p>Tune 0 never ends: its tracks loop back to their start. It is also slightly broken. Seven bytes in the middle of one of its patterns are not music, so the first voice, the melody, takes 4 seconds longer to come round than the other two, and the voices drift further apart on every repeat (<a href="discoveries.html#music">Discoveries</a>). The tune comes round every 2 minutes 46 seconds: let it play past that and the melody is 4 seconds behind the bass, then 8. The fourth button plays the same tune with pattern 10's seven bytes put back in place of the damaged ones, and the three voices then come round together, frame for frame.</p>
+</section>
+
+<section id="sound">
+  <p class="fig">02 · Sound effects</p>
+  <h2 class="t">Twelve effects, four of them used</h2>
+  <p>A sound effect borrows the first two voices from the music while it plays (<a href="source.html#83B8" title="$83B8"><code>effects_play</code></a>). Each effect is a slide of one note towards another, a semitone a step, with the second voice a fixed interval below the first, and either voice may restart its note at every step. The driver holds twelve of them, but the game asks for only four: during the <a href="graphics.html#explosion">explosion</a> effect 2 at its start, 11 after its eighth frame and 2 again after the 22nd and 27th (<a href="source.html#1B1F" title="$1B1F"><code>explode_car</code></a>); 6 when the time or the fuel runs low; and 4 in the <a href="gameplay.html#radiation">radiation</a>. The buttons list those four first, by what sets them off. The other eight are never asked for, and are heard only here.</p>
+  <div class="plate"><div id="fxRoot"></div></div>
+</section>
+
+<section id="speech">
+  <p class="fig">03 · Speech</p>
+  <h2 class="t">A voice made of single bits</h2>
+  <p>A game opens with a voice saying "V8, return to base, immediately", and when the car reaches the city's gate it says "Caution, avoid radioactive zones". <a href="source.html#8CDE" title="$8CDE"><code>say_word</code></a> blanks the screen and stops the interrupts, and <a href="source.html#C000" title="$C000"><code>speech_play</code></a> plays the word from samples that are only one bit each. For every bit, a timer on the second CIA chip sets the pace, and the player writes the first voice's control register (<a href="source.html#C0A0" title="$C0A0"><code>speech_byte</code></a>). A 1 sets the register's test bit, which stops the voice's oscillator and holds its pulse wave at the top level. A 0 clears it, and with the pulse width set to its maximum the wave sits at the bottom. So each bit is one step of a square-edged wave, up or down. That is about one bit every 91 cycles, close to 10,800 a second. Every sixteen bytes of samples a new volume, 1 to 15, goes into the sound chip's volume register (<a href="source.html#C0C5" title="$C0C5"><code>speech_block</code></a>), so the loudness follows the voice in steps of 128 bits.</p>
+  <p>The samples do not fit beside the city. They are loaded at <code>$C200</code>, and <a href="source.html#8D43" title="$8D43"><code>swap_speech</code></a> trades them byte for byte with the city's map at <code>$9000</code> each time a word is spoken, then trades them back. The game numbers the two words 1 and 2, and the buttons keep its numbers. They decode the same bytes from the game's memory and play them at the game's rate, one sample a bit, with each block's volume. The bars show those volumes, one bar for each block.</p>
+  <div class="plate">
+    <div class="v8-row" id="sp-bar"><button type="button" data-w="2">Play word 2: the start of a game</button> <button type="button" data-w="1">Play word 1: the city's gate</button> <button type="button" data-w="0">Stop</button></div>
+    <canvas id="sp-vol" class="v8-px" style="width:100%;max-width:720px;height:auto"></canvas>
+    <p class="cap" id="sp-out">Choose a word.</p>
+  </div>
+  <p>The playback here leaves out the sound chip's own colour: the real voice passes through the chip's output stage, and the volume register's change makes a click of its own. <i>Zzap!64</i>'s reviewers found the speech "garbled".<sup class="fn"><a href="about.html#src-1" title="Zzap!64 9, review">1</a></sup></p>
+</section>
+</main>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script>
+/* v8-music */
+// The Last V8's own sound driver, run on the kit's 6502 (C64Cpu, which sid.js passes in) over the
+// game's memory (M.ram, the listing), RAM banked in as in play ($01 = $35). The driver never sets
+// the volume for a tune: the game has set $D418 to 15 before each one (say_word at $8D0A before
+// the drive tune, game_over), so init writes it first. music_start ($8010)
+// gets A = the tune; then, each frame, the interrupt's music_pace ($7EAB), which plays the driver
+// ($8022) on five frames of six. Tunes 1 and 2 have ended when the driver's state (mus_state,
+// $8529) is $80, stopped; tune 0 never ends. The sound worklet runs createDriver from its source
+// text alone, so the tune list reaches it in M (M.tunes), never as a page global. The fourth entry
+// is tune 0 with pattern 11's seven damaged bytes ($88C4-$88CA) replaced by pattern 10's bytes in
+// the same places (pattern_10 + 20 to 26): with them, all three voices loop together.
+const V8_TUNES = [[0, 'tune 0: the drive'], [1, 'tune 1: game over'], [2, 'tune 2: the base'], [0, 'tune 0 with its seven damaged bytes repaired', true]];
+function createDriver(M, C64Cpu) {
+  const mem = new Uint8Array(0x10000), sid = new Uint8Array(25);
+  let writes = [], times = [], on = false, fresh = false, t0 = 0, loops = true;
+  const cpu = new C64Cpu.CPU(mem, { port: 0x35, io: {
+    read: () => 0,
+    write: (a, v) => { if (a >= 0xD400 && a < 0xD800) { a &= 0x1F; if (a < 25) { sid[a] = v; writes.push(a, v); times.push(cpu.cycles - t0); } } },
+  } });
+  return {
+    init(n) {
+      const tune = M.tunes[n][0];
+      mem.set(M.ram); if (M.tunes[n][2]) for (let i = 20; i < 27; i++) mem[0x88B0 + i] = mem[0x8908 + i]; sid.fill(0); writes = []; times = []; t0 = cpu.cycles; loops = tune === 0;
+      sid[24] = 15; writes.push(24, 15); times.push(0);   // volume 15, as say_word ($8D0A) and game_over leave it before a tune
+      cpu.call(0x8010, { a: tune }, { maxSteps: 1e6 }); on = true; fresh = true;
+    },
+    stop() { on = false; writes = []; times = []; for (const r of [4, 11, 18]) { sid[r] &= 0xFE; writes.push(r, sid[r]); times.push(0); } },
+    play() {
+      if (!fresh) { writes = []; times = []; } fresh = false; if (!on) return;
+      t0 = cpu.cycles; cpu.call(0x7EAB, {}, { maxSteps: 1e6 });
+      if (!loops && mem[0x8529] === 0x80) on = false;
+    },
+    sid, get writes() { return writes; }, get times() { return times; }, playing: () => on,
+    voice(x) { return { gate: sid[x * 7 + 4] & 1 ? 'on' : 'off' }; },
+  };
+}
+// end of v8-music
+
+/* v8-effects */
+// One sound effect: music_stop ($8013) and two frames of music_pace ($7EAB), which silence the
+// voices and leave the music stopped ($8529 = $80) with the volume at 15; effects_on ($8016); then
+// sound_effect ($801F) with A = the effect, and music_pace every frame until the effect's request
+// byte (fx_request, $8537) is back to $FF, none. The effect list reaches the driver in M (M.effects).
+const V8_EFFECTS = [[2, 'the crash, at its start and after frames 22 and 27'], [11, 'the crash, after frame 8'], [6, 'time or fuel low'], [4, 'radiation'],
+  [0, ''], [1, ''], [3, ''], [5, ''], [7, ''], [8, ''], [9, ''], [10, '']];
+function createEffectDriver(M, C64Cpu) {
+  const mem = new Uint8Array(0x10000), sid = new Uint8Array(25);
+  let writes = [], times = [], on = false, fresh = false, t0 = 0;
+  const cpu = new C64Cpu.CPU(mem, { port: 0x35, io: {
+    read: () => 0,
+    write: (a, v) => { if (a >= 0xD400 && a < 0xD800) { a &= 0x1F; if (a < 25) { sid[a] = v; writes.push(a, v); times.push(cpu.cycles - t0); } } },
+  } });
+  const run = a => cpu.call(a, {}, { maxSteps: 1e6 });
+  return {
+    init(n) {
+      mem.set(M.ram); sid.fill(0); writes = []; times = []; t0 = cpu.cycles;
+      run(0x8013); run(0x7EAB); run(0x7EAB); run(0x8016);
+      cpu.call(0x801F, { a: M.effects[n][0] }, { maxSteps: 1e6 }); on = true; fresh = true;
+    },
+    stop() { on = false; writes = []; times = []; for (const r of [4, 11, 18]) { sid[r] &= 0xFE; writes.push(r, sid[r]); times.push(0); } },
+    play() {
+      if (!fresh) { writes = []; times = []; } fresh = false; if (!on) return;
+      t0 = cpu.cycles; run(0x7EAB);
+      if (mem[0x8537] === 0xFF) on = false;
+    },
+    sid, get writes() { return writes; }, get times() { return times; }, playing: () => on,
+    voice(x) { return { gate: sid[x * 7 + 4] & 1 ? 'on' : 'off' }; },
+  };
+}
+// end of v8-effects
+
+/* v8-speech */
+// The speech, decoded from the game's memory as speech_play ($C000) reads it. The samples sit at
+// $C200 in the listing and are played from $9000 after swap_speech, so an address A in the word
+// table is read at A - $9000 + $C200. Word n's first and last addresses are at $9000 + 4n. The
+// first byte, and every 17th after it, is a block's volume (at most 15, at least 1, as
+// speech_block clamps it); the 16 bytes between hold 128 one-bit samples, the top bit first. A
+// word ends when the next sample byte to read reaches its last address, so the last volume may
+// have no samples after it, as in the game.
+function v8Speech(ram, word) {
+  const at = a => ram[a - 0x9000 + 0xC200], w = 0xC200 + 4 * word;
+  let p = ram[w] | ram[w + 1] << 8; const end = ram[w + 2] | ram[w + 3] << 8;
+  const bits = [], vols = [];
+  for (;;) {
+    let v = at(p); if (v > 15) v = 15; if (v < 1) v = 1; vols.push(v);
+    for (let k = 0; k < 16; k++) {
+      p++; if (p >= end) return { bits, vols };
+      const b = at(p); for (let i = 7; i >= 0; i--) bits.push(b >> i & 1);
+    }
+    p++;
+  }
+  return { bits, vols };
+}
+const V8_SPEECH_CYCLES = 91.5, V8_PAL_HZ = 985248;   // cycles a bit, measured on the kit's 6502 (test_music.js)
+// end of v8-speech
+
+(function () {
+  const $ = id => document.getElementById(id);
+  if (typeof C64 === 'undefined' || typeof C64Cpu === 'undefined' || typeof C64Sid === 'undefined') {
+    for (const id of ['sidRoot', 'fxRoot', 'sp-out']) $(id).textContent = 'This player needs the site\'s shared scripts: open the page from the built site.';
+    return;
+  }
+  C64.load('listing.json').then(L => {
+    const ram = L.ram;
+    C64Sid.mount($('sidRoot'), { driver: createDriver, data: { ram, tunes: V8_TUNES }, tunes: V8_TUNES.map(t => t[1][0].toUpperCase() + t[1].slice(1)), rows: [{ k: 'Gate', f: v => v.gate }] });
+    C64Sid.mount($('fxRoot'), { message: 'Choose an effect to start.', driver: createEffectDriver, data: { ram, effects: V8_EFFECTS },
+      tunes: V8_EFFECTS.map(([n, w]) => w ? `Effect ${n}: ${w}` : `Effect ${n}: never asked for`), rows: [{ k: 'Gate', f: v => v.gate }] });
+    const WHEN = [['all through the drive, from the start', 'loops every 2 minutes 46 seconds, its melody 4 seconds later'], ['at game over: after a crash, after the base, and at the end of the demonstration', 'about 15 seconds, once'], ['when the car reaches the sci-base, before the game-over tune', 'about 12 seconds, once'], ['never: the drive tune as it would sound with pattern 11 mended', 'loops every 2 minutes 46 seconds, all voices together']];
+    const tb = $('tuneTable').tBodies[0];
+    WHEN.forEach(([w, len], i) => { const tr = tb.insertRow(); [i < 3 ? String(i) : '0, repaired', w, len].forEach(t => { tr.insertCell().textContent = t; }); });
+
+    // the speech
+    const rate = V8_PAL_HZ / V8_SPEECH_CYCLES;
+    let ctx = null, src = null, raf = 0;
+    function bars(vols, upto) {
+      const c = $('sp-vol'), w = vols.length * 2, g = C64.canvas(c, w, 64);
+      g.fillStyle = '#1b1b1b'; g.fillRect(0, 0, w, 64);
+      vols.forEach((v, i) => { g.fillStyle = i < upto ? '#f5c242' : '#8a8a8a'; g.fillRect(i * 2, 64 - v * 4, 1, v * 4); });
+    }
+    function stop() { if (src) { try { src.stop(); } catch (e) {} src = null; } cancelAnimationFrame(raf); }
+    for (const b of document.querySelectorAll('#sp-bar button')) b.onclick = () => {
+      stop(); const word = +b.dataset.w;
+      if (!word) { $('sp-out').textContent = 'Stopped.'; return; }
+      const { bits, vols } = v8Speech(ram, word);
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      const buf = ctx.createBuffer(1, bits.length, Math.round(rate)), d = buf.getChannelData(0);
+      for (let i = 0; i < bits.length; i++) d[i] = (bits[i] ? 0.5 : -0.5) * vols[i >> 7] / 15;
+      src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.start();
+      const t0 = ctx.currentTime, secs = bits.length / rate;
+      $('sp-out').textContent = `Word ${word}, "${word === 1 ? 'Caution, avoid radioactive zones' : 'V8, return to base, immediately'}": ${vols.length} blocks, ${bits.length.toLocaleString('en-GB')} bits, ${secs.toFixed(2)} seconds at ${Math.round(rate).toLocaleString('en-GB')} bits a second.`;
+      const tick = () => { const k = Math.floor((ctx.currentTime - t0) * rate / 128); bars(vols, k); if (k < vols.length) raf = requestAnimationFrame(tick); };
+      tick();
+    };
+    bars(v8Speech(ram, 2).vols, 0);
+  });
+})();
+</script>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>

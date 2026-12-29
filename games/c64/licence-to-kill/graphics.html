@@ -73,6 +73,7 @@ sup.fn + sup.fn::before{content:","}
 .overview-shot{margin:22px 0}
 .overview-shot img{width:100%;max-width:768px;height:auto;aspect-ratio:384/272;image-rendering:pixelated;display:block}
 .overview-shot figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;max-width:768px}
+.ltk-mo{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}.ltk-cell{margin:0;display:flex;flex-direction:column;align-items:center;max-width:100%}.ltk-cell canvas{max-width:100%;image-rendering:pixelated}.ltk-cell figcaption{font-size:12px;color:var(--ink-mute);margin-top:4px;text-align:center;max-width:220px}
 </style>
 <!-- tabs -->
 <header class="hero">
@@ -96,11 +97,23 @@ sup.fn + sup.fn::before{content:","}
     <p class="cap">Each shape is drawn from its 63 bytes in the Source tab, labelled with its frame number, the number the game writes into a sprite pointer. In multicolour the two shared colours are black and white, as level 1 sets them (<a href="source.html#1826"><code>draw_player</code></a>); the third is the sprite's own colour, which you can change. Some shapes are drawn as hi-res sprites in the game: untick the box to see them that way. A shape's frame number is its address divided by 64, less <code>$100</code>.</p>
   </div>
   <div class="ft-scroll"><table class="ft-table" id="ltkGroups"><thead><tr><th>Frames</th><th>What they are</th></tr></thead><tbody></tbody></table></div>
-  <p>Big things are built from several sprites. The helicopter is four: its body expanded to double size, two more pieces above it and the rotor or its shadow (<a href="source.html#1826"><code>draw_player</code></a>). When it is shot down, the same four sprites show the pieces of a large explosion from the tables at <a href="source.html#B8CC"><code>$B8CC</code></a> and <a href="source.html#B8F0"><code>$B8F0</code></a>. Enemies come in groups of up to six sprites, a leader and followers placed at fixed offsets from it (<a href="source.html#2674"><code>move_enemies</code></a>), and each of the 45 kinds of enemy names its first frame, colour and group size in the type tables from <a href="source.html#94F3"><code>$94F3</code></a>.</p>
+  <p>Big things are built from several sprites, and the <a href="#motion">next section</a> plays them as the game puts them together.</p>
+</section>
+
+<section id="motion">
+  <p class="fig">02 · Things that move</p>
+  <h2 class="t">Put together and moving</h2>
+  <p class="lede">These are the game's own placements. Each one was recorded by running the routine that draws it on the site's 6502, frame by frame, and is played back here at the game's 50 frames a second.</p>
+  <div class="plate">
+    <div class="ltk-mo" id="ltkMotion"></div>
+    <p class="cap">Every picture is drawn from the shapes in the sprite bank at the positions, colours, and sizes the game's code wrote to the video chip. The player's helicopter comes from <code>set_player_anim</code>, <code>player_anim</code>, and <code>draw_player</code>; the letters from <code>init_intro_sprites</code> and <code>intro_sprites</code>; the enemies from <code>spawn_enemy</code>, <code>animate_enemies</code>, and <code>move_enemies</code> with the level's animation table. Level 5's tanker is drawn as <code>drive_tanker</code> places Bond's tanker after the jump.</p>
+  </div>
+  <p>The helicopter is three sprites. The rotor is sprite 0, a hi-res shape stretched to double size, and the body and its tail are sprites 1 and 2, in multicolour, the tail one sprite's height below. The rotor's frame list alternates a blade with the blank frame $FE every frame, through three positions of the blades, so on the screen it flickers the way a fast rotor blurs. Holding the joystick up swaps the body and tail for another pair of shapes, after a short animation between the two; holding it down swaps them for a third pair, and letting go brings back the first (<code>pose_table</code>). A fourth sprite sits below it, offset by the throttle, and shows puffs of dust near the ground.</p>
+  <p>When the damage count runs out, the same four sprites become the explosion: <code>player_anim</code> moves to the next step every four frames, and each step sets four frames and four colours from the tables at <code>$B8CC</code> and <code>$B8F0</code>. A level's opening picture shows the letters B, O, N, and D, which turn edge-on, face the screen for 38 frames, and turn away again. Enemies are groups of up to six sprites, a leader and followers at fixed offsets from it (<code>move_enemies</code>), and each of the 45 kinds names its first frame, colour, and group size in the type tables from <code>$94F3</code>.</p>
 </section>
 
 <section id="charsets">
-  <p class="fig">02 · Character sets</p>
+  <p class="fig">03 · Character sets</p>
   <h2 class="t">Scenery made of characters</h2>
   <p class="lede">The scenery is not drawn with sprites but with characters, 8 by 8 pixel tiles in a character set. Each level has its own set, kept under the I/O chips at <code>$D000</code>-<code>$EFFF</code> and copied into the video bank at <code>$4800</code> when the level starts (<a href="source.html#2051"><code>copy_charset</code></a>).</p>
   <div class="plate">
@@ -178,5 +191,73 @@ sup.fn + sup.fn::before{content:","}
     }
     chars(); ss.onchange = chars;
   });
+})();
+</script>
+
+<script src="reference/ltk-motion.js"></script>
+<script>
+(function () {
+  const box = document.getElementById('ltkMotion');
+  if (!window.LTK_MOTION || typeof C64 === 'undefined') { box.textContent = 'This widget needs the site\'s shared scripts: open the page from the built site.'; return; }
+  const P = C64.PAL, D = window.LTK_MOTION, S = 2;
+  const shape = {}; for (const k in D.shapes) shape[k] = Uint8Array.from(atob(D.shapes[k]), c => c.charCodeAt(0));
+  const LIST = [
+    ['heli0', 'The helicopter, joystick still (animation 0)'], ['heli3', 'Joystick up: the change (3)'], ['heli1', 'Joystick up, held (1)'],
+    ['heli4', 'Joystick down: the change (4)'], ['heli2', 'Joystick down, held (2)'], ['explosion', 'Shot down: the explosion'],
+    ['bond', 'The intro letters, B O N D'],
+    ['type1', 'Level 1, enemy type $01'], ['type2', 'Level 1, enemy type $02'], ['type3', 'Level 1, enemy type $03'], ['type4', 'Level 1, enemy type $04, three sprites'],
+    ['typea', 'Level 2, type $0A: the four-sprite enemy'], ['type28', 'Level 4, type $28'],
+    ['type18', 'Level 4, lane enemy type $18'], ['type1a', 'Level 4, lane enemy type $1A'], ['type2c', 'Level 4, water-ski rock or buoy $2C'], ['type2d', 'Level 4, water-ski rock or buoy $2D'],
+    ['tanker', 'Level 5, a tanker truck'],
+  ];
+  const wrap = v => ((v + 128) & 255) - 128;
+  function box_of(rec) {
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, lx = null, ly = null;
+    for (const st of rec.steps) for (const s of st.s) {
+      if (lx === null) { lx = s.x; ly = s.y; }
+      const x = s.x - lx, y = wrap(s.y - ly);
+      x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + 24 * (s.ex + 1)); y1 = Math.max(y1, y + 21 * (s.ey + 1));
+    }
+    return { x0, y0, w: x1 - x0, h: y1 - y0, lx, ly };
+  }
+  function drawSprite(ctx, s, bx, by, m0, m1) {
+    const d = shape[s.p]; if (!d) return;
+    const sx = S * (s.ex + 1), sy = S * (s.ey + 1);
+    for (let r = 0; r < 21; r++) for (let b = 0; b < 3; b++) {
+      const v = d[r * 3 + b];
+      if (s.mc) {
+        for (let k = 0; k < 4; k++) { const q = (v >> (6 - 2 * k)) & 3; if (!q) continue;
+          ctx.fillStyle = P[q === 1 ? m0 : q === 2 ? s.c : m1]; ctx.fillRect(bx + (b * 8 + k * 2) * sx, by + r * sy, 2 * sx, sy); }
+      } else {
+        for (let k = 0; k < 8; k++) if ((v >> (7 - k)) & 1) { ctx.fillStyle = P[s.c]; ctx.fillRect(bx + (b * 8 + k) * sx, by + r * sy, sx, sy); }
+      }
+    }
+  }
+  const live = [];
+  for (const [key, name] of LIST) {
+    const rec = D.rec[key]; if (!rec) continue;
+    const bb = box_of(rec), cell = document.createElement('figure'); cell.className = 'ltk-cell';
+    const cv = document.createElement('canvas'); cv.width = (bb.w + 8) * S; cv.height = (bb.h + 8) * S;
+    cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', name);
+    const cap = document.createElement('figcaption'); cap.textContent = name;
+    cell.appendChild(cv); cell.appendChild(cap); box.appendChild(cell);
+    live.push({ rec, bb, cv, i: 0, left: 0 });
+  }
+  function paint(L) {
+    const st = L.rec.steps[L.i], ctx = L.cv.getContext('2d');
+    ctx.fillStyle = '#e4e0d6'; ctx.fillRect(0, 0, L.cv.width, L.cv.height);
+    const sp = st.s.slice().sort((a, b) => b.n - a.n);
+    for (const s of sp) drawSprite(ctx, s, (s.x - L.bb.lx - L.bb.x0 + 4) * S, (wrap(s.y - L.bb.ly) - L.bb.y0 + 4) * S, st.m0, st.m1);
+  }
+  live.forEach(paint);
+  let last = performance.now(), acc = 0;
+  function tick(t) {
+    acc += t - last; last = t;
+    while (acc >= 20) { acc -= 20;
+      for (const L of live) { if (L.rec.steps.length < 2) continue; if (++L.left >= L.rec.steps[L.i].d) { L.left = 0; L.i = (L.i + 1) % L.rec.steps.length; paint(L); } }
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
 })();
 </script>

@@ -18,8 +18,5 @@ reader review settled).
 - Play rounds 15, 17 and 18 with a P to see the wrong-round enemies come
   back (Discoveries 03 is read from the code).
 - Time the tapping-fire hover and the wall rule live (Controls).
-- Graphics: group the sprite frames by role and animate them; Discoveries:
-  draw SIDE 2 in the panel's characters and put a play button for the
-  unused tune in its section (reader review, left for Gold).
 - A Play tab (Platinum): the game is one load, with all logic in
   `$0830-$336D`.

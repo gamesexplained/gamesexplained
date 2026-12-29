@@ -100,7 +100,7 @@ sup.fn + sup.fn::before{content:","}
 <section id="battle">
   <p class="fig">04 · Battle stations</p>
   <h2 class="t">Battle stations</h2>
-  <p>The heavy gun, the shells and their splashes, the carrier in three parts and the warships.</p>
+  <p>The heavy gun, the shells and their splashes, the carrier in three parts and the warships. The splash plays first, at the game's own pace: its first four steps each last twice as long as the last, and from the largest each lasts two frames less, down to 2.</p>
   <div class="plate"><canvas id="sh-battle" class="gg-px" role="img" aria-label="Every sprite shape the battle stations sequence copies, each labelled with its shape number"></canvas>
   <p class="cap" id="cap-battle">Copied by <code>setup_stage_sprites</code> from the lists <code>shape_list_lo_battle</code> and <code>shape_list_hi_battle</code>.</p></div>
 </section>
@@ -114,7 +114,7 @@ sup.fn + sup.fn::before{content:","}
 <section id="fortress">
   <p class="fig">06 · The final battle</p>
   <h2 class="t">The final battle</h2>
-  <p>The gun, the fortress cannon swinging round and foreshortening, the target, the debris, the shot that grows as it comes, and the flag.</p>
+  <p>The gun, the fortress cannon swinging round and foreshortening, the target, the debris, the shot that grows as it comes, and the flag. The three animations play first, at the frame counts in the code. The cannon waits 255, 220, 180, or 120 frames by skill before it moves, shown here at skill 4, then turns a shape every 16 frames with a pause of 40 halfway; its shot takes a shape every 2 frames and never misses.</p>
   <div class="plate"><canvas id="sh-fortress" class="gg-px" role="img" aria-label="Every sprite shape the final battle sequence copies, each labelled with its shape number"></canvas>
   <p class="cap" id="cap-fortress">Copied by <code>setup_stage_sprites</code> from the lists <code>shape_list_lo_fortress</code> and <code>shape_list_hi_fortress</code>.</p></div>
 </section>
@@ -151,6 +151,34 @@ sup.fn + sup.fn::before{content:","}
       const bytes = recs.reduce((t, a) => { let p = a + 1; if (m[a] & 0x40) { while (m[p] !== 0xFF) p += 2; p++; } else p += 63; return t + (p - a); }, 0);
       document.getElementById('cap-' + k).insertAdjacentText('beforeend', ' ' + recs.length + ' shapes, ' + bytes + ' bytes in the store for ' + recs.length * 64 + ' in the slots.');
     }
+    // The animations, played in place at the frame counts the code gives (50 frames a second).
+    // Each entry: the stage, a name, then [shape, frames] pairs, looped with a pause at the end.
+    const ANIM = [
+      ['battle', 'A shell\'s splash (grow_shell_splash, fade_shell_splash)',
+        [[0x67, 2], [0x68, 4], [0x69, 8], [0x6A, 16], [0x6B, 14], [0x6C, 12], [0x6D, 10], [0x6E, 8], [0x6F, 6], [0x70, 4], [0x71, 2]]],
+      ['fortress', 'The cannon swinging round and lowering (step_fortress_cannon), at skill 4',
+        [[0x51, 120]].concat([...Array(12).keys()].map(i => [0x52 + i, 16])).concat([[0x5D, 40]], [...Array(9).keys()].map(i => [0x5E + i, 16]))],
+      ['fortress', 'Its shot coming at the tank (animate_cannon_shot)', [...Array(9).keys()].map(i => [0x85 + i, 2])],
+      ['fortress', 'The flag over the ruins (show_victory_animation)', [...Array(6).keys()].map(i => [0x7E + i, 10])],
+    ];
+    const players = [];
+    for (const [k, name, steps] of ANIM) {
+      const lo = A('shape_list_lo_' + k), hi = A('shape_list_hi_' + k);
+      const plate = document.getElementById('sh-' + k), box = document.getElementById('an-' + k) || (() => {
+        const d = document.createElement('div'); d.id = 'an-' + k; d.className = 'bh-anims'; plate.parentNode.insertBefore(d, plate); return d; })();
+      const fig = document.createElement('figure'); fig.style.cssText = 'display:inline-block;margin:0 18px 12px 0;vertical-align:top;max-width:220px';
+      const cv = document.createElement('canvas'); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', name);
+      const cap = document.createElement('figcaption'); cap.className = 'cap'; cap.textContent = name;
+      fig.append(cv, cap); box.append(fig);
+      const s = 3, ctx = C64.canvas(cv, 24 * s + 8, 21 * s + 8);
+      const total = steps.reduce((t, x) => t + x[1], 0) + 50;
+      players.push(f => { let t = f % total, i = 0; while (i < steps.length && t >= steps[i][1]) { t -= steps[i][1]; i++; }
+        const n = steps[Math.min(i, steps.length - 1)][0], a = m[lo + n - 0x40] | m[hi + n - 0x40] << 8, d = shape(a);
+        ctx.fillStyle = '#f1efea'; ctx.fillRect(0, 0, cv.width, cv.height);
+        if ((MC[k] || []).includes(n)) C64.drawSpriteMC(ctx, d, 4, 4, s, G[0], G[1], G[2]); else C64.drawSprite(ctx, d, 4, 4, s, G[0]); });
+    }
+    const t0 = performance.now();
+    (function loop() { const f = Math.floor((performance.now() - t0) / 20); players.forEach(p => p(f)); requestAnimationFrame(loop); })();
   });
 })();
 
