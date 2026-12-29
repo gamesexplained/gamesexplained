@@ -205,3 +205,9 @@ agent's benefit. This is the only file that narrates; `facts.md` and
   Wikipedia and a Reddit answer give; a leopard or panther in the code,
   which nobody has looked for in the listings; who Liz Armstrong worked
   for.
+
+## 29 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

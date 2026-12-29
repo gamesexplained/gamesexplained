@@ -147,3 +147,8 @@ exactly, and the thrown bomb shows one shape for its whole fall. The
 logo's sprites were drawn unexpanded, which the reference screenshot of
 the title showed.
 
+## 29 December 2026: the Sound tab
+
+The music, sound effect and loading tune sections moved from `index.html`
+to a `sound.html` of their own, with the text and the players unchanged.
+Links to the old addresses are redirected in `game.json`.
