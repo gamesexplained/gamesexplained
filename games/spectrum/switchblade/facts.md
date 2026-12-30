@@ -268,6 +268,33 @@ The game pages only banks 0 and 4 in at `$C000`: `$7FFD` = `$10` and
 - Fourteen effects (`effects`, `$CF60`) play on the AY's first channel
   when no tune is playing (`start_effect`); the game asks for one at
   `$8454`.
+- What asks for each effect:
+  - `$00` Hiro is hurt by a creature or a trap (`hiro_touch` `$9801`,
+    `held_touch` `$9854`).
+  - `$01` Hiro lands after a long fall and is hurt (`land` `$90C3`).
+  - `$02` A creature dies (`enemy_dies` `$97A8`).
+  - `$03` A guardian dies and its door goes (`enemy_dies` `$97A8`).
+  - `$04` Havok is beaten, and again at every sixteenth step as his face
+    fades (`enemy_dies` `$97A8`, `big_object` `$872B`).
+  - `$05` A piece of the Fireblade joins the blade on the panel
+    (`panel_fragments` `$FF3C`).
+  - `$06` A guardian or Havok sends out a creature; a power-up or speed-
+    up shield, struck, turns into its reset shield (`path_spawn`
+    `$947D`, `hit_one` `$970A`).
+  - `$07` Hiro's footstep, on two frames of his walk (`step_sound`
+    `$9BA2`).
+  - `$08` Hiro picks something up (`reward` `$98B6`).
+  - `$09` A creature turns to face Hiro (`face_hiro` `$9087`).
+  - `$0A` Hiro strikes a blow (`strike_anim` `$9104`).
+  - `$0B` Asked for as Hiro lets fire go, and replaced by `$0A` straight
+    after; on the title, each stroke of SWITCHBLADE as it lands
+    (`strike` `$90EC`, `attract_pass` `$A766`).
+  - `$0C` A blow wounds a creature without killing it (`hit_one`
+    `$970A`).
+  - `$0D` A blow or a thrown weapon breaks a block (`cell_pickup`
+    `$9E61`).
+  The driver reads the request once a fiftieth of a second, so a strike
+  sounds `$0B` only when the interrupt falls between the two requests.
 - `envelopes` writes the first channel's pitch doubled, an octave below
   the note asked for, and the noise from the override or from the low
   byte of the last pitch played with noise.

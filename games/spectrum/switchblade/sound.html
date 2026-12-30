@@ -34,27 +34,6 @@ h2.t{font-size:var(--h2);margin-bottom:12px}
 .cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
 .cap b{color:var(--ink);font-weight:700}
 code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-
-.sb-dark{background:#000;border-radius:6px;padding:14px;color:#d7d7d7}
-.sb-pics{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
-.sb-pics figure{margin:0;flex:1 1 300px;max-width:512px}
-.sb-tpics canvas{width:24px;height:32px;image-rendering:pixelated;margin:0 3px 3px 0;vertical-align:middle}
-.sb-tpics{white-space:normal;min-width:60px}
-.sb-pics img,.sb-pics canvas{width:100%;height:auto;display:block;image-rendering:pixelated;border-radius:4px;background:#000}
-.sb-guards figure{flex:1 1 220px;max-width:360px}
-.sb-pics figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px}
-.sb-tbl{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px}
-.sb-tbl th,.sb-tbl td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line-soft);vertical-align:top}
-.sb-tbl th{font-size:12px;font-family:var(--fm);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-mute);font-weight:500}
-.sb-tbl td.n{font-family:var(--fm);white-space:nowrap}
-.sb-tbl .at{color:var(--ink-mute);font-family:var(--fm);font-size:12px}
-.sb-frame{width:100%;max-width:576px;height:auto;display:block;margin:0 auto;image-rendering:pixelated;cursor:crosshair}
-.sb-read{font-family:var(--fm);font-size:13px;min-height:1.5em;margin:10px 0 0;color:#d7d7d7;text-align:center}
-.sb-opts{text-align:center;margin:10px 0 0;font-size:14px}
-.sb-meter-row{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center;justify-content:center;font-size:15px}
-.sb-meter-row label{display:flex;gap:8px;align-items:center}
-.sb-meter{width:100%;max-width:640px;height:auto;display:block;margin:14px auto 0}
-.sb-blow{text-align:center;font-size:18px;font-weight:700;margin:12px 0 0;min-height:1.5em}
 </style>
 <!-- tabs -->
 <header class="hero">
@@ -68,20 +47,17 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="fig">01 · The music</p>
   <h2 class="t">Music</h2>
   <p class="lede">The 128 plays a tune on the title, another in play, and a short one as each game starts. The sound driver gives every note an attack, a decay, a sustain and a release of its own, worked out a fiftieth of a second at a time.</p>
-  <div class="plate sb-dark"><div id="sb-music"></div>
-  <p class="cap" style="color:#a9a9a9">The game's own tunes, made by its own sound driver (<code>sound_requests</code> and the driver in bank 4) written again in JavaScript and run on the game's bytes, one call a fiftieth of a second as the interrupt makes them, played through a model of the 128's sound chip. The title tune lasts about 170 seconds and the game's about 200.</p></div>
+  <div class="plate"><div id="sb-music"></div>
+  <p class="cap">The game's own tunes, made by its own sound driver (<code>sound_requests</code> and the driver in bank 4) written again in JavaScript and run on the game's bytes, one call a fiftieth of a second as the interrupt makes them, played through a model of the 128's sound chip. The title tune lasts about 170 seconds and the game's about 200.</p></div>
   <p>The driver is in bank 4 with the tunes. Each of a tune's three channels follows a list of patterns (<code>tunes</code>, <code data-part="bank-04">$CCF1</code>), and a pattern names note lists, repeats, a change of key or an instrument. The fourteen instruments at <code data-part="bank-04">$CED4</code> hold the shape of the volume, a pitch sweep and whether the channel plays a tone, noise or both. The driver works the volumes out itself and never turns on the sound chip's own envelope.</p>
   <p>The first channel plays an octave below the notes its patterns ask for: the driver doubles its period as it writes it to the chip (<code>envelopes</code>, <code data-part="bank-04">$D1C3</code>). The sound effects play on that channel too, so they are an octave lower than their tables say.</p>
 </section>
 
 <section id="sound-effects">
   <p class="fig">02 · Sound effects</p>
-  <h2 class="t">Sound: fourteen effects, and what sets each off</h2>
-  <p class="lede">On the title, left chooses the music and right the sound effects. With the effects chosen, the game asks for one by writing its number to <code>$8454</code>, and the driver starts it on the first channel at its next call.</p>
-  <div class="plate sb-dark"><div id="sb-sfx"></div>
-  <p class="cap" style="color:#a9a9a9">Each effect made by the game's own driver as above, from the call that starts it to its last sound. The thirteen bytes of each are at <code data-part="bank-04">$CF60</code>: an instrument, a pitch and a length.</p></div>
-  <table class="sb-tbl" id="sb-sfx-table"><thead><tr><th></th><th>Effect</th><th>What sets it off</th></tr></thead><tbody></tbody></table>
-  <p>The driver takes an effect only while no tune is playing, so a game with the music chosen has no effects at all. Effect <code>$0B</code> is asked for when Hiro lets fire go, and the same routine asks for <code>$0A</code> over it a few instructions later (<code>strike</code>). The driver reads the request once a fiftieth of a second, so a strike sounds <code>$0B</code> only when the interrupt falls between the two. The title's strokes ask for <code>$0B</code> alone.</p>
+  <h2 class="t">Sound effects</h2>
+  <p class="lede">The game plays either its music or its sound effects, never both. On the title screen, left chooses the music and right the effects.</p>
+  <div class="plate"><div id="sb-sfx"></div></div>
 </section>
 
 </main>
@@ -4810,32 +4786,10 @@ function sbMusic(main, bank4) {
     if (typeof SpectrumAY === 'undefined') { missing('sb-music', 'the music'); missing('sb-sfx', 'the effects'); }
     else {
       SpectrumAY.mount($('sb-music'), { tunes: [['The title', 0], ['In play', 1], ['A new game', 2]].map(([name, t]) => ({ name, log: log(S.tune(t)) })) });
-      const WHAT = [
-        ['Hiro is hurt by a creature or a trap', 'hiro_touch $9801, held_touch $9854'],
-        ['Hiro lands after a long fall and is hurt', 'land $90C3'],
-        ['A creature dies', 'enemy_dies $97A8'],
-        ['A guardian dies and its door goes', 'enemy_dies $97A8'],
-        ['Havok is beaten, and again at every sixteenth step as his face fades', 'enemy_dies $97A8, big_object $872B'],
-        ['A piece of the Fireblade joins the blade on the panel', 'panel_fragments $FF3C'],
-        ['A guardian or Havok sends out a creature; a power-up or speed-up shield, struck, turns into its reset shield', 'path_spawn $947D, hit_one $970A'],
-        ['Hiro’s footstep, on two frames of his walk', 'step_sound $9BA2'],
-        ['Hiro picks something up', 'reward $98B6'],
-        ['A creature turns to face Hiro', 'face_hiro $9087'],
-        ['Hiro strikes a blow', 'strike_anim $9104'],
-        ['Asked for as Hiro lets fire go, and replaced by $0A straight after; on the title, each stroke of SWITCHBLADE as it lands', 'strike $90EC, attract_pass $A766'],
-        ['A blow wounds a creature without killing it', 'hit_one $970A'],
-        ['A blow or a thrown weapon breaks a block', 'cell_pickup $9E61'],
-      ];
-      const fx = WHAT.map((w, e) => ({ name: hex(e, 2), log: log(S.effect(e)) }));
-      const player = SpectrumAY.mount($('sb-sfx'), { message: 'Choose an effect to start.', tunes: fx, buttons: false });
-      const tbody = document.querySelector('#sb-sfx-table tbody');
-      WHAT.forEach(([what, at], e) => {
-        const tr = document.createElement('tr');
-        const where = at.split(', ').map(x => x.split(' ').map(w => '<code>' + w + '</code>').join(' ')).join(', ');
-        tr.innerHTML = '<td><button type="button" aria-label="Play effect ' + hex(e, 2) + '">▶</button></td><td class="n">' + hex(e, 2) + '</td><td>' + what.replace(/\$0A/, '<code>$0A</code>') + ' (' + where + ')</td>';
-        tr.querySelector('button').addEventListener('click', () => player.play(e));
-        tbody.appendChild(tr);
-      });
+      // effects 0 to $0D, in the driver's order
+      const EFFECTS = ['Hiro is hurt', 'Hard landing', 'Creature dies', 'Guardian dies', 'Havok is beaten', 'Piece of the Fireblade',
+        'Guardian attacks', 'Footstep', 'Pick-up', 'Creature turns', 'Strike', 'Title letters land', 'Creature is wounded', 'Block breaks'];
+      SpectrumAY.mount($('sb-sfx'), { message: 'Choose an effect to start.', tunes: EFFECTS.map((name, e) => ({ name, log: log(S.effect(e)) })) });
     }
   });
 })();
