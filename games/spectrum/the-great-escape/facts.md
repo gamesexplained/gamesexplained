@@ -160,7 +160,7 @@ down, and no instruction names it.
   red, the alarm (bell 0, every guard near the ground chases); green,
   the guard comes to him.
 - **Parcels** (`$A228`): at tick 12, if the parcel (item 12) is out of
-  play, the first of the purse, the wire snips, the bribe and the
+  play, the first of the purse, the wire cutters, the bribe and the
   compass (`$A25F`) that is out of play goes into it and it is put in
   room 20 (`$A259`). Those four start out of play (room `$FF` in their
   records at `$76C8`) and have home `$3F` (`$CD6A`): found by a guard,
@@ -209,6 +209,9 @@ play reached by input alone.
   tested.
 - `$DD79`, `$E0D7`, `$E0FC`, `$F545` and `$FAE0`-`$FDDF` are bytes no
   instruction names.
+- The hero can never stand in rooms 6, 26 and 27: no door in the table at
+  `$78D6` leads to 26 or 27, and room 6's outside door is at place 0, 0,
+  off the camp (`test_maps.js`).
 
 ## Data tables
 
@@ -266,7 +269,7 @@ play reached by input alone.
   identical (`force.js`: eight escapes, BREAK three ways, morale zero,
   papers with and without the uniform, the bribe, the uniform, the
   parcel outdoors and in, food and poison for the dogs, the keys and the
-  lockpick at five doors, the snips both ways, the shovel, the tunnels
+  lockpick at five doors, the cutters both ways, the shovel, the tunnels
   with and without the torch, the yard at night); 30 moments of play,
   18 from idle play and 12 with random keys, each run 600 passes with
   random keys, identical (`cover.js`); from the hand-over through the

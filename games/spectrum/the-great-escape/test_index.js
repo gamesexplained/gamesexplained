@@ -1,7 +1,7 @@
 'use strict';
 // The How it works and Sound pages, held to the listing. how-it-works.html carries stretches of the game's memory
-// (the messages, the game's counters, the timetable, the escape's lines and the font, and the
-// people's pictures and animations: tg_data.js checks them against
+// (the messages, the timetable, the font, the people's pictures, the camp and its rooms: tg_data.js
+// lists them and checks them against
 // listing.json and that none is an instruction) and a screen of 6,912 bytes;
 // sound.html carries the menu's counter, the theme tune and its periods. Here:
 // - the people's pictures are read by the same block as the Graphics tab's (/* tg-sprites */);
@@ -26,10 +26,9 @@ const path = require('path'), crypto = require('crypto');
 const ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const { CPU } = require(path.join(ROOT, 'kit/spectrum/z80.js'));
-const { carry } = require('./tg_data.js');
+const { carry, RANGES_HOW } = require('./tg_data.js');
 const g = game(__dirname);
-const RANGES = [[0x7DCD, 0x7EFE], [0xA12F, 0xA147], [0xA173, 0xA1A0], [0xA5CE, 0xA7C6], [0xCDF2, 0xDB9E], [0xF026, 0xF05D]];
-const PM = carry(g, 'how-it-works.html', RANGES, process.argv.includes('--write'));
+const PM = carry(g, 'how-it-works.html', RANGES_HOW, process.argv.includes('--write'));
 const SM = carry(g, 'sound.html', [[0xA12F, 0xA147], [0xF541, 0xFAE0]], process.argv.includes('--write'));
 globalThis.atob = globalThis.atob || (s => Buffer.from(s, 'base64').toString('binary'));
 g.sameBlock('tg-sprites');

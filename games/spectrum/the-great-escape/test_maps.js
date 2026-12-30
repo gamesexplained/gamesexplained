@@ -9,6 +9,9 @@
 //   $81BB and $81BC, at its four corners and 40 places drawn by a generator with a fixed seed. The
 //   rows run from 4 to 123: rows 0 to 3 would read the map's row 0, which is code ($BCB8), and row
 //   124 the bytes after the map.
+// - the ways in to the rooms (/* tg-ways */): each step is a door of the table, the outside doors are
+//   the first 16 pairs, and the rooms left without one are 6, 26 and 27, which the page's groups
+//   say; the groups hold every room once, and each tunnel's group is joined up in itself.
 //   node games/spectrum/the-great-escape/test_maps.js [--write]   (--write updates the page's copy)
 const path = require('path');
 const ROOT = path.resolve(__dirname, '../../..');
@@ -16,7 +19,7 @@ const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const { CPU } = require(path.join(ROOT, 'kit/spectrum/z80.js'));
 const { carry } = require('./tg_data.js');
 const g = game(__dirname);
-const RANGES = [[0x5B00, 0x68A0], [0x6B85, 0x7612], [0x8590, 0x9D78], [0xBCEE, 0xC41A]];
+const RANGES = [[0x5B00, 0x68A0], [0x6B85, 0x7612], [0x78D6, 0x7AC6], [0x8590, 0x9D78], [0xBCEE, 0xC41A]];
 const PM = carry(g, 'levels.html', RANGES, process.argv.includes('--write'));
 globalThis.atob = globalThis.atob || (s => Buffer.from(s, 'base64').toString('binary'));
 const { tgWindow, tgRoom } = g.run('levels.html', 'tg-map', 'tgWindow', 'tgRoom');
@@ -48,6 +51,28 @@ for (const [x, y] of places) {
   M[0x81BB] = x; M[0x81BC] = y;
   call(M, 0xA7C9); call(M, 0xA8A2);
   same(`the window at column ${x}, row ${y}`, M.subarray(0xF290, 0xF290 + 24 * 136), tgWindow(PM, x, y));
+}
+// the ways in, and the groups the page puts the rooms in
+{
+  const { tgWays } = g.run('levels.html', 'tg-ways', 'tgWays');
+  const ways = tgWays(PM), L = g.listing().ram, ok = (c, w) => { if (!c) { fails++; console.log('FAIL ' + w); } };
+  const joined = (a, b) => { for (let d = 0; d < 62; d++) { const p = L[0x78D6 + 8 * d] >> 2, q = L[0x78DA + 8 * d] >> 2; if ((p === a && q === b) || (p === b && q === a)) return true; } return false; };
+  const none = [];
+  for (let r = 1; r <= 52; r++) {
+    if (!ways[r]) { none.push(r); continue; }
+    ok(ways[r].at < 16, `room ${r} is entered by door ${ways[r].at}`);
+    [0, ...ways[r].through, r].reduce((a, b) => { ok(joined(a, b), `no door joins ${a} and ${b}`); return b; });
+  }
+  ok(none.join() === '6,26,27', 'the rooms with no way in are ' + none);
+  const src = g.read('levels.html'), sets = [...src.matchAll(/\[(HUTS|MAIN|BARE|LOST|YARD|EAST), \[([\d, ]+)\]\]/g)].map(m => [m[1], m[2].split(',').map(Number)]);
+  ok(sets.length === 6 && sets.flatMap(s => s[1]).sort((a, b) => a - b).join() === Array.from({ length: 52 }, (_, i) => i + 1).join(), 'the groups do not hold each room once');
+  for (const [name, rooms] of sets) {
+    if (name === 'LOST') ok(rooms.join() === none.join(), 'the rooms never entered');
+    if (name !== 'YARD' && name !== 'EAST') { ok(rooms.every(r => r < 29), name + ' holds a tunnel'); continue; }
+    const seen = new Set([rooms[0]]);
+    for (const r of seen) for (const q of rooms) if (joined(r, q)) seen.add(q);
+    ok(seen.size === rooms.length && rooms.every(r => r >= 29), name + ' is not one tunnel');
+  }
 }
 console.log(`${checked} drawings: 52 rooms and ${places.length} windows of the camp`);
 console.log(fails ? 'FAIL: ' + fails : 'ok');
