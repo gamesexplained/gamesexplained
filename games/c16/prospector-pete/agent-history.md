@@ -100,3 +100,9 @@ the labels in How it works' goodies, `facts.md`, `features.md` and the
 listing's notes on the goodies' characters now call them coal. air
 then confirmed that the tall black seam, `$80` (15 points), is coal too,
 and the same places now call it a seam of coal.
+
+## 29 December 2026: the Sound tab
+
+The sound section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.

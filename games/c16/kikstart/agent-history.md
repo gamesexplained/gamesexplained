@@ -123,3 +123,9 @@ with zero change in the panel, stage or readout height during each
 cycle. Animate/Pause, the static shape controls and atlas still work,
 with no page overflow or console errors. Game routines and drawing
 data were unchanged.
+
+## 29 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

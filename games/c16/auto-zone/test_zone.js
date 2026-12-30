@@ -11,7 +11,7 @@ for(const b of ['zoneArt','scores'])g.sameBlock(b);
 const {zoneArt}=g.run(how,'zoneArt');
 const {crossing}=g.run(how,'crossing');
 const {scores}=g.run(how,'scores');
-const {melody,effects}=g.run(how,'audio','melody','effects');
+const {melody,effects}=g.run('sound.html','audio','melody','effects');
 const {firstGap}=g.run(how,'firstGap');
 const original=g.listing().ram;
 const art=zoneArt(original);

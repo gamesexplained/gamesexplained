@@ -156,8 +156,11 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### how-it-works.html
 
-- The held-fire excerpt matches the input checks recorded in plus4emu, the emulator used for the reference screenshots.
 - With the grid off, 0 of 64,000 display pixels differ from the frozen plus4emu reference.
+
+### sound.html
+
+- The held-fire excerpt matches the input checks recorded in plus4emu, the emulator used for the reference screenshots.
 
 ### index.html
 

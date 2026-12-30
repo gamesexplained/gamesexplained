@@ -15,7 +15,7 @@ const {machine,opening,room,picture,decimal} = model;
 const {collect,encounter} = g.run('how-it-works.html','experiment','collect','encounter');
 const {advance} = g.run('levels.html','experiment','advance');
 const {record} = g.run('discoveries.html','experiment','record');
-const {soundTracks} = g.run('how-it-works.html','sound','soundTracks');
+const {soundTracks} = g.run('sound.html','sound','soundTracks');
 const ram = g.listing().ram;
 const hash = data => crypto.createHash('sha256').update(Buffer.from(data)).digest('hex');
 assert.equal(hash(C16.rgba(picture(opening(ram)))),

@@ -39,7 +39,7 @@ assert.equal(KS.shape(ram,'particles',0,0).cells.length,8);assert.equal(KS.shape
 const {makeFrame}=g.run('how-it-works.html','kikstart-frame','makeFrame');
 const frameHash=crypto.createHash('sha256').update(C16.rgba(makeFrame(ram))).digest('hex');
 assert.equal(frameHash,'e1e30b0b2ea43c1851a0aed20675f7ad352e252b6c9c13f3cf2e82d1c57def4f','64,000 pixels match the held emulator frame');
-const {KS_TUNE}=g.run('how-it-works.html','kikstart-music','KS_TUNE'),log=TEDSound.unpack(KS_TUNE);
+const {KS_TUNE}=g.run('sound.html','kikstart-music','KS_TUNE'),log=TEDSound.unpack(KS_TUNE);
 const music=fresh(),writes=[];music.m[0x34]=5;music.m[0x35]=255;
 const io={read:a=>music.m[a],write:(a,v)=>{music.m[a]=v;if(a>=0xff0e&&a<=0xff12)writes.push([a,v]);}};
 const driver=new CPU(music.m,{ramSize:0x4000,ioPages:[255],io});

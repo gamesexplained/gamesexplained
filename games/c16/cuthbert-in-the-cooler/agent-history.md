@@ -48,3 +48,9 @@ The comment-only rebuild guard refused --recomment after the listing had been bu
 ## Cast preview alignment
 
 The contributor reported Cuthbert jerking back and forth in the cast viewer. The stored odd horizontal frames displace the head/body by six pixels and the odd vertical frames by four rows. The viewer now removes those offsets for in-place playback. All four directions use the same sixteen-by-sixteen output area; a two-pixel horizontal margin preserves extended feet. The original source bytes, walking poses and playback timing are unchanged. Browser checks compare the head anchor across all four frames in every direction and require every original foreground pixel to survive the alignment.
+
+## 29 December 2026: the Sound tab
+
+The sound section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.
