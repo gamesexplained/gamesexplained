@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('assert'),vm=require('vm'),{game}=require('../../../kit/scripts/port_check.js'),g=game(__dirname);g.lib('cpu6502');
-const page=g.read('index.html'),data=JSON.parse(page.match(/id="hf-sound-data">([\s\S]*?)<\/script>/)[1]);
-const block=g.block('index.html','createHammerfistSound').text;
+const page=g.read('sound.html'),data=JSON.parse(page.match(/id="hf-sound-data">([\s\S]*?)<\/script>/)[1]);
+const block=g.block('sound.html','createHammerfistSound').text;
 const context=vm.createContext({});vm.runInContext(block+';globalThis.factory=createHammerfistSound;',context);const factory=context.factory;
 function memory(id){const m=new Uint8Array(65536);for(const part of ['resident','complex-7',...(id==='load-4'?['load-4']:[])]){const L=g.listing('parts/'+part+'/listing.json');for(let a=0;a<65536;a++)if(L.has[a])m[a]=L.ram[a];}return m;}
 for(const module of data.modules){if(module.name==='loading')continue;const m=memory(module.name==='final'?'load-4':'complex-7');for(const [a,bs]of module.blocks)assert.deepStrictEqual(Array.from(m.slice(a,a+bs.length)),bs);}

@@ -143,3 +143,9 @@ lesson is in `kit/lessons/2026-12-15-jack-the-nipper-ii.md`.
 - The start-of-play scene in VICE (screen hash `c1359430`) is the same
   for early and late starts; the first reference frame had come from a
   later moment and showed a different scene.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

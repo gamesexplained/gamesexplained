@@ -220,7 +220,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 - The loading screen, the title and stage 1, in VICE.
 - The Big Core at the end of stage 6, in VICE.
-- The power-up pictures (section 02) play the game's rules from the
+- The power-up pictures (`index.html#powerups`) play the game's rules from the
   `gr-powerups` block, and `test_powerups.js` holds that block against the
   game's own routines run on the kit's 6502 over the listing:
   `ship_control`, `draw_options` and `shield_shape` frame by frame along a

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the page's sound effects against the game's own. index.html's en-sfx-driver block runs the
+// Hold the page's sound effects against the game's own. sound.html's en-sfx-driver block runs the
 // game's code itself, so what this checks is what the block adds: that it hands the simulator the
 // right pieces of memory, calls the set-up at $63B7 and the sound's own frame at $63E6, asks for an
 // effect the way the game does, and keeps every write to the chip. The same two routines are run
@@ -10,7 +10,7 @@ const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const C64Cpu = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
 
-const g = game(__dirname), page = process.argv[2] ? path.resolve(process.argv[2]) : 'index.html';
+const g = game(__dirname), page = process.argv[2] ? path.resolve(process.argv[2]) : 'sound.html';
 const { createSfx } = g.run(page, 'en-sfx-driver', 'createSfx');
 const image = g.listing().ram;
 const MEM = [[0x0200, Array.from(image.slice(0x0200, 0x0300))],

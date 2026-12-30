@@ -45,3 +45,9 @@ How it works lost its map slider, strength widget, controls table and frame reco
 ## 18 November 2026: maintainer's check
 
 Aaron asked for a fresh sample of his November Silver games on a Claude model, with an audit of any over the mark. The sample (seed 51122, 70 comments) found 7 wrong: template numbers doubled where a creator passes the directory's byte offset, path streams called templates in the level data, random-spawn records called part of the directory, and overlapping buffers that are seven separate arrays. Those were corrected with the notes that shared them, and the resident part's 477 "Alias" notes, each a routine's note copied onto one byte, were removed with their automatic labels; coverage stayed at 133,898 of 133,898 bytes. One checker at a time then audited the 747 comments in four batches, the third taking facts.md and the fourth the template families: 130 comments and six facts were corrected. Two of the corrections were to continuation notes the removal had added, which named the routine before them as the owner of a flag byte and of padding. Five labels were renamed for what their bytes do (the attack recoil, the selector's level pictures, unused register offsets). The family batch found that the Graphics tab listed path-stream bytes as templates; imTemplates now takes directory entries $00-$F0 that point from $9128 to the level's first path stream. A new sample (seed 51125, 65 comments) found 3 wrong, each a condition stated too widely, and they were corrected.
+
+## 30 December 2026: the Sound tab
+
+The sound section moved from `index.html` to a `sound.html` of its own,
+with the text and the players unchanged. Links to the old addresses are
+redirected in `game.json`.

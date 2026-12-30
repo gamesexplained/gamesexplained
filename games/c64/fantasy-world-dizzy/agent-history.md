@@ -40,3 +40,9 @@ Aaron asked for a fresh sample of his November Silver games on a Claude model, w
 ## 17 December 2026: Daisy's rescue on the front page
 
 Aaron's rule for endings (a game's reward picture belongs on its pages) brought the rescue to the front page. The rescue had only been traced; it was now run on the page machine from a new game started in Daisy's prison. Two things came out of it. The hearts' places come from the KERNAL ROM, so the page carries the 512 bytes the game reads. And because each heart takes three reads, every rescue draws the same 256 hearts: starting the index at four different values gave identical bitmaps. The page's still holds the machine on a JMP to itself after the last heart, because the next message starts drawing in the same frame.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `index.html` to a `sound.html` of
+their own, with the text and the players unchanged. Links to the old
+addresses are redirected in `game.json`.

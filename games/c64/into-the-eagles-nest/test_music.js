@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the page's port of the music driver against the game's own. index.html's en-driver block
+// Hold the page's port of the music driver against the game's own. sound.html's en-driver block
 // (createDriver) runs beside the game's init ($18D6) and driver ($1947) on the kit's 6502
 // simulator, over the bytes of the committed listing. Every write to the sound chip must be the
 // port's, in order, for the init and for 2,000 calls of the driver, which is 666 ticks of the tune
@@ -10,7 +10,7 @@ const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const { CPU } = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
 
-const g = game(__dirname), page = process.argv[2] ? path.resolve(process.argv[2]) : 'index.html';
+const g = game(__dirname), page = process.argv[2] ? path.resolve(process.argv[2]) : 'sound.html';
 const { createDriver } = g.run(page, 'en-driver', 'createDriver');
 const image = g.listing().ram;
 const win = (a) => Array.from(image.slice(a, a + 256));

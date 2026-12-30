@@ -90,18 +90,14 @@ THAT SHOULD KEEP THOSE ALIENS HAPPY.
 <tr><td><canvas class="im-thumb" data-item="4" width="72" height="63"></canvas></td><td>Soup can</td><td>250</td><td>One more step of strength, up to 3.</td></tr>
 </table>
 </section>
-<section id="sound">
-<h2 class="t">One tune and sixteen sound effects</h2>
-<p>Barry Leitch’s tune plays on the title screen. Before play starts, the joystick chooses whether the game has the tune or the sound effects; it never has both. A cheat name typed into the high-score table can put part of the tune out of key: see <a href="discoveries.html#tune">the Discoveries tab</a>.</p>
-<div id="im-music" class="plate"></div>
-<div id="im-effects" class="plate"></div>
-</section>
+
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a">
 <a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a>
 <br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a>
 </footer>
-<script src="../../lib/c64.js"></script><script src="../../lib/sid.js"></script><script src="../../lib/cpu6502.js"></script><script>
+<script src="../../lib/c64.js"></script>
+<script>
 const IM_IDS=['klondike','orient','amazon','iceland','bermuda'];
 const IM_NAMES=['Klondike','Orient','Amazonian Forest','Iceland','Bermuda Triangle'];
 const $=id=>document.getElementById(id);
@@ -115,18 +111,6 @@ for(let x=0;x<columns;x++)for(let y=0;y<24;y++){const col=start+x,block=m[0xa410
  if(overlay){const t=m[0xaf00+ch];c.fillStyle=['#ffffff00','#4af8','#4f48','#ff48','#f448'][Math.min(t,4)];c.fillRect(x*8,y*8,8,8);}}
 }
 // end im-map-port
-// im-audio-driver
-function createDriver(D,C64Cpu){
- const base=new Uint8Array(65536);for(const [a,b] of D.mem)base.set(b,a);
- const sid=new Uint8Array(25);let m,cpu,writes=[],over=false,tune=0,frames=0;
- const io={read(a){throw Error('Audio read '+a.toString(16));},write(a,v){if(a>=0xd400&&a<=0xd418){sid[a-0xd400]=v;writes.push(a-0xd400,v);}else throw Error('Audio write '+a.toString(16));}};
- const run=a=>cpu.call(a,{}, {maxSteps:100000});
- return {sid,get writes(){return writes;},init(t){tune=t;m=base.slice();cpu=new C64Cpu.CPU(m,{port:0x35,io});sid.fill(0);writes=[];frames=0;over=false;
- if(t===0){m[0x66ff]=0;cpu.call(0x6cc5,{a:0});}else{m.fill(0,0x6583,0x65f1);m[0x6102]=0;run(0x6107);m[0x6105]=1;m[0x6106]=t-1;}},
- play(){writes=[];if(over)return;frames++;if(tune===0)run(0x6701);else{run(0x6117);run(0x6281);if(frames>2&&!m[0x6583]&&!m[0x65f0])over=true;}},stop(){over=true;writes=[];},playing(){return !over;}};
-}
-// end im-audio-driver
-const IM_EFFECTS=['Jump','Slippery ground','Attack hits','Explosion','Power gun','Lazer gun','Slow ground','Monty is hurt','Harmful ground','Super weapon','A creature wakes','Creature destroyed','Pickup','Creature lands','Creature fires','Guardian appears'];
 function imItemSprite(canvas,m,type){const p=m[0x817c+2*type]|m[0x817d+2*type]<<8,c=canvas.getContext('2d'),pal=C64.PAL,b=m.slice(0xc000+64*m[p],0xc03f+64*m[p]);canvas.width=72;canvas.height=63;c.clearRect(0,0,72,63);
  if(m[p+8])C64.drawSpriteMC(c,b,0,0,3,pal[m[p+1]&15],pal[11],pal[15]);else C64.drawSprite(c,b,0,0,3,pal[m[p+1]&15]);}
 function imShop(canvas,m){imDrawMap(canvas,m,1640,40);const c=canvas.getContext('2d'),pal=C64.PAL;
@@ -138,11 +122,5 @@ if(typeof C64==='undefined')throw Error('Build the site to load the shared drawi
 const levels=[];IM_NAMES.forEach((s,i)=>$('im-shop-level').add(new Option(s,i)));
 async function shop(){const i=+$('im-shop-level').value;levels[i]=levels[i]||await imMemory(i);imShop($('im-shop'),levels[i]);document.querySelectorAll('canvas[data-item]').forEach(c=>imItemSprite(c,levels[i],+c.dataset.item));}
 $('im-shop-level').onchange=()=>shop().catch(imFail);await shop();
-if(typeof C64Sid==='undefined'||typeof C64Cpu==='undefined')throw Error('Build the site to load the shared sound and CPU libraries.');
-const m=levels[0],mem=[[0x60da,Array.from(m.slice(0x60da,0x7ec0))],[0x9c00,Array.from(m.slice(0x9c00,0xa000))]];
-C64Sid.mount($('im-music'),{driver:createDriver,data:{mem},tunes:['Title tune'],filter:'6581'});
-// The worklet needs a driver with no references outside its own source.
-const effectSource=createDriver.toString().replace('tune=t;m=','t=t+1;tune=t;m=');const effects=Function('return ('+effectSource+')')();
-C64Sid.mount($('im-effects'),{message:'Choose an effect to start.',driver:effects,data:{mem},tunes:IM_EFFECTS,filter:'6581',rows:[]});
 })().catch(imFail);
 </script>

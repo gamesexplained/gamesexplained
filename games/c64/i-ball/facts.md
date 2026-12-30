@@ -378,10 +378,13 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### index.html
 
-- The game's music driver, `music_play` at `$E009`, run once a frame on the kit's 6502 over the listing's bytes, as the title screen's interrupt calls it, through a model of the SID.
 - The game's effects player, `effects_play` at `$ED56`, run once a frame on the kit's 6502 after the bytes each event writes into `effect_req` (`$ED50`-`$ED52`).
 - The game's own sample player, `say` (`$C1F3`) and `sample_nmi` (`$C199`), run on the kit's 6502 over the listing's bytes, one call of `sample_nmi` for each timer interrupt.
 - One whole frame of level 1, recorded in the emulator: the registers as the frame began, every write to the video chip during it, and the memory it read.
 - The page draws it with the site's C64 library; all 104,448 pixels match the emulator's own picture of the same frame.
 - The jobs come from the value each of the game's tests writes to `$DC00` and the column it reads in `$DC01`; the test beside this page runs each of the game's tests on the kit's 6502 for every key and checks that the same keys answer.
 - Counted in the emulator with checkpoints on `irq_logic`'s work and on `timer_tick`, only while Iball was alive and no sample played.
+
+### sound.html
+
+- The game's music driver, `music_play` at `$E009`, run once a frame on the kit's 6502 over the listing's bytes, as the title screen's interrupt calls it, through a model of the SID.

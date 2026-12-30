@@ -1,0 +1,266 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;white-space:nowrap}
+.ib-cv{display:block;width:100%;height:auto;image-rendering:pixelated;background:#000;border-radius:4px}
+.ib-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.ib-btn{font-size:12.5px;padding:5px 11px;line-height:1.3}
+.ib-out{font-size:15px;color:var(--ink);margin:12px 0 0;min-height:3em;line-height:1.55}
+.ib-range{display:flex;align-items:center;gap:12px;margin:12px 0 0;font-family:var(--fm);font-size:13px}
+.ib-range input{flex:1}
+@media (max-width:720px){.ib-two{grid-template-columns:1fr}.ib-seq{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1987 · Firebird</p>
+  <h1>I, Ball</h1>
+  <p class="sub">I-Ball has a tune by Rob Hubbard, 22 sound effects and three spoken words. The player chooses music or effects before the game starts, and hears the words either way.</p>
+</header>
+<main class="wrap">
+
+<section id="music">
+  <p class="fig">01 · Music</p>
+  <h2 class="t">Music: Rob Hubbard's tune</h2>
+  <p class="lede">The title plays the music, and so does play if the player presses 1 on the title screen. Press 2 instead and the game plays its sound effects.</p>
+  <div class="plate"><div id="ib-sid"></div><p class="cap">The game's music driver, <code>music_play</code>, run once a frame over the listing's bytes, as the title screen's interrupt calls it, through a model of the SID. The tune never ends: each voice's track goes back to its start.</p></div>
+  <p>The driver plays three voices, each from a <b>track</b>: a list of pattern numbers, with a transpose before some of them. A <b>pattern</b> is a run of notes with their lengths and instrument changes. There are 35 patterns (<code>pattern_ptrs</code>) and 18 <b>instruments</b> of 16 bytes (<code>instruments</code>), whose flags switch on vibrato, a pulse-width sweep, an arpeggio, a filter sweep, or a drum table that changes the waveform and pitch each frame. C64-Wiki says the tune is a remix of Cabaret Voltaire's songs; Wikipedia names "Whip Blow" and "I Want You".</p>
+</section>
+
+<section id="sound">
+  <p class="fig">02 · Sound</p>
+  <h2 class="t">Sound: 22 effects, and the events that ask for them</h2>
+  <p class="lede">With effects chosen, a second player runs in place of the music. The game asks it for an effect by writing $40 plus the effect's number into one byte per voice.</p>
+  <div class="plate"><div id="ib-sfx"></div><p class="cap">The game's effects player, <code>effects_play</code>, run once a frame after the bytes each event writes into <code>effect_req</code> (<code>$ED50</code>-<code>$ED52</code>). Eight of the 22 effects are not asked for anywhere in the game; their buttons play them on voice 1.</p></div>
+  <p>An effect is a frequency that slides by a step, and the step itself changes each tick. One of eight scripts says when to slide up, when to slide down and when to go back to the start (<code>effect_script_data</code>). Each effect's 16 bytes (<code>effect_defs_a</code> and <code>effect_defs_b</code>) give its starting note, waveforms, length and script.</p>
+</section>
+
+<section id="speech">
+  <p class="fig">03 · Speech</p>
+  <h2 class="t">Sound: three spoken words, played through the volume register</h2>
+  <div class="plate">
+    <div class="ib-bar" id="ib-samps"></div>
+    <canvas id="ib-wave" class="ib-cv" width="900" height="120"></canvas>
+    <div class="ib-range"><span>pitch</span><input id="ib-pitch" type="range" min="90" max="250" value="140"><span id="ib-pitch-out">$8C</span></div>
+    <p class="ib-out" id="ib-samp-out">Press a word.</p>
+    <p class="cap">The game's own sample player, <code>say</code> and <code>sample_nmi</code>, run over the listing's bytes, one call of <code>sample_nmi</code> for each timer interrupt. The picture is the volume of every interrupt. The game uses the pitch <code>$8C</code>; the title screen's stick moves it between <code>$5A</code> and <code>$FA</code>, as this slider does.</p>
+  </div>
+  <p>The SID has no way to play recorded sound, but changing its master volume makes a click, and changing it thousands of times a second makes a waveform. Each byte of a sample holds two four-bit volumes. CIA 2's timer interrupts the processor every <code>sample_pitch</code> + 1 cycles, and each interrupt writes the next volume into <code>$D418</code>. The three samples fill <code>$A000</code>-<code>$BFFF</code>. The game plays the first on the title screen, the second when Iball dies, and the third at the end of a game.</p>
+  <p>While a sample plays, the game stands still. <code>irq_panel_end</code> checks <code>sample_busy</code> and, if it is set, does not hand on to the next interrupt of the frame, so none of the game's logic runs until the word has been said.</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script>
+/* ib-music */
+// createDriver for C64Sid: runs the game's own music driver and its sound effects player on the
+// kit's 6502 (C64Cpu, from ../../lib/cpu6502.js, which sid.js hands to createDriver), their code
+// and tables taken from the listing over IB_MUSIC_RANGES. The game calls them once a frame:
+// title_irq ($6DD7) calls music_play ($E009) on the title screen, and irq_panel_end ($4506) calls
+// music_play in play when the title chose music, or effects_play ($ED56) when it chose effects.
+//   The music: init calls music_on ($E51F), which sets the volume and asks the driver to start;
+//   then music_play once a frame. The tune loops for ever: its tracks end by going back to their
+//   start.
+//   The effects: init writes the requests the game writes for an event into effect_req
+//   ($ED50-$ED52, $40 plus the effect's number, $FF for a voice left alone); then effects_play
+//   once a frame, until every voice is idle again and 25 frames more for the release.
+const IB_STEP = 19656;
+const IB_MUSIC_RANGES = [[0x00FC, 0x00FF], [0xE000, 0xF219]];
+const IB_TUNES = [{ name: 'The tune', music: true }];
+const IB_EFFECTS = [
+  { name: 'Iball materialises', req: [0x49, 0x40, 0x49], at: '$4E88' },
+  { name: 'The pieces gather', req: [0x4B, 0x55, 0x4B], at: '$4EFB' },
+  { name: 'Iball dies', req: [0x44, 0x55, 0xFF], at: '$504C' },
+  { name: 'The laser', req: [0x45, 0x4F, 0xFF], at: '$6759' },
+  { name: 'An alien is shot', req: [0xFF, 0xFF, 0x41], at: '$5C8C' },
+  { name: 'A disc forms', req: [0x4A, 0x4A, 0x4A], at: '$567F' },
+  { name: 'A disc is taken', req: [0xFF, 0xFF, 0x48], at: '$5D49' },
+  { name: 'The level is won', req: [0x46, 0x4F, 0xFF], at: '$58F1' },
+  { name: 'A friend is rescued', req: [0x4F, 0x4F, 0x4F], at: '$59E6' },
+  { name: 'Molecule Bomb', req: [0x4B, 0x4D, 0xFF], at: '$58A3' },
+  { name: 'Smart Missile', req: [0x49, 0x4F, 0xFF], at: '$58CA' },
+  { name: 'Rainbow Ripple', req: [0x4C, 0x4D, 0xFF], at: '$6A3B' },
+  { name: 'Hyperspace', req: [0x53, 0x55, 0xFF], at: '$6459' },
+  ...[2, 3, 7, 14, 16, 17, 18, 20].map((n) => ({ name: 'Effect ' + n + ', unused', req: [0x40 + n, 0xFF, 0xFF], at: null })),
+];
+function createDriver(D, C64Cpu) {
+  const TAIL = 25;
+  const base = new Uint8Array(0x10000);
+  for (const [ad, bytes] of D.mem) base.set(bytes, ad);
+  const sid = new Uint8Array(25);
+  let m, cpu, c, writes = [], bus = 0, tail = 0, over = false;
+  const io = {
+    read(ad) { if (ad >= 0xD400 && ad < 0xD800) return bus; throw new Error('read $' + ad.toString(16)); },
+    write(ad, v) {
+      if (ad >= 0xD400 && ad < 0xD800) { const r = ad & 0x1F; if (r < 25) { sid[r] = v; writes.push(r, v); } bus = v; return; }
+      throw new Error('write $' + ad.toString(16));
+    },
+  };
+  const run = (ad) => { cpu.cycles = 0; cpu.call(ad, { a: 0, x: 0, y: 0 }, { maxSteps: 200000 }); };
+  const idle = () => m[0xED50] === 0xFF && m[0xED51] === 0xFF && m[0xED52] === 0xFF;
+  return {
+    sid,
+    get writes() { return writes; },
+    get mem() { return m; },
+    init(t) {
+      c = D.tunes[t];
+      m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x35, io });
+      sid.fill(0); bus = 0; tail = 0; over = false; writes = [];
+      if (c.music) run(0xE51F);                                   // music_on
+      else for (let v = 0; v < 3; v++) m[0xED50 + v] = c.req[v];   // effect_req, as the game writes it
+    },
+    stop() { over = true; writes = []; },
+    play() {
+      writes = [];
+      if (over) return;
+      if (c.music) { run(0xE009); return; }                       // music_play
+      run(0xED56);                                                 // effects_play
+      if (idle() && ++tail >= TAIL) over = true;
+    },
+    playing() { return !over; },
+    voice(v) {
+      if (c && c.music) return { pattern: m[0xE50D + v], step: m[0xE510 + v] };
+      return { request: m ? '$' + m[0xED50 + v].toString(16).toUpperCase() : '' };
+    },
+  };
+}
+// end of ib-music
+</script>
+<script>
+/* ib-speech */
+// The three speech samples, played by the game's own player on the kit's 6502 (C64Cpu) over the
+// listing's bytes. say ($C1F3) with the sample's number in A starts it as the game does: the NMI
+// vector to sample_nmi ($C199), CIA 2's timer A to sample_pitch ($C021) cycles and its interrupt
+// on. Here each NMI is taken in turn, sample_pitch + 1 cycles apart (a timer whose latch holds n
+// runs out every n + 1 cycles), and the four-bit volume each one writes to $D418 is kept, until
+// sample_busy ($C05E) goes back to 0. The raster interrupts that the game takes meanwhile do not
+// delay the NMIs, which come first; they are left out.
+//   ibSample(ram, C64Cpu, n, pitch)  -> { vols: Uint8Array, period }  the volume of every NMI
+//   ibRender(s, rate)                 -> Float32Array  the volumes as sound at rate per second,
+//                                        the DC taken out as the C64's output stage does
+const IB_SAMPLES = [
+  { name: '“IBALL!”', n: 0, where: 'the title screen' },
+  { name: '“OH NO!”', n: 1, where: 'a death' },
+  { name: '“GAME OVER!”', n: 2, where: 'the end of a game' },
+];
+function ibSample(ram, C64Cpu, n, pitch) {
+  const m = ram.slice(), vols = [];
+  m[0xC021] = pitch;
+  const io = {
+    read(a) { if (a === 0xDD0D) return 0x81; throw new Error('ibSample: read $' + a.toString(16)); },
+    write(a, v) {
+      if (a === 0xD418) { vols.push(v & 15); return; }
+      if (a >= 0xDD04 && a <= 0xDD0E) return;
+      throw new Error('ibSample: write $' + a.toString(16));
+    },
+  };
+  const cpu = new C64Cpu.CPU(m, { port: 0x35, io });
+  cpu.call(0xC1F3, { a: n, x: 0, y: 0 }, { maxSteps: 100000 });  // say
+  let guard = 0;
+  while (m[0xC05E] && guard++ < 40000) { cpu.pc = 0x1000; cpu.nmi(null, { maxSteps: 1000 }); }
+  return { vols: Uint8Array.from(vols), period: pitch + 1 };
+}
+function ibRender(s, rate) {
+  const CLOCK = 985248, step = CLOCK / rate, n = Math.ceil(s.vols.length * s.period / step);
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const k = Math.min(s.vols.length - 1, Math.floor(i * step / s.period)); out[i] = s.vols[k] / 15; }
+  const R = 1 - 2 * Math.PI * 16 / rate;
+  let px = out[0], py = 0;
+  for (let i = 0; i < n; i++) { const x = out[i], y = x - px + R * py; px = x; py = y; out[i] = 0.8 * y; }
+  return out;
+}
+// end of ib-speech
+</script>
+<script>
+/* ib-page */
+// The page's widgets, on the blocks above and the listing (C64.load).
+const $ = (id) => document.getElementById(id);
+const hex = (n, w = 2) => '$' + n.toString(16).toUpperCase().padStart(w, '0');
+function button(bar, label, on) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'ib-btn'; b.textContent = label; b.setAttribute('aria-pressed', 'false');
+  b.addEventListener('click', () => { for (const o of bar.children) o.setAttribute('aria-pressed', String(o === b)); on(); });
+  bar.appendChild(b);
+  return b;
+}
+
+// ---- 01 and 03 the music and the effects
+function soundWidgets(ram) {
+  const mem = IB_MUSIC_RANGES.map(([a, b]) => [a, ram.slice(a, b + 1)]);
+  const rows = [{ k: 'Pattern', f: (v) => v.pattern === undefined ? '' : String(v.pattern) }];
+  C64Sid.mount($('ib-sid'), { driver: createDriver, data: { mem, tunes: IB_TUNES, step: IB_STEP }, tunes: IB_TUNES.map((t) => t.name), rows, filter: '6581' });
+  C64Sid.mount($('ib-sfx'), { message: 'Choose an effect to start.', driver: createDriver, data: { mem, tunes: IB_EFFECTS, step: IB_STEP }, tunes: IB_EFFECTS.map((t) => t.name), rows: [] });
+}
+
+// ---- 03 the speech
+function speechWidget(ram) {
+  const bar = $('ib-samps'), cv = $('ib-wave'), ctx = cv.getContext('2d'), slider = $('ib-pitch');
+  let ac = null, src = null, last = null;
+  const show = () => { $('ib-pitch-out').textContent = hex(+slider.value); };
+  slider.addEventListener('input', show); show();
+  function play(s) {
+    last = s;
+    const pitch = +slider.value, smp = ibSample(ram, C64Cpu, s.n, pitch);
+    ctx.fillStyle = '#1d1f24'; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = '#ffd34d';
+    const n = smp.vols.length;
+    for (let x = 0; x < cv.width; x++) {
+      let lo = 15, hi = 0;
+      for (let k = Math.floor(x * n / cv.width); k < Math.floor((x + 1) * n / cv.width); k++) { lo = Math.min(lo, smp.vols[k]); hi = Math.max(hi, smp.vols[k]); }
+      if (hi >= lo) ctx.fillRect(x, 110 - hi * 6.5, 1, (hi - lo) * 6.5 + 1);
+    }
+    const secs = n * smp.period / 985248;
+    $('ib-samp-out').innerHTML = `<b>${s.name}</b>, played by the game on ${s.where}: ${n.toLocaleString('en')} volumes, one every ${smp.period} cycles, ${secs.toFixed(2)} seconds at pitch <code>${hex(pitch)}</code>.`;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (src) src.stop();
+      const pcm = ibRender(smp, ac.sampleRate), buf = ac.createBuffer(1, pcm.length, ac.sampleRate);
+      buf.copyToChannel(pcm, 0);
+      src = ac.createBufferSource(); src.buffer = buf; src.connect(ac.destination); src.start();
+    } catch (e) { $('ib-samp-out').insertAdjacentText('beforeend', ' (This browser would not play it: ' + e.message + '.)'); }
+  }
+  for (const s of IB_SAMPLES) button(bar, s.name, () => play(s));
+  slider.addEventListener('change', () => { if (last) play(last); });
+}
+
+C64.load('listing.json').then((L) => {
+  soundWidgets(L.ram); speechWidget(L.ram);}).catch((e) => {
+  for (const id of ['ib-sid', 'ib-sfx', 'ib-samp-out'])
+    $(id).textContent = 'This widget runs in the built site, which serves the listing it reads (' + e.message + ').';
+});
+// end of ib-page
+</script>

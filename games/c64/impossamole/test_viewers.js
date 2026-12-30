@@ -2,7 +2,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert');
 require('../../../site/lib/sid.js');
 const CPUlib=require('../../../kit/cpu/cpu6502.js'),{CPU}=CPUlib;
-const root=__dirname,html=['index.html','levels.html','graphics.html'].map(f=>fs.readFileSync(path.join(root,f),'utf8')).join('\n');
+const root=__dirname,html=['index.html','sound.html','levels.html','graphics.html'].map(f=>fs.readFileSync(path.join(root,f),'utf8')).join('\n');
 function block(name){return html.split('// '+name+'\n')[1].split('// end '+name)[0];}
 const map=vm.runInNewContext(block('im-map-port')+';({imBlock})',{});
 const anim=vm.runInNewContext(block('im-animation-port')+';({imActor,imTick,imTemplates})',{});

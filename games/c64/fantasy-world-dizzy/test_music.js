@@ -3,7 +3,7 @@ const assert=require('assert'),path=require('path'),vm=require('vm');
 const {game}=require(path.resolve(__dirname,'../../../kit/scripts/port_check.js'));
 const CPU=require(path.resolve(__dirname,'../../../kit/cpu/cpu6502.js'));
 const g=game(__dirname),L=g.listing();
-const {createDriver}=g.run('index.html','dizzyMusic','createDriver');
+const {createDriver}=g.run('sound.html','dizzyMusic','createDriver');
 const factory=vm.runInNewContext('('+createDriver.toString()+')',{});
 const data={music:Array.from(L.ram.slice(0xb00,0x1749)),foot:Array.from(L.ram.slice(0x2ab7,0x2af3))};
 let compared=0;
