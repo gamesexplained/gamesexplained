@@ -15,8 +15,10 @@ const QUIET = { read: () => 0, write: () => {} };
 const PORT = { port: { dir: 0x2F, data: 0x35 }, io: QUIET };
 const L = g.listing();
 const { DZ_MECH } = g.run('graphics.html', 'dz-mech-data', 'DZ_MECH');
+const { DZ_GRAPHICS } = g.run('graphics.html', 'dz-graphics-data', 'DZ_GRAPHICS');
 const { DZ_FRAMES, dzCompareFrame } = g.run('graphics.html', 'dz-frames', 'DZ_FRAMES', 'dzCompareFrame');
 g.sameBlock('dz-mech-data');
+g.sameBlock('dz-graphics-data');
 g.sameBlock('dz-frames');
 const S = g.run('how-it-works.html', 'dz-score', 'dzScoreAward', 'dzScoreSet', 'dzScoreText', 'dzBcdByte', 'dzBcdValue');
 const C = g.run('graphics.html', 'dz-sprite-copy', 'dzSpriteCopy');
@@ -197,6 +199,180 @@ equal(DZ_MECH.titleAwards.length, 9, 'title award rows');
 equal(DZ_MECH.bakedFont.glyphs.length, 40, 'baked title-row glyph count');
 equal(DZ_MECH.hofAlternative.storeCount, 80, 'alternative HoF setup store count');
 equal(Object.keys(DZ_MECH.titleGlyphs).length, 32, 'title glyph excerpt count');
+// ---- Player-first galleries: committed byte extracts, recorded frame sequences and real-pixel units.
+function decoded(value) { return Buffer.from(value, 'base64'); }
+function sameBytes(actual, expected, message) { ok(Buffer.from(actual).equals(Buffer.from(expected)), message); }
+function nontransparent(bytes, firstRow = 0, lastRow = 20, expandX = 1) {
+  let cells = 0;
+  for (let row = firstRow; row <= lastRow; row++) for (let column = 0; column < 3; column++) {
+    const value = bytes[row * 3 + column];
+    for (let pair = 0; pair < 4; pair++) if (((value >> (6 - 2 * pair)) & 3) !== 0) cells++;
+  }
+  return cells * 2 * expandX;
+}
+function highResolutionNontransparent(bytes, firstRow, lastRow, expandX) {
+  let bits = 0;
+  for (let row = firstRow; row <= lastRow; row++) for (let column = 0; column < 3; column++) bits += bytes[row * 3 + column].toString(2).replace(/0/g, '').length;
+  return bits * expandX;
+}
+function tileNontransparent(bytes) {
+  let pixels = 0;
+  for (const value of bytes) for (let pair = 0; pair < 4; pair++) if (((value >> (6 - 2 * pair)) & 3) !== 0) pixels += 2;
+  return pixels;
+}
+
+const heroBytes = decoded(DZ_GRAPHICS.hero.bytes);
+equal(heroBytes.length, 63, 'hero sprite byte count');
+sameBytes(heroBytes, L.ram.slice(0x5240, 0x5240 + 63), 'hero bytes against listing $5240');
+sameBytes(heroBytes, play.mem.slice(0x5240, 0x5240 + 63), 'hero bytes against recorded play frame');
+equal(nontransparent(heroBytes), 128, 'hero expanded nontransparent pixels');
+equal(nontransparent(heroBytes), DZ_GRAPHICS.hero.nontransparent, 'hero published nontransparent count');
+equal(DZ_GRAPHICS.hero.vicCrop.join(','), '178,153,24,21', 'hero recorded crop origin');
+equal(DZ_GRAPHICS.hero.colourIndices.join(','), ',14,15,6', 'hero two-bit colour mapping');
+
+const lifeBytes = decoded(DZ_GRAPHICS.lives.bytes);
+equal(lifeBytes.length, 63, 'reserve-life sprite byte count');
+// The listing omits $BC80-$BC89; the recorded play frame supplies the complete shape.
+equal(Array.from(L.has.slice(0xBC80, 0xBC80 + 63)).reduce((sum, value) => sum + value, 0), 53, 'reserve-life listed-byte count');
+ok(Array.from(L.has.slice(0xBC80, 0xBC8A)).every(value => value === 0), 'reserve-life first ten bytes are gaps, not zeroes');
+sameBytes(lifeBytes.slice(10), L.ram.slice(0xBC8A, 0xBC80 + 63), 'all 53 listed reserve-life bytes against listing');
+sameBytes(lifeBytes, play.mem.slice(0xBC80, 0xBC80 + 63), 'all 63 reserve-life bytes against recorded play frame');
+equal(highResolutionNontransparent(lifeBytes, 1, 20, 2), 184, 'reserve-life rows 1-20 with X expansion');
+equal(highResolutionNontransparent(lifeBytes, 1, 20, 2), DZ_GRAPHICS.lives.verifiedPixels, 'reserve-life published pixel count');
+equal(DZ_GRAPHICS.lives.verifiedRows.join(','), '1,20', 'reserve-life verified raster rows');
+equal(DZ_GRAPHICS.lives.highResolution, true, 'reserve-life artwork uses the verified high-resolution mode');
+equal(DZ_GRAPHICS.lives.crop.join(','), '40,206,48,21', 'reserve-life recorded crop origin');
+
+for (const terrain of DZ_GRAPHICS.terrain) {
+  const start = terrain.charset + terrain.codes[0] * 8, end = terrain.charset + (terrain.codes[1] + 1) * 8;
+  const bytes = decoded(terrain.bytes);
+  equal(terrain.codes.join(','), '200,239', `terrain row ${terrain.row} code range`);
+  equal(bytes.length, 320, `terrain row ${terrain.row} byte count`);
+  equal(end - start, 320, `terrain row ${terrain.row} address span`);
+  sameBytes(bytes, L.ram.slice(start, end), `terrain row ${terrain.row} against listing`);
+  sameBytes(bytes, play.mem.slice(start, end), `terrain row ${terrain.row} against recorded play frame`);
+  equal(terrain.firstCellCrop.join(','), [39, 163 + (terrain.row - 16) * 8, 8, 8].join(','), `terrain row ${terrain.row} canonical screen origin`);
+  equal(terrain.nonblankTiles, 40, `terrain row ${terrain.row} tile count`);
+}
+equal(DZ_GRAPHICS.terrain.length, 4, 'four terrain strata');
+equal(DZ_GRAPHICS.terrainPalette.length, 4, 'four representative terrain colours');
+
+const rescue = DZ_GRAPHICS.rescue;
+equal(rescue.pointer, 0xEF5B, 'verified pickup walk-pointer address');
+equal(rescue.tile, 0x6C, 'verified pickup character cell');
+equal(rescue.decodeAddress, 0xA72C, 'verified pickup decode-table address');
+equal(rescue.decodeValue, 0x0A, 'verified pickup decoded type');
+equal(rescue.family.length, 7, 'pickup-cell family count');
+rescue.family.forEach((item, index) => {
+  const code = 0x6B + index, bytes = decoded(item.bytes), address = 0x4800 + code * 8;
+  equal(item.code, code, `pickup family code ${index}`);
+  equal(bytes.length, 8, `pickup family ${hex(code)} byte count`);
+  sameBytes(bytes, L.ram.slice(address, address + 8), `pickup family ${hex(code)} charset bytes`);
+  equal(item.decodeAddress, 0xA72B + index, `pickup family ${hex(code)} decode address`);
+  equal(L.ram[item.decodeAddress], item.decodeValue, `pickup family ${hex(code)} decode value against listing`);
+  equal(item.decodeValue & 0x0F, 0x0A, `pickup family ${hex(code)} low decode nibble`);
+  equal(tileNontransparent(bytes), item.nonblankPixels, `pickup family ${hex(code)} expanded nontransparent pixels`);
+});
+equal(rescue.contextFrames.join(','), Array.from({ length: 16 }, (_, index) => index + 1).join(','), 'sixteen consecutive context frames');
+equal(rescue.contextColumns, 4, 'context sheet columns');
+equal(rescue.contextInterval, 100, 'context playback interval');
+equal(rescue.contextWidth, 384, 'context frame width'); equal(rescue.contextHeight, 272, 'context frame height');
+
+const titleBuild = DZ_GRAPHICS.titleBuild;
+equal(titleBuild.frames.length, 86, 'title build sample count');
+ok(titleBuild.frames.every((frame, index) => frame === 80 + index * 4), 'title samples are every fourth frame from 80');
+equal(titleBuild.frames[titleBuild.frames.length - 1], 420, 'title build ends at complete frame 420');
+equal(titleBuild.finalFrame, 420, 'title published final frame');
+equal(titleBuild.blackFrames.join(','), '80,84,88,92,96', 'five recorded black opening samples');
+equal(titleBuild.firstVisibleFrame, 100, 'first visible title-artwork sample');
+equal(titleBuild.frames.slice(0, 6).join(','), '80,84,88,92,96,100', 'black samples and first visible sample retain their recorded positions');
+equal(titleBuild.columns, 8, 'title sheet columns'); equal(titleBuild.interval, 80, 'title sample interval');
+equal(titleBuild.width, 384, 'title frame width'); equal(titleBuild.height, 272, 'title frame height');
+
+equal(DZ_GRAPHICS.creatures.length, 9, 'nine title-table entries');
+equal(DZ_GRAPHICS.creatures.flatMap(creature => creature.codes).length, 12, 'twelve title icon cells');
+equal(DZ_GRAPHICS.creatures.filter(creature => creature.codes.length === 1).length, 6, 'six one-cell title entries');
+equal(DZ_GRAPHICS.creatures.filter(creature => creature.codes.length === 2).length, 3, 'three two-cell title entries');
+equal(DZ_GRAPHICS.creatures.length * 2 - DZ_GRAPHICS.creatures.flatMap(creature => creature.codes).length, 6, 'six blank second cells in nine two-cell fields');
+equal(new Set(DZ_GRAPHICS.creatures.map(creature => creature.slug)).size, 9, 'unique title-entry slugs');
+equal(DZ_GRAPHICS.creatures.map(creature => creature.value).join('|'), '?|250|750|150|250|250|?|100|150', 'all printed title values');
+for (const creature of DZ_GRAPHICS.creatures) {
+  const award = DZ_MECH.titleAwards.find(item => item.name === creature.name);
+  ok(award, `title-table data includes ${creature.name}`);
+  equal(award.value, creature.value, `${creature.name} printed value agrees across page data`);
+  equal(award.icons.join(','), creature.codes.join(','), `${creature.name} icon codes agree across page data`);
+  equal(creature.crops.length, creature.codes.length, `${creature.name} has one recorded crop per icon cell`);
+  for (const code of creature.codes) equal(DZ_MECH.titleGlyphs[code.toString(16).toUpperCase().padStart(2, '0')].length, 8, `${creature.name} ${hex(code)} glyph byte count`);
+}
+equal(DZ_GRAPHICS.worldCreature.cells.length, 4, 'unidentified world creature cell count');
+// These screen cells belong to graphics-series/frame-00, not the listing or play-round1 snapshot.
+const expectedWorldCells = [[0x4486, 0x43], [0x4487, 0x44], [0x44AE, 0x46], [0x44AF, 0x45]];
+DZ_GRAPHICS.worldCreature.cells.forEach((cell, index) => {
+  equal(cell.address, expectedWorldCells[index][0], `world creature recorded screen address ${index}`);
+  equal(cell.code, expectedWorldCells[index][1], `world creature recorded screen code ${index}`);
+  equal(cell.canonical_match, true, `world creature ${hex(cell.address)} canonical charset match`);
+  const charset = 0x4800 + cell.code * 8;
+  ok(Array.from(L.has.slice(charset, charset + 8)).every(Boolean), `world creature ${hex(cell.code)} has all eight listing charset bytes`);
+});
+ok(DZ_GRAPHICS.worldCreature.identification.includes('unknown'), 'world creature species remains explicitly unknown');
+
+function glyphCells(bytes) {
+  const cells = [];
+  for (const value of bytes) for (let pair = 0; pair < 4; pair++) cells.push((value >> (6 - 2 * pair)) & 3);
+  return cells;
+}
+function expandedPixels(cells) { return cells.flatMap(cell => [cell, cell]); }
+function permutations(values) {
+  if (values.length < 2) return [values];
+  return values.flatMap((value, index) => permutations(values.slice(0, index).concat(values.slice(index + 1))).map(rest => [value, ...rest]));
+}
+const colourPermutations = permutations([0, 1, 2, 3]);
+equal(colourPermutations.length, 24, 'all colour permutations used by glyph comparison');
+function glyphDistance(worldBytes, titleBytes) {
+  const world = glyphCells(worldBytes), title = expandedPixels(glyphCells(titleBytes));
+  let best = 65;
+  for (const flip of [false, true]) {
+    const shaped = [];
+    for (let row = 0; row < 8; row++) {
+      const cells = world.slice(row * 4, row * 4 + 4);
+      if (flip) cells.reverse(); shaped.push(...cells);
+    }
+    const pixels = expandedPixels(shaped);
+    for (const permutation of colourPermutations) {
+      let distance = 0;
+      for (let index = 0; index < 64; index++) if (permutation[pixels[index]] !== title[index]) distance++;
+      best = Math.min(best, distance);
+    }
+  }
+  return best;
+}
+for (const test of [
+  { mechanic: 'Android', entry: 'ANDROID', world: 0x5D, title: 0xB8, distance: 0, next: null },
+  { mechanic: 'Planter', entry: 'PLANTER', world: 0x2C, title: 0xC7, distance: 8, next: 28 },
+  { mechanic: 'Nemesite', entry: 'NEMESITE', world: 0x96, title: 0xBC, distance: 8, next: 28 }
+]) {
+  const mechanic = DZ_MECH.scoreGlyphs.find(item => item.name === test.mechanic);
+  const worldBytes = L.ram.slice(0x4800 + test.world * 8, 0x4800 + test.world * 8 + 8);
+  const titleBytes = DZ_MECH.titleGlyphs[test.title.toString(16).toUpperCase().padStart(2, '0')];
+  sameBytes(worldBytes, mechanic.worldBytes, `${test.entry} world glyph bytes`);
+  sameBytes(titleBytes, mechanic.titleBytes, `${test.entry} title glyph bytes`);
+  equal(glyphDistance(worldBytes, titleBytes), test.distance, `${test.entry} recomputed expanded-pixel distance`);
+  equal(mechanic.distance, test.distance, `${test.entry} published distance`);
+  equal(mechanic.nextDistance, test.next, `${test.entry} published next distance`);
+  const scores = DZ_MECH.titleAwards.flatMap(award => award.icons.map(code => ({
+    entry: award.name, code, distance: glyphDistance(worldBytes, DZ_MECH.titleGlyphs[code.toString(16).toUpperCase().padStart(2, '0')])
+  }))).sort((a, b) => a.distance - b.distance || a.entry.localeCompare(b.entry) || a.code - b.code);
+  equal(scores[0].distance, test.distance, `${test.entry} best title-cell distance`);
+  equal(scores[0].entry, test.entry, `${test.entry} best title-cell name`);
+  equal(scores[0].code, test.title, `${test.entry} best title-cell code`);
+  if (test.entry === 'PLANTER') { equal(scores[1].distance, 28, 'Planter runner-up distance'); equal(scores[1].entry, 'NEMESITE', 'Planter runner-up name'); }
+  if (test.entry === 'NEMESITE') {
+    equal(scores[1].distance, 28, 'Nemesite first runner-up distance'); equal(scores[2].distance, 28, 'Nemesite tied runner-up distance');
+    equal([scores[1].entry, scores[2].entry].sort().join(','), 'PLANTER,SPORE', 'Nemesite runner-up tie is published honestly');
+  }
+}
+console.log('ok: player-first artwork bytes, title/context recordings and recomputed 64-pixel glyph distances');
+
 const tiny = { lines: 312, capture: {}, writes: [] }, tinyRGBA = new Uint8Array(9 * 4);
 for (let i = 0; i < 9; i++) tinyRGBA.set([1, 2, 3, 255], i * 4);
 let compared = dzCompareFrame(tiny, { w: 9, h: 1, line0: 16, px: new Uint8Array(9) }, tinyRGBA, 9, 1);

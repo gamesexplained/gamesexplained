@@ -12,7 +12,8 @@ Sources:
 - C64-Wiki, "Dropzone - C64-Wiki", https://www.c64-wiki.com/wiki/Dropzone, read 28 December 2026 (description, controls, screen display, characters, points, cheats, reviews; its screenshots saved to `reference/`)
 - The game's manual, transcribed on Lemon64 from the Project 64 etext of the DropZone manual (converted to etext by Neil Tomlinson; reformatted and cleaned by Lemon64), https://www.lemon64.com/doc/dropzone/202 — the contributor fetched the page and supplied its text on 28 December 2026 after automated access had been refused. This is the primary manual source below.
 - Atari Game Manuals archive, "Atari Game Manual: Dropzone" (the mission briefing PDF, "DROPZONE Mission Briefing"), https://archive.org/details/agm_Dropzone, read 28 December 2026 — the Atari 8-bit edition, retained as a comparison only; it does not settle C64-specific controls.
-- The contributor's own image, played in vice-mcp v4.0.0 on 28 December 2026 (all **live** rows below); screenshots in `reference/`.
+- The contributor-supplied `Dropzone Review — Zzap!64 Issue 3 — The Def Guide to Zzap!64.pdf`, read 30 December 2026. Its terrain, jetpack, survival-pod, collection and delivery descriptions supplied leads only; behaviour below requires separate evidence. Its web-user Zzapback rating is not the original magazine score and is not used here.
+- The contributor's own image, played in vice-mcp v4.0.0 on 28–30 December 2026 (the **live** rows below name their sessions); screenshots in `reference/`.
 
 The contributor approved looking the game up online for this run.
 
@@ -31,7 +32,7 @@ The contributor approved looking the game up online for this run.
 | Any key except SPACE and F1: cloak on (invisible, indestructible while energy lasts) | live (A activation) / open (other keys, invulnerability) | 30-frame A-key test: the hero's figure changes and the CLOAK bar drains (reference/cloak-active.png); other keys and invulnerability not yet tested |
 | Cloak warning signal 3 seconds before the energy runs out | open | sound not yet recorded |
 | F1 pauses; the manual says any key or joystick movement resumes | live (tested inputs) / open (other keys) | work/resume_probe.py: A, SPACE, F1 and joystick left resumed (206-6351 pixels changed between screenshots 1 s apart); joystick fire alone did not (0, like the paused control); the running control changed 247 pixels. The frame counter keeps running during pause, so screenshots are the pause signal |
-| Objective: rescue the men carrying crystals, one at a time, onto the elevated landing pad at the moon base | open | |
+| Objective: rescue the men carrying crystals, one at a time, onto the elevated landing pad at the moon base | live (one pickup and OUT/IN delivery) / open (one-at-a-time rule, other delivery paths and landing-pad presentation) | `work/graphics-pickup-stopped/result.json`, 30 December 2026: pickup succeeds with no input, FIRE and UP|FIRE through the `$1D88` branch. Only UP|FIRE has verified delivery: OUT/IN changes from [5,1] to [4,1] between `$9F0A` and `$9F0D`, with `$B8F2`=0 at both endpoints. All 16 released-input frames hold `$B8EC`=1, `$B8F2`=1 and OUT/IN=[5,0]; they do not test delivery. The general objective and pad presentation remain open |
 | Men walk slowly toward the moon base at wave start; "Men Out" count shows how many are on the surface | live (counter) / open (walk) | idle observation: MEN: OUT read 8, then 6 after 12 s with no input (reference/play-idle-12s.png) |
 | A man whistles for help when a Planter lowers an Android to attack him | open | sound not yet recorded |
 | Attack indicator: arrow showing direction and shortest route when an android attack begins | open | panel seen in screenshots; arrow not yet observed firing |

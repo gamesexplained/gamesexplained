@@ -384,3 +384,71 @@ in other games. Post-rebase `check_listing.py` passed all 850 listings, and
 `test_kit.py --changed` reported 64 passed, one skipped and zero failed across
 65 affected tests; the skip was Spectrum media because SkoolKit is not
 installed locally.
+
+## Graphics quality pass and second reader review (30 December 2026)
+
+A fresh branch, `game/c64/dropzone-graphics`, was based on `6851cfb3`.
+The merged `game/c64/dropzone` branch was not reused. The contributor's
+Graphics critique asked for player-facing art rather than evidence-gathering
+widgets, and supplied a Zzap!64 PDF as secondary inspiration. The exact lead
+model for this pass is `Mistral 5 Flash (Preview)`, which is not proven; the
+record remains `bronze` and `agent-draft`.
+
+The challenge that the hero shot the man was tested rather than inferred from
+the artwork. `work/graphics-pickup-stopped/result.json` pauses before loading
+and asserts PC=`$1D88`. No input, FIRE and UP|FIRE take the recorded
+type-`$0A` pickup branch, clear the object entries and reach `$1DCD`; the
+branch is a pickup, not a shot. Delivery was reproduced only on UP|FIRE:
+OUT/IN changes [5,1]→[4,1] between `$9F0A` and `$9F0D`, with `$B8F2`=0 at
+both endpoints. The window does not show when that flag cleared. All 16
+released-input frames retain `$B8EC`=1, `$B8F2`=1 and OUT/IN=[5,0], so they
+do not test delivery. No delivery claim was made for the untested paths, and
+the stale panel digits in `delivery-pair.png` were not used as counter proof.
+
+The glyph comparison was also recomputed in expanded-pixel units. The older
+`work/match_title_glyphs.py` counted 32 two-bit cells while calling them 64
+pixels; it is not evidence for the published values. The current comparison
+expands each cell to two horizontal pixels and tries 24 colour permutations
+plus a horizontal flip. Android is 0/64, Planter 8/64 with Nemesite next at
+28/64, and Nemesite 8/64 with Planter and SPORE's second cell tied at 28/64.
+Earlier history above retains the old numbers as history; `facts.md`, the
+page data and both glyph-card renderers now state the current values and the
+tie. Similarity is still not species identification.
+
+PIL inspection of the recorded title opening found frames 80, 84, 88, 92 and
+96 completely black (0 nonblack pixels, one colour), followed by frame 100's
+first thin logo line (720 nonblack pixels, three colours, bbox
+`(34,42,348,45)`). The player retains all 86 samples and labels that 400 ms
+black opening instead of dropping it. Browser assertions check the counts for
+frames 80–124, including 698, 736, 1,010, 1,200, 1,252 and 1,486 nonblack
+pixels at frames 104–124, and check frame 100's bbox and source-sheet cell.
+
+The independent `75-review` reader wrote none of the pages and reported its
+model as `unknown`. It could read files and images but was denied shell or
+process execution and had no browser connector. Its report is therefore a
+static/content review, not an independent browser pass; the PDF was not
+available to it. Its 11 findings and the item-by-item settlement are in
+`work/reports/reader-review-graphics-2026-12-30.md` and
+`work/reports/reader-review-graphics-settlement.md`. Repairs made the pickup
+verdict visible, labelled artwork provenance and the stopped-frame invariant,
+connected terrain codes to their raster charsets, labelled the black opening,
+corrected the nine-field/twelve-cell layout description, introduced the panel
+crop before its test input, replaced the banner toggle with static evidence,
+clarified both glyph-card renderers, and made the §08/§09 grids responsive.
+The reviewer's separate sound-handler claim was rejected: authored and built
+files both use `dz-sound-side` (authored lines 280, 833, 840 and 844), and the
+browser operates that control. No sound-handler edit was made.
+
+`test_mechanics.js` passed 35,861 assertions. Chromium 159.0.8154.112 snap,
+Playwright Core 1.66.1 and Node.js v26.15.1 passed ten browser groups with no
+console errors: Overview, How it works, Discoveries, Graphics galleries,
+Graphics technical viewers, About, listing failure, recording failure, no
+JavaScript and phone. Every Graphics section was scrolled into view in a
+390 px touch context and checked with evidence collapsed and expanded. The
+§08 grids compute to six desktop/three phone columns and §09 to 14/7. Tall
+phone element captures cropped right-hand text even though live geometry
+passed, so final phone evidence uses viewport captures. The capture helper
+also hides sticky navigation without changing the page. `build.py --addresses`
+reported zero Dropzone warnings and 1,209 of 15,015 warnings repo-wide, all in
+other games. The emulator checklist passed 57/57 with none failed on 28 and
+30 December, as recorded in `orientation.md`.
