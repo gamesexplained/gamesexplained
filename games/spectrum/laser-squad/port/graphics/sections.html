@@ -5,9 +5,9 @@
   <p class="lede">Pick a scenario: every section of this page shows its shapes.</p>
   <div class="plate">
     <div id="gx-units"></div>
-    <p class="cap">Each tile drawn by the Play tab's port of <code>drawTile</code> (<code>$60AF</code>) from the scenario's own tiles at <code>$E8DF</code>, in the colours the scenario's table of squares gives the unit. A row lists the things a unit can hold that give it those tiles; point at a tile for its number.</p>
+    <p class="cap">Each tile drawn by the Play tab's port of <code>drawTile</code> from the scenario's own tiles at <code>$E8DF</code>, in the colours the scenario's table of squares gives the unit. A row lists the things a unit can hold that give it those tiles; point at a tile for its number.</p>
   </div>
-  <p>A unit stands on the map as its own byte, <code>$8C</code> to <code>$9F</code>, and its entry in the scenario's table of squares holds its colours and its tile. Each time the unit turns, or takes something into its hands or puts it away, <code>setUnitTile</code> (<code>$6D10</code>) writes a new tile there. The unit's kind, its first byte, picks a list of 32 at the address in <code>$B71C</code>; the list gives a row for empty hands and one for each kind of object; and the row, eight bytes at the address in <code>$B71E</code>, gives the tile for each facing, from up round clockwise.</p>
+  <p>A unit stands on the map as its own byte, <code>$8C</code> to <code>$9F</code>, and its entry in the scenario's table of squares holds its colours and its tile. Each time the unit turns, or takes something into its hands or puts it away, <code>setUnitTile</code> writes a new tile there. The unit's kind, its first byte, picks a list of 32 at the address in <code>$B71C</code>; the list gives a row for empty hands and one for each kind of object; and the row, eight bytes at the address in <code>$B71E</code>, gives the tile for each facing, from up round clockwise.</p>
   <p>Many kinds of object share a row, so a scenario draws only a handful of ways of holding something. In Moonbase Assault and Rescue from the Mines every row of a kind has the same tiles for up, up and right, and up and left: turned away, a unit shows nothing of what it holds.</p>
 </section>
 
@@ -45,19 +45,19 @@
   <h2 class="t">In fire mode a unit is a blob, and the crosshair is 21 dots</h2>
   <div class="plate">
     <div class="gx-cards" id="gx-fire"></div>
-    <p class="cap">The units' entries in fire mode's table of squares (<code>$E79F</code>), and the crosshair drawn by the port of <code>drawCrosshair</code> (<code>$8B7A</code>) on an empty view.</p>
+    <p class="cap">The units' entries in fire mode's table of squares (<code>$E79F</code>), and the crosshair drawn by the port of <code>drawCrosshair</code> on an empty view.</p>
   </div>
   <p>Fire mode draws the map through the second table of squares, in which the units are blobs, so the line of a shot shows against plain ground. The crosshair moves by pixels, sixteen to a square, and is no tile: <code>drawCrosshair</code> flips 21 dots, listed as steps from the crosshair's pixel in a table at <code>$8B50</code>, and flipping them again takes it off. The shot itself is a single dot drawn along its line one pixel at a time, each with its sound, and taken off again the same way.</p>
 </section>
 
 <section id="tiles">
-  <p class="fig">05 · Every tile</p>
-  <h2 class="t">A scenario carries up to 185 tiles of 32 bytes</h2>
+  <p class="fig">05 · The map's squares</p>
+  <h2 class="t">The rest of a scenario's tiles draw its map</h2>
   <div class="plate">
-    <div class="gx-sheet"><canvas id="gx-sheet" width="288" height="216" aria-label="Every tile of the scenario"></canvas></div>
+    <div class="gx-sheet"><canvas id="gx-sheet" width="288" height="216" aria-label="The tiles of the scenario's map squares"></canvas></div>
     <p class="hw-out" id="gx-sheet-sum"></p>
     <p class="hw-out" id="gx-sheet-out">Point at a tile.</p>
-    <p class="cap">Each tile in the colours of the first thing that draws it, and in white on black when nothing does.</p>
+    <p class="cap">Each tile in the colours of the first square that draws it, and in white on black when it is not drawn by any square. The units, the objects, the blobs, the falling bodies, the blows and the hits are in the sections above, so they are left out here.</p>
   </div>
   <p>The tiles fill the end of each scenario's block from <code>$E8DF</code>, 32 bytes each: the top left cell's eight bytes, then the top right, the bottom left and the bottom right. Terrain, objects, units, the falling bodies, the blows and the hits all draw from the same set, so each scenario has its own look. The sheet stops at the highest tile any table of the scenario names.</p>
 </section>
@@ -65,7 +65,18 @@
 <section id="screen">
   <p class="fig">06 · The screen</p>
   <h2 class="t">Tiles of two cells by two never clash</h2>
-  <p>The Spectrum has one screen mode: 256 pixels by 192, and a byte of colours for each cell of 8 by 8, an ink and a paper. Laser Squad lays its map on that grid. A square is a tile of two cells by two, and its entry in the table of squares gives all four cells the same colours, so nothing on the view ever bleeds into its neighbour (<code>drawSquare</code>, <code>$616E</code>).</p>
-  <p>The view is the 11 by 11 squares at character rows and columns 1 to 22, inside a frame whose bottom edge carries the turn and the victory points. The column to the right of it, from character column 24, holds the readout of what is under the cursor, the menus and the selected unit's panel. All text is the game's own font of 8 by 8 at <code>$B139</code>, one character at a time (<code>printChar</code>, <code>$6072</code>), and the large words of the readout are the same font at double height.</p>
+  <p>The Spectrum has one screen mode: 256 pixels by 192, and a byte of colours for each cell of 8 by 8, an ink and a paper. Laser Squad lays its map on that grid. A square is a tile of two cells by two, and its entry in the table of squares gives all four cells the same colours, so the colours of one square never bleed into its neighbour (<code>drawSquare</code>).</p>
+  <p>The view is the 11 by 11 squares at character rows and columns 1 to 22, inside a frame whose bottom edge carries the turn and the victory points. The column to the right of it, from character column 24, holds the readout of what is under the cursor, the menus and the selected unit's panel. All text is the game's own font of 8 by 8 at <code>$B139</code>, one character at a time (<code>printChar</code>), and the large words of the readout are the same font at double height.</p>
   <p>The scanner, option 3 of cursor mode, gives the whole screen to the map: it clears it to blue and draws every one of the 80 by 50 squares as a pattern of dots three pixels apart, the pattern each square's byte names in a table at <code>$D2FF</code>, with the units' squares and the view's frame flashing until fire is pressed.</p>
+</section>
+<section id="loading">
+  <p class="fig">07 · The loading picture</p>
+  <h2 class="t">Three troopers, unseen for 41 seconds</h2>
+  <p class="lede">The loading picture is three armoured troopers drawn in blue on white under the LASER SQUAD logo. The screen is black while its bitmap comes in, all but the bottom two rows of cells, which are white on black: there the picture shows a line of pixels at a time. After 41 seconds the colours sweep down the screen a row of cells at a time.</p>
+  <div class="plate">
+    <canvas class="ls-l-cv" id="ls-l-cv" width="288" height="224" role="img" aria-label="The loading picture: three armoured troopers with guns drawn in blue on white, the LASER SQUAD logo in yellow, the words Original game concept Target Games Ltd and the Blade Software logo"></canvas>
+    <div class="ls-l-bar"><button type="button" class="hw-btn" id="ls-l-go">Load it again</button><button type="button" class="hw-btn" id="ls-l-skip">Skip</button><span id="ls-l-stat" aria-live="polite"></span></div>
+    <p class="cap">The tape's own bytes, at its own pace from the picture's first byte, 20 seconds into the tape. The blue and yellow stripes are the Spectrum's own loader at work: it turns the border over at every edge of the tape's signal, so each stripe is one pulse, a thin one a 0 and a thick one a 1.</p>
+  </div>
+  <p>The picture takes 45.7 seconds. Most of its bits are 1s, the white of the drawing, and a 1 takes twice as long on the tape as a 0: the same 6,912 bytes all 0s would load in 27 seconds, and all 1s in 54. It stays up while the game's code loads after it.</p>
 </section>

@@ -1,0 +1,350 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 24px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+th{font-weight:700;color:var(--ink-soft);font-size:13px}
+.aa-fx{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px;margin:10px 0 0}
+.aa-fx button{font-size:13px;text-align:left;padding:8px 10px;line-height:1.3}
+.aa-fx button span{display:block;font-family:var(--fm);font-size:11px;opacity:.72}
+@media (max-width:760px){.aa-two{grid-template-columns:1fr}:root{--gx:16px;--h1:34px;--sy:36px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">Every sound in Atic Atac is a short effect on the beeper. The creak of a door is the start of the Spectrum's own ROM, sent to the speaker bit by bit.</p>
+</header>
+<main class="wrap">
+
+<section id="sound">
+<p class="fig">01 · The beeper</p>
+<h2 class="t">Sound: 1-bit effects, and a door that plays the ROM</h2>
+<p class="lede">Press a button to play one of the game's sounds.</p>
+<div class="plate">
+<div class="aa-fx" id="w-sfx"></div>
+  <p class="cap">Every effect drives Spectrum port $FE bit 4 via <code>play_beeper_tone</code>, except the door. <code>sfx_drop</code> has half the delay of <code>sfx_pickup</code> and twice the waves, so putting something down lasts as long as picking it up and sounds nearly an octave higher. <code>sfx_eat_handler</code> plays <code>sfx_eat_pitches</code> backwards. For the door, <code>sfx_door_rumble</code> takes the first 48 bytes of the Spectrum's 48K ROM ($0000 to $002F) and sends them to the speaker bit by bit, so the creak is the sound of the computer's own start-up code. The gaps the game leaves between bursts are closed up here.</p>
+</div>
+</section>
+
+</main>
+<script src="../../lib/spectrum.js"></script>
+<script>
+/* port/castle.js */
+// The page reads artwork and tables from the listing. All drawing happens
+// in a private Spectrum screen, so overlapping objects combine by XOR.
+class Castle {
+  constructor(source) {
+    this.m = new Uint8Array(65536);
+    for (const [a, b] of Castle.data) this.m.set(source.subarray(a, b), a);
+    this.stage = 'cover';
+    this.ticks = 0;
+    this.keys = new Set();
+    this.refresh = 1983;
+    this.audio = () => {};
+  }
+  static data = [[0x4000,0x5b00],[0x600d,0x7c19],[0x7cea,0x7d8a],
+    [0x83ca,0x83ea],[0x8b6a,0x8b8a],[0x8c59,0x8c63],[0x925c,0x9260],
+    [0x9481,0x9489],[0x94dd,0x94f5],[0x967f,0x96af],[0x9710,0x9731],
+    [0x97a9,0x986a],[0x9883,0x988b],[0x98c4,0x98c8],[0x990c,0x9924],
+    [0xa331,0xa379],[0xa4a0,0xa4b0],[0xa4be,0xd505]];
+  word(p) { return this.m[p] | this.m[p+1]<<8; }
+  put(p,n) { this.m[p]=n; this.m[p+1]=n>>8; }
+  get room() { return this.m[0xea91]; }
+  get pass() { return this.word(0x5e12); }
+  get clock() { return this.m[0x5c78]; }
+  get ink() { return this.m[0x5e1a]; }
+  pixel(x,y) { return 0x4000 | (y&192)<<5 | (y&7)<<8 | (y&56)<<2 | (x&255)>>3; }
+  cell(x,y) { return 0x5800+((y&248)<<2)+((x&255)>>3); }
+  clear() {
+    for (let p=0x4000;p<0x5800;p+=32) this.m.fill(0,p,p+24);
+  }
+  rect(x,y,w,h,ink) {
+    for(let i=0,p=this.cell(x,y);i<h;i++,p+=32) this.m.fill(ink,p,p+w);
+  }
+  glyph(x,y,code,base=0xbe4c) {
+    const m=this.m;
+    for(let j=0;j<8;j++) m[this.pixel(x,y+j)]=m[base+code*8+j];
+  }
+  text(x,y,addr,ink=this.m[addr++]) {
+    let code;
+    do {
+      code=this.m[addr++];
+      this.glyph(x,y,code&127);
+      this.m[this.cell(x,y)]=ink;
+      x+=8;
+    } while(code<128 && addr<65536);
+    return addr;
+  }
+  digits(x,y,p,count) {
+    for(let i=0;i<count;i++){
+      const v=this.m[p+i];
+      this.glyph(x+16*i,y,v>>4,0xbfcc);
+      this.glyph(x+16*i+8,y,v&15,0xbfcc);
+    }
+  }
+  time(x=200,y=64) {
+    this.glyph(x,y,this.m[0x5e3d]&15,0xbfcc);
+    this.digits(x+8,y,0x5e3e,1);
+    this.digits(x+32,y,0x5e3f,1);
+  }
+  panel() {
+    for(let i=0;i<192;i++) this.glyph(192+8*(i%8),i&248,this.m[0xb32a+i],0xb03a);
+    this.digits(200,80,0x5e2a,3);
+  }
+  panelColours() {
+    const ink=this.ink, paper=(~ink)&7, c=paper<2?68:paper;
+    this.rect(192,0,8,24,c);
+    this.rect(200,144,3,3,ink);
+    this.rect(208,168,1,1,ink);
+    this.rect(208,176,2,2,ink);
+    this.rect(208,152,1,1,c);
+    for(const [y,h,col] of [[125,3,71],[95,4,70],[72,1,69],[80,1,71],[56,1,67],[64,1,71]])
+      this.rect(200,y,6,h,col);
+  }
+  line(x,y,u,v) {
+    const dx=Math.abs(u-x),dy=Math.abs(v-y),steep=dy>dx;
+    const n=Math.max(dx,dy), sign=Math.sign(steep?u-x:v-y);
+    const step=sign*Math.min(255,Math.floor(Math.min(dx,dy)*256/(n||1)));
+    const plot=(a,b)=>{this.m[this.pixel(a,b)]|=128>>(a&7);};
+    let frac=step&255;
+    for(let i=0;i<=n;i++,frac+=step){
+      const d=frac>>8;
+      plot(steep?x+d:x+i*Math.sign(u-x),steep?y+i*Math.sign(v-y):y+d);
+    }
+    plot(u,v);
+  }
+  outline(id) {
+    const m=this.m, style=0xa854+id*2, layout=0xa982+m[style+1]*6;
+    m[0x5e1a]=m[style];
+    m[0x5e1d]=m[layout]; m[0x5e1e]=m[layout+1];
+    this.rect(0,0,24,24,this.ink);
+    const points=this.word(layout+2);
+    let p=this.word(layout+4);
+    while(p && p<65536 && m[p]!==255) {
+      const a=points+2*m[p++];
+      while(p<65536 && m[p]!==255) {
+        const b=points+2*m[p++];
+        this.line(m[a],m[a+1],m[b],m[b+1]);
+      }
+      p++;
+    }
+  }
+  sides(room=this.room,live=true) {
+    const out=[],m=this.m;
+    for(let p=this.word(0x757d+room*2);p<65536 && this.word(p);p+=2) {
+      let a=this.word(p)+(live?0x8a83:0);
+      if(m[a+1]!==room) a+=8;
+      out.push(a);
+    }
+    return out;
+  }
+  // Both the attribute tiles and their bitmaps use the same eight
+  // reflections. A rotated bitmap trades rows for individual bit columns.
+  picture(id,x,y,flags,colours=false,cut=0,rows=Infinity) {
+    const m=this.m, p=this.word((colours?0xa64e:0xa600)+2*(id-1));
+    const stride=m[p], w=stride*(colours?1:8), h=Math.min(rows,m[p+1]-cut);
+    const turn=flags&64;
+    const across=turn?h:w, high=turn?w:h;
+    for(let j=0;j<high;j++) for(let i=0;i<across;i++) {
+      const sx=turn?(flags&32?j:w-1-j):(flags&32?w-1-i:i);
+      const sy=turn?(flags&128?h-1-i:i):(flags&128?h-1-j:j);
+      const a=p+2+(cut+sy)*stride;
+      if(colours) {
+        const c=m[a+sx];
+        if(c) m[this.cell(x,y)-32*j+i]=c===255?this.ink:c;
+      } else {
+        const bit=m[a+(sx>>3)]&(128>>(sx&7)), q=this.pixel((x&248)+i,y-j);
+        const mask=128>>(i&7);
+        if(!(flags&3)) m[q]&=~mask;
+        if(bit) {if(flags&2)m[q]^=mask;else m[q]|=mask;}
+      }
+    }
+  }
+  fitting(p,colour) {
+    const m=this.m;
+    this.picture(m[p],m[p+3],m[p+4]-(colour?1:0),m[p+5],colour);
+  }
+  shape(type) { return this.word(0xa4be+2*(type-1)); }
+  sprite(type,x,y,rows=Infinity,skip=0) {
+    if(!type)return;
+    const m=this.m,a=this.shape(type),n=Math.min(rows,m[a]-skip);
+    for(let j=0;j<n;j++) {
+      const p=a+1+2*(j+skip),q=this.pixel(x,y-j);
+      const bits=(m[p]<<16|m[p+1]<<8) >>> (x&7);
+      m[q]^=bits>>16; m[q+1]^=bits>>8;
+      if(x&7)m[q+2]^=bits;
+    }
+  }
+  xor(p) { this.lastColumn=this.m[p+3]>>3; this.sprite(this.m[p],this.m[p+3],this.m[p+4]); }
+  tint(p,height=16,ox=this.m[p+3],oy=this.m[p+4],ink=this.m[p+5],width=0) {
+    const x=this.m[p+3],y=this.m[p+4],w=width||(x&7?3:2),h=(((height+4)>>3)&31)+1;
+    const col=this.cell(x,y),bg=this.ink;
+    const dx=Math.sign(x-ox),dy=Math.sign(y-oy);
+    for(let j=0;j<h;j++){
+      const a=col-32*j;
+      this.m.fill(ink,a,a+w);
+      if(dx)this.m[a+(dx>0?-1:w)]=bg;
+    }
+    if(dy){
+      const a=col+(dy>0?-32*h:32);
+      if(a>=0x5800)this.m.fill(bg,a-(dx>0),a+w+(dx<0));
+    }
+  }
+  pose(p) {return [this.m[p],this.m[p+3],this.m[p+4]];}
+  repaint(p,old) {
+    this.sprite(...old); this.xor(p);
+    this.tint(p,this.m[this.shape(this.m[p])],old[1],old[2]);
+  }
+  icon(id,x,y,attr,clear=true) {
+    if(clear) for(let i=0;i<20;i++){
+      const q=this.pixel(x,y-i);this.m[q]=this.m[q+1]=0;
+    }
+    this.xorIcon(id,x,y,attr);
+  }
+  xorIcon(id,x,y,attr) {
+    const p=0xa17d;
+    this.m[p]=id; this.m[p+3]=x; this.m[p+4]=y; this.m[p+5]=attr;
+    this.xor(p);
+    this.tint(p,this.m[this.shape(id)]);
+  }
+  inventory() {
+    for(let i=0;i<3;i++){
+      const p=0x5e30+4*i;
+      this.icon(this.word(p)?this.m[p+2]:49,200+16*i,44,this.m[p+3]);
+    }
+  }
+  lives() {
+    for(let i=0;i<3;i++){
+      const x=200+16*i;
+      for(let j=0;j<20;j++){
+        const q=this.pixel(x,141-j);
+        this.m[q]=this.m[q+1]=0;
+      }
+      if(i<this.m[0x5e21])this.sprite(1+((this.m[0x5e00]&24)<<1),x,141);
+    }
+  }
+  chicken() {
+    const m=this.m,now=m[0x5e28]>>3,was=m[0x5e29]>>3;
+    if(now===was)return;
+    const gain=now>was, y=gain?119:119-now;
+    this.picture(gain?19:20,200,y,0,false,gain?0:now,gain?now:30-now);
+    const q=this.pixel(200,y-(gain?now:0));
+    m.fill(0,q,q+6);
+    m[0x5e29]=m[0x5e28];
+  }
+  menu(reset=false) {
+    const m=this.m;
+    this.stage='menu';
+    if(reset)m.fill(0,0x5e00,0x5e10);
+    m.fill(0,0x4000,0x5b00);
+    for(let p=0xa331;p<0xa379;p+=8)this.icon(m[p],m[p+3],m[p+4],m[p+5],false);
+    this.captions();
+  }
+  captions() {
+    const m=this.m, choice=m[0x5e00];
+    let addr=0x7cf8;
+    for(let i=0;i<7;i++){
+      const active=i===(choice>>1&3)||i===3+(choice>>3&3);
+      m[0x7cea+i]=(m[0x7cea+i]&127)|(active?128:0);
+      addr=this.text(88,m[0x7cf1+i],addr,m[0x7cea+i]);
+    }
+    this.text(0,184,0x7d51); this.text(32,0,0x7d72);
+  }
+}
+if(typeof module!=='undefined') module.exports=Castle;
+</script>
+<script>
+// Bit patterns used for door clicks at $0000..$002F.
+const clicks = [243,175,17,255,255,195,203,17,42,93,92,34,95,92,24,67,195,242,21,255,255,255,255,255,42,93,92,126,205,125,0,208,205,116,0,24,247,255,255,255,195,91,51,255,255,255,255,255];
+</script>
+<script>
+Spectrum.load('listing.json').then(G => {
+  const { ram } = G;
+
+  // --- Beeper sounds, with the delays and counts of the game's own routines ---
+  // Times between the speaker writes in the two halves of play_beeper_tone.
+  function edgesOf(play) {
+    const edges = []; let time = 0;
+    play((delay, cycles) => {
+      const loop = (delay || 256) * 13;
+      for (let i = 0; i < cycles; i++) {
+        edges.push([time, 1]); time += loop + 42;
+        edges.push([time, 0]); time += loop + 39;
+      }
+    }, level => { edges.push([time, level]); time += 55; });
+    return { edges, time };
+  }
+  let ac = null;
+  function playSound(play) {
+    ac = ac || new AudioContext();
+    ac.resume();
+    const { edges, time } = edgesOf(play), at = t => Math.round(t * ac.sampleRate / 3500000);
+    const buf = ac.createBuffer(1, at(time) + 200, ac.sampleRate), data = buf.getChannelData(0);
+    edges.forEach(([t, level], i) => {
+      if (level) data.fill(0.22, at(t), at(i + 1 < edges.length ? edges[i + 1][0] : time));
+    });
+    const src = ac.createBufferSource();
+    src.buffer = buf; src.connect(ac.destination); src.start();
+  }
+  const down = (from, fn) => { for (let n = from; n > 0; n--) fn(n); };
+  const rlca = v => (v << 1 | v >> 7) & 255, rrca = v => (v >> 1 | v << 7) & 255;
+  const sfxList = [
+    ['Pick up item', '64 waves, delay 64', wave => wave(ram[0xA3BE], ram[0xA3BF])],
+    ['Drop item', '128 waves, delay 32', wave => wave(ram[0xA3C3], ram[0xA3C4])],
+    ['Eat food', '16 pitches from a table', wave => down(16, n => wave(ram[0xA4A0 + n - 1], 8))],
+    ['Footsteps', 'two pitches, turn about', wave => { wave(96, 4); wave(64, 4); }],
+    ['Knight axe throw', '12 single waves', wave => down(12, n => wave(rrca(n), 1))],
+    ['Serf sword throw', '16 single waves', wave => down(16, n => { const a = ((n << 2) ^ 7) & 255; wave(rrca(rrca(rlca(rlca(rlca(rlca(a)))))), 1); })],
+    ['Wizard fireball', '8 single waves', wave => down(8, n => wave(rlca(~n & 255), 1))],
+    ['Weapon wall bounce', '4 waves, delay 231', wave => wave(231, 4)],
+    ['Player hurt', '15 falling bursts', wave => down(15, n => wave(n ^ 0x43, n))],
+    ['Enter a room', '9 bursts', wave => down(9, n => wave((~(n << 3 | n >> 5) ^ 64) & 255, n))],
+    ['Waiting to appear', '96 waves, delay 128', wave => wave(128, 96)],
+    ['Hero appearing', 'a pulse for each row', wave => { for (let r = 0; r < 18; r++) wave(64 | (~r << 1 & 62) | ((~r & 255) >> 7), 16); }],
+    ['Monster explosion', 'sweep of single waves', wave => { for (let n = 31; n > 0; n -= 2) wave(n ^ 32, 1); }],
+    ['Door creak', '48 bytes of the Spectrum ROM', (wave, level) => {
+      for (const v of clicks) for (let i = 1; i <= 8; i++) level(v >> ((4 + i) & 7) & 1);
+    }],
+  ];
+  const sfxBox = document.getElementById('w-sfx');
+  sfxList.forEach(([name, how, play]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.innerHTML = `${name}<span>${how}</span>`;
+    b.onclick = () => playSound(play);
+    sfxBox.appendChild(b);
+  });
+});
+</script>

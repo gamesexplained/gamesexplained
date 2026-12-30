@@ -1,5 +1,5 @@
 'use strict';
-// The Overview, How it works, Discoveries, Map and Graphics tabs in Chromium: every widget used from
+// The Overview, How it works, Discoveries, Map, Graphics and Sound tabs in Chromium: every widget used from
 // its first state and its result read back against the rule it shows, the moving pictures seen to
 // move, no page errors, and no page wider than a phone's screen.
 //   node games/spectrum/dun-darach/pages-browser.js   (after python3 kit/scripts/build.py)
@@ -22,12 +22,15 @@ async function check(browser, base) {
   const url = `${base}/spectrum/dun-darach/`;
   const text = async (sel) => (await page.locator(sel).textContent()).trim();
 
-  // How it works: the cast, the five beeps, the trade table and the bank's interest.
-  await page.goto(url + 'how-it-works.html');
-  await page.waitForFunction(() => document.querySelectorAll('#hw-cast canvas').length === 12);
-  assert.equal(await page.locator('#hw-snd button').count(), 5);
+  // Sound: the five beeps.
+  await page.goto(url + 'sound.html');
+  await page.waitForFunction(() => document.querySelectorAll('#hw-snd button').length === 5);
   assert.match(await text('#hw-snd button:nth-child(1)'), /600 Hz/);
   assert.match(await text('#hw-snd button:nth-child(2)'), /1,153 Hz/);
+
+  // How it works: the cast, the trade table and the bank's interest.
+  await page.goto(url + 'how-it-works.html');
+  await page.waitForFunction(() => document.querySelectorAll('#hw-cast canvas').length === 12);
   assert.equal(await page.locator('#hw-trade tr.hw-gain').count(), 5, 'five things a buyer pays more for');
   assert.match(await text('#hw-bank-out'), /12,345 becomes 12,468/);
   await page.locator('#hw-bal').fill('99');
@@ -64,7 +67,8 @@ async function check(browser, base) {
   assert.equal(await looks(page.locator('#gx-cv'), 400), 1, 'standing still');
   assert.match(await text('#gx-read'), /picture 16 · mask 38/);
   await page.locator('#gx-who button', { hasText: 'The rat' }).click();
-  assert.match(await text('#gx-read'), /picture 54 · mask 57/);
+  await page.locator('#gx-how button', { hasText: 'Stand' }).click();   // picking a walker sets it walking
+  assert.match(await text('#gx-read'), /picture 56 · mask 57/);
   await page.locator('#gx-who button', { hasText: 'A woman' }).click();
   assert.match(await text('#gx-read'), /skar, kara, keli, mhor, pita/);
   await page.locator('#gx-tc').scrollIntoViewIfNeeded();
@@ -77,7 +81,7 @@ async function check(browser, base) {
   assert(await has(page.locator('#gx-load'), [0, 0xd7, 0]), 'the green title');
 
   // The Overview, and every tab at a phone's width.
-  for (const file of ['index', 'how-it-works', 'discoveries', 'levels', 'graphics']) {
+  for (const file of ['index', 'how-it-works', 'discoveries', 'levels', 'graphics', 'sound']) {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(url + file + '.html');
     await page.waitForTimeout(200);

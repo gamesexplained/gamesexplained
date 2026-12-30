@@ -74,3 +74,9 @@ empty; said on the page); tables cut off on a phone (now scroll). Left,
 in `TODO.md`: a figure for the depth sort, the scenery lists on the
 rooms section, doorways and charm places on the Map, animation and head
 facings on Graphics, the odd rooms' rules.
+
+## 30 December 2026: the Sound tab
+
+The music section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.

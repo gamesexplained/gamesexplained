@@ -78,3 +78,9 @@ units, objects, blobs, bodies, blows and hits again after the sections
 above had shown them. Under the minisite skill's rule that a shape is
 shown once, it now draws only the tiles no section above draws: the
 map's own squares, and those no table names, outlined in red.
+
+## 30 December 2026: the Sound tab
+
+The sound section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.

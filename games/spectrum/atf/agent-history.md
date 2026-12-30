@@ -76,3 +76,9 @@ below `$11`, a sea force, and `$D27F` (0, 1, 1, 1: land only) for a land
 force, as `move_cost` at `$D234` does with the terrain costs. The
 comment was corrected in the control file and the listing rebuilt; the
 port already read the tables the right way.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

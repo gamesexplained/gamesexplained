@@ -64,3 +64,9 @@ agent's benefit. This is the only file that narrates; `facts.md` and
   "a cartridge of 5 banks" on Source and About, which kit/scripts/build.py
   writes for any game whose parts are banks (a maintainer ask in
   kit-feedback.md).
+
+## 30 December 2026: the Sound tab
+
+The music section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.
