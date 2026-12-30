@@ -76,3 +76,9 @@ agent's benefit. This is the only file that narrates; `facts.md` and
   how-it-works.html. No scan of the 1981 leaflet and no review of the
   time turned up: Electronic Games of 1981 to 1983 names Parachute,
   Octopus and Popeye among game watches, never Fire.
+
+## 30 December 2026: the Sound tab
+
+The sound section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.

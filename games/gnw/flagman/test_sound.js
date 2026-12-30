@@ -12,7 +12,7 @@ const { romFromListing, physical } = require(path.resolve(__dirname, '../../../k
 const SM5A = require(path.resolve(__dirname, '../../../kit/gnw/sm5a.js'));
 const g = game(__dirname);
 g.sameBlock('port/flagman.js');
-const { FlagmanPort } = g.run('how-it-works.html', 'port/flagman.js', 'FlagmanPort');
+const { FlagmanPort } = g.run('sound.html', 'port/flagman.js', 'FlagmanPort');
 const rom = romFromListing(g.listing().ram);
 const RET = physical(0x7FE);
 // each sound: the port's routine, and the game's entries in turn, as [address, A]

@@ -48,21 +48,18 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .ch-tbl td.n{font-family:var(--fm);text-align:right}
 .ch-tbl tr.on td{background:var(--hl)}
 .ch-scroll{overflow-x:auto}
-.ch-note{font-size:14px;color:var(--ink-soft)}
 .ch-tilts{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;margin:10px 0 0}
 .ch-tilts[data-own-look] button{padding:0 0 3px;border:2px solid transparent;background:#000;border-radius:5px;cursor:pointer;overflow:hidden}
 .ch-tilts[data-own-look] button.on{border-color:var(--amber)}
 .ch-tilts canvas{width:100%;display:block;image-rendering:pixelated}
 .ch-tilts span{display:block;font-family:var(--fm);font-size:11px;color:#ccc;text-align:center}
-.ch-sound{background:#111;border-radius:6px;padding:8px 10px;color:#ddd}
-.ch-err{color:var(--coral);font-size:14px}
 @media (max-width:760px){:root{--gx:16px;--pp:14px}.ch-pair{grid-template-columns:1fr}.ch-stat{margin-left:0}.ch-tilts{grid-template-columns:repeat(6,1fr)}}
 </style>
 <!-- tabs -->
 <header class="hero">
   <p class="eyebrow">1982 · Broderbund Software · Apple II</p>
   <h1>Choplifter</h1>
-  <p class="sub">Choplifter has no interrupts. One loop draws every shape onto the hi-res page the player is not looking at, then shows it, about twelve times a second. This page runs that loop on the demonstration flight from the game's own code, plays every sound the speaker makes, rocks the helicopter on its skids, and shows how each trip home brings more enemies. The Commodore 64 version follows this code closely enough to carry the same bug: the tanks meant to appear on the helicopter's right are put at the far left end of the world.</p>
+  <p class="sub">Choplifter has no interrupts. One loop draws every shape onto the hi-res page the player is not looking at, then shows it, about twelve times a second. This page runs that loop on the demonstration flight from the game's own code, rocks the helicopter on its skids, and shows how each trip home brings more enemies. The Commodore 64 version follows this code closely enough to carry the same bug: the tanks meant to appear on the helicopter's right are put at the far left end of the world.</p>
 </header>
 <main class="wrap">
 
@@ -84,31 +81,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>The game never clears the screen. It draws on the page that is not shown, and puts back only the boxes where something was drawn on that page two frames before, so the highlight shows the work of one frame: the shapes that move and the stars that twinkle, with the rest of the screen left as it was. The <a href="graphics.html#frame">Graphics</a> tab steps through a frame as it is drawn, and shows the planet and the stars, which are not shapes at all.</p>
 </section>
 
-<section id="sound">
-  <p class="fig">02 · Sound</p>
-  <h2 class="t">Sound: every effect is the speaker clicked by a delay loop</h2>
-  <p class="lede">The Apple II's speaker makes a click each time the program touches <code>$C030</code>, and a tone is clicks at a steady spacing. Choplifter makes all of its sounds that way, from three routines, and there is no engine sound and no music.</p>
-  <div class="plate">
-    <div class="ch-sound" id="snd"><span class="ch-err" id="snd-msg">Loading the listing…</span></div>
-    <p class="cap">Each button runs the code that makes that effect in the game, from the listing, and plays the clicks it makes on the speaker; the drawing shows each note's pitch and, along the foot, every click. The noise of a tank or a jet firing takes its delays from the bytes of the jet's own code at <code>$8101</code> onwards (<a href="discoveries.html">Discoveries</a>).</p>
-  </div>
-  <p><code>tone</code> clicks the speaker Y times, waiting X turns of a delay loop between clicks and adding A to X after each. A turn is five cycles, so a tone of period X has its clicks 5X + 30 cycles apart and sounds at 1,020,484 / (2 × (5X + 30)) Hz. <code>noise</code> clicks in pairs, and <code>click</code> clicks once. Every click is followed by a read of <code>$C020</code>, the cassette output, so a speaker plugged into the cassette socket plays the same sound.</p>
-  <div class="ch-scroll"><table class="ch-tbl">
-    <tr><th>Effect</th><th>Code</th><th>What it plays</th></tr>
-    <tr><td>A new game</td><td><code>$0B7C</code></td><td>three phrases of three notes: periods 144, 67, 97 (680, 1,398 and 991 Hz), then 112, 67, 97, then 80, 67, 97</td></tr>
-    <tr><td>A shot</td><td><code>$0E36</code></td><td>a falling tone, period 48, one longer after each of 32 clicks</td></tr>
-    <tr><td>A hostage climbs in</td><td><code>$61E1</code></td><td>three notes, periods 255, 224 and 152, once a frame at most</td></tr>
-    <tr><td>A hostage killed</td><td><code>$79F0</code></td><td>three notes, periods 48, 67 and 97, once a frame at most</td></tr>
-    <tr><td>A hostage home</td><td><code>$7A30</code></td><td>one note, period 40</td></tr>
-    <tr><td>A helicopter lost with hostages aboard</td><td><code>$7A6B</code></td><td>four falling notes, periods 64, 84, 97 and 131</td></tr>
-    <tr><td>A tank fires, a jet fires</td><td><code>$686B</code>, <code>$8BEC</code></td><td>noise</td></tr>
-    <tr><td>A drone drops a shell</td><td><code>$8DDB</code></td><td>a steady tone, period 48</td></tr>
-  </table></div>
-  <p class="ch-note">Every sound routine first checks that a game is on and the sound is on (CTRL-S switches it), so the title and the demonstration are silent.</p>
-</section>
-
 <section id="flight">
-  <p class="fig">03 · The helicopter</p>
+  <p class="fig">02 · The helicopter</p>
   <h2 class="t">A tilted helicopter rocks on its skids</h2>
   <p>The stick leans the helicopter, a step a frame, and the lean sets the thrust: 0, 96, 180, 264, 348 or 420 256ths of a dot a frame (<code>thrust_table</code>). Each frame a sixteenth of the speed is taken off as drag, so the top speed is 21 dots a frame. Up and down, the speed closes by half the difference a frame on the stick's climb rate, one of sixteen from -10 to +6 dots a frame (<code>climb_table</code>).</p>
   <p>A helicopter that comes down with a lean lands tilted, and the frames after rock it back to level on its skids (<code>rock</code>). Each tilt has a picture of its own, and the tilted ones are taller: 13 rows level, up to 18 with the nose right down. So each step of the rocking raises or lowers the helicopter by a table of heights (<code>land_height_table</code>) and slides it along by another (<code>rock_x_table</code>). Together they keep the end of one skid on the ground while the helicopter pivots: at every tilt, facing either way, its lowest dots are on the same screen line or the one above.</p>
@@ -129,7 +103,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="enemies">
-  <p class="fig">04 · Enemies</p>
+  <p class="fig">03 · Enemies</p>
   <h2 class="t">The level goes up with each trip home</h2>
   <p>The level starts each game at 0 and goes up by one, to 3 at most, the first time a hostage is set down at the base after a pickup (<code>trip_flag</code>). Eight frames in every 256 an enemy may come (<code>spawn</code>, <code>$6884</code>): at level 0 only tanks; at level 1 a jet half the time, otherwise a tank; at levels 2 and 3 a drone one time in four, otherwise a jet half the time, otherwise a tank. Each kind comes only while fewer than its most are in play.</p>
   <div class="plate">
@@ -142,7 +116,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="controls">
-  <p class="fig">05 · Controls</p>
+  <p class="fig">04 · Controls</p>
   <h2 class="t">Controls</h2>
   <p>The joystick is two paddles read through the Monitor ROM's <code>PREAD</code>. Up and down is sixteen steps of climb rate (<code>read_stick_y</code>, <code>$7663</code>); left and right is eleven steps of lean, -5 to +5, with a dead band at each end (<code>read_stick_x</code>, <code>$769C</code>). Button 0 fires, one shot a press and at most five in flight (<code>fire</code>). Button 1 turns: a short press brings a side-on helicopter round to face the viewer, and a press held until the turn has passed the front carries it on to face the other way (<code>turn_button</code>).</p>
   <div class="ch-scroll"><table class="ch-tbl">
@@ -158,7 +132,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="c64">
-  <p class="fig">06 · The Commodore 64 version</p>
+  <p class="fig">05 · The Commodore 64 version</p>
   <h2 class="t">The C64 version is the same program, rewritten</h2>
   <p>The <a href="../../c64/choplifter/index.html">Commodore 64 cartridge</a> keeps this game's design down to its numbers: the same object types, the jets' four-byte script steps, the arguments written inline after a call, the crushing and boarding distances, the random gap between hostages, and the slip that loses the tanks meant for the helicopter's right. It changes what the machine changes, and a few of the numbers.</p>
   <div class="ch-scroll"><table class="ch-tbl">
@@ -183,16 +157,14 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/cpu6502.js"></script>
 <script src="../../lib/apple2.js"></script>
-<script src="../../lib/apple2-speaker.js"></script>
 <script src="reference/demo.js"></script>
 <script src="reference/tilt.js"></script>
-<script src="reference/sound.js"></script>
 <script>
 (async function () {
   const $ = id => document.getElementById(id);
-  const missing = [['C64Cpu', 'cpu6502.js'], ['Apple2', 'apple2.js'], ['Apple2Speaker', 'apple2-speaker.js'],
-    ['ChopDemo', 'reference/demo.js'], ['ChopTilt', 'reference/tilt.js'], ['ChopSound', 'reference/sound.js']].filter(([g]) => !globalThis[g]).map(([, f]) => f);
-  const say = msg => { $('dm-stat').textContent = msg; $('snd').innerHTML = '<span class="ch-err">' + msg + '</span>'; };
+  const missing = [['C64Cpu', 'cpu6502.js'], ['Apple2', 'apple2.js'],
+    ['ChopDemo', 'reference/demo.js'], ['ChopTilt', 'reference/tilt.js']].filter(([g]) => !globalThis[g]).map(([, f]) => f);
+  const say = msg => { $('dm-stat').textContent = msg;};
   if (missing.length) { say('This widget needs the built site (missing: ' + missing.join(', ') + ').'); }
 
   let L = null;
@@ -240,14 +212,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     reset();
   }
 
-  // --- 02: the sound effects ---------------------------------------------------------------------
-  if (L) {
-    $('snd').innerHTML = '';
-    const tunes = ChopSound.EFFECTS.map((e, k) => ({ name: e.name, log: ChopSound.log(L, k) }));
-    Apple2Speaker.mount($('snd'), { tunes, bounce: false });
-  }
-
-  // --- 03: the helicopter rocked on its skids --------------------------------------------------------
+  // --- 02: the helicopter rocked on its skids --------------------------------------------------------
   if (L) {
     const st = ChopTilt.start(L), page2 = !!st.m[0x8D];
     const PAD = 0x1293, SX = 96, SY = 136, CW = 120, CH = 40;      // the crop: dots and screen lines round the pad
@@ -310,7 +275,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     $('ld-stat').textContent = '';
   }
 
-  // --- 04: enemies by level ------------------------------------------------------------------------
+  // --- 03: enemies by level ------------------------------------------------------------------------
   const rd = (a, i, d) => (L ? L.ram[a + i] : d[i]);
   const bits = v => { let n = 0; for (; v; v &= v - 1) n++; return n; };
   const lvTbl = $('lv-tbl'), lvBtns = $('lv-btns');

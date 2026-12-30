@@ -1,0 +1,202 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+@media (max-width:760px){:root{--gx:20px;--h1:34px;--pp:16px} .sw-two{grid-template-columns:1fr}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">Neil Brennan wrote the music for Samurai Warrior. One tune follows Usagi along the road, another begins when he draws his sword, and a third plays at his death.</p>
+</header>
+<main class="wrap">
+
+<section id="music">
+  <p class="fig">01 · The music</p>
+  <h2 class="t">Music: two finished tunes that the game never plays</h2>
+  <p class="lede">The music driver has six slots for tunes, and slot 5 is empty. The game asks for only three of the five tunes: one for the title and the road, one for a fight and one for Usagi's death. Tunes 2 and 3 are complete, with all three voices, but the game never asks for them.</p>
+  <div class="plate"><div id="sw-music"></div>
+    <p class="cap">The player runs the game's own driver, <code>music_play</code>, once a frame on the listing's bytes. It asks for each tune through <code>tune_start</code>, as the game does. Under each voice is the tune it plays, the track and the track's priority.</p>
+  </div>
+  <p>The start-up asks for tune 1, and so does Usagi's script at the start of each area and each time he puts his sword away. Drawing the sword asks for tune 6, the fight. A death asks for tune 4, and the end of the game asks for it again before the high-score table. Every request goes through <code>tune_start</code>, which hands the number to the driver. The game's code gives it 1 and 4, and the figures' scripts give it 1, 4, 6 and the numbers of the sound effects. Neither ever gives it 2 or 3.</p>
+  <p>Tune 2 plays for 77 seconds before it repeats. Tune 3 plays for 46 seconds and then repeats its last 31 seconds. The empty slot, tune 5, has three tracks with no notes and the highest priority of all. A request for it would take all three voices and stop them, which would silence the music. The game never asks for it either.</p>
+  <p>Each instrument can bend its pulse width, pitch or filter with a modulator, a wave of its own: a triangle, a square, or a ramp up or down. The driver also reads two more modulators from the sound chip itself, the output of voice 3's oscillator and its envelope (<code>modulators_step</code>). No instrument in any tune or effect uses these two.</p>
+</section>
+
+<section id="sound">
+  <p class="fig">02 · The sound effects</p>
+  <h2 class="t">Sound: while the road's tune plays, most sounds have no voice</h2>
+  <p class="lede">The sound chip has three voices, and the road's tune uses all three. A sound effect takes a voice only from a track whose priority is the same as its own or lower. The road's tune has priority 4, and nine of the ten effects have 3 or less. So while Usagi walks with his sword away, a throwing star, a blow from a staff or a step into a stream makes no sound.</p>
+  <div class="plate"><div id="sw-sound"></div>
+    <p class="cap">The same driver plays each sound effect alone, and then three short scenes that ask for tunes and effects in the order the game asks for them. Under each voice is the tune or effect it plays, with its track and the track's priority. In the scenes, an effect that does not get a voice does not show there.</p>
+  </div>
+  <p>The one effect with a higher priority is the sword being drawn, at 5. It takes two voices from the road's tune. Six frames later, Usagi's script asks for the fight tune, which has priority 4 and needs one voice, so it takes the third. When the sound of the draw ends, two voices are free for the sounds of the fight: the cuts, the blows and the clash of blades. When Usagi puts his sword away, his script asks for the road's tune again, and the tune takes all three voices back.</p>
+  <p>The driver picks a voice for each track of a request in <code>voice_pick</code>: the voice whose track has the lowest priority (<code>voice_priority</code>), among those not already given a track that frame. Each track's priority is in <code>track_priorities</code>.</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script>
+/* sw-music */
+// createDriver for C64Sid (../../lib/sid.js): the game's own music driver, run on the kit's 6502
+// (C64Cpu, from ../../lib/cpu6502.js, which sid.js passes in) over the listing's bytes in D.mem:
+// tune_start ($5400-$540F) and the driver with its tables ($E000-$EFFF). init(t) clears the three
+// voices' tracks and priorities, as before any tune has played, and asks for each of the tune's
+// requests (D.tunes[t].asks, pairs of a frame and a tune or sound number) through tune_start, as
+// the game's scripts do, at the frame it names. play() is one call of music_play ($E000), as
+// music_tick makes it once a frame. The game never silences the driver, so stop() ends each
+// voice's track as an order list's own end does (order_stop, $E3F4), turns its gate off and has
+// sid_write ($E4A9) send that to the chip. Reads of voice 3's oscillator and envelope ($D41B,
+// $D41C) get the player's readback.
+function createDriver(D, C64Cpu) {
+  const TUNE_START = 0x5400, TUNE_CURRENT = 0x540F, REQUEST = 0xFF, PLAY = 0xE000, ORDER_STOP = 0xE3F4, SID_WRITE = 0xE4A9;
+  const TRACK = 0xE004, TRACK_SET = 0xE007, CONTROL = 0xE00A, PRIORITY = 0xE526;
+  const sid = new Uint8Array(25);
+  let m = null, cpu = null, asks = [], frame = 0, writes = [], times = [], t0 = 0, bus = 0, env3 = 0, osc3 = 0;
+  const io = {                                                  // the chips at $D000-$DFFF
+    read(ad) { if (ad >= 0xD400 && ad < 0xD800) { const r = ad & 0x1F; return r === 0x1B ? osc3 : r === 0x1C ? env3 : bus; } return m[ad]; },
+    write(ad, val) { if (ad >= 0xD400 && ad < 0xD800) { const r = ad & 0x1F; if (r < 25) { sid[r] = val; writes.push(r, val); times.push(cpu.cycles - t0); } bus = val; return; } m[ad] = val; },
+  };
+  const call = (at, regs) => cpu.call(at, Object.assign({ a: 0, x: 0, y: 0, d: 0 }, regs), { maxSteps: 200000 });
+  const begin = () => { writes = []; times = []; t0 = cpu.cycles; };
+  const voices = () => m[TRACK] | m[TRACK + 1] | m[TRACK + 2];
+  return {
+    sid,
+    get writes() { return writes; }, get times() { return times; },
+    readback(e3, o3, b) { env3 = e3; osc3 = o3; bus = b; },
+    init(t) {
+      m = new Uint8Array(0x10000);
+      for (const [at, bytes] of D.mem) m.set(bytes, at);
+      cpu = new C64Cpu.CPU(m, { port: 0x35, io });
+      sid.fill(0); bus = 0; frame = 0; begin();
+      for (let x = 0; x < 3; x++) { m[TRACK + x] = 0; m[TRACK_SET + x] = 0; m[PRIORITY + x] = 0; }
+      m[TUNE_CURRENT] = 0; m[REQUEST] = 0;
+      asks = D.tunes[t].asks.slice();
+    },
+    play() {
+      begin();
+      while (asks.length && asks[0][0] <= frame) call(TUNE_START, { a: asks.shift()[1] });
+      call(PLAY);
+      frame++;
+    },
+    stop() {
+      begin();
+      asks = [];
+      for (let x = 0; x < 3; x++) { call(ORDER_STOP, { x }); m[CONTROL + x] &= 0xFE; }
+      call(SID_WRITE);
+    },
+    playing() { return asks.length > 0 || voices() !== 0 || m[REQUEST] !== 0; },
+    voice(x) { return { track: m[TRACK + x], priority: m[PRIORITY + x] }; },
+  };
+}
+// end of sw-music
+</script>
+<script>
+/* sw-data */
+// The buttons of the two players: each tune or scene is the requests the game's scripts make, as
+// pairs of a frame and a tune or sound number
+const SW_TUNES = [
+  { name: 'Tune 1: the title and the road', asks: [[0, 1]] },
+  { name: 'Tune 2: never asked for', asks: [[0, 2]] },
+  { name: 'Tune 3: never asked for', asks: [[0, 3]] },
+  { name: 'Tune 4: a death and the high scores', asks: [[0, 4]] },
+  { name: 'Tune 6: a fight', asks: [[0, 6]] },
+];
+// where each tune starts to repeat itself, and how many frames it repeats
+const SW_LOOPS = [{ from: 146, period: 5760 }, { from: 14, period: 3840 }, { from: 745, period: 1536 }, { from: 100, period: 5760 }, { from: 2, period: 768 }];
+const SW_SOUNDS = [
+  { name: '7 · A side cut', asks: [[0, 7]] },
+  { name: '8 · An overhead cut', asks: [[0, 8]] },
+  { name: '9 · A parry meets, or a coin reaches Usagi', asks: [[0, 9]] },
+  { name: '10 · A blow lands', asks: [[0, 10]] },
+  { name: '11 · The sword drawn', asks: [[0, 11]] },
+  { name: '12 · The sword put away', asks: [[0, 12]] },
+  { name: '13 · A thud', asks: [[0, 13]] },
+  { name: '14 · A throwing star', asks: [[0, 14]] },
+  { name: '15 · A puff of smoke', asks: [[0, 15]] },
+  { name: '16 · A step into a stream', asks: [[0, 16]] },
+  { name: 'On the road: a throwing star', asks: [[0, 1], [150, 14]] },
+  { name: 'Sword drawn: a throwing star', asks: [[0, 1], [100, 11], [106, 6], [250, 14]] },
+  { name: 'Draw, two cuts, put the sword away', asks: [[0, 1], [100, 11], [106, 6], [200, 7], [280, 8], [400, 12], [412, 1]] },
+];
+// end of sw-data
+</script>
+<script>
+/* hiw-page */
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const NEED = 'This is drawn from the game\'s bytes by the site\'s shared scripts, which the built site serves.';
+const say = (id, text) => { const el = $(id); if (el) el.textContent = text; };
+
+// ---- 01, 02: the music and the sound effects, on the game's own driver
+const SOUND = 'The player runs the game\'s own code through the site\'s shared scripts, ../../lib/sid.js and ../../lib/cpu6502.js, which the built site serves.';
+// what each track belongs to: the tune or effect whose request puts it on a voice (tune_start, then
+// one music_play), found by asking the driver for each of the 16 in turn
+const SW_SHORT = ['', 'road tune', 'tune 2', 'tune 3', 'death tune', 'tune 5', 'fight tune', 'side cut', 'overhead cut',
+  'parry or coin', 'blow', 'sword drawn', 'sword away', 'thud', 'star', 'smoke', 'stream'];
+const trackOwner = [];
+function owners(mem) {
+  for (let n = 1; n < SW_SHORT.length; n++) {
+    const d = createDriver({ mem, tunes: [{ asks: [[0, n]] }] }, C64Cpu);
+    d.init(0); d.play();
+    for (let x = 0; x < 3; x++) { const v = d.voice(x); if (v.track && !trackOwner[v.track]) trackOwner[v.track] = SW_SHORT[n]; }
+  }
+}
+const rows = [{ k: 'Plays', f: v => (v.track ? trackOwner[v.track] || '?' : '-') }, { k: 'Track', f: v => (v.track ? String(v.track) : '-') }, { k: 'Priority', f: v => (v.track ? String(v.priority) : '-') }];
+function players(M) {
+  if (typeof C64Sid === 'undefined' || typeof C64Cpu === 'undefined') { say('sw-music', SOUND); say('sw-sound', SOUND); return; }
+  const mem = [[0x5400, M.slice(0x5400, 0x5410)], [0xE000, M.slice(0xE000, 0xF000)]];
+  owners(mem);
+  C64Sid.mount($('sw-music'), { driver: createDriver, data: { mem, tunes: SW_TUNES }, tunes: SW_TUNES.map(t => t.name),
+    filter: '6581', loops: SW_LOOPS, rows });
+  C64Sid.mount($('sw-sound'), { driver: createDriver, data: { mem, tunes: SW_SOUNDS }, tunes: SW_SOUNDS.map(t => t.name),
+    filter: '6581', rows, message: 'Choose an effect to start.' });
+}
+
+if (typeof C64 === 'undefined') {
+  for (const id of ['sw-music', 'sw-sound']) say(id, NEED);
+  return;
+}
+C64.load('listing.json').then(L => {
+  players(L.ram);
+}).catch(e => { console.error(e); say('sw-music', 'The game\'s bytes could not be read: ' + e.message); });
+})();
+// end of hiw-page
+</script>

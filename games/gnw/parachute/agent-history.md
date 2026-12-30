@@ -67,3 +67,9 @@ agent's benefit. This is the only file that narrates; `facts.md` and
   second button comes within a few instructions of the first, between
   two checkpoints; the test holds the dropped press instead. The whole
   test runs in 2 seconds.
+
+## 30 December 2026: the Sound tab
+
+The sound section moved from `index.html` to a `sound.html` of its own,
+with the text and the players unchanged. Links to the old addresses are
+redirected in `game.json`.

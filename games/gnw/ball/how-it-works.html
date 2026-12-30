@@ -101,7 +101,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   </div>
   <p>The chip never stops in a game. It goes round one loop again and again (<code>poll_loop</code>). Each time round, it reads left and right eight times, and then counts one pass. When the passes reach a number called the period, it is time for a step: one ball moves one place (<code>step_now</code>, <code>step_a</code>).</p>
   <p>So in Game A each ball moves at every other step, and in Game B at every third. With three balls in the air, Game B is not faster than Game A. Each ball just waits longer between its moves.</p>
-  <p>Each step plays a short beep, a different one for each ball (<a href="#sound">section 05</a>). Then the chip draws the screen and looks for catches.</p>
+  <p>Each step plays a short beep, a different one for each ball (<a href="sound.html#sound">Sound</a>). Then the chip draws the screen and looks for catches.</p>
 </section>
 
 <section id="catch">
@@ -131,24 +131,12 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>In Game A the period starts at 30 passes, slow enough to learn on. At 5 points it drops to 25, and at 10 points to 17 (<code>slow_start</code>). From there, each new ten points takes one pass off, and each new hundred takes two. So at 100 points the period jumps back up from 9 to 16: the balls slow down, and then speed up again over the next hundred.</p>
   <p>At 390 points the period reaches 3, the fastest the game goes. Then something changes. From 400 on, each new hundred starts at 8 and falls to 3 by its fifties. So the game never gets harder after 400: at 1,000 points the balls fly just as fast as at 400.</p>
   <p>Game B uses the same rule one digit up, because a catch there is worth ten. So counted in catches, both games have the same speeds, and on the chart Game B's line lies under Game A's from ten catches on. Only Game A's slow start sticks out above it.</p>
-  <p>The speed is a count of passes, so a pass must always take the same time, or the game would run faster when the balls are in some places than in others. The drawing makes sure of that (<a href="#screen">section 06</a>).</p>
+  <p>The speed is a count of passes, so a pass must always take the same time, or the game would run faster when the balls are in some places than in others. The drawing makes sure of that (<a href="#screen">section 05</a>).</p>
   <p>A pass takes about 185 cycles of the chip, and a step about 900 more, so a period of 30 is a step every 0.39 seconds and a period of 3 a step every 0.09 seconds.</p>
 </section>
 
-<section id="sound">
-  <p class="fig">05 · Sound</p>
-  <h2 class="t">Sound: each ball beeps at its own pitch</h2>
-  <p class="lede">The buzzer is one pin of the chip. The program switches it on and off in a loop, and the length of the loop sets the pitch. Press each sound to hear the port play it.</p>
-  <div class="plate">
-    <div class="pp-bar"><button type="button" data-snd="outer_beep">outer ball moves</button><button type="button" data-snd="middle_beep">middle ball moves</button><button type="button" data-snd="inner_beep">inner ball moves</button><button type="button" data-snd="catch_sound">a catch</button><button type="button" data-snd="crash_sound">CRUSH!</button></div>
-    <p class="cap" id="snd-cap">Each sound is the port's own routine, run once; its switching of the buzzer pin is turned into sound at the chip's own timing.</p>
-  </div>
-  <p>A step of the outer ball beeps at about 2,500 times a second, the middle ball at 2,048 and the inner ball at 1,638. So with your eyes shut you can hear which ball moved. Each beep lasts about a hundredth of a second.</p>
-  <p>A catch plays a lower beep, 1,024 times a second for 16 thousandths of a second. A CRUSH plays a long low buzz of about 817 for a third of a second. There is no music, and on the real unit there is no way to turn the sound off.</p>
-</section>
-
 <section id="screen">
-  <p class="fig">06 · The screen</p>
+  <p class="fig">05 · The screen</p>
   <h2 class="t">66 shapes, each one a bit of memory</h2>
   <p class="lede">The screen is a sheet of liquid crystal with 66 shapes in it. Click a shape to see what it is and where the chip keeps it.</p>
   <div class="plate"><div id="map-screen"></div><p class="cap" id="map-cap">Click a shape.</p></div>
@@ -157,7 +145,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="clock">
-  <p class="fig">07 · The clock</p>
+  <p class="fig">06 · The clock</p>
   <h2 class="t">Between seconds the chip is asleep</h2>
   <p class="lede">Between games Ball is a clock. The port's clock below runs from 12:00, a second at a time.</p>
   <div class="plate"><div id="clock-screen"></div><p class="cap">The clock as the port draws it, one second at a time.</p></div>
@@ -1323,25 +1311,7 @@ function startGame(key) {
   r.oninput = show; show();
 })();
 
-// ---- 05: the sounds, from the port's own routines
-(function () {
-  let ctx = null;
-  function play(name) {
-    const edges = []; const P = BallPort({ buzz: (level, T) => edges.push([level, T]) });
-    const t0 = P.T; P.sub[name]();
-    if (!edges.length) return;
-    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-    const rate = ctx.sampleRate, end = P.T, n = Math.ceil((end - t0) / HZ * rate) + 1;
-    const buf = ctx.createBuffer(1, n, rate), d = buf.getChannelData(0);
-    let level = 0, k = 0;
-    for (let i = 0; i < n; i++) { const T = t0 + i / rate * HZ; while (k < edges.length && edges[k][1] <= T) level = edges[k++][0]; d[i] = level ? 0.15 : -0.15; }
-    const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.start();
-    document.getElementById('snd-cap').textContent = edges.length + ' switches of the buzzer pin in ' + ((end - t0) / HZ * 1000).toFixed(1) + ' thousandths of a second.';
-  }
-  for (const b of document.querySelectorAll('[data-snd]')) b.onclick = () => play(b.dataset.snd);
-})();
-
-// ---- 06: the screen map
+// ---- 05: the screen map
 (function () {
   const cellOf = name => {
     const [o, b, h] = name.split('.').map(Number);
@@ -1356,7 +1326,7 @@ function startGame(key) {
   scr.show(Object.keys(BALL_SEG.seg));
 })();
 
-// ---- 07: the clock, from power on
+// ---- 06: the clock, from power on
 (function () {
   const scr = ballScreen(document.getElementById('clock-screen'), { label: 'The clock' });
   const s = { keys: 0, left: 0, right: 0 }, g = makeGame(s);

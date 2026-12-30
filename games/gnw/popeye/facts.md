@@ -266,9 +266,12 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - The page turns them into segments with a port of `$0640`, the game's drawing routine; `test_frame.js` holds the port to the chip's own picture on every screen of three minutes of play, and on this one.
 - Game A on the kit's model, with Popeye left standing still.
 - The level for every score from 0 to 999, from a port of `$0080`; `test_difficulty.js` runs the game's own routine on the kit's model for all 1,000 scores and compares.
+- Twenty seconds of the clock, recorded on the kit's model: each frame is one redraw, once a second.
+
+### sound.html
+
 - Each sound is the list of moments the chip's R1 pin changed while its routine ran on the kit's model (`$02AE`, `$02A7`), played here as a square wave.
 - `test_sound.js` runs the routines again on the listing's bytes and compares every edge.
-- Twenty seconds of the clock, recorded on the kit's model: each frame is one redraw, once a second.
 
 ### play.html
 

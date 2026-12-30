@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The music and sound players (sw-music, how-it-works.html) against the game's own driver:
+// The music and sound players (sw-music, sound.html) against the game's own driver:
 // - every button: each frame's writes to the SID and their cycles, from the page's createDriver
 //   (made from its source text alone, as the player's worklet makes it) and from the game's code on
 //   the whole listing in the kit's 6502, the requests made through tune_start ($5400) and the
@@ -20,8 +20,8 @@ const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_chec
 const g = game(__dirname);
 const C64Cpu = require(path.resolve(__dirname, '../../../kit/cpu/cpu6502.js'));
 const { CPU } = C64Cpu;
-const { createDriver } = g.run('how-it-works.html', 'sw-music', 'createDriver');
-const D = g.run('how-it-works.html', 'sw-data', 'SW_TUNES', 'SW_SOUNDS', 'SW_LOOPS');
+const { createDriver } = g.run('sound.html', 'sw-music', 'createDriver');
+const D = g.run('sound.html', 'sw-data', 'SW_TUNES', 'SW_SOUNDS', 'SW_LOOPS');
 const make = vm.runInNewContext('(' + createDriver + ')', {});
 const L = g.listing(), M = L.ram;
 let bad = 0, frames = 0;
