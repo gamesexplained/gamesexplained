@@ -90,7 +90,7 @@ door('lockpick-door-12', 0x02, [0, 0xF7, 0xE3, 6], { lock: 0xF060, passes: 400, 
 door('red-key-door-22', 0x09, [19, 0x24, 0x36, 0x18], { lock: 0xF065, expect: ['use_key', 'reward_big'], random: { from: 60, seed: 9 } });
 door('lockpick-door-34', 0x02, [8, 0x36, 0x1C, 0x18], { lock: 0xF062, passes: 400, expect: ['use_lockpick', 'picking_lock', 'stop_lock_or_wire'] });
 door('yellow-key-door-34', 0x0A, [8, 0x36, 0x1C, 0x18], { expect: ['use_key'] });
-// the wire snips at an upright fence and at one across, then through it
+// the wire cutters at an upright fence and at one across, then through it
 S('snips-upright', { state: 'day-04501', passes: 400, script: tap(20, ...USE_1), random: { from: 500, seed: 13 },
   prep: (Q, M) => { place(Q, 0, 0x8C, 0xA0, 6); give(M, 0, 0x00); }, expect: ['use_snips', 'cut_wire', 'cutting_wire'] });
 S('snips-across', { state: 'day-04501', passes: 400, script: tap(20, ...USE_1), random: { from: 500, seed: 17 },

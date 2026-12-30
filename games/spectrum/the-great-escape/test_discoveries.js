@@ -9,7 +9,7 @@
 //   top of the flagpole ($70) and stops at 0; the passes and scores were measured on 12 December
 //   2026 by a run from TIME TO WAKE UP with no key pressed (facts.md), and must rise day by day;
 // - the parcel's list is the one the parcel's event reads ($A230, LD DE,$A25F with B 4), and holds
-//   the purse, the wire snips, the bribe and the compass in that order, each starting out of play
+//   the purse, the wire cutters, the bribe and the compass in that order, each starting out of play
 //   (room $3F in its record at $76C8);
 // - the share of each place in a group is the low three bits of the 256 bytes at $9000, as the
 //   page counts them, and the 2,250 choices the caption names are the page's;

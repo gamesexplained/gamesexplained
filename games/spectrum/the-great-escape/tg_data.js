@@ -28,4 +28,10 @@ function carry(g, page, ranges, write) {
   for (const [a, b] of ranges) M.set(L.ram.subarray(a, b), a);
   return M;
 }
-module.exports = { carry };
+// what how-it-works.html carries, which two tests check: the messages, the counters, the timetable,
+// the escape's lines and the font, the people's pictures; then what its picture of the camp is drawn
+// from: the blocks, the rooms and their objects, the tiles and their masks, the scenery that hides
+// people, the map
+const RANGES_HOW = [[0x5B00, 0x68A0], [0x6B85, 0x7612], [0x78D6, 0x7AC6], [0x7DCD, 0x7EFE], [0x8218, 0x9D78], [0xA12F, 0xA147], [0xA173, 0xA1A0],
+  [0xA5CE, 0xA7C6], [0xBCEE, 0xC41A], [0xCDF2, 0xDB9E], [0xE55F, 0xEDD1], [0xF026, 0xF05D]];
+module.exports = { carry, RANGES_HOW };
