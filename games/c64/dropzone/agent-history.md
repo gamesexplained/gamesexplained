@@ -463,3 +463,10 @@ commit. The two new maintainer asks were filed as
 [kit#1454](https://github.com/gamesexplained/gamesexplained/issues/1454) and
 [kit#1455](https://github.com/gamesexplained/gamesexplained/issues/1455);
 no older ask was refiled.
+
+During pull-request assembly, the About diff showed that its Tools row pointed
+readers to the settlement's gitignored `work/` path. The public metadata now
+keeps the reviewer model and access limit but omits that unavailable local
+path. Temporary About before/after viewport evidence is committed for an
+immutable PR link and removed in the next commit; the full review and
+settlement remain in the run records above.
