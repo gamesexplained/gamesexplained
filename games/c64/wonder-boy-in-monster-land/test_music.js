@@ -6,7 +6,7 @@ const path = require('path');
 const vm = require('vm');
 const { CPU } = require('../../../kit/cpu/cpu6502.js');
 const root = __dirname, parts = path.join(root, 'parts');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'sound.html'), 'utf8');
 const dataMatch = html.match(/<script id="wb-sound-data" type="application\/json">([\s\S]*?)<\/script>/);
 const driverMatch = html.match(/\/\* SOUND_DRIVER_BEGIN \*\/\s*([\s\S]*?)\s*\/\* SOUND_DRIVER_END \*\//);
 assert(dataMatch && driverMatch, 'sound data and driver are present');

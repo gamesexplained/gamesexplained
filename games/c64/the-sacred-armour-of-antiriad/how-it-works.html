@@ -81,46 +81,12 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <header class="hero">
   <p class="eyebrow">1986 · Palace Software</p>
   <h1>The Sacred Armour of Antiriad</h1>
-  <p class="sub">One sound driver plays the title tune and every effect in the game. The 69 rooms are built from 256 tiles, and the game reads the colour of each cell, never its shape, to decide what Tal can stand on, walk through or get hurt by. The sections below follow the game from the screen and the rooms to Tal, the panel, the creatures and the radiation, and end at the mine that finishes it.</p>
+  <p class="sub">The 69 rooms are built from 256 tiles, and the game reads the colour of each cell, never its shape, to decide what Tal can stand on, walk through or get hurt by. The sections below follow the game from the screen and the rooms to Tal, the panel, the creatures and the radiation, and end at the mine that finishes it.</p>
 </header>
 <main class="wrap">
 
-<section id="music">
-  <p class="fig">01 · The title tune</p>
-  <h2 class="t">Music: the title tune changes speed twice</h2>
-  <p class="lede">Richard Joseph's title music is three tunes played one after another, each at its own tempo.</p>
-  <div class="plate">
-    <div id="an-music"></div>
-    <p class="cap">The page runs the game's own sound driver, its code and tables from the listing (<code>$AFC5</code>-<code>$C1A9</code>, the instruments at <code>$F7C9</code>-<code>$FBAA</code>), called from the two timers as the game sets them, and plays what it writes through a model of the SID. The tempo is the game's; the effects timer runs about half a per cent fast here, most likely because on the machine the raster interrupt can run inside the music routine and hold it back, which the player leaves out.</p>
-  </div>
-  <p>The driver is called from two of CIA 1's timers instead of once a frame. Timer B is the tempo: each time it runs out, <code>music_tick</code> moves each of the three voices one step through its track. Timer A runs out 98.5 times a second, and <code>sound_tick</code> then works each instrument's pitch slides, note steps and pulse sweeps and copies the game's own copy of the SID's registers (<code>sid_shadow</code>) into the chip.</p>
-  <p>Before each part of the title tune starts, the game stores a new value in timer B's latch, which is the whole of a change of tempo.</p>
-  <table class="an-tbl">
-    <tr><th>Music</th><th>Timer B latch</th><th>Steps a second</th><th>Set by</th></tr>
-    <tr><td>Title, part 1</td><td class="an-n">$5D01</td><td class="an-n">41.4</td><td><code>title_tune_part1</code></td></tr>
-    <tr><td>Title, part 2</td><td class="an-n">$4359</td><td class="an-n">57.1</td><td><code>title_tune_part2</code></td></tr>
-    <tr><td>Title, part 3</td><td class="an-n">$411A</td><td class="an-n">59.1</td><td><code>title_tune_part3</code></td></tr>
-    <tr><td>Everything in play</td><td class="an-n">$5161</td><td class="an-n">47.3</td><td><code>title_sequence</code></td></tr>
-  </table>
-  <p>Each voice plays a track, a list of notes below <code>$C0</code> and commands that set a duration, a filter, an instrument, a hold, a restart or a stop (<code>track_command</code>). The title moves on to its next part when voice 1's track ends. After the third part it waits for voice 2's instead, and then starts again from the first.</p>
-  <p>In play the tempo stays at 47.3 steps a second. The short tunes heard in the game, the suit waking, the panel powering up, a life restored and the ending, are tracks of the same driver.</p>
-</section>
-
-<section id="sound">
-  <p class="fig">02 · The effects</p>
-  <h2 class="t">Sound: every effect is a track of the music driver</h2>
-  <p class="lede">Footsteps, stones, the Geiger counter and the typing of the panel's messages are tracks like the title tune's, asked of one voice each.</p>
-  <div class="plate">
-    <div id="an-sfx"></div>
-    <p class="cap">The same driver on the same 6502 at the tempo of play, each button asking the voice the game asks for that track. The footstep, Tal's fall and a creature's death are pitched far down, between 16 and 170 Hz, which laptop and phone speakers barely play. The typing and the power centre's drone repeat until the game stops them.</p>
-  </div>
-  <p>A sound is asked for by putting a track number in a voice's request byte (<code>$035E</code>-<code>$0360</code>), and the next tick of timer B starts it (<code>start_requests</code>).</p>
-  <p>Each voice has its own sounds. Voice 1 plays Tal's footsteps and the suit's hum, voice 2 the effects of stones, shots, creatures and pick-ups (<code>play_effect</code>), and voice 3 the Geiger counter's clicks and the typing as each letter of a message appears. The power centre's drone plays on voice 2 and is the only sound that uses the filter. While the drone plays, <code>play_effect</code> drops every effect asked of voice 2.</p>
-  <p>While the suit is waking for the first time, the driver starts a request only when voice 1's is one of the three activation tunes (<code>activation_tracks</code>), and then starts the other voices' requests with it. Every other sound waits until the panel has powered up.</p>
-</section>
-
 <section id="screen">
-  <p class="fig">03 · The screen</p>
+  <p class="fig">01 · The screen</p>
   <h2 class="t">Two character sets share one screen</h2>
   <p class="lede">The playfield and the status panel are both drawn in characters on the same screen at <code>$4000</code>. The raster interrupt changes the character set and the colours where the panel begins, and again at the bottom of the frame.</p>
   <div class="plate">
@@ -130,11 +96,11 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <p class="cap">One frame in room <code>$2B</code> with the suit worn, drawn here from the screen at <code>$4000</code>, the two character sets, colour RAM, the sprites and every register the game wrote during the frame, by the site's renderer.</p>
   </div>
   <p>The interrupt comes three times a frame (<code>raster_bands</code>). At line 250, in the bottom border, it sets up the playfield for the next frame and then runs the game's work for the frame: the timers, Tal's joystick, the creatures' paths and animations, the collisions and the Q key. At line 50, as the playfield starts, it scrolls the message strip and rolls the score. At line 178 it switches to the panel.</p>
-  <p>The playfield's character set is rebuilt for every room (section 04), so one screen code draws jungle in one room and rock in another. The panel keeps its own set at <code>$7000</code>. The message strip and the score's digits are characters in that set whose shapes the game rewrites as they move: the strip scrolls two pixels a frame, and each digit rolls up to the next like an odometer.</p>
+  <p>The playfield's character set is rebuilt for every room (section 02), so one screen code draws jungle in one room and rock in another. The panel keeps its own set at <code>$7000</code>. The message strip and the score's digits are characters in that set whose shapes the game rewrites as they move: the strip scrolls two pixels a frame, and each digit rolls up to the next like an odometer.</p>
 </section>
 
 <section id="rooms">
-  <p class="fig">04 · The rooms</p>
+  <p class="fig">02 · The rooms</p>
   <h2 class="t">Each room borrows a strip from both neighbours</h2>
   <p class="lede">A room is eight tiles across and four down, and each side of the screen shows one column of tiles from the room next door, so neighbouring screens overlap by 64 pixels.</p>
   <div class="plate">
@@ -149,7 +115,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="solid">
-  <p class="fig">05 · Walls and floors</p>
+  <p class="fig">03 · Walls and floors</p>
   <h2 class="t">The colour of a cell decides whether it is solid</h2>
   <p class="lede">The game never looks at a character's shape to see whether Tal can stand on it. It reads the cell's colour in colour RAM and looks it up in three short tables.</p>
   <div class="plate">
@@ -173,7 +139,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="tal">
-  <p class="fig">06 · Tal and the suit</p>
+  <p class="fig">04 · Tal and the suit</p>
   <h2 class="t">Tal turns to face you before he walks the other way</h2>
   <p class="lede">What the joystick does depends on Tal's picture. Left and right turn him one view at a time through facing the player before he walks, and fire does nothing at all while he faces you.</p>
   <p>The joystick is read every seventh frame, and not at all while Tal is jumping, falling, dissolving or appearing (<code>tal_control</code>). On foot (<code>foot_control</code>), up from a side view jumps straight up, fire while walking jumps that way, fire while standing throws a stone if the last one has landed, and down crouches. Crouching is how he picks things up.</p>
@@ -182,7 +148,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="panel">
-  <p class="fig">07 · The panel</p>
+  <p class="fig">05 · The panel</p>
   <h2 class="t">The panel's messages run on into one another</h2>
   <p class="lede">The panel scrolls 22 messages through an eleven-letter strip. A message ends by stopping, by starting again, or by naming the message that follows it.</p>
   <div class="plate">
@@ -197,7 +163,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="creatures">
-  <p class="fig">08 · The creatures</p>
+  <p class="fig">06 · The creatures</p>
   <h2 class="t">A creature's damage is four times its hit points</h2>
   <p class="lede">The game keeps one number for how hard a creature hits Tal and works out from it how many hits the creature takes to kill.</p>
   <p>When a room is built, each creature's hit points are its damage divided by four (<code>set_enemy_stats</code>): 2 for one that takes 8 energy on contact, 1 for one that takes 4. A stone takes one hit point and a Pulsar Beam shot two (<code>sprite_hits</code>), so the creatures that hurt most take two stones or one shot, and the rest one of either.</p>
@@ -206,7 +172,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="radiation">
-  <p class="fig">09 · Radiation</p>
+  <p class="fig">07 · Radiation</p>
   <h2 class="t">The higher Tal climbs, the faster radiation drains him</h2>
   <p class="lede">Every room has a radiation level from 0 to 3, set by how high it is. Out of the suit, Tal loses that much energy every second.</p>
   <div class="plate">
@@ -224,7 +190,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="ending">
-  <p class="fig">10 · The ending</p>
+  <p class="fig">08 · The ending</p>
   <h2 class="t">The mine goes off only on top of one pole</h2>
   <p class="lede">The power centre is room <code>$00</code>. The Implosion Mine is set off by landing the suit on the cap of the lower pole of its force field, three characters wide.</p>
   <div class="plate">
@@ -232,7 +198,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <div class="an-border" id="an-end-box"><canvas id="an-end" class="an-cv" width="640" height="256"></canvas></div>
     <canvas id="an-end-strip" class="an-strip" width="264" height="24"></canvas>
     <p class="an-out" id="an-end-out"></p>
-    <p class="cap">Room <code>$00</code> drawn as in section 04, without its sprites, with the three cells <code>check_detonation</code> looks for marked: screen codes <code>$C9</code>-<code>$CB</code> at row 12, columns 18 to 20. Set off, the panel's strip scrolls message <code>$93</code> as section 07 does, and then the playfield dissolves as <code>victory_sequence</code> dissolves it.</p>
+    <p class="cap">Room <code>$00</code> drawn as in section 02, without its sprites, with the three cells <code>check_detonation</code> looks for marked: screen codes <code>$C9</code>-<code>$CB</code> at row 12, columns 18 to 20. Set off, the panel's strip scrolls message <code>$93</code> as section 05 does, and then the playfield dissolves as <code>victory_sequence</code> dissolves it.</p>
   </div>
   <p>While the suit stands on the ground, <code>check_detonation</code> reads the screen code in the cell below and to the right of Tal. When it is one of the three in <code>detonator_chars</code> and the Implosion Mine is fitted, it starts message <code>$93</code>, "IMPLOSION MINE DETONATION SEQUENCE INITIALIZED", which counts down from FIVE to ZERO as it scrolls, about seven and a half seconds.</p>
   <p>When the message has gone, the ending tune plays and the playfield's characters dissolve in nine steps (<code>victory_sequence</code>). Each step ANDs all 2,048 bytes of the room's character set with a 64-byte mask from <code>$0800</code>, a new mask each step, and then flips the border and background between black and white and the fine scroll between 3 and 0, so the whole picture jumps three lines up and back. A step takes 17 or 18 frames: about eight while the processor works through the bytes, between the frame's other jobs, and then a wait of ten.</p>
@@ -243,8 +209,6 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c64.js"></script>
-<script src="../../lib/sid.js"></script>
-<script src="../../lib/cpu6502.js"></script>
 <script>
 /* ant-room */
 // The rooms and the title screen, read from the game's memory m (64 KB, as C64.load gives it from
@@ -498,103 +462,6 @@ const ANT = {
 // end of ant-room
 </script>
 <script>
-/* ant-music */
-// createDriver for C64Sid: runs the game's own sound driver on the kit's 6502 (C64Cpu, from
-// ../../lib/cpu6502.js, which sid.js passes to createDriver), its code and tables taken from the
-// listing over ANT_DRIVER_RANGES. The game calls it from two of CIA 1's timers: timer B calls
-// music_tick ($AFC5), the sequencer, every latch + 1 cycles (the tempo: $5161 in play, and one
-// latch for each part of the title tune), and timer A calls sound_tick ($B47D), the effects and the
-// copy of the shadow SID into the chip, every 10,001 cycles that timer A runs. music_tick stops
-// timer A while it runs ($DC0E = 0, then $81), so timer A falls behind by the cycles between the
-// two stores, counted here as the chip counts them. One play() is ANT_STEP cycles of that clock: it
-// runs each routine whose timer runs out inside them, timer B's first when both are due, as the
-// interrupt handler takes them ($AE6D). Each routine runs whole: on the machine music_tick can
-// interrupt sound_tick, which here waits until sound_tick ends. init(t) puts back the driver's bytes
-// as loaded, clears the sound as silence_sid ($B43F) does, and asks each voice for its track as the
-// game does (music_request, $035E-$0360); the next tick of timer B, at once, starts them.
-// A read of a SID register returns the data bus, the last value written.
-const ANT_STEP = 1000;
-const ANT_DRIVER_RANGES = [[0x002E, 0x0037], [0x0094, 0x00A0], [0x022F, 0x0247], [0x0310, 0x0360],
-  [0xAFC5, 0xC1A9], [0xC605, 0xC607], [0xF118, 0xF11F], [0xF36E, 0xF513], [0xF7C9, 0xFBAA]];
-const ANT_TUNES = [
-  { name: 'Title, part 1', tracks: [0x80, 0x81, 0x82], tempo: 0x5D01 },
-  { name: 'Title, part 2', tracks: [0x83, 0x84, 0x85], tempo: 0x4359 },
-  { name: 'Title, part 3', tracks: [0x86, 0x87, 0x88], tempo: 0x411A },
-  { name: 'The suit wakes', tracks: [0x8C, 0x8D, 0x8E] },
-  { name: 'The panel powers up', tracks: [0x8F, 0x90, 0x91] },
-  { name: 'Charging', tracks: [0x92, 0x93, 0x94] },
-  { name: 'A life restored', tracks: [0xA3, 0xA4, 0xA5] },
-  { name: 'The ending', tracks: [0xA8, 0xA9, 0xAA] },
-];
-const ANT_EFFECTS = [
-  { name: 'Footstep', tracks: [0xA0, 0, 0] },
-  { name: 'Stone strikes', tracks: [0, 0x89, 0] },
-  { name: 'Pulsar Beam', tracks: [0, 0x98, 0] },
-  { name: 'Beam sparks', tracks: [0, 0xAD, 0] },
-  { name: 'Creature killed', tracks: [0, 0xA2, 0] },
-  { name: 'Pick-up', tracks: [0, 0, 0x99] },
-  { name: 'Into the armour', tracks: [0x96, 0x97, 0] },
-  { name: 'Suit speeds up', tracks: [0x8A, 0, 0] },
-  { name: 'Suit slows down', tracks: [0x8B, 0, 0] },
-  { name: 'Recharge cell', tracks: [0, 0x93, 0] },
-  { name: 'Barrier', tracks: [0, 0xA7, 0] },
-  { name: 'Dragon fire', tracks: [0, 0x9A, 0] },
-  { name: 'Machine gunner', tracks: [0, 0xAB, 0] },
-  { name: 'Thorn', tracks: [0, 0xAC, 0] },
-  { name: 'Striped creature', tracks: [0, 0xA6, 0] },
-  { name: 'Tal falls dead', tracks: [0xA1, 0, 0] },
-  { name: 'Typing', tracks: [0, 0, 0x95] },
-  { name: 'Geiger, level 0', tracks: [0, 0, 0x9C] },
-  { name: 'Geiger, level 1', tracks: [0, 0, 0x9D] },
-  { name: 'Geiger, level 2', tracks: [0, 0, 0x9E] },
-  { name: 'Geiger, level 3', tracks: [0, 0, 0x9F] },
-  { name: 'Power centre', tracks: [0, 0x9B, 0] },
-];
-function createDriver(D, C64Cpu) {
-  const STEP = D.step, PERIOD_A = 10001;
-  const base = new Uint8Array(0x10000);
-  for (const [ad, bytes] of D.mem) base.set(bytes, ad);
-  const sid = new Uint8Array(25);
-  let m, cpu, writes = [], bus = 0, now = 0, tA = 0, tB = 0, pB = 0, stopAt = 0, held = 0;
-  const io = {                                                  // the chips at $D000-$DFFF
-    read(ad) { if (ad >= 0xD400 && ad < 0xD800) return bus; throw new Error('read $' + ad.toString(16)); },
-    write(ad, val, c) {
-      if (ad >= 0xD400 && ad < 0xD800) { const r = ad & 0x1F; if (r < 25) { sid[r] = val; writes.push(r, val); } bus = val; return; }
-      if (ad === 0xDC0E) { if (val & 1) held += c.cycles - stopAt; else stopAt = c.cycles; return; }   // timer A off, on
-      throw new Error('write $' + ad.toString(16));
-    },
-  };
-  const run = (ad) => cpu.call(ad, { a: 0, x: 0, y: 0 }, { maxSteps: 100000 });
-  const tracks = () => [0, 1, 2].some((v) => (m[0x0355 + v] | m[0x035E + v]) & 0x80);
-  return {
-    sid,
-    get writes() { return writes; },
-    init(t) {
-      const c = D.tunes[t];
-      m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x35, io });
-      sid.fill(0); bus = 0;
-      run(0xB43F);                                              // silence_sid
-      writes = [];
-      c.tracks.forEach((n, v) => { if (n) m[0x035E + v] = n; });
-      pB = (c.tempo || 0x5161) + 1; now = 0; tA = 0; tB = 0;
-    },
-    stop() { run(0xB43F); writes = []; },
-    play() {
-      writes = [];
-      const end = now + STEP;
-      while (Math.min(tA, tB) < end) {
-        if (tB <= tA) { held = 0; run(0xAFC5); tA += held; tB += pB; }   // music_tick
-        else { run(0xB47D); tA += PERIOD_A; }                             // sound_tick
-      }
-      now = end;
-    },
-    playing: tracks,
-    voice(x) { const n = m[0x0355 + x]; return { track: n & 0x80 ? n : 0, at: m[0x032E + 2 * x] | m[0x032F + 2 * x] << 8 }; },
-  };
-}
-// end of ant-music
-</script>
-<script>
 /* ant-frame */
 // The frame of the screen section, room $2B with the suit worn, as kit/c64/frame.py recorded and
 // trimmed it: the registers at its start, the writes during it, and the bytes the drawing reads.
@@ -702,7 +569,7 @@ function Anim(m, n) {
 const LEVEL_COLOURS = ['#2a8a4a', '#b08a00', '#c25a00', '#d04a3a'];
 const roomName = (m, r, G) => hex(r) + ', ' + ANT.place(G[r]);
 
-// ---- 03 the screen
+// ---- 01 the screen
 const BANDS = [
   ['Playfield', 0, 15, 'Rows 0-15, from line 51. Set up at line 250 for the next frame: the room\'s own characters at <code>$7800</code>, its two multicolours in <code>$D022</code> and <code>$D023</code>, multicolour on or off for the room, the sprites in front of the scenery and the sprite registers copied in from the game\'s copy at <code>$0200</code>. Sprite-to-sprite collisions interrupt only in this band.'],
   ['Panel', 16, 24, 'Rows 16-24, from line 179. Switched at line 178: characters at <code>$7000</code>, multicolours 11 and 14, the sprites behind the scenery, the radiation meter on sprite 5 and the picture window\'s static on sprites 6 and 7. Here the panel is lit, because the suit has been worn; before that it is drawn in dark grey.'],
@@ -720,15 +587,7 @@ function frameWidget() {
   }));
 }
 
-// ---- 01 and 02 the music and the effects
-function soundWidgets(ram) {
-  const mem = ANT_DRIVER_RANGES.map(([a, b]) => [a, ram.slice(a, b + 1)]);
-  const rows = [{ k: 'Track', f: (v) => v.track ? hex(v.track) : '-' }, { k: 'At', f: (v) => v.track ? hex(v.at, 4) : '-' }];
-  C64Sid.mount($('an-music'), { driver: createDriver, data: { mem, tunes: ANT_TUNES, step: ANT_STEP }, tunes: ANT_TUNES.map((c) => c.name), rows, period: ANT_STEP });
-  C64Sid.mount($('an-sfx'), { message: 'Choose an effect to start.', driver: createDriver, data: { mem, tunes: ANT_EFFECTS, step: ANT_STEP }, tunes: ANT_EFFECTS.map((c) => c.name), rows, period: ANT_STEP, filter: '6581' });
-}
-
-// ---- 04 the rooms
+// ---- 02 the rooms
 function roomWidget(ram) {
   const r = 0x2B, R = ANT.room(ram, r), cv = $('an-room'), bar = $('an-room-bar'), G = ANT.grid(ram);
   const on = { tiles: true, edges: true, sprites: false };
@@ -771,7 +630,7 @@ function roomWidget(ram) {
   draw();
 }
 
-// ---- 05 walls and floors
+// ---- 03 walls and floors
 const SOLID_ROOMS = [[0x2B, 'The monkey'], [0x05, 'Dragon and thorns'], [0x1E, 'Machine gunner'], [0x14, 'Fire and thorns'], [0x00, 'The power centre']];
 function solidWidget(ram) {
   const floor = new Set(ram.subarray(0xCE12, 0xCE1C)), wall = new Set(ram.subarray(0xCE1C, 0xCE28)), hz = [...ram.subarray(0xCE2C, 0xCE30)];
@@ -797,7 +656,7 @@ function solidWidget(ram) {
   draw();
 }
 
-// ---- 07 the panel's messages
+// ---- 05 the panel's messages
 // the strip as the lit panel shows it, 88 x 8 pixels in multicolour: the panel band's 11 and 14
 // ($D022, $D023) and the strip's colour RAM, 11, for cyan
 function stripImage(st) {
@@ -837,8 +696,7 @@ function messageWidget(ram) {
   Frames.add(cv, frame);
 }
 
-
-// ---- 09 radiation
+// ---- 07 radiation
 function radiationWidget(ram) {
   const G = ANT.grid(ram), box = $('an-world'), cells = [], waits = [0, 1, 2, 3].map((l) => ANT.w(ram, 0x06B4 + 2 * l));
   for (let i = 0; i < 15 * 14; i++) cells.push(null);
@@ -864,7 +722,7 @@ function radiationWidget(ram) {
   $('an-world-key').innerHTML = [0, 1, 2, 3].map((l) => '<span><i style="background:' + LEVEL_COLOURS[l] + '"></i>level ' + l + '</span>').join('');
 }
 
-// ---- 10 the ending
+// ---- 08 the ending
 // from the press: message $93 and $92 scroll; when they stop, nine steps of eight frames' AND, a
 // page a frame, the flip, then the wait (17 frames a step in all, as the game took in the
 // emulator); after the ninth wait, the colours and scroll put back and message $95 for ever
@@ -907,7 +765,7 @@ function endWidget(ram) {
 frameWidget();
 C64.load('listing.json').then((L) => {
   const m = L.ram;
-  soundWidgets(m); roomWidget(m); solidWidget(m); messageWidget(m); radiationWidget(m); endWidget(m);
-}).catch((e) => { for (const id of ['an-music', 'an-sfx', 'an-room-out', 'an-solid-out', 'an-msg-out', 'an-rad-out', 'an-end-out']) $(id).textContent = 'This widget runs in the built site, which serves the listing it reads (' + e.message + ').'; });
+roomWidget(m); solidWidget(m); messageWidget(m); radiationWidget(m); endWidget(m);
+}).catch((e) => { for (const id of ['an-room-out', 'an-solid-out', 'an-msg-out', 'an-rad-out', 'an-end-out']) $(id).textContent = 'This widget runs in the built site, which serves the listing it reads (' + e.message + ').'; });
 // end of ant-page
 </script>

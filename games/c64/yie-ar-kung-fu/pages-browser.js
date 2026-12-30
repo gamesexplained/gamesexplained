@@ -19,6 +19,9 @@ const { start, watchErrors, pictures } = require('../../../kit/scripts/play_brow
       const moves = async (id, what) => assert(await pictures(page.locator(`#${id} canvas`).first(), 1500) > 3, what);
       await go('index');
 
+      await go('sound');
+      await page.waitForFunction(() => document.querySelectorAll('#yk-tunes [data-tune]').length === 10 && document.querySelectorAll('#yk-effects [data-tune]').length === 11, null, { timeout: 20000 });
+
       await go('how-it-works');
       await see('yk-practice'); await says('yk-practice', /High kick, 15 steps apart: it reaches Star, and the game ignores it/);
       await page.locator('#yk-moves button').nth(4).click(); await says('yk-practice', /Roundhouse kick, 15 steps apart: it lands/);

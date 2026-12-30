@@ -1,0 +1,517 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Sentinel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+h3{font-size:19px;margin:28px 0 8px}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;white-space:nowrap}
+a{color:var(--link)}
+/* controls */
+button.b{font-size:13px;padding:5px 10px}
+input[type=range]{width:220px}
+canvas{max-width:100%;display:block}
+@media (max-width:880px){.cols{grid-template-columns:1fr}}
+.rel{position:relative}
+.tablewrap{overflow-x:auto}
+table.d{border-collapse:collapse;font-size:14px;width:100%;margin:6px 0}
+table.d th,table.d td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+table.d th{font-family:var(--fm);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);font-weight:500}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;box-shadow:var(--plate-shadow)}
+.card h3{margin:0 0 6px;font-size:17px}
+.card p{margin:0 0 8px;font-size:15px}
+.note{font-size:14px;color:var(--ink-soft)}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1986 · Firebird</p>
+  <h1>The Sentinel</h1>
+  <p class="sub">The Sentinel has short tunes for its big moments and a few sound effects. They were written for the BBC Micro, and the C64 version plays the same notes on its own chip.</p>
+</header>
+<main class="wrap">
+
+<section id="sound">
+  <p class="fig">01 · Sound</p>
+  <h2 class="t">Music: the BBC Micro's tunes, played on the SID</h2>
+  <p class="lede">The music is the BBC version's own bytes. The C64 plays it through its own copy of the BBC's sound call, which turns an 8-byte block into SID registers, and a tick once a frame that does the work of the BBC's envelopes. Every tune and sound is below.</p>
+  <div class="plate"><div id="music"></div><p class="cap">The game's sound driver, ported to JavaScript and played through the site's model of the SID. The game runs its sound routine <code>$352C</code> from nine places in its code, wherever it happens to be; the port runs it once a frame. That is what happens where the transfer and hyperspace tunes play, but not everywhere, so in the game the U-turn's second chord and the notes of the game-over tune can come a little later than here.</p></div>
+  
+<h3>A sound is eight bytes</h3>
+<p>The BBC code plays sound n by handing the block at <code>$AC00</code> + 8n to OSWORD 7, the
+BBC operating system's sound call (<code>make_sound</code>). The C64 answers that call with code of its
+own (<code>osword_sound</code>, <a href="how-it-works.html#bbc">How it works</a>), which reads the block like this:</p>
+<div class="tablewrap"><table class="d">
+<tr><th>Byte</th><th>What it sets</th></tr>
+<tr><td>0</td><td>the voice, 0 to 2</td></tr>
+<tr><td>1</td><td>the SID's control byte, written first without its gate so the envelope starts again</td></tr>
+<tr><td>2, 3</td><td>attack and decay, sustain and release; the low nibble of byte 3 also picks a release time in frames (<code>release_frames</code>)</td></tr>
+<tr><td>4</td><td>the pitch, an index into the frequency tables at <code>$9033</code> and <code>$9133</code></td></tr>
+<tr><td>5</td><td>the pulse width's high nibble; with bit 7 set, the frequency is halved (bits 4-6) + 1 times</td></tr>
+<tr><td>6</td><td>frames before the gate is released, or <code>$80</code> and up to hold the note</td></tr>
+<tr><td>7</td><td>a pitch effect: the offset of a 7-byte record at <code>$AC40</code>, or <code>$80</code> for none</td></tr>
+</table></div>
+<p>The interrupt then does the rest once a frame: <code>sound_frame_tick</code> counts each note down, lets
+go of the gate, and silences the voice when its release time has passed; <code>pitch_envelope_tick</code> steps
+the pitch effects, a change of pitch per frame in three sections. The three records are the pitch
+half of the BBC version's envelopes 2 to 4, byte for byte, for the music, the scanner and the
+ping.</p>
+<p>The pitch is the BBC's too: 48 steps to the octave, quarter semitones. The C64's table holds
+2100 × 2<sup>n/48</sup> for pitch n, which puts pitch 89, the BBC's A above middle C, at 446 Hz
+on a PAL machine, about 1.3 % sharp.</p>
+
+<h3>The tunes</h3>
+<p>A tune (<code>process_music</code>, bytes at <code>$AB50</code>) is a list of pitches. A byte of
+<code>$C8</code> or more sets the wait after each following note to (byte − <code>$C8</code>) × 4
+frames, and <code>$FF</code> ends the tune. Each note is played as sound 3 on the next voice in
+turn, so three notes with no wait between them make a chord. Five places in the code start the
+music, at five offsets:</p>
+<div class="tablewrap"><table class="d">
+<tr><th>Offset</th><th>When</th><th>Started at</th><th>Length</th></tr>
+<tr><td>0</td><td>hyperspace</td><td><code>$2181</code></td><td>5.5 s</td></tr>
+<tr><td>25</td><td>transfer</td><td><code>$1B82</code></td><td>5.5 s</td></tr>
+<tr><td>40</td><td>U-turn: the last two chords of the transfer tune</td><td><code>$1B3C</code></td><td>4.1 s</td></tr>
+<tr><td>50</td><td>game over</td><td><code>$87F6</code></td><td>6.5 s</td></tr>
+<tr><td>66</td><td>landscape won</td><td><code>$3627</code></td><td>7.9 s</td></tr>
+</table></div>
+<p>The game-over screen adds a falling noise (<code>process_sound</code>): sound 6, one frame long, from
+pitch 230 down to 60, a step every one to four frames drawn from the game's random numbers. The
+BBC version falls from 250 to 80.</p>
+
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" aria-label="GitHub" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a href="https://discord.gg/3V9GWyRDWV" aria-label="Discord" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/sid.js"></script>
+<script>
+// The Sentinel (C64, Firebird 1986): the sound driver, ported from the game's code for
+// site/lib/sid.js. createDriver(data) refers to nothing outside itself; data is data.json, the
+// game's tables as its memory holds them (extract.py names each address range).
+//
+// What the game does, and what this port does in the same order with the same 8-bit arithmetic:
+//
+//   Once a frame the raster interrupt ($9630-$963D) counts the sound timer $0CDF down (it stops
+//   at 0), then steps the pitch effects ($8F0C, reached through JMP $FFC5, with A = 3) and then
+//   the note timers ($8ED1, through JMP $FFC2).
+//
+//   The main program calls $352C, "process the sound", at many points: once per tile drawn
+//   ($2A12), per row of the view ($26EC, $3714), per row of corners traced ($24ED), per pass of
+//   the game loop ($12C1), per tick of the game-over screen decay ($880A, $87A1), and in busy
+//   loops that wait for a tune to end ($35D5 after a new view, $362A after a landscape is won).
+//   It does nothing while $0CDF is not 0. Then, by the sound kind in $0C73: 4, the scanner, plays
+//   sound 4 and sets $0CDF = 50; 3, music, reads the tune on ($34DE) and plays its next note;
+//   6, game over, plays sound 6 at the falling pitch $0C74 and sets $0CDF to 1-4 at random.
+//
+//   Sound n is the 8-byte block at $AC00 + 8n, played by OSWORD 7 ($3470 -> $FFF1 -> $8DB4):
+//     0 voice 0-2
+//     1 SID control byte: written without its gate bit first, so the envelope restarts, and
+//       again as given once the other registers are set
+//     2 attack/decay     3 sustain/release; the low nibble also picks the release time, in
+//                          frames, from $8EC1
+//     4 pitch: an index into the frequency tables $9033 (low) / $9133 (high), 48 steps an octave
+//     5 bits 0-3: pulse width, high nibble (the low byte is written 0); bit 7 set: the frequency
+//       is halved (bits 4-6) + 1 times, by shifting it right. Only the first frequency is
+//       shifted: a pitch effect writes the table's frequency unshifted ($8F5C)
+//     6 frames before the gate is released; $80 and up: held until the voice is silenced
+//     7 offset of a 7-byte pitch-effect record at $AC40; $80 and up: none
+//   A pitch-effect record is byte 0: flags (the effect steps only if it has a bit in common with
+//   A = 3; bit 7: stop after the third section instead of starting again), bytes 1-3: the pitch
+//   change per step in sections 0-2 (signed, in 48ths of an octave), bytes 4-6: the steps in
+//   each section. OSWORD 7 copies it for the voice ($8EA6 + 7 × voice) and the effect steps once
+//   a frame. The note timer counts byte 6 down; at 0 it writes the control byte without its gate
+//   (the SID's release begins) and counts the release time from $8EC1 down, the first count in
+//   the same frame; at 0 it writes sustain/release 0 and control 0, and stops the effect.
+//
+// The port's frames. A frame here is one interrupt followed by the main program's calls of
+// $352C until the next interrupt. play() runs the interrupt's part ($9630-$963D), then calls
+// $352C again and again until a call makes no sound: a note whose wait has run out plays in the
+// frame whose interrupt ran it out, and the notes of a chord (waits of 0) all play in one frame.
+// This assumes the game calls $352C at least once a frame. It does in the busy loops at $35D5
+// and $362A, in the corner loop of build_tile_visibility (every 2,000-2,700 cycles, where the
+// transfer and hyperspace tunes play) and in the first game-over decay (a tick of about 10,050
+// cycles). It does not in some stretches of a view's redraw, measured in a simulator without
+// the interrupts: precompute_tile_angles calls it once per row, about 51,000 cycles apart;
+// clear_view_screen (about 109,000 cycles) and show_whole_view (about 131,000) not at all;
+// draw_view_rows at times 100,000 cycles apart. Nor in the second game-over decay, where the
+// interrupt draws fade dots and a tick comes about every 1.3 frames. A note due in such a
+// stretch plays at the next call, and the notes after it follow it: the U-turn's second chord
+// and the game-over tune's notes can come later in the game than here.
+//
+// init(tune) resets the driver and the SID to the state the game's start-up leaves them in
+// ($89A9-$89C1 write $08 to the three control registers, $0F to the volume and 0 to the filter),
+// then makes the game's own call, whose SID writes are published by the next play(). That first
+// play() has no interrupt part: the call is made in the main program, and the first interrupt
+// after it comes in the second frame. stop() clears the sound kind as $360A-$360C does and
+// silences the three voices as $351C does. playing() is true while the music or a repeating
+// sound has more to play or a voice still sounds, so a tune lasts until its last release ends.
+// voice(x) gives the voice's sound, pitch index, note timer, release count and effect section;
+// state() gives every game variable the port keeps, by address, for the test.
+//
+// Tunes, in init's numbering:
+//   0-4   music: hyperspace, transfer, U-turn, game over, landscape won
+//   5-11  sounds 0-6 on their own; the scanner (9) and the game-over noise (11) as $352C makes
+//         them, sound 2 (7) held until stop(), sound 3 (8) as its block stands in the image
+//   12    the refused-action ping: sound 5 at pitch 170 ($1BA9)
+function createDriver(data) {
+  'use strict';
+  const FLO = data.freqLo, FHI = data.freqHi;      // $9033, $9133
+  const REL = data.release;                        // $8EC1
+  const SIDOFS = data.sidOffset;                   // $8EBB: 0, 7, 14
+  const ENVOFS = data.effectOffset;                // $8EBE: 0, 7, 14
+  const MUSIC = data.music;                        // $AB50
+  const EFFECTS = data.effects;                    // $AC40
+
+  const sid = new Uint8Array(25);                  // $D400-$D418 as last written
+  const blk = new Uint8Array(56);                  // $AC00-$AC37: the game writes into it
+  // the driver's variables, $8E80-$8EBA
+  let freqLo = 0, byte5 = 0, soundVoice = 0, copyCount = 0, tickMask = 3;
+  const duration = new Uint8Array(4);              // $8E86 frames to the gate-off; $80+: held
+  const pitch = new Uint8Array(4);                 // $8E8A
+  const relLen = new Uint8Array(4);                // $8E8E
+  const relLeft = new Uint8Array(4);               // $8E92
+  const envBase = new Uint8Array(4);               // $8E96 offset of the voice's record; $80+: none
+  const envSteps = new Uint8Array(4);              // $8E9A
+  const envSection = new Uint8Array(4);            // $8E9E
+  const ctrlRel = new Uint8Array(4);               // $8EA2 control byte without its gate
+  const env = new Uint8Array(21);                  // $8EA6-$8EBA: the three voices' records
+  // the game's variables
+  let timer = 0;                                   // $0CDF sound timer
+  let kind = 0;                                    // $0C73 sound kind: 3 music, 4 scanner, 6 game over
+  let musicPos = 0x80;                             // $0CE7 offset of the next music byte; $80+: none
+  let noteWait = 0;                                // $0C70 wait after each note
+  let goPitch = 0;                                 // $0C74 game-over pitch
+  const seed = new Uint8Array(5);                  // $0C7B-$0C7F random-number register
+  // the port's own bookkeeping
+  const sound = new Int8Array(3);                  // the sound that last started each voice
+  let pending = [], first = true;
+
+  function w(r, v) { sid[r] = v; pending.push(r, v); }
+
+  // ---------------------------------------------------------------- OSWORD 7, $8DB4
+  function osword7(b) {                            // b: the block's offset in $AC00-$AC37
+    let x = blk[b];
+    soundVoice = x;                                // $8DBD
+    envBase[x] = 0x80;                             // $8DC2: no effect, no timing while setting up
+    duration[x] = 0x80;                            // $8DC5
+    sound[x] = b >> 3;
+    x = SIDOFS[x];                                 // $8DC8
+    w(x + 4, blk[b + 1] & 0xFE);                   // $8DD2 control, gate off
+    w(x + 5, blk[b + 2]);                          // $8DD9 attack/decay
+    w(x + 6, blk[b + 3]);                          // $8DE0 sustain/release
+    w(x + 2, 0);                                   // $8DE5 pulse width low
+    byte5 = blk[b + 5];                            // $8DEC
+    w(x + 3, byte5 & 0x0F);                        // $8DF1 pulse width high
+    let y = blk[b + 4];                            // $8DF6 pitch
+    freqLo = FLO[y];                               // $8DF9
+    let a = FHI[y];                                // $8DFF
+    if (byte5 & 0x80) {                            // $8E02 BIT: bit 7, octaves down
+      y = (byte5 >> 4) & 0x07;                     // $8E08-$8E11
+      do {                                         // $8E13 LSR A / ROR $8E80 / DEY / BPL
+        const c = a & 1;
+        a >>= 1;
+        freqLo = (freqLo >> 1) | (c << 7);
+        y = (y - 1) & 0xFF;
+      } while (!(y & 0x80));
+    }
+    w(x + 1, a);                                   // $8E1A frequency high
+    w(x + 0, freqLo);                              // $8E20 frequency low
+    w(x + 4, blk[b + 1]);                          // $8E27 control as given: gate on
+    x = soundVoice;                                // $8E2A
+    ctrlRel[x] = blk[b + 1] & 0xFE;                // $8E33
+    pitch[x] = blk[b + 4];                         // $8E3A
+    relLen[x] = REL[blk[b + 3] & 0x0F];            // $8E44
+    y = blk[b + 7];                                // $8E4C
+    if (!(y & 0x80)) {                             // $8E4F
+      envSteps[x] = 0;                             // $8E53
+      envSection[x] = 0;                           // $8E56
+      copyCount = 7;                               // $8E5B
+      let i = ENVOFS[x];                           // $8E5E
+      do {                                         // $8E62 copy the record
+        env[i] = EFFECTS[y];
+        i = (i + 1) & 0xFF; y = (y + 1) & 0xFF;
+        copyCount = (copyCount - 1) & 0xFF;
+      } while (copyCount !== 0);
+      x = soundVoice;                              // $8E6F
+      envBase[x] = ENVOFS[x];                      // $8E75
+    }
+    duration[x] = blk[b + 6];                      // $8E7C
+  }
+
+  // $3470: sound n is the block at $AC00 + 8n (ASL ×3, ADC #0 with the last shift's carry)
+  function makeSound(n) {
+    const c = (n >> 5) & 1;
+    osword7((((n << 3) & 0xFF) + c) & 0xFF);
+  }
+
+  // OSBYTE $15, $8F81: silence voice x
+  function silence(x) {
+    const y = SIDOFS[x];
+    envBase[x] = 0x80;
+    duration[x] = 0x80;
+    w(y + 6, 0);
+    w(y + 4, 0);
+  }
+
+  // ---------------------------------------------------------------- the note timer, $8ED1
+  function noteTimer() {
+    for (let x = 2; x >= 0; x--) {
+      const d = duration[x];
+      if (d !== 0) {
+        if (d & 0x80) continue;                    // $8ED8 held
+        duration[x] = (d - 1) & 0xFF;              // $8EDA
+        if (duration[x] !== 0) continue;
+        w(SIDOFS[x] + 4, ctrlRel[x]);              // $8EE5 gate off
+        relLeft[x] = relLen[x];                    // $8EEB
+      }
+      if (relLeft[x] === 0) continue;              // $8EEE
+      relLeft[x] = (relLeft[x] - 1) & 0xFF;        // $8EF3
+      if (relLeft[x] !== 0) continue;
+      envBase[x] = 0x80;                           // $8EFA
+      w(SIDOFS[x] + 6, 0);                         // $8F02
+      w(SIDOFS[x] + 4, 0);                         // $8F05
+    }
+  }
+
+  // ---------------------------------------------------------------- the pitch effects, $8F0C
+  function effectTick(a) {
+    tickMask = a;                                  // $8F0E
+    for (let x = 2; x >= 0; x--) {
+      if (envBase[x] & 0x80) continue;             // $8F14 none
+      if ((env[envBase[x]] & tickMask) === 0) continue;  // $8F1C
+      envSteps[x] = (envSteps[x] - 1) & 0xFF;      // $8F1E
+      let next;                                    // where the code goes on: 'L8F25', 'L8F37', 'L8F49'
+      if (envSteps[x] & 0x80) next = 'L8F37';
+      else if (envSteps[x] !== 0) next = 'L8F49';
+      else next = 'L8F25';
+      let s = 0, ended = false;
+      for (let guard = 0; next !== 'L8F49'; guard++) {
+        if (guard > 8) throw new Error('pitch effect with no steps in any section');  // the game would hang
+        if (next === 'L8F25') {                    // the next section
+          s = (envSection[x] + 1) & 0xFF;
+          if (s < 3) next = 'L8F39';
+          else if (env[envBase[x]] & 0x80) { envBase[x] = 0x80; ended = true; break; }  // $8F71
+          else next = 'L8F37';
+        }
+        if (next === 'L8F37') { s = 0; next = 'L8F39'; }
+        envSection[x] = s;                         // $8F39
+        envSteps[x] = env[4 + ((s + envBase[x]) & 0xFF)];   // $8F41: $8EAA + section + base
+        next = envSteps[x] === 0 ? 'L8F25' : 'L8F49';       // $8F47
+      }
+      if (ended) continue;
+      const i = (envSection[x] + envBase[x]) & 0xFF;        // $8F49
+      pitch[x] = (env[1 + i] + pitch[x]) & 0xFF;            // $8F51: $8EA7 + section + base
+      const y = pitch[x];
+      const lo = FLO[y];
+      w(SIDOFS[x] + 1, FHI[y]);                    // $8F66
+      w(SIDOFS[x] + 0, lo);                        // $8F6A
+    }
+  }
+
+  // ---------------------------------------------------------------- the random numbers, $31CA
+  function nextSeed() {
+    for (let i = 0; i < 8; i++) {
+      let c = ((seed[2] >> 3) ^ seed[4]) & 1;      // bit 3 of $0C7D EOR bit 0 of $0C7F
+      for (let k = 0; k < 5; k++) {                // ROL $0C7B ... ROL $0C7F
+        const o = seed[k] >> 7;
+        seed[k] = ((seed[k] << 1) | c) & 0xFF;
+        c = o;
+      }
+    }
+    return seed[4];
+  }
+
+  // ---------------------------------------------------------------- the music, $34DE
+  function processMusic() {                        // true when a note was played
+    for (;;) {
+      const x = musicPos;
+      if (x & 0x80) return false;                  // $34E1
+      musicPos = (musicPos + 1) & 0xFF;            // $34E3
+      const a = MUSIC[x];                          // $34E6
+      if (a === 0xFF) { musicPos = 0xFF; return false; }  // $3518 the end
+      if (a >= 0xC8) {                             // $34ED a wait for the notes after it
+        noteWait = ((a - 0xC8) << 2) & 0xFF;       // $34F1-$34F5
+        continue;                                  // $34F8
+      }
+      blk[0x1C] = a;                               // $34FB sound 3's pitch
+      timer = noteWait;                            // $3501
+      let v = (blk[0x18] + 1) & 0xFF;              // $3504 sound 3's voice, 0 -> 1 -> 2 -> 0
+      if (v >= 3) v = 0;
+      blk[0x18] = v;                               // $3510
+      makeSound(3);                                // $3515
+      return true;
+    }
+  }
+
+  // ---------------------------------------------------------------- process the sound, $352C
+  function processSound() {                        // true when a sound was made
+    if (timer !== 0) return false;                 // $352F
+    if (kind === 4) {                              // $3561 the scanner
+      timer = 50;
+      makeSound(4);
+      return true;
+    }
+    if (kind === 3) return processMusic();         // $355E
+    if (kind !== 6) return false;                  // $353E
+    const y = goPitch;                             // $3540 game over
+    if (y < 0x3C) return false;                    // $3543
+    blk[0x34] = y;                                 // $3547 sound 6's pitch
+    makeSound(6);                                  // $354C
+    timer = ((nextSeed() & 3) + 1) & 0xFF;         // $354F-$3557
+    goPitch = (goPitch - 1) & 0xFF;                // $355A
+    return true;
+  }
+
+  // ---------------------------------------------------------------- the interrupt's part
+  function interrupt() {
+    timer = (timer - 1) & 0xFF;                    // $9630 DEC
+    if (timer & 0x80) timer = (timer + 1) & 0xFF;  // $9633 BPL / INC
+    effectTick(3);                                 // $9638-$963A
+    noteTimer();                                   // $963D
+  }
+
+  // ---------------------------------------------------------------- the driver
+  function reset() {
+    sid.fill(0); blk.set(data.blocks);
+    freqLo = 0; byte5 = 0; soundVoice = 0; copyCount = 0; tickMask = 3;
+    for (const t of [duration, pitch, relLen, relLeft, envSteps, envSection, ctrlRel, env]) t.fill(0);
+    envBase.fill(0xFF);                            // as the image holds $8E96-$8E99
+    timer = 0; kind = 0; musicPos = 0x80; noteWait = 0; goPitch = 0;
+    seed.set(data.seed);
+    sound.fill(-1);
+    pending = []; first = true;
+    w(4, 0x08); w(11, 0x08); w(18, 0x08);         // $89A9-$89B1 test bits on
+    w(24, 0x0F);                                   // $89B6 volume 15
+    w(21, 0); w(22, 0); w(23, 0);                  // $89BB-$89C1 filter off
+  }
+
+  function startMusic(offset) {                    // $888F
+    musicPos = offset;
+    kind = 3;
+    blk[0x18] = 1;                                 // sound 3's voice: the first note is on voice 2
+  }
+
+  function init(tune) {
+    reset();
+    switch (tune) {
+      case 0: startMusic(0x00); break;             // hyperspace: LDA #$00 at $217F
+      case 1: startMusic(0x19); break;             // transfer: LDA #$19 at $1B82
+      case 2: startMusic(0x28); break;             // U-turn: LDA #$28 at $1B3C
+      case 3: startMusic(0x32); break;             // game over: LDA #$32 at $87F4
+      case 4: timer = 0x0A; startMusic(0x42); break;  // landscape won: $0CDF = 10 at $3620, LDA #$42 at $3625
+      case 5: case 6: case 7: case 8: case 10:
+        makeSound(tune - 5); break;                // sounds 0, 1, 2, 3, 5 through $3470
+      case 9: kind = 4; break;                     // the scanner: $0C73 = 4, as $195F sets it
+      case 11: kind = 6; goPitch = 0xE6; break;    // game over: $87C4-$87CB
+      case 12:                                     // refused action, $1BA9-$1BB5
+        blk[0x2C] = 0xAA; makeSound(5); blk[0x2C] = 0x90; break;
+      default: break;                              // no such tune: the driver stays idle
+    }
+  }
+
+  // Stop: the sound kind cleared as $360A-$360C does, and the three voices silenced as $351C
+  // does (OSBYTE $15 for voices 2, 1, 0).
+  function stop() {
+    kind = 0;
+    for (let x = 2; x >= 0; x--) silence(x);
+  }
+
+  function play() {
+    if (!first) interrupt();
+    first = false;
+    for (let n = 0; n < 16 && processSound(); n++) {}   // the main program's calls of $352C
+    self.writes = pending;
+    pending = [];
+  }
+
+  function voiceActive(x) {
+    const d = duration[x];
+    if (d === 0) return relLeft[x] !== 0;          // releasing
+    if (d & 0x80) return (sid[SIDOFS[x] + 4] & 1) !== 0;  // held while its gate is on
+    return true;
+  }
+  // A tune runs while the music or a repeating sound has more to play, or a voice still sounds.
+  function playing() {
+    const more = (kind === 3 && !(musicPos & 0x80)) || kind === 4 || (kind === 6 && goPitch >= 0x3C);
+    return more || voiceActive(0) || voiceActive(1) || voiceActive(2);
+  }
+
+  function voice(x) {
+    return {
+      sound: sound[x],                             // the sound that last started the voice, -1: none
+      pitch: pitch[x],                             // the driver's pitch, 0-255
+      timer: duration[x] & 0x80 ? -1 : duration[x],  // frames to the gate-off; -1: held or silenced
+      release: relLeft[x],                         // frames of release left
+      effect: envBase[x] & 0x80 ? -1 : envSection[x],  // the pitch effect's section, -1: none
+    };
+  }
+
+  // For the test: every game variable the port keeps, by its address in the game's memory.
+  function state() {
+    const m = { 0x0CDF: timer, 0x0C73: kind, 0x0CE7: musicPos, 0x0C70: noteWait, 0x0C74: goPitch,
+      0x8E80: freqLo, 0x8E82: byte5, 0x8E83: soundVoice, 0x8E84: copyCount, 0x8E85: tickMask };
+    seed.forEach((v, i) => { m[0x0C7B + i] = v; });
+    blk.forEach((v, i) => { m[0xAC00 + i] = v; });
+    [duration, pitch, relLen, relLeft, envBase, envSteps, envSection, ctrlRel].forEach((t, k) =>
+      t.forEach((v, i) => { m[0x8E86 + 4 * k + i] = v; }));
+    env.forEach((v, i) => { m[0x8EA6 + i] = v; });
+    return m;
+  }
+
+  reset();
+  pending = [];
+  const self = { init, stop, play, sid, playing, voice, writes: [], state };
+  return self;
+}
+window.SENTINEL_SOUND = {"image":"work/entry.vsf: RAM at file offset 209 + address","from":{"freqLo":"$9033-$9132: SID frequency, low byte, for pitch 0-255 (read at $8DF9, $8F5C)","freqHi":"$9133-$9232: SID frequency, high byte (read at $8DFF, $8F60)","release":"$8EC1-$8ED0: release time in frames by the low nibble of block byte 3 (read at $8E44)","sidOffset":"$8EBB-$8EBD: SID register offset of voice 0-2 (read at $8DC8, $8EDF, $8EFD, $8F63, $8F81)","effectOffset":"$8EBE-$8EC0: offset of voice 0-2's copy of a pitch-effect record in $8EA6-$8EBA (read at $8E5E, $8E72)","blocks":"$AC00-$AC37: the seven 8-byte sound blocks, sound n at $AC00 + 8n (read at $8DBA-$8E7A)","effects":"$AC40-$AC54: the three 7-byte pitch-effect records (copied at $8E62)","music":"$AB50-$ABAF: the music: notes, waits ($C8 + n) and ends ($FF) (read at $34E6)","seed":"$0C7B-$0C7F: the random-number register as the image holds it (stepped by $31CA for the game-over gaps)"},"freqLo":[52,83,114,145,177,209,242,19,53,87,122,158,193,230,11,48,86,124,163,203,243,28,69,111,154,197,241,29,74,120,167,214,6,54,103,153,204,255,51,104,158,212,11,67,124,182,240,44,104,165,227,34,98,162,228,39,106,175,244,59,131,203,21,96,172,249,71,150,230,56,139,223,52,138,226,59,149,240,77,171,11,108,206,50,152,254,103,208,60,168,23,135,249,108,225,88,208,74,198,68,195,69,200,78,213,94,233,118,5,151,42,192,87,241,141,44,205,112,21,189,103,20,195,117,42,225,155,87,22,216,157,101,47,253,205,161,119,81,46,14,241,216,194,175,160,148,140,136,135,138,145,155,169,188,210,236,11,45,84,127,175,227,27,88,153,223,42,122,207,40,135,235,84,194,53,174,44,176,58,201,94,249,154,65,238,162,91,27,226,175,131,94,64,41,25,16,14,20,33,54,83,119,164,216,21,91,168,254,93,197,54,176,51,191,85,244,158,81,14,213,167,131,106,92,89,96,116,146,188,242,52,130,220,67,183,55,196,95,7,189,128,81,49,31,28,39,66,108,165,239,72,177,43,181,80,253],"freqHi":[8,8,8,8,8,8,8,9,9,9,9,9,9,9,10,10,10,10,10,10,10,11,11,11,11,11,11,12,12,12,12,12,13,13,13,13,13,13,14,14,14,14,15,15,15,15,15,16,16,16,16,17,17,17,17,18,18,18,18,19,19,19,20,20,20,20,21,21,21,22,22,22,23,23,23,24,24,24,25,25,26,26,26,27,27,27,28,28,29,29,30,30,30,31,31,32,32,33,33,34,34,35,35,36,36,37,37,38,39,39,40,40,41,41,42,43,43,44,45,45,46,47,47,48,49,49,50,51,52,52,53,54,55,55,56,57,58,59,60,61,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,78,79,80,81,82,83,85,86,87,88,90,91,92,94,95,96,98,99,101,102,104,105,107,108,110,111,113,115,116,118,120,122,123,125,127,129,131,133,135,137,139,141,143,145,147,149,151,153,156,158,160,162,165,167,170,172,175,177,180,182,185,188,191,193,196,199,202,205,208,211,214,217,220,223,227,230,233,237,240,244,247,251,255,2,6,10,14,18,22,26,30,34,38,42,47,51,56,60,65,69],"release":[1,2,3,3,6,9,11,12,15,38,75,120,150,255,255,255],"sidOffset":[0,7,14],"effectOffset":[0,7,14],"blocks":[0,129,148,0,48,168,12,128,0,65,148,0,30,161,12,128,0,129,223,224,100,8,255,128,1,33,11,43,34,8,62,0,1,33,218,139,34,8,20,7,2,65,8,0,144,8,20,14,0,129,2,0,154,152,1,128],"effects":[2,1,255,0,1,1,8,1,6,250,0,1,1,0,130,1,255,0,2,1,7],"music":[200,8,36,206,36,200,20,48,206,48,200,28,56,206,56,200,0,28,206,28,200,8,36,36,255,200,8,36,206,36,200,20,48,206,48,200,16,44,206,44,200,0,28,206,28,200,8,36,36,255,204,8,36,64,68,215,84,201,104,84,68,64,36,212,8,255,201,8,36,212,36,201,0,28,205,28,201,28,56,206,56,201,20,48,207,48,201,16,28,209,28,201,8,36,36,255],"seed":[3,0,1,0,0]};
+</script>
+<script>
+(function () {
+  const root = document.getElementById('music');
+  if (!root) return;
+  if (!globalThis.C64Sid || typeof createDriver !== 'function') { root.textContent = 'The player needs the site’s shared sound script, ../../lib/sid.js: open this page from the built site.'; return; }
+    const S = globalThis.C64Sid, hex = S.hex;
+  const SOUNDS = ['an enemy turns', 'a meanie turns', 'create or absorb', 'a music note', 'the scanner', 'the ping', 'game-over noise'];
+  const NAMES = ['Hyperspace', 'Transfer', 'U-turn', 'Game over', 'Landscape won',
+    'Sound 0: an enemy turns', 'Sound 1: a meanie turns', 'Sound 2: create, absorb', 'Sound 3: one music note',
+    'Sound 4: the scanner', 'Sound 5: the ping', 'Sound 6: game-over noise', 'Refused action'];
+  S.mount(root, {
+    driver: createDriver, data: window.SENTINEL_SOUND, tunes: NAMES,
+    rows: [
+      { k: 'Sound', f: (v) => v.sound >= 0 ? v.sound + ', ' + SOUNDS[v.sound] + ', block ' + hex(0xAC00 + 8 * v.sound, 4) : 'none yet' },
+      { k: 'Pitch', f: (v) => v.sound >= 0 ? v.pitch + ', from ' + hex(0x9033 + v.pitch, 4) + ' and ' + hex(0x9133 + v.pitch, 4) : '-' },
+      { k: 'Note timer', f: (v) => v.timer >= 0 ? v.timer + ' frames to the release' : (v.sound >= 0 ? 'held, or done' : '-') },
+      { k: 'Release', f: (v) => v.release ? v.release + ' frames left' : '-' },
+      { k: 'Pitch effect', f: (v) => v.effect >= 0 ? 'section ' + v.effect : 'none' },
+    ],
+  });
+
+})();
+</script>

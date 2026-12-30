@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the How it works page's music and effects players against the game's own code. index.html's
+// Hold the Sound page's music and effects players against the game's own code. sound.html's
 // tt-music block (createDriver) runs the game's sound code on the site's 6502 over
 // TT_DRIVER_RANGES, for each button of the music player (TT_TUNES) and of the effects player
 // (TT_EFFECTS). Here the game's own path runs on the kit's simulator over the whole listing, with
@@ -18,7 +18,7 @@ const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js')), { CPU } = kit;
 const g = game(__dirname);
-const { createDriver, TT_TUNES, TT_EFFECTS, TT_DRIVER_RANGES } = g.run('index.html', 'tt-music', 'createDriver', 'TT_TUNES', 'TT_EFFECTS', 'TT_DRIVER_RANGES');
+const { createDriver, TT_TUNES, TT_EFFECTS, TT_DRIVER_RANGES } = g.run('sound.html', 'tt-music', 'createDriver', 'TT_TUNES', 'TT_EFFECTS', 'TT_DRIVER_RANGES');
 const vm = require('vm');
 const isolated = vm.runInNewContext('(' + createDriver + ')', {});
 const L = g.listing();
