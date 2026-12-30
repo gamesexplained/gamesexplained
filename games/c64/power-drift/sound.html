@@ -1,0 +1,192 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power Drift</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+h3{font-size:19px;margin:26px 0 8px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.pd-scroll{overflow-x:auto}
+@media (max-width:760px){:root{--gx:20px;--h1:34px;--pp:16px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1989 · Activision</p>
+  <h1>Power Drift</h1>
+  <p class="sub">The game has two tunes, one for racing and one for the high-score table. The cassette plays another one from the arcade machine while it loads.</p>
+</header>
+<main class="wrap">
+
+<section id="music">
+  <p class="fig">01 · Music</p>
+  <h2 class="t">Music: the race tune and the high-score tune</h2>
+  <p class="lede">The game holds two tunes. The race tune plays through every stage, and the other plays while a high score's name is entered.</p>
+  <div class="plate"><div id="pd-sid"></div>
+  <p class="cap">The game's own sound driver runs on the site's model of the 6502 processor, from the listing's bytes. A button starts a tune as the game does, with the tune's number in <code>sound_tune</code> and a call to <code>sound_reset</code>, then calls <code>sound_play</code> once a frame, as the race's interrupt does. The bass of the name-entry tune, on the second voice, stays between 46 and 220 Hz, and the race tune's goes down to 82 Hz: laptop and phone speakers barely play notes that low.</p></div>
+  <p>Numbers written with a $ are addresses in the computer's memory, in hexadecimal; each one links to the game's code on the Source code tab. The driver plays the SID sound chip's three voices. Each voice reads an order list, a list of patterns to play in turn (<code>tune_table</code>). A pattern is a run of notes, each a note number and a length, and of commands, each <code>$FE</code> and a number: change the instrument, slide the pitch, add vibrato, sweep the pulse width (which changes the tone's colour), or end the pattern (<code>command_table</code>). An instrument is a short list of waveforms, stepped once a frame (<code>wave_tables</code>). The chip's filter is never used.</p>
+  <p>The select screen is silent. Its interrupts never call the driver; only the race's interrupt (<code>$5253</code>) and the text screens' (<code>text_irq</code>) do.</p>
+</section>
+
+<section id="effects">
+  <p class="fig">02 · Sound effects</p>
+  <h2 class="t">Sound: four effects, two of them never heard</h2>
+  <p class="lede">The driver stores four sound effects and plays them on the third voice. The game starts only two.</p>
+  <div class="plate"><div id="pd-sfx"></div>
+  <p class="cap">The same driver as the music, from the listing's bytes. A button leaves the driver as the game does before the select screen, with the music off, and writes the effect's number to <code>sound_effect</code>, as the game does. The spin's effect repeats its last note until <code>kart_spin</code> ends it as the spin stops, so here it plays until it is stopped.</p></div>
+  <p>The game writes <code>$B805</code> in three places: 2 when the player's place changes (<code>update_place</code>) or a rival comes alongside (<code>rival_near</code>), and 3 when the kart spins (<code>kart_spin</code>). Effect 1 has no writer at all. Effect 4 is a steady tone with a sweeping pulse, which starts itself again whenever it ends; it sounds like an engine. Only starting effect 4 sets the flag at <code>$B808</code> that keeps it going, and only a routine that the game never calls clears it (<code>sound_engine_off</code>). So the game carries an engine sound it never plays.</p>
+</section>
+
+<section id="loading-tune">
+  <p class="fig">03 · The loading tune</p>
+  <h2 class="t">Music: the cassette plays an arcade tune the game never plays</h2>
+  <p class="lede">The 1989 cassette plays a tune while it loads, over its credits, its logo and its portrait of Jason (<a href="graphics.html#loading">Graphics</a>), for about five minutes, and then fades it out: the last minute and a half of the load is silent. The High Voltage SID Collection names it Poker Face, one of Hiroshi Kawaguchi's tunes for Sega's arcade game, arranged for the C64 by Dave Lowe. It is neither of the two tunes the game plays, and the disk loads without it.</p>
+  <div class="plate">
+    <div id="pd-load"></div>
+    <p class="cap">The cassette's own copy of the game's sound driver, with the tunes it carries, runs from the bytes the cassette leaves in memory: the tune's number, 1, is already in <code>sound_tune</code>, and the cassette calls <code>sound_reset</code> once and then <code>sound_play</code> once a frame.</p>
+  </div>
+  <p>The driver is the disk's, byte for byte but for its variables, from <code>$B800</code> to <code>$C4B9</code>. What differs is the music after it: the cassette's tunes from <code>tune_table</code> on are not the disk's. The tune comes round every 61 seconds.</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script>
+/* pd-music */
+// createDriver for C64Sid: runs the game's own sound driver, its code and tables taken from the
+// listing over PD_DRIVER_RANGES, on the kit's 6502 (C64Cpu, from ../../lib/cpu6502.js, which sid.js
+// passes to createDriver). A tune's button starts it as game_start and name_entry do: the music on
+// ($B806 = 0), the tune's number in $B804 and sound_reset ($B80A). An effect's button leaves the
+// driver as game_start does before the select screen, sound_reset and then the music off
+// ($B806 = 1), and writes the effect's number to $B805, as update_place and kart_spin do. Then
+// sound_play ($B800) once a frame, as the race's top-of-screen interrupt calls it. The driver
+// reads the raster line ($D012) and, in effect 1, CIA 1's port B ($DC01), and throws both values
+// away: the reads answer 0 and $FF. Its writes of 0 to $D419-$D41B, registers the chip only reads,
+// are left out. A tune never ends; an effect ends when none is playing or waiting ($C0BB and
+// $B805 both 0). Effect 3 repeats its last note until kart_spin ends it, and effect 4 starts itself
+// again for ever, so those two play until their button is pressed again.
+const PD_DRIVER_RANGES = [[0x00F4, 0x00FF], [0xB800, 0xCFFF]];
+const PD_TUNES = [{ name: 'The race', tune: 2 }, { name: 'The name entry', tune: 1 }];
+const PD_EFFECTS = [{ name: 'Effect 1, never played', sfx: 1 }, { name: 'A place changes, or a rival alongside (2)', sfx: 2 },
+  { name: 'A spin (3)', sfx: 3 }, { name: 'Effect 4, an engine, never played', sfx: 4 }];
+function createDriver(D, C64Cpu) {
+  const base = new Uint8Array(0x10000);
+  for (const [ad, bytes] of D.mem) base.set(bytes, ad);
+  const sid = new Uint8Array(25);
+  let m, cpu, c, writes = [], times = [], t0 = 0, over = false;
+  const io = {
+    read(ad) {
+      if (ad === 0xD012) return 0;
+      if (ad === 0xDC01) return 0xFF;
+      throw new Error('read $' + ad.toString(16));
+    },
+    write(ad, val) {
+      if (ad >= 0xD400 && ad < 0xD419) { sid[ad - 0xD400] = val; writes.push(ad - 0xD400, val); times.push(cpu.cycles - t0); return; }
+      if (ad >= 0xD419 && ad < 0xD41C) return;
+      throw new Error('write $' + ad.toString(16));
+    },
+  };
+  const run = (ad) => cpu.call(ad, {}, { maxSteps: 100000 });
+  return {
+    sid,
+    get writes() { return writes; }, get times() { return times; },
+    get mem() { return m; },
+    init(t) {
+      c = D.list[t];
+      m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x35, io });
+      sid.fill(0); over = false; writes = []; times = []; t0 = cpu ? cpu.cycles : 0;
+      if (c.tune) { m[0xB806] = 0; m[0xB804] = c.tune; run(0xB80A); }
+      else { run(0xB80A); m[0xB806] = 1; m[0xB805] = c.sfx; }
+    },
+    stop() { over = true; writes = []; times = []; t0 = cpu ? cpu.cycles : 0; },
+    play() {
+      writes = []; times = []; t0 = cpu ? cpu.cycles : 0;
+      if (over) return;
+      run(0xB800);
+      if (c.sfx && !m[0xC0BB] && !m[0xB805]) over = true;
+    },
+    playing() { return !over; },
+  };
+}
+// end of pd-music
+</script>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const missing = (el, what) => { el.insertAdjacentHTML('afterend', '<p class="cap">' + what + ' needs the site\'s shared scripts, which did not load.</p>'); };
+  // the frame
+  if (typeof C64 === 'undefined') { missing($('pd-frame'), 'This picture'); return; }
+
+  C64.load('listing.json').then((L) => {
+    const r = L.ram;
+    // the music and the effects
+    if (typeof C64Sid !== 'undefined' && typeof C64Cpu !== 'undefined') {
+      const mem = PD_DRIVER_RANGES.map(([a, b]) => [a, Array.from(r.subarray(a, b + 1))]);
+      C64Sid.mount($('pd-sid'), { driver: createDriver, data: { mem, list: PD_TUNES }, tunes: PD_TUNES.map((t) => t.name) });
+      C64Sid.mount($('pd-sfx'), { message: 'Choose an effect to start.', driver: createDriver, data: { mem, list: PD_EFFECTS }, tunes: PD_EFFECTS.map((t) => t.name), rows: [] });
+    } else { missing($('pd-sid'), 'The player'); missing($('pd-sfx'), 'The player'); }
+  }).catch((e) => {});
+})();
+</script>
+<script type="application/json" id="pd-loader-data">{"about":"The cassette's copy of the game's sound driver and its tunes, $B800-$C884, and the driver's zero-page variables at $F4-$FF, as the cassette leaves them in memory when it starts the tune: the tune's number, 1, is already at $B804","blocks":[[244,"y8NNraalzUKEexMg"],[47104,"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"]],"init":47114,"play":47104,"after":[[24,15]]}</script>
+<script>
+/* pd-loader-tune */
+// createLoaderTune for C64Sid: the cassette's copy of the sound driver on the kit's 6502 over the
+// cassette's bytes (D.blocks, the block pd-loader-data): the cassette calls sound_reset ($B80A) once,
+// with the tune's number already in $B804, sets the volume to 15 (D.after), and then calls
+// sound_play ($B800) once a frame from its interrupt. Only the SID's registers are I/O; the driver
+// reads them as 0, and the raster line it reads ($D012) as 0 too.
+function createLoaderTune(D, C64Cpu) {
+  const mem = new Uint8Array(0x10000), sid = new Uint8Array(25);
+  const image = D.blocks.map(([a, s]) => [a, Uint8Array.from(atob(s), (c) => c.charCodeAt(0))]);
+  let writes = [], times = [], t0 = 0, on = false;
+  const cpu = new C64Cpu.CPU(mem, { port: 0x35, io: {
+    read: (a) => (a >= 0xD400 && a <= 0xD41F ? 0 : mem[a]),
+    write: (a, v) => { if (a >= 0xD400 && a <= 0xD418) { sid[a - 0xD400] = v; writes.push(a - 0xD400, v); times.push(cpu.cycles - t0); } else mem[a] = v; },
+  } });
+  const set = (list) => { for (const [r, v] of list || []) { sid[r] = v; writes.push(r, v); times.push(cpu.cycles - t0); } };
+  return {
+    init() { mem.fill(0); for (const [a, b] of image) mem.set(b, a); sid.fill(0); writes = []; times = []; t0 = cpu.cycles;
+      set(D.before); cpu.call(D.init, {}, { maxSteps: 200000 }); set(D.after); on = true; },
+    stop() { on = false; },
+    play() { writes = []; times = []; t0 = cpu.cycles; if (on) cpu.call(D.play, {}, { maxSteps: 200000 }); },
+    sid, get writes() { return writes; }, get times() { return times; }, playing: () => on, mem,
+  };
+}
+// end of pd-loader-tune
+(() => {
+  const el = document.getElementById('pd-load');
+  if (typeof C64Sid === 'undefined' || typeof C64Cpu === 'undefined') { el.textContent = 'The player needs the site\'s shared scripts, which the built site serves.'; return; }
+  C64Sid.mount(el, { driver: createLoaderTune, data: JSON.parse(document.getElementById('pd-loader-data').textContent),
+    tunes: ['Poker Face, the loading tune'], filter: '6581', loops: [{ from: 7, period: 3072 }] });
+})();
+</script>

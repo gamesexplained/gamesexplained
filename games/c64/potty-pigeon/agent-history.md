@@ -115,3 +115,9 @@ What changed:
 Left: W10 (the title tune's pace changing with the loop) has no
 demonstration, because a 6 % change in pace is hard to hear between two
 buttons; the sentence states it.
+
+## 30 December 2026: the Sound tab
+
+The music section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.

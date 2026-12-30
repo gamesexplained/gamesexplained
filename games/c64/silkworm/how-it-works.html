@@ -135,13 +135,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>Up on its own is a jump. Up with the button held swings the gun towards the back, and down with the button swings it forwards again, through twelve positions, one every three frames (<code>turn_gun</code>). From front to back takes about two thirds of a second. A jeep player who wants to jump therefore has to stop firing first.</p>
   <p>The helicopter has no such trouble. The stick moves it in eight directions, and one press of fire sends a bullet forwards and drops a bomb.</p>
 </section>
-<section id="sound">
-  <p class="fig">09 · Sound</p>
-  <h2 class="t">Sound: every new effect takes the next voice, whatever is on it</h2>
-  <div class="plate"><div id="sw-sfx"></div><p class="cap">The game's own effect routines, one button to an event.</p></div>
-  <p>The sound chip has three voices, and <code>play_effect</code> hands them out in strict turn. It does not look for a silent one, so in a busy moment an explosion is cut off by the third effect after it. An effect is eight pitches played round and round, each for two frames, until its volume has died away.</p>
-  <p>There is no music in this version, and one effect is missing from the buttons above because <a href="discoveries.html#gunfire">it makes no sound</a>.</p>
-</section>
+
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/cpu6502.js"></script>
@@ -322,29 +316,6 @@ function chosen(ram, w, step, random) {
   return ram[0x7C4D + ((ram[0x7DAA + w] + random + (step >> 3)) & 0xFF)];
 }
 // end of sw-choose
-/* sw-effects */
-function createEffects(D, C64Cpu) {
-  // Silkworm's own effect routines, play_effect $4B78 and update_effects $4BCA, run on the kit's
-  // 6502 over their bytes and tables ($4AE7-$4BFB). An event plays the effects the game plays for it.
-  const mem = new Uint8Array(0x10000), sid = new Uint8Array(25);
-  let writes = [], on = false, n = 0, ev = null;
-  const cpu = new C64Cpu.CPU(mem, { port: 0x35, io: { read: (a) => mem[a],
-    write: (a, v) => { if (a >= 0xD400 && a <= 0xD418) { sid[a - 0xD400] = v; writes.push(a - 0xD400, v); } else mem[a] = v; } } });
-  const effect = (e) => cpu.call(0x4B78, { a: e, x: 0, y: 0 }, { maxSteps: 2000 });
-  return {
-    init(t) { mem.set(D.bytes, 0x4AE7); sid.fill(0); writes = []; ev = D.events[t]; n = 0; on = true; },
-    stop() { on = false; for (const r of [4, 11, 18]) { sid[r] = 0; writes.push(r, 0); } },
-    play() {
-      if (n) writes = [];
-      if (!on) return;
-      if (n === 0 || (ev.every && n % ev.every === 0 && n < ev.until)) for (const e of ev.effects) effect(e);
-      cpu.call(0x4BCA, {}, { maxSteps: 2000 });
-      if (++n > (ev.until || 0) + 75) this.stop();
-    },
-    playing: () => on, sid, get writes() { return writes; },
-  };
-}
-// end of sw-effects
 /* sw-ui */
 // The listing, fetched once for every widget of the page, and the frame a scene is shown in: a
 // canvas for the game's screen, buttons with data-go and a line of text.
@@ -382,12 +353,6 @@ function stage(id, o) {
   return api;
 }
 // end of sw-ui
-const EVENTS = [
-  ['An enemy is destroyed', { effects: [1, 3] }], ['A player is lost', { effects: [1, 3, 3, 3] }], ['A bomb bursts on the ground', { effects: [2] }],
-  ['A smart bomb', { effects: [4, 4] }], ['A token is taken', { effects: [5, 5] }], ['The head of the goose is hit', { effects: [0] }],
-  ['A guided missile is launched', { effects: [6] }], ['An aimed shot is fired', { effects: [7] }], ['A hopping gunner bounces', { effects: [9] }],
-  ['The bonus counts down', { effects: [8], every: 8, until: 100 }],
-];
 
 const $ = (i) => document.getElementById(i);
 const secs = (n) => (n / 50.12).toFixed(1) + ' s';
@@ -457,6 +422,5 @@ LISTING.then((L) => {
   build();
   const bar = (v, max) => '<span style="display:inline-block;height:10px;border-radius:3px;background:#1f5fa8;margin-right:8px;width:' + Math.round(v / max * 90) + 'px"></span>';
   $('sw-hard').insertAdjacentHTML('afterbegin', '<table class="sw-table"><tr><th>Wave</th><th>Objects allowed</th><th>Wait between attacks</th><th>Aimed shot</th></tr>' + [...Array(11).keys()].map((i) => '<tr><td>' + (i + 1) + '</td><td>' + bar(ram[0x7D81 + i], 18) + ram[0x7D81 + i] + '</td><td>' + bar(ram[0x7DB3 + i], 48) + (ram[0x7DB3 + i] / 50.12).toFixed(2) + ' s</td><td>' + bar(ram[0x1C06 + i], 7) + ram[0x1C06 + i] + ' pixels</td></tr>').join('') + '</table>');
-  C64Sid.mount($('sw-sfx'), { driver: createEffects, data: { bytes: ram.slice(0x4AE7, 0x4BFC), events: EVENTS.map((e) => e[1]) }, tunes: EVENTS.map((e) => e[0]), bounce: false, message: 'Choose an effect to start.' });
 }).catch(() => {});
 </script>

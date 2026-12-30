@@ -54,7 +54,7 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
       }
       await page.goto(`${base}/c64/rescue-on-fractalus/discoveries.html`, { waitUntil: 'load' });
       for (const id of ['#rf-rr-title', '#rf-rr-credits']) assert(await lit(id) > 1000, `${id} is drawn`);
-      for (const p of ['index.html', 'discoveries.html', 'how-it-works.html']) {
+      for (const p of ['index.html', 'discoveries.html', 'how-it-works.html', 'sound.html']) {
         await page.goto(`${base}/c64/rescue-on-fractalus/${p}`, { waitUntil: 'load' });
         for (const img of await page.locator('main img').all()) {
           await img.scrollIntoViewIfNeeded();

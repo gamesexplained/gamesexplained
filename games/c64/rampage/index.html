@@ -75,28 +75,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>The army fights back. Soldiers lean out of the holes the monsters make and shoot, a helicopter fires as it dives, and a fall costs energy at every step. Each monster's energy is shown by the word <code>DAMAGE</code> under its score, which turns red a letter at a time. A monster with no energy left shrinks back into a human and walks off the screen.</p>
 </section>
 
-<section id="music">
-  <p class="fig">02 · Music</p>
-  <h2 class="t">Music: one tune plays on every text screen</h2>
-  <p class="lede">There is no music during play. The tune belongs to the screens between levels.</p>
-  <div class="plate"><div id="rp-sid"></div>
-  <p class="cap">The page runs <b>the game's own music player</b> on a copy of the C64's processor, the 6502, and plays what the code writes through the site's model of the sound chip. The player and its tunes are at <code>$0200</code>-<code>$0575</code>: a number after a $ is an address in the game's memory, written in hexadecimal, and links to that place on the Source code tab. A test compares every write with the same calls made on the game's whole memory, frame by frame, for 7,500 frames of the first button and to the end of the second. The first tune repeats after 6,912 frames, about two minutes and eighteen seconds. It sets a low-pass filter, which the player models on a 6581 chip; real chips differ from each other in how the filter sounds.</p></div>
-  <p>The music player is a routine that the text screens run once a frame, 50 times a second (<code>music_irq</code>). The sound chip can play three notes at once, on three voices, and each voice reads its own list of bytes. A byte is a number from 0 to 255. Most of the list is pairs: a length, then a note. A length is a number from 1 to 12 that picks a duration from a table (<code>$0233</code>), and a note packs a pitch from 1 to 12 with an octave. Bytes of <code>$80</code> and over are commands that repeat a passage or write straight to the chip.</p>
-  <p>The game asks for three different tunes: the first for the game-over screen, the second for the list of things to eat, and the third for the newspaper. Every one of those requests gets the first tune, and the player's second button plays what is left of the second. <a href="discoveries.html#tune">Discoveries</a> has the reason.</p>
-</section>
-
-<section id="sound">
-  <p class="fig">03 · Sound</p>
-  <h2 class="t">Sound: every effect is a single burst of noise</h2>
-  <p class="lede">The game has five sound effects and starts three of them.</p>
-  <div class="plate"><div id="rp-sfx"></div>
-  <p class="cap">Each button calls the game's own <code>$822F</code> with the effect and the voice the game uses for it, on the site's 6502, and plays what it writes. The game writes to the chip once for each effect and never again, so the sound fades at the rate its envelope sets. The punch takes many seconds to fade, and in the game the next effect on the same voice cuts it off; a button here stops after three seconds. The same test as the music's compares every write with the game's code.</p></div>
-  <p>An effect is eight bytes in a table at <code>$82EC</code>: a pitch, a length, a waveform (noise or a tone), a filter setting, an envelope (how fast the sound rises and how fast it dies away), and a figure to slide the pitch by. Four of the five are noise and the last is a plain tone. Effect 3 makes no sound at all: it switches off all three of the filter's outputs, and the game sends every voice through the filter. Starting an effect writes the pitch, the waveform and the envelope to one voice of the chip and switches the filter on.</p>
-  <p>The length and the slide are never used. The routine that would count an effect down, slide its pitch and stop it exists at <code>$82AC</code>, but the game never calls it. <a href="discoveries.html#sfx">Discoveries</a> plays the effects with that routine running.</p>
-</section>
-
 <section id="frame">
-  <p class="fig">04 · One frame</p>
+  <p class="fig">02 · One frame</p>
   <h2 class="t">One frame, rebuilt from memory</h2>
   <p class="lede">The page draws this picture from a recording of the video chip's registers and the memory they point at.</p>
   <div class="plate">
@@ -112,7 +92,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="monster">
-  <p class="fig">05 · The monsters</p>
+  <p class="fig">03 · The monsters</p>
   <h2 class="t">A monster is 36 tiles copied into six sprites</h2>
   <p class="lede">The monsters are too big to store as sprites, so the game stores them as tiles and builds the sprites while it runs.</p>
   <div class="plate">
@@ -133,7 +113,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="building">
-  <p class="fig">06 · The buildings</p>
+  <p class="fig">04 · The buildings</p>
   <h2 class="t">A building is a grid of blocks, and a punch rewrites one block</h2>
   <p class="lede">Click a wall or a window to punch it, as a monster hanging on the building would.</p>
   <div class="plate">
@@ -153,7 +133,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="levels">
-  <p class="fig">07 · The levels</p>
+  <p class="fig">05 · The levels</p>
   <h2 class="t">A level is a list of buildings and the columns they stand in</h2>
   <p class="lede">The game has 20 levels, and each is described by a handful of bytes.</p>
   <div class="plate"><table class="rp-tab" id="rp-level-tab"></table>
@@ -163,7 +143,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="energy">
-  <p class="fig">08 · Energy</p>
+  <p class="fig">06 · Energy</p>
   <h2 class="t">The word DAMAGE is the energy bar</h2>
   <p class="lede">Each monster starts with 56 units of energy. Slide a monster's energy down and watch its word.</p>
   <div class="plate">
@@ -182,7 +162,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="helicopters">
-  <p class="fig">09 · Helicopters</p>
+  <p class="fig">07 · Helicopters</p>
   <h2 class="t">The helicopters fly eight fixed routes</h2>
   <p class="lede">Each helicopter among the buildings follows a script: a kind of move and a number of frames, over and over.</p>
   <div class="plate">
@@ -196,7 +176,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="vehicles">
-  <p class="fig">10 · The street</p>
+  <p class="fig">08 · The street</p>
   <h2 class="t">The street vehicle is drawn from a list of sixteen</h2>
   <p class="lede">When the street is empty the game picks the next vehicle at random.</p>
   <div class="plate"><table class="rp-tab" id="rp-veh"></table>
@@ -206,7 +186,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="computer">
-  <p class="fig">11 · The computer's monsters</p>
+  <p class="fig">09 · The computer's monsters</p>
   <h2 class="t">A monster without a player presses buttons at random</h2>
   <p class="lede">The computer steers its monsters by pressing the same five controls a player has.</p>
   <div class="plate">
@@ -223,89 +203,6 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c64.js"></script>
 <script src="../../lib/cpu6502.js"></script>
-<script src="../../lib/sid.js"></script>
-<script>
-/* rp-music */
-// createDriver for C64Sid: runs the game's own sound code, taken from the listing over
-// RP_DRIVER_RANGES (the driver, its tunes and the scenery rows after them; the effects; start_tune),
-// on the kit's 6502 (C64Cpu, from ../../lib/cpu6502.js, which sid.js passes to
-// createDriver).
-// A tune's button runs start_tune ($AD0B) as the text screens call it, then music_play ($0200) once
-// a frame, as music_irq does. start_tune's first instruction, LDX #$00, throws the caller's tune
-// number away; a button with skip enters one instruction later, at $AD0D, with the tune in X, which
-// is the call the screens meant to make. With solo, the two voices whose data was lost are given an
-// empty voice (their pointers put on the 0 that ends tune 0's first voice, $071C), so that only the
-// voice still in the game is heard. Tune 0 repeats for ever. The remaining voice of tune 1 has no
-// end: its data stops at $0AFF, where the scenery was loaded over the rest, so its button ends when
-// the voice's pointer ($F7) gets there, before the driver plays the scenery as notes.
-// An effect's button calls start_sound ($822F) with the effect in A and the voice in X, as the
-// game's callers do, and then nothing, as in the game: the effect is one burst, and its button
-// ends after 150 frames. With sweep, update_sound ($82AC), which nothing in the game calls, runs
-// once a frame from the frame after the effect starts, and the button ends 50 frames after it has
-// gated the voice off (sfx_time back to 0). The three sfx_time counters ($8211) are cleared first: the file holds the values the last
-// effects left there, which a game that called update_sound would have counted down.
-const RP_DRIVER_RANGES = [[0x0200, 0x12FF], [0x8210, 0x8313], [0xAD0B, 0xAD32]];
-const RP_TUNES = [
-  { name: 'The tune of the text screens', tune: 0 },
-  { name: 'The second tune, never played: the one voice that is left', tune: 1, skip: true, solo: true },
-];
-// discoveries.html's player: tune 1's remaining voice alone, and tune 1 as start_tune would start
-// it with the caller's X kept, its second and third voices reading the scenery rows at $0B00.
-const RP_LOST = [
-  { name: 'The second tune: the one voice that is left', tune: 1, skip: true, solo: true },
-  { name: 'The second tune with all three voices, two of them reading the scenery', tune: 1, skip: true },
-];
-const RP_EFFECTS = [
-  { name: 'A punch breaks a wall (0)', sfx: 0, voice: 0 },
-  { name: 'A helicopter fires; a building falls (1)', sfx: 1, voice: 2 },
-  { name: 'A bullet hits a monster; a building falls (2)', sfx: 2, voice: 1 },
-  { name: 'Effect 3, never started (silent)', sfx: 3, voice: 0 },
-  { name: 'Effect 4, never started', sfx: 4, voice: 0 },
-];
-const RP_EFFECTS_SWEPT = RP_EFFECTS.map((e) => ({ name: e.name, sfx: e.sfx, voice: e.voice, sweep: true }));
-function createDriver(D, C64Cpu) {
-  const base = new Uint8Array(0x10000);
-  for (const [ad, bytes] of D.mem) base.set(bytes, ad);
-  const sid = new Uint8Array(25);
-  let m, cpu, c, writes = [], times = [], t0 = 0, over = false, left = 0, first = false;
-  const io = {
-    read(ad) { throw new Error('read $' + ad.toString(16)); },
-    write(ad, val) {
-      if (ad >= 0xD400 && ad < 0xD419) { sid[ad - 0xD400] = val; writes.push(ad - 0xD400, val); times.push(cpu.cycles - t0); return; }
-      if (ad >= 0xD419 && ad < 0xD41D) return;
-      throw new Error('write $' + ad.toString(16));
-    },
-  };
-  const run = (ad, regs) => cpu.call(ad, regs || {}, { maxSteps: 200000 });
-  return {
-    sid,
-    get writes() { return writes; }, get times() { return times; },
-    get mem() { return m; },
-    init(t) {
-      c = D.list[t];
-      m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x35, io });
-      sid.fill(0); over = false; writes = []; times = []; t0 = cpu ? cpu.cycles : 0;
-      if (c.sfx === undefined) {
-        run(c.skip ? 0xAD0D : 0xAD0B, { x: c.tune });
-        if (c.solo) for (const x of [2, 4]) { m[0xF7 + x] = m[0x0227 + x] = 0x1B; m[0xF8 + x] = m[0x0228 + x] = 0x07; }
-      } else { if (c.sweep) m[0x8211] = m[0x8212] = m[0x8213] = 0; run(0x822F, { a: c.sfx, x: c.voice }); left = 150; first = true; }
-    },
-    stop() { over = true; writes = []; times = []; t0 = cpu ? cpu.cycles : 0; },
-    play() {
-      writes = []; times = []; t0 = cpu ? cpu.cycles : 0;
-      if (over) return;
-      if (c.sfx === undefined) { run(0x0200); if (c.solo && (m[0xF7] | m[0xF8] << 8) >= 0x0AFF) over = true; }
-      else {
-        if (c.sweep && first) { first = false; return; }
-        if (c.sweep) { const was = m[0x8211 + c.voice]; run(0x82AC); if (was && !m[0x8211 + c.voice]) left = 50; if (was) return; }
-        if (!--left) over = true;
-      }
-    },
-    playing() { return !over; },
-  };
-}
-// end of rp-music
-</script>
 <script>
 /* rp-city */
 // The city and the text screens, drawn by the game's own code on the kit's 6502 (Cpu, C64Cpu on a
@@ -618,16 +515,9 @@ function rpPath(ram, n) {
     draw();
   })();
 
-  if (!HAS) { ['rp-sid', 'rp-sfx', 'rp-mon-tiles', 'rp-city', 'rp-energy', 'rp-path'].forEach((id) => $(id) && missing($(id))); return; }
+  if (!HAS) { ['rp-mon-tiles', 'rp-city', 'rp-energy', 'rp-path'].forEach((id) => $(id) && missing($(id))); return; }
   C64.load('listing.json').then((L) => {
     const r = L.ram;
-
-    // 02, 03: the music and the effects
-    if (typeof C64Sid !== 'undefined' && CPU) {
-      const mem = RP_DRIVER_RANGES.map(([a, b]) => [a, Array.from(r.subarray(a, b + 1))]);
-      C64Sid.mount($('rp-sid'), { driver: createDriver, data: { mem, list: RP_TUNES }, tunes: RP_TUNES.map((t) => t.name), filter: '6581' });
-      C64Sid.mount($('rp-sfx'), { message: 'Choose an effect to start.', driver: createDriver, data: { mem, list: RP_EFFECTS }, tunes: RP_EFFECTS.map((t) => t.name), filter: '6581', rows: [], noise: true, bounce: false });
-    } else { missing($('rp-sid'), 'The player'); missing($('rp-sfx'), 'The player'); }
 
     // 10: the vehicles (data alone)
     (function () {

@@ -373,13 +373,16 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### how-it-works.html
 
-- The page runs the game's own sound driver, `sound_frame` (`$0500`-`$0767`, with the effects at `$C610` and the instruments at `$EAA0`), on the kit's 6502 once a frame, as the deck's raster interrupt calls it, and plays what it writes through the site's model of the SID.
-- Every register write of every button matches the driver run in the kit's simulator for 3,000 frames.
 - Drawn by the page from one frame of play recorded in VICE: every write to the video chip with the line and cycle it landed on, and the memory the drawing reads, rebuilt with the site's renderer.
 - 0 of the 104,448 pixels differ from VICE's own picture of the same frame.
 - The map matches `build_deck` run in the kit's simulator for all 16 decks.
 - It gives the same table and the same count as the game's routine run in the kit's simulator on 645 ships, each fed the same random numbers, and on ships where every random number is 0, 3, 12, 15 or 255.
 - Seconds assume 16.5 passes a second, the pace of play recorded in VICE; a busy deck runs slower.
+
+### sound.html
+
+- The page runs the game's own sound driver, `sound_frame` (`$0500`-`$0767`, with the effects at `$C610` and the instruments at `$EAA0`), on the kit's 6502 once a frame, as the deck's raster interrupt calls it, and plays what it writes through the site's model of the SID.
+- Every register write of every button matches the driver run in the kit's simulator for 3,000 frames.
 
 ### levels.html
 

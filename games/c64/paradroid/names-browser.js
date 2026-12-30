@@ -13,7 +13,7 @@ async function check(browser, base) {
   watchErrors(page, base, errors);
   const url = f => `${base}/c64/paradroid/${f}`;
   let links = 0;
-  for (const tab of ['index', 'how-it-works', 'discoveries', 'levels', 'graphics']) {
+  for (const tab of ['index', 'how-it-works', 'discoveries', 'levels', 'graphics', 'sound']) {
     await page.goto(url(tab + '.html'));
     const bad = await page.evaluate(async () => {
       const L = await (await fetch('listing.json')).json(), at = new Map();

@@ -389,3 +389,9 @@ and its unused monster files.
 ## 19 December 2026: the Overview
 
 The first page became `how-it-works.html`, and a new `index.html` (Overview) gathers the makers, the making, the reviews and the CRPG Addict's replay from the sources listed in `facts.md`, "Overview sources". The reviews' complaints were checked against GEN's tables, the icon editor and AREA before they went into the Overview's table.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.
