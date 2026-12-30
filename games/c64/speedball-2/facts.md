@@ -218,7 +218,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 - Every frame here is made from the listing's bytes by the game's own code, run on the kit's 6502 in this page: `match_setup` (`$2657`) from its first unpack to its last mirror image, and the second unpack after the run-out (`$29B6`-`$29DE`).
 
-### how-it-works.html
+### sound.html
 
 - `test_music.js` runs the same player over the intro's whole listing, as the intro calls it, and checks that every frame's writes are the same, for 6,000 frames of each button.
 - One frame of a match, drawn by the site's model of the video chip from the game's memory as the frame began and every register write made during it, recorded in VICE.

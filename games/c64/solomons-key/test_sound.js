@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Holds the sound players on How it works to the game's own driver in listing.json.
+// Holds the sound players on the Sound tab to the game's own driver in listing.json.
 // - The bytes the page embeds are the listing's, $C000-$CE32.
 // - Every register write of every tune and effect, frame by frame and with its cycle, against
 //   music_init $C000 or sfx_start $CA78 and then music_tick $C135 called on the kit's 6502. The
@@ -14,9 +14,9 @@ const ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const C64Cpu = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
 const g = game(__dirname), ram = g.listing().ram;
-const { createDriver: named } = g.run('how-it-works.html', 'sk-sound', 'createDriver');
+const { createDriver: named } = g.run('sound.html', 'sk-sound', 'createDriver');
 const createDriver = vm.runInNewContext('(' + named + ')', {});
-const P = g.run('how-it-works.html', 'sk-tunes', 'SK_TUNES', 'SK_LOOPS', 'SK_SFX', 'SK_DRIVER');
+const P = g.run('sound.html', 'sk-tunes', 'SK_TUNES', 'SK_LOOPS', 'SK_SFX', 'SK_DRIVER');
 const bytes = Uint8Array.from(Buffer.from(P.SK_DRIVER, 'base64'));
 assert.deepStrictEqual([...bytes], [...ram.slice(0xC000, 0xCE33)], 'the embedded driver is the listing\'s');
 

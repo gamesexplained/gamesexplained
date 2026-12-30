@@ -1,0 +1,225 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Armageddon Man</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.am-list{margin:8px 0 0;padding:0;list-style:none;font-size:14px;columns:2;column-gap:20px}
+.am-list li{padding:2px 0;break-inside:avoid}
+.am-sw{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:6px;border:1px solid rgba(0,0,0,.25)}
+@media (max-width:720px){:root{--gx:16px;--h1:34px;--pp:16px}.am-pics,.am-pics.am-two,.am-split{grid-template-columns:1fr}.am-list{columns:1}.am-ticks{grid-template-columns:6.5em repeat(8,minmax(0,1fr));font-size:12px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1987 · Martech</p>
+  <h1>The Armageddon Man</h1>
+  <p class="sub">One tune plays through the whole of The Armageddon Man. Three more tunes and seventeen sound effects are stored beside it, and only this page plays them.</p>
+</header>
+<main class="wrap">
+
+<section id="music">
+  <p class="fig">01 · The music</p>
+  <h2 class="t">Music: one tune for the whole year</h2>
+  <p class="lede">The tune starts on the options panel and plays without a break for as long as the game runs. Three more tunes and seventeen sound effects sit beside it, and the game never starts them.</p>
+  <div class="plate">
+    <div id="am-music"></div>
+    <p class="cap">The page runs the game's own sound code, <code>$4000</code>-<code>$4DEB</code> from the listing, on the site's model of the C64's processor, the 6502, and through its model of the sound chip, the SID: <code>mus_start_tune</code> once with the tune's number, as <code>options_panel</code> does for tune 0, then <code>sound_irq</code> once a frame, as the game's raster interrupt does: a routine the video chip sets off when it reaches a chosen line of the screen. Tunes 1, 2 and 3 are never played in the game.</p>
+  </div>
+  <p>The driver plays three voices from patterns of notes and commands: arpeggio tables, vibrato, slides, a glide from note to note and drums made of a burst of noise on every other frame. Each tune has a speed, the number of calls between steps of its patterns (<code>tune_table</code>). The raster interrupt calls the driver once a frame, but <code>sound_irq</code> skips one call in ten, so the music gets 45 calls a second rather than 50.</p>
+  <p>Tune 0, at speed 6, is the music the manual credits to Millers. Tunes 1 and 2, at speed 8, and tune 3, at speed 5, are jingles a few seconds long. The game never starts them, and the sound effects are just as silent (<a href="#sound">below</a>).</p>
+</section>
+
+<section id="sound">
+  <p class="fig">02 · The sound effects</p>
+  <h2 class="t">Sound: seventeen effects the game never plays</h2>
+  <p class="lede">A player for two-voice sound effects and an alarm sits in the sound code, ready to call, and the game never calls it.</p>
+  <div class="plate">
+    <div id="am-sfx"></div>
+    <p class="cap">The game's own sound code from the listing on the site's 6502: <code>sfx_start</code> with the effect's number, or <code>alarm_start</code> with a period, then <code>sound_irq</code> once a frame. The game never calls either, so these are the calls their code expects, made by the page; the alarm's period is the page's choice.</p>
+  </div>
+  <p>Each effect is a record of twenty bytes, from <code>sfx_0</code> on, found through <code>sfx_table</code>: a frequency, an envelope (how the volume rises and dies away), a waveform and a pulse width for voices 1 and 3, a step that sweeps each frequency up or down, how many steps the effect lasts, and how often and how many times it goes back to its starting pitches. While an effect plays, the music gives up voices 1 and 3 and keeps voice 2. The alarm takes voice 2 instead: a steady tone with the period 7, noise with the period 0, and a tone broken by bursts of noise with any period between.</p>
+  <p>The game never calls <code>sfx_start</code> or <code>alarm_start</code>, and their addresses are not in any table. The effects, the alarm and their records fill <code>$4A48</code> to <code>$4DB0</code>, 873 bytes, and what the game would have played them for is not known.</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script>
+'use strict';
+/* am-frame */
+// The main screen as the game builds it, from the listing's bytes. The bitmap at $E000 is the
+// picture as it loads. hardware_init ($62CD) fills all 1,000 colour cells at $DC00 with the byte
+// its `ldx` at $62DD loads ($1E, white on blue), and cold_start paints the map's cells with
+// fill_cells ($717E), whose five inline bytes at $7C5C are a column, a row, a width, a height and
+// a colour, counted from screen column 4 and row 1, where the game's 32 by 24 cell area starts
+// (screen_rows, $4FD3). sprites_init ($637C) points the eight sprites at shapes $68 to $6F
+// ($DFF8, in bank 3: $DA00 up), and cursor_shape1 ($5F14) builds the arrow with make_sprite
+// ($521B): the 16 one-byte rows of shape 0 of sprite_sources ($52A4) into sprite 0, and of shape 1
+// into sprite 1, three bytes a row. The video chip's registers and the bank are those of a frame
+// of the main screen recorded in VICE: sprite 0 white over sprite 1 black, with the cursor at x
+// 216, y 62.
+const AM_VIC = [216, 62, 216, 62, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 59, 0, 0, 0, 3, 200, 0, 125, 112, 241, 0, 0, 0, 83, 3,
+  251, 240, 241, 242, 243, 244, 240, 241, 240, 243, 244, 245, 246, 247, 252];
+const AM_CIA2 = [196, 63];
+function amScreen(ram) {
+  const m = ram.slice();
+  m.fill(ram[0x62DE], 0xDC00, 0xDC00 + 1000);
+  const col = ram[0x7C5C], row = ram[0x7C5D], w = ram[0x7C5E], h = ram[0x7C5F], c = ram[0x7C60];
+  for (let y = 0; y < h; y++) {
+    const at = 0xDC00 + (row + 1 + y) * 40 + col + 4;
+    m.fill(c, at, at + w);
+  }
+  for (let n = 0; n < 8; n++) m[0xDFF8 + n] = 0x68 + n;
+  for (let s = 0; s < 2; s++) {
+    const src = ram[0x52A4 + 2 * s] | ram[0x52A5 + 2 * s] << 8, at = 0xDA00 + 64 * s;
+    m.fill(0, at, at + 64);
+    for (let r = 0; r < 16; r++) m[at + 3 * r] = ram[src + r];
+  }
+  return { lines: 312, cycles: 63, vic: AM_VIC.slice(), cia2: AM_CIA2.slice(), writes: [], mem: m, colourMem: new Uint8Array(1024) };
+}
+// end of am-frame
+
+/* am-sound */
+// createDriver for C64Sid: runs the game's own sound code, $4000-$4DEB from the listing, on the
+// kit's 6502 (C64Cpu, which sid.js passes in). play() is one call of sound_irq ($413A), as the
+// raster interrupt makes it once a frame: it skips every tenth call (sound_skip, $412D), and
+// otherwise runs the music (mus_play, $4159) and then the effects or the alarm (sfx_play, $4CC2).
+// init(t) starts from the driver's bytes as loaded and makes one call with A set: for a tune,
+// mus_start_tune ($4000) with its number, as options_panel ($7D0B) does for tune 0, the only one
+// the game starts; for an effect, sfx_start ($4A8E) with its number; for the alarm, alarm_start
+// ($4A48) with a period. Nothing in the game calls the last two. stop() is sound_off ($4DB1), as
+// the driver's own stop command calls it. The driver reads none of the chip's registers.
+const AM_TUNES = [
+  { name: 'Tune 0 · the game', at: 0x4000, a: 0, on: 0x412E },
+  { name: 'Tune 1 · never played', at: 0x4000, a: 1, on: 0x412E },
+  { name: 'Tune 2 · never played', at: 0x4000, a: 2, on: 0x412E },
+  { name: 'Tune 3 · never played', at: 0x4000, a: 3, on: 0x412E },
+];
+const AM_EFFECTS = [
+  ...Array.from({ length: 17 }, (_, n) => ({ name: 'Effect ' + n, at: 0x4A8E, a: n, on: 0x4132 })),
+  { name: 'Alarm · period 0', at: 0x4A48, a: 0, on: 0x4133 },
+  { name: 'Alarm · period 3', at: 0x4A48, a: 3, on: 0x4133 },
+  { name: 'Alarm · period 7', at: 0x4A48, a: 7, on: 0x4133 },
+];
+function createDriver(D, C64Cpu) {
+  const base = new Uint8Array(0x10000);
+  base.set(D.bytes, 0x4000);
+  const sid = new Uint8Array(25);
+  let m, cpu, s, writes = [];
+  const io = {                                                  // the chips at $D000-$DFFF
+    read() { return 0; },
+    write(ad, val) { if (ad >= 0xD400 && ad < 0xD419) { sid[ad - 0xD400] = val; writes.push(ad - 0xD400, val); } },
+  };
+  const call = (at, a) => cpu.call(at, { a, x: 0, y: 0, n: 0, v: 0, d: 0, z: 0, c: 0 }, { maxSteps: 100000 });
+  return {
+    sid,
+    get writes() { return writes; },
+    init(t) {
+      s = D.sounds[t];
+      m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x35, io });
+      sid.fill(0); writes = [];
+      call(s.at, s.a);
+    },
+    stop() { writes = []; call(0x4DB1, 0); },
+    play() { writes = []; call(0x413A, 0); },
+    playing() { return m[s.on] !== 0; },
+    voice(x) { return s.at === 0x4000 ? { at: m[0x40C4 + 35 * x] | m[0x40C5 + 35 * x] << 8, note: m[0x40D4 + 35 * x] } : {}; },
+  };
+}
+// end of am-sound
+
+// ---- the page
+const $ = (id) => document.getElementById(id);
+const hex = (v, n = 4) => '$' + v.toString(16).toUpperCase().padStart(n, '0');
+const NAMES = ['Canada', 'U.S.A', 'Central American Alliance', 'European Unite', 'Libya', 'Argentina', 'Black African Republic',
+  'South Africa', 'Israel', 'Islamic Alliance', 'Pakistan', 'India', 'Australia', 'China', 'Japan', 'Eastern Block'];
+function missing(el, what) {
+  const p = document.createElement('p');
+  p.className = 'cap';
+  p.textContent = 'This needs ' + what + ', which loads only in the built site.';
+  el.appendChild(p);
+}
+
+function frameWidget(ram) {
+  const F = amScreen(ram);
+  return F;
+}
+
+// 05 the events ladder
+function eventsWidget(ram) {
+}
+
+// 07 the satellite's cover
+function coverWidget(ram, F) {
+  const full = document.createElement('canvas'), bare = Object.assign({}, F, { vic: F.vic.slice() });
+  bare.vic[0x15] = 0;                           // the map without the arrow
+  C64.drawFrame(full, bare, 1);
+}
+
+// 08 the radio's filters
+function radioWidget(ram) {
+}
+
+// 09 and 10: the countries' start, the communique's words
+function tablesWidget(ram) {
+  let h = '<tr><th>Country</th><th class="am-n">Resources</th><th class="am-n">Tech</th><th class="am-n">MX1</th><th class="am-n">MX2</th><th class="am-n">MX3</th><th class="am-n">Hits to destroy</th></tr>';
+  for (let n = 0; n < 16; n++) {
+    const r = ram.slice(0xA9AD + 6 * n, 0xA9AD + 6 * n + 6);
+    h += '<tr><td>' + NAMES[n] + '</td><td class="am-n">' + r[0] * 10 + '%</td><td class="am-n">' + r[1] * 10 + '%</td><td class="am-n">' + r[2] + '</td><td class="am-n">' + r[3] + '</td><td class="am-n">' + r[4] + '</td><td class="am-n">' + r[5] + '</td></tr>';
+  }
+}
+
+// 03 and 12: the players
+function soundWidgets(ram) {
+  const bytes = ram.slice(0x4000, 0x4DEC);
+  const rows = [{ k: 'Pattern', f: (v) => v.at ? hex(v.at) : '-' }, { k: 'Note', f: (v) => v.note === undefined ? '-' : C64Sid.noteName(v.note + 12) }];
+  C64Sid.mount($('am-music'), { driver: createDriver, data: { bytes, sounds: AM_TUNES }, tunes: AM_TUNES.map((t) => t.name), rows });
+  C64Sid.mount($('am-sfx'), { message: 'Choose an effect to start.', driver: createDriver, data: { bytes, sounds: AM_EFFECTS }, tunes: AM_EFFECTS.map((t) => t.name), bounce: false });
+}
+
+if (typeof C64 === 'undefined') {
+  for (const id of ['am-music', 'am-sfx']) missing($(id).parentNode, "the site's C64 library");
+} else {
+  C64.load('listing.json').then((L) => {
+    const F = frameWidget(L.ram);
+    eventsWidget(L.ram);
+    coverWidget(L.ram, F);
+    radioWidget(L.ram);
+    tablesWidget(L.ram);
+    if (typeof C64Sid === 'undefined' || typeof C64Cpu === 'undefined') { missing($('am-music'), "the site's sound chip and 6502"); missing($('am-sfx'), "the site's sound chip and 6502"); }
+    else soundWidgets(L.ram);
+  });
+}
+</script>

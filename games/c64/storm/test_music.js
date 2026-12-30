@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the page's two sound players against the game's code. index.html's storm-music block
+// Hold the page's two sound players against the game's code. sound.html's storm-music block
 // (createDriver) runs the title tune's driver, and its storm-sfx block (createSfxDriver) the sound
 // effects, each on the kit's 6502 (handed in as sid.js hands it) over the bytes the page gives it.
 // The same calls on the kit's simulator over the listing's bytes must write the same values to the
@@ -12,7 +12,7 @@
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js')), { CPU } = kit;
-const g = game(__dirname), page = process.argv[2] ? path.resolve(process.argv[2]) : 'index.html';
+const g = game(__dirname), page = process.argv[2] ? path.resolve(process.argv[2]) : 'sound.html';
 const { createDriver } = g.run(page, 'storm-music', 'createDriver');
 const { createSfxDriver } = g.run(page, 'storm-sfx', 'createSfxDriver');
 const L = g.listing();

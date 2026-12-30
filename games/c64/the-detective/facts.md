@@ -503,12 +503,15 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### index.html
 
-- Every write to the sound chip, frame by frame, matches the game's code run on the kit's 6502 (`test_music.js`).
 - Each instruction's length and handler were checked against the game's own fetch code (`$A460`) run on the kit's 6502 (`test_scripts.js`).
 - Each of these outcomes was played in the emulator through the game's own menus, with the stick: the accusation refused without the evidence; and, with the evidence put in the envelopes by hand, the blanks clicking, Dingle escaping when Snide waits, the arrest when Snide uses the gun from his inventory, and the game ending when Dingle has the real bullets.
 - The whole game was also won in the emulator from the game's first instruction, with nothing but stick and keyboard input. A script steered Snide and the menu pointer by reading the game's own memory, and logged every input it gave.
 - The stepper runs a port of the game's own pointer code once every fiftieth of a second, as the game does on a European machine, and a test holds it against the game's code over 120,000 frames of random stick movements (`test_pointer.js`).
 - The port runs the game's three routines in the order the interrupt runs them, at 50 frames a second, and a test holds it against the game's own code for 5,200 frames, all ten characters (`test_title.js`).
+
+### sound.html
+
+- Every write to the sound chip, frame by frame, matches the game's code run on the kit's 6502 (`test_music.js`).
 
 ### levels.html
 

@@ -71,16 +71,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>To win, Snide must put ten pieces of evidence into the evidence envelopes and accuse the right person before the clock reaches 11:03.</p>
 </section>
 
-<section id="music">
-  <p class="fig">02 · Music</p>
-  <h2 class="t">Music: the game's two tunes</h2>
-  <div class="plate"><div id="td-sid"><p class="td-note"><span class="load-late">This part of the page has not loaded. Reload the page to try again.</span></p></div>
-  <p class="cap">The game's own music player (<code>$945E</code>-<code>$984B</code>), run on the site's 6502 with its tunes from the listing, through a model of the C64's sound chip with a 6581's filter. <b>The title tune</b> starts at <code>$9461</code> as the game starts and plays as long as the title shows. <b>The second tune</b> starts at <code>$945E</code> when Snide first walks into a room where someone has died, and the game stops it once its first voice has read 15 bytes.</p></div>
-  <p>The player is a small sequencer. Each voice reads a list of bytes: a byte below <code>$F0</code> is a note, its low four bits one of twelve frequencies at <code>$97DD</code> and the next three bits how many octaves to drop. Bytes from <code>$F0</code> are commands: glide to the next note, vibrato on, silence the voice, change the instrument, repeat a stretch (<code>voice_command</code>). The title tune's three voices are at <code>$E680</code>, <code>$E6C0</code> and <code>$E740</code>, after the room pictures; the second tune's sit among the sprite shapes, at <code>$7AC5</code>.</p>
-</section>
-
 <section id="scripts">
-  <p class="fig">03 · The cast</p>
+  <p class="fig">02 · The cast</p>
   <h2 class="t">Nine characters, nine scripts</h2>
   <p class="lede">Every character's behaviour is a script, stored as bytes for a small interpreter. Pick a character to read theirs.</p>
   <div class="plate">
@@ -94,7 +86,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="solution">
-  <p class="fig">04 · The solution</p>
+  <p class="fig">03 · The solution</p>
   <h2 class="t">What the scripts give away</h2>
   <p class="td-spoil">This section names the murderer and how to win.</p>
   <p>Dingle is the murderer. Alone in his room with the door locked, he lies down as if strangled (<code>dingle_lies_down</code>). The Doctor's script then finds Snide, announces "INSPECTOR..MR. DINGLE/S BEEN STRANGLED!", leads him upstairs ("HERE..", "POOR FELLOW..TERRIBLE") and switches Dingle to a second script (<code>$B09C</code>). From then on Dingle waits for Snide to be somewhere else, and kills: Cynthia, found in the hall (<code>kill_cynthia</code>); the Doctor, who certified him dead (<code>kill_doctor</code>); and Gabriel (<code>kill_gabriel</code>). He also plants a bomb and takes the ammunition for his gun.</p>
@@ -140,14 +132,14 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="clock">
-  <p class="fig">05 · Time</p>
+  <p class="fig">04 · Time</p>
   <h2 class="t">A clock that keeps real time</h2>
   <p>The clock is the text "09:10" at <code>$1EBD</code>. An animation job that runs every fourth frame (<code>anim_char97_clock</code>) counts to ten and then to 75 before it adds a minute (<code>clock_tick</code>): 3,000 frames, which is one minute at the 50 frames a second of a European C64. Running the game for 6,100 frames moved the clock on by two minutes.</p>
   <p>The time limit is "11:03" (<code>str_time_limit</code>). That is an hour and 53 minutes of real time from the start. When the clock reaches it, the lights go out, Snide is shot by an unseen assassin, and the game starts again from the title (<code>time_up_check</code>). The pause icon stops the clock by setting the game state's top bit while it waits for fire (<code>time_pause</code>): from state 10 up, the interrupt skips its animation jobs, the clock's among them (<code>anim_rotate</code>).</p>
 </section>
 
 <section id="menu">
-  <p class="fig">06 · The menu</p>
+  <p class="fig">05 · The menu</p>
   <h2 class="t">A pointer with momentum</h2>
   <img src="reference/investigation-menu.png" alt="The investigation menu" style="max-width:384px;width:100%;image-rendering:pixelated;border-radius:4px">
   <p>Fire opens the investigation menu, a box of icons in the panel. The pointer that chooses them does not move with the stick. Every fourth frame the stick changes the pointer's speed by one, from eight pixels a frame one way to seven the other; every sixth frame the speed drops by one towards zero; at the box's edges the pointer bounces back (<code>state3_menu</code>). Sam Manthorpe has called this "Newtonian physics" for the feel of the controls, and his biggest regret in the game. Zzap!64's reviewer called it the inertial cursor.</p>
@@ -165,13 +157,13 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="rooms">
-  <p class="fig">07 · The house</p>
+  <p class="fig">06 · The house</p>
   <h2 class="t">Thirty rooms from seventeen pictures</h2>
   <p>Each room is drawn from a packed picture into a map 256 columns wide (<code>$0C00</code>), and the screen shows a 40-column window of it that scrolls as Snide walks. The Maps tab draws every room. Doors are drawn over the picture afterwards, from a table of 32 doors (<code>$1F00</code>). Doors of type 8 are secret passages: closed, the game draws the wall back over them, and the border, which flashes when Snide reaches something to investigate, stays still for them (<code>door_near_flash</code>).</p>
 </section>
 
 <section id="sprites">
-  <p class="fig">08 · Sprites</p>
+  <p class="fig">07 · Sprites</p>
   <h2 class="t">Everyone is two sprites</h2>
   <p>Each person on screen is a pair of sprites, a head above a body. The machine has eight sprites, so a room shows at most four people: the main loop fills four slots with whoever is in Snide's room and in view (<code>place_visible_cast</code>), and the interrupt places the pairs from the slots every frame (<code>place_slots</code>). Every sprite is multicolour, with white and black shared by all of them (<code>$D025</code> = 1, <code>$D026</code> = 0) and a colour of its own, light red for skin. The game changes that colour once: when Snide swallows the bottle of pills, "YUK.. THAT DIDN'T TASTE TOO GOOD..!", he turns green until the next game (<code>$A1B1</code>).</p>
   <div class="plate">
@@ -206,7 +198,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="words">
-  <p class="fig">09 · Speech</p>
+  <p class="fig">08 · Speech</p>
   <h2 class="t">Thirty-two words in one byte each</h2>
   <p>The cast's lines are stored in capitals, with single bytes standing in for common words. A byte of <code>$60</code> or more is a token: its low five bits pick a word from a list at <code>$4A90</code>, and the print routine prints the word instead (<code>print_char</code>). The first ten words are the names, so a script can say "<i>[8]</i>" to mean "DINGLE".</p>
   <table class="td-tab" id="td-words"><thead><tr><th>Token</th><th>Word</th><th>Token</th><th>Word</th></tr></thead><tbody></tbody></table>
@@ -215,52 +207,6 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c64.js"></script>
-<script src="../../lib/cpu6502.js"></script>
-<script src="../../lib/sid.js"></script>
-<script>
-/* td-music */
-// createDriver for C64Sid: runs the game's own music player and its two tunes, taken from the
-// listing over TD_DRIVER_RANGES, on the kit's 6502 (C64Cpu, from ../../lib/cpu6502.js, which sid.js
-// passes to createDriver). A tune's button calls its start as the game does ($9461 for the title
-// tune, at start-up; $945E for the second, from the room event), then music_frame ($973E) once a
-// frame, as the title's handler and game state 8 do. The second tune stops when the first voice has
-// read 15 bytes ($1CE8 at $0F or more), as game state 8 ends it ($C0DB).
-const TD_DRIVER_RANGES = [[0x945E, 0x984B], [0xE680, 0xE7FF], [0x7AC5, 0x7BBF]];
-const TD_TUNES = [{ name: 'The title tune', start: 0x9461 }, { name: 'The second tune', start: 0x945E, ends: true }];
-function createDriver(D, C64Cpu) {
-  const base = new Uint8Array(0x10000);
-  for (const [ad, bytes] of D.mem) base.set(bytes, ad);
-  const sid = new Uint8Array(25);
-  let m, cpu, c, writes = [], over = false;
-  const io = {
-    read(ad) { throw new Error('read $' + ad.toString(16)); },
-    write(ad, val) {
-      if (ad >= 0xD400 && ad < 0xD419) { sid[ad - 0xD400] = val; writes.push(ad - 0xD400, val); return; }
-      throw new Error('write $' + ad.toString(16));
-    },
-  };
-  const run = (ad) => cpu.call(ad, {}, { maxSteps: 100000 });
-  return {
-    sid,
-    get writes() { return writes; },
-    init(t) {
-      c = D.list[t];
-      m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x35, io });
-      sid.fill(0); over = false; writes = [];
-      run(c.start);
-    },
-    stop() { over = true; writes = []; },
-    play() {
-      writes = [];
-      if (over) return;
-      run(0x973E);
-      if (c.ends && m[0x1CE8] >= 0x0F) over = true;
-    },
-    playing() { return !over; },
-  };
-}
-// end of td-music
-</script>
 <script>
 /* td-scripts */
 // tdScripts(ram): decodes the nine characters' scripts from the listing's bytes the way the
@@ -467,11 +413,6 @@ function tdIconUnder(s, count) {
   const CAST = ['the Reverend', 'Bentley', 'Cook', 'Gabriel', 'Cynthia', 'the Professor', 'the Doctor', 'the Major', 'Dingle'];
   C64.load('listing.json').then((L) => {
     const r = L.ram;
-    if (typeof C64Sid !== 'undefined' && typeof C64Cpu !== 'undefined') {
-      const mem = TD_DRIVER_RANGES.map(([a, b]) => [a, Array.from(r.subarray(a, b + 1))]);
-      $('td-sid').innerHTML = '';
-      C64Sid.mount($('td-sid'), { driver: createDriver, data: { mem, list: TD_TUNES }, tunes: TD_TUNES.map((t) => t.name), filter: '6581' });
-    }
     const scripts = tdScripts(r), who = $('td-who');
     CAST.forEach((n, i) => who.add(new Option(n, String(i))));
     function show() {

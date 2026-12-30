@@ -317,3 +317,8 @@ agent's benefit. This is the only file that narrates; `facts.md` and
   an AtariAge thread on editing the C64 version's saved games answered
   403, so neither was read.
 
+## 30 December 2026: the Sound tab
+
+The sound section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.
