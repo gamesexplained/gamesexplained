@@ -7,7 +7,7 @@
 const assert = require('assert');
 const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
 
-const TABS = ['index.html', 'how-it-works.html', 'discoveries.html', 'levels.html', 'graphics.html', 'c64.html'];
+const TABS = ['index.html', 'how-it-works.html', 'discoveries.html', 'levels.html', 'graphics.html', 'sound.html', 'c64.html'];
 
 (async () => {
   const { browser, base, stop } = await start(process.argv.slice(2));

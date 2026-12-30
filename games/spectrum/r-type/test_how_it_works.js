@@ -1,6 +1,6 @@
 'use strict';
-// What How it works (how-it-works.html) plays and draws, made again from the listings and held to
-// the page's copy. Everything is the game's own code, run on the kit's 48K machine
+// What How it works (how-it-works.html) draws and Sound (sound.html) plays, made again from the
+// listings and held to each page's copy. Everything is the game's own code, run on the kit's 48K machine
 // (kit/spectrum/machine.js) over the engine's and the levels' listings, with the ROM's bytes the
 // Play tab carries (play.html, rt-data) and nothing from work/:
 // - the sounds: the bit-reversal table and the copy of effects 21-30 to $5B64 made as start_game
@@ -14,8 +14,8 @@
 //   to 0 to start, then the seeded player of port/test/lib.js (seed 4) for 500 frames; at the
 //   start of the next pass of the main loop ($8649), the screen ($4000-$5AFF) and the character
 //   map ($7E00-$807F).
-//   node games/spectrum/r-type/test_how_it_works.js           (check the page)
-//   node games/spectrum/r-type/test_how_it_works.js --write   (write them into the page)
+//   node games/spectrum/r-type/test_how_it_works.js           (check the pages)
+//   node games/spectrum/r-type/test_how_it_works.js --write   (write them into the pages)
 const path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
@@ -24,7 +24,7 @@ const { CPU } = require(path.join(ROOT, 'kit/spectrum/z80.js'));
 const lib = require('./port/test/lib.js');
 const { tapeHook } = require('./port/test/t-lockstep.js');
 const g = game(__dirname);
-const PAGE = 'how-it-works.html';
+const PAGES = { moment: 'how-it-works.html', sounds: 'sound.html' };
 const b64 = s => new Uint8Array(Buffer.from(s, 'base64'));
 const data = JSON.parse(/<script type="application\/json" id="rt-data">([^<]*)<\/script>/.exec(g.read('play.html'))[1]);
 const rom = new Uint8Array(0x4000), ranges = [];
@@ -110,20 +110,19 @@ function moment() {
 
 const made = { sounds: {}, moment: moment() };
 for (const [k, v] of Object.entries(SOUNDS)) made.sounds[k] = pack(record(v));
-const json = JSON.stringify(made);
-if (process.argv.includes('--show')) { fs.writeFileSync('/tmp/rt/moment.json', JSON.stringify(made.moment)); console.log(made.moment.level, made.moment.column, json.length, Object.entries(made.sounds).map(([k, v]) => k + ':' + v.length).join(' ')); process.exit(0); }
-let page = g.read(PAGE);
+if (process.argv.includes('--show')) { fs.writeFileSync('/tmp/rt/moment.json', JSON.stringify(made.moment)); console.log(made.moment.level, made.moment.column, Object.entries(made.sounds).map(([k, v]) => k + ':' + v.length).join(' ')); process.exit(0); }
 const RE = /(<script type="application\/json" id="hw-data">)([^<]*)(<\/script>)/;
-if (process.argv.includes('--write')) {
-  if (!RE.test(page)) { console.log('FAIL: ' + PAGE + ' has no hw-data'); process.exit(1); }
-  fs.writeFileSync(path.join(__dirname, PAGE), page.replace(RE, (m, a, b, c) => a + json + c));
-  console.log('written: ' + Object.keys(made.sounds).length + ' sounds, ' + json.length + ' characters');
-  process.exit(0);
-}
-const m = RE.exec(page);
-const on = m ? JSON.parse(m[2]) : null;
 let fails = 0;
-if (!on) { console.log('FAIL: ' + PAGE + ' has no hw-data'); process.exit(1); }
+const on = {};
+for (const [k, file] of Object.entries(PAGES)) {
+  const page = g.read(file), m = RE.exec(page);
+  if (!m) { console.log('FAIL: ' + file + ' has no hw-data'); process.exit(1); }
+  if (process.argv.includes('--write')) {
+    fs.writeFileSync(path.join(__dirname, file), page.replace(RE, (_, a, b, c) => a + JSON.stringify({ [k]: made[k] }) + c));
+    console.log('written: ' + k + ' into ' + file);
+  } else on[k] = JSON.parse(m[2])[k];
+}
+if (process.argv.includes('--write')) process.exit(0);
 for (const k of Object.keys(made.sounds)) if (on.sounds[k] !== made.sounds[k]) { fails++; console.log('FAIL: sound ' + k + ' differs from the game\'s'); }
 for (const k of Object.keys(on.sounds)) if (!(k in made.sounds)) { fails++; console.log('FAIL: the page has a sound ' + k + ' this test does not make'); }
 for (const k of ['screen', 'map', 'level', 'column']) if (on.moment[k] !== made.moment[k]) { fails++; console.log('FAIL: the moment of play: ' + k + ' differs'); }

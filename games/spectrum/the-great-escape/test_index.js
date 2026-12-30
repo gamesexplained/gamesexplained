@@ -1,8 +1,9 @@
 'use strict';
-// The How it works page, held to the listing. how-it-works.html carries stretches of the game's memory
-// (the messages, the game's counters, the timetable, the escape's lines and the font, the theme
-// tune and its periods, and the people's pictures and animations: tg_data.js checks them against
-// listing.json and that none is an instruction) and a screen of 6,912 bytes. Here:
+// The How it works and Sound pages, held to the listing. how-it-works.html carries stretches of the game's memory
+// (the messages, the game's counters, the timetable, the escape's lines and the font, and the
+// people's pictures and animations: tg_data.js checks them against
+// listing.json and that none is an instruction) and a screen of 6,912 bytes;
+// sound.html carries the menu's counter, the theme tune and its periods. Here:
 // - the people's pictures are read by the same block as the Graphics tab's (/* tg-sprites */);
 // - the theme (/* tg-tune */): every note of a round of the tune, 640, run by the menu's own loop
 //   ($F4B7) on the kit's Z80 from the listing, must write the speaker at the same T-states from the
@@ -27,11 +28,12 @@ const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const { CPU } = require(path.join(ROOT, 'kit/spectrum/z80.js'));
 const { carry } = require('./tg_data.js');
 const g = game(__dirname);
-const RANGES = [[0x7DCD, 0x7EFE], [0xA12F, 0xA147], [0xA173, 0xA1A0], [0xA5CE, 0xA7C6], [0xCDF2, 0xDB9E], [0xF026, 0xF05D], [0xF541, 0xFAE0]];
+const RANGES = [[0x7DCD, 0x7EFE], [0xA12F, 0xA147], [0xA173, 0xA1A0], [0xA5CE, 0xA7C6], [0xCDF2, 0xDB9E], [0xF026, 0xF05D]];
 const PM = carry(g, 'how-it-works.html', RANGES, process.argv.includes('--write'));
+const SM = carry(g, 'sound.html', [[0xA12F, 0xA147], [0xF541, 0xFAE0]], process.argv.includes('--write'));
 globalThis.atob = globalThis.atob || (s => Buffer.from(s, 'base64').toString('binary'));
 g.sameBlock('tg-sprites');
-const { tgTune, tgBeep } = g.run('how-it-works.html', 'tg-tune', 'tgTune', 'tgBeep');
+const { tgTune, tgBeep } = g.run('sound.html', 'tg-tune', 'tgTune', 'tgBeep');
 const { tgEscape } = g.run('how-it-works.html', 'tg-escape', 'tgEscape');
 const { tgSees } = g.run('how-it-works.html', 'tg-sees', 'tgSees');
 const L = g.listing().ram;
@@ -58,7 +60,7 @@ function call(M, pc, regs) {
   const cpu = new CPU(M, { io: { in: () => 0xFF, out: (port, v) => { if (!(port & 1)) outs.push([cpu.tstates, v & 0x10]); } } });
   cpu.pc = 0xF4B7; cpu.sp = 0xFFF0;
   for (let n = 0; n < 2e9 && starts.length <= 640; n++) { if (cpu.pc === 0xF4BD) starts.push(cpu.tstates); cpu.step(); }
-  const P = tgTune(PM), off = starts[0] - P.notes[0].t;
+  const P = tgTune(SM), off = starts[0] - P.notes[0].t;
   let o = 0, p = 0, drift = 0;
   for (let k = 0; k < 640; k++) {
     const gs = starts[k], ps = P.notes[k].t, pe = ps + P.notes[k].len;

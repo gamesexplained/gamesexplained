@@ -169,7 +169,7 @@ pace(600);
   else console.log('ok   sound: ' + edges + ' changes of the beeper in the first 600 frames');
 }
 
-// ---- the other tabs: How it works, Caverns, Graphics and Discoveries draw and play with the same
+// ---- the other tabs: How it works, Sound, Caverns, Graphics and Discoveries draw and play with the same
 // port, and the page code they share (port/page/view.js). Every copy of each block is the same, and
 // the files here are the copies (port/scripts/embed.js puts them in). What they show comes out of
 // the port on the listing: the tunes as the game's routines play them, the scenes as it runs them.
@@ -187,7 +187,7 @@ pace(600);
   const secs = title.T / 3.5e6;
   if (title.notes.length !== 95 || Math.abs(secs - 20.25) > 0.1) fail('title tune: ' + title.notes.length + ' notes in ' + secs.toFixed(2) + ' s');
   else console.log('ok   title tune: 95 notes, ' + title.edges.length + ' changes of the beeper, ' + secs.toFixed(2) + ' s');
-  // the scenes the Sound section plays: each ends as the game would
+  // the scenes the Sound tab plays: each ends as the game would
   const at = (row, col) => P => { const M = P.M, a = 0x5C00 + row * 32 + col; M[0x8068] = row * 16; M[0x806C] = a & 255; M[0x806D] = a >> 8; M[0x806B] = 0; M[0x8069] = 0; };
   const portal = P => { const M = P.M; for (let a = 0x8075; M[a] !== 0xFF; a += 5) M[a] = 0; const c = M[0x80B0] | M[0x80B1] << 8;
     M[0x8068] = ((c - 0x5C00) >> 5) * 16; M[0x806C] = c & 255; M[0x806D] = c >> 8; M[0x806B] = 0; };

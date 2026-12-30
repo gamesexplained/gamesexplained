@@ -60,7 +60,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <header class="hero">
   <p class="eyebrow">1991 · Gremlin Graphics</p>
   <h1>Switchblade</h1>
-  <p class="sub">Hiro fights through 127 rooms of the Undercity to rebuild the Fireblade and beat Havok. This tab starts with the tape loading on a Spectrum 128, then plays the game's tunes and sound effects from its own sound driver, shows how long fire is held picks the blow, rebuilds the first frame of a game from its bytes, and follows the guardians, the things to find and what the same tape does on a 48K.</p>
+  <p class="sub">Hiro fights through 127 rooms of the Undercity to rebuild the Fireblade and beat Havok. This tab starts with the tape loading on a Spectrum 128, then shows how long fire is held picks the blow, rebuilds the first frame of a game from its bytes, and follows the guardians, the things to find and what the same tape does on a 48K.</p>
 </header>
 <main class="wrap">
 <section id="tape-load" class="tape-load">
@@ -73,25 +73,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>To play the game itself, open the <a href="play.html">Play</a> tab.</p>
 </section>
 <section>
-  <p class="fig">02 · The music</p>
-  <h2 class="t">Music</h2>
-  <p class="lede">The 128 plays a tune on the title, another in play, and a short one as each game starts. The sound driver gives every note an attack, a decay, a sustain and a release of its own, worked out a fiftieth of a second at a time.</p>
-  <div class="plate sb-dark"><div id="sb-music"></div>
-  <p class="cap" style="color:#a9a9a9">The game's own tunes, made by its own sound driver (<code>sound_requests</code> and the driver in bank 4) written again in JavaScript and run on the game's bytes, one call a fiftieth of a second as the interrupt makes them, played through a model of the 128's sound chip. The title tune lasts about 170 seconds and the game's about 200.</p></div>
-  <p>The driver is in bank 4 with the tunes. Each of a tune's three channels follows a list of patterns (<code>tunes</code>, <code data-part="bank-04">$CCF1</code>), and a pattern names note lists, repeats, a change of key or an instrument. The fourteen instruments at <code data-part="bank-04">$CED4</code> hold the shape of the volume, a pitch sweep and whether the channel plays a tone, noise or both. The driver works the volumes out itself and never turns on the sound chip's own envelope.</p>
-  <p>The first channel plays an octave below the notes its patterns ask for: the driver doubles its period as it writes it to the chip (<code>envelopes</code>, <code data-part="bank-04">$D1C3</code>). The sound effects play on that channel too, so they are an octave lower than their tables say.</p>
-</section>
-<section>
-  <p class="fig">03 · Sound effects</p>
-  <h2 class="t">Sound: fourteen effects, and what sets each off</h2>
-  <p class="lede">On the title, left chooses the music and right the sound effects. With the effects chosen, the game asks for one by writing its number to <code>$8454</code>, and the driver starts it on the first channel at its next call.</p>
-  <div class="plate sb-dark"><div id="sb-sfx"></div>
-  <p class="cap" style="color:#a9a9a9">Each effect made by the game's own driver as above, from the call that starts it to its last sound. The thirteen bytes of each are at <code data-part="bank-04">$CF60</code>: an instrument, a pitch and a length.</p></div>
-  <table class="sb-tbl" id="sb-sfx-table"><thead><tr><th></th><th>Effect</th><th>What sets it off</th></tr></thead><tbody></tbody></table>
-  <p>The driver takes an effect only while no tune is playing, so a game with the music chosen has no effects at all. Effect <code>$0B</code> is asked for when Hiro lets fire go, and the same routine asks for <code>$0A</code> over it a few instructions later (<code>strike</code>). The driver reads the request once a fiftieth of a second, so a strike sounds <code>$0B</code> only when the interrupt falls between the two. The title's strokes ask for <code>$0B</code> alone.</p>
-</section>
-<section>
-  <p class="fig">04 · The combat meter</p>
+  <p class="fig">02 · The combat meter</p>
   <h2 class="t">How long fire is held picks the blow</h2>
   <p class="lede">Holding fire fills the meter on the panel. Letting go throws a punch, a high kick or a low sweep, by how full the meter was. A punch takes 1 from a creature's energy, a high kick 2 and a low sweep 3. Two kinds of shield Hiro can pick up change how the meter fills, and with enough of them he can no longer punch.</p>
   <div class="plate">
@@ -108,7 +90,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>The power-up shield raises the least by 2, up to 16, and the speed-up shield raises the rate by 1, up to 3 (<code>reward</code>). Fire held for even one fiftieth adds the rate to the least, so once the least and the rate together reach 9, Hiro can no longer punch: four power-up shields at rate 1 do it, or three with the rate at 3. Striking either shield, with a blow or a thrown weapon, instead of walking into it, turns it into a reset shield (<code>hit_one</code>), which puts the least back to 0 or the rate back to 1. That, or losing a life, brings the punch back.</p>
 </section>
 <section>
-  <p class="fig">05 · One frame, rebuilt</p>
+  <p class="fig">03 · One frame, rebuilt</p>
   <h2 class="t">The first frame of a game, built from the game's bytes</h2>
   <p class="lede">The screen as a new game first shows it: room 4 on the surface, Hiro dropping in, and the panel. Point at the room to read what each cell holds.</p>
   <div class="plate sb-dark">
@@ -120,7 +102,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>The Undercity is self-mapping. A cell none of whose areas Hiro has lit is drawn black (<code>hide_unseen</code>), and the areas of the cell ahead of him light as he walks into it (<code>area_visible</code>). Each room keeps a byte of the areas lit and a byte of the things taken at <code>$6D00</code>, and two bytes of the creatures gone at <code>$6E00</code>, so a room comes back as Hiro left it.</p>
 </section>
 <section>
-  <p class="fig">06 · Doors and guardians</p>
+  <p class="fig">04 · Doors and guardians</p>
   <h2 class="t">Four giants guard the way down</h2>
   <p class="lede">Four big creatures, each worth 5,000 points, stand in rooms 39, 58, 93 and 112. In each of those rooms a door stands beside the guardian, and killing the guardian takes the door away.</p>
   <div class="plate"><div class="sb-pics sb-guards" id="sb-guards"></div>
@@ -131,7 +113,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>A list of six rooms at <code>$76D2</code> also stops Hiro at a door's column until the door opens (<code>door_blocks</code>). It names rooms 39, 58 and 93, where the guardian's death opens it, and three more. Room 123 is Havok's, with no door creature, so its door never opens (the <a href="discoveries.html">Discoveries tab</a> shows what lies behind it). Room 8 has no guardian and no door creature, so its door never opens either. Room 136 is past the map's 127 rooms. Room 112, the fourth guardian's, is not in the list, so only its door creature holds Hiro back, by knocking him away.</p>
 </section>
 <section>
-  <p class="fig">07 · Things to find</p>
+  <p class="fig">05 · Things to find</p>
   <h2 class="t">A reward's type says what Hiro gets, from points to a shield</h2>
   <p class="lede">Rewards reach Hiro in two ways: 97 of them wait inside blocks he has to break, and 185 float in when he lights the part of a room they are listed in. A reward's type says what he gets when he picks it up (<code>reward</code>).</p>
   <table class="sb-tbl" id="sb-rewards"><thead><tr><th>Types</th><th>As drawn</th><th>What Hiro gets</th></tr></thead><tbody>
@@ -152,7 +134,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>A breakable block breaks under a blow or a thrown weapon (<code>cell_pickup</code>), for 10 points and effect <code>$0D</code>. The sixteen pieces of the Fireblade are each in a room of their own, and the <a href="levels.html">Map tab</a> marks them.</p>
 </section>
 <section>
-  <p class="fig">08 · The 48K version</p>
+  <p class="fig">06 · The 48K version</p>
   <h2 class="t">The same tape plays on a 48K, with the beeper and the older story</h2>
   <p class="lede">The tape loads the same game on every Spectrum. On a 128 the start-up code pages in the sound driver and the story; a 48K keeps its own beeper sounds and its own, older story.</p>
   <p>The tape's last block, the sound driver, the tunes and the 128's story, is loaded only on a 128, into bank 4. A 48K plays its sound on the beeper (<code>sound_irq</code>) and shows an older version of the story once, after loading, from code at <code>$5D4F</code>. The 128 writes over the call to that story and shows its own before every game instead. The <a href="graphics.html">Graphics tab</a> steps through the 128's six screens.</p>
@@ -160,7 +142,6 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/spectrum.js"></script>
-<script src="../../lib/ay.js"></script>
 <!-- port core.js g-draw.js g-irq.js g-move.js g-object.js g-room.js g-sound.js g-sprite.js g-text.js g-title.js g-touch.js -->
 <script>
 /* port/src/core.js */
@@ -4838,42 +4819,6 @@ root.SBPort = { makePort, Banks };
 <script type="application/json" id="sb-rom">{"rom":"ZX Spectrum 128, ROM 1 (the 48 BASIC ROM, © 1982 Sinclair Research Ltd), paged in at $0000 while the game runs","ranges":[{"from":135,"hex":"183fd823fe1638012337225d5cc9bf524ec4494e4b4559a450c946ce504f494ed453435245454ea4415454d241d45441c256414ca4434f44c55641cc4c45ce5349ce434fd354"},{"from":248,"hex":"52a44e4fd44249ce4fd2414ec43cbd3ebd3cbe4c494ec5544845ce54cf535445d04445462046ce4341d4464f524d41d44d4f56c545524153c54f50454e20a3434c4f534520a3"}]}</script>
 <!-- /rom -->
 <script>
-/* sb-music */
-// The game's tunes and effects made by its own sound driver, written again in JavaScript (the
-// port's sound_requests, $8558, which calls the driver in bank 4), on the game's bytes: one call
-// for each fiftieth of a second, each call's writes to the sound chip kept as register and value.
-// A tune runs until the driver says none is playing ($C006); an effect, asked for at $8454 with
-// no tune playing, until the last call in which the first channel sounds.
-function sbMusic(main, bank4) {
-  const M = new Uint8Array(0x10000);
-  let calls, cur, sel = 0;
-  const P = SBPort.makePort(M, { in: () => 0xFF, out: (port, v) => {
-    if (port === 0xFFFD) sel = v & 15;
-    else if (port === 0xBFFD) cur.push(sel, v & 255);
-  } });
-  function start() { M.set(main); M.set(bank4.subarray(0xC000), 0xC000); calls = []; sel = 0; }
-  function call() { cur = []; P.sound_requests({}); calls.push(cur); }
-  function tune(t) {
-    start(); M[0x8452] = t; M[0x8454] = 0xFF; M[0x8455] = 1;
-    for (let k = 0; k < 20000; k++) { call(); if (k > 2 && !M[0xC006]) break; }
-    calls.pop();
-    return calls;
-  }
-  function effect(e) {
-    start(); M[0x8452] = 0xFF; M[0x8454] = e;
-    const reg = new Uint8Array(16);
-    let last = 0;
-    for (let k = 0; k < 400; k++) {
-      call();
-      for (let i = 0; i < cur.length; i += 2) reg[cur[i]] = cur[i + 1];
-      if ((reg[8] & 15) && (~reg[7] & 9)) last = k;
-    }
-    return calls.slice(0, last + 1);
-  }
-  return { tune, effect };
-}
-</script>
-<script>
 /* sb-meter */
 // The combat meter as the interrupt's frame_timers ($8472) moves it, a fiftieth of a second at a
 // time: while fire is held the meter ($6645) rises by the rate ($6644) to at most $20; when fire
@@ -5071,39 +5016,6 @@ function sbRooms(main, rom) {
         cap.textContent = 'Room ' + n + ': guardian type $' + g.toString(16).toUpperCase() + (n === 112 ? ', a door outside the list of doors' : '');
         fg.appendChild(cv); fg.appendChild(cap); $('sb-guards').appendChild(fg);
       }
-    }
-    // 02 the music, 03 the effects
-    const S = sbMusic(L.ram, B4.ram);
-    const log = calls => ({ clock: SpectrumAY.CLOCK, hz: SpectrumAY.HZ, calls });
-    if (typeof SpectrumAY === 'undefined') { missing('sb-music', 'the music'); missing('sb-sfx', 'the effects'); }
-    else {
-      SpectrumAY.mount($('sb-music'), { tunes: [['The title', 0], ['In play', 1], ['A new game', 2]].map(([name, t]) => ({ name, log: log(S.tune(t)) })) });
-      const WHAT = [
-        ['Hiro is hurt by a creature or a trap', 'hiro_touch $9801, held_touch $9854'],
-        ['Hiro lands after a long fall and is hurt', 'land $90C3'],
-        ['A creature dies', 'enemy_dies $97A8'],
-        ['A guardian dies and its door goes', 'enemy_dies $97A8'],
-        ['Havok is beaten, and again at every sixteenth step as his face fades', 'enemy_dies $97A8, big_object $872B'],
-        ['A piece of the Fireblade joins the blade on the panel', 'panel_fragments $FF3C'],
-        ['A guardian or Havok sends out a creature; a power-up or speed-up shield, struck, turns into its reset shield', 'path_spawn $947D, hit_one $970A'],
-        ['Hiro’s footstep, on two frames of his walk', 'step_sound $9BA2'],
-        ['Hiro picks something up', 'reward $98B6'],
-        ['A creature turns to face Hiro', 'face_hiro $9087'],
-        ['Hiro strikes a blow', 'strike_anim $9104'],
-        ['Asked for as Hiro lets fire go, and replaced by $0A straight after; on the title, each stroke of SWITCHBLADE as it lands', 'strike $90EC, attract_pass $A766'],
-        ['A blow wounds a creature without killing it', 'hit_one $970A'],
-        ['A blow or a thrown weapon breaks a block', 'cell_pickup $9E61'],
-      ];
-      const fx = WHAT.map((w, e) => ({ name: hex(e, 2), log: log(S.effect(e)) }));
-      const player = SpectrumAY.mount($('sb-sfx'), { message: 'Choose an effect to start.', tunes: fx, buttons: false });
-      const tbody = document.querySelector('#sb-sfx-table tbody');
-      WHAT.forEach(([what, at], e) => {
-        const tr = document.createElement('tr');
-        const where = at.split(', ').map(x => x.split(' ').map(w => '<code>' + w + '</code>').join(' ')).join(', ');
-        tr.innerHTML = '<td><button type="button" aria-label="Play effect ' + hex(e, 2) + '">▶</button></td><td class="n">' + hex(e, 2) + '</td><td>' + what.replace(/\$0A/, '<code>$0A</code>') + ' (' + where + ')</td>';
-        tr.querySelector('button').addEventListener('click', () => player.play(e));
-        tbody.appendChild(tr);
-      });
     }
     // 05 the first frame
     const M = sbFrame(L.ram, JSON.parse($('sb-rom').textContent)), cv = $('sb-frame');
