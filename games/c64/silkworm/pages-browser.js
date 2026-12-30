@@ -3,6 +3,13 @@
 // desktop and a phone width.
 const assert = require('assert');
 const { start, watchErrors, pictures } = require('../../../kit/scripts/play_browser.js');
+// A canvas has moved once it has shown n different pictures. A slow computer draws few a second, so
+// it gets half a minute to show them.
+const moves = async (loc, n, what) => assert(await loc.evaluate(async (c, n) => {
+  const seen = new Set(), t = performance.now();
+  while (seen.size < n && performance.now() - t < 30000) { await new Promise(requestAnimationFrame); seen.add(c.toDataURL()); }
+  return seen.size;
+}, n) >= n, what);
 (async () => {
   const { browser, base, stop } = await start(process.argv.slice(2));
   try {
@@ -18,7 +25,7 @@ const { start, watchErrors, pictures } = require('../../../kit/scripts/play_brow
       const plate = (id) => `div.plate#${id}`;
       const seePlate = (id) => page.locator(plate(id)).evaluate((e) => e.scrollIntoView({ block: 'center' }));
       await seePlate('sw-goose'); await says('sw-goose', /parts are in the air/);
-      assert(await pictures(page.locator('#sw-goose canvas'), 1500) > 3, 'the goose moves');
+      await moves(page.locator('#sw-goose canvas'), 4, 'the goose moves');
       await page.locator('#sw-goose [data-go=early]').click(); await says('sw-goose', /two tokens/);
       await seePlate('sw-attack'); await page.locator('#sw-a').selectOption('tank'); await says('sw-attack', /Forty hits/);
       assert.strictEqual(+(await page.locator('#sw-w').inputValue()) % 2, 1, 'the tank comes in an even wave');
@@ -33,11 +40,11 @@ const { start, watchErrors, pictures } = require('../../../kit/scripts/play_brow
       if (width > 1000) { await seePlate('sw-crash'); await page.locator('#sw-cplay:not([disabled])').click(); await says('sw-crash', /written over the program/, 240000); await says('sw-crash', /has stopped/); }
       await go('levels'); await fits('levels'); await page.waitForFunction(() => document.querySelectorAll('#sw-waves tr').length === 12);
       await page.locator('#sw-next').click(); assert.strictEqual(await page.locator('#sw-wave').inputValue(), '1');
-      await page.locator('#sw-field').scrollIntoViewIfNeeded(); assert(await pictures(page.locator('#sw-field'), 1000) > 5, 'the landscape rolls');
+      await page.locator('#sw-field').scrollIntoViewIfNeeded(); await moves(page.locator('#sw-field'), 6, 'the landscape rolls');
       await go('graphics'); await fits('graphics'); await page.waitForFunction(() => document.querySelectorAll('#sw-cast figure').length > 25);
       await seePlate('sw-mux'); await says('sw-mux', /objects, in \d groups/);
       await page.locator('#sw-freeze').click(); await page.waitForTimeout(500); assert.strictEqual(await pictures(page.locator('#sw-mux canvas').first(), 600), 1, 'the picture holds');
-      await page.locator('#sw-freeze').click(); await page.waitForTimeout(400); assert(await pictures(page.locator('#sw-mux canvas').first(), 800) > 3, 'and goes on');
+      await page.locator('#sw-freeze').click(); await moves(page.locator('#sw-mux canvas').first(), 4, 'and goes on');
       assert.deepStrictEqual(errors, []);
       await page.close();
     }
