@@ -496,7 +496,7 @@ def banner(game, cons):
     """One line under the tabs: who curated it, or how to take it further.
 
     Gold and Diamond (Gold and Platinum both) name the humans (git authors, linked). Silver is
-    agent-generated and asks for a human editor, and credits the contributor (git authors,
+    agent-written and asks for a human editor, and credits the contributor (git authors,
     linked); so is Platinum, whose Play tab says nothing about its copy. Either names the person
     whose run made the minisite first, then only the people who changed this game alone (named),
     never everyone a site-wide change brought in.
@@ -811,7 +811,7 @@ def banner_body(game, cons, tier, repo):
         who = ", ".join(person_html(n, l) for _, n, l, _ in cons)
         lead = f'This minisite was contributed by {who}. ' if who else 'This minisite was contributed. '
         prompt = f"Clone {repo} and follow kit/START.md to curate {where} with me to Gold."
-        body = (lead + 'It\u2019s agent-generated and needs a human editor. '
+        body = (lead + 'It\u2019s agent-written and needs a human editor. '
                 f'<span class="prompt" id="prompt">{html.escape(prompt)}</span>'
                 '<button type="button" data-copy="#prompt">Copy the prompt to work on it</button>')
     elif tier in ("silver-claimed", "platinum"):
