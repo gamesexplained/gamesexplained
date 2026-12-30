@@ -16,7 +16,8 @@
 //   killed and the aliens keep coming. Each pass: the frames it took, Jetman's type, x and y, and
 //   each alien's type, x, y and colour; with the wave's pre-shifted alien pictures ($5E00-$5ECB)
 //   and the screen with only the ledges on it, as draw_level ($60BA) leaves it.
-// The loading notes need no recording here: the page takes them from its tape load's own data.
+// - the loading notes: the longest run of the speaker's edges in the events of the tape load that
+//   How it works carries (tape-load-data; kit/spectrum/test_tapeload.js holds it to the tape).
 //   node games/spectrum/jetpac/test_how_it_works.js           (check the pages)
 //   node games/spectrum/jetpac/test_how_it_works.js --write   (write the recordings into the pages)
 const path = require('path'), fs = require('fs');
@@ -203,6 +204,23 @@ function flight(level, passes) {
   return { level, ledges: enc(ledges), gfx: enc(gfx), passes: enc(Uint8Array.from(rows.flat())) };
 }
 
+// the ROM's BEEPs of the BASIC loader: the edges less than 30 ms apart that make the longest run
+function loadingNotes() {
+  const ev = JSON.parse(/<script type="application\/json" id="tape-load-data">([^<]*)<\/script>/.exec(g.read('how-it-works.html'))[1]).events;
+  const runs = [];
+  let t = 0, level = null, run = null;
+  for (let i = 0; i < ev.length; i += 3) {
+    t += ev[i];
+    if (ev[i + 1] !== 0) continue;
+    const b = (ev[i + 2] >> 4) & 1;
+    if (b === level) continue;
+    level = b;
+    if (!run || t - run.last > 0.03 * 3.5e6) { run = { last: t, edges: [[0, b]] }; runs.push(run); }
+    else { run.edges.push([t - run.last, b]); run.last = t; }
+  }
+  return runs.reduce((a, r) => (r.edges.length > a.edges.length ? r : a), { edges: [] }).edges;
+}
+
 const made = { sounds: sounds().out, frame: frame(), flights: [0, 1, 2, 3, 4, 5, 6, 7].map(l => flight(l, 300)) };
 // every wave starts on the same screen of ledges: the page keeps it once
 made.ledges = made.flights[0].ledges;
@@ -220,6 +238,8 @@ for (const fl of made.flights) console.log('wave ' + (fl.level + 1) + ': ' + (b6
 if (process.env.HW_DUMP) fs.writeFileSync(process.env.HW_DUMP, JSON.stringify(made));
 // Sound carries the sounds, and How it works the rest
 const { sounds: made_sounds, ...rest } = made;
+made_sounds.loading = { edges: loadingNotes() };
+console.log('loading: ' + made_sounds.loading.edges.length + ' edges');
 for (const [PAGE, part] of [['sound.html', { sounds: made_sounds }], ['how-it-works.html', rest]]) {
 const json = JSON.stringify(part);
 const html = fs.readFileSync(path.join(__dirname, PAGE), 'utf8');
