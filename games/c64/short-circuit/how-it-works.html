@@ -1,0 +1,194 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Short Circuit — How it works</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;white-space:nowrap}
+
+</style>
+<!--
+  Template for a game article. Keep it self-contained: inline CSS and JS,
+  fonts are the only external resource, opens from disk. The section below
+  shows the parts a section is made of, not which section comes first: the
+  kinds of section are listed in kit/skills/core/70-minisite, in no order,
+  and this page's order is its own. The best thing to press or hear goes
+  as high as the explanation lets it, and every section should have
+  something the reader can press. Copy follows kit/style.md and is written
+  last.
+-->
+<!-- tabs -->
+<header class="hero"><p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p><h1>{{title}}</h1><p class="sub">A robot-film licence that is really two games in one 64 KB load: a point-and-click style adventure that scrolls, and a run through the countryside. A text menu drives the first, and a small state machine, typed one letter at a time, runs the menu.</p></header>
+<main class="wrap">
+<style>
+.sc-ctl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.sc-btn{font-size:14px;line-height:1.2;padding:8px 12px}
+.sc-frames{display:flex;flex-wrap:wrap;gap:16px}
+.sc-frames canvas{width:100%;max-width:520px;height:auto;image-rendering:pixelated;background:#000}
+table.sc{border-collapse:collapse;width:100%;font-size:15px}
+table.sc th,table.sc td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+table.sc th{font-family:var(--fm);font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-mute)}
+#sc-modeinfo{margin:10px 0 0;padding:12px 14px;background:var(--surface-2);border-radius:8px;min-height:3.2em}
+</style>
+<section id="frame"><p class="fig">01 · One frame, rebuilt from memory</p><h2 class="t">Both screens, drawn by this page</h2>
+<p class="lede">The pictures below are not screenshots. The page draws them from the memory of a running game with the site's own model of the video chip.</p>
+<div class="plate"><div class="sc-ctl"><button class="sc-btn" id="sc-b1" aria-pressed="true">Part one</button><button class="sc-btn" id="sc-b2" aria-pressed="false">Part two</button></div><div class="sc-frames"><canvas id="sc-cv"></canvas></div>
+<p class="cap">Each frame is split by three raster interrupts. Part one's chain runs at line <code>$F3</code> (<code>irq_frame_bottom</code>, which readies the next frame's scrolled playfield), line 0 (<code>irq_top_band</code>) and line <code>$A3</code> (<code>irq_panel_band</code>, which switches to the fixed panel). Part two's runs at lines <code>$A3</code>, <code>$F3</code> and <code>$61</code> and gives its playfield two bands that scroll by different amounts (<code>$27CE</code>, <code>$282E</code>, <code>$2804</code>).</p></div></section>
+<section id="controls"><p class="fig">02 · Controls</p><h2 class="t">One stick, one key</h2>
+<p>Everything is on the joystick in port 2. In part one, <b>fire</b> performs the action named in the panel and the <b>space bar</b> steps it through JUMP, LASER, SEARCH and UTILISE (<code>action_select_poll</code>). Menus are driven with the stick: a press steps to the next entry, fire chooses. In part two the stick does everything: up jumps, down ducks, left and right walk, and fire shoots the laser (<code>player_fire</code>).</p>
+<table class="sc"><tr><th>Input</th><th>Does</th><th>Where</th></tr>
+<tr><td>Stick (port 2)</td><td>walk, menu steps; in part two jump and duck</td><td><code>read_joystick</code></td></tr>
+<tr><td>Fire</td><td>perform the chosen action; confirm; in part two shoot</td><td><code>read_fire_and_direction_edges</code></td></tr>
+<tr><td>Space</td><td>next action</td><td><code>action_select_poll</code></td></tr>
+<tr><td>F7</td><td>pause and unpause, which also holds the game's clock</td><td><code>pause_check</code></td></tr>
+<tr><td>F5</td><td>give up and return to the attract screens</td><td><code>$9B3A</code></td></tr>
+<tr><td>F1, F3 on the attract screens</td><td>start part one, start part two</td><td><code>attract_mode</code></td></tr></table>
+<p>The game never reads the video chip's sprite collision registers. Every touch, pickup and hit is a comparison of sprite positions in software (for example <code>$1BD5</code> for Johnny against the enemy robot, and the actors from <code>$2DD4</code> in part two).</p></section>
+<section id="modes"><p class="fig">03 · The menu is a state machine</p><h2 class="t">Twelve modes</h2>
+<p class="lede">What a press of fire does depends on a number at <code>$0200</code>, the mode. Press a mode to see what its handler does.</p>
+<div class="plate"><div class="sc-ctl" id="sc-modes"></div><p id="sc-modeinfo"></p>
+<p class="cap">The main loop (<code>main_loop_frame</code>) looks the mode up in the table at <code>$43E8</code> and jumps to its handler. At mode 0 a press of fire first takes the action chosen with the space bar, through the table at <code>$0675</code>.</p></div>
+<p>Everything the game says goes through a queue of message numbers (<code>$02C4</code>). The printer (<code>message_print_step</code>) types one letter every third pass of the main loop into a four-line window. Messages 0 to 9 are the menu words, 11 onwards the replies; the object names start at 53 and the descriptions at 75. Searching shows the idea: the handler queues <code>EXAMINE</code> and <code>PROCESSING</code> and then waits 100 passes of the loop before it reports what it found.</p></section>
+<section id="objects"><p class="fig">04 · Objects and puzzles</p><h2 class="t">Twenty-one things to find</h2>
+<p>Each object has four bytes in the table at <code>$1568</code>: the map column it lies in, its layer, its number and the number of its description. Taking one zeroes its column; hiding it in a container writes Johnny's map column and layer into it. The world shows no sign of them: SEARCH looks for objects whose column is the one under Johnny (<code>find_objects_here</code>) and whose tile in the middle row of the map is one of 43 searchable tiles (<code>searchable_tile_ids</code>).</p>
+<div class="plate"><table class="sc"><tr><th>No.</th><th>Object</th><th>Column</th><th>DESCRIBE says</th></tr><tr><td>0</td><td>Laser Rom</td><td><code>$9B</code></td><td>Enables laser</td></tr><tr><td>1</td><td>Construction Rom</td><td><code>$76</code></td><td>No further information</td></tr><tr><td>2</td><td>Jump Rom</td><td><code>$2A</code></td><td>Enables jump</td></tr><tr><td>3</td><td>Unknown Rom</td><td><code>$E3</code></td><td>No further information</td></tr><tr><td>4</td><td>Remote Control Device</td><td><code>$A6</code></td><td>No further information</td></tr><tr><td>5</td><td>Audit</td><td><code>$AF</code></td><td>Marked nova laboratories</td></tr><tr><td>6</td><td>Robotics Construction Document</td><td><code>$F4</code></td><td>Marked nova laboratories</td></tr><tr><td>7</td><td>Research Thesis</td><td><code>$BD</code></td><td>Marked nova laboratories</td></tr><tr><td>8</td><td>A Laser Gun</td><td><code>$4E</code></td><td>Constructed mainly of lurid red and white plastic</td></tr><tr><td>9</td><td>Security Document</td><td><code>$46</code></td><td>Computer codes for alarm</td></tr><tr><td>10</td><td>Computer Specs</td><td><code>$B7</code></td><td>No further information</td></tr><tr><td>11</td><td>Fire System Manual</td><td><code>$EE</code></td><td>Control codes for sprinkler system</td></tr><tr><td>12</td><td>Computer Protocols</td><td><code>$8C</code></td><td>Acheives link with computer</td></tr><tr><td>13</td><td>Labrador Puppy</td><td><code>$42</code></td><td>Has toilet roll wrapped around its neck</td></tr><tr><td>14</td><td>Passcard</td><td><code>$5B</code></td><td>Allows access to medium security areas</td></tr><tr><td>15</td><td>Password</td><td><code>$78</code></td><td>Log on number</td></tr><tr><td>16</td><td>Lighted Cigarette</td><td><code>$D6</code></td><td>No further information</td></tr><tr><td>17</td><td>Set Of Keys</td><td><code>$8F</code></td><td>Both keys identical</td></tr><tr><td>18</td><td>Desk Key</td><td><code>$6A</code></td><td>No further information</td></tr><tr><td>19</td><td>Chub Key</td><td><code>$CA</code></td><td>Executive office key</td></tr><tr><td>20</td><td>Ignition Key</td><td><code>$0D</code></td><td>Key for truck</td></tr></table>
+<p class="cap">The table at <code>$1568</code>, with the names and descriptions from the message text. The descriptions are hints: the JUMP ROM and LASER ROM unlock the actions of those names; the PASSWORD, COMPUTER PROTOCOLS, SECURITY DOCUMENT and FIRE SYSTEM MANUAL are the four things a terminal accepts (<code>input_terminal_computer</code>); the keys open the eight locked drawers and cabinets (<code>container_columns</code>).</p></div>
+<p>The ending of part one needs four objects at once, listed at <code>$225A</code>: the <b>laser ROM</b>, the <b>construction ROM</b>, the <b>jump ROM</b> and the <b>robotics construction document</b>. Walking into the exit area with the hold full runs <code>check_decoy_parts</code>, which scores 2,000 points for each of the four it finds and otherwise says there is more input needed for survival. Two bonuses follow: 10,000 points and a bonus for the time left (<code>part_one_complete</code>).</p><p id="keys">Seven of the objects lie in the eight locked drawers and cabinets, and three of the objects are keys. INPUT with a key at a lock runs one of three handlers, and each names two keys: the one that opens the lock (1,500 points and DRAWER OPENED or CABINET OPENED), and the one that jams it (<code>input_key_drawer</code>, <code>input_lock_check</code>). The jamming key says MALFUNCTION and KEY MESHED IN LOCK, leaves Johnny's hold for good, and sets the lock's bit in the jammed flags at <code>$020C</code>. From then on the right key gets only LOCK JAMMED, so whatever is inside can never be taken. Any other object says NO EFFECT.</p>
+<div class="plate"><table class="sc"><tr><th>Column</th><th>Lock</th><th>Opened by</th><th>Inside</th><th>Jammed by</th></tr><tr><td><code>$46</code></td><td>cabinet</td><td>Set Of Keys</td><td>Security Document</td><td>Desk Key</td></tr><tr><td><code>$76</code></td><td>drawer</td><td>Desk Key</td><td>Construction ROM</td><td>Set Of Keys</td></tr><tr><td><code>$8F</code></td><td>drawer</td><td>Desk Key</td><td>Set Of Keys</td><td>Set Of Keys</td></tr><tr><td><code>$9A</code></td><td>drawer</td><td>Desk Key</td><td>nothing (<a href="discoveries.html#d11">Discoveries 11</a>)</td><td>Set Of Keys</td></tr><tr><td><code>$CA</code></td><td>drawer</td><td>Desk Key</td><td>Chub Key</td><td>Set Of Keys</td></tr><tr><td><code>$E3</code></td><td>drawer</td><td>Desk Key</td><td>Unknown ROM</td><td>Set Of Keys</td></tr><tr><td><code>$EE</code></td><td>cabinet</td><td>Set Of Keys</td><td>Fire System Manual</td><td>Desk Key</td></tr><tr><td><code>$F4</code></td><td>drawer</td><td>Chub Key</td><td>Robotics Construction Document</td><td>Desk Key</td></tr></table>
+<p class="cap">The locks of the INPUT table at <code>$15CC</code>, with the objects of the table at <code>$1568</code> that lie at each column. Run on the kit's 6502, the handler for the drawer at <code>$F4</code> takes the DESK KEY, sets bit 7 of <code>$020C</code> and queues MALFUNCTION and KEY MESHED IN LOCK; with that bit set, the CHUB KEY then gets MALFUNCTION and LOCK JAMMED, and the drawer stays shut.</p></div>
+<p>So the decoy has a chain of keys behind it. The laser ROM and the jump ROM lie loose, at columns <code>$9B</code> and <code>$2A</code>. The construction ROM is in the drawer at <code>$76</code>, which the DESK KEY opens, and the robotics construction document is in the drawer at <code>$F4</code>, which only the CHUB KEY opens; the CHUB KEY is itself in a drawer the DESK KEY opens, at <code>$CA</code>. The DESK KEY lies loose at <code>$6A</code>. The hold takes four objects, so the keys have to be put down again (HIDE) before the four parts can be carried to the exit together.</p>
+</section>
+<section id="world"><p class="fig">05 · The world</p><h2 class="t">A strip of 256 tiles</h2>
+<p>Part one's world is three rows of 256 tile numbers (<code>$4000</code>, <code>$4100</code>, <code>$4200</code>). A tile is 16 bytes: a block of 4 by 4 characters (<code>$5000</code> on, 189 tiles). The scroll column (<code>$02AE</code>) and phase (<code>$02AD</code>) say which tile and which character of it is at the left edge. A scroll step moves everything two pixels (<code>scroll_screen_step</code>); after eight pixels, the whole screen map and colour map shift by one character (<code>$08F2</code>, <code>$0995</code>) and a new column is drawn at the edge from the tile map (<code>refill_edge_column</code>). The <a href="levels.html">Maps / levels</a> tab draws the whole strip.</p>
+<p>Part two is two rows of 256 tile numbers (<code>$4400</code>, <code>$4500</code>), built from 160 tiles (<code>part2_tiles</code>), and scrolls with a timer interrupt of the second CIA chip, which shifts the colour memory one place and draws the next column (<code>$2956</code>, <code>$28EC</code>). A table of 256 event numbers (<code>part2_event_table</code>) says what appears at each scroll column: nothing, or one of fourteen creatures, each started by a routine of its own (<a href="graphics.html#creatures">Graphics</a> draws them) (<code>part2_event_handlers</code>).</p></section>
+<section id="sound"><p class="fig">06 · Sound</p><h2 class="t">Galway's driver</h2>
+<p>The five tunes are played by a three-voice script interpreter, and the <a href="music.html">Music</a> tab plays them by running that driver, taken from the listing.</p></section>
+<section id="ending"><p class="fig">07 · The ending</p><h2 class="t">A decoy for the helicopter</h2>
+<p class="lede">At the end of part two No. 5 walks off the last screen into an empty field with a van parked at its right edge. He walks up to the van and out of sight behind it, and a robot like him walks back out. A helicopter flies in and fires, and the robot falls in a heap. Then the message window types YOU HAVE SUCCESSFULLY CONSTRUCTED A DECOY ROBOT, and THE END.</p>
+<div class="plate" id="sc-end"><div class="sc-ctl"><button class="sc-btn" id="sc-end-play" disabled>▶ Play the ending</button><button class="sc-btn" data-sound aria-pressed="false">🔊 Sound</button><button class="sc-btn" data-crt aria-pressed="true" title="Draw the picture as a CRT monitor did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button></div>
+<div class="sc-frames"><canvas id="sc-end-cv" width="320" height="200" aria-label="The ending, played by the game's own code: No. 5 walks to a van, a robot like him walks out, and a helicopter shoots it"></canvas></div>
+<p id="sc-end-stat" style="font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:13px;color:var(--ink-soft);margin:10px 0 0">Loading the game's bytes</p>
+<p class="cap">The game's own code, run here on the bytes on the Source tab. To reach the end, the page starts part two from the title (F3), moves its scroll on to column <code>$E8</code> (the ending starts at <code>$F6</code>), and walks No. 5 right, jumping every 60 frames, with his energy kept full (<code>$029A</code>, <code>$029B</code>). That takes about 12 seconds of play, which the page runs out of sight before it shows anything. Everything from the last screen on is the game's own ending.</p></div>
+<p>Part two's main loop starts the ending when the scroll has reached column <code>$F6</code> and No. 5 is at the right edge (<code>part_two_main_loop</code>). It sets the score's top two digits to 05, so the score becomes 50,000 plus its last four digits, and then runs six steps from a table, each waiting for something to happen before it moves on (<code>end_sequence_table</code>). He walks right until he is off the screen. The field and the van are drawn over the scenery (<code>draw_ending_block</code>) and he walks right again, to the van. There his two sprites become the decoy, which another routine walks back to the left (<code>spawn_overlay_actor</code>). When it has gone far enough the helicopter starts, five sprites flying together, and when the helicopter is far enough left it fires (<code>spawn_actor_0236</code>). The shot hits the decoy, which slumps into one of the pictures the game also shows when No. 5's energy runs out (<code>set_player_sprite</code>), and the message is queued. After it has printed, the game waits 240 frames and for the music to finish, and goes to the high-score table (<code>wait_240_frames</code>, <code>game_over_scores</code>).</p></section>
+</main>
+<script src="../../lib/c64.js"></script>
+<script>
+/* frames */
+const SC_FRAME1 = {"schema":1,"standard":"PAL","lines":312,"cycles":63,"about":"","vic":[131,121,131,141,241,121,241,142,0,121,0,142,0,121,0,142,0,27,0,0,0,3,214,0,5,241,241,0,255,0,3,15,240,240,249,254,243,251,240,243,243,243,243,248,248,248,248],"cia2":[148,63],"cpu":[47,53],"writes":[[165,8,53272,7,6],[165,14,53282,246,6],[165,26,53270,216,24],[245,5,53272,5,4],[245,11,53282,249,9],[245,24,53270,214,22]],"colour":"BAYLCw4LDgsLCwsGBgsGCwsMDAsLBgsOCwYLBgsIDgsGCwsDDg4GAwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsDAwsOCgoLCw4LDg4LDQkJCQkJCQkJCwsOCwsLDgsODgsNCQkJCQkJCQkLDgoKCw4ODg4OCw0JCQkJCQkJCQsODg4LDg4ODg4LDQkJCQkJCQkJCw4KCgsLCg8ODgsNDA4ODg4ODgsLCwoPCwsKDw4OCw0MDg4ODg4OCwsOCgoLCwoPDg4LDQoKCgoKCgoLCwsKDwsLCg8ODgsNCgoKCgoKCgsLDgoKCwsKCQ4OCw0KCgoKCgoKCgsLCgkLCwoJDg4LDQoKCgoKCgoKCw4KDAsLCgkODgsODgwKCgoODAoLCwoJCwsKCQ4OCw4ODAoKCg4MCgsOCg8MDAwIDg4KCgoKCgoKCgoKDAwMCAwMDAgODgoKCgoKCgoKCgoKDgwKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCg4PCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBCQsLCwsLCwsLCwsLCwsLCwsLCQsLCwsLCwsLCwsLCwsLCwsLCwsLCwsBAQEBAQEBAQEBAQELCwEBAQsHCwcLDw8PCwsLCwsLCwsLCwsLCwsLAQEBAQEBAQEBAQEBCwsBAQELBwsHCw8BAQEBAQEBAQEBAQEBAQsLCwsLCwsLCwsLCwsLCwsLAQEBCwULBQsLAQEBAQEBAQEBAQEBAQELCwsBAQEBAQEBAQEBAQELCwEBAQsFCwULCwEBAQEBAQEBAQEBAQEBCwsLAQEBAQEBAQEBAQEBCwsBAQELAgsCCwsBAQEBAQEBAQEBAQEBAQsLCwsLCwsLCwsLCwsLCwsLAQEBCwILAgsLAQEBAQEBAQEBAQEBAQELCwsBAQEBAQEBAQEBAQELCwkJCQsLCwwLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLAwsLCwICAgsLCwsLCwMGBgYGBgYGBgYGBgADCA4JCQgLCwIPCAcADwQPBA8FDwMOAAsECwIPAAcFDA==","ram":[{"a":49152,"b":"+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+PiGdnYqKisqKysqMcnKysrKysrLKiorKioqKyorKyoxycrKysrKyssqhnZ2KjI0MysrKjHHyMjIyMjIzCoyNDMqMjQzKysqMcfIyMjIyMjMKoZ2dio1djYrKyoxh6GhoaGhoYgqNXY2KjV2NisrKjGHoaGhoaGhiCqGdnYqNXY2KysqMdeJiYmJiYmLKjV2Nio1djYrKyox14mJiYmJiYsqhnZ2KjV2NysrKjHv8vDw8PDy8So1djcqNXY3KysqMe/y8PDw8PLxKoZ2gio1djcrKyow9PN2dnb083YqNXY3KjV2NysrKjD083Z2dvTzdiqGdoE4OTk6Ly92dnZ2dnZ2dnZ2ODk5Ojg5OTovL3Z2dnZ2dnZ2dnZ2hoJ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2doCBdnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnb4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4ACwILAgICAgICAgICA4qISEhKwEBAQEcHR0dHR0dHR0dHR0dHR0eAgM5Ojk6OTo5Ojk6OToMJfj4+Cb/J/8nER8fMxISEhISEhISEhISEwYDOzw7PDs8Ozw7PDs8DCX4+Pgm/yf/JyD4+PjT1NXW19jZ+Pj4+BUGDwoKCgoKCgoKCgoKCg0l+Pj4Jv4n/icU+Pj42tvc3d7f4Pj4+PgVBgk5OkVGOPg5Ojk68u4MJfj4+Cb+J/4nFPj4+OHi4+Tl5uf4+Pj4FQYJOzxHSDj4Ozw7PPj4DCX4+Pgm/Sf9JxT4+Pjo6ero7O3r+Pj4+BUGDwoKCgoKCgoKCgoKCg0l+Pj4Jv0n/ScU+Pj4+Pj4+Pj4+Pj4+PgVBgn4+PhzZWFyY2j4+PgMKTIyMigtJy4nFhcXFxcXFxcXFxcXFxcXGQYECwsLCwsLCwsLCwsLEAUxMTEFGC8YLxoYGBgYGBgYGBgYGBgYGBsH+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+A=="},{"a":50168,"b":"wMM="},{"a":53584,"b":"JSUtAJSUtAAtLS0tLS0tLQ=="},{"a":53624,"b":"LYyiqqqqqqqUlJSWkpKampWVlZWVlZWVACoqqqqqAP8A/+roqKgC8i0tAL+qqgD/irqKuoq6irqh0tHS0aKhoqGioaKhoqGiqKioqKqqqqqqqqqqAKqqqqGioKACqqqq"},{"a":54192,"b":"qqqqqqqqqqo="},{"a":54272,"b":"fX19fX19fVWampqaampqaqmpqammpqam"},{"a":54320,"b":"fX19fX19fX2qqqWlpZWVlaqqVFRRUVFRVVVVAP9VVQA="},{"a":54360,"b":"RUVFFUVFRUU="},{"a":54536,"b":"qqpVVVVVVVU="},{"a":54840,"b":"SE9IT09AalWq/6r//wCqVUhPSE9IT0hPqv+q/6r/qv8l9SX1JfUl9SX1JfX1BaVV"},{"a":54968,"b":"VVVVAD8/FQA="},{"a":55160,"b":"KgA/FQBVqgCqAP9VAFWqAIYGxkIKVaoAqgD/VQDR0tDQ0QRSAqqqqqqoqamoqqqq"},{"a":55232,"b":"AAAAAAAAAAA="},{"a":55296,"b":"/1VVwMXFx8X/VaoAVVVVVWhZrg5ubm5uxsbGxkbGxsZGRsZEREXfqlVVVVUAVf+qbm5ubm5ubm5ubm5uDl7+qv9VqgBVqv8ARkZGRkZGRkYAVaoAVar/AABVqgAAVf+qISEhISEhISEhYaEBVanxIf9VqgBVqfEhRsZGREXGR8QhYaEBAFX/qkIDDAwzMzg4/6oAqgAAAABAQCAgSBgYGDg4ODg4ODg4GBgYGBgYGBgtCAsCAoBAYAAA/wCqqgAAAACqVQBV/6pIICCAgAIBCVBYVlUAVf+qBSWVVQBV/6r/VaoAVVRQQP9VqgBVAAAA/1WqAFUVBQH/pQCqAAAAADg4ODg4GDgY/1WqAFUA/6o="},{"a":55592,"b":"REREREREREQhISEhISEhIRUVFRUVFRUVIaGhAQFVVVVERkpAQFVVVf9VqgBVQE9G/1WqAFUB8aH/VaoAVapVAAA9EDAUEBAVAC4xEAQBES4VFZVVAFX/qg=="},{"a":55688,"b":"VUF9VQBV/6oAVaoAAFVVQdWqAKoAAAAA"},{"a":55744,"b":"AAAAAwMAAAAADzAwMDAwAADwDAwMDAwAMDAwMDAPAAAMDAwMDPAAAA=="},{"a":55848,"b":"AA8AAAAAAA8A8AwMDAwM8AAAAAAADwAADAwMDAzwAAA="},{"a":56072,"b":"ADxmZn5mZgA="},{"a":56088,"b":"ADxmYGBmPAA="},{"a":56104,"b":"AH5geGBgfgA="},{"a":56128,"b":"AGZmfmZmZgA="},{"a":56208,"b":"AHxmZnhsZgAAPmZ4HmZ8AA=="},{"a":56984,"b":"AAAAAAAAAAEAAAAAAAAA4wAAAAAAAAAMAAAAAAAAAD8AAAAAAAAADwAAAAAAAAD/AAAAAAAAAMADBwYHAwEABvM7GwPj8zsbDAwNDf39DQ3/4YCAgICAgM/Ab29sbG1t/wzM7GxszIzAAAAAAAAAAAcDAQA/f+DAO/PjAO3tDQ0MDAwA/P6GhuH/PwA/f+DAzMwMAOzsDAzM7GwAb29gZgAAAAD+/mBgwMDAwMDgfz8NDQ0NDQH//4a8uJiMjIaGYGBgYGBgYGAMDAwMDA7n42ZmZmZm5saGADxmTnJmPAA="},{"a":57232,"b":"AA4eNmZ+BgA="},{"a":57280,"b":"AAAAAAAAAAA="},{"a":57320,"b":"////////////////////////////////"},{"a":61440,"b":"AAAAAAAAAAAAAAAABUVAABAABVVABppAB1dABVVAABAAAPwAKpqgFXVQH9/Q1d1cdVV0RalETWXETWXEQVUE"},{"a":61632,"b":"QNwERPwE1PwcXHQQcFRwwFRAAFTAANwAA/8AL5fgF/9QF5dQX5fUt/94V5dUt1d4V1dUtNx4VDBUtAB4VABU"},{"a":65535,"b":"Bw=="}],"capture":{"phase_cycles_uncertain":0,"frame_cycles":19645,"frame_ended_on_line":0,"picture_lines_low":0,"writes_account_for_end_state":true,"ram_bytes_changed_during_frame":20,"colour_cells_changed_during_frame":0}};
+const SC_FRAME2 = {"schema":1,"standard":"PAL","lines":312,"cycles":63,"about":"","vic":[176,116,176,137,196,148,38,112,0,0,0,0,0,0,0,0,0,27,0,0,0,15,214,0,1,112,241,0,255,0,7,15,240,240,251,245,243,251,240,243,243,248,241,245,246,247,252],"cia2":[148,63],"cpu":[47,53],"writes":[[98,22,53282,249,9],[98,53,53272,3,2],[98,61,53270,210,18],[165,5,53272,7,6],[165,11,53270,216,24],[165,17,53282,246,6],[165,23,53283,254,14],[193,15,53269,135,null],[194,5,53269,195,null],[194,37,53252,193,193],[194,58,53269,225,null],[196,7,53254,40,40],[196,28,53269,240,null],[197,18,53269,120,null],[198,8,53269,60,null],[198,61,53269,30,null],[199,51,53269,15,null],[244,54,53272,1,0],[244,62,53270,213,21],[245,5,53282,251,11],[245,11,53283,245,5]],"colour":"CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLDwoKDw8PCgsLDw8PCwoPDwoPDwoLCwoPDwsPDw8KCw8LDw8PDwoPDw4ODwoKCgoKDwoKCgoPDw8PCgoKCwsLCgsPCgoKCgoPCgoPCg8KCg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4OCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCw8LCwsLCwsLCw8PDw8LCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsPDwsLCwsIDw8KCw4PCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCQoKCg8PDgwODAoMDAoMDgwKCgwMCgwODAoKDAwKCgwMCgwODAoMDg0LCg8PCggODAwKDg4MCg4ODAoODgwKDg4MCg4ODAoODgwMCg4KDg4NDw8PDw8PDgoNCAoOCAgKDggICg4ICAoOCAgKDggICg4ICAoOCAoODw8PCQ0LCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsICQoJCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBCQsLCwsLCwsLCwsLCwsLCwsLCQsLCwsLCwsLCwsLCwsLCwsLCwsLCwsBAQEBAQEBAQEBAQELCwEBAQsHCwcLDw8PCwsLCwsLCwsLCwsLCwsLAQEBAQEBAQEBAQEBCwsBAQELBwsHCw8BAQEBAQEBAQEBAQEBAQsLCwsLCwsLCwsLCwsLCwsLAQEBCwULBQsLAQEBAQEBAQEBAQEBAQELCwsBAQEBAQEBAQEBAQELCwEBAQsFCwULCwEBAQEBAQEBAQEBAQEBCwsLAQEBAQEBAQEBAQEBCwsBAQELAgsCCwsBAQEBAQEBAQEBAQEBAQsLCwsLCwsLCwsLCwsLCwsLAQEBCwILAgsLAQEBAQEBAQEBAQEBAQELCwsBAQEBAQEBAQEBAQELCwkJCQsLCwwLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQIPCAcADwQPBA8FDwMOAAsECwIPAAcFDA==","ram":[{"a":49152,"b":"+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+PiEhYOJhKGio4WDhLiJtbaDhLGys7S0jJGDhIWMhImEg4SFkYyDhIWDm5ydgIGGh4iPgLyBiIe5u4eAgaipqquGkI+AgYaHiJCPhoGGvYeAgZ6foIuKjoqOjYuOiouNuqangoqsra6vi7+NgoqOk4LBiouNjsKTgsfFxpqXlZiZlpeVl5iZmqSllZiXw8SVlpeYmpnDlZWWl5WXlpWWl5eZd3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d9x3d3d3d3d3d4CBgpB3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3fd2nd3d3eIgoCawjeRd3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3isSamvCFq5ydlpuclpucnZabm5yWm5ydlpubnJabm5yWm5ydlpucnad3mobDmqqhnp+goaKfoKGin6Chop+goaKfoKGin6Chop+foKGgoaKnhbvf2o6ppaSmo6Slo6OkpaOjpKWjo6Slo6OkpaOjpKWjo6Slo6SlqIyN4uN3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3fT1NHSd3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3f4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4ACwILAgICAgICAgICA4qISEhKwEBAQEcHR0dHR0dHR0dHR0dHR0eAgM5Ojk6OTo5Ojk6OToMJfj4+Cb/J/8nER8fMxISEhISEhISEhISEwYDOzw7PDs8Ozw7PDs8DCX4+Pgm/yf/JyD4+PjT1NXW19jZ+Pj4+BUGDwoKCgoKCgoKCgoKCg0l+Pj4Jv4n/icU+Pj42tvc3d7f4Pj4+PgVBgk5OlFSOPg5Ojk67vcMJfj4+Cb+J/4nFPj4+OHi4+Tl5uf4+Pj4FQYJOzxTVDj4Ozw7PPj4DCX4+Pgm/Sf9JxT4+Pjo6ero7O3r+Pj4+BUGDwoKCgoKCgoKCgoKCg0l+Pj4Jv0n/ScU+Pj4+Pj4+Pj4+Pj4+PgVBgn4+Pj4bGFzZXL4+PgMKTIyMigtJy4nFhcXFxcXFxcXFxcXFxcXGQYECwsLCwsLCwsLCwsLEAUxMTEFGC8YLxoYGBgYGBgYGBgYGBgYGBsH+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+A=="},{"a":50168,"b":"xMfp2g=="},{"a":50176,"b":"UENOii4qKyoFwTG4rOy4vEorGsQBEMSo////+eCGBRX///+/DkBVZf//////rxtRUEouK7m77/4VBSGx6Pis4lFKLyuqLosq////ggRZVVSjpJNQABB3GooqGgXABHik///////8xVX44KKAIRIpiookGgYwTDBoBYXh4qi46PJFIOqmp2q7ov//////64JU"},{"a":50328,"b":"pKOQQAzx5Cs="},{"a":50344,"b":"phDAJr8IUqkqyAG48w5gm5ogAPPvM2aaUSSAMPoQeaqqMDqPrz+CqirAwv//+giqVUVVVVURFUXAfFFdRVVVVRVd9dVVVHVUlRIIIwqwA/+VZQFJqigC/FWEApBEi1pX//v88AEVVln//wZQlWVVVf///z9PUEEVqgr4v/v+qqqqoizP/78jququpy6IAUaEsOI44AIlEShVVVRRFTU1RT9PUFEURVVV8AFFkVlWVVVVXVXVlFRUVQQVBgFEKKqqVVYhQAWgqqpVUE4oQaCqqlVEAOGhCqiq"},{"a":50568,"b":"////wwAEUVX///DBBVVVVf///z8PQ0RU/////////////////z9DUP///////MAF"},{"a":50624,"b":"////0AEVVVVVQQguqpraqq6qLqooABKhlEEs8rruqqoRhCNumqrquoEoir6u6qqq"},{"a":50680,"b":"dp5qawRBBEk="},{"a":50696,"b":"uq6qJIkFkEW5bpooAkARVKqgD/z//+Kqqqg+7//8qoo/P/7v//MKr3z8///wPriqoaGEhRSggKA="},{"a":51136,"b":"AAAAAAAAAAA="},{"a":51640,"b":"qqqqqrqqrqo="},{"a":52152,"b":"qqqqqqqqqqo="},{"a":52224,"b":"qIUfnsbuGkqqJoKU7mqmaqqKAmSruaqu"},{"a":52264,"b":"anqqprjaLqq6S+6y6Z65qg=="},{"a":52288,"b":"qqigoaGigoY="},{"a":52304,"b":"BguGgaCRhoM="},{"a":52320,"b":"utqXQQiSllii6q5YRJKGUarmUwaIKqiC"},{"a":52352,"b":"qioKyhKG2qKCiuKitIjSog=="},{"a":52400,"b":"qqqlnVfVHAA="},{"a":52415,"b":"RQ=="},{"a":52431,"b":"aq7qrmpaqqaqqqqqaplxwxSqqqpZWXFFQ6qqVnVcVNBRBQ1FQUAUXHRx0VFAFFdVdZR21DAFFRWFdV1VUQREUVAARU01VX0UQRUFQNBUVBKoUVFEHVVdJYpFUVEEBUdFGV3VUAFFRWGYC0JKLipJSlJOCktSUFAAgqGhgQUFEYQghcGhsYCBBZGKwqKghQUEsQ=="},{"a":52696,"b":"umuut76p3ro="},{"a":52752,"b":"qqmqqqqiqqqqquqroqqmoqqqKqqqKKqq"},{"a":52872,"b":"qqCFhx1VBaCqWkZWVVEACqqghZ0VFACqClJVFVRCCqo="},{"a":52944,"b":"ra66mpkUGiI="},{"a":52960,"b":"qqqqqaurq2uoarm5remZpg=="},{"a":52984,"b":"AhRkpp2naZo="},{"a":53008,"b":"qqqrmmYWAaCUZJSoUAIKqg=="},{"a":53120,"b":"rDmrhqqSrmo="},{"a":53184,"b":"AAA="},{"a":55296,"b":"/1VVwMXFx8X/VaoAVVVVVWhZrg5ubm5uxsbGxkbGxsZGRsZEREXfqlVVVVUAVf+qbm5ubm5ubm5ubm5uDl7+qv9VqgBVqv8ARkZGRkZGRkYAVaoAVar/AABVqgAAVf+qISEhISEhISEhYaEBVanxIf9VqgBVqfEhRsZGREXGR8QhYaEBAFX/qkIDDAwzMzg4/6oAqgAAAABAQCAgSBgYGDg4ODg4ODg4GBgYGBgYGBgtCAsCAoBAYAAA/wCqqgAAAACqVQBV/6pIICCAgAIBCVBYVlUAVf+qBSWVVQBV/6r/VaoAVVRQQP9VqgBVAAAA/1WqAFUVBQH/pQCqAAAAADg4ODg4GDgY/1WqAFUA/6o="},{"a":55592,"b":"REREREREREQhISEhISEhIRUVFRUVFRUVIaGhAQFVVVVERkpAQFVVVf9VqgBVQE9G/1WqAFUB8aH/VaoAVapVAAA9EDAUEBAVAC4xEAQBES4VFZVVAFX/qg=="},{"a":55688,"b":"VUF9VQBV/6oAVaoAAFVVQdWqAKoAAAAA"},{"a":55744,"b":"AAAAAwMAAAAADzAwMDAwAADwDAwMDAwAMDAwMDAPAAAMDAwMDPAAAA=="},{"a":55944,"b":"AA8wMDAwMA8A8AAAAAAA8DAwMDAwDwAADAwMDAzwAAA="},{"a":56072,"b":"ADxmZn5mZgA="},{"a":56104,"b":"AH5geGBgfgA="},{"a":56160,"b":"AGBgYGBgfgA="},{"a":56208,"b":"AHxmZnhsZgAAPmZ4HmZ8AA=="},{"a":56984,"b":"AAAAAAAAAAEAAAAAAAAA4wAAAAAAAAAMAAAAAAAAAD8AAAAAAAAADwAAAAAAAAD/AAAAAAAAAMADBwYHAwEABvM7GwPj8zsbDAwNDf39DQ3/4YCAgICAgM/Ab29sbG1t/wzM7GxszIzAAAAAAAAAAAcDAQA/f+DAO/PjAO3tDQ0MDAwA/P6GhuH/PwA/f+DAzMwMAOzsDAzM7GwAb29gZgAAAAD+/mBgwMDAwMDgfz8NDQ0NDQH//4a8uJiMjIaGYGBgYGBgYGAMDAwMDA7n42ZmZmZm5saGADxmTnJmPAA="},{"a":57272,"b":"ADxmZj4GPAAAAAAAAAAAAA=="},{"a":57320,"b":"////////////////////////////////"},{"a":61696,"b":"AAAAAAAAAAAAAAAAAAA0AA1AAA1YAA14AA10AA/AADwAADAAAFwAAGQAAlsAAV3AAd0AAXUACXQABXQAB3AA"},{"a":61888,"b":"BDQBNQ0HNQ9dNwPzPQDAPYAAD2AAA9gAAP8AAB0AA01AAm1AA19AAvbAM/3A7t9gn9fcXtX3X9V2/n/3MLu4"},{"a":63104,"b":"AwAABfAABVwABVcAAVcAAFcAANX8AVf7X/fwA/3AAP8AADwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":64064,"b":"AAAkAACoAACqAACqAACqAAooDCqqKKqJqqq5qqqoCqaUKgCgYAJgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":65535,"b":"Jw=="}],"capture":{"phase_cycles_uncertain":0,"frame_cycles":19655,"frame_ended_on_line":0,"picture_lines_low":0,"writes_account_for_end_state":true,"ram_bytes_changed_during_frame":34,"colour_cells_changed_during_frame":0}};
+// end of frames
+(function () {
+  const cv = document.getElementById('sc-cv'), b1 = document.getElementById('sc-b1'), b2 = document.getElementById('sc-b2');
+  function show(n) { C64.drawFrame(cv, n === 1 ? SC_FRAME1 : SC_FRAME2, 1); b1.setAttribute('aria-pressed', n === 1); b2.setAttribute('aria-pressed', n === 2); }
+  b1.onclick = () => show(1); b2.onclick = () => show(2); show(1);
+  const MODES = [["Walking", "$1A3B", "The stick walks Johnny; fire does the action chosen with the space bar."], ["Searching", "$0C20", "A search takes 100 passes of the main loop. A stick press cancels it (ABORT)."], ["Search result", "$0C73", "FOUND and the names of the objects here. Fire says TAKE and goes on; a stick press aborts."], ["Taking: first", "$0C91", "Shows the first object. With only one it is taken at once, otherwise the choice follows."], ["Taking: choose", "$0CA9", "A stick press shows the next object, fire takes the one shown, up to four held (HOLD FULL after that)."], ["Utilise menu", "$16A1", "A stick press steps HIDE, INPUT, DESCRIBE, then ABORT; fire picks the one shown."], ["Hide: choose", "$1708", "Pick which held object to hide; fire starts the hiding."], ["Hide: do it", "$175A", "After 100 passes the object goes into the container here, unless it is locked or full."], ["Describe: choose", "$188D", "Pick which held object to describe."], ["Describe: show", "$18DD", "After 100 passes the description text of the object is printed."], ["Input: choose", "$17E8", "Pick which held object to put into the terminal or lock here."], ["Input: do it", "$183D", "After 100 passes the terminal table at $15CC finds the handler for this column, or the message is NO EFFECT."]];
+  const box = document.getElementById('sc-modes'), info = document.getElementById('sc-modeinfo');
+  MODES.forEach((m, i) => {
+    const b = document.createElement('button'); b.className = 'sc-btn'; b.textContent = i + ' · ' + m[0]; b.setAttribute('aria-pressed', 'false');
+    b.onclick = () => { box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true');
+      info.innerHTML = '<b>Mode ' + i + ', ' + m[0] + '</b>: handler at <code>' + m[1] + '</code>. ' + m[2]; };
+    box.appendChild(b); if (i === 0) b.click();
+  });
+})();
+</script>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a></footer>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/crt.js"></script>
+<script src="../../lib/c64-machine.js"></script>
+<script src="../../lib/c64-screen.js"></script>
+<script>
+/* sc-end: part two's ending, run by the game's own code */
+(() => {
+  const box = document.getElementById('sc-end'), cv = document.getElementById('sc-end-cv');
+  const play = document.getElementById('sc-end-play'), stat = document.getElementById('sc-end-stat');
+  if (!globalThis.C64Machine || !globalThis.C64Screen) { stat.textContent = 'This widget needs the site\'s shared scripts: open the page from the built site.'; return; }
+  const STEPS = ['No. 5 reaches the end of part two', 'The field and the van: he walks to it', 'Out of sight behind the van: the decoy walks out', 'The helicopter flies in', 'It fires', 'The message'];
+  let saved = null, v = null, step = -1, waiting = -1;
+
+  // part two from the title, its scroll moved on to column $E8, No. 5 walked right and jumping with
+  // his energy kept full, until the main loop starts the ending (part_two_win_sequence, $39F5)
+  function toTheEnd(ram) {
+    const m = new C64Machine.Machine({ ram, pc: 0x9548, port: { dir: 0x2F, data: 0x35 }, cia: true });
+    m.cpu.sp = 0xF0; m.ioWrite(0xD011, 0x1B);
+    let part2 = false, moved = false, won = false;
+    m.hooks[0x2624] = () => { part2 = true; return false; };
+    m.hooks[0x26BC] = () => { if (part2 && !moved) { moved = true; m.ram[0x02AE] = 0xE8; } return false; };
+    m.hooks[0x39F5] = () => { won = true; return false; };
+    for (let f = 0; f < 3000 && !won; f++) {
+      if (f === 60) m.press('F3'); if (f === 70) m.releaseAll();
+      if (moved && f > 110) { m.joy = f % 60 < 20 ? 0x16 : 0x17; m.ram[0x029A] = 6; m.ram[0x029B] = 6; }
+      m.runFrames(1);
+    }
+    if (!won) throw new Error('part two did not reach its end');
+    m.joy = 0x1F;
+    return m.save();
+  }
+  function machine() {
+    const m = C64Machine.Machine.restore(saved);
+    step = -1; waiting = -1;
+    m.hooks[0x3A0E] = () => { step = m.ram[0x0310]; return false; };   // end_sequence_wait
+    m.hooks[0x25EB] = () => { if (waiting < 0) waiting = 0; return false; };   // wait_240_frames
+    return m;
+  }
+  function onFrame(m, n) {
+    if (step >= 0 && step < STEPS.length && stat.dataset.p !== String(step)) {
+      stat.dataset.p = String(step); stat.textContent = STEPS[step];
+      stat.dataset.seen = (stat.dataset.seen ? stat.dataset.seen + ',' : '') + step;   // every step shown, in order
+    }
+    if (waiting === 0) { waiting = n; stat.textContent = 'THE END: next, the high-score table'; }
+    if (waiting > 0 && n - waiting >= 100) { play.textContent = '▶ Play it again'; return true; }
+    return false;
+  }
+  play.addEventListener('click', () => {
+    stat.dataset.p = ''; stat.dataset.seen = ''; stat.textContent = STEPS[0];
+    v.show(machine(), { onFrame }); play.textContent = '▶ Start again';
+  });
+
+  function load() {
+    C64.load('listing.json').then((L) => {
+      saved = toTheEnd(L.ram.slice());
+      v = C64Screen.attach(cv, { crop: [32, 35, 320, 200], sound: box.querySelector('[data-sound]') });
+      if (globalThis.CRT) CRT.attach(cv, { button: box.querySelector('[data-crt]') });
+      const m = machine();
+      m.runFrames(604);
+      v.show(m, { onFrame: () => true });
+      stat.textContent = 'The helicopter fires at the decoy';
+      play.disabled = false;
+    }).catch((e) => { stat.textContent = 'The ending did not load: ' + e.message; });
+  }
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: '600px' });
+    io.observe(box);
+  } else load();
+})();
+</script>

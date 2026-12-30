@@ -1,5 +1,5 @@
 'use strict';
-// Drives the ending on Short Circuit's front page in Chromium: the game's own code, run by the page
+// Drives the ending on Short Circuit's How it works page in Chromium: the game's own code, run by the page
 // on the listing's bytes (lib/c64-machine.js, lib/c64-screen.js). The page plays part two out of
 // sight to its end, then shows the ending: the van, the decoy, the helicopter and THE END. The
 // van's brown is checked on the canvas. The whole ending wide; the still and its start narrow. No
@@ -16,7 +16,7 @@ const { start, watchErrors, pageClock } = require('../../../kit/scripts/play_bro
       const errors = [];
       watchErrors(page, base, errors);
       const clock = await pageClock(page);
-      await page.goto(`${base}/c64/short-circuit/index.html`, { waitUntil: 'load' });
+      await page.goto(`${base}/c64/short-circuit/how-it-works.html`, { waitUntil: 'load' });
       await page.locator('#sc-end').scrollIntoViewIfNeeded();
       const stat = () => page.locator('#sc-end-stat').textContent();
       // the machine runs only while the canvas is on screen
@@ -58,7 +58,7 @@ const { start, watchErrors, pageClock } = require('../../../kit/scripts/play_bro
       assert.deepStrictEqual(errors, [], `console errors at width ${width}`);
       await page.close();
     }
-    console.log("OK - front page: Short Circuit's ending, the van, the decoy and the helicopter wide, the still and its start narrow");
+    console.log("OK - How it works: Short Circuit's ending, the van, the decoy and the helicopter wide, the still and its start narrow");
   } finally {
     await stop();
   }

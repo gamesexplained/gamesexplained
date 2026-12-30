@@ -126,7 +126,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - One frame recorded in VICE with every write to the video chip, and drawn here by replaying them line by line; the drawing matched VICE's own picture in all 104,448 pixels.
 - The shapes and colours were taken from each event started on the kit's model of the machine, from a snapshot of part two with the scroll column set to a column of that event.
 
-### index.html
+### index.html and how-it-works.html
 
 - All 104,448 pixels match the emulator's picture of the same frame, for both parts (`test_frame.js` holds the drawing to the pictures in `reference/`).
 - The five tunes are played by a three-voice script interpreter, and the Music tab plays them by running that driver, taken from the listing, on a 6502 simulator.
@@ -144,3 +144,14 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - `test_music.js` holds the page's driver to the game: the notes it plays in the first 300 frames of the attract tune match, voice by voice and note by note, a recording of the chip made in the emulator (frame offsets within one frame).
 - The player runs the tune's own code and notes, as the cassette leaves them in memory, on the kit's 6502 simulator, once a frame as the cassette calls it.
 - It was checked against the cassette loading in VICE: the sound chip's registers after each of the first 3,000 calls, a minute of music, are the player's.
+
+## Locks (checked 2026-12-22)
+
+- INPUT table `$15CC`: key locks at `$76`, `$8F`, `$9A`, `$CA`, `$E3`
+  (handler `$1CB5`: DESK KEY opens, SET OF KEYS jams), `$46`, `$EE`
+  (`$1CCC`: SET OF KEYS opens, DESK KEY jams), `$F4` (`$1CE3`: CHUB KEY
+  opens, DESK KEY jams).
+- Run on the kit's 6502 at column `$F4`: the DESK KEY sets bit 7 of
+  `$020C`, leaves the inventory, and queues messages 20 and 25 (MALFUNCTION,
+  KEY MESHED IN LOCK); the CHUB KEY then queues 20 and 28 (LOCK JAMMED) and
+  `$020B` stays 0. Jamming `$F4` or `$76` leaves a decoy part unreachable.
