@@ -146,7 +146,7 @@ of those older asks is refiled here.
   `play_browser.js` notes or browser-check skill. Run: Dropzone Graphics pass,
   30 December 2026, branch `game/c64/dropzone-graphics`.
 
-Issue links are added after filing; the older asks above remain untouched.
+Filed on 30 December 2026 as [kit#1454](https://github.com/gamesexplained/gamesexplained/issues/1454) for the snap footprint and [kit#1455](https://github.com/gamesexplained/gamesexplained/issues/1455) for phone captures, both with the `kit-ask` label and `<!-- kit-ask -->` marker. The older asks above remain untouched.
 
 ### What cost the most time
 
@@ -167,5 +167,5 @@ and 36M `tools/npm`; Node tarball SHA-256
 The browser was the existing `/snap/bin/chromium`, Chromium 159.0.8154.112
 snap; no browser was downloaded. VICE remained release v4.0.0 and
 regenerator2000 remained 0.9.20. Its emulator checklist passed 57/57 with none
-failed on 28 and 30 December. The kit version remains 0.0.423 unless a final
-main-branch check names a newer base.
+failed on 28 and 30 December. The final main-branch check on 30 December
+found `6851cfb3` and kit 0.0.423.

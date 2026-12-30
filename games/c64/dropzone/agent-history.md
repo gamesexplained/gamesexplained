@@ -452,3 +452,14 @@ also hides sticky navigation without changing the page. `build.py --addresses`
 reported zero Dropzone warnings and 1,209 of 15,015 warnings repo-wide, all in
 other games. The emulator checklist passed 57/57 with none failed on 28 and
 30 December, as recorded in `orientation.md`.
+
+The exact first-commit tree then passed `check_binaries.py`, `check_docs.py`
+and `check_listing.py` (871 listings). `test_kit.py --changed` reported 63
+passed, one skipped and zero failed across 64 affected tests, with 1,305 left
+to CI; the skip was Spectrum media because SkoolKit is not installed. The
+final build produced 201 games. Temporary PR contact sheets were committed at
+`b0a4bfb9ce36` for immutable before/after links and removed in the next
+commit. The two new maintainer asks were filed as
+[kit#1454](https://github.com/gamesexplained/gamesexplained/issues/1454) and
+[kit#1455](https://github.com/gamesexplained/gamesexplained/issues/1455);
+no older ask was refiled.
