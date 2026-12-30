@@ -26,6 +26,7 @@ const { start, watchErrors, pictures } = require('../../../kit/scripts/play_brow
       await page.locator('#sw-roll').click(); assert.match(await page.locator('#sw-ltext').textContent(), /Drawn: /);
       assert.strictEqual(await page.locator('#sw-hard tr').count(), 12);
       await seePlate('sw-jeep'); await says('sw-jeep', /position 1 /); await page.locator("#sw-jeep [data-hold=\"17\"]").click(); await says("sw-jeep", /position 12/); await page.locator('#sw-jeep [data-hold="18"]').click(); await says("sw-jeep", /position 1 /);
+      await go('sound'); await fits('sound');
       await go('discoveries'); await fits('discoveries');
       await seePlate('sw-cutboss'); await says('sw-cutboss', /third boss/);
       await seePlate('sw-life'); await says('sw-life', /extra life has arrived/); await page.locator('#sw-life [data-go=off]').click(); await says('sw-life', /Nothing happens/);

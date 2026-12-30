@@ -48,7 +48,7 @@ const { start, watchErrors } = require(path.join(__dirname, '..', '..', '..', 'k
       await click('[data-sign="wizard"]');
       assert.match(await text('#pp-shops-out'), /Wizard/, `the Wizard dev. button${at}`);
 
-      // How it works: the frame and its bands, the tunes, the landscape, the nest, the tables
+      // How it works: the frame and its bands, the landscape, the nest, the tables
       await open('how-it-works.html');
       assert(await drawn('#pp-frame') > 10000, `the frame drew${at}`);
       const bands = await page.$$('#pp-band-btns button');
@@ -57,7 +57,6 @@ const { start, watchErrors } = require(path.join(__dirname, '..', '..', '..', 'k
       await click('#pp-band-btns button:nth-child(2)');
       assert.notEqual(await text('#pp-band-out'), before, `a band button explains its band${at}`);
       assert(await drawn('#pp-bands') > 100, `a band button marks its band${at}`);
-      assert.equal(await page.$$eval('#pp-music [data-tune]', (b) => b.length), 5, `the five tunes${at}`);
       assert(await drawn('#pp-map') > 1000, `the landscape drew${at}`);
       await click('[data-go="268"]');
       assert.match(await text('#pp-map-out'), /Columns 2\d\d to/, `The castle moves the view${at}`);
@@ -70,6 +69,10 @@ const { start, watchErrors } = require(path.join(__dirname, '..', '..', '..', 'k
       await click('#pp-twig-reset');
       assert.equal(await page.$eval('#pp-nest', (c) => c.toDataURL()), nest0, `Start again empties the nest${at}`);
       assert.deepStrictEqual(await blank('#pp-hazards canvas, #pp-levels canvas'), [], `every picture in the tables drew${at}`);
+
+      // Sound: the tunes
+      await open('sound.html');
+      assert.equal(await page.$$eval('#pp-music [data-tune]', (b) => b.length), 5, `the five tunes${at}`);
 
       // Graphics: the cards, the stills, the unused sheet, the character set and its names
       await open('graphics.html');
@@ -115,6 +118,6 @@ const { start, watchErrors } = require(path.join(__dirname, '..', '..', '..', 'k
       assert.deepStrictEqual(errors, [], `console errors${at}`);
       await page.close();
     }
-    console.log('OK - Overview, How it works, Graphics and Discoveries: pictures, widgets, players, wide and narrow');
+    console.log('OK - Overview, How it works, Sound, Graphics and Discoveries: pictures, widgets, players, wide and narrow');
   } finally { await stop(); }
 })().catch((e) => { console.log('FAIL', e.message); process.exit(1); });

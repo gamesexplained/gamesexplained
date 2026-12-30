@@ -1,0 +1,141 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>North & South</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+@media (max-width:700px){:root{--gx:16px;--h1:34px;--pp:14px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1991 · Infogrames</p>
+  <h1>North & South</h1>
+  <p class="sub">Jeroen Tel wrote three tunes for North & South: one for the title, one for a victory and one for a defeat. The game has 31 numbered sounds, and it never asks for five of them.</p>
+</header>
+<main class="wrap">
+
+<section id="music" data-part="">
+  <p class="fig">01 · Music</p>
+  <h2 class="t">Music: Jeroen Tel's three tunes</h2>
+  <p class="lede">The title has one tune, and the ending has two: one for the winner's screen and one for the loser's.</p>
+  <div class="plate"><div id="ns-music"></div>
+    <p class="cap">The buttons run the game's own music players and play what they write through the site's model of the C64's sound chip, the SID. They run once a frame, 50 times a second, as the game's screen interrupt (code the video chip sets off at a line of the screen) calls them: the title's player (<code>$9000</code> starts, <code>$9003</code> plays a frame, title part) and the ending's (<code>$3000</code> and <code>$3003</code>, tune 0 for the victory and 1 for the defeat, ending part).</p></div>
+  <p>Each of the SID's three voices plays an order list, a list of patterns, and each pattern is a short run of notes. The ending's player is a later build of the title's. It keeps the same variables and adds three things. A glide slides from one note to the next (pattern byte <code>$FD</code>). An arpeggio, a fast run of notes that sounds like a chord, can take its base note from the order list. And a small detune from the instrument is added to every frequency (<span data-part="ending"><code>$3107</code></span>). The two ending tunes share 22 of their patterns, and the defeat's is played a semitone higher (its transpose is 1).</p>
+</section>
+
+<section id="sound" data-part="map">
+  <p class="fig">02 · Sound</p>
+  <h2 class="t">Sound: 31 effects</h2>
+  <p class="lede">The menu loads a sound player that stays in memory for the rest of the game. The map, the battle, the fort and the train all start their sounds through it by number.</p>
+  <div class="plate"><div id="ns-sfx"></div>
+    <p class="cap">The game's own sound player, run from the map part's listing: <code>$F128</code> sets it up, <code>$F12B</code> starts sound A, <code>$F12E</code> plays a frame. Each button is named for where the game asks for that number. Five numbers, 9, 10, 14, 21 and 25, are asked for nowhere, and a few sounds go on until something else stops them. Sound 17 is silence: for 14 frames it writes 0 to every voice's registers, which stops whatever was playing.</p></div>
+  <p>The battle, the fort and the train load over the map but stop short of <code>mapsfx_init</code>, so the player is still there when they run. The menu has its own copy of the player with a table of 16 sounds (<span data-part="menu"><code>$FC0E</code></span>), and its sound numbers mean other sounds.</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script>
+/* ns-music */
+// createDriver for C64Sid: runs the game's own players on the kit's 6502 (C64Cpu, which sid.js
+// passes in), their code and tables taken from the parts' listings over NS_DRIVER_RANGES. Each
+// button names its player (src), the routine that starts it (init, with A = a), the routine the
+// game's raster interrupt calls once a frame (play) and the bytes that are non-zero while it plays
+// (on). The effects player is set up first ($F128, as the map does when it loads) and then asked
+// for sound a ($F12B). The writes the start makes go out with the first frame. stop() puts the
+// volume at 0, where the title's fade ends.
+const NS_DRIVER_RANGES = {
+  title: [[0x00F0, 0x00FF], [0x3E97, 0x3EA1], [0x8197, 0x81A1], [0x9000, 0x9FF9]],
+  ending: [[0x00F0, 0x00FF], [0x3000, 0x3BE8]],
+  effects: [[0x00F0, 0x0101], [0xF128, 0xFFF9]],
+};
+const NS_TUNES = [
+  { name: 'Title', src: 'title', init: 0x9000, play: 0x9003, a: 0, on: [0x9016] },
+  { name: 'Victory', src: 'ending', init: 0x3000, play: 0x3003, a: 0, on: [0x3017] },
+  { name: 'Defeat', src: 'ending', init: 0x3000, play: 0x3003, a: 1, on: [0x3017] },
+];
+const NS_EFFECTS = [
+  'A fort or train taken', "The map's battle panel", 'Cavalry moves off', 'The cavalry charge', 'A cannon fires',
+  'A unit chosen', 'Rifles fire', 'The dog bites', 'Smoke after the bomb', 'Unused 9', 'Unused 10',
+  'A bag of gold counted', 'The supply arrives', 'A hit', 'Unused 14', 'A ball lands', 'The fort panel',
+  'An interception, the ship (silent)', 'The bomb bursts', 'An army lost', 'A knife thrown', 'Unused 21',
+  "The reinforcements' ship", 'The supply train', 'An army moves', 'Unused 25', 'Time is up',
+  'An army reinforced', 'A knife hits', 'A bark', 'A sabre stroke',
+].map((name, n) => ({ name: n + ' · ' + name, src: 'effects', reset: 0xF128, init: 0xF12B, play: 0xF12E, a: n, on: [0xF13B, 0xF13C, 0xF13D] }));
+function createDriver(D, C64Cpu) {
+  const bases = {};
+  for (const k in D.mem) { const b = new Uint8Array(0x10000); for (const [ad, bytes] of D.mem[k]) b.set(bytes, ad); bases[k] = b; }
+  const sid = new Uint8Array(25);
+  let m = null, cpu = null, c = null, writes = [], first = [], stopped = true;
+  const io = {                                                  // the chips at $D000-$DFFF
+    read(ad) { throw new Error('read $' + ad.toString(16)); },
+    write(ad, val) {
+      if (ad >= 0xD400 && ad < 0xD800) { const r = ad & 0x1F; if (r < 25) { sid[r] = val; writes.push(r, val); } return; }
+      throw new Error('write $' + ad.toString(16));
+    },
+  };
+  const run = (ad, a) => cpu.call(ad, { a: a || 0, x: 0, y: 0 }, { maxSteps: 200000 });
+  return {
+    sid,
+    get writes() { return writes; },
+    init(t) {
+      c = D.tunes[t]; m = bases[c.src].slice(); cpu = new C64Cpu.CPU(m, { port: 0x35, io });
+      sid.fill(0); writes = []; stopped = false;
+      if (c.reset !== undefined) run(c.reset);
+      run(c.init, c.a);
+      first = writes; writes = [];
+    },
+    stop() { writes = [24, 0]; sid[24] = 0; stopped = true; },
+    play() {
+      writes = first; first = [];
+      if (!stopped) run(c.play);
+    },
+    playing() { return !stopped && c.on.some((ad) => m[ad] !== 0); },
+  };
+}
+// end of ns-music
+</script>
+<script>
+const $ = (id) => document.getElementById(id);
+function missing(el, what) { el.insertAdjacentHTML('beforeend', '<p class="cap">' + what + ' needs the site\'s shared scripts, which this copy of the page could not load. Open it from the built site.</p>'); }
+const ranges = (ram, list) => list.map(([a, b]) => [a, ram.slice(a, b + 1)]);
+
+// ---- 01 and 10 the music and the effects
+if (typeof C64 === 'undefined' || typeof C64Sid === 'undefined' || typeof C64Cpu === 'undefined') { missing($('ns-music'), 'The tune player'); missing($('ns-sfx'), 'The sound player'); }
+else Promise.all(['parts/title/listing.json', 'parts/ending/listing.json', 'parts/map/listing.json'].map((u) => C64.load(u))).then(([ti, en, mp]) => {
+  const mem = { title: ranges(ti.ram, NS_DRIVER_RANGES.title), ending: ranges(en.ram, NS_DRIVER_RANGES.ending), effects: ranges(mp.ram, NS_DRIVER_RANGES.effects) };
+  C64Sid.mount($('ns-music'), { driver: createDriver, data: { mem, tunes: NS_TUNES }, tunes: NS_TUNES.map((c) => c.name) });
+  C64Sid.mount($('ns-sfx'), { message: 'Choose an effect to start.', driver: createDriver, data: { mem, tunes: NS_EFFECTS }, tunes: NS_EFFECTS.map((c) => c.name), bounce: false });
+});
+</script>

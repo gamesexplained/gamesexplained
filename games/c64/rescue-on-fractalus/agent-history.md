@@ -105,3 +105,9 @@ hear); the Road Race car and noise (only the title cards are drawn);
 picture strips under every tile, as Wizball has (the saucer table and
 the blow counter only); the launch bay scene (the heading now names
 what the tab draws).
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

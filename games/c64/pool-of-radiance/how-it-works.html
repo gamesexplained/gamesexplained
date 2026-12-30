@@ -34,9 +34,6 @@ h2.t{font-size:var(--h2);margin-bottom:12px}
 .cap b{color:var(--ink);font-weight:700}
 code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;white-space:nowrap}
 
-.por-tbl{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0}
-.por-tbl th,.por-tbl td{border-bottom:1px solid var(--line-soft);padding:6px 8px;text-align:left;vertical-align:top}
-.por-tbl th{font-family:var(--fm);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-mute);font-weight:500}
 .por-m{font-family:var(--fm);font-size:.86em}
 .por-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
 .por-map{width:100%;max-width:420px;image-rendering:pixelated;cursor:crosshair;display:block;border-radius:4px}
@@ -60,7 +57,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <header class="hero">
   <p class="eyebrow">1988 · SSI</p>
   <h1>Pool of Radiance</h1>
-  <p class="sub">The play screen is 1,000 text characters, and this page plays the title tune on the game's own sound driver. Each block of the ruined city is a 16 by 16 grid of walls, and everything that happens there is a script in the game's own language of 62 commands. The dice of character creation and the to-hit roll of combat are the game's own routines, run on this page.</p>
+  <p class="sub">The play screen is 1,000 text characters. Each block of the ruined city is a 16 by 16 grid of walls, and everything that happens there is a script in the game's own language of 62 commands. The dice of character creation and the to-hit roll of combat are the game's own routines, run on this page.</p>
 </header>
 <main class="wrap">
 
@@ -75,43 +72,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>The C64's video chip draws a text screen from two things in memory: a list of 1,000 character numbers, one for each place on the grid, and the shapes of 256 characters, 8 bytes each. Pool of Radiance keeps its list at <code>$CC00</code> and its shapes at <code>$D000</code>, and turns on multicolour mode (<code>text_screen</code>). In that mode a character whose colour number is 8 or more is drawn as 4 double-width pixels across and 8 down, in up to four colours, and any other character in single pixels of one colour. The place <code>$D000</code> is also where the processor finds the sound, video and input chips. The video chip always reads the memory underneath, but the processor has to switch the chips out of the way to write there, holding off the interrupts while it does (<code>$84D8</code>). The pictures shown in the window, a whole scene or a body and a head, are drawn by rewriting the shapes of characters 128 to 255 (<code>charset_page</code>).</p>
 </section>
 
-<section data-part="title">
-  <p class="fig">02 · Music</p>
-  <h2 class="t">Music: the title tune</h2>
-  <p class="lede">There is one tune in the game. It plays over the title picture until a key is pressed, or until it has ended and the title has waited through 256 more silent passes.</p>
-  <div class="plate">
-    <div id="por-sid"></div>
-    <p class="cap">The page plays the tune with the game's own sound driver, the code that turns the tune's bytes into sound. The driver and the tune are copied from the title's memory (<code>$BA00</code>-<code>$BDD2</code> and <code>$C400</code>-<code>$CF5A</code>, addresses in the C64's memory written in hexadecimal, each a link to the code) and run on a model of the C64's processor, the 6502. What the driver writes goes to a model of the SID, the C64's sound chip. The page starts the tune the way the title does (<code>start_tune</code>) and calls the driver 60 times a second, as the C64's timer interrupt does, so the chip gets the same values in the same order as in the game. The notes are tuned for an American (NTSC) machine, and the page plays them at that machine's speed. The lowest notes, near 33 Hz, are below what a laptop's or a phone's speaker can play.</p>
-  </div>
-  <p>The driver plays three streams of commands, one for each of the SID's three voices. A note is two bytes: the first gives its length and its instrument, the second its pitch. There are eight lengths, from 6 to 96 sixtieths of a second (<code>note_lengths</code>), and a quarter note of 24 makes the tempo 150 beats a minute. There are eight instruments of nine bytes each (<code>$BD8B</code>). Each gives the waveform, the envelope (how the note's volume rises and falls), a transposition (a shift up or down in pitch), and the pulse width, which changes the tone of a square wave. A note takes whichever voice is free, so the title tune is written as a single stream and still plays chords. A pitch byte with its top bit set says another note starts at the same moment, and that note finds another free voice.</p>
-  <p>The tune is entry 12 of the title's music table (<code>music_table</code>). Its 1,100 notes and 92 rests last 5,976 sixtieths of a second, a minute and 40 seconds. Entries 13 to 19 start the same stream partway through, at the beginning of each of its later sections. The game never asks for them. The buttons after the first play them.</p>
-</section>
-
-<section data-part="tables">
-  <p class="fig">03 · Sound</p>
-  <h2 class="t">Sound: eleven effects</h2>
-  <p class="lede">Once play begins, the title's driver is replaced by a twin, SOUNDFX. It has the same code, with eleven short sounds and a silence in place of the tune.</p>
-  <div class="plate">
-    <div id="por-sfx"></div>
-    <p class="cap">The game's SOUNDFX driver and sounds (<code>$BA00</code>-<code>$BF53</code>), run as for the tune. Each button starts a sound the way the game does: a call to <code>$BA03</code> with the sound's number in the processor's A register. Sound 0 is the silence.</p>
-  </div>
-  <p>The sounds are not made of notes. Each one sets a voice's frequency, waveform and envelope directly. The driver then slides the frequency or the pulse width a little on every call, so a single command makes a rising burst or a warble. The table shows where the game asks for each sound.</p>
-  <table class="por-tbl">
-    <tr><th>Sound</th><th>When it plays</th><th>Asked for at</th></tr>
-    <tr><td>1</td><td>A missile or a spell flies across the battlefield</td><td data-part="combat-set"><code>$657B</code></td></tr>
-    <tr><td>2</td><td>An attack misses</td><td data-part="combat"><code>$17E3</code></td></tr>
-    <tr><td>3</td><td>A spell is cast in a fight</td><td data-part="combat-set"><code>$A84A</code></td></tr>
-    <tr><td>4</td><td>The dragon roars in the last scene</td><td data-part="final"><code>$093B</code></td></tr>
-    <tr><td>6</td><td>An attack hits, a spell does damage, or the party tries to bash a locked door</td><td data-part="combat"><code>$17E3</code>; <span data-part="dungeon"><code>$0F13</code></span></td></tr>
-    <tr><td>8</td><td>A step, in a town or a dungeon and on the battlefield; some scripts ask for it too</td><td data-part="dungeon"><code>$098B</code></td></tr>
-    <tr><td>9</td><td>A step into a wall</td><td data-part="dungeon"><code>$08F4</code></td></tr>
-    <tr><td>10</td><td>The spirit leaves the dragon's body; one other script asks for it</td><td data-part="final"><code>$0A0B</code></td></tr>
-    <tr><td>5, 7, 11</td><td>Never asked for: the game's code does not start them, and neither does any script that starts a sound through its CALL command</td><td></td></tr>
-  </table>
-</section>
-
 <section data-part="view">
-  <p class="fig">04 · The maps</p>
+  <p class="fig">02 · The maps</p>
   <h2 class="t">Each block is a 16 by 16 grid of walls</h2>
   <p class="lede">Every town quarter and dungeon level is one file of four pages of 256 bytes. Each of the 256 squares has one byte in each page.</p>
   <div class="plate">
@@ -127,7 +89,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section data-part="dungeon" id="por-scripts">
-  <p class="fig">05 · The scripts</p>
+  <p class="fig">03 · The scripts</p>
   <h2 class="t">Everything that happens in a place is a script</h2>
   <p class="lede">Most blocks have two files on the disks: a map, named GEO and a number, and a script, named ECL and the same number, so New Phlan's are GEO00 and ECL00. An ECL file is a small program written in the game's own language of commands. The game reads it one command at a time and carries each one out, where the rest of the game is machine code that the processor runs directly. The game is split into modules, programs loaded from disk one at a time, and the adventure module is the one that walks the party through towns and dungeons. It does not know where the shops are or what a room holds. The script decides, and the module runs it.</p>
   <div class="plate">
@@ -140,7 +102,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section data-part="gen">
-  <p class="fig">06 · Creating a character</p>
+  <p class="fig">04 · Creating a character</p>
   <h2 class="t">Each ability score is the best of six rolls</h2>
   <p class="lede">A character has six ability scores, such as strength and intelligence. The game rolls three six-sided dice six times for each score and keeps the highest total.</p>
   <div class="plate">
@@ -152,7 +114,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section data-part="combat">
-  <p class="fig">07 · Combat</p>
+  <p class="fig">05 · Combat</p>
   <h2 class="t">To hit, a d20 must reach THAC0 minus the target's armour class</h2>
   <p class="lede">An attack is a roll of a d20, a twenty-sided die. THAC0 is AD&amp;D's "to hit armour class 0": the roll a character needs to hit a target of armour class 0. Lower is better for both numbers.</p>
   <div class="plate">
@@ -171,59 +133,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c64.js"></script>
-<script src="../../lib/sid.js"></script>
 <script src="../../lib/cpu6502.js"></script>
-<script>
-/* por-music */
-// createDriver for C64Sid: runs the game's own sound driver, MDRIVER at the title and SOUNDFX in
-// play (the same code, $BA00-$BC6F in both, with their own tables after), on the kit's 6502
-// (C64Cpu, from ../../lib/cpu6502.js, which sid.js passes in). Its memory is the listing's bytes
-// over POR_MUSIC_RANGES for the tune (title part) or POR_SFX_RANGES for the effects (tables part).
-// init(t) starts button t as the game does: the data's base into the driver's own copy of its zero
-// page ($BA0E/$BA0F; MUSIC at $C400 as start_tune sets it, SOUNDFX's sounds at $BD7B as play keeps
-// it), then sound_start through its jump at $BA03 with the entry's number in A. play() is one call
-// of $BA00, as the KERNAL's interrupt makes it through irq ($3BEA), from CIA 1's timer: the page
-// passes the timer's period. stop() starts entry 0, which points all three streams at silence, as
-// title_end does. playing() is what tune_silent reads: a stream's wait or a voice's gate time not
-// yet 0 ($BD35/$BD42, $BD37/$BD44, $BD39/$BD46). The driver writes the SID and reads none of it.
-const POR_MUSIC_RANGES = [[0xBA00, 0xBDD2], [0xC400, 0xCF5A]];
-const POR_SFX_RANGES = [[0xBA00, 0xBF53]];
-const POR_TUNES = [{ name: 'The title tune', base: 0xC400, n: 12 }].concat(
-  [2, 3, 4, 5, 6, 7, 8].map((s, i) => ({ name: 'From section ' + s + ' (entry ' + (13 + i) + ')', base: 0xC400, n: 13 + i })));
-const POR_EFFECTS = [
-  [1, 'A missile flies'], [2, 'A miss'], [3, 'A spell is cast'], [4, 'The dragon roars'], [5, 'Sound 5'],
-  [6, 'A hit, or a door bashed open'], [7, 'Sound 7'], [8, 'A step'], [9, 'A step into a wall'],
-  [10, 'The spirit leaves'], [11, 'Sound 11'],
-].map(([n, name]) => ({ name: n + ': ' + name, base: 0xBD7B, n }));
-// the KERNAL's timer A latch on an NTSC machine, $4295, plus 1: 60 calls a second
-const POR_PERIOD = 0x4295 + 1;
-function createDriver(D, C64Cpu) {
-  const base = new Uint8Array(0x10000);
-  for (const [ad, bytes] of D.mem) base.set(bytes, ad);
-  const sid = new Uint8Array(25);
-  let m, cpu, writes = [];
-  const io = {                                                  // the chips at $D000-$DFFF
-    read(ad) { throw new Error('the driver read $' + ad.toString(16)); },
-    write(ad, val) { if (ad >= 0xD400 && ad <= 0xD418) { sid[ad - 0xD400] = val; writes.push(ad - 0xD400, val); return; } throw new Error('the driver wrote $' + ad.toString(16)); },
-  };
-  const start = (c, n) => { m[0xBA0E] = c.base & 0xFF; m[0xBA0F] = c.base >> 8; cpu.call(0xBA03, { a: n, x: 0, y: 0 }, { maxSteps: 100000 }); };
-  return {
-    sid,
-    get writes() { return writes; },
-    init(t) {
-      const c = D.tunes[t];
-      m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x35, io });
-      sid.fill(0); writes = [];
-      start(c, c.n);
-    },
-    stop() { writes = []; start(D.tunes[0], 0); },
-    play() { writes = []; cpu.call(0xBA00, { a: 0, x: 0, y: 0 }, { maxSteps: 100000 }); },
-    playing() { return [0xBD35, 0xBD37, 0xBD39, 0xBD42, 0xBD44, 0xBD46].some((a) => m[a] !== 0); },
-    voice(x) { return { instrument: m[0xBD4E + 2 * x], gate: m[0xBD42 + 2 * x], wait: m[0xBD35 + 2 * x] }; },
-  };
-}
-// end of por-music
-</script>
 <script>
 /* por-map */
 // A GEO map, as the game loads it at $0400: four pages of 256 bytes, one byte of each for each of
@@ -396,17 +306,6 @@ const POR_FRAME = {"schema":1,"standard":"PAL","lines":312,"cycles":63,"about":"
 const $ = (id) => document.getElementById(id);
 
 C64.drawFrame($('por-frame'), POR_FRAME, 2);
-
-(function music() {
-  if (!window.C64Sid || !window.C64Cpu) { $('por-sid').textContent = $('por-sfx').textContent = 'The players need the site\'s scripts: open this page from the built site.'; return; }
-  const rows = [{ k: 'Instrument', f: (v) => String(v.instrument) }, { k: 'Gate time', f: (v) => String(v.gate) }];
-  const part = (url, ranges) => C64.load(url).then((L) => ranges.map(([a, b]) => [a, Array.from(L.ram.slice(a, b + 1))]));
-  part('parts/title/listing.json', POR_MUSIC_RANGES).then((mem) => C64Sid.mount($('por-sid'), {
-    driver: createDriver, data: { mem, tunes: POR_TUNES }, tunes: POR_TUNES.map((c) => c.name), rows, ntsc: true, period: POR_PERIOD }));
-  part('parts/tables/listing.json', POR_SFX_RANGES).then((mem) => C64Sid.mount($('por-sfx'), {
-    message: 'Choose an effect to start.',
-    driver: createDriver, data: { mem, tunes: POR_EFFECTS }, tunes: POR_EFFECTS.map((c) => c.name), rows, ntsc: true, period: POR_PERIOD }));
-})();
 
 (function map() {
   const g = porB64(POR_GEO00), cv = $('por-map');

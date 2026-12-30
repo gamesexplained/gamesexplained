@@ -2551,3 +2551,9 @@ the King was still open in `features.md` at 100 % coverage until the
 maintainer's pass ran him, the run's pages drew every lit pixel of a map tile
 in one colour, and one of its kit asks (#1237) was closed because
 `kit/c64/INSTALL.md` already said it.
+
+## 30 December 2026: the Sound tab
+
+The music section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.

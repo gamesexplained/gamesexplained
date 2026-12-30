@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the page's music player (the rd-music block of index.html: the game's own player at
+// Hold the page's music player (the rd-music block of sound.html: the game's own player at
 // $5042-$5730 on the kit's simulator, kit/cpu/cpu6502.js, as the site serves it to the page)
 // against the same code run on the simulator directly, over the committed listing. For each of
 // the seven tunes: start it as play_tune does ($567D with A = the tune), then call tune_play
@@ -15,7 +15,7 @@ const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js')), { CPU } = kit;
 const g = game(__dirname);
-const { createDriver } = g.run('index.html', 'rd-music', 'createDriver');
+const { createDriver } = g.run('sound.html', 'rd-music', 'createDriver');
 const ram = g.listing().ram;
 const hex = Array.from(ram.slice(0x4FCC, 0x5F8E), (b) => b.toString(16).padStart(2, '0')).join('');
 let bad = 0, frames = 0, nwrites = 0;

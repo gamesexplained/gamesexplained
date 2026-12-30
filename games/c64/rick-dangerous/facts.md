@@ -362,6 +362,9 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - `test_move.js` holds it to the game's own code run in the kit's simulator on the first room with its ceiling taken away: 400 runs of 80 steps of random stick, on both kinds of floor, the same position and speed at every step.
 - Drawn by `trapRun`, a port of `$1ACF`; `test_trap.js` holds it to the game's own code for all 47 trap types, every step's position and frame.
 - Drawn by `multiplex`, a port of `$3559`, `$36D9` and the handlers at `$3831` and `$387D`; `test_mux.js` holds it to the game's own code on 3,000 random rooms: the order, the sprites, the split lines and the ninth X bits.
+
+### sound.html
+
 - The game's own music player, its code (`$5042`-`$5730`) and the tunes' data (`$5732`-`$5F8D`) as the listing holds them, run once a frame on the kit's 6502 simulator in this page, through the site's model of the SID.
 - `test_music.js` compares every SID write of every frame of all seven tunes with the same code called on the simulator directly: 117,097 writes.
 

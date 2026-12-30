@@ -127,7 +127,7 @@ async function check(browser, base) {
 
   for (const width of [375, 768]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const file of ['index', 'how-it-works', 'discoveries', 'levels', 'graphics']) {
+    for (const file of ['index', 'how-it-works', 'discoveries', 'levels', 'graphics', 'sound']) {
       await page.goto(url(file));
       await page.waitForTimeout(200);
       const size = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, viewport: innerWidth }));
@@ -135,7 +135,7 @@ async function check(browser, base) {
     }
   }
   assert.deepEqual(errors, [], 'browser errors');
-  console.log('OK — five tabs: the bolt, the shop, the bank, the ending and its replay, the staff and the sword, the Witch, the King, the Hermit, 318 screens of the map, the unused pictures and the moving cast, run by the game\'s own code');
+  console.log('OK — six tabs: the bolt, the shop, the bank, the ending and its replay, the staff and the sword, the Witch, the King, the Hermit, 318 screens of the map, the unused pictures and the moving cast, run by the game\'s own code');
   await ctx.close();
 }
 

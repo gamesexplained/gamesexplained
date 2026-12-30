@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the page's tune player against the game. how-it-works.html's pp-music block (createDriver)
+// Hold the page's tune player against the game. sound.html's pp-music block (createDriver)
 // runs the game's own tune players on the kit's 6502 at the pace the game calls them. The game
 // itself runs on kit/c64/machine.js: from the start to the attract mode (the title tune), into a
 // game whose pigeon flies down onto the road until its lives are gone (the death march, for each
@@ -17,7 +17,7 @@ const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
 const lib = require('./port/test/lib.js');
 const { repair } = require('./port/test/lockstep.js');
-const g = game(__dirname), page = process.argv[2] ? path.resolve(process.argv[2]) : 'how-it-works.html';
+const g = game(__dirname), page = process.argv[2] ? path.resolve(process.argv[2]) : 'sound.html';
 const { createDriver } = g.run(page, 'pp-music', 'createDriver');
 const { FRAME } = lib;
 let bad = 0;

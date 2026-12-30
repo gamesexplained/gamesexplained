@@ -192,3 +192,9 @@ the road's right edge. One lap of every stage with the kart held at
 `$E0` at speed levels 10, 14, 20, 26 and 32 had no spin either.
 `test_rivals.js` now holds the chart's positions against a race with no
 one driving and the drawing's numbers against the game.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `index.html` to a `sound.html` of
+their own, with the text and the players unchanged. Links to the old
+addresses are redirected in `game.json`.

@@ -108,3 +108,9 @@ under it (`$D41B`, `$D018`), an address in another game, the font and
 deck characters beside the `$D018` values that place them, a lift range
 that spans four tables, and `$EB00` + 64 × type, where the label
 `droid_001` names only the first record.
+
+## 30 December 2026: the Sound tab
+
+The sound section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.

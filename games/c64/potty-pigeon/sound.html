@@ -1,0 +1,154 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">Potty Pigeon plays the theme of All Creatures Great and Small on its title screen, and Chopin's funeral march when the pigeon dies.</p>
+</header>
+<main class="wrap">
+
+<section id="music">
+  <p class="fig">01 · The music</p>
+  <h2 class="t">Music: each tune moves on once for every pass of the loop that plays it</h2>
+  <div class="plate">
+    <div id="pp-music"></div>
+    <p class="cap">The game's own tune players, <code>play_tune_step</code> and <code>ingame_tune</code>, run on the site's 6502 over the game's bytes, at the pace the game calls them.</p>
+  </div>
+  <p>The title tune is the theme of <i>All Creatures Great and Small</i>, the BBC's series about a country vet, as Commodore User's reviewer heard it. Its melody plays on voices 1 and 2 at once, a pulse wave and a sawtooth, and the bass plays on voice 3. The death tune is the funeral march from Chopin's second piano sonata: its melody opens on four B flats, and its bass rocks between B flat and D flat. The title screen credits it to Ben Daglish.</p>
+  <p>One player, <code>play_tune_step</code>, plays both tunes, a step at each call. Each voice reads a note of three bytes: the frequency's high and low bytes and the number of steps it lasts. The game calls the player once for each pass of the loop that is waiting. The title screen's loop calls it about every 3.2 frames, and the attract mode's loop about every 3.0 frames, so the same tune plays 6 % faster there. A lost life calls it about every 2 frames, and so does the GAME OVER screen. Neither tune is timed by an interrupt, so each one keeps the pace of its loop.</p>
+  <p>A lost life stops the march at the eighth note of its bass. The GAME OVER screen lets it play on to the 33rd, or until fire or SPACE ends the wait. The game never writes a voice's sustain and release, so every note dies away after its attack and decay.</p>
+  <p>The tune for play, <code>ingame_tune</code>, plays the title tune's notes again: the melody on voice 3 and the bass on voice 2, both as triangle waves, a step every third frame. It never plays in this release, as the <a href="discoveries.html#twigs">Discoveries</a> tab explains, so the fourth button is the only place to hear it.</p>
+  <p>Straight after the title tune's bass, at <code data-nolink>$90B3</code>, the music data holds twelve more notes and two rests, with the end mark the other tunes use. Every instruction that sets a voice's place in the music points elsewhere. The fifth button plays them with the title tune's player and pace, on voice 3, the bass's voice. Which voice they were written for is not known.</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script>
+/* pp-music */
+// createDriver for C64Sid (../../lib/sid.js): the game's own tune players run on the kit's 6502
+// (C64Cpu) over the listing's bytes (D.mem). play_tune_step ($CC67) plays the title tune and the
+// death march, one step a call, and the game calls it once a pass of whichever loop is waiting:
+// the title screen's, a lost life's and the GAME OVER wait's, each with its own delay, so each
+// tune keeps the pace of its loop (period: the cycles between the game's calls, the median
+// measured on the kit's C64). ingame_tune ($CF29) is the tune for play, which this release never
+// calls; the main loop would call it once a frame, and it steps every third call. Its last
+// instruction goes on to the twig and nest check, so the driver's copy returns there instead.
+function createDriver(D, C64Cpu) {
+  const FRAME = 19656, STEP = 0xCC67, INGAME = 0xCF29;
+  const TUNES = [
+    { start: 0x606E, period: 63643 },                 // start_title_tune; ends at $8CBA
+    { start: 0xCC3F, period: 39870, end: 0x21 },      // start_death_tune; a life lost
+    { start: 0xCC3F, period: 38404, end: 0x6A },      // the same, to the end of the GAME OVER wait
+    { start: 0, period: FRAME },                      // ingame_tune, once a frame
+    // twelve notes after the title tune's bass, $90B3-$90DF, that no pointer reaches: the title
+    // tune's set-up, with voices 1 and 2 on the melody's closing rest and voice 3 on these notes
+    { start: 0x606E, period: 63643, v3: 0x90B3 },
+  ];
+  // those bytes, $90B3-$90DF, which the listing leaves out: twelve notes and two rests, then the
+  // end mark $00 $00 $64
+  const SPARE = [0x10, 0x2F, 0x04, 0x0D, 0x9C, 0x04, 0x0F, 0x46, 0x04, 0x0D, 0x9C, 0x04, 0x0F, 0x46, 0x04, 0x0D, 0x9C, 0x04, 0x0F, 0x46, 0x04, 0x0D, 0x9C, 0x04, 0x0F, 0x46, 0x04, 0x0D, 0x9C, 0x04, 0x00, 0x00, 0x04, 0x15, 0x9A, 0x04, 0x00, 0x00, 0x04, 0x15, 0x9A, 0x10, 0x00, 0x00, 0x64];
+  const self = { sid: new Uint8Array(25), writes: [], times: [] };
+  let cpu = null, m = null, tune = null, on = false, due = 0, t0 = 0, keep = false;
+  const io = {
+    read: () => 0,
+    write: (a, v) => {
+      if (a < 0xD400 || a > 0xD418) return;
+      self.sid[a - 0xD400] = v; self.writes.push(a - 0xD400, v); self.times.push(Math.max(0, cpu.cycles - t0));
+    },
+  };
+  const begin = () => { if (!keep) { self.writes = []; self.times = []; } keep = false; t0 = cpu.cycles; };
+  self.init = (t) => {
+    tune = TUNES[t];
+    m = D.mem.slice();
+    m[0xCFCE] = 0x60;                                 // RTS where ingame_tune jumps to the twig check
+    cpu = new C64Cpu.CPU(m, { port: 0x35, io });
+    self.writes = []; self.times = []; t0 = cpu.cycles;
+    // what the game has set by then: the volume (reset_scene) and the pulse widths start_title_tune
+    // gives voices 1 and 3, which nothing else changes
+    io.write(0xD418, 0x0F); io.write(0xD403, 0x05); io.write(0xD411, 0x0B);
+    if (tune.start === 0x606E) cpu.call(0x606E);
+    else if (tune.start) { cpu.pc = tune.start; cpu.a = 0; cpu.run({ until: 0xCD0D }); }   // to lose_a_life
+    if (tune.v3) { m.set(SPARE, tune.v3); m[0xDC] = m[0xDE] = 0xBA; m[0xDD] = m[0xDF] = 0x8C; m[0xE0] = tune.v3 & 0xFF; m[0xE1] = tune.v3 >> 8; }
+    self.times = self.times.map(() => 0);
+    keep = true; on = true;
+    due = tune.start ? tune.period : 0;
+  };
+  const step = (at) => {
+    t0 = cpu.cycles - at;
+    if (tune.start) cpu.call(STEP); else cpu.call(INGAME);
+    if (tune.v3) { if (m[0xE1] === 0x90 && m[0xE0] >= 0xE0) on = false; }
+    else if (tune.start === 0x606E) { if (m[0xDC] >= 0xBA && m[0xDD] >= 0x8C) on = false; }
+    else if (tune.end && m[0xE0] >= tune.end) on = false;
+  };
+  self.play = () => {
+    begin();
+    let at = 0;
+    while (on && due < FRAME - at) { at += due; step(at); due = tune.period; }
+    due -= FRAME - at;
+  };
+  self.stop = () => {
+    if (cpu) { begin(); io.write(0xD404, 0); io.write(0xD40B, 0); io.write(0xD412, 0); }
+    on = false;
+  };
+  self.playing = () => on;
+  return self;
+}
+// end of pp-music
+</script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+
+  C64.load('listing.json').then((D) => {
+    const ram = D.ram;
+
+    // 02 · The music: the game's own players over the listing's bytes
+    C64Sid.mount($('pp-music'), {
+      driver: createDriver, data: { mem: ram },
+      tunes: ['Title screen', 'A life lost', 'Game over', 'During play (never heard)', 'Twelve notes no code plays'],
+      loops: [null, null, null, { from: 1, period: 2787 }, null],
+    });
+  });
+})();
+</script>

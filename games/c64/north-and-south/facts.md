@@ -279,14 +279,17 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### index.html
 
-- The buttons run the game's own music players on a simulator of the C64's processor, the 6502, and play what they write through the site's model of the C64's sound chip, the SID.
-- `test_music.js` checks every write to the chip, frame by frame, against the same code run over each part's whole memory.
 - The game's own sound player, run on the kit's 6502 from the map part's listing: `$F128` sets it up, `$F12B` starts sound A, `$F12E` plays a frame.
-- `test_music.js` checks these against the player as well.
 - Drawn by the map's own code, run on the kit's 6502 over the map part's listing: the places' backgrounds (`$23DC`, `$23E7`), the year's set-up (`year_setup`, `$28D3`) and the drawing of owners and armies (`$3B97`).
 - For 1861 the result differs from the emulator's picture of the game only in the 184 pixels the cursor covers (`test_map.js`).
 - `test_fields.js` checks the port against the game's own `$90C5` on all three.
 - The ending's widget runs the ending part's own code over the resident's and the ending's listings, from `ending_main` (`$8000`), with two people playing (`$0382`, `$0383` 0), both sergeants (`$0380`, `$0381` 1), 17 months (`$0399`, `$039A`) and the winner (`$0398`); a JMP-self at `$02A0` stands in for the script it returns to. Run in node on the page's machine on 17 December 2026, with the Union winning: the victory screen from frame 0, its message out at frame 652, the defeat screen at frame 952, its message out at 1,544, the return at 1,844. The defeat screen matches `reference/ending.png`, recorded in VICE. Both winners show the same two pictures: neither `victory_screen` nor `defeat_screen` reads `$0398` for anything but the message and the rank (traced).
+
+### sound.html
+
+- The buttons run the game's own music players on a simulator of the C64's processor, the 6502, and play what they write through the site's model of the C64's sound chip, the SID.
+- `test_music.js` checks every write to the chip, frame by frame, against the same code run over each part's whole memory.
+- `test_music.js` checks these against the player as well.
 
 ### levels.html
 
