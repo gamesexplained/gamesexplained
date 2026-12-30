@@ -694,9 +694,10 @@ Only Platinum needs the Play tab (`AGENTS.md`, "Definition of done"),
 so it never blocks Silver or Gold.
 
 Every Play tab has the site's own switches and controls, so a reader
-meets them in the same place on every game. Each script's header says
-how to attach it, and a kit test fails a Play page that leaves one out
-or works against it:
+meets them in the same place on every game. Start from the switches and
+attach calls of an existing Play page on the same platform rather than
+writing your own. Each script's header says how to attach it, and a kit
+test fails a Play page that leaves one out or works against it:
 
 - **The CRT screen**, `site/lib/crt.js`, on by default on a tab that
   draws on a canvas (`kit/scripts/test_crt_screen.js`).
@@ -723,26 +724,6 @@ or works against it:
 - **The text says nothing about how the joystick or Full screen works**,
   since each shows what it does, and no key of a Play tab is Right Ctrl,
   since a MacBook has none. The controls' test fails both.
-
-Wire the shared switches and controls verbatim rather than inventing custom
-buttons or a custom control bar. Match a recent Play page on the same platform,
-using this contract:
-
-```html
-<div id="pl-bar">
-  <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
-  <button type="button" data-crt aria-pressed="true" title="Draw the picture as a CRT television did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button>
-</div>
-<script src="../../lib/crt.js"></script>
-<script src="../../lib/sound.js"></script>
-<script src="../../lib/play-controls.js"></script>
-```
-
-```js
-Sound.attach(document.querySelector('[data-sound]'), setSound);
-PlayControls.attach({ screen, canvas: cv, bar: document.getElementById('pl-bar'), pad: true, keys });
-CRT.attach(cv, { button: document.querySelector('[data-crt]') });
-```
 
 A Play tab has no Start again or Reset button, since reloading the page
 starts the game again. It has a Pause button only for a game whose
