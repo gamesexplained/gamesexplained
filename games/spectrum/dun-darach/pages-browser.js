@@ -67,7 +67,8 @@ async function check(browser, base) {
   assert.equal(await looks(page.locator('#gx-cv'), 400), 1, 'standing still');
   assert.match(await text('#gx-read'), /picture 16 · mask 38/);
   await page.locator('#gx-who button', { hasText: 'The rat' }).click();
-  assert.match(await text('#gx-read'), /picture 54 · mask 57/);
+  await page.locator('#gx-how button', { hasText: 'Stand' }).click();   // picking a walker sets it walking
+  assert.match(await text('#gx-read'), /picture 56 · mask 57/);
   await page.locator('#gx-who button', { hasText: 'A woman' }).click();
   assert.match(await text('#gx-read'), /skar, kara, keli, mhor, pita/);
   await page.locator('#gx-tc').scrollIntoViewIfNeeded();
