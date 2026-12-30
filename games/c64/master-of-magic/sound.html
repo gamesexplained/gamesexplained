@@ -1,0 +1,82 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+h3{font-size:19px;margin:26px 0 8px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow);margin:0 0 18px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;white-space:nowrap}
+a{color:var(--link)} a:hover{color:var(--link-hover)}
+p{margin:0 0 14px}
+/* this page */
+select{font-size:13px}
+table.d{border-collapse:collapse;font-size:14px;width:100%;margin:6px 0 10px}
+table.d th,table.d td{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:top}
+table.d th{font-weight:700;color:var(--ink-soft);font-size:13px}
+.tablewrap{overflow-x:auto}
+.asm{font-family:var(--fm);font-size:13px;background:#1f2126;color:#e6e4de;border-radius:8px;padding:12px 14px;line-height:1.55;overflow-x:auto;white-space:pre;margin:0 0 12px}
+.asm .hi{background:#5a4a12;color:#fff0c2;border-radius:3px}
+.asm .dim{opacity:.45}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;box-shadow:var(--plate-shadow);margin:0 0 16px}
+.card h3{margin:0 0 8px}
+.card img{max-width:100%;image-rendering:pixelated;border-radius:4px}
+.meter{height:10px;background:var(--surface-2);border-radius:5px;overflow:hidden;border:1px solid var(--line-soft)}
+.meter>div{height:100%;background:var(--accent)}
+@media (max-width:820px){:root{--gx:18px}.two{grid-template-columns:1fr}}
+</style>
+
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">Rob Hubbard wrote three tunes for Master of Magic: a long theme, a short piece for the player's death and a longer one for winning.</p>
+</header>
+<main class="wrap">
+
+<section id="sound">
+  <p class="fig">01 · The sound</p>
+  <h2 class="t">Music: Rob Hubbard's three tunes, from the stored bytes</h2>
+  <p class="lede">The music driver at <code>$C000</code> plays three tunes: the main theme on the title and in play, a short one when you die and a longer one when you win.</p>
+  <div class="plate"><div data-w="music"></div>
+  <p class="cap">A port of the driver's reading of its patterns and instruments, checked frame by frame against the original code, feeding a small model of the sound chip.</p></div>
+  <p>The main theme ends in a fade: the driver sets the volume from how far voice 3 has got through its list of patterns, so the theme fades from 4:28 to silence at 5:21 and loops at 5:35. M stops the music in play, and then the footsteps can be heard: every third pixel you move, and every third step of most monsters in sight, the interrupt plays a short burst of noise on voice 1. With the music on, the steps are silent.</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" aria-label="GitHub" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a href="https://discord.gg/3V9GWyRDWV" aria-label="Discord" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script>
+window.MOM_MUSIC={"source":"entry-07f9.vsf, the game's memory at its first instruction","about":"Data read by the music driver of Master of Magic (code at $C000-$C32E and $CBC3-$CBE6, not included). Addresses are hex.","tables":{"freq":{"addr":"C32F","about":"music_freq_lo/hi: 96 notes C0-B7, low byte then high byte","bytes":[22,1,39,1,56,1,75,1,95,1,115,1,138,1,161,1,186,1,212,1,240,1,14,2,45,2,78,2,113,2,150,2,189,2,231,2,19,3,66,3,116,3,169,3,224,3,27,4,90,4,155,4,226,4,44,5,123,5,206,5,39,6,133,6,232,6,81,7,193,7,55,8,180,8,55,9,196,9,87,10,245,10,156,11,78,12,9,13,208,13,163,14,130,15,110,16,104,17,110,18,136,19,175,20,235,21,57,23,156,24,19,26,161,27,70,29,4,31,220,32,208,34,220,36,16,39,94,41,214,43,114,46,56,49,38,52,66,55,140,58,8,62,184,65,160,69,184,73,32,78,188,82,172,87,228,92,112,98,76,104,132,110,24,117,16,124,112,131,64,139,112,147,64,156,120,165,88,175,200,185,224,196,152,208,8,221,48,234,32,248,46,253]},"voiceReg":{"addr":"C3EF","about":"music_voice_reg: SID register offset of voices 1-3","bytes":[0,7,14]},"vars":{"addr":"C3F2","about":"the driver variables $C3F2-$C426 as loaded (not all are reset by a tune start)","bytes":[0,0,0,0,1,3,1,25,1,25,95,135,95,65,17,65,0,31,0,0,7,2,254,95,9,0,65,255,0,2,0,26,1,2,0,0,0,0,0,0,0,1,0,0,0,0,0,0,133,0,0,0,13]},"instruments":{"addr":"C427","about":"music_instruments: 17 x 8 bytes (pulse lo, pulse hi, control, AD, SR, vibrato, pulse speed, fx)","bytes":[0,2,65,73,108,2,0,0,160,7,65,89,108,2,0,0,0,1,65,120,140,3,0,0,0,1,65,11,0,0,16,8,0,1,129,10,9,0,0,5,0,1,65,121,192,2,0,0,0,8,65,9,48,2,0,4,0,8,17,15,15,0,0,5,0,8,17,11,0,0,0,4,0,8,17,10,160,2,0,0,0,8,65,120,80,2,65,0,0,2,65,8,6,0,0,1,0,4,65,12,32,1,121,10,0,9,65,15,240,0,65,0,0,8,21,10,9,0,0,5,0,8,65,3,80,0,0,4,0,8,21,5,10,0,0,5]},"trackPtr":{"addr":"C4AF","about":"music_track_lo/hi: track addresses of the tune playing","bytes":[25,97,17,197,197,198]},"tunes":{"addr":"C4B5","about":"music_tunes: 6 bytes a tune, track address lows then highs","bytes":[25,97,17,197,197,198,142,147,149,198,198,198,153,165,178,198,198,198]},"patternLo":{"addr":"C4C7","about":"music_pattern_lo: low bytes of patterns 0-40","bytes":[191,198,248,42,90,28,58,104,118,249,74,164,180,196,132,212,146,239,51,120,182,161,13,204,3,54,108,163,201,239,17,33,98,195,53,73,85,104,91,194,201]},"patternHi":{"addr":"C4F0","about":"music_pattern_hi: high bytes of patterns 0-40","bytes":[198,198,198,199,203,200,200,203,203,202,200,200,200,200,203,200,203,200,201,201,201,203,203,201,202,202,202,202,202,202,199,203,199,199,203,203,203,199,199,198,198]},"tracks":{"addr":"C519","about":"the nine tracks: pattern numbers, $FF loop, $FE stop","bytes":[0,0,0,0,27,29,29,5,6,5,6,5,10,11,11,12,12,13,15,17,17,18,18,19,20,20,20,20,23,25,27,29,29,29,1,2,2,3,30,30,32,5,6,5,10,19,18,18,15,17,17,20,20,20,20,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,255,9,9,9,9,9,9,9,9,22,22,22,22,9,9,34,34,9,9,34,34,9,9,9,9,9,9,9,9,9,9,34,34,9,9,9,9,9,9,9,34,34,9,9,34,34,9,9,9,9,9,9,9,9,9,9,9,9,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,9,9,9,9,9,22,9,9,9,9,9,22,9,9,9,9,22,22,22,22,22,22,9,9,9,9,31,31,31,31,9,9,9,9,9,9,22,22,9,9,9,9,31,31,31,31,22,22,22,22,31,31,31,31,31,31,31,31,9,22,9,22,9,9,9,9,9,9,9,9,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,35,35,35,35,35,35,35,35,0,0,0,0,0,0,0,0,255,0,0,0,0,28,7,7,7,7,4,4,7,7,4,4,7,7,4,4,7,7,8,8,8,8,7,7,4,4,14,16,16,4,4,7,7,4,4,7,7,8,8,8,8,8,8,8,8,7,7,7,7,21,21,24,26,28,7,7,7,7,7,7,4,4,7,7,8,8,14,14,33,4,4,7,7,4,4,7,7,8,8,8,8,7,7,7,7,8,8,8,8,8,8,8,8,16,16,4,4,7,7,4,4,7,7,21,21,36,36,0,0,0,0,0,0,0,0,0,0,0,0,0,0,255,38,37,0,0,254,35,255,19,36,0,254,39,40,0,3,0,2,2,0,0,36,36,254,9,9,35,31,31,35,9,9,35,35,35,0,254,4,4,36,8,8,36,7,7,36,36,36,36,254]},"patterns":{"addr":"C6BF","about":"the 41 patterns: [flags/length] [instrument] [note], $FF end","bytes":[95,79,255,131,7,72,255,131,10,72,3,60,3,70,3,69,3,67,3,60,3,70,3,60,3,69,3,60,3,65,3,60,3,67,3,55,3,65,3,64,3,62,3,55,3,65,3,55,3,64,3,55,3,60,3,55,255,3,74,3,62,3,71,3,62,3,69,3,71,3,72,3,62,3,71,3,62,3,67,3,62,255,3,70,3,58,3,68,3,67,3,65,3,58,3,68,3,58,3,67,3,58,3,63,3,58,255,3,75,3,63,3,73,3,72,3,70,3,63,3,73,3,63,3,72,3,63,3,68,3,63,3,70,3,58,3,68,3,67,3,65,3,58,3,68,3,58,3,67,3,58,3,63,3,58,255,135,4,40,131,11,91,255,135,4,40,131,9,91,3,92,3,91,3,55,3,89,3,55,3,91,3,55,3,93,3,55,3,86,3,55,3,86,3,87,3,86,3,55,3,84,3,55,3,86,3,55,3,87,3,55,3,79,3,55,3,79,3,80,3,79,3,55,3,77,3,55,3,79,3,55,3,80,3,55,3,74,3,55,3,74,3,75,3,74,3,55,3,72,3,55,3,71,3,55,3,67,3,55,255,151,3,19,131,9,79,3,80,3,79,3,55,3,77,3,55,3,79,3,55,3,80,3,55,3,74,3,55,3,74,3,75,3,74,3,55,3,72,3,55,3,74,3,55,3,75,3,55,3,67,3,55,3,67,3,68,3,67,3,55,3,65,3,55,3,67,3,55,3,68,3,55,3,62,3,55,3,62,3,63,3,59,3,55,3,55,3,55,255,135,5,60,3,58,3,57,7,55,7,58,7,57,7,53,7,55,7,51,3,50,3,51,7,53,7,51,7,48,255,143,6,79,15,77,7,74,7,75,15,74,15,72,15,71,255,135,5,55,7,52,3,50,3,52,7,53,7,52,7,48,7,47,135,1,62,3,57,3,59,7,60,7,59,7,62,7,63,131,9,79,3,75,7,74,7,77,7,75,7,72,7,70,3,79,3,75,7,74,7,77,7,75,7,74,7,63,135,10,67,3,62,3,63,7,65,7,63,7,60,7,58,131,9,79,3,75,7,74,7,77,7,75,7,72,255,135,10,65,3,65,3,62,7,60,7,63,7,62,7,58,255,135,6,79,3,79,3,75,7,74,7,77,7,75,7,72,255,7,74,131,1,50,3,51,7,50,7,48,7,50,7,46,255,143,6,51,7,51,7,51,15,50,63,48,15,48,143,6,55,7,55,7,55,15,53,63,52,15,52,255,135,5,72,3,70,3,69,7,67,7,70,2,69,1,70,2,69,7,65,7,67,7,63,3,62,3,63,7,65,2,63,1,65,2,63,7,60,135,5,62,131,9,86,3,83,7,81,7,84,7,83,7,79,7,86,7,83,3,81,3,83,7,84,7,83,7,79,255,135,6,82,135,10,75,7,77,3,75,3,74,7,72,3,74,3,75,31,70,67,129,6,46,1,51,1,58,1,63,1,70,1,75,135,6,82,135,10,75,7,77,3,75,3,74,7,72,3,74,3,75,31,79,67,129,6,46,1,51,1,58,1,63,1,70,1,75,255,135,6,79,131,7,67,3,68,7,67,7,65,7,67,7,68,7,62,131,1,62,3,63,7,62,7,60,7,62,7,63,7,55,131,7,55,3,56,7,55,7,53,7,55,7,56,7,50,131,1,50,3,51,7,50,7,48,7,47,7,43,255,191,12,79,15,79,23,80,7,74,7,79,7,80,31,80,15,73,63,79,15,79,255,135,8,72,3,70,3,69,7,67,7,70,7,69,7,65,7,67,7,63,3,62,3,63,7,65,7,63,7,60,15,62,15,60,135,3,60,7,62,15,63,15,65,15,62,15,60,15,56,15,58,63,55,15,55,255,159,8,36,7,60,3,58,3,57,7,55,7,58,7,57,7,53,7,55,7,51,3,50,3,51,7,53,7,51,7,48,143,3,43,15,44,15,46,15,43,15,53,15,49,15,51,63,48,15,48,255,159,3,31,135,15,79,3,77,3,76,7,74,7,77,7,76,7,72,7,74,7,71,3,69,3,71,7,72,7,71,7,67,135,3,55,7,57,15,58,15,60,15,57,15,55,15,51,15,53,63,50,15,50,255,135,15,67,3,65,3,64,7,62,7,65,7,64,7,60,7,62,7,59,3,57,3,59,7,60,7,59,7,55,143,3,45,15,47,7,48,7,50,15,51,15,53,15,50,15,48,15,44,15,46,63,43,15,43,255,143,3,48,7,46,7,45,15,43,15,46,7,45,3,46,3,45,15,41,15,43,15,39,7,38,7,39,15,41,7,39,3,41,3,39,15,36,255,143,3,41,7,39,7,38,15,36,15,39,7,38,3,39,3,38,15,34,15,36,15,32,7,31,7,32,15,34,7,32,3,34,3,32,15,29,255,191,0,43,47,43,63,43,47,43,255,135,7,31,135,8,60,7,48,135,7,31,135,8,60,3,48,131,7,31,255,135,7,31,135,14,72,7,48,135,7,31,135,14,72,3,48,131,7,31,255,135,7,31,135,8,70,7,58,135,7,31,135,8,70,3,58,131,7,31,255,135,7,31,135,16,91,7,91,135,7,31,135,16,91,3,91,131,7,31,255,71,135,14,72,7,48,71,7,72,7,48,255,63,24,15,24,255,143,3,24,135,4,46,135,3,36,7,29,7,31,255,143,3,19,135,4,46,135,3,31,7,24,7,26,255,143,3,27,135,4,46,135,3,39,7,32,7,34,255,143,3,22,135,4,46,135,3,34,7,27,7,29,255,143,3,27,143,4,46,143,3,22,31,24,143,4,50,255,191,13,24,15,24,63,19,15,19,63,17,15,17,63,19,15,19,63,27,15,27,63,29,15,29,63,25,15,25,63,19,15,19,255]}}};
+</script>
+<script src="../../lib/sid.js"></script>
+<script src="reference/mom-music.js"></script>
+<script>
+if (typeof mountMusic === "function") mountMusic(document.querySelector('[data-w="music"]'), window.MOM_MUSIC);
+</script>

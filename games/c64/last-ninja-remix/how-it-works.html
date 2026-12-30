@@ -78,34 +78,8 @@ a{color:var(--link)} a:hover{color:var(--link-hover)}
 </header>
 <main class="wrap" data-part="central-park">
 
-<section id="music">
-  <p class="fig">01 · The tunes</p>
-  <h2 class="t">Music: each level's tune arrives with its title card</h2>
-  <p class="lede">The music is the remix in the name: a tune for the intro and one for each level but the last, which plays The Mansion's again.</p>
-  <div class="plate">
-    <div id="ln-sid"><p class="ln-note"><span class="load-late">This part of the page has not loaded. Reload the page to try again.</span></p></div>
-    <p class="cap">Each button runs the tune's own player in the page and plays what it writes to the sound chip through a model of the SID. A level's player and tune are the bytes <code data-part="central-park-title">$4000</code>-<code data-part="central-park-title">$4DFF</code> of its first load; the intro's are <code data-part="intro">$B000</code>-<code data-part="intro">$BC41</code>.</p>
-  </div>
-  <p>A level's tune sits at <code data-part="central-park-title">$4000</code> in the level's first load, with its player: a call to <code data-part="central-park-title">$4000</code> starts it and a call to <code data-part="central-park-title">$4003</code> plays one frame. The engine's raster interrupt makes that call every frame (<code data-part="engine">$1F0E</code>), and so does the loader while the title card waits for Space or fire (<code data-part="engine">$111D</code>), so the music starts with the title card. The loader turns the volume down before it unpacks the rest of the level. On an NTSC machine the interrupt comes 60 times a second, and the engine skips the call on one frame in six (<code data-part="engine">$1EFB</code>) to keep the tunes at their PAL speed.</p>
-  <p>The intro's tune has a player of its own at <code data-part="intro">$B000</code>, with different formats for its patterns and instruments. Tune and player together, the 3,139 bytes from <code data-part="intro">$B000</code>, are The Last Ninja's tune for play in the Dungeons, byte for byte (<a href="../the-last-ninja/music.html#music">The Last Ninja's music</a>). The Mansion and the Final Battle load the same tune, byte for byte.</p>
-  <p>Each level's tune holds a line of text at <code data-part="central-park-title">$400C</code>, just after the player's first instructions, that the game never reads. Every one credits Reyn Ouwehand with the music and Falco Paul with the player, in different words:</p>
-  <div class="plate ln-scroll">
-    <table class="ln-table">
-      <thead><tr><th>Level</th><th>The text at $400C</th></tr></thead>
-      <tbody>
-        <tr><td>Central Park</td><td class="ln-q">MUSIC BY R. OUWEHAND AND PLAYER BY F. PAUL</td></tr>
-        <tr><td>The Street</td><td class="ln-q">INCREDIBLE REMIX BY REYN OUWEHAND, PLAYER AND SOUNDS BY FALCO PAUL</td></tr>
-        <tr><td>The Sewers</td><td class="ln-q">COOL REMIX BY REYN OUWEHAND AND PLAYER/SOUNDS BY FALCO PAUL</td></tr>
-        <tr><td>The Basement</td><td class="ln-q">THIS TUNE IS COMPOSED BY REYN OUWEHAND! THE PLAYER AND SOUNDS ARE DONE BY FALCO PAUL</td></tr>
-        <tr><td>The Office</td><td class="ln-q">MUSIC BY REYN OUWEHAND &amp; FALCO PAUL. PLAYER/SOUNDS BY FALCO PAUL</td></tr>
-        <tr><td>The Mansion, the Final Battle</td><td class="ln-q">MUSIC COMPOSED BY REYN OUWEHAND WHILE BEING BUGGED BY FALCO, RICHARD &amp; JOHN! PLAYER/SOUNDS BY FALCO</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-
 <section id="weapons">
-  <p class="fig">02 · Weapons</p>
+  <p class="fig">01 · Weapons</p>
   <h2 class="t">One throwing star knocks any enemy down</h2>
   <p class="lede">Armakuni starts with his fists. Central Park hides a staff, a pair of nunchakus in two halves and nine throwing stars, and The Street a sword. Whatever he holds, fire and the stick give the same moves, but each weapon changes how hard a blow lands and how far it reaches.</p>
   <div class="plate" id="ln-wpn">
@@ -119,7 +93,7 @@ a{color:var(--link)} a:hover{color:var(--link-hover)}
     </div>
     <div class="ln-bar" id="ln-wpn-blows" style="margin:14px 0 0"></div>
     <div class="ln-bar" id="ln-wpn-face" style="margin:8px 0 0"></div>
-    <p class="cap">Armakuni's frames are built by a port of <code>ComposeSprites</code> (in Central Park) and timed by a port of <code>AnimationInterpreter</code>, one game tick to about a fiftieth of a second; the move each button picks comes from a port of <code>InterpretNormalizedControls</code>. The box is where the enemy's position must be when the blow lands, from a port of <code>TestActorCombatOverlap</code>, and the grey figure is Armakuni's own standing frame at the furthest reach. The blue cross marks his position. The picture beside them is the panel's USING box, drawn by the level's own <code>DrawUiImageRecord</code> into the frame of section 03. The cells a picture leaves empty show the screen's background colour, which each area sets: the bandstand's light grey here, the colour of the letters of USING too.</p>
+    <p class="cap">Armakuni's frames are built by a port of <code>ComposeSprites</code> (in Central Park) and timed by a port of <code>AnimationInterpreter</code>, one game tick to about a fiftieth of a second; the move each button picks comes from a port of <code>InterpretNormalizedControls</code>. The box is where the enemy's position must be when the blow lands, from a port of <code>TestActorCombatOverlap</code>, and the grey figure is Armakuni's own standing frame at the furthest reach. The blue cross marks his position. The picture beside them is the panel's USING box, drawn by the level's own <code>DrawUiImageRecord</code> into the frame of section 02. The cells a picture leaves empty show the screen's background colour, which each area sets: the bandstand's light grey here, the colour of the letters of USING too.</p>
   </div>
   <p>The weapons are four of the game's items, numbered 1 to 4: the sword, the staff, the nunchakus and the shuriken. Space, or the second fire button, picks the next one Armakuni has and shows its picture in the panel's USING box at once (<code>$951B</code>), but not while a star is in flight. The next time he stands still he plays a short animation, and the weapon in his hand (<code>$70</code>) changes at its middle frame (event 1, <code>$AAA4</code>). The game never takes a weapon away. The shuriken's item holds the number of stars left, nine when it is picked up (<code>$C028</code>); each throw takes one, and the last puts Armakuni back to his fists and empties the USING box (<code>$B70B</code>). Space passes over a shuriken with no stars left.</p>
   <p>With fire held, the stick picks a move by its direction on the screen, whichever way Armakuni faces (<code>normalized_control_direction</code>): up a thrust, right a low thrust, down a kick, left a swing over the shoulder, each struck the way he faces. Without a weapon, or with the shuriken, up, right and left all punch, and with the shuriken right and left also throw a star. Either diagonal up blocks; either diagonal down crouches, the move that picks things up. The game starts the move once the stick has stayed in one direction for 4 ticks, or 8 for a diagonal (<code>player_action_delay_by_heading</code>).</p>
@@ -128,7 +102,7 @@ a{color:var(--link)} a:hover{color:var(--link-hover)}
     <div class="ln-bar" id="ln-where-pick"></div>
     <div class="ln-stack"><canvas id="ln-where-cv" class="ln-cv" width="480" height="288"></canvas><canvas id="ln-where-hi" class="ln-cv" width="480" height="288"></canvas></div>
     <p class="ln-out" id="ln-where-out"><span class="load-late">This part of the page has not loaded. Reload the page to try again.</span></p>
-    <p class="cap">Each area is drawn by the level's own renderer, with the objects not yet taken (<code>DrawInactiveObject</code>), as in section 04. The box is the object record's: the position Armakuni must stand at as he takes the weapon (<code>object_record_00</code>, <code>$C0D0</code> in Central Park, <code data-part="street">$B9B3</code> in The Street). Where the box is small he is drawn in it, from his own frames, at the moment the weapon is taken, in front of everything in the area.</p>
+    <p class="cap">Each area is drawn by the level's own renderer, with the objects not yet taken (<code>DrawInactiveObject</code>), as in section 03. The box is the object record's: the position Armakuni must stand at as he takes the weapon (<code>object_record_00</code>, <code>$C0D0</code> in Central Park, <code data-part="street">$B9B3</code> in The Street). Where the box is small he is drawn in it, from his own frames, at the moment the weapon is taken, in front of everything in the area.</p>
   </div>
   <p>Each level's object records list what can be taken in each area: a box Armakuni must stand in, the heading he must face, if any, and the frame of the crouch at which the item is taken (<code>ObjectEngine</code>). The staff and the sword lie in plain sight. The game draws nothing where the shuriken and the halves of the nunchakus are: only the boxes say where they are. Taking either half when the other is already held gives the nunchakus (<code>$C1B0</code>). Every weapon taken adds 500 points. As Armakuni leaves Central Park the game checks for the staff, the nunchakus, the shuriken and one other object, and as he leaves The Street for the sword and one other; without them it asks ARE YOU SURE YOU ARE PREPARED FOR THE NEXT LEVEL (<code>ResolveLevelCompletion</code>).</p>
   <p>With the sword, the staff or the nunchakus the low thrust lands hardest; with bare fists the kick does. The later levels have tables of their own, and their blows are weaker. In The Office and The Mansion a weapon's thrusts and swing take up to 2 less, while punches and kicks take the same. In the Final Battle every blow takes 1 to 3. The tables give what one blow takes from the enemy's 44:</p>
@@ -170,7 +144,7 @@ a{color:var(--link)} a:hover{color:var(--link-hover)}
 </section>
 
 <section id="screen">
-  <p class="fig">03 · The screen</p>
+  <p class="fig">02 · The screen</p>
   <h2 class="t">A window for the city, framed by the status panel</h2>
   <p class="lede">The whole screen is one multicolour bitmap, in the same mode from top to bottom. The game draws each area into a window of 30 by 18 cells at the top left. The rest is the status panel, which arrives with the engine and stays in memory through every level.</p>
   <div class="plate">
@@ -182,7 +156,7 @@ a{color:var(--link)} a:hover{color:var(--link-hover)}
 </section>
 
 <section id="room">
-  <p class="fig">04 · Drawing an area</p>
+  <p class="fig">03 · Drawing an area</p>
   <h2 class="t">An area is drawn one small picture at a time</h2>
   <p class="lede">A level stores no finished screens. Each area is a scene: a list of pieces, each placed at a column and a row, and each either a small picture or another scene. The level's renderer walks that tree and draws every picture into the window at its place. The slider replays the drawing of one area.</p>
   <div class="plate" id="ln-room">
@@ -198,7 +172,7 @@ a{color:var(--link)} a:hover{color:var(--link-hover)}
 </section>
 
 <section id="loads">
-  <p class="fig">05 · The levels</p>
+  <p class="fig">04 · The levels</p>
   <h2 class="t">A level is unpacked behind its title card</h2>
   <p class="lede">Each level is one packed file on the disk, which the engine's loader unpacks backwards, from the end, in two pieces. The first is the title card and the tune; the second, unpacked after the player presses Space or fire, is the level itself.</p>
   <div class="plate" id="ln-titles">
@@ -211,7 +185,7 @@ a{color:var(--link)} a:hover{color:var(--link-hover)}
 </section>
 
 <section id="sprites">
-  <p class="fig">06 · The ninja and his enemies</p>
+  <p class="fig">05 · The ninja and his enemies</p>
   <h2 class="t">Sprites with the zeros squeezed out</h2>
   <p class="lede">Armakuni and his enemies are drawn from parts. Each frame of an animation lists packed sprites, which the game unpacks one at a time into a 63-byte buffer and merges, mirrored when the fighter faces the other way, into the hardware sprites not on show.</p>
   <div class="plate" id="ln-spr">
@@ -224,19 +198,19 @@ a{color:var(--link)} a:hover{color:var(--link-hover)}
     <p class="cap">Central Park's 242 packed sprites: the 162 of the main pool (<code>SpriteSourcePointers</code>) and the 40 of each of the two groups of extra pictures some enemies' figures are drawn with (<code>$E979</code> and <code>$F1B2</code>). The unpacker on this page is ported from <code>DecodeSpriteMaskRle63</code>.</p>
   </div>
   <p>Most of a sprite is empty, so the packing removes zeros. A byte from <code>$69</code> to <code>$6F</code> stands for a run of one to seven zero bytes. A <code>$68</code> says that the byte after it is to be copied as it is, which lets a sprite hold a byte from <code>$68</code> to <code>$6F</code> of its own. Every other byte is copied as it is. Packed, the main pool takes 6,544 bytes, where its 162 sprites take 10,206 unpacked.</p>
-  <p>In the frame in section 03, Armakuni is three of the machine's eight sprites: two black ones, one above the other, and a third laid over the upper one that adds a few light red pixels.</p>
+  <p>In the frame in section 02, Armakuni is three of the machine's eight sprites: two black ones, one above the other, and a third laid over the upper one that adds a few light red pixels.</p>
   <p>The <a href="graphics.html">Graphics</a> tab puts the parts together: every figure each level draws, Armakuni's, his enemies' and the level's own, moving as the game moves it.</p>
 </section>
 
 <section id="energy">
-  <p class="fig">07 · The enemy's energy</p>
+  <p class="fig">06 · The enemy's energy</p>
   <h2 class="t">A beaten enemy gets its strength back while the player is away</h2>
   <p class="lede">Each area remembers when its enemy was knocked down. When Armakuni comes back, the game gives the enemy back energy for the time that has passed: none for the first two seconds, then a half-cell of the spiral for every 32 ticks of the game's clock, and the whole spiral after about 29 seconds.</p>
   <div class="plate" id="ln-energy">
     <canvas id="ln-energy-cv" class="ln-cv" width="336" height="168" style="max-width:504px"></canvas>
     <div class="ln-row"><label for="ln-energy-t">Ticks since the enemy fell</label><input type="range" id="ln-energy-t" min="0" max="1600" value="700"></div>
     <p class="ln-out" id="ln-energy-out"><span class="load-late">This part of the page has not loaded. Reload the page to try again.</span></p>
-    <p class="cap">The energy is worked out by a port of <code>RebuildEnemyMeterFromElapsedTicks</code>, and the spiral coloured as the engine's interrupt leaves it (<code data-part="engine">$1E69</code>-<code data-part="engine">$1EBA</code>), in the panel of the frame in section 03.</p>
+    <p class="cap">The energy is worked out by a port of <code>RebuildEnemyMeterFromElapsedTicks</code>, and the spiral coloured as the engine's interrupt leaves it (<code data-part="engine">$1E69</code>-<code data-part="engine">$1EBA</code>), in the panel of the frame in section 02.</p>
   </div>
   <p>When the enemy's energy reaches zero, <code>DamageEnemy</code> keeps where it fell and the game's tick, the 16-bit count at <code>$F0</code>:<code>$E2</code> that CIA 1's timer advances about 50.6 times a second, in tables with an entry for each area (<code data-part="">$0175</code> and <code data-part="">$0187</code>). On entering an area whose enemy is down but will get up again, the game takes the ticks since then, counted round 65,536, divides them by 32 and takes away 2, keeping the result between 0 and 44 (<code>$8F0B</code>).</p>
   <p>An enemy gets up only so many times. Each area's entry in the enemy tables gives, in its high four bits, how many knock-downs put its enemy down for good (<code>enemy_heading_profile</code>, read at <code>$B641</code>); <code>DamageEnemy</code> counts them in the area's byte at <code data-part="">$012D</code>, and at the last one marks the area <code>$FF</code>, an enemy that no longer comes back, and adds to the score a second time. The number rises level by level, and in the Final Battle, where it is 15, the game never puts an enemy down for good (<code>$B5A5</code>):</p>
@@ -258,7 +232,7 @@ a{color:var(--link)} a:hover{color:var(--link-hover)}
 </section>
 
 <section id="controls">
-  <p class="fig">08 · Controls</p>
+  <p class="fig">07 · Controls</p>
   <h2 class="t">A second fire button picks weapons without the keyboard</h2>
   <p class="lede">The game reads a joystick in port 2 and a few keys. It also reads a second fire button, wired as on the Annihilator joystick that came with Commodore's C64GS console, which picks weapons and objects without the keyboard.</p>
   <div class="plate ln-scroll">
@@ -281,7 +255,7 @@ a{color:var(--link)} a:hover{color:var(--link-hover)}
 </section>
 
 <section id="lock">
-  <p class="fig">09 · The last lock</p>
+  <p class="fig">08 · The last lock</p>
   <h2 class="t">The code for the last door is read from the clock</h2>
   <p class="lede">The Final Battle's lock asks for four digits. They are the minutes and seconds the clock showed when the player finished The Basement, and The Office shows them on a note for anyone who picks it up.</p>
   <div class="plate" id="ln-lock">
@@ -298,57 +272,6 @@ a{color:var(--link)} a:hover{color:var(--link-hover)}
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c64.js"></script>
 <script src="../../lib/cpu6502.js"></script>
-<script src="../../lib/sid.js"></script>
-<script>
-/* lnr-music */
-// createDriver for C64Sid: runs the game's own two tune players on the kit's 6502 (C64Cpu, from
-// ../../lib/cpu6502.js, which sid.js passes to createDriver). Each level's player is at $4000 in
-// the level's title load: the engine's interrupt starts it with A = 0 at $4000 ($1EF8) and then,
-// in the same interrupt and on every one after, plays a frame at $4003 ($1F0E). The intro's player
-// is at $B000: $B000 starts the tune and plays its first frame ($0897), and the intro's interrupt
-// plays every later frame at $B003 ($10C3). D.tunes gives each button its player's bytes as
-// [[address, bytes]], the calls of its first frame and the call of every later one. A read of a
-// SID register returns the data bus, except $D41B and $D41C, which return voice 3's waveform and
-// envelope.
-const LNR_TUNES = [
-  { name: 'The intro', part: 'intro', bytes: [0xB000, 0xBC42], first: [0xB000], play: 0xB003 },
-  { name: 'Central Park', part: 'central-park-title', bytes: [0x4000, 0x4E00], first: [0x4000, 0x4003], play: 0x4003 },
-  { name: 'The Street', part: 'street-title', bytes: [0x4000, 0x4E00], first: [0x4000, 0x4003], play: 0x4003 },
-  { name: 'The Sewers', part: 'sewers-title', bytes: [0x4000, 0x4E00], first: [0x4000, 0x4003], play: 0x4003 },
-  { name: 'The Basement', part: 'basement-title', bytes: [0x4000, 0x4E00], first: [0x4000, 0x4003], play: 0x4003 },
-  { name: 'The Office', part: 'office-title', bytes: [0x4000, 0x4E00], first: [0x4000, 0x4003], play: 0x4003 },
-  { name: 'The Mansion and the Final Battle', part: 'mansion-title', bytes: [0x4000, 0x4E00], first: [0x4000, 0x4003], play: 0x4003 },
-];
-function createDriver(D, C64Cpu) {
-  const sid = new Uint8Array(25);
-  let m, cpu, c, writes = [], bus = 0, env3 = 0, osc3 = 0, started = false, on = false;
-  const io = {                                                  // the chips at $D000-$DFFF
-    read(ad) { if (ad >= 0xD400 && ad < 0xD800) { const r = ad & 0x1F; return r === 0x1B ? osc3 : r === 0x1C ? env3 : bus; } return m[ad]; },
-    write(ad, val) { if (ad >= 0xD400 && ad < 0xD800) { const r = ad & 0x1F; if (r < 25) { sid[r] = val; writes.push(r, val); } bus = val; return; } m[ad] = val; },
-  };
-  const call = (ad) => cpu.call(ad, { a: 0, x: 0, y: 0 }, { maxSteps: 200000 });
-  return {
-    sid,
-    get writes() { return writes; },
-    readback(e3, o3, b) { env3 = e3; osc3 = o3; bus = b; },
-    init(t) {
-      c = D.tunes[t];
-      m = new Uint8Array(0x10000);
-      for (const [ad, bytes] of c.mem) m.set(bytes, ad);
-      cpu = new C64Cpu.CPU(m, { port: 0x35, io });
-      sid.fill(0); writes = []; bus = 0; started = false; on = true;
-    },
-    stop() { writes = []; on = false; },
-    play() {
-      writes = [];
-      if (!on) return;
-      if (!started) { started = true; for (const ad of c.first) call(ad); } else call(c.play);
-    },
-    playing() { return on; },
-  };
-}
-// end of lnr-music
-</script>
 <script>
 /* lnr-scene */
 // The game's own scene renderer at work in the page. lnrLevel(L) puts a level together as the game
@@ -656,26 +579,16 @@ function picker(box, sel, n, go) {
   box.querySelectorAll('.step').forEach((b) => { b.onclick = () => go((+sel.value + +b.dataset.d + n) % n); });
 }
 
-// ---- 02 the tunes
-async function music() {
-  const el = $('ln-sid');
-  if (!LIB || typeof C64Sid === 'undefined') return;
-  const parts = await Promise.all(LNR_TUNES.map((t) => load(t.part)));
-  const tunes = LNR_TUNES.map((t, i) => Object.assign({}, t, { mem: [[t.bytes[0], parts[i].bytes(t.bytes[0], t.bytes[1] - t.bytes[0]).slice()]] }));
-  el.innerHTML = '';
-  C64Sid.mount(el, { driver: createDriver, data: { tunes }, tunes: LNR_TUNES.map((t) => t.name), filter: '6581' });
-}
-
-// ---- 04 the screen
+// ---- 03 the screen
 const cell = (c, r, w, h) => [32 + 8 * c, 35 + 8 * r, 8 * w, 8 * h];
 const REGIONS = [
-  ['Play window', cell(0, 0, 30, 18), 'Columns 0 to 29 of rows 0 to 17. <code data-part="engine">ClearPlayWindow</code> (<code data-part="engine">$1478</code>) empties it each time Armakuni enters an area, and the level\'s renderer draws the area into it from small pictures (section 04).'],
-  ['Armakuni', [108, 78, 24, 42], 'Three of the eight hardware sprites, filled each frame from packed parts (section 06). The game builds the next frame\'s sprites in one half of <code data-part="engine">$0C00</code>-<code data-part="engine">$0FFF</code> while the chip shows the other.'],
-  ['Enemy\'s energy', cell(2, 19, 5, 5), 'A square spiral of 22 cells, each lit in two halves: 44 steps of energy, full here. The raster interrupt moves it a step at a time toward the enemy\'s energy (section 07).'],
+  ['Play window', cell(0, 0, 30, 18), 'Columns 0 to 29 of rows 0 to 17. <code data-part="engine">ClearPlayWindow</code> (<code data-part="engine">$1478</code>) empties it each time Armakuni enters an area, and the level\'s renderer draws the area into it from small pictures (section 03).'],
+  ['Armakuni', [108, 78, 24, 42], 'Three of the eight hardware sprites, filled each frame from packed parts (section 05). The game builds the next frame\'s sprites in one half of <code data-part="engine">$0C00</code>-<code data-part="engine">$0FFF</code> while the chip shows the other.'],
+  ['Enemy\'s energy', cell(2, 19, 5, 5), 'A square spiral of 22 cells, each lit in two halves: 44 steps of energy, full here. The raster interrupt moves it a step at a time toward the enemy\'s energy (section 06).'],
   ['Player\'s energy', cell(8, 19, 5, 5), 'Armakuni\'s 44 steps of energy, the enemy\'s spiral mirrored, in red and light red.'],
   ['Score', cell(17, 20, 6, 1), 'Six digits in the engine\'s glyphs, a text record at <code data-part="engine">$1C9C</code>, added to with decimal carries (<code data-part="engine">$1189</code>) and drawn again when <code>$0292</code> asks for it.'],
   ['Clock', cell(16, 22, 8, 1), 'Hours, minutes and seconds, three text records from <code data-part="engine">$1C73</code>. The raster interrupt adds a second every 50 frames, so on an NTSC machine, where it comes 60 times a second, the clock runs fast by a fifth. The time goes with the player into the next level, and becomes the code of the last lock (section 10).'],
-  ['Weapon', cell(33, 3, 4, 2), 'Under USING, the weapon Armakuni holds, a picture four cells by two from the level\'s panel pictures, drawn again when Space or the second button picks the next one (section 02).'],
+  ['Weapon', cell(33, 3, 4, 2), 'Under USING, the weapon Armakuni holds, a picture four cells by two from the level\'s panel pictures, drawn again when Space or the second button picks the next one (section 01).'],
   ['Object', cell(33, 9, 4, 2), 'Under FOUND, the object chosen, or the one just picked up.'],
 ];
 function screen() {
@@ -696,7 +609,7 @@ function screen() {
   }
 }
 
-// ---- 05 drawing an area, and 06 the title cards
+// ---- 04 drawing an area, and 06 the title cards
 const levels = new Map();
 function level(i) {
   if (!levels.has(i)) {
@@ -779,7 +692,7 @@ async function titleCard(i) {
   C64.drawFrame($('ln-title'), lnrTitle(D.E, D.T), 1);
 }
 
-// ---- 07 the sprites
+// ---- 06 the sprites
 async function sprites() {
   const P = await load('central-park'), list = lnrSprites(P.ram, P), gal = $('ln-spr-gal');
   const draw = (cv, bytes, s) => {
@@ -807,7 +720,7 @@ async function sprites() {
   show(0, gal.firstChild);
 }
 
-// ---- 08 the enemy's energy
+// ---- 07 the enemy's energy
 async function energy() {
   const E = await load('engine');
   const mem = new Uint8Array(0x10000), colour = Uint8Array.from(atob(LNR_FRAME.colour), (c) => c.charCodeAt(0));
@@ -828,7 +741,7 @@ async function energy() {
   show();
 }
 
-// ---- 03 the weapons
+// ---- 02 the weapons
 const WEAPONS = ['Fists', 'Sword', 'Staff', 'Nunchakus', 'Shuriken'];
 const STICK = [  // fire and the stick: its direction (0 up, 1 up and right, ... 7 up and left), and the move
   { d: 0, label: 'Fire and up', armed: 'a thrust', bare: 'a punch' },
@@ -866,7 +779,7 @@ function drawParts(px, w, h, parts, x0, y0, colour) {
     }
   }
 }
-// the panel's USING box with item's picture, drawn by the level's DrawUiImageRecord into the frame of section 03
+// the panel's USING box with item's picture, drawn by the level's DrawUiImageRecord into the frame of section 02
 function usingBox(D, item) {
   const m = levelMem(D).slice(), colour = new Uint8Array(1024);
   for (let k = 0; k < 1000; k++) colour[k] = m[0x0800 + k] & 15;
@@ -1024,7 +937,6 @@ async function lock() {
 
 if (LIB) {
   screen();
-  music().catch((e) => { $('ln-sid').textContent = 'The tunes did not load: ' + e.message; });
   const rl = $('ln-room-level'), tl = $('ln-title-level');
   LEVELS.forEach((l, i) => { rl.add(new Option(l.name, i)); tl.add(new Option(l.name, i)); });
   picker(rl.parentNode, rl, LEVELS.length, (i) => roomLevel(i));

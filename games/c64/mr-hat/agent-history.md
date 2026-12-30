@@ -206,3 +206,8 @@ RAM under I/O and the KERNAL cleared, as in the frozen image, became
 `work/handover.vsf`, so the rebuilt listing keeps every byte it had and
 takes only the 271 new ones from the crack.
 
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `index.html` to a `sound.html` of
+their own, with the text and the players unchanged. Links to the old
+addresses are redirected in `game.json`.

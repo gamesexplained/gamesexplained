@@ -1,0 +1,602 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;white-space:nowrap}
+/* city */
+/* The city of Targ in lines (city.js). Every class and id is prefixed city-. */
+@media(max-width:560px){.city-aside{flex-direction:row;flex-wrap:wrap}#city-map{width:150px;height:150px}}
+/* benson's voice */
+@media(max-width:640px){.bv-row{grid-template-columns:1fr}.bv-roll{height:190px}}
+/* lead-lift */
+.lift-tbl{border-collapse:collapse;font-size:14px;width:100%}
+.lift-tbl th,.lift-tbl td{border-bottom:1px solid var(--line-soft);padding:6px 8px;text-align:left;vertical-align:top}
+.lift-tbl th{font-family:var(--fm);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute)}
+.lift-tbl .none{color:var(--coral);font-weight:700}
+@media (max-width:720px){.lift-grid,.lift-step{grid-template-columns:1fr}}
+.lmap-tbl{margin:18px 0 6px}
+@media (max-width:720px){.lift-grid-3{grid-template-columns:1fr}}
+/* lead-blind */
+@media (max-width:720px){.blind-row{grid-template-columns:1fr}}
+/* lead-signs */
+@media (max-width:720px){.signs-strip{grid-template-columns:1fr}}
+/* lead-frame */
+/* benson */
+/* benson: Benson's message window, how a message is stored, the event scripts, money in BCD */
+#benson-window, #benson-store, #benson-scripts, #benson-money {
+  --benson-move: var(--ink); --benson-hold: var(--line); --benson-head: var(--amber); --benson-mute: var(--ink-mute);
+  --benson-dart: #c25a00; --benson-idle: #1f5fa8; --benson-reward: #2a8a4a;
+}
+.benson-plate select{font-size:12.5px;max-width:100%}.benson-plate input[type=number],.benson-plate input[type=search],.benson-plate input[type=text]{font-size:12.5px;padding:6px 8px;max-width:100%}
+
+/* 1. the window */
+
+/* 2. the message store */
+
+/* 3. the scripts */
+.benson-jb-dart i { background: var(--benson-dart); }
+.benson-jb-idle i { background: var(--benson-idle); }
+.benson-jb-reward i { background: var(--benson-reward); }
+.benson-hl-dart { border-left-color: var(--benson-dart); background: rgba(194, 90, 0, .05); }
+.benson-hl-idle { border-left-color: var(--benson-idle); background: rgba(31, 95, 168, .05); }
+.benson-hl-reward { border-left-color: var(--benson-reward); background: rgba(42, 138, 74, .06); }
+@keyframes benson-flash { 0% { background: var(--hl); } 100% { background: transparent; } }
+
+/* 4. money */
+
+@media (max-width: 760px) {
+}
+/* math */
+/* Widget "math": drawing a line. Every class and id starts math-. */
+/* lead-keys */
+/* lead-opening */
+@media (max-width:720px){.open-grid{grid-template-columns:1fr 1fr}}
+/* lead-odd */
+@media (max-width:720px){.npc-row{grid-template-columns:1fr}}
+/* sound */
+.snd-scroll{overflow-x:auto;margin:6px 0 18px}
+.snd-tbl{min-width:760px}
+.snd-tbl td:nth-child(2){min-width:210px}
+.snd-tbl td{font-size:13.5px}
+.snd-tbl td:nth-child(1),.snd-tbl td:nth-child(4),.snd-tbl td:nth-child(6){font-family:var(--fm);font-size:12.5px;white-space:nowrap}
+.snd-tbl td:nth-child(7){white-space:nowrap}
+.snd-need{font-size:14px;color:var(--coral);margin:10px 0 0}
+.eng-ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:0 0 12px;font-family:var(--fm);font-size:13px}
+.eng-ctl input[type=range]{flex:1 1 260px;min-width:0}
+.eng-ctl button{padding:6px 12px}
+.eng-presets{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.eng-presets button{font-size:12px;padding:4px 9px}
+.eng-chart{display:block;width:100%;height:150px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;touch-action:none}
+.eng-regs{font-family:var(--fm);font-size:12px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface);margin-top:12px;overflow-x:auto}
+.eng-regs table{border-collapse:collapse;width:100%}
+.eng-regs td{padding:2px 8px 2px 0;vertical-align:top;border:0}
+.eng-regs td:first-child{color:var(--ink-mute);white-space:nowrap}
+.eng-regs td:nth-child(2){font-weight:500;white-space:nowrap}
+.eng-regs td:nth-child(3){color:var(--ink-soft);font-family:var(--fb);font-size:12.5px}
+.eng-regs .eng-quiet td:nth-child(3){color:var(--coral);font-weight:700}
+</style>
+<style>.me-l-cv{width:100%;max-width:768px;image-rendering:pixelated;display:block;background:#000;border-radius:6px}.me-l-cv{margin:0 0 14px}</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">Mercenary itself has thirteen sound effects, an engine and no music. Its cassette plays a tune while the city loads.</p>
+</header>
+<main class="wrap">
+
+<section id="sound">
+  <p class="fig">01 · Sound</p>
+  <h2 class="t">Sound: thirteen sound effects and an engine</h2>
+  <p class="lede">The game has no music. Its sound effects are thirteen entries of four bytes in one table, each started on voice 1 or voice 2 by the same routine; only the doors' hum and Benson's tick come from elsewhere. The lift and the engine rewrite a register while they play.</p>
+  <div class="plate">
+    <div id="snd-player"></div>
+    <p class="cap">Each button plays the game's own register writes, frame by frame, through the site's model of the SID: the four bytes from the table at <code>$B987</code>, then whatever the game writes while the sound runs (the lift's pitch every frame, the wipes' two blocks, the opening's gate). The bytes are read from listing.json. Voice 3 is Benson's (<a href="how-it-works.html#benson-window">How it works</a>) and stays silent here.</p>
+    <p class="snd-need" hidden></p>
+  </div>
+  <p><code>$B958</code> (voice 1) and <code>$B93A</code> (voice 2) share a tail at <code>$B961</code> that closes the voice's gate, then writes the frequency's high byte, the attack and decay, the sustain and release, and the control byte, which opens the gate again with a pulse or noise wave. The frequency's low byte is <code>$80</code> and the pulse width <code>$800</code>, as <code>$B910</code> sets them from <code>$B921</code>, so every pulse is square; only the doors' hum changes the low byte, until <code>$B910</code> runs again. Whatever the voice was playing is cut off.</p>
+  <div class="snd-scroll"><table class="lift-tbl snd-tbl">
+    <thead><tr><th>Sound</th><th>What plays it</th><th>Voice</th><th>Bytes</th><th>Wave</th><th>Frequency</th><th>Attack, decay, sustain, release</th></tr></thead>
+    <tbody id="snd-tbl"><tr><td colspan="7"><span class="load-late">This part of the page has not loaded. Reload the page to try again.</span></td></tr></tbody>
+  </table></div>
+  <p>Nearly every entry has sustain level 0, and the game never closes the gate afterwards. The note rises at the attack rate and dies away at the decay rate: 750 ms for the key beep, 15 seconds for a building. The next sound on the same voice cuts it off. Voice 1 carries the beeps, the missiles and the hits, voice 2 the engine, the lift and the opening. The transporter chime uses both.</p>
+  <p>The lift's hum, sound <code>$30</code>, holds a steady level: sustain 4 of 15, a quarter of full volume, on a square wave whose own frequency byte is 0. The panel's interrupt supplies the pitch every frame (<code>$BA87</code> going down, <code>$BAE9</code> going up) from <code>$BBA5</code>, at the index that also picks the ride's step from <code>$BB89</code>. The pitch is lowest at the two ends of the shaft and highest in the middle, <code>$0280</code> to <code>$0580</code>, 38 to 83 Hz. The steps are smallest at the ends too, so the lift speeds up and slows down. Most laptop and phone speakers play little that low, and the hum is easier to hear in headphones. At the end of the ride <code>$BB2F</code> closes the gate.</p>
+  <p>The doors hum on voice 2 with the triangle wave, ring-modulated by voice 1. <code>$AF3E</code> and <code>$AF3A</code> write thirteen registers, <code>$D40D</code> down to <code>$D401</code>, from one of two blocks, <code>$AF53</code> and <code>$AF61</code>, then <code>$15</code> into voice 2's control: the triangle, the ring modulation and the gate. The blocks differ in one byte, the low byte of voice 2's frequency: <code data-nolink>$0550</code> (80 Hz) or <code data-nolink>$05E4</code> (89 Hz). Walking through a door, the lower hum plays while the band rises and the higher one for the 22 frames after; backing through, the lower one holds for 30 frames and the higher one plays while the band comes down. Voice 1 sits at <code data-nolink>$0980</code> (143 Hz) with no wave of its own, heard only through the ring modulation. At the end <code>$B910</code> reloads the whole SID, which stops the hum. In a transporter booth the chime follows: square waves at <code data-nolink>$0E80</code> and <code data-nolink>$0F80</code>, 218 and 233 Hz, which beat against each other 15 times a second as they swell for a second and fade.</p>
+  <p>The opening plays the Novadrive on voice 2. Sound <code>$28</code> sets up noise with a three-second attack and leaves the gate closed. NOVADRIVE ENGAGED sets the mode that opens it on every pass (<code>$741C</code>), and the slow-down closes it (<code>$7439</code>, a three-second release). Sound <code>$2C</code> then retunes the noise lower and stretches its fade to 24 seconds. At UNABLE TO CORRECT the opening's script pokes <code>$81</code> into <code>$D40B</code> itself (operation 25 at <code>$7194</code>), and the rumble of the fall fades until the landing, where the engine's code sets its pitch to zero.</p>
+  <h3>The engine</h3>
+  <div class="plate">
+    <div class="eng-ctl">
+      <button type="button" id="eng-play" aria-pressed="false">Play the engine</button>
+      <label for="eng-speed">Speed</label>
+      <input type="range" id="eng-speed" min="-3840" max="3840" step="1" value="2825" aria-describedby="eng-regs">
+    </div>
+    <div class="eng-presets" id="eng-presets">
+      <button type="button" data-p="0">Stopped</button>
+      <button type="button" data-p="-865">Reversing, SPEED −4</button>
+      <button type="button" data-p="-1057">Reversing, SPEED −7</button>
+      <button type="button" data-p="865">SPEED 4</button>
+      <button type="button" data-p="2825">The Hovercar flat out, 825</button>
+      <button type="button" data-p="3469">The Dart flat out, 4950</button>
+    </div>
+    <canvas id="eng-chart" class="eng-chart" role="img" aria-label="The engine's sustain level at every speed, reversing on the left and forward on the right; the current speed is marked"></canvas>
+    <div class="eng-regs" id="eng-regs" aria-live="polite"></div>
+    <p class="cap">The slider sets the speed as the game holds it, a two-byte float: <code>$27</code>, the exponent with the sign in bit 0, and <code>$26</code>, the mantissa. The page computes the engine's two registers the way <code>$B5D8</code> does. The bars are the sustain level at each speed; the red band is the one where reversing is silent.</p>
+    <p class="snd-need" hidden></p>
+  </div>
+  <p>On the surface, and not during the opening's descent, the panel's routine sets the engine note once a pass (<code>$B5D8</code>-<code>$B61C</code>). Voice 2 plays noise. The sustain level is the speed's power of two less 3, and at least 1, so from 32 units a pass the engine gets one step louder each time the speed doubles. The frequency's high byte takes the level in its top four bits and the top four bits of the speed's mantissa below them: the pitch climbs in 16 steps through each doubling and then jumps. When the level rises the game starts sound <code>$24</code> again, since the SID's envelope only falls to a new sustain level by itself. When the level falls, a write to <code>$D40D</code> is enough.</p>
+  <p>Below a speed of 1 the sustain and release byte is 0 and the engine is silent. The other silence comes from the arithmetic. The level is the speed's exponent byte less <code>$0C</code>, and bit 0 of that byte is the sign. Going forward at 8 to 16 units a pass the byte is <code>$0C</code>, the difference is 0, and the code replaces it with the minimum, level 1. Reversing at the same speeds the byte is <code>$0D</code> and the difference is 1, which the code keeps: shifted into place it becomes <code>$0C</code>, sustain 0 and a three-second release. The engine falls silent between −8 and −16, SPEED −3 to −5 on the panel, and comes back at −16.</p>
+</section>
+
+<section id="loading-tune">
+  <p class="fig">02 · The loading tune</p>
+  <h2 class="t">Music: the cassette plays a tune while the city loads</h2>
+  <p class="lede">Novagen's 1985 cassette has the music the game lacks. When its title screen comes up, 43 seconds into the tape, it starts a three-voice tune and plays it over and over until the last block is in, about three and a quarter minutes later, while the screen counts down the 205 blocks still to come.</p>
+  <div class="plate">
+    <canvas class="me-l-cv" id="me-l-cv" width="384" height="272" role="img" aria-label="LOADING: BLOCKS TO GO with the count, MERCENARY in big letters of yellow, black and grey triangles, ESCAPE FROM TARG BY PAUL WOAKES in a black box, and COPYRIGHT(C) 1985 NOVAGEN SOFTWARE LTD, on black with a red border"></canvas>
+    <div id="me-load"></div>
+    <p class="cap">The cassette's screen, drawn as the video chip draws it, with the count of blocks as it stood at that moment of the tune. The player runs the cassette's own code and notes, as the cassette leaves them in memory, once a frame as the cassette does. The screen is built from the C64's own character set in ROM, and the page carries only the characters it shows and the ten digits, 464 bytes of Commodore's character ROM 901225-01, from its upper-case set at offsets <code>$0008</code>-<code>$0507</code>.</p>
+  </div>
+  <p>The tune lasts 53 seconds, at full volume from start to end, and then starts again, so the load hears it more than three and a half times. Voice 1 plays its notes with the pulse and triangle waves, voice 2 with the triangle and sawtooth, and voice 3 with the triangle, and none of them goes through the filter.</p>
+  <p>The code that plays it, the loader's interrupt from <code>$E114</code>, is the same as on Elite's 1985 Commando cassette, which uses the same loader, Novaload. The list it plays, notes and register settings read a byte at a time from <code>$EF80</code>, is Mercenary's own.</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" aria-label="GitHub" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a href="https://discord.gg/3V9GWyRDWV" aria-label="Discord" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script>
+window.MERC_GAME = window.C64 ? C64.load('listing.json') : Promise.reject(new Error('no C64'));
+window.MERC_GAME.catch(() => {});
+</script>
+<script src="../../lib/sid.js"></script>
+<script>
+/* sound */
+/* Sound (section 01): the sound effects and the engine through the site's model of the SID
+   (../../lib/sid.js), from the game's own bytes in listing.json.
+
+   createSfxDriver(D) is the driver sid.js calls once a frame. It refers to nothing outside itself,
+   since sid.js runs its source text in an AudioWorklet. D holds bytes read from the game: the
+   SID's start values (init, $B921), the sound table (tbl, $B987), the lift's steps (steps, $BB89)
+   and hum pitches (pitch, $BBA5), and the wipes' two blocks (wipe, $AF52); tunes lists what each
+   button plays. A tune is a list of frames, each the register writes the game makes in that
+   frame, in order. A test (work/tests/test-sound.js) runs the game's own code in
+   kit/c64/machine.js and compares its writes with these, frame by frame. */
+function createSfxDriver(D) {
+  'use strict';
+  const FPS = 985248 / 19656;
+  const ATTACK = [2, 8, 16, 24, 38, 56, 68, 80, 100, 250, 500, 800, 1000, 3000, 5000, 8000];
+  const DECAY = [6, 24, 48, 72, 114, 168, 204, 240, 300, 750, 1500, 2400, 3000, 9000, 15000, 24000];
+  const hex = n => '$' + n.toString(16).toUpperCase().padStart(2, '0');
+  const sid = new Uint8Array(25), label = ['', '', ''];
+  let seq = [], at = 0, on = false;
+  const frame = k => { while (seq.length <= k) seq.push({ w: [], l: [] }); return seq[k]; };
+  const put = (k, r, v) => frame(k).w.push(r, v);
+  const say = (k, x, s) => frame(k).l.push(x, s);
+  const frames = ms => Math.ceil(ms / 1000 * FPS);
+  // $B910 sid_init: $D418 down to $D400 from $B921. Voice 3 is Benson's tick (section 07) and is
+  // left out: $B910 gates it on at frequency 0, which is silent.
+  function sidInit(k) {
+    for (let r = 0x18; r >= 0; r--) if (r < 0x0E || r > 0x14) put(k, r, D.init[r]);
+    say(k, 0, ''); say(k, 1, '');
+  }
+  // $B961: sound n on the voice whose registers start at v (0 or 7): gate off, frequency high,
+  // attack/decay, sustain/release, control.
+  function sound(k, n, v) {
+    put(k, v + 4, 0); put(k, v + 1, D.tbl[n]); put(k, v + 5, D.tbl[n + 1]); put(k, v + 6, D.tbl[n + 2]); put(k, v + 4, D.tbl[n + 3]);
+    say(k, v / 7, hex(n) + ', ' + D.names[n >> 2]);
+  }
+  // A sound with sustain 0 is over when attack and decay have run.
+  const fades = n => frames(ATTACK[D.tbl[n + 1] >> 4] + DECAY[D.tbl[n + 1] & 15]);
+  // $AF3E wipe_hum_low (y = $0D) and $AF3A wipe_hum_high (y = $1B): $D40D down to $D401 from
+  // $AF52 + y downwards, then $D40B := $15, voice 2's triangle ring-modulated by voice 1.
+  function wipeHum(k, y, what) {
+    for (let x = 0x0D; x > 0; x--, y--) put(k, x, D.wipe[y]);
+    put(k, 0x0B, 0x15);
+    say(k, 1, 'the wipe\'s hum, ' + what); say(k, 0, 'the ring modulator, no wave');
+  }
+  const BUILD = {
+    one(t) { sidInit(0); sound(0, t.n, t.v); return fades(t.n) + 5; },
+    // $AEF3 wipe_open, walking through a door: the low hum while the band rises 4 lines a frame,
+    // the high hum for 22 frames, then $AED3 wipe_finish: $B910, and in a booth the chime. The
+    // waits count the panel's interrupts, and the first comes in the frame the wipe starts: 34
+    // counts of the band are 33 frames.
+    door(t) {
+      sidInit(0); wipeHum(0, 0x0D, 'low');
+      wipeHum(33, 0x1B, 'high');
+      sidInit(55);
+      if (!t.booth) return 55 + 10;
+      sound(55, 0x1C, 0); sound(55, 0x20, 7);
+      return 55 + fades(0x1C) + 5;
+    },
+    // $AE96 wipe_close, backing through a door: the low hum held 30 frames, the high one while the
+    // band comes down 6 lines a frame (22 frames), then wipe_finish.
+    back() { sidInit(0); wipeHum(0, 0x0D, 'low'); wipeHum(30, 0x1B, 'high'); sidInit(52); return 52 + 10; },
+    // E underground ($B45D): the key beep and sound $30; then the panel's interrupt, every frame,
+    // $BADD elevator_ride_up: the pitch from $BBA5 and the step from $BB89 at 2 x stage + (step
+    // >= $42); the step past $84 starts the next stage, and stage 14 closes the gate ($BB2F).
+    lift() {
+      sidInit(0); sound(0, 0x00, 0); sound(0, 0x30, 7);
+      let stage = 0, step = 0x42, k = 1;
+      for (;; k++) {
+        const i = 2 * stage + (step >= 0x42 ? 1 : 0);
+        put(k, 0x08, D.pitch[i]);
+        step = (step + D.steps[i]) & 255;
+        if (step < 0x84) continue;
+        step = 0;
+        if (++stage === 14) { put(k, 0x0B, 0); break; }
+      }
+      return k + 10;
+    },
+    // The opening, from 1 s before NOVADRIVE ENGAGED: the frames are the game's, counted from $7200
+    // (D.opening), less the frame this tune starts at.
+    opening(t) {
+      const o = D.opening, k0 = o.from;
+      sidInit(0); sound(0, 0x28, 7);
+      for (const [f, what] of o.events) {
+        const k = f - k0;
+        if (what === 'on') put(k, 0x0B, 0x81);
+        else if (what === 'off') put(k, 0x0B, 0x80);
+        else if (what === 'fall') sound(k, 0x2C, 7);
+        else if (what === 'land') { put(k, 0x08, 0); put(k, 0x0D, 0); say(k, 1, hex(0x2C) + ', its pitch set to 0 at the landing'); }
+      }
+      return o.events[o.events.length - 1][0] - k0 + 25;
+    },
+  };
+  const d = {
+    sid, writes: [],
+    init(t) {
+      seq = []; at = 0; on = true;
+      const T = D.tunes[t];
+      const n = BUILD[T.kind](T);
+      frame(n);
+    },
+    stop() { seq = [{ w: [0x04, 0, 0x0B, 0], l: [] }]; at = 0; on = true; },
+    play() {
+      const f = at < seq.length ? seq[at++] : null;
+      d.writes = f ? f.w : [];
+      if (f) {
+        for (let i = 0; i + 1 < f.w.length; i += 2) sid[f.w[i]] = f.w[i + 1];
+        for (let i = 0; i + 1 < f.l.length; i += 2) label[f.l[i]] = f.l[i + 1];
+      }
+      if (at >= seq.length) on = false;
+    },
+    playing: () => on,
+    voice: x => ({ sound: label[x] }),
+  };
+  return d;
+}
+
+// The engine: a driver that plays the writes the page sends it, a frame each.
+function createEngineDriver() {
+  'use strict';
+  const sid = new Uint8Array(25), queue = [];
+  const d = { sid, writes: [], playing: () => true, stop() {},
+    init(t) { if (t && t.frames) for (const f of t.frames) queue.push(f); },
+    play() { const f = queue.shift(); d.writes = f || []; if (f) for (let i = 0; i + 1 < f.length; i += 2) sid[f[i]] = f[i + 1]; } };
+  return d;
+}
+
+// $B5D8-$B61C, the engine: from the speed's exponent byte $27 and mantissa $26, and the sustain
+// and release byte of the last pass (snd_engine_sr, $B9AD), voice 2's frequency high byte and
+// sustain/release, and the writes: $D408, then $D40D if the byte changed, and sound $24 started
+// again ($B61A) if it rose. tbl24 is the table's $24 entry (frequency, AD, SR, control).
+function engineStep(ex, m, old, tbl24) {
+  let a;
+  if (ex & 0x80) a = 0;                                // below 1: SR 0
+  else {
+    a = (ex - 0x0C) & 0xFF;                            // 4 x (power - 3) + the sign bit
+    if (a === 0 || (a & 0x80)) a = 4;                  // at least level 1
+    a = ((a << 2) | 0x08) & 0xFF;
+  }
+  const f = (m >> 4) | (a & 0xF0);
+  const w = [0x08, f];
+  let did = 'same';
+  if (a !== old) {
+    w.push(0x0D, a);
+    did = a > old ? 'rose' : 'fell';
+    if (a > old) w.push(0x0B, 0, 0x08, f, 0x0C, tbl24[1], 0x0D, a, 0x0B, tbl24[3]);
+  }
+  return { sr: a, fhi: f, w, did };
+}
+
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const root = $('snd-player');
+  if (!root) return;
+  const plates = document.querySelectorAll('#sound .snd-need');
+  const need = msg => plates.forEach(p => { p.textContent = msg; p.hidden = false; });
+  const S = window.C64Sid;
+  const hx = (n, w) => '$' + n.toString(16).toUpperCase().padStart(w || 2, '0');
+  const HZ = 985248 / 16777216;
+  const ATTACK = [2, 8, 16, 24, 38, 56, 68, 80, 100, 250, 500, 800, 1000, 3000, 5000, 8000];
+  const DECAY = [6, 24, 48, 72, 114, 168, 204, 240, 300, 750, 1500, 2400, 3000, 9000, 15000, 24000];
+  const ms = t => t < 1000 ? t + ' ms' : (t / 1000).toLocaleString('en-GB') + ' s';
+  const hz = f => (f * HZ).toLocaleString('en-GB', { maximumFractionDigits: f * HZ < 100 ? 1 : 0 }) + ' Hz';
+  function wave(c) {
+    const w = [];
+    if (c & 0x10) w.push('triangle'); if (c & 0x20) w.push('sawtooth'); if (c & 0x40) w.push('pulse'); if (c & 0x80) w.push('noise');
+    let s = w.length ? w.join(' + ') : 'no wave';
+    if (c & 0x04) s += ', ring-modulated';
+    return s + (c & 1 ? ', gate open' : ', gate closed');
+  }
+  const envText = (ad, sr) => ms(ATTACK[ad >> 4]) + ', ' + ms(DECAY[ad & 15]) + ', ' + (sr >> 4) + ', ' + ms(DECAY[sr & 15]);
+
+  // What plays each of the thirteen, and where (facts.md, "Sound")
+  const NAMES = ['key beep', 'building destroyed', 'missile launched', 'hit by a missile', 'ship hit',
+    'wall', 'crash or hit', 'transporter chime', 'transporter chime', 'engine', 'the Novadrive',
+    'the fall', 'the lift\'s hum'];
+  const WHO = [
+    ['The key beep, for most keys', ['$B94D'], 1],
+    ['A building destroyed', ['$876E'], 1],
+    ['A missile launched, yours or the attacker\'s', ['$8882', '$8947'], 1],
+    ['The attacker\'s missile hits you', ['$8983'], 1],
+    ['Your missile hits a ship', ['$884B'], 1],
+    ['Walking into a wall', ['$9413'], 1],
+    ['A crash, or the white flash of a hit', ['$B24D'], 1],
+    ['The transporter chime, voice 1', ['$AEDC'], 1],
+    ['The transporter chime, voice 2', ['$AEE1'], 2],
+    ['The engine; two of its bytes are rewritten every pass (below)', ['$B61A'], 2],
+    ['The opening: the Novadrive, gate closed', ['$72F0'], 2],
+    ['The opening: the fall, gate closed', ['$7469'], 2],
+    ['The lift\'s hum, its pitch set every frame', ['$B478'], 2],
+  ];
+  const TUNES = [
+    ['Key beep', { kind: 'one', n: 0x00, v: 0 }],
+    ['Missile', { kind: 'one', n: 0x08, v: 0 }],
+    ['Your missile hits', { kind: 'one', n: 0x10, v: 0 }],
+    ['Hit by a missile', { kind: 'one', n: 0x0C, v: 0 }],
+    ['Crash', { kind: 'one', n: 0x18, v: 0 }],
+    ['Building destroyed', { kind: 'one', n: 0x04, v: 0 }],
+    ['Into a wall', { kind: 'one', n: 0x14, v: 0 }],
+    ['Lift, a ride up', { kind: 'lift' }],
+    ['Door', { kind: 'door' }],
+    ['Door, backing out', { kind: 'back' }],
+    ['Transporter booth', { kind: 'door', booth: true }],
+    ['The opening', { kind: 'opening' }],
+  ];
+  // The opening's writes to voice 2, in frames from $7200, from the game's code in the kit's
+  // simulator: $28 at frame 2 (gate closed), the gate opened at NOVADRIVE ENGAGED ($741C) and
+  // closed for the slow-down ($7439), $2C, the script's poke of $81 into $D40B ($7194), and the
+  // landing's $D408 = 0 and $D40D = 0 ($B607, $B613). The tune starts 50 frames before the gate.
+  const OPENING = { from: 285, events: [[335, 'on'], [2006, 'off'], [2092, 'fall'], [2327, 'on'], [3669, 'land']] };
+
+  if (!S) { need('The sound needs the site\'s shared script, ../../lib/sid.js: open this page from the built site.'); return; }
+  (window.MERC_GAME || Promise.reject(new Error('no listing'))).then(G => {
+    const ram = G.ram, bytes = (a, n) => Array.from(ram.subarray(a, a + n));
+    const D = { init: bytes(0xB921, 25), tbl: bytes(0xB987, 52), steps: bytes(0xBB89, 28), pitch: bytes(0xBBA5, 28),
+      wipe: bytes(0xAF52, 28), names: NAMES, tunes: TUNES.map(t => t[1]), opening: OPENING };
+    fillTable(D);
+    S.mount(root, {
+      driver: createSfxDriver, data: D, tunes: TUNES.map(t => t[0]), gain: 0.5,
+      rows: [
+        { k: 'Sound', f: v => v.sound || '-' },
+        { k: 'Wave', f: v => wave(v.ctrl) },
+        { k: 'A, D, S, R', f: v => envText(v.ad, v.sr) },
+      ],
+    });
+    engine(ram, D);
+  }, () => need('The sound reads the game\'s bytes from listing.json, which the built site serves: open the page from the site, not from disk.'));
+
+  function fillTable(D) {
+    const code = a => '<code>' + a + '</code>';
+    const rows = [];
+    for (let n = 0; n < 52; n += 4) {
+      const [fh, ad, sr, c] = D.tbl.slice(n, n + 4), [who, where, v] = WHO[n >> 2];
+      const f = fh << 8 | D.init[(v - 1) * 7];
+      const freq = n === 0x30 ? hx(fh) + ', set by the ride' : n === 0x24 ? 'from the speed' : hx(f, 4) + ', ' + hz(f);
+      rows.push('<tr><td>' + code(hx(n)) + '</td><td>' + who + ' (' + where.map(code).join(', ') + ')</td><td>' + v + '</td><td>' +
+        D.tbl.slice(n, n + 4).map(b => hx(b).slice(1)).join(' ') + '</td><td>' + wave(c).replace(', gate open', '') + '</td><td>' + freq + '</td><td>' +
+        (n === 0x24 ? ms(ATTACK[ad >> 4]) + ', ' + ms(DECAY[ad & 15]) + ', from the speed' : envText(ad, sr)) + '</td></tr>');
+    }
+    $('snd-tbl').innerHTML = rows.join('');
+  }
+
+  // ---- the engine -------------------------------------------------------------------------------
+  function engine(ram, D) {
+    const slider = $('eng-speed'), chart = $('eng-chart'), regs = $('eng-regs'), btn = $('eng-play');
+    const tbl24 = D.tbl.slice(0x24, 0x28);
+    const MAX = 3840;
+    // Position p on the slider: 0 is stopped ($27 = $80, 2^-32: the stop's settled speed); else
+    // 256 steps a doubling from 1 to 2^15, the sign in bit 0 of the exponent byte.
+    function fp(p) {
+      if (!p) return { ex: 0x80, m: 0, e: -32, s: 0 };
+      const q = Math.abs(p) - 1, e = q >> 8, m = q & 255, s = p < 0 ? 1 : 0;
+      return { ex: (e << 2) | s, m, e, s };
+    }
+    const value = f => (1 + f.m / 256) * Math.pow(2, f.e);
+    // SPEED on the panel ($B5A8): |speed| as 16 bits, the high byte as two digits, then the low
+    // byte x 25/64 as two more, each through the binary-to-BCD table at $803A ($A: '*').
+    function panelSpeed(f) {
+      const q = f.e < 0 ? 0 : f.e >= 8 ? (256 + f.m) << (f.e - 8) : (256 + f.m) >> (8 - f.e);
+      const hi = q >> 8, lo = q & 255, t = ((((lo >> 3) + lo) >> 1) + lo) >> 2;
+      const dig = b => [b >> 4, b & 15].map(n => n > 9 ? '*' : String(n)).join('');
+      return (f.s ? '−' : '+') + dig(ram[0x803A + hi]) + dig(ram[0x803A + t]);
+    }
+    let pos = +slider.value, old = 0, host = null, playing = false, last = null;
+    const INIT = []; for (let r = 0x18; r >= 0; r--) if (r < 0x0E || r > 0x14) INIT.push(r, D.init[r]);
+
+    function show() {
+      const f = fp(pos), r = last && last.pos === pos ? last.r : engineStep(f.ex, f.m, old, tbl24);
+      const speed = f.e < 0 ? 'below 1' : (f.s ? '−' : '+') + value(f).toLocaleString('en-GB', { maximumFractionDigits: 2 });
+      const level = r.sr >> 4, silent = level === 0;
+      const why = !silent ? '' : f.ex & 0x80 ? ': below a speed of 1' : ': reversing between −8 and −16';
+      const full = r.fhi << 8 | D.init[7];
+      const did = !playing ? 'press Play the engine to hear it' : r.did === 'rose' ? 'the level rose: sound $24 started again' : r.did === 'fell' ? 'the level fell: $D40D rewritten' : 'the same level: $D408 only';
+      regs.innerHTML = '<table>' +
+        '<tr><td>Speed</td><td>' + speed + '</td><td>units a pass; SPEED ' + panelSpeed(f) + ' on the panel</td></tr>' +
+        '<tr><td>$27 $26</td><td>' + hx(f.ex) + ' ' + hx(f.m) + '</td><td>' + (f.e < 0 ? '2^' + f.e + ', the stop' : '(1 + ' + f.m + '/256) × 2^' + f.e + (f.s ? ', reversing' : ', forward')) + '</td></tr>' +
+        '<tr' + (silent ? ' class="eng-quiet"' : '') + '><td>$D40D</td><td>' + hx(r.sr) + '</td><td>sustain level ' + level + ' of 15, release ' + ms(DECAY[r.sr & 15]) + (silent ? '. Silent' + why : '') + '</td></tr>' +
+        '<tr><td>$D408</td><td>' + hx(r.fhi) + '</td><td>the frequency ' + hx(full, 4) + ', noise at ' + hz(full) + '</td></tr>' +
+        '<tr><td>This pass</td><td></td><td>' + did + '</td></tr></table>';
+      draw();
+    }
+    function set(p, send) {
+      pos = Math.max(-MAX, Math.min(MAX, Math.round(p)));
+      slider.value = String(pos);
+      const f = fp(pos), r = engineStep(f.ex, f.m, old, tbl24);
+      last = { pos, r };
+      if (playing && host) { host.send({ cmd: 'start', tune: { frames: [r.w] } }); old = r.sr; }
+      else if (send !== false) old = r.sr;
+      show();
+    }
+
+    function draw() {
+      const dpr = window.devicePixelRatio || 1, W = chart.clientWidth, H = chart.clientHeight;
+      if (!W || !H) return;
+      if (chart.width !== Math.round(W * dpr) || chart.height !== Math.round(H * dpr)) { chart.width = Math.round(W * dpr); chart.height = Math.round(H * dpr); }
+      const g = chart.getContext('2d');
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, W, H);
+      const top = 10, bot = H - 22, xOf = p => (p + MAX) / (2 * MAX) * W, pOf = x => x / W * 2 * MAX - MAX;
+      const css = getComputedStyle(document.documentElement);
+      const ink = css.getPropertyValue('--ink-mute').trim() || '#80838a', accent = css.getPropertyValue('--violet').trim() || '#4a5bd6';
+      const coral = css.getPropertyValue('--coral').trim() || '#d04a3a';
+      // the silent reversing band: exponent byte $0D, positions -769 to -1024
+      g.fillStyle = coral; g.globalAlpha = 0.14;
+      g.fillRect(xOf(-1024), top, xOf(-768) - xOf(-1024), bot - top);
+      g.globalAlpha = 1;
+      // bars: the sustain level at each pixel's speed
+      g.fillStyle = accent;
+      g.beginPath();
+      for (let x = 0; x < W; x++) {
+        const f = fp(Math.round(pOf(x + 0.5))), r = engineStep(f.ex, f.m, 0, tbl24), l = r.sr >> 4;
+        if (l) g.rect(x, bot - l / 15 * (bot - top), 1, l / 15 * (bot - top));
+      }
+      g.fill();
+      // axis: 16, 256 and 4096 units a pass each way
+      g.fillStyle = ink; g.font = '11px ' + (css.getPropertyValue('--fm').trim() || 'monospace'); g.textAlign = 'center';
+      g.fillRect(0, bot, W, 1);
+      for (const k of [4, 8, 12]) for (const s of [-1, 1]) {
+        const x = xOf(s * (1 + k * 256));
+        g.fillRect(x, bot, 1, 4);
+        g.fillText((s < 0 ? '−' : '') + Math.pow(2, k), x, H - 6);
+      }
+      g.fillText('0', xOf(0), H - 6);
+      // the slider's speed
+      const x = xOf(pos);
+      g.fillStyle = css.getPropertyValue('--ink').trim() || '#2f3136';
+      g.fillRect(Math.round(x) - 1, top - 6, 2, bot - top + 6);
+      g.textAlign = 'left';
+      g.fillStyle = accent; g.fillText('sustain level, 0-15', 6, top + 8);
+    }
+
+    slider.addEventListener('input', () => set(+slider.value));
+    $('eng-presets').addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (b) set(+b.dataset.p); });
+    let drag = false;
+    const fromChart = e => { const r = chart.getBoundingClientRect(); set((e.clientX - r.left) / r.width * 2 * MAX - MAX); };
+    chart.addEventListener('pointerdown', e => { drag = true; chart.setPointerCapture(e.pointerId); fromChart(e); });
+    chart.addEventListener('pointermove', e => { if (drag) fromChart(e); });
+    chart.addEventListener('pointerup', () => { drag = false; });
+    btn.addEventListener('click', async () => {
+      if (!playing) {
+        try {
+          if (!host) host = await S.host({ driver: createEngineDriver, data: null, gain: 0.5 });
+          host.ctx.resume();
+        } catch (e) { need('No sound: ' + e.message); return; }
+        playing = true; old = 0;                       // the engine starts from silence
+        const f = fp(pos), r = engineStep(f.ex, f.m, old, tbl24);
+        host.send({ cmd: 'start', tune: { frames: [INIT.concat(r.w)] } });
+        old = r.sr; last = { pos, r };
+      } else {
+        playing = false;
+        if (host) host.send({ cmd: 'start', tune: { frames: [[0x0B, 0]] } });
+      }
+      btn.setAttribute('aria-pressed', String(playing));
+      btn.textContent = playing ? 'Stop the engine' : 'Play the engine';
+      show();
+    });
+    window.addEventListener('resize', draw);
+    set(pos, false);
+  }
+})();
+</script>
+<script src="../../lib/cpu6502.js"></script>
+<script type="application/json" id="me-loader-data">{"about":"The cassette's loading tune as the cassette leaves it in memory: its settings at $E003-$E007 and its player at $E114-$E360 when the tune starts, and the list of notes and register settings it reads from $EF80 once the tape has brought in the whole list ($EF80-$F320)","blocks":[[57347,"QUFBAQA="],[57620,"rVbj8AONBNStV+PwA40L1K1Y4/ADjRLUqQCNVuONV+ONWOPOVePwA0zn4a0G4I1V485Z49AxIFDirV/jqjALrQPgjVbjKfCNBNSK0AWNVuPwDwqqvbHi6I0A1L2x4o0B1K1g441Z485a49AxIFDirV/jqjALrQTgjVfjKfCNC9SK0AWNV+PwDwqqvbHi6I0H1L2x4o0I1K1g441a485b49AxIFDirV/jqjALrQXgjVjjKfCNEtSK0AWNWOPwDwqqvbHi6I0O1L2x4o0P1K1g441b46AGOCCN4oggjeKIiCCN4oggjeKIiCCN4qWr8Aqlp81T4/AYjVPjTJDgqQCiE53/08rQ+qkIjRbQYID/eKASuTDimR8AiND3TCIAAAGRIMjQ++Yh0PepN4UBbPz/IIHiqiCB4o6C4o2D4iCB4sn+8Ayw6o1f4yCB4o1g42AggeKNeeIggeKNeuIggeKoogAggeKdeOLoiND28M+tgO/uguLQA+6D4mCxZGkByTqQBqkwkWQYYJFkwALQBMk28PBoaEz/4QoMAQMFBggAAFoEnATiBCwFewXPBScGhQboBlEHwAc2CLMIAAAAADYIswg4CcQJWQr2Cp0LTgwJDdANog6BD20QZxEAAAAAbRBnEXASiBOyFO0VOhecGBMaoBtEHQEf2SDOIgAAAADZIM4i3yQRJ2Mp2St1LjgxJTQ/N4g6Az6zQZtFAAAAALNBm0W/SSFOx1KzV+pccGJKaH5uEHUGfGaDNosAAAAAADIYcQEAAAABAQECAAAAAA=="],[61312,"/gPgBUEhEQ4AAAEAAQAB/gDUGQAAAAIQAPYAAAACEFD2AAAAABAApgAAAA/+9QMDTABQIwITAhMBIwEjAhMCEwEjASUCFQIVASUBIwITAhMBIwEhAREBEQEhAREBIQEqARoBAAEoARgBAAEmARYBAAEoAxgDIQERASEBKAEYAREBKgEaAQABKAEYAQABJgEWAQABIwITAhMBIwEjAhMCEwEjAQABAAETASoBGgEAASoBGgEAASsBGwEAASoBGgEAASgBGAEhASEBEQERASECEQIhAREBJgQWBCYBFgEmARYBKAQYBCgBGAEoARgBKgQaBCoBGgEqARoBKgEaASoBKgEaARoBKwEbAQABKgEaAQABKAEYAQABMQEhASEBMQIhAhEBIQEmBBYEFgEmARYBJgEoBBgEGAEoARgBKAEqBBoEGgGqAZoBqgEqBBoEmgEqARoBKgEsBBwEHAEsARwBLAEsARwBHAExASEBEQEzBiMGEwEjARMBIwETASMBMwIjAhMBIwEzAiMCEwEjATUCJQIVASUBMwIjAhMBIwExASEBEQExASEBIQEqARoBAAEoARgBAAEmARYBAAH+pwIJAAAAAAAAAAAAKAQYBBgBKAEYASgBKgEaAQABKAEYAQAB/rcCDAAAAAAAAAAAAAAAACYBFgEAAf7nAgwAAAAAAAAAAAAAAAAjBBMEEwEjARMBIwEAAQABEwEjAhMCIwETAf7HAgwAAAAAAAAAAAAAAAAjAhMCIwETAf7XAgwAAAAAAAAAAAAAAAAlAhUCFQElASMCEwITASMBIQERAREBIQERASEBKgEaAQABKAEYAQABJgEWAQABKAQYBBgBKAEYASgBKgEaAQABKAEYAQABJgEWAQABIwMTAxMBIwETAQABAAEjASoBGgEAASoBGgEAASsBGwEAASoBGgEAASgBGAEhATEBIQExATECIQIhATEBNgQmBCYBNgEmATYBOAQoBCgBOAEoATgBOgQqBCoBugGqAboBAAEAAaoBKgQaBDoBKgE6ASoBLAQcBDwBLAE8ASwBMQEhATEBMwYjBiMBMwEjATMBIwEzAQABAAEjATMCIwIjATMBMwIjAiMBMwE1AiUCJQE1ATMCIwIjATMBMQEhAQABOgEqAQABOAEoAQABNgEmATYBOAMoAyEBMQEhATgBKAExAToBKgEAATgBKAEAATYBJgEAATMCIwJDATMBMwIjAjMBIwEAAQABMwH/s+8="]],"play":57620,"until":57831}</script>
+<script type="application/json" id="me-loading-data">{"schema":1,"standard":"PAL","lines":312,"cycles":63,"about":"Novagen's 1985 cassette 100 seconds in, the Ultimate Tape Archive's Mercenary-_Escape_from_Targ.tap, with 143 blocks to go: kit/c64/frame.py capture, then trim, in VICE 3.10 (vice-mcp 3.14.0) on 12 November 2026","vic":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,27,0,0,0,0,200,0,21,113,240,0,0,0,0,0,242,240,241,242,243,244,240,241,242,243,244,245,246,247,252],"cia2":[151,63],"cpu":[47,5],"writes":[],"colour":"AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwCAgICAgICAgICAgwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMAgICAgICAgICAgIMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgcCAgIHAgcHBwIHBwcCBwcHAgcHBwIHAgIHAgcHBwIHBwcCBwIHAgIHBwIHBwIHAgICBwIHAgcCAgIHAgICBwcCBwIHAgcCBwIHAgcCBwICDwIPAg8CDwcCAg8PAgIPAgICDwcCAg8CBw8CDw8HAg8PAgIPDw8CAg8CAgIPAg8CAgIPAgcCDwICAg8CAgIPAgIPAg8CDwIPAgcCAgcCAgIHAgICBwIHBwcCBwIHAgcHBwIHBwcCBwICBwIHAgcCBwIHAgIHAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoCAgICAgICAgICCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKAgICAgICAgICAgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICDg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIPCAcADwQPBA8FDwMOAAsECwIPAAcFDA==","ram":[{"a":1024,"b":"oKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgT3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d1CgoKCgoKCgoKCgoGUMDwEECQ4HOiACDA8DCxMgFA8gBw8gPiAxNDNqoKCgoKCgoKCgoKBMb29vb29vb29vb29vb29vb29vb29vb29vb29veqCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoF+goKBfoF9fX6BfX1+gX19foF9fX6BfoKBfoF9fX6BfX1+gX6BfoKBfX6BfX6BfoKCgX6BfoF+goKBfoKCgX1+gX6BfoF+gX6BfoF+gX6CgX6BfoF+gX1+goF9foKBfoKCgX1+goF+gX1+gX19foF9foKBfX1+goF+goKBfoF+goKBfoF+gX6CgoF+goKBfoKBfoF+gX6BfoF+goF+goKBfoKCgX6BfX1+gX6BfoF9fX6BfX1+gX6CgX6BfoF+gX6BfoKBfoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKAgb29vb29vb29vb29vb29vb29vb29vb29vb29vb28goKCgoKCgoKCgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIKCgoKCgoKCgoCAFIBMgAyABIBAgBSAgBiASIA8gDSAgFCABIBIgByCgoKCgoKCgoKAgeXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkgoKCgoKCgoKCgIKCgoKCgoKCggpmgkIGVjKCXj4GLhZOgoKCgoKCgIKCgoKCgoKCgoCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICADDxAZEgkHCBQoAykgMTk4NSAODxYBBwUOIBMPBhQXARIFIAwUBCAgICCgoKCgoKCgoCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoA=="},{"a":16383,"b":"AA=="}],"capture":{"phase_cycles_uncertain":0,"frame_cycles":19656,"frame_ended_on_line":0,"picture_lines_low":0,"writes_account_for_end_state":true,"ram_bytes_changed_during_frame":15,"colour_cells_changed_during_frame":0},"rom_excerpt":{"rom":"chargen 901225-01","ranges":[{"a":8,"b":"GDxmfmZmZgB8ZmZ8ZmZ8ADxmYGBgZjwAeGxmZmZseAB+YGB4YGB+AH5gYHhgYGAAPGZgbmZmPABmZmZ+ZmZmADwYGBgYGDwA"},{"a":88,"b":"Zmx4cHhsZgBgYGBgYGB+AGN3f2tjY2MAZnZ+fm5mZgA8ZmZmZmY8AHxmZnxgYGAA"},{"a":144,"b":"fGZmfHhsZgA8ZmA8BmY8AH4YGBgYGBgA"},{"a":176,"b":"ZmZmZmY8GABjY2Nrf3djAA=="},{"a":200,"b":"ZmZmPBgYGAA="},{"a":256,"b":"AAAAAAAAAAA="},{"a":320,"b":"DBgwMDAYDAAwGAwMDBgwAA=="},{"a":384,"b":"PGZudmZmPAAYGDgYGBh+ADxmBgwwYH4APGYGHAZmPAAGDh5mfwYGAH5gfAYGZjwAPGZgfGZmPAB+ZgwYGBgYADxmZjxmZjwAPGZmPgZmPAAAABgAABgAAA=="},{"a":496,"b":"cBgMBgwYcAA="},{"a":608,"b":"wMDAwMDA//8="},{"a":632,"b":"///AwMDAwMD//wMDAwMDAw=="},{"a":760,"b":"/38/Hw8HAwE="},{"a":808,"b":"wMDAwMDAwMA="},{"a":848,"b":"AwMDAwMDAwM="},{"a":888,"b":"AAAAAAAA//8="},{"a":952,"b":"//8AAAAAAAA="},{"a":968,"b":"AAAAAAD///8DAwMDAwP//w=="},{"a":1032,"b":"58OZgZmZmf+DmZmDmZmD/w=="},{"a":1064,"b":"gZ+fh5+fgf8="},{"a":1112,"b":"mZOHj4eTmf+fn5+fn5+B/w=="},{"a":1144,"b":"w5mZmZmZw/+DmZmDn5+f/w=="},{"a":1176,"b":"w5mfw/mZw/8="},{"a":1192,"b":"mZmZmZmZw/8="},{"a":1208,"b":"nJyclICInP8="},{"a":1224,"b":"mZmZw+fn5/8="},{"a":1280,"b":"//////////8="}]}}</script>
+<script>
+/* me-loader-tune */
+// createNovaloadTune for C64Sid: the cassette's loading tune on the kit's 6502 over the bytes the cassette
+// leaves in memory (D.blocks, the block me-loader-data). Once a frame the cassette's interrupt runs the
+// stretch from $E114 to $E1E7 (D.play, D.until), which plays the tune: so does the page. The player reads
+// its list of notes and settings from $EF80 through the pointer at $E282. Only the SID's registers are
+// I/O; the tune reads none of them.
+function createNovaloadTune(D, C64Cpu) {
+  const mem = new Uint8Array(0x10000), sid = new Uint8Array(25);
+  const image = D.blocks.map(([a, s]) => [a, Uint8Array.from(atob(s), (c) => c.charCodeAt(0))]);
+  let writes = [], on = false;
+  const cpu = new C64Cpu.CPU(mem, { port: 0x35, io: {
+    read: (a) => (a >= 0xD400 && a <= 0xD41F ? 0 : mem[a]),
+    write: (a, v) => { if (a >= 0xD400 && a <= 0xD418) { sid[a - 0xD400] = v; writes.push(a - 0xD400, v); } else mem[a] = v; },
+  } });
+  return {
+    init() { mem.fill(0); for (const [a, b] of image) mem.set(b, a); sid.fill(0); writes = []; cpu.sp = 0xFF; on = true; },
+    stop() { on = false; },
+    play() { writes = []; if (on) { cpu.pc = D.play; cpu.run({ until: D.until, maxSteps: 200000 }); } },
+    sid, get writes() { return writes; }, playing: () => on, mem,
+  };
+}
+// end of me-loader-tune
+/* me-loading */
+// The cassette's screen as the tune plays over it. F is the frame recorded in VICE (the block me-loading-data),
+// with the characters of the C64's ROM it shows in F.rom_excerpt (meFont). The count of blocks to go is three
+// screen codes at $046E-$0470. ME_BLOCKS holds the tune's call after which each block went, read in VICE from the
+// cassette: the count starts at 205 with the tune's first call and reaches 000 with the last.
+const ME_BLOCKS = [38,79,121,166,216,265,314,361,408,455,503,551,598,646,694,743,791,841,891,940,987,1033,1078,1126,1171,1218,1264,1311,1359,1404,1451,1503,1549,1597,1642,1678,1730,1786,1833,1875,1923,1966,2006,2052,2092,2139,2182,2223,2265,2306,2347,2389,2431,2472,2514,2556,2598,2643,2689,2737,2785,2829,2876,2923,2971,3017,3066,3115,3162,3212,3261,3310,3358,3406,3456,3504,3552,3600,3651,3704,3756,3809,3861,3914,3966,4018,4071,4122,4176,4235,4288,4340,4390,4440,4488,4537,4585,4634,4682,4731,4778,4827,4874,4923,4971,5020,5070,5118,5167,5213,5259,5301,5351,5399,5448,5495,5540,5588,5635,5688,5737,5779,5837,5890,5947,6004,6050,6100,6150,6197,6246,6293,6344,6394,6443,6493,6544,6595,6645,6696,6747,6797,6847,6895,6941,6988,7037,7086,7133,7182,7231,7281,7329,7377,7427,7474,7520,7569,7618,7666,7716,7764,7812,7860,7909,7958,8006,8055,8103,8152,8199,8247,8299,8348,8395,8446,8497,8546,8597,8646,8697,8752,8804,8852,8902,8949,8987,9027,9066,9100,9149,9197,9246,9295,9343,9392,9441,9489,9538,9586,9634,9683,9731,9778,9826];
+function meFont(F) {
+  const font = new Uint8Array(4096);
+  for (const r of F.rom_excerpt.ranges) font.set(Uint8Array.from(atob(r.b), (c) => c.charCodeAt(0)), r.a);
+  return Object.assign({}, F, { charrom: btoa(String.fromCharCode(...font)) });
+}
+function meLeft(call) {
+  let gone = 0;
+  while (gone < ME_BLOCKS.length && ME_BLOCKS[gone] <= call) gone++;
+  return ME_BLOCKS.length - gone;
+}
+function meScreen(F, mem, call) {
+  const m = mem.slice(), s = String(meLeft(call)).padStart(3, '0');
+  for (let i = 0; i < 3; i++) m[0x46E + i] = 0x30 + +s[i];
+  return Object.assign({}, F, { mem: m });
+}
+// end of me-loading
+(() => {
+  const el = document.getElementById('me-load'), cv = document.getElementById('me-l-cv');
+  if (typeof C64Sid === 'undefined' || typeof C64Cpu === 'undefined' || typeof C64 === 'undefined') { el.textContent = 'The player needs the site\'s shared scripts, which the built site serves.'; return; }
+  const F = meFont(JSON.parse(document.getElementById('me-loading-data').textContent));
+  const mem = new Uint8Array(0x10000);
+  for (const r of F.ram) mem.set(Uint8Array.from(atob(r.b), (c) => c.charCodeAt(0)), r.a);
+  let shown = -1;
+  const draw = (call) => { const left = meLeft(call); if (left !== shown) { C64.drawFrame(cv, meScreen(F, mem, call), 1); shown = left; } };
+  draw(0);
+  C64Sid.mount(el, { driver: createNovaloadTune, data: JSON.parse(document.getElementById('me-loader-data').textContent),
+    tunes: ['The loading tune'], loops: [{ from: 2, period: 2674 }], onFrame: (frame) => draw(frame) });
+})();
+</script>

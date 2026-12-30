@@ -1446,13 +1446,16 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - A test runs the game's own code in a 6502 simulator beside it and gets the same window, tick and state on every frame of all 219 messages; the finished "DO YOU WANT TO BUY?" matches the play snapshot byte for byte and the reference screenshot pixel for pixel.
 - A test runs the game's code in the kit's 6502 simulator and gets the same registers and the same gate changes on every frame, for every button.
 - The page computes the engine's two registers the way `$B5D8` does, and a test that runs the game's own code in the simulator on every value of the two bytes, from eight different last levels, gets the same writes.
-- The cassette's screen, recorded in VICE and drawn as the video chip draws it, with the count of blocks as it stood at that moment of the tune.
-- The player runs the cassette's own code and notes, as the cassette leaves them in memory, on the kit's 6502 simulator, once a frame as the cassette does: after each of the tune's first 6,100 frames, two minutes of it, the sound chip's registers are those the cassette set in VICE, from the second frame on.
 - One frame of the opening descent, high over the city, drawn by the site's C64 renderer from the memory and video-chip writes recorded in the emulator: all 104,448 pixels match the emulator's own picture of that frame.
 - It gives the same bytes as the game's code in a 6502 simulator on 10,000 random purchases and on the live test, 9000 + 99995000 = 4000.
 - Small things found in the code and checked in the emulator.
 - The Dart on the ground at 01-01, the attack starting 461,049 units away on X and Y, as the game ran it in the simulator.
 - Checked: every byte of the bitmap, and the slope, octant and end, match the game's code run in a 6502 simulator for 3,000 random drags and every row and column of the view, in both forms, and 6,000 direct calls of the eight routines.
+
+### sound.html
+
+- The cassette's screen, recorded in VICE and drawn as the video chip draws it, with the count of blocks as it stood at that moment of the tune.
+- The player runs the cassette's own code and notes, as the cassette leaves them in memory, on the kit's 6502 simulator, once a frame as the cassette does: after each of the tune's first 6,100 frames, two minutes of it, the sound chip's registers are those the cassette set in VICE, from the second frame on.
 
 ### levels.html
 

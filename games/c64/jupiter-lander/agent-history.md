@@ -206,3 +206,9 @@ crashes, because `main_loop` reads `$D01F` for the rock. A pass measured
 33,900 to 34,500 cycles, 1.1 times the three delay units facts.md counts,
 which matches the 29 passes a second seen live. `test_graphics.js` replays
 all of it against the page's `jl-gfx` block.
+
+## 30 December 2026: the Sound tab
+
+The sound section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.

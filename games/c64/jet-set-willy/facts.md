@@ -410,10 +410,13 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### how-it-works.html
 
-- `test_music.js` holds the port against the game's own code on the kit's 6502 simulator: 11,652 frames of both tunes, every write to the chip the same.
-- The filter is on, with one 8580's cutoff, because the in-game tune's first voice depends on it: the model lets nothing of that voice through, where VICE's 8580 let it through about 19 dB down.
 - Drawn by the site's renderer from one frame recorded in the emulator, its registers, screen, colour memory and the bytes the drawing reads: all 104,448 pixels match the emulator's picture of the same frame.
 - The picture is drawn by a port of the game's room builder (`$2E55` to `$30E1`) from these bytes, in `reference/jsw-rooms.js`; `test_rooms.js` holds it against the game's own code for all sixty rooms.
+
+### sound.html
+
+- `test_music.js` holds the port against the game's own code on the kit's 6502 simulator: 11,652 frames of both tunes, every write to the chip the same.
+- The filter is on, with one 8580's cutoff, because the in-game tune's first voice depends on it: the model lets nothing of that voice through, where VICE's 8580 let it through about 19 dB down.
 
 ### levels.html
 
