@@ -321,8 +321,6 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### how-it-works.html
 
-- `test_music.js` holds every button to the game's code over the part's whole listing, every write to the sound chip in order, for a minute of each tune or until it ends.
-- `test_music.js` holds every button to the menu's code, write for write, to each tune's end.
 - Recorded in VICE as the thrower runs up with the caber, and drawn by the site's C64 library line by line, with each register as it was when the beam reached it.
 - 0 of the 104,448 pixels differ from VICE's own picture of the same frame.
 - `test_widgets.js` holds the page's lift, judges and plates to the game's routines, frame by frame.
@@ -333,3 +331,8 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - `test_widgets.js` holds the page's rule to the game's routine for every bull, every move and every pair of random numbers.
 - A throw in VICE on 31 October 2026, its landing set to a good one by hand (the caber's pose, `$3C`, made `$10` as it touched the ground), then measured by the game; the sprites' places read from the video chip as `ct_show_result` ran.
 - `test_widgets.js` holds the page's sum to the game's routine on thousands of totals and lengths.
+
+### sound.html
+
+- `test_music.js` holds every button to the game's code over the part's whole listing, every write to the sound chip in order, for a minute of each tune or until it ends.
+- `test_music.js` holds every button to the menu's code, write for write, to each tune's end.

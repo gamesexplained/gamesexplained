@@ -322,3 +322,8 @@ are in `facts.md`, "index.html (Overview sources)". The guides' alarm
 droid matches the round striped creature by behaviour alone; the guides
 never picture it.
 
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

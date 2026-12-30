@@ -77,3 +77,9 @@ A caller audit distinguished Madhouse's skipped arrow cell and For Your Ice Only
 Original-instruction fixtures and isolated VICE checks support the changes, including full/write-protected disks and three-SAVE/four-LOAD exhaustion. Successful score files were independently extracted and compared; the supplied image was unchanged. Prepared states, targeted rechecks and agent review do not establish complete player routes or maintainer certification.
 
 On 4 October, the maintainer requested a smaller PR #193 containing results rather than the audit bundle. Scripts, ledgers, reports and the longer research history were retained under ignored `work/`; an exact, hashed archive of the previous review material is in `work/pr193-review-material-97a521c/`. The committed record keeps the game changes, four sample paragraphs and named checks in `facts.md`.
+
+## 30 December 2026: the Sound tab
+
+The sound section moved from `index.html` to a `sound.html` of its own,
+with the text and the players unchanged. Links to the old addresses are
+redirected in `game.json`.

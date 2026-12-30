@@ -1086,3 +1086,8 @@ Running the resident listing on the page machine stopped in the first title inte
 
 Pushing up or port 2's fire at the door did nothing. The door is the load's stage object, and `sample_input_ports` reads Space (row 7, bit 4 of `$DC01`, the line port 1's fire button shares) into `$75` at `$3C8F`; with the hero at column 6 of row 10, that line opened it. The hero's sword never landed on the dragon in scripted play, so the widget empties the dragon's strength at the contact test `$9665` twice and says so in its caption. It also gives the hero 100 gold coins, which the ending counts into points at 1,000 a coin, about three frames each; a hero with no gold sees no count.
 
+## 30 December 2026: the Sound tab
+
+The sound section moved from `index.html` to a `sound.html` of its own,
+with the text and the players unchanged. Links to the old addresses are
+redirected in `game.json`.

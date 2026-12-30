@@ -151,3 +151,9 @@ loader's record 2, `?`, turned out to hold Summer Games II's closing
 ceremony's addresses, which the November 1985 advertisement promised.
 The disk images were not in this worktree, so the 47 unlisted sectors on
 side 1 stay open (`TODO.md`).
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

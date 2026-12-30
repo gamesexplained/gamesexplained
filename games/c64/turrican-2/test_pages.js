@@ -4,7 +4,7 @@ const {game}=require('../../../kit/scripts/port_check.js'),C64Cpu=require('../..
 const g=game(__dirname),readData=name=>JSON.parse(g.read(name).match(/<script id="t2-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
 const bytes=s=>Uint8Array.from(Buffer.from(s,'base64')),cache=new Map();
 function image(id){if(cache.has(id))return cache.get(id);const dir='parts/'+id,meta=g.json(dir+'/part.json'),m=meta.over?image(meta.over).slice():new Uint8Array(65536);for(const [lo,hi] of meta.coverage.exclude)m.fill(0,parseInt(lo.slice(1),16),parseInt(hi.slice(1),16)+1);for(const r of g.json(dir+'/listing.json').records)if(r.b)m.set(r.b,r.a);cache.set(id,m);return m;}
-const I=readData('index.html'),port=g.run('index.html','createDriver','createDriver').createDriver;
+const I=readData('sound.html'),port=g.run('sound.html','createDriver','createDriver').createDriver;
 // Worklet scope contains only its function text, the passed data, atob and the shared CPU.
 const createDriver=vm.runInNewContext('('+port.toString()+')',{atob:s=>Buffer.from(s,'base64').toString('binary')});
 let calls=0,writesChecked=0;
