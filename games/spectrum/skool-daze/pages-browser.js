@@ -49,16 +49,20 @@ const text = (page, sel) => page.locator(sel).innerText();
       assert(await lit(page, '#tl-cv') > 2000, 'the tape load draws the screen');
       assert.strictEqual(await page.locator('#sd-reasons .sd-why').count(), 16, 'each reason says what earns it');
       assert(await lit(page, '#sd-frame') > 10000, 'the skool drew');
-      await press('#sd-tunes button', 'Au clair');
-      assert.match(await text(page, '#sd-tune-out'), /^Au clair de la lune, .*: \d+ notes/);
-      await press('#sd-fx button', 'The bell');
-      assert.match(await text(page, '#sd-fx-out'), /4,601 changes of the speaker in 2\.9 seconds/);
-      for (const n of ['Lines', 'A step', 'A punch', 'A jump', 'A pellet', 'A shield', 'Knocked down']) await press('#sd-fx button', n);
       await page.locator('#sd-tt button').nth(1).click();
       const period = await text(page, '#sd-tt-out');
       assert.match(period, /^Period 2: lesson/);
       assert.doesNotMatch(period, /column \$|signal \$/, 'columns and signals are in decimal');
       await fits('how-it-works.html');
+
+      // Sound
+      await go('sound.html', () => document.querySelectorAll('#sd-fx button').length >= 8);
+      await press('#sd-tunes button', 'Au clair');
+      assert.match(await text(page, '#sd-tune-out'), /^Au clair de la lune, .*: \d+ notes/);
+      await press('#sd-fx button', 'The bell');
+      assert.match(await text(page, '#sd-fx-out'), /4,601 changes of the speaker in 2\.9 seconds/);
+      for (const n of ['Lines', 'A step', 'A punch', 'A jump', 'A pellet', 'A shield', 'Knocked down']) await press('#sd-fx button', n);
+      await fits('sound.html');
 
       // Discoveries
       await go('discoveries.html', () => document.querySelectorAll('#sd-story-pick button').length === 3 && document.querySelector('#sd-story-say').textContent.length > 20);

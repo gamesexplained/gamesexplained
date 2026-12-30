@@ -1,5 +1,5 @@
 'use strict';
-// Switchblade's How it works, section 03: the effects player shows only its stop button, since the
+// Switchblade's Sound tab, section 02: the effects player shows only its stop button, since the
 // table beside it plays each effect (SpectrumAY.mount with buttons: false), and a row's ▶ plays that
 // effect. node kit/spectrum/test_ay.js holds the sound model; this holds the page's use of it.
 const assert = require('assert');
@@ -11,7 +11,7 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
   try {
     const page = await browser.newPage({ viewport: { width: 1200, height: 900 } });
     const errors = watchErrors(page, base);
-    await page.goto(`${base}/spectrum/switchblade/how-it-works.html`, { waitUntil: 'load' });
+    await page.goto(`${base}/spectrum/switchblade/sound.html`, { waitUntil: 'load' });
     await page.waitForFunction(() => document.querySelectorAll('#sb-sfx-table tbody tr').length === 14, null, { timeout: 15000 });
     const bar = await page.locator('#sb-sfx .spay-bar > button').allInnerTexts();
     assert.deepStrictEqual(bar, ['■ Stop'], 'the effects player shows its stop button alone');

@@ -1,7 +1,7 @@
 'use strict';
 // The tabs other than Play, as the built site serves them: each opens with no error, and each of its
 // widgets draws what the port gives it. Overview: opens. How it works: the scene, the eight lands of
-// a map, the hero, the tables of objects, creatures and doors, and six beeps. Discoveries: the hidden
+// a map, the hero, the tables of objects, creatures and doors. Sound: six beeps. Discoveries: the hidden
 // door shows when the crystal is ticked; the torc's pair differs; Cern's face and its two objects.
 // Graphics: the loading picture, 20 poses and 10 masks, 65 objects, 201 shapes. Map: a land drawn
 // with its doors, and the world's 23 lands.
@@ -32,9 +32,11 @@ const ok = (w) => console.log('ok   ' + w);
   await count('#ld-grid canvas', 8, 'how it works: the eight lands of one map');
   if (await lit('#sc-cv') > 0.2) ok('how it works: the scene is drawn'); else fail('how it works: the scene is blank');
   if (await lit('#hr-cv') > 0.2) ok('how it works: the hero is drawn'); else fail('how it works: the hero is blank');
-  await count('#sn-buttons button', 6, 'how it works: beeps');
   const rows = await page.$$eval('#dr-table tr', r => r.length - 1);
   if (rows >= 20) ok('how it works: ' + rows + ' doors with a key'); else fail('how it works: ' + rows + ' doors with a key');
+
+  await page.goto(url('sound.html'));
+  await count('#sn-buttons button', 6, 'sound: beeps');
 
   await page.goto(url('discoveries.html'));
   await page.waitForFunction(() => document.querySelectorAll('#cr-pics canvas').length === 3, null, { timeout: 15000 }).catch(() => {});

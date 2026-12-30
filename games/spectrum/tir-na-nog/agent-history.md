@@ -89,3 +89,9 @@ agent's benefit. This is the only file that narrates; `facts.md` and
     (the reviewer's point that 4, 5 and 6 also choose objects was not
     checked, so nothing was added); the door signs, which the doors
     table draws.
+
+## 30 December 2026: the Sound tab
+
+The sound section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.

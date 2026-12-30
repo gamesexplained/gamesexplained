@@ -99,3 +99,9 @@ Answered without a change:
   cavern in the viewer above it.
 - The floating Contents button covering a line of text is the site's
   template, not this page; it is a maintainer ask in `kit-feedback.md`.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.
