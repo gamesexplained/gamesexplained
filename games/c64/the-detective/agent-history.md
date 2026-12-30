@@ -117,3 +117,9 @@ agent's benefit. This is the only file that narrates; `facts.md` and
   showed the port was right. Breaking the port on purpose (the outline's lower half from
   the third shape instead of the fifth, the talking counter at 14) made
   `test_title.js` fail, so the test does catch errors of that kind.
+
+## 30 December 2026: the Sound tab
+
+The music section moved from `index.html` to a `sound.html` of its own,
+with the text and the players unchanged. Links to the old addresses are
+redirected in `game.json`.

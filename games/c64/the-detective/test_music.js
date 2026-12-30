@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the How it works page's music player against the game's own code. index.html's td-music
+// Hold the Sound page's music player against the game's own code. sound.html's td-music
 // block (createDriver) runs Sam Manthorpe's music player, the game's own code and tables taken from
 // the listing over TD_DRIVER_RANGES, on the site's 6502. Here the game's own path runs on the kit's
 // simulator over the whole listing: for the title tune, the start-up's call of $9461 (through the
@@ -15,7 +15,7 @@ const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js')), { CPU } = kit;
 const g = game(__dirname);
-const { createDriver, TD_TUNES, TD_DRIVER_RANGES } = g.run('index.html', 'td-music', 'createDriver', 'TD_TUNES', 'TD_DRIVER_RANGES');
+const { createDriver, TD_TUNES, TD_DRIVER_RANGES } = g.run('sound.html', 'td-music', 'createDriver', 'TD_TUNES', 'TD_DRIVER_RANGES');
 const L = g.listing();
 const FRAMES = 3000;
 let bad = 0, frames = 0;

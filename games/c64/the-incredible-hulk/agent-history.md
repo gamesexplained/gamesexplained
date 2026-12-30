@@ -145,3 +145,9 @@ now reads both ranges.
 ## 19 December 2026: the Overview
 
 The first page moved to `how-it-works.html` (its sections keep their old links through `game.json`'s redirects) and a new `index.html` became the Overview: the game, the people, the Chief Examiner, a table of claims beside the code, the making, the reception and other people's work. Every quotation and score was read off the scanned pages (leaves in `facts.md`). Checking the claims against the database found two the earlier pages had not made: LIGHT, one of the manual's "useful words", is in neither word list, and the only JUMP action is JUMP UP. Spatterlight's GitHub API was refused from the container, but raw.githubusercontent.com served its source files.
+
+## 30 December 2026: the Sound tab
+
+The sound section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.

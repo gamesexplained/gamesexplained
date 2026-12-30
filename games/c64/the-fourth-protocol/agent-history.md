@@ -116,3 +116,9 @@ for what the designers said; its PDF stays out of the repository. Its
 coded answers use the top row of pad 1, and the decodings that matter
 (HIS WIFE, WARBURTON, BANISTER, MARAS) agree letter for letter, but the
 page quotes only its plain text.
+
+## 30 December 2026: the Sound tab
+
+The music section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.

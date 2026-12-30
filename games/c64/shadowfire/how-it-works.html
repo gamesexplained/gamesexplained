@@ -63,16 +63,13 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .sf-key i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .sf-code{font-family:var(--fm);font-size:12px;line-height:1.5;background:#1d1f24;color:#e9e7e1;padding:14px;border-radius:6px;overflow-x:auto;margin:0 0 14px;white-space:pre}
 .sf-mono{font-family:var(--fm);font-size:13px}
-.sf-ring{align-items:center;margin:14px 0 0;gap:6px}
-.sf-ring small{opacity:.7;margin-left:4px}
-.sf-ring>span{color:var(--ink-mute)}
 @media (max-width:720px){.sf-two{grid-template-columns:1fr}.sf-strip{grid-template-columns:repeat(10,minmax(0,1fr))}}
 </style>
 <!-- tabs -->
 <header class="hero">
   <p class="eyebrow">1985 · Beyond Software</p>
   <h1>Shadowfire</h1>
-  <p class="sub">The whole screen is one bitmap with windows cut in it, Fred Gray's title music is six tunes played in a ring, and the ship is one map seen five tiles at a time. Under it all, each of the fifty people aboard Zoff's ship, the player's team and the enemy alike, gets one turn a second.</p>
+  <p class="sub">The whole screen is one bitmap with windows cut in it, and the ship is one map seen five tiles at a time. Under it all, each of the fifty people aboard Zoff's ship, the player's team and the enemy alike, gets one turn a second.</p>
 </header>
 <main class="wrap">
 
@@ -90,34 +87,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>The lower twelve rows are cleared for each of the nine screens and drawn again from a list of icons (<code>draw_screen</code>). An icon in the list is a picture, a place on the screen, and the routine that runs when the player presses fire with the cursor on it.</p>
 </section>
 
-<section id="music">
-  <p class="fig">02 · The tunes</p>
-  <h2 class="t">Music: the title music is six tunes played in a ring</h2>
-  <p class="lede">Fred Gray's driver holds nine tunes. Six of them make the title music, each ending by asking for the next, and the one heard in play starts silent.</p>
-  <div class="plate">
-    <div id="sf-sid"></div>
-    <div class="sf-bar sf-ring" id="sf-ring"></div>
-    <p class="cap">The page runs the game's own music driver, its bytes <code>$1600</code>-<code>$1FC5</code> from the listing, and plays what it writes through a model of the SID. Title music starts as the game starts it and runs the ring for as long as it plays; the tune lit under the player is the one playing, and a click on another moves the music there.</p>
-  </div>
-  <p>Tune 7 sets voices 2 and 3 to a sawtooth and asks for tune 4 on its first frame. From there the ring runs 4, 5, 6, 2, 3, 8 and back to 4, 4,368 frames round, about 87 seconds. Tunes 2 and 3 play from the same three note tables, 3 for 144 steps where 2 stops at 96, and tune 5 is the first 72 steps of tune 4 again. Tune 9 sits in the driver with its own notes and effect, and the game never asks for it.</p>
-  <p>Tune 1 is the music in play. Its voices 2 and 3 are pulse waves whose width is the byte at <code>$1603</code> times eight, and a new game finds it at 0, a pulse of no width, which is silence. Holding fire on the team screen's up arrow raises it a step at a time to <code>$40</code>, so the music fades in; the down arrow fades it out. The player's "In play" button has it turned all the way up.</p>
-  <p>The driver turns each note on by storing the waveform in the voice's control register and then incrementing the register, which adds the gate bit (<code>$1662</code>). The SID's registers cannot be read back: a read returns whatever is still on the data bus, which here is the waveform just written, so the increment works. A SID that read back 0 would turn every note into a gate with no waveform, so the player above keeps the bus's last value too.</p>
-</section>
-
-<section id="sound">
-  <p class="fig">03 · The effects</p>
-  <h2 class="t">Sound: the effects keep time with the in-game tune</h2>
-  <p class="lede">Voice 1 plays the sound effects, and the in-game tune starts each one on its beat, every eighth frame. Some effects repeat on every beat until the game changes them; one plays once.</p>
-  <div class="plate">
-    <div id="sf-sfx"></div>
-    <p class="cap">The same driver on the same 6502, playing tune 1 with its pulse width at 0 as a new game sets it, so that only voice 1 sounds. Each button sets the byte the game sets for that moment (<code>$1602</code>, or <code>$1601</code> for the icon).</p>
-  </div>
-  <p>On every beat the driver takes the byte at <code>$1602</code> and starts it as an effect. The game keeps it at <code>$30</code>, changes it to <code>$3E</code> while a message scrolls through the ticker, and to <code>$0F</code> while a character is weak: a heartbeat, whose low bit makes the driver flip another bit on every beat, so it alternates between two sounds. Choosing an icon puts <code>$DE</code> in <code>sfx_once</code>, played once at the next beat.</p>
-  <p>One byte describes a whole effect. Its bits choose the waveform, the envelope, the starting pitch, and how fast the pitch climbs (<code>voice1_effect</code>).</p>
-</section>
-
 <section id="view">
-  <p class="fig">04 · The view screen</p>
+  <p class="fig">02 · The view screen</p>
   <h2 class="t">The view screen looks through a window on one map of the ship</h2>
   <p class="lede">The whole ship is one map of 32 by 32 tiles. The view screen shows five tiles by five of it around the chosen character, drawn into the bitmap behind an iris.</p>
   <div class="plate">
@@ -129,11 +100,11 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <p class="cap">Drawn by a port of <code>draw_view_map</code> from the tile map at <code>$84CB</code>, the colour map at <code>$88CB</code>, the tile set at <code>$BF96</code> and the map's 235 characters at <code>$C288</code>. The outline marks the cell where the character's own icon goes. The <a href="levels.html">Maps</a> tab draws the whole ship, and the <a href="graphics.html">Graphics</a> tab opens the iris and shows every picture.</p>
   </div>
   <p>A tile is two cells by two, each cell one of the map's own 235 multicolour characters, and a tile's four cells share one colour byte from the colour map. The routine copies the characters straight into the bitmap: the map is 1 KB of tile numbers and 1 KB of colours, and the tiles and characters add 2.6 KB.</p>
-  <p>A location is a record of a map position, its exits and its name. Each exit is two bytes: the location it leads to, and a byte holding the distance in its low three bits and a door in the other five, 0 for none. A character walks a unit of distance in a time set by its agility (section 05), and a locked door stops it until a key card of the door's colour opens it, or Sevrina picks the lock.</p>
+  <p>A location is a record of a map position, its exits and its name. Each exit is two bytes: the location it leads to, and a byte holding the distance in its low three bits and a door in the other five, 0 for none. A character walks a unit of distance in a time set by its agility (section 03), and a locked door stops it until a key card of the door's colour opens it, or Sevrina picks the lock.</p>
 </section>
 
 <section id="team">
-  <p class="fig">05 · The team</p>
+  <p class="fig">03 · The team</p>
   <h2 class="t">Five numbers tell the six characters apart</h2>
   <p class="lede">Strength, agility and stamina in each record, a base added to agility and a factor that turns strength into damage and carrying: the six are the same code with different numbers.</p>
   <div class="plate">
@@ -150,7 +121,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="objects">
-  <p class="fig">06 · The objects</p>
+  <p class="fig">04 · The objects</p>
   <h2 class="t">Weapons that look alike hit differently</h2>
   <p class="lede">The ship holds 54 objects: eighteen tools, keys and devices, and 36 weapons drawn with eighteen pictures between them.</p>
   <div class="plate">
@@ -163,7 +134,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="people">
-  <p class="fig">07 · The people</p>
+  <p class="fig">05 · The people</p>
   <h2 class="t">Everyone aboard gets one turn a second</h2>
   <p class="lede">Each time the screen is redrawn, fifty times a second, the game moves one of the fifty people aboard, always in the same order. Each of them gets one turn a second and does nothing in between.</p>
   <div class="plate">
@@ -180,8 +151,6 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c64.js"></script>
-<script src="../../lib/sid.js"></script>
-<script src="../../lib/cpu6502.js"></script>
 <script>
 /* sf-data */
 // Reading Shadowfire's tables out of its memory, m (64 KB, as C64.load gives it from the listing).
@@ -339,73 +308,6 @@ function sfShip(m) {
 // end of sf-map
 </script>
 <script>
-/* sf-music */
-// createDriver for C64Sid: runs Shadowfire's own music driver, Fred Gray's ($1600-$1FC5 from the
-// listing), on the kit's 6502 (C64Cpu, from ../../lib/cpu6502.js, which sid.js passes to
-// createDriver). play() is play_music ($1606), called once a frame as the raster interrupt calls
-// it; each call starts with A, X and Y 0 and every flag clear. init(t) puts back the driver's bytes
-// as loaded and sets the four bytes the game sets: the tune ($1600), the effect to play once
-// ($1601), the effect repeated on every beat ($1602) and the in-game tune's pulse width ($1603).
-// The title music starts as the game starts it, with tune 7, and the driver chains the ring from
-// there by itself: each tune of it ends by asking for the next. request() is the tune the driver
-// is playing or has been asked for ($1600, without its top bit). A read of a SID register returns
-// the data bus, the last value written, which the driver's INC of a control register relies on.
-const SF_TUNES = [
-  { name: 'Title music', tune: 7 },
-  { name: 'In play', tune: 1, beat: 0x30, pulse: 0x40 }, { name: 'Never played: tune 9', tune: 9 },
-];
-const SF_EFFECTS = [
-  { name: 'The beat', tune: 1, beat: 0x30 }, { name: 'A message', tune: 1, beat: 0x3E },
-  { name: 'Someone weak', tune: 1, beat: 0x0F }, { name: 'An icon chosen', tune: 1, once: 0xDE },
-];
-function createDriver(D, C64Cpu) {
-  const base = new Uint8Array(0x10000);
-  for (const [ad, bytes] of D.mem) base.set(bytes, ad);
-  const sid = new Uint8Array(25);
-  let m, cpu, writes = [], bus = 0, env3 = 0, osc3 = 0;
-  const io = {                                                  // the chips at $D000-$DFFF
-    read(ad) { if (ad >= 0xD400 && ad < 0xD800) { const r = ad & 0x1F; return r === 0x1B ? osc3 : r === 0x1C ? env3 : bus; } return m[ad]; },
-    write(ad, val) { if (ad >= 0xD400 && ad < 0xD800) { const r = ad & 0x1F; if (r < 25) { sid[r] = val; writes.push(r, val); } bus = val; return; } m[ad] = val; },
-  };
-  const play = () => { writes = []; cpu.call(0x1606, { a: 0, x: 0, y: 0, n: 0, v: 0, d: 0, z: 0, c: 0 }, { maxSteps: 200000 }); };
-  return {
-    sid,
-    get writes() { return writes; },
-    readback(e3, o3, b) { env3 = e3; osc3 = o3; bus = b; },
-    init(t) {
-      const c = D.tunes[t];
-      m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x35, io });
-      sid.fill(0); writes = []; bus = 0;
-      m[0x1600] = c.tune; m[0x1601] = c.once || 0; m[0x1602] = c.beat || 0; m[0x1603] = c.pulse || 0;
-    },
-    stop() { writes = []; m[0x1600] = 0; },
-    play,
-    playing() { return (m[0x1600] & 0x7F) !== 0; },
-    request() { return m[0x1600] & 0x7F; },
-    voice() { return { tune: m[0x161F], step: m[0x161C] }; },
-  };
-}
-// The title music's ring, as the driver plays it from the title's start: the call of play() in
-// which each tune is asked for (counting from 0 at the start, as the player's seek bar counts), up to the frame the ring
-// comes back round to its first tune, which gives the round's length. Tune 7 asks for tune 4 on its
-// first frame, so the ring's first tune is the one asked for then.
-function sfRing(D, C64Cpu) {
-  const d = createDriver(D, C64Cpu), seen = [];
-  d.init(0);
-  let last = d.request();
-  for (let f = 0; f < 30000; f++) {
-    d.play();
-    const r = d.request();
-    if (r !== last) {
-      if (seen.length && r === seen[0].tune) return { start: seen[0].frame, round: f - seen[0].frame, tunes: seen };
-      seen.push({ tune: r, frame: f }); last = r;
-    }
-  }
-  return null;
-}
-// end of sf-music
-</script>
-<script>
 // The frame of section 01, as kit/c64/frame.py recorded and trimmed it.
 const SF_FRAME = {"schema":1,"standard":"PAL","lines":312,"cycles":63,"about":"","vic":[56,201,136,56,184,56,136,98,184,98,0,0,0,0,0,0,0,59,0,209,0,31,216,30,57,122,241,0,1,30,0,31,240,240,241,242,243,241,240,240,251,251,251,251,246,247,252],"cia2":[151,63],"cpu":[47,53],"writes":[],"colour":"Bg8GAQEPAQ8BAQYGDwEOAQEBAQEBAQEBAQYJAQENCQEBAQ0BDQEDDAEBAQ8BAQYBAQ8LCwEGDg4CAggCAggCAggGBgkMDAwMDw8PCwsLDAMBAQEPAQEMAQECCwwPCwEODgIFAgIFAgIIBgsLAQcHBAECAgIFAgMGDw8PBgwGAQIPAg8PAw8BCA4CDgICBQICBQMLCwcHAQgBBAYGAgYDBgYBAQYBAQ8BAQICCwsLBgICAg4CAg4CAgUDAgsIBwEBBwICBAICAwYGAQEGAQEPAQEGDwYPBgYCAgICAAACAgUCAwsLBwICAgICAggICAMGAQYBAQEGCQwMDAwDDAMGDgICAgAAAgICAgMLCwECAgQBAgICBQIDBgEPDwAPAQsHBwcHBwwLAQ4JAgICAgICAgIDCwsCAgICAQgCBgIGAwYBAg8CAgIPAg8PDw8JAgYCBwcOAgICAgICAw8LCAIBAQcCAggCAgMGDwUFBQUFBQUFBQUFBQ4BAgICDgcHDgMCBQMPCwcCAgICAgIICAgPBg8MDAwMDAwMDAwMDAwGBgICAg4FDgIODgIDBQwLCgoBCgoBAQEPDwYDAwMGBgMDBgMGBgMDAwkDBgYGCQkJAwkJCQMPDwYGBgMGBgYGDwYGDAYGDg4OBgYGBgYGBgYGBgIGBgYGAgYGBgICBQUFBQUFBQUFBQsLCwUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUDAwoFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFAgoKBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFDw8PBQUPDw8FBQUDAwMFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQ8LDwUFDwsPBQUFAwYGBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUCAgoFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQ8PDwUFBgMDBQUFAggFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUPCw8FBQYDAQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUDBwMFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBwcHBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQIPBg4JDQACDwgGBQgEAwUCCAAJDQANAQ==","ram":[{"a":2304,"b":"AAAAD///D//gD/8AD/wAD/gAD+AAD8AAD4AAD4AADwAADgAADgAADAAADAAADAAACAAACAAACAAACAAACAAA"},{"a":2368,"b":"AAAA///wB//wAf/wAH/wAB/wAA/wAAfwAAPwAAHwAADwAADwAABwAABwAAAwAAAwAAAwAAAQAAAQAAAQAAAQ"},{"a":2432,"b":"CAAACAAACAAACAAADAAADAAADAAADgAADgAADwAADwAAD4AAD8AAD+AAD/AAD/gAD/4AD/+AD//gD///AAAA"},{"a":2496,"b":"AAAQAAAQAAAQAAAQAAAQAAAwAAAwAAAwAABwAABwAADwAAHwAAHwAAPwAAfwAB/wAD/wAP/wB//w///wAAAA"},{"a":2560,"b":"AoIAEIIEEIIEBIIQBIIQAYJAAYJAqoKqAAAAAAAAAAAAAAAAqoKqAYJAAYJABIIQBIIQEIIEEIIEAIIAAAAA"},{"a":3072,"b":"wcbPxsbGxmzGxsHPxsZh5uZu5ubm5m7mbuHNycnJzcnJycnJycnJY2wREcYREfwREWz8HLy8FhXo5eXo6Ojl6OgT/CyiKqKiLCwsLMLComxsERHGERFiERFsHPE8bG4YMr7r4+Po4+HoMvz854HhJiiHh+gm56I8bGzGwRb8xsEs/BxsHGxu6LK+Yujo6Ohu6GL8/ImBhxaCYoSC6CgqPPwREfwREWwREby8LCws4ejrvmJogYJobuHy/M+SSIcogufo4kjoKjz8ERHPERFsERHLbM/G/OHo6Ou3AACHgSHo8vz8KIRo6ZPo5EJCJKI8z3zGxsbPbLm5aZPJk2zhEujl5wAA5+Xo6PL8z+eB4SYoh4foJueiw/z8/HGMPJzzV/f397n85oLyt+v/5ejj4+jy/PyJgYcWgmKEgugoosP8zyzP/Pyc/CwsLCz8/OHosrJi5+fo4+PoYpz8kkiHKILo6OJI6KLDxvj4+Pj4+Pn49vj4+Gxu6OvjYuiOguJu4WIs/CiEaOiT6ORCQiQqw8ZjY2NjY2NjY2NjY2M84ejo67foKI6BIegmbLr6+/v68fH6+vqhosPPbGw8PGxsPGw8PGxsbGNpk5M5NjY2ljZjY2xsbDw8PGw8PDw8bDw85j7jJoZo7Ozs7Ozs7C4sLGwsLCwsbCwsLGxstrZrtra2tra2tmVlZSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSmioiUpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpWhIlKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkp29slKSlLSyUpKSmioiUpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKcvPxSkpy88sKSkpVhIlKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSmhoSUpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKRsbJykp6OHhKSkpGhIoKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSnLz8cpKejh4ykpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSnnk+cpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpOJM4KSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKQ=="},{"a":4088,"b":"KCQlJic="},{"a":8192,"b":"VaqQk5CQkJBV/wCqABVfqlWqAP8AVar/Vf8AqgBV15ZV/wCqAFX/qlX/AKoAVf+qVf8AqgBV15aq/wBVAKr/VVX/AKoAVf+qVf8AqgBV1ZVVqgD/AFVVmVWqAP8AVVWqVf8AqgBVVf9V/wCqAFVV9f+qAFX/amBhVf8AqlX/AKpV/wCqVf8Aqqr/AFWq/wBVVf8AqlX/AKpV/wCqVf8AqlX/AKpV/wCqVf8AqlX/AKqq/wBVqv8AVVX/AKpV/wCqqv8AVar/AFVVqgPwUKAg4FWqAD8AFVVVVf8AqgBVVVVV/wCqAFVVVVX/AKoAVVVVVaoA/wBVVVVV/wCqAFVVVlX/AKoAVVWqVf8AqgBVVapV/wCqAFVVqVX/AKoAVVVVVf8AqgBVVVVV/wCqAFVVVVX/AKoAVVVV/aEhYSHh4eHh4eHh4eHh4QAAAwMDBAMPAEAwMPDE8PyWlpaWlpaWlgAAEAAQAxMAAAAEAATAxADr6+vr6+vr6wAAAwwPAA8PAADw/PzAPDxqaGpoaGpoaKoAD6oAP6oAqgD/qgD+qQCqAFSdAKXqAKoKGooKGooKmpqbm5ubm5v//////////1dXV1dfX19fVVVVVdXV1dVVVVVVVVVVVXx8fHx8/Pzw9fX19fX9/T1VVVVVVVVVVVdXV1dfX19fVVVVVdXV1dVVVVVVVVVVVdDg4ODg4+DjqqqqqqqqqqqqqqqAgICBg////wAAAKqq////AAAAVVX///8AAACqqv7+/wAAAKqqAP+qAAAAVVUA/6oAAABVVQb+qgAAAFVVqqqqAAAAVVVVVVUAAACqqlVVVQAAAKqq////AAIKqaWxsbGxsbGxseHh4eHh4eHhCjIyMjIyAAD88PAwMDAAAJaWlpaWlpaWKiIiACgoAAD8zMwAPDwAAH19fX1+fX5+DwADPz8/PwD8APD88Mw8AGpoaOro6OroP6oAOqkAKpn/2gD/qwD/t6rfAKpWAKpdOooKOooKGop2dnZ2dnZ2dv//////////+vr6+urq6unq6urq6ur6+lVVVVVVVVVV8MrKysrA/8A9jY2NjQ39DVVVVVVVVVVVX19fX19ff37V1dXV9fX19VVVVVVVVVVVk5OTk5OSkpOqqqqqqqqqqoODg4ODg4OD//////+/q6q8vK+vq6qqqgAAAADA8PC8AAAAAAAAAAAAAAADDg46OcLCFV9///zwoKBV//8PAADw8DyP8/Pw/AAAAAAAQEBQAAAAAAAAAAAnJycnJycnJ5OTk5OTk5OT4ODg4OLi4uBVAACqqqqvVaoAAFVVVf+q1xQUVVVVlteqAAD///9Vqv8AAKqqqlX/lhQUVVVV15b/AABVVVWq/1UAAKqqqv9V6CooqKqoaOgAKmUAKlYAAACq/gBZ/gAAAKr6AKrVAAAKGooKGooKCnZ2dnZ2dnZ2VVVVVVVVVVXq6urqqqqqqvr6+vr6+vr6/v7+/v7+/v4///////////P/////////VVVVVVVVVVV/f39/f39/f/r6+vr+/v7+VVVVVVVVVVWysrGysrGysqqqqqqqqqqqg4ODg4ODg4MPDwMAAwMPA/7++uvvq/v+6uqooICQkKQAAAABAQEDB9ra2lhoaFWQAAAAAAAAAIAAAAAAAAAAACoqCgggAAAAMDA8PDz8+KgAAAAAAAAAABsbGxsbGxsbk5OTk5OTk5NjY2NjY2NjYwgqKKOPjIyMAADA8Dw8PAzr6+vr6+vr6wAAAgoKKgAFAACAoKCoAMxpaWlpaWlpaQAAAAIKCgoqAAAAoCioiIDo6+rq6uppacz/qqqqqlUARFWqqqqq/wBEVaqqqqr/AEpaqqqqqvo67e3t7e3t7e1VVVVVV1dXV////////////v7+///////+/v74urq4KP////8A/wAA/////AP/AAD///++urq6ov///////////v7+/v////9VVVVVVVVVVbKysrKysrKyqqqqqqqqqqpDQ0NDQ0NDQwAAAAAAAAAALy8LAgAAAACpqapqWhQEAQoKOSklpZVVgICAAAAAAADAwAAAAAAAAAAAAAAMIwMAAgICAgICAqrAwMDAwMDAwAAAAAAAAAAAGxsbGxsbGxuTk5OTk5OTk2NjY2NjY2NjjD8zM4MICgAoKCAgoAw8ANfX19fX19fXKAA/Dw8DAABUAPzw8MAAAGlpaWlpaWlpKioiIAAAAACAoKCgoCAAANbW1dXV19fXAP+qqqpVAAAAqlVVVf8AAAD/VVVVqgAAOlqqqqr6Ojrt7e3t7e3t7VdXV1dfX19f/////////////////////zAwsDAwMDAwAAAAAAAAAAAAAAAAAAAAAPMzOzMzMzMz//////////9VVVVVVVVVVVVVVdXV1dXVsrKysrKysrKqqqqqqqqqqoODg4ODg4ODAAD8qpVUQAAAAAFX3wQBAS8vv/wA8DwAPDwAAAAAAADAwPAAAAAAACgoo4CAADyDAAA88Dw///xLSw8ICAgICAAAAAAAAAAAAAAAAAAAAAAnJycnJycnJ5OTk5OTk5OTkJCQ0JGRkdH/AACqqqqqqqoAAFVVVVVXlhQUVVVVVf+qAABVVVVV1f8AAFVVVlRVaSgoqqBgY6OqAAD/AACqAKoAAP8AAKoAvT8//wAAqgCq////AABVAP9VVVUAAKoAqv///wMDUxP6qqqqqtoaqu3t7e3t7e3t+vr6+urq6ur/////////////////////MDAwMLA8PD8AAAAAAAAAAAAAAAAAAAAAMzMzMzvz8/P/////////////////////1dXV9fX19fWysrKysrKysqqqqqqqqqqqQ0NDQ0NDQ0MAAAAAAAAAAAMDAAAAAAAAwMDAwMDw8PAAAAAAAAABAQICAgIBUVRRAAAAAAAAwzM8PDw8///99Tw8/PjggIAAAAAAAAAAAAAAAAAAAAAAACcnJycnJycnY2NjY2NjY2Pi4uLi4uLi4qqqqqqqqqqqq6urq6urq6v//////////+rq6urq6urqqqqqqqqqqqqhoaGhoaGhoQAADzMzDwMDAAA/AwMDAwMAAAwMAAAMDAAAPzA8AwM8AAA/MDwDAzwjIyMjIyMjI6qqqqqqqqqqubm5ubm5ubnq6urqqqmppqq6uubmlZVV///////8/LzAz88/P////wD//8DKysrKAP//D4+Pj48Pz8/z8/z8/P//+vv7+vv6////+vr//7r19fX9/f39/bKysrKysrKyqqqqqqqqqqqDg4ODg4ODgwAAAAAAwD8AAAAAAAMDD//w8Pz8zMPDwA8PPzw8PDzwAgIAAAAAAAAiIooLKywusE9PTzw88QUVAAAAAEBAUFQAAAAAAAAAAAAAAAAAAAAAJycnJycnJydjY2NjY2NjY+LiYuJi4GBgVbU1VVUAAD+rqKqqqgAAVaoAVVVVAAD/aiqqqqoAAP+qqaiqqgAA/6FhYaKvAABVAACqqlUAAP8AAKqq/wAAVQAAqqr/AABVAACqqv8AAFUAAKqq/wAAVTIysqJWAAD/qno6qqoCAvLt7e3t7e3t7fv///9/X1dV/6qqqqqqqqrqqqqqqqqqqioqioqvr6yswP///1VVAIgP////VVUAiPPzz89/f39/+v/////////6/////////f39/f311VVVsrKysnKysrKqvZWAoqqqqoODg4ODg4ODAAAAAAAAAAAAAAwADAwMDAAAAAAAAAAAUFBQUGBQIBQCAgAAAAAAAICAAAAAAAAAAgIAAAAAAAD///8/DwMAAAAAgICgqKgqAAAAAAAAAAAnJycnJycnJ2NjY2NjY2Nj0NLS0tLS0tIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAASEhISEhISEnZ2dnZ2dnZ2VVVVVVVVVVV/X1dVVVVVVfv7//9/VVVVvLy8///////u7u7ubl5WVdzc3N7a6qqq+vr6/v7////q6qqppVVVVfrqqqqqqqqqVVVVVVVVVVWxcrKycXKysb2VgKKqqqq9g4ODg4ODg4MAAAAAAAAAADw8PDw8PDw8AAAAAAAAAAA4ODg4ODo+DgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwMAAAAAAADAwPA8DAMAABsbGxsbGxsbY2NjY2NjY2PS0NDR0dPR0QAAVf//qv//AABV//+q//8AAFX//6r//wAAVf//qv//AABV//+q//8AAFX//6r//wAAVf//qv//AABV//+q//8AAFX//6r//wAAVf//qv//AABV//+q//8AAFX//6r//zIy8rKiUqqq7e3t7e3t7e1VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX//////////1VVVVVVVVVV//////////+qqqqqqqqqqv////////////////////9VVVVVVVVVVbKxcbKysbKylYCiqqqqqqrBwcHBwcHGygAAAP/qqaWVAAAA//1VVVUAAAD/3VVVVQAAAKqVVVVVAAAA/1VVVVUAAAD/VVVVVQAAAKpVVVVVAAAAqlVVVVUAAACqVVVVVQAAAFX/////JycnZ9f3//9jY2NjY2NjY5GRkZGRkZD/qqqqqqqqVf+qqqqqqqpV/6qqqqqqqv9Vqqqqqqqq/1WqqqqqqqpV/6qqqqqqqlX/qqqqqqqq/1WqqqqqqqpV/6qqqqqqqv9Vqqqqqqqq/1WqqqqqqqpV/6qqqqqqqlX/qqqqqqqqVf9lalV/QFX/qlX/VaoAVar//6r/VQD/Var/qv9VAP9Vqv9V/6oA/6pVqlWq/wCq/1WqVar/AKr/VapVqv8Aqv9Vqv+qVQCqVf+qVar/AKr/VVWqVf8AVf+qYaFR8QFV/aqqqqqqqqpV/6qqqqqqqlX/qqraGqqqVf+qqqqqqqr/Vaqqqqqqqv9Vqqqqqqqq/1WqqqqqqqpV/6qqqqqqqv9Vqqqqqqqq/1Wqqqqqqqr/Vaqqqqqqqv9VqqqrqKqqVf+qqurqqqr/VZOTk5OTk9NTVaoAqgAAAACq/wD/AAAAAFX/AP8AAAAA/6oAqgAAAAD/qgCqAAAAAP9VAFUAAAAAVf8A/wAAAABV/wD/AAAAAFX/AP8AAAAAVf8A/wAAAABV/wD/AAAAAFX/AP8AAAAAVf8A/wAAAACq1QD/AAAAAKpVAP8AAAAAqlUA/wAAAACq/wBVAAAAAKpVAP8AAAAAqlUA/wAAAACqVQD/AAAAAKpVAP8AAAAAqv8AVQAAAACqVQD/AAAAAKpVAP8AAAAAqlUA/wAAAACq/wBVAAAAAKr/AFUAAAAA/1UAqgAAAAD/VQCqAAAAAP+qAFUAAAAA/1UAqgAAAAD/VQCqAAAAAP9VAKoAAAAA/1UAqgAAAAD/VQCqAAAAAP9VAKoAAAAA/1UAqgAAAACq/wBVAAAAAKr/AFUAAAAAofEBVQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFBQWFVVWWZlAAICQEBQUJnw/Hx8PPDw8AAAAAAAAAAA//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////Dw8PDw8PDwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+sqCgIAAAAC77///PwwAAMDAwAAAAAAAAAAAAAAAAAD/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8PDw8PDw8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABFRRQQEBAQFVVAAAAAAAAVVUAAAAAAABVVQAAAAAAAFVVAAAAAAAAVVUAAAAAAABVVQAAAAAAAFVVAAAAAAAAVVUAAAAAAABAVBQFAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBA//DCycrJysn/A6BoqFiomMDg4Ojo6OjoAAAAAAAAAAAAAAAAAAAAAP/wwsnKycrJ/wOgaKhYqJjA0NDU1NTU1AEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAADAwMAAAI6AMDACqqoqgoAAABcAAAAAAAAAAAAAAAA///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8/Pz8/Pz8/AAAAAAAAAAAAAAAAAAAAAAAAEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEDKwvD/BQA/P/zwAqpVAKen6Ojo6EAAYGAAAAAAAAAAAAAAAAAAAAAAysLw/wUAPz/88AKqVQCnp9TU1NSAAJCQAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAMAACCiAAVFU//8AAAAAAAMDwPA8DDCqqAAAAAAAAAAD///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////z8/Pz8/Pz8AAAAAAAAAAAAAAAAAAAAAAAAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAA876dXX9/3AAADzs319/8AUNTUVFRUVAAAAAAAAAAA/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////Pz8/Pz8/PwAAEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQED/8MLJysnKyf8DoGioWKiYwODg6Ojo6OgAAAAAAAAAAAAAAAAAAAAAAAAFBPf39/cA/9XBwcDCygD/AwMDAyOjAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAPj8PAwAAAACqqqqqqKggIFBQQAAAAAAAAAAAAAAAAAD////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8/Pz8/Pz8/AAAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQMrC8P8FAD8//PACqlUAp6fo6OjoQABgYAAAAAAAAAAAAAAAAAAAAAD39/cEBQAAAMLAwcHVwP8AMgICAgICqgABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBQFBUBAAAAAAAAVVUAAAAAAABVVQAAAAAAAFVVAAAAAAAAVVUAAAAAAABVVQAAAAAAAFVVAAAAAAAAVVUAAAAAAABVVQEBAQEFFFRAAAAAAAAAAAAAAAAAAAAAAAAAAD8ACAgiAAwqhAwMDAwAAAD/AAgIIgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMwApJQAAAAMMjAwMDAQ23zOAKhkAAABQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="},{"a":16383,"b":"QA=="}],"capture":{"phase_cycles_uncertain":0,"frame_cycles":19653,"frame_ended_on_line":0,"picture_lines_low":0,"writes_account_for_end_state":true,"ram_bytes_changed_during_frame":38,"colour_cells_changed_during_frame":0}};
 </script>
@@ -433,7 +335,7 @@ const AREAS = [
   ['Status icons', 1, 1, 8, 5, 'One icon for each character. Its colours say what the character is doing: white idle, blue moving, purple attacking, orange defending, yellow retreating, green picking a lock, grey when weak and black when dying (<code>status_colours</code>, <code>$68B7</code>).'],
   ['Clock', 7, 7, 11, 7, 'The mission clock, starting at 99:58 and counting down a second every fifty frames. Each new digit rolls in over eight frames (<code>$5F81</code>).'],
   ['Ticker', 1, 9, 12, 9, 'Messages scroll through it two pixels every fourth frame (<code>$5FEF</code>), and the red light at the left of the clock flashes while one runs.'],
-  ['View screen', 15, 1, 24, 10, 'The map around the chosen character, five tiles by five (section 04), behind an iris of four grey sprites that opens in growing circles. Here Syylk is still aboard the attack craft, which has a picture of its own.'],
+  ['View screen', 15, 1, 24, 10, 'The map around the chosen character, five tiles by five (section 02), behind an iris of four grey sprites that opens in growing circles. Here Syylk is still aboard the attack craft, which has a picture of its own.'],
   ['Portrait monitor', 28, 2, 37, 9, 'The chosen character, rolled onto the monitor a line at a time like a television (<code>show_portrait</code>, <code>$48B1</code>).'],
   ['Screen of icons', 0, 13, 39, 24, 'Cleared and drawn again for each of the nine screens. This is the status screen: agility, strength, stamina and weight as bars, and the monitor icons that lead to the objects, movement and battle screens.'],
 ];
@@ -456,37 +358,7 @@ function frameWidget() {
   });
 }
 
-// ---- 02 and 03 the music and the effects
-function soundWidgets(ram) {
-  const mem = [[0x1600, ram.slice(0x1600, 0x1FC6)]];
-  const rows = [{ k: 'Tune', f: (v) => String(v.tune) }, { k: 'Step', f: (v) => String(v.step) }];
-  // The title music's ring under the player: the tune playing lit, and a click on one moves the
-  // title music to where the ring starts that tune, through the player's own seek bar.
-  const ring = sfRing({ mem, tunes: SF_TUNES }, C64Cpu), strip = $('sf-ring');
-  const clock = (f) => { const d = Math.floor(f / 5.012); return Math.floor(d / 600) + ':' + ((d % 600) / 10).toFixed(1).padStart(4, '0'); };
-  strip.innerHTML = '<span class="sf-mono">Tune 7, then round and round:</span>' + ring.tunes.map((r, i) =>
-    `<button type="button" class="sf-btn" data-i="${i}" aria-pressed="false">Tune ${r.tune} <small>${clock(r.frame)}</small></button>`).join('<span aria-hidden="true">→</span>') +
-    '<span aria-hidden="true">→</span><span class="sf-mono">back to tune ' + ring.tunes[0].tune + ' at ' + clock(ring.start + ring.round) + '</span>';
-  const chips = [...strip.querySelectorAll('button')];
-  const light = (i) => chips.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
-  const at = (f) => { const p = f < ring.start ? -1 : (f - ring.start) % ring.round; let i = -1; ring.tunes.forEach((r, k) => { if (r.frame - ring.start <= p) i = k; }); return i; };
-  C64Sid.mount($('sf-sid'), { driver: createDriver, data: { mem, tunes: SF_TUNES }, tunes: SF_TUNES.map((c) => c.name), rows,
-    onFrame: (f, t) => light(t === 0 ? at(f) : -1) });
-  const title = $('sf-sid').querySelector('[data-tune="0"]'), seek = $('sf-sid').querySelector('.sid-seek input');
-  strip.addEventListener('click', async (e) => {
-    const b = e.target.closest('button[data-i]');
-    if (!b) return;
-    if (title.getAttribute('aria-pressed') !== 'true') {
-      title.click();
-      for (let n = 0; n < 100 && seek.disabled; n++) await new Promise((r) => setTimeout(r, 30));
-    }
-    seek.value = String(ring.tunes[+b.dataset.i].frame);
-    seek.dispatchEvent(new Event('change'));
-  });
-  C64Sid.mount($('sf-sfx'), { message: 'Choose an effect to start.', driver: createDriver, data: { mem, tunes: SF_EFFECTS }, tunes: SF_EFFECTS.map((c) => c.name), rows });
-}
-
-// ---- 04 the view screen
+// ---- 02 the view screen
 function locLabel(ram, L) { return hex(L) + ' ' + SF.location(ram, L).name; }
 function viewWidget(ram) {
   const sel = $('sf-loc'), cv = $('sf-view'), buf = ram.slice(0x6C64, 0x6C8C);
@@ -506,7 +378,7 @@ function viewWidget(ram) {
   sel.value = 0x40; show();
 }
 
-// ---- 05 the team
+// ---- 03 the team
 function teamWidget(ram) {
   const bar = $('sf-team'), w = (a) => ram[a] | ram[a + 1] << 8;
   SF.TEAM.forEach((name, e) => {
@@ -529,7 +401,7 @@ function teamWidget(ram) {
   bar.querySelector('button').click();
 }
 
-// ---- 06 the objects
+// ---- 04 the objects
 const FLAGS = ['carried', 'can be readied', 'can be activated', 'cannot be picked up'];
 function objectWidget(ram) {
   const grid = $('sf-objs');
@@ -552,7 +424,7 @@ function objectWidget(ram) {
   grid.children[20].click();
 }
 
-// ---- 07 the people
+// ---- 05 the people
 const KINDS = [
   ['The team', '#2a8a4a', (e) => e < 6], ['Kryxix and Zoff', '#4a5bd6', (e) => e === 6 || e === 7],
   ['Entities 8 to 10', '#c25a00', (e) => e >= 8 && e <= 0x0A], ['The squad', '#6b8e23', (e) => e >= 0x0B && e <= 0x12],
@@ -586,7 +458,7 @@ function peopleWidget(ram) {
 
 frameWidget();
 C64.load('listing.json').then((L) => {
-  soundWidgets(L.ram); viewWidget(L.ram); teamWidget(L.ram); objectWidget(L.ram); peopleWidget(L.ram);
-}).catch((e) => { for (const id of ['sf-sid', 'sf-loc-out', 'sf-stats', 'sf-obj-out', 'sf-ent-out']) $(id).textContent = 'This widget runs in the built site, which serves the listing it reads (' + e.message + ').'; });
+viewWidget(L.ram); teamWidget(L.ram); objectWidget(L.ram); peopleWidget(L.ram);
+}).catch((e) => { for (const id of ['sf-loc-out', 'sf-stats', 'sf-obj-out', 'sf-ent-out']) $(id).textContent = 'This widget runs in the built site, which serves the listing it reads (' + e.message + ').'; });
 // end of sf-page
 </script>
