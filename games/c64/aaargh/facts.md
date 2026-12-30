@@ -313,10 +313,13 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### index.html
 
-- `test_music.js` runs the game's own code beside it and compares every write to the sound chip, frame by frame.
 - Everything No sprites The frame was recorded in the emulator (every write to the video chip, with its line and cycle) and is drawn here with the site's model of the chip.
 - The drawing matches the emulator's own picture of the same frame in all 104,448 pixels.
 - The roll here uses the same table, read from the listing; `test_rounds.js` checks it against the game's own picker for every count and number.
+
+### sound.html
+
+- `test_music.js` runs the game's own code beside it and compares every write to the sound chip, frame by frame.
 
 ### levels.html
 

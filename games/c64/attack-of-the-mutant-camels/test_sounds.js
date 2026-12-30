@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The sound effects on How it works (sound) are a recording, reference/amc-sounds.js: the game has
+// The sound effects on the Sound tab are a recording, reference/amc-sounds.js: the game has
 // no sound routine, and each routine that makes a noise writes the SID itself, so there is no
 // driver to run in the page's player. This makes the recording again and fails where it differs.
 // Each effect is a window of one of reference/amc-scenes.js's replays: the port (amc-play.js, the
@@ -121,7 +121,7 @@ const made = EFFECTS.map(([name, steps, from, to, routines]) => {
   return { name, routines, regs: r.regs, calls: SidRecord.encode(r.calls) };
 });
 const text = '/* amc-sounds */\n' +
-  '// The SID\'s writes of each sound effect on How it works (sound), recorded from the port with only the\n' +
+  '// The SID\'s writes of each sound effect on the Sound tab, recorded from the port with only the\n' +
   '// routines that make the sound writing the voices: made by test_sounds.js (node\n' +
   '// games/c64/attack-of-the-mutant-camels/test_sounds.js --write), which says how. Each: the button\'s\n' +
   '// name, the routines, the 25 registers $D400-$D418 as the sound starts, and the writes of each\n' +
@@ -143,8 +143,8 @@ for (const e of made) {
   check(heard, `${e.name}: the volume is up while a voice's gate is on with a pitch`);
 }
 
-const page = fs.readFileSync(path.join(__dirname, 'how-it-works.html'), 'utf8');
-check(page.includes(SidRecord.driverSource), 'How it works plays the recording with kit/c64/sid_record.js\'s driver, as it is there');
-check(page.includes('<script src="reference/amc-sounds.js"></script>'), 'How it works loads the recording');
+const page = fs.readFileSync(path.join(__dirname, 'sound.html'), 'utf8');
+check(page.includes(SidRecord.driverSource), 'the Sound tab plays the recording with kit/c64/sid_record.js\'s driver, as it is there');
+check(page.includes('<script src="reference/amc-sounds.js"></script>'), 'the Sound tab loads the recording');
 console.log(fails ? `${fails} failure(s)` : 'OK - the sound effects\' recording');
 process.exit(fails ? 1 : 0);

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the page's port of the sound effects against the game's own. index.html's clowns-sound block
+// Hold the page's port of the sound effects against the game's own. sound.html's clowns-sound block
 // (createEffects) runs beside sound_bounce ($F33B), sound_pop ($F34E), sound_fall ($F358) and
 // sound_tick ($F36B) on the kit's 6502 simulator, over the bytes of the committed listing, with the
 // game's sound flag ($4F) on. Each effect is started alone and ticked 60 times; then 2,000 random
@@ -9,7 +9,7 @@
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const { CPU } = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
-const g = game(__dirname), page = process.argv[2] ? path.resolve(process.argv[2]) : 'index.html';
+const g = game(__dirname), page = process.argv[2] ? path.resolve(process.argv[2]) : 'sound.html';
 const { createEffects } = g.run(page, 'clowns-sound', 'createEffects');
 const image = g.listing().ram;
 const DATA = { pitches: Array.from(image.slice(0xFFA3, 0xFFD3)), sid: Array.from(image.slice(0xF74C, 0xF762)) };

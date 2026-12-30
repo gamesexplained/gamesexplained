@@ -88,3 +88,9 @@ version that ran each bout alone disagreed with the whole game from the
 second bout on: `walk_off` puts only the loser back at the edge of the
 arena, and the winner starts the next walk-on from his mark. VICE agreed
 with the listing's code in all six games played on it.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

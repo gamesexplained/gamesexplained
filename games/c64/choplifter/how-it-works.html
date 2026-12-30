@@ -91,31 +91,8 @@ th{font-family:var(--fm);font-size:11.5px;letter-spacing:.09em;text-transform:up
   </div>
 </section>
 
-<section id="s7b">
-  <p class="fig">02 &middot; The sound</p>
-  <h2 class="t">Sound: both engine voices are noise</h2>
-  <p class="lede">Two of the SID's three voices carry the helicopter and both are set to the
-  noise waveform. <code>$9975</code> writes <code>$81</code> to <code>$D404</code>: bit 7
-  selects noise, bit 0 opens the gate, and it stays open. Voice 1 is the rumble, and its
-  frequency low byte is a variable the game walks: <code>$0B5E</code> climbs towards
-  <code>$C0</code> in steps of <code>$10</code> while the machine is off the ground and falls
-  back towards <code>$30</code> when it lands. Voice 2 is the chop, fixed at <code>$041A</code>
-  with a short envelope, re-gated every <code>$94</code> frames, and <code>$94</code> shortens
-  from 17 to 8 as the rumble rises. The blades speed up because the engine does.</p>
-  <div class="plate">
-    <div class="ctl">
-      <button class="k" id="engBtn">Sweep the engine, $30 to $C0</button>
-      <span class="mono" id="engLbl"></span>
-    </div>
-    <canvas id="engCv" width="640" height="150"></canvas>
-    <p class="cap">The line is the SID noise rate the value produces, <code>f = value &times;
-    985248 / 16777216</code> on PAL. The sound is a browser approximation of filtered noise at
-    that rate, not a SID emulation.</p>
-  </div>
-</section>
-
 <section id="s2">
-  <p class="fig">03 &middot; The shape table</p>
+  <p class="fig">02 &middot; The shape table</p>
   <h2 class="t">Seventy-five bitmaps and no sprites</h2>
   <p class="lede">Everything the game can draw is in one table. <code>$8009</code> holds 75
   pointers and <code>$80A1</code> to <code>$8A8A</code> holds the bitmaps. A shape is a width
@@ -128,7 +105,7 @@ th{font-family:var(--fm);font-size:11.5px;letter-spacing:.09em;text-transform:up
 </section>
 
 <section id="s3">
-  <p class="fig">04 &middot; Two screens</p>
+  <p class="fig">03 &middot; Two screens</p>
   <h2 class="t">The screen is never cleared, only un-drawn</h2>
   <p class="lede">There are two complete displays. VIC bank 0 has its bitmap at <code>$2000</code>
   and its colour matrix at <code>$0400</code>; bank 1 has them at <code>$6000</code> and
@@ -148,7 +125,7 @@ th{font-family:var(--fm);font-size:11.5px;letter-spacing:.09em;text-transform:up
 </section>
 
 <section id="s4">
-  <p class="fig">05 &middot; Controls</p>
+  <p class="fig">04 &middot; Controls</p>
   <h2 class="t">One button, three meanings, decided by a count</h2>
   <p class="lede">The manual describes a short press, a medium press and a long press. In the
   code there is one threshold. The raster interrupt counts frames into <code>$96</code> while
@@ -175,7 +152,7 @@ th{font-family:var(--fm);font-size:11.5px;letter-spacing:.09em;text-transform:up
 </section>
 
 <section id="s5">
-  <p class="fig">06 &middot; The tank</p>
+  <p class="fig">05 &middot; The tank</p>
   <h2 class="t">Five gun angles and a bearing window</h2>
   <p class="lede">A tank has three pieces, and each one is filed in the frame's object list on
   its own, so the hull, the turret and the barrel can be hit separately. The aiming is a table
@@ -189,7 +166,7 @@ th{font-family:var(--fm);font-size:11.5px;letter-spacing:.09em;text-transform:up
 </section>
 
 <section id="s6">
-  <p class="fig">07 &middot; The jet</p>
+  <p class="fig">06 &middot; The jet</p>
   <h2 class="t">Four canned manoeuvres, stepped one record a frame</h2>
   <p class="lede">The jet does not steer. It has five states, four of which are lists of
   four-byte records read one per frame: a shape number, a step in X, and two vertical
@@ -201,7 +178,7 @@ th{font-family:var(--fm);font-size:11.5px;letter-spacing:.09em;text-transform:up
 </section>
 
 <section id="s7">
-  <p class="fig">08 &middot; Progression</p>
+  <p class="fig">07 &middot; Progression</p>
   <h2 class="t">What gets harder, and by how much</h2>
   <div class="plate">
     <div class="tablewrap"><table id="diffTbl">
@@ -277,7 +254,7 @@ function drawFrame(){
   }
 }
 
-/* ---- section 4: the fire button ---- */
+/* ---- section 3: the fire button ---- */
 let holdFrames=0, holdTimer=null;
 function drawHold(){
   const cv=document.getElementById('holdCv'), g=cv.getContext('2d');
@@ -295,52 +272,6 @@ function drawHold(){
   g.fillStyle=holdFrames>=15?'#2a8a4a':'#d04a3a';
   g.fillText(holdFrames>=15?'release now: the helicopter turns':'release now: a shot is fired',x0+180,96);
   document.getElementById('holdLbl').textContent='$96 = '+holdFrames;
-}
-
-/* ---- the engine sweep ---- */
-const PAL_CLOCK=985248;
-function sidHz(v){ return v*PAL_CLOCK/16777216; }
-function drawEngine(mark){
-  const cv=document.getElementById('engCv'), g=cv.getContext('2d');
-  cv.width=640;cv.height=150;g.clearRect(0,0,640,150);
-  const lo=0x30, hi=0xC0;
-  g.strokeStyle='#4a5bd6';g.lineWidth=2;g.beginPath();
-  for(let v=lo;v<=hi;v+=0x10){
-    const x=40+((v-lo)/(hi-lo))*560, y=120-(sidHz(0x100+v)-17)*6;
-    v===lo?g.moveTo(x,y):g.lineTo(x,y);
-  }
-  g.stroke();
-  g.font='11px ui-monospace,monospace';
-  for(let v=lo;v<=hi;v+=0x10){
-    const x=40+((v-lo)/(hi-lo))*560, y=120-(sidHz(0x100+v)-17)*6;
-    g.fillStyle=(mark===v)?'#c25a00':'#4a4a4a';g.beginPath();g.arc(x,y,mark===v?5:3,0,7);g.fill();
-    g.fillStyle='#80838a';g.fillText('$'+v.toString(16).toUpperCase(),x-9,138);
-  }
-  g.fillStyle='#55585f';g.fillText('noise rate, Hz',6,20);
-  g.fillText(sidHz(0x1C0).toFixed(1),6,36);
-  g.fillText(sidHz(0x130).toFixed(1),6,122);
-}
-let engCtx=null;
-function sweepEngine(){
-  if(!engCtx) engCtx=new (window.AudioContext||window.webkitAudioContext)();
-  const ctx=engCtx, n=ctx.sampleRate*2, buf=ctx.createBuffer(1,n,ctx.sampleRate), d=buf.getChannelData(0);
-  for(let i=0;i<n;i++) d[i]=Math.random()*2-1;
-  const src=ctx.createBufferSource(); src.buffer=buf; src.loop=true;
-  const flt=ctx.createBiquadFilter(); flt.type='bandpass'; flt.Q.value=1.2;
-  const gain=ctx.createGain(); gain.gain.value=.18;
-  src.connect(flt);flt.connect(gain);gain.connect(ctx.destination);
-  const steps=[];for(let v=0x30;v<=0xC0;v+=0x10)steps.push(v);
-  let i=0;
-  flt.frequency.setValueAtTime(sidHz(0x100+steps[0])*18,ctx.currentTime);
-  src.start();
-  const iv=setInterval(()=>{
-    const v=steps[i];
-    flt.frequency.setTargetAtTime(sidHz(0x100+v)*18,ctx.currentTime,.05);
-    drawEngine(v);
-    document.getElementById('engLbl').textContent='$0B5E = $'+v.toString(16).toUpperCase()+
-      '  -  '+sidHz(0x100+v).toFixed(1)+' Hz';
-    if(++i>=steps.length){clearInterval(iv);setTimeout(()=>{src.stop();},400);}
-  },180);
 }
 
 /* wire up */
@@ -368,19 +299,15 @@ drawFrame();cap();
    tr.innerHTML='<td>'+i+'</td><td>'+w+'</td><td>'+h+'</td><td>'+(w*h)+'</td>';
    t.appendChild(tr);});}
 
-/* section 4 */
+/* section 3 */
 document.getElementById('holdBtn').onmousedown=()=>{holdFrames=0;drawHold();
   holdTimer=setInterval(()=>{holdFrames=Math.min(holdFrames+1,30);drawHold();},60);};
 ['mouseup','mouseleave'].forEach(e=>document.getElementById('holdBtn').addEventListener(e,()=>{
   clearInterval(holdTimer);}));
 drawHold();
-/* section 7 */
+/* section 6 */
 {const t=document.getElementById('diffTbl');
  for(let i=0;i<4;i++){const tr=document.createElement('tr');
   tr.innerHTML='<td>'+i+'</td><td>'+D.maxTanks[i]+'</td><td>'+D.maxJets[i]+'</td>';
   t.appendChild(tr);}}
-
-document.getElementById('engBtn').onclick=sweepEngine;
-drawEngine(null);
-
 </script>

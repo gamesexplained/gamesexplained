@@ -1,0 +1,115 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.mapgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;background:#111;padding:3px;border-radius:6px}
+.mapgrid canvas{width:100%;height:auto;cursor:pointer;display:block}
+.mapgrid canvas.on{outline:3px solid var(--amber)}
+
+table.t{border-collapse:collapse;font-size:15px;margin:10px 0}
+table.t td,table.t th{border-bottom:1px solid var(--line-soft);padding:4px 10px;text-align:left}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">Chuckie Egg 2 has a tune of sixteen notes for a lost life. Apart from that, the only sound in the factory is Harry's footsteps.</p>
+</header>
+<main class="wrap">
+
+<section id="sound">
+  <p class="fig">01 · The sound</p>
+  <h2 class="t">One tune, and the game stops to play it</h2>
+  <p class="lede">The game has one tune, sixteen notes long. It plays when Harry loses a life. While it plays, everything else stops.</p>
+  <div class="plate"><div id="ce2-sid"></div>
+  <p class="cap">The game's own tune routine, <code>$1140</code>, run on a 6502 in this page and played through a model of the SID. <code>test_music.js</code> checks that it makes the same writes to the sound chip, on the same cycles, as the routine in the game.</p></div>
+  <p>The routine at <code>$11A7</code> plays one note on voice 1 as a sawtooth, then counts down in an empty loop for the note's length, then plays the next. The tune's notes and lengths are at <code>$1149</code>, and the frequencies at <code>$C780</code>. The interrupt plays no music, so the whole game waits until the routine returns.</p>
+  <p>Harry's footsteps are the game's only other sound. Each turn of the main loop switches voice 1 on or off as noise, at a pitch that depends on what he is doing: walking, climbing, on a slope or in the air (<code>sfx_step</code>). The game never uses voices 2 and 3.</p>
+</section>
+
+</main>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script>
+/* ce2-music */
+// createDriver for C64Sid: runs the game's own tune routine, play_tune ($1140), on the kit's
+// 6502 (C64Cpu, which sid.js hands in), a PAL frame's worth of cycles (19,656) for each call of
+// play(). The game plays its tune in one call that waits in delay loops between notes; here the
+// same instructions run, cut into frames, and every write to the SID lands on the cycle it was
+// made. data.mem holds the bytes it needs, from the listing: $1140-$11F7 (the routine, the tune
+// and sid_init) and $C780-$C7B3 (note_table). test_music.js holds it to the game's own code.
+const CE2_MUSIC_RANGES = [[0x1140, 0x11F7], [0xC780, 0xC7B3]];
+function createDriver(D, C64Cpu) {
+  const FRAME = 19656;
+  const drv = { sid: new Uint8Array(25), writes: [], times: [] };
+  let cpu = null, done = true, start = 0, frame = 0;
+  drv.init = function () {
+    const m = new Uint8Array(0x10000);
+    for (const [a, bytes] of D.mem) for (let i = 0; i < bytes.length; i++) m[a + i] = bytes[i];
+    m[0xC000] = 0x20; m[0xC001] = 0x40; m[0xC002] = 0x11;        // JSR play_tune
+    m[0xC003] = 0x4C; m[0xC004] = 0x03; m[0xC005] = 0xC0;        // then wait here: the tune has ended
+    const io = {
+      read() { return 0; },
+      write(a, v) {
+        if (a < 0xD400 || a > 0xD418) return;
+        drv.sid[a - 0xD400] = v; drv.writes.push(a - 0xD400, v); drv.times.push(cpu.cycles - start);
+      },
+    };
+    cpu = new C64Cpu.CPU(m, { port: 0x35, io });
+    cpu.pc = 0xC000; cpu.cycles = 0; frame = 0; done = false;
+  };
+  drv.stop = function () { done = true; drv.sid[4] &= 0xFE; };
+  drv.playing = function () { return !done; };
+  drv.play = function () {
+    drv.writes = []; drv.times = [];
+    if (done) return;
+    start = frame++ * FRAME;                                     // frames on a fixed grid of cycles
+    while (cpu.cycles - start < FRAME) {
+      cpu.step();
+      if (cpu.pc === 0xC003) { done = true; break; }
+    }
+  };
+  return drv;
+}
+// end of ce2-music
+</script>
+<script>
+C64.load().then((L) => {
+  // the tune
+  const mem = CE2_MUSIC_RANGES.map(([a, b]) => [a, Array.from(L.ram.slice(a, b + 1))]);
+  C64Sid.mount(document.getElementById('ce2-sid'), { driver: createDriver, data: { mem }, tunes: ['The tune Harry dies to'] });
+});
+</script>

@@ -64,3 +64,9 @@ agent's benefit. This is the only file that narrates; `facts.md` and
   them); the row-7 keys are not mapped on the Play tab, where only Space is;
   the site's floating Contents button covers readouts at 390 px, which is
   the template's.
+
+## 30 December 2026: the Sound tab
+
+The sound section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.
