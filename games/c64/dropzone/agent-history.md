@@ -470,3 +470,120 @@ keeps the reviewer model and access limit but omits that unavailable local
 path. Temporary About before/after viewport evidence is committed for an
 immutable PR link and removed in the next commit; the full review and
 settlement remain in the run records above.
+
+## Graphics follow-up and third reader review (30 December 2026)
+
+A fresh branch, `game/c64/dropzone-graphics-followup`, was based on
+`79421780`; neither merged Graphics branch was reused. The Discord claim was
+reclaimed first as Teme and remains held until the contributor explicitly
+approves release. The established lead model is `Mistral 5 Flash (Preview)`,
+which is unproven, so tier remains `bronze` and copy `agent-draft`.
+
+The contributor's twelve Graphics comments were mapped to an eight-section
+page. The hero, MAN and reserve-life artwork lead; nine title entries are
+pictures with names and printed values; four selected MAN stills replace the
+old rescue player; terrain is four tile sheets; the title has an on-demand
+build-up; the exact bottom strip introduces status and minimap; font evidence
+and shared-screen construction follow. The leaked-prompt sentence, prominent
+proof aside, unidentified-creature section, pickup-cell family, old shape and
+sprite-construction widgets, even-valued title-frame control, “this run” and
+vague “different times” wording were removed. Static galleries and the MAN
+sequence work without JavaScript; only the title film needs it and does not
+autoplay.
+
+The contributor clarified that carried MAN stays underneath the hero. The
+published sequence therefore uses an earlier wide view, contact at `$1D88`,
+and stopped-reload frames 2 and 9 with every input released. It does not
+claim a continuous approach, playback order/rate or delivery. Full source and
+crop SHA-256 hashes and crop rectangles are in
+`work/graphics-followup/sequence-evidence.json`; mechanics checks the actual
+committed PNG hashes. `clean-01.png` equals sequential frame 2 and
+`clean-08.png` equals sequential frame 9, each with zero differing pixels;
+their filenames are not frame numbers. At raster line 40 in both clean
+captures only hardware sprite 4 is enabled (`$D015=$10`), X=170, Y=168,
+pointer `$7A`/shape `$5E80`, multicolour register `$1F`, and line-40 pointers
+`52 52 52 00 7a 6c 6c 6c`. Lower sprite rows change after pickup. No exact
+`$6C` hardware-sprite shape match or similarity metric is claimed.
+
+Two attempted approach recordings were rejected rather than published. The
+wall-clock probe reached pickup at 43.555 s, input `$18`, after 86 captures,
+but the target was not visibly beside the hero; its OUT/IN panel values were
+not delivery proof. The frame-stepped probe using `input_bits(frame/50)`
+passed 45 s without the expected branch and was stopped. An earlier spoken
+5.586 s pickup note was wrong: the authoritative original `pickup-state.json`
+is 44.016 s, input 17 (`$11`), and 5.586 s belonged to a separate counter
+event. The verified type-`$0A` branch at `$1D88` remains a pickup, not a shot:
+input 0, FIRE and UP|FIRE take it. Delivery is verified only on UP|FIRE, with
+OUT/IN `[5,1]→[4,1]` between `$9F0A` and `$9F0D` and `$B8F2=0` at both
+endpoints; other delivery paths remain untested.
+
+The first emulator-checklist attempt failed because VICE was paused, with no
+READY prompt within 30 s. After reading the C64 workaround notes, VICE was
+restarted through `tools.py`; the rerun passed 57/57 with none failed.
+`orientation.md` records both outcomes. No further emulator probe was started
+for this copy/widget pass.
+
+A fresh independent `75-review` reader, model `unknown`, wrote none of the
+pages and reported static/content findings only; it exercised no controls and
+could not write its report, so the complete text was recovered from its
+session log to `work/reports/reader-review-followup.md`. It found seven
+weaknesses, stale generated About metadata and registered outcomes that no
+longer matched the page. All were settled in
+`work/reports/reader-review-followup-settlement.md`; it confirmed no extra
+settled game finding missing from the lead register.
+
+The repairs went beyond the Graphics tab where the reader found real
+cross-page defects. Six links still promised three removed widgets. Overview
+now targets the creature gallery and recorded title build-up. How it works
+has static eight-row X-conversion and two-path stride-3 destination examples;
+the unrelated OR-mask card no longer promises a copy demo. Title-icon copy
+links to its real Source routine and the recorded build-up. No historical
+widget was restored. Graphics §08 now distinguishes active `$F000`
+title/primary-HoF memory, `$4400` play memory, `$B800` panel memory and the
+secondary HoF entries 1–8 copy at `$4400-$47FF`. Graphics §07 limits the font
+relationship to three copied pages, `$B000-$B3FF` → `$FC00-$FEFF`, 768/768
+bytes; all 25 differences at `$B5C9-$B7C2` lie outside those pages. The bottom
+strip promises only the recorded status/minimap view, not unverified scanner
+rules. Rescue copy attributes the general mission to the manual, labels MAN's
+representative colours and shows only what the selected stills establish.
+Process wording was removed across the authored tabs, PDF/download provenance
+moved into generated About through `game.json`, and the unresolved sound-byte
+tour became a short honest note linking Source/About without claiming “no
+music”.
+
+The silent dead-link failure generalized beyond this game: The Last Ninja
+also redirected old index anchors and Wasteland found broken Source links.
+`kit/skills/core/70-minisite` now requires old-id promise reconciliation after
+section removal, static-fragment browser checks, and Source address audit
+plus live navigation. `kit/lessons/2026-12-30-dropzone.md` records the six-link
+case; no other lesson or `kit/VERSION` changed. Existing issues #1454/#1455
+were not refiled and no new maintainer ask was made.
+
+After repairs, all authored inline scripts and the two Node test scripts
+passed `node --check`. `test_mechanics.js` passed **35,894 assertions**.
+`build.py` built **201 games**, and `build.py --addresses` returned zero
+Dropzone warnings after runtime addresses in the new memory captions were
+marked `data-nolink`. Chromium passed **nine groups**: Overview, How it works,
+Discoveries, Graphics, About, load failure, recording failure, no JavaScript
+and phone. The suite now follows every static local HTML fragment, opens
+`copy_title_creature_icons`, `select_sound_voice` and `main_loop` live in
+Source, checks all five title-page copies at 256/256 bytes with zero stale
+cells, and rechecks exact MAN/panel/terrain/title pixels and 390 px touch
+layouts. Desktop and phone captures were inspected, including the new How it
+works tables, sound note and generated About. Tall element PNGs retain the
+known capture-only edge artifact; viewport captures and live geometry were
+used to distinguish it from a page defect.
+
+Canonical files were not regenerated. `listing.json` remains SHA-256
+`8c02f901bc415f4dceead70a5a6fed359b4b31d1541477a0375ab8ea78ef9845` and
+`symbols.json` remains
+`09b94d7ab1e954dcc6dad1c01ee6041b8f629a2ad5f141ecc1095623c841a5ca`;
+`git diff --exit-code` confirmed neither changed. The required checks then
+passed: no game binaries, documentation knowledge checks, all **871**
+listing/symbol matches, and **70 passed, 1 skipped, 0 failed** across **71
+affected kit tests**, with **1,298 left to CI**. The skip was Spectrum media
+because SkoolKit is not installed locally. These checks are not a new listing
+sample. Fresh PR captures use a detached `origin/main` worktree at `79421780`
+and section-sized viewport images, not the older `/tmp/dropzone-before`
+captures. Temporary PR images are isolated in `pr-followup/` for immutable
+links and removed in the following commit, so a squash merge leaves them out.

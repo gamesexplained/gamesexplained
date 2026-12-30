@@ -16,7 +16,7 @@ from reading the code in the snapshot named in `orientation.md`.
 | Title screen video matrix | `$F000` (VIC bank 3, `$D018`=`$CF`, `$DD00`=`$C4`), 40x25 codes |
 | Title screen character set | `$F800` (same bank), 256 glyphs x 8 bytes |
 | Play panel video matrix | `$B800` (VIC bank 2, `$D018`=`$ED`, `$DD00`=`$C1`) |
-| Play panel character set | `$B000` — the same font as `$F800`, shifted by `-$80` in code space (panel code `c` shows the glyph of title code `c+$80`) |
+| Play panel character set | `$B000-$B7FF`. The recorded title build copies its first three pages, `$B000-$B3FF`, to `$FC00-$FEFF`; within that copied range panel code `c` corresponds to title code `c+$80` (768/768 bytes verified) |
 | Play world (top band) tiles | character set at `$4800` (VIC bank 1, `$D018`=`$13`, `$DD00`=`$C2`) — terrain and creature tiles, not text; the world is drawn as tile glyphs in character cells, not hardware sprites |
 | Hardware interrupt vectors | NMI `$FFFA`→`$12D5`, IRQ `$FFFE`→`$12D6` (RAM, live during play); `$12D6` is a trampoline `JMP ($A918)` / `JMP ($A91B)` |
 | Processor port during play | `$01`=`$35` (RAM under both ROMs, I/O visible); `$37` at the hand-over, `$36` one instruction later |
@@ -109,6 +109,13 @@ entries, not nine established in-play species mappings.
   belongs to an earlier raster state and remains unaltered. The listing
   omits `$BC80-$BC89`: its other 53 bytes match, while all 63 bytes come
   from the recorded play frame. Missing bytes are not zeroes.
+- **Bottom strip and minimap boundary:** `reference/panel-bottom.png` is an
+  exact `[0,192,384,48]` crop of `reference/frame-play.png`, 384×48 pixels.
+  It records where the score, MEN OUT/IN counters, CLOAK meter, reserve lives
+  and base minimap appear along the bottom edge. It does not establish the
+  scanner's symbol-by-symbol rules, colour key, documented 6× coverage or
+  white-cross landing-pad rule; those remain open rather than inferred from
+  the manual or wiki.
 - **Pickup, not a shot:** `work/graphics-pickup-stopped/result.json` pauses
   before loading and asserts PC=`$1D88`. Input 0, FIRE and UP|FIRE take the
   same `$1D88-$1DAF` branch: `$B8F2` and `$B8EC` change 0→1, the
@@ -129,6 +136,20 @@ entries, not nine established in-play species mappings.
   uses exact charset bytes and representative colours.
   `reference/rescue-pickup-sheet.png` holds 16 consecutive no-input frames
   in capture order, not a claimed animation cycle.
+- **Carried MAN:** the published follow-up sequence uses four selected
+  recorded stills: an earlier wide view, the contact frame at `$1D88`, and
+  stopped-reload frames 2 and 9 with every input released. MAN is beside
+  the hero at contact and underneath him in the two later crops. The clean
+  captures match sequential frames 2 and 9 with zero differing pixels;
+  their target filenames `clean-01.png` and `clean-08.png` are not their
+  sequential frame numbers. At raster line 40 in both clean captures, only
+  hardware sprite 4 is enabled (`$D015=$10`), at X=170, Y=168, with pointer
+  `$7A` (shape `$5E80`) and multicolour register `$1F`; the line-40 pointers
+  are `52 52 52 00 7a 6c 6c 6c`, and lower sprite rows change after pickup.
+  No exact `$6C` hardware-sprite shape match is claimed. These selected
+  stills do not establish a continuous approach path, playback order or
+  rate, or delivery. Full source/crop hashes, crop coordinates and capture
+  mappings are in `work/graphics-followup/sequence-evidence.json`.
 - **Title icons:** eighteen writes fill nine two-cell fields in three bands:
   twelve icon cells plus six blank second cells. Six entries have one icon;
   SPORE, BLUNDER STORM and NMEYE have two each. All 12 icon cells are exact
@@ -218,10 +239,11 @@ HoF ~16 s — and after game over; captured in `work/halloffame.vsf`,
   charset `$E800` with multicolour on. Line 78 stores `$D018=$CE` and
   `$D016=$08`, selecting `$F800` with multicolour off; line 212 stores
   `$D018=$CA` and `$D016=$18`, returning to `$E800` with multicolour on.
-  The list entries 2-8 live in the `$F000` matrix; a second copy of the list
-  (entries 1-8) sits at `$4400`-`$47FF`, which also holds leftover
-  title-screen data (the creature names at row 6) — the screens share the
-  area at different times.
+  The displayed list entries 2-8 live in the active `$F000` matrix. A
+  second copy of list entries 1-8 sits at `$4400`-`$47FF` in VIC bank 1,
+  the area used for the play world at other times; it is not the active HoF
+  display matrix. That second-copy area also holds leftover title-screen
+  data, including the creature names at row 6.
 - The header reads `HALL OF 2010` on screen (green, above the list). The
   printed string is at `$84B4`, referenced by `print_crack_banners` at
   `$84D6`; `HALL OF FAME` remains at `$3B2B` with no direct reference found
@@ -353,10 +375,13 @@ open.
   pointer $6C → **$5B00** (bank 1 base $4000 + $6C×$40). Bank 2's pointers
   at $BBF8-$BBFF read `F0 F2 F5 F8 F4 F4 FA F9` → sprite slots $BC00,
   $BC80, $BD40, $BE00, $BD00, $BD00, $BE80, $BE40.
-- Panel font $B000-$B7FF: panel code c draws the title font's glyph c+$80
-  (verified: title $FC00 page == play $B000 page). Exactly 25 bytes from
-  $B5C9 through $B7C2 differ at the same addresses in the title and play
-  snapshots' $B000-$B7FF copies, distributed across 15 complete glyphs.
+- Panel font $B000-$B7FF: the recorded title construction copies its first
+  three pages, $B000-$B3FF, to $FC00-$FEFF (768/768 bytes verified). Within
+  that copied range panel code c corresponds to title code c+$80; the
+  demonstrated pair is panel $00 at $B000 and title $80 at $FC00. Exactly
+  25 bytes from $B5C9 through $B7C2, outside those three copied pages,
+  differ at the same addresses in the title and play snapshots' $B000-$B7FF
+  copies, distributed across 15 complete glyphs.
   Direct reference
   searches on all 25 returned no writer; an indirect writer remains
   possible, so the writer is unknown. The exhaustive $F47F probe wrote 84

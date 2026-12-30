@@ -61,7 +61,7 @@ Current tier and what is missing for the next one. Coverage gaps from
   waves are identical. The bounded sound-data explanation stays on How it
   works; no `sound.html` is published for this `bronze` record, and the game
   is not claimed to be silent.
-- On 30 December 2026, the Graphics quality pass and its independent
+- On 30 December 2026, the earlier Graphics quality pass and its independent
   reader review were settled. `test_mechanics.js` passed 35,861 assertions.
   Chromium passed ten browser groups, including exact title-opening pixel
   counts, static/no-JavaScript evidence, failure fallbacks, and all 11
@@ -72,7 +72,27 @@ Current tier and what is missing for the next one. Coverage gaps from
   `work/reports/reader-review-graphics-settlement.md`. The recorded pickup
   is fire-independent; only UP|FIRE has verified delivery, and the other
   delivery paths remain open below. Tier remains `bronze`.
-- Final checks for the Graphics pass on 30 December 2026: `check_binaries.py`
+- On 30 December 2026, the Graphics follow-up and a fresh independent
+  reader review were settled. The tab has eight player-first sections;
+  `test_mechanics.js` passed **35,894 assertions**. Chromium passed **nine
+  groups**, including static local-anchor validation, three live Source
+  routine targets, all five title-page copies, exact artwork crops,
+  failure/no-JavaScript fallbacks and all eight sections at 390 px. The
+  address audit reported zero Dropzone warnings. The reader's model was
+  `unknown`; it performed static/content review and exercised no controls,
+  so the lead's browser run supplies the interaction checks. Its seven
+  weaknesses, the generated-About freshness note and stale registered
+  outcomes are settled in
+  `work/reports/reader-review-followup-settlement.md`. Tier remains `bronze`.
+- Final checks for the Graphics follow-up on 30 December 2026:
+  `check_binaries.py` and `check_docs.py` passed; `check_listing.py` matched
+  all **871 listings**. `test_kit.py --changed` reported **70 passed, 1
+  skipped, 0 failed** across **71 affected tests**, with **1,298 left to CI**.
+  The skip was Spectrum media because SkoolKit is not installed locally.
+  `build.py` built **201 games**, the address audit reported zero Dropzone
+  warnings, mechanics passed **35,894 assertions**, and Chromium passed
+  **nine groups**. These checks do not constitute a new listing sample.
+- Final checks for the earlier Graphics pass on 30 December 2026: `check_binaries.py`
   and `check_docs.py` passed; `check_listing.py` matched all 871 listings;
   `test_kit.py --changed` reported **63 passed, 1 skipped, 0 failed** across
   64 affected tests, with 1,305 left to CI. The skip was Spectrum media
@@ -142,8 +162,17 @@ Current tier and what is missing for the next one. Coverage gaps from
 - Which input paths other than the verified UP|FIRE path deliver a picked-up
   man? Pickup succeeded with no input, FIRE and UP|FIRE. Delivery was checked
   only on UP|FIRE, with `$B8F2`=0 at both `$9F0A` and `$9F0D`; the 16
-  released-input frames do not test delivery. No negative claim is made about
-  the untested paths.
+  released-input frames and the follow-up's selected stopped stills do not
+  test delivery. No negative claim is made about the untested paths.
+- What continuous approach and playback order or rate connect MAN's contact
+  and carried stills? The selected stopped reloads show MAN beside and then
+  underneath the hero, not the path or rate between them. Other pickup-cell
+  consumers remain unknown, and no exact `$6C` hardware-sprite shape match
+  was established.
+- Which minimap symbols and colour key identify each cast member and the
+  landing pad, and what play decision follows from each? The recorded bottom
+  strip establishes their presence and position, not those rules; the manual
+  and wiki descriptions have not been verified against this C64 image.
 - Which events use the remaining score-table codes, including the
   zero-award type-`$0A` path and the 100–500 men awards? The observed
   Android 50, Planter 150, Nemesite 250 and life-loss +10 mappings are in

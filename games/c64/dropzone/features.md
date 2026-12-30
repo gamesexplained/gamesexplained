@@ -63,6 +63,14 @@ The contributor approved looking the game up online for this run.
 
 Found in the code, not in the manual.
 
+- After pickup, MAN is shown underneath the hero. Four selected recorded
+  stills show an earlier wide view, MAN beside the hero at contact, and MAN
+  underneath him in stopped-reload frames 2 and 9. The clean captures match
+  sequential frames 2 and 9 exactly; raster-line-40 state and all image
+  hashes are recorded in `facts.md` and
+  `work/graphics-followup/sequence-evidence.json`. This is not a continuous
+  approach recording, an animation-order or rate claim, an exact `$6C`
+  hardware-sprite shape match, or delivery proof.
 - The observed Planter and Nemesite awards agree with the title screen's
   150/250 values, opposite the manual's 250/150 (`facts.md`, "Score awards").
 - `$40` keeps incrementing during an F1 pause. Joystick fire alone does not
@@ -100,4 +108,6 @@ Found in the code, not in the manual.
 - What does the code test on every route into the ending, and is there a cheapest-way shortcut? No route enumeration or shortcut probe has been made.
 - What happens when left+right or up+down are held simultaneously? Existing probes tested one direction at a time, so both outcomes are unknown.
 - What writes the 25 title/play-different panel-font bytes from `$B5C9` through `$B7C2`? Direct searches found none, but an indirect writer remains possible.
-- Besides the specific questions above, these documented claims remain unverified and are grouped here rather than promoted to individual page sections: carrying one extra man; mission and landing rules; starting from the Hall of Fame, backwards fire, entry colour sequence, the 60-second entry and RESET behaviour; other cloak keys, invulnerability and its warning; strata victims and released trailers; men walking, the help whistle and attack arrow; Planter/Nemesite, spore/trailer, Blunder Storm, Nmeye, Anti-Matter and volcano behaviour; alien bombs and the matching-velocity contradiction; the scanner and remaining panel rules; wave-end, consignment, bonus and start-count details; carried-man replacement after life loss; and collision imprecision/bitmap construction.
+- What continuous approach and playback order or rate connect MAN's contact and carried stills? The selected stopped reloads do not establish them, and no exact `$6C` hardware-sprite shape match was found.
+- Which minimap symbols and colour key identify each cast member and the landing pad, and what play decision follows? The recorded bottom strip does not settle those rules.
+- Besides the specific questions above, these documented claims remain unverified and are grouped here rather than promoted to individual page sections: mission and landing rules; starting from the Hall of Fame, backwards fire, entry colour sequence, the 60-second entry and RESET behaviour; other cloak keys, invulnerability and its warning; strata victims and released trailers; men walking, the help whistle and attack arrow; Planter/Nemesite, spore/trailer, Blunder Storm, Nmeye, Anti-Matter and volcano behaviour; alien bombs and the matching-velocity contradiction; the scanner and remaining panel rules; wave-end, consignment, bonus and start-count details; carried-man replacement after life loss; and collision imprecision/bitmap construction.

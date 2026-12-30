@@ -169,3 +169,89 @@ snap; no browser was downloaded. VICE remained release v4.0.0 and
 regenerator2000 remained 0.9.20. Its emulator checklist passed 57/57 with none
 failed on 28 and 30 December. The final main-branch check on 30 December
 found `6851cfb3` and kit 0.0.423.
+
+## Graphics follow-up retrospective (30 December 2026)
+
+Run: contributor feedback and a fresh independent review on Dropzone (C64),
+branch `game/c64/dropzone-graphics-followup`, based on `79421780`. The
+Discord claim remains held until the contributor explicitly approves its
+release. Lead model: `Mistral 5 Flash (Preview)`, unproven; tier remains
+`bronze` and copy `agent-draft`. Independent reader model: `unknown`, with
+static/content access only. Fork push and an upstream pull request are
+authorized. Earlier retrospectives and issues remain untouched.
+
+### Skill text that changed what I did
+
+- `75-review`: "Fix each weakness that holds": the fresh reader's seven
+  weaknesses, generated-About note and stale outcomes were each repaired or
+  answered, and every new technical boundary was checked in the browser.
+- `70-minisite`: "Browser tests catch only the outcomes they assert": six
+  dead promises had passed the old suite, so the follow-up added static
+  local-fragment assertions instead of treating a green run as link proof.
+- `70-minisite`: "Check an old bookmark as well as the new tab links in the
+  browser": the three changed Source routine links were opened live, while
+  ordinary static HTML targets were checked by id.
+- `80-retro`: "A script could stop it or catch it": the game browser check
+  now catches this class, and the general rule and lesson went into the kit
+  because the failure was silent and another game has the same shape.
+
+## What was changed in the kit
+
+- `kit/skills/core/70-minisite`: removing a section now requires searching
+  every authored tab for its old id, reconciling each promise, and checking
+  static local fragments in the browser; client-rendered Source links use
+  `build.py --addresses` plus live navigation. Other games establishing the
+  general shape: `games/c64/the-last-ninja` and `games/c64/wasteland`;
+  lesson: `kit/lessons/2026-12-30-dropzone.md`.
+- `kit/lessons/2026-12-30-dropzone.md`: one new entry records how removing
+  three Graphics widgets left six dead promises on 30 December 2026, and the
+  static-fragment, address-audit and live-Source checks that caught them.
+- No shared script, site template, `kit/VERSION` or older lesson changed.
+  The pull request description must carry `[kit-bump]` for the new `next`
+  lesson heading.
+
+### Candidates
+
+None. The dead-link case was not left as a candidate: The Last Ninja's old
+index-anchor redirects and Wasteland's broken Source links established the
+general shape, so it became the skill rule and lesson above.
+
+### Maintainer asks
+
+None new. [kit#1454](https://github.com/gamesexplained/gamesexplained/issues/1454)
+and [kit#1455](https://github.com/gamesexplained/gamesexplained/issues/1455)
+already cover the snap-footprint and phone-capture notes; neither was
+refiled. No older ask was duplicated.
+
+### What cost the most time
+
+The single most useful kit change is the new `70-minisite` old-id and
+static-fragment rule: applied earlier, it would have turned six silent dead
+promises into a failed check before independent review. The rejected MAN
+approach recordings cost the most emulator time: the wall-clock probe reached
+43.555 s with input `$18` after 86 captures without showing the expected
+contact, and the frame-stepped probe passed 45 s without the expected branch.
+Neither was published. The authoritative original stopped pickup remains
+44.016 s, input 17 (`$11`); 5.586 s was a separate counter event. VICE also
+initially failed the emulator checklist while paused; restarting it through
+`tools.py` produced 57/57 passes, recorded in `orientation.md`.
+
+The reader again could not write its report or operate Chromium. Its complete
+report was recovered from the session log into
+`work/reports/reader-review-followup.md`; the lead's nine browser groups are
+not represented as an independent browser pass. Desktop and phone captures
+were inspected, including the new How it works tables and generated About.
+
+### Tools and footprint for this pass
+
+No tool was installed or downloaded. Existing Node.js v26.15.1, Playwright
+Core 1.66.1, `/snap/bin/chromium` 159.0.8154.112, VICE 4.0.0 and
+regenerator2000 0.9.20 were used. The snap browser's previously disclosed
+user-state footprint is covered by kit#1454; no user state was deleted.
+Canonical `listing.json` and `symbols.json` were not regenerated for this
+copy/widget pass. Mechanics passed 35,894 assertions, Build built 201 games
+with zero Dropzone address warnings, and Chromium passed nine groups. The
+required checks also passed: no game binaries, documentation knowledge
+checks, all 871 listing/symbol matches, and 70 passed, 1 skipped, 0 failed
+across 71 affected kit tests with 1,298 left to CI. The skip was Spectrum
+media because SkoolKit is not installed locally.

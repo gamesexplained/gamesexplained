@@ -147,28 +147,6 @@ async function compareCreatureCrops(page) {
     return { cells, different, total };
   });
 }
-async function compareRescueTiles(page) {
-  return page.evaluate(async () => {
-    let different = 0, total = 0;
-    for (const item of DZ_GRAPHICS.rescue.family) {
-      const image = document.querySelector('.dz-family-grid img[src="' + item.image + '"]'); await image.decode();
-      const actual = document.createElement('canvas'), expected = document.createElement('canvas');
-      actual.width = expected.width = 8; actual.height = expected.height = 8;
-      const a = actual.getContext('2d'), b = expected.getContext('2d'); a.drawImage(image, 0, 0);
-      const bytes = dzBytes(item.bytes);
-      for (let row = 0; row < 8; row++) for (let pair = 0; pair < 4; pair++) {
-        const colour = DZ_GRAPHICS.rescue.palette[(bytes[row] >> (6 - 2 * pair)) & 3];
-        b.fillStyle = 'rgb(' + colour.join(',') + ')'; b.fillRect(pair * 2, row, 2, 1);
-      }
-      const left = a.getImageData(0, 0, 8, 8).data, right = b.getImageData(0, 0, 8, 8).data;
-      for (let i = 0; i < left.length; i += 4) {
-        total++;
-        if (left[i] !== right[i] || left[i + 1] !== right[i + 1] || left[i + 2] !== right[i + 2]) different++;
-      }
-    }
-    return { different, total };
-  });
-}
 async function compareTerrainSheets(page) {
   return page.evaluate(async () => {
     let different = 0, total = 0; const rows = {};
@@ -190,32 +168,6 @@ async function compareTerrainSheets(page) {
       total += 256 * 160; rows[terrain.row] = rowDifferent;
     }
     return { different, total, rows };
-  });
-}
-async function compareWorldCreature(page) {
-  return page.evaluate(async () => {
-    const image = document.querySelector('#recorded-context .dz-art-world img'); await image.decode();
-    const canvas = document.createElement('canvas'); canvas.width = 16; canvas.height = 16;
-    const ctx = canvas.getContext('2d'); ctx.drawImage(image, 0, 0);
-    const actual = ctx.getImageData(0, 0, 16, 16).data, L = await C64.load('listing.json');
-    const origin = DZ_GRAPHICS.worldCreature.crop;
-    let different = 0, total = 0;
-    for (const cell of DZ_GRAPHICS.worldCreature.cells) {
-      const bytes = L.ram.slice(0x4800 + cell.code * 8, 0x4800 + cell.code * 8 + 8);
-      const expected = [];
-      for (const value of bytes) for (let pair = 0; pair < 4; pair++) {
-        const index = (value >> (6 - 2 * pair)) & 3; expected.push(index, index);
-      }
-      const forward = new Map(), reverse = new Map();
-      for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
-        const index = expected[y * 8 + x];
-        const offset = ((cell.crop[1] - origin[1] + y) * 16 + cell.crop[0] - origin[0] + x) * 4;
-        const rgb = [actual[offset], actual[offset + 1], actual[offset + 2]].join(',');
-        if ((forward.has(index) && forward.get(index) !== rgb) || (reverse.has(rgb) && reverse.get(rgb) !== index)) different++;
-        forward.set(index, rgb); reverse.set(rgb, index); total++;
-      }
-    }
-    return { different, total };
   });
 }
 async function sectionShot(page, selector, file) {
@@ -261,6 +213,28 @@ async function setValue(page, selector, value, event = 'input') {
 }
 const scoreNumber = async page => Number((await page.locator('#dz-score-value').textContent()).replace(/ /g, ''));
 const compact = text => text.replace(/[\s,]/g, '');
+async function assertLocalAnchors(page) {
+  const failures = await page.evaluate(async () => {
+    const cache = new Map(), failures = [];
+    for (const anchor of document.querySelectorAll('a[href]')) {
+      const url = new URL(anchor.href, location.href);
+      if (url.origin !== location.origin || !url.pathname.endsWith('.html') || !url.hash) continue;
+      // Source rows and label aliases are rendered from listing.json after load.
+      // build.py --addresses audits that population; live Source navigation below
+      // checks the newly added routine links instead of reading an empty shell.
+      if (url.pathname.endsWith('/source.html')) continue;
+      const key = url.pathname + url.search;
+      if (!cache.has(key)) {
+        const response = await fetch(key);
+        cache.set(key, response.ok ? new DOMParser().parseFromString(await response.text(), 'text/html') : null);
+      }
+      const documentTarget = cache.get(key), id = decodeURIComponent(url.hash.slice(1));
+      if (!documentTarget || !documentTarget.getElementById(id)) failures.push(location.pathname + ' → ' + url.pathname + url.hash);
+    }
+    return failures;
+  });
+  assert.deepEqual(failures, [], 'local HTML anchors on ' + page.url());
+}
 async function checkGlyphNotes(page, selector) {
   const notes = await page.locator(selector + ' [data-score-glyph-card]').evaluateAll(cards => Object.fromEntries(cards.map(card => [card.dataset.scoreGlyphCard, card.querySelector('p.cap').textContent])));
   assert.deepEqual(notes, {
@@ -276,7 +250,10 @@ async function checkGlyphNotes(page, selector) {
   try {
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const page = await context.newPage(); watchErrors(page, base, errors);
-    const go = async name => { await page.goto(base + '/c64/dropzone/' + name, { waitUntil: 'domcontentloaded' }); };
+    const go = async name => {
+      await page.goto(base + '/c64/dropzone/' + name, { waitUntil: 'domcontentloaded' });
+      await assertLocalAnchors(page);
+    };
 
     await go('index.html');
     assert.equal(await page.locator('h1').textContent(), 'Dropzone');
@@ -284,8 +261,8 @@ async function checkGlyphNotes(page, selector) {
     assert.equal(await page.locator('body').textContent().then(t => t.includes('{{')), false);
     const overview = await page.locator('body').textContent();
     assert.match(overview, /MEN: OUT dropped from 8 to 6/);
-    assert.match(overview, /supplied a Zzap!64 PDF on 30 December 2026 as secondary inspiration/);
-    assert.match(overview, /earlier scan-download attempt failed/);
+    assert.match(overview, /No reception score, medal or review verdict is published here/);
+    assert.doesNotMatch(overview, /This run|this run|secondary inspiration|scan-download|Zzap!64 PDF/);
     assert.doesNotMatch(overview, /95% Gold Medal|93%|HTTP 500|CURRENT ZZAPBACK/);
     for (const image of await page.locator('img').all()) assert.ok(await image.evaluate(el => el.complete && el.naturalWidth > 0), 'Overview image loaded');
     await page.screenshot({ path: path.join(__dirname, 'work/pr-screenshots/after-overview.png') });
@@ -294,6 +271,9 @@ async function checkGlyphNotes(page, selector) {
 
     await go('how-it-works.html');
     await page.waitForFunction(() => document.querySelectorAll('#dz-score-code option').length === 256);
+    assert.equal(await page.locator('#dz-score-table thead th').nth(3).textContent(), 'Recorded event');
+    assert.equal(await page.locator('#dz-score-table tbody tr').filter({ hasText: 'Not observed' }).count(), 8);
+    assert.doesNotMatch(await page.locator('main').textContent(), /This run|this run/);
     const expected = [270, 150, 260, 410, 160];
     for (let i = 0; i < expected.length; i++) {
       await page.locator(`[data-score-event="${i}"]`).click();
@@ -357,9 +337,16 @@ async function checkGlyphNotes(page, selector) {
       assert.match(compact(await page.locator('#dz-resume-out').textContent()), new RegExp(String(changed) + 'raw-RGBpixelschanged'));
     }
     assert.equal(await page.locator('#shared-work .dz-flow-card').count(), 4);
+    assert.equal(await page.locator('#sprite-x-example tbody tr').count(), 8);
+    assert.match(compact(await page.locator('#sprite-x-example').textContent()), /\$90\$120\(288\)\$201/);
+    assert.match(await page.locator('#sprite-x-example').textContent(), /not a separate MSB trace/);
+    assert.equal(await page.locator('#sprite-copy-example tbody tr').count(), 2);
+    assert.match(await page.locator('#sprite-copy-example').textContent(), /\$50C6, \$50C9, \$50CC, \$50CF, \$50D2, \$50D5, \$50D8/);
+    assert.match(await page.locator('#sprite-copy-example').textContent(), /\$5248, \$524B, \$524E, \$5251, \$5254, \$5257, \$525A/);
     assert.match(await page.locator('#shared-work').textContent(), /Vectors are data|vector words/);
     assert.match(await page.locator('#shared-work').textContent(), /boot recipe remains/);
     assert.match(await page.locator('#shared-work').textContent(), /SID oscillator 3/);
+    await sectionShot(page, '#shared-work', path.join(__dirname, 'work/pr-screenshots/after-how-shared-work.png'));
 
     await page.waitForFunction(() => document.querySelectorAll('#dz-hof-grid .dz-byte').length === 64);
     await page.locator('#dz-hof-block').selectOption('19');
@@ -370,9 +357,18 @@ async function checkGlyphNotes(page, selector) {
     assert.equal(await page.locator('#dz-hof-grid .dz-stale').count(), 60);
     assert.match(await page.locator('#dz-hof-out').textContent(), /2 calls, 80 stores/);
     await page.locator('#dz-hof-mode').selectOption('measured');
-    await page.locator('[data-title-page="0"]').click();
-    await page.waitForFunction(() => document.getElementById('dz-title-page-out').textContent.includes('256/256'));
-    assert.equal(await page.locator('#dz-title-page-grid .dz-byte').count(), 256);
+    const titlePageCopies = [
+      [0, '$4280 → $FA80: 256/256'], [1, '$4300 → $FB00: 256/256'],
+      [2, '$B000 → $FC00: 256/256'], [3, '$B100 → $FD00: 256/256'],
+      [4, '$B200 → $FE00: 256/256']
+    ];
+    for (const [index, expectedText] of titlePageCopies) {
+      await page.locator(`[data-title-page="${index}"]`).click();
+      await page.waitForFunction(text => document.getElementById('dz-title-page-out').textContent.includes(text), expectedText);
+      assert.equal(await page.locator('#dz-title-page-grid .dz-byte').count(), 256);
+      assert.equal(await page.locator('#dz-title-page-grid .dz-stale').count(), 0);
+      assert.match(await page.locator('#dz-title-page-out').textContent(), /1280 writes/);
+    }
     await page.locator('[data-title-page="5"]').click();
     await page.waitForFunction(() => !document.getElementById('dz-transpose-widget').hidden && document.getElementById('dz-title-page-out').textContent.includes('200 writes'));
     assert.equal(await page.locator('#dz-transpose-group option').count(), 40);
@@ -387,13 +383,13 @@ async function checkGlyphNotes(page, selector) {
     await page.locator('#dz-transpose-group').selectOption('1');
     await sectionShot(page, '#screen-construction', path.join(__dirname, 'work/pr-screenshots/after-how-construction.png'));
 
-    assert.equal(await page.locator('#dz-sound-flow .dz-flow-card').count(), 4);
-    await page.locator('#dz-sound-flow button').first().click(); assert.equal(await page.locator('#dz-sound-bytes').getAttribute('open'), '');
-    await page.locator('#dz-sound-copy').selectOption('3'); await page.locator('#dz-sound-side').click();
-    assert.equal(await page.locator('#dz-sound-grid .dz-byte').count(), 78);
-    assert.match(await page.locator('#dz-sound-out').textContent(), /78\/78/);
-    assert.match(await page.locator('#sound-data').textContent(), /\$B909/);
-    assert.match(await page.locator('#sound-data').textContent(), /28 December 2026 probe session only/);
+    assert.equal(await page.locator('#sound-data .dz-actions,#sound-data select,#sound-data canvas').count(), 0);
+    assert.match(await page.locator('#sound-data').textContent(), /No recording has tied the stored sound data to a named event/);
+    assert.match(await page.locator('#sound-data').textContent(), /does not claim “no music”/);
+    assert.equal(await page.locator('#sound-data a[href="source.html#select_sound_voice"]').count(), 1);
+    assert.equal(await page.locator('#sound-data a[href="source.html#main_loop"]').count(), 1);
+    assert.equal(await page.locator('#dz-sound-flow,#dz-sound-bytes,#dz-sound-copy,#dz-sound-side,#dz-sound-grid,#dz-sound-out').count(), 0);
+    await sectionShot(page, '#sound-data', path.join(__dirname, 'work/pr-screenshots/after-how-sound.png'));
     assert.equal(await page.locator('#progression .dz-ranks .dz-rank').count(), 11);
     assert.equal(await page.locator('#dz-rank-next').count(), 0);
     assert.match(await page.locator('#progression').textContent(), /State 0 · init/);
@@ -401,7 +397,14 @@ async function checkGlyphNotes(page, selector) {
     assert.match(await page.locator('#progression').textContent(), /State 4 · hall-of-fame entry/);
     await sectionShot(page, '#score-awards', path.join(__dirname, 'work/pr-screenshots/after-how-score.png'));
     await sectionShot(page, '#split-frame', path.join(__dirname, 'work/pr-screenshots/after-how-frame.png'));
-    console.log('OK - How it works: full X/carry/reset, real image pairs, raster bands, both HoF setups, title ports, sound and states');
+    for (const [hash, id, address] of [['copy_title_creature_icons', '88F6', 35062], ['select_sound_voice', '411A', 16666], ['main_loop', '0858', 2136]]) {
+      await page.goto(base + '/c64/dropzone/source.html#' + hash, { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(({ id, address }) => {
+        const row = document.getElementById(id);
+        return row && Number(row.dataset.a) === address;
+      }, { id, address }, { timeout: 30000 });
+    }
+    console.log('OK - How it works: full X/carry/reset, real image pairs, raster bands, both HoF setups, five title pages, static X/copy examples, sound limits and states');
     assert.deepEqual(errors, []);
 
     await go('discoveries.html');
@@ -433,30 +436,42 @@ async function checkGlyphNotes(page, selector) {
     assert.deepEqual(errors, []);
 
     await go('graphics.html');
-    await page.waitForFunction(() => document.querySelectorAll('#dz-shape-grid .dz-sprite-card').length === 9);
-    await page.waitForFunction(() => ['dz-title-player', 'dz-rescue-player'].every(id => document.getElementById(id).dataset.ready === 'true'));
+    await page.waitForFunction(() => document.getElementById('dz-title-player').dataset.ready === 'true');
     await page.waitForFunction(() => Array.from(document.images).every(image => image.complete));
     for (const image of await page.locator('img').all()) assert.ok(await image.evaluate(el => el.naturalWidth > 0), 'Graphics image loaded: ' + await image.getAttribute('src'));
-    assert.equal(await page.locator('main section').count(), 11);
+    assert.equal(await page.locator('main section').count(), 8);
     assert.equal(await page.locator('#people-and-pickup .dz-people-gallery > figure').count(), 3);
     assert.equal(await page.locator('#creature-gallery .dz-creature-card').count(), 9);
-    assert.equal(await page.locator('#recorded-context .dz-family-grid > figure').count(), 7);
+    assert.equal(await page.locator('#recorded-context .dz-rescue-earlier > figure').count(), 1);
+    assert.equal(await page.locator('#recorded-context .dz-rescue-closeups > figure').count(), 3);
+    assert.equal(await page.locator('#recorded-context .dz-family-grid,#recorded-context .dz-art-world,#dz-rescue-player').count(), 0);
     assert.equal(await page.locator('#terrain-tiles .dz-terrain-grid > figure').count(), 4);
     assert.equal(await page.locator('#dz-title-awards tbody tr').count(), 9);
     assert.equal(await page.locator('#dz-title-awards img').count(), 9);
     assert.equal(await page.locator('#dz-title-awards canvas').count(), 0);
-    assert.equal(await page.locator('#creature-gallery .dz-creature-card figcaption').evaluateAll(nodes => nodes.some(node => /\$[0-9A-F]/i.test(node.textContent))), false, 'player cards lead with pictures, names and values, not hex');
-    assert.match(await page.locator('#creature-gallery').textContent(), /MAN is the rescue entry, not an enemy/);
+    assert.equal(await page.locator('#shape-viewer,#sprite-construction,#title-icons').count(), 0);
+    assert.equal(await page.locator('#dz-title-awards tbody tr').filter({ hasText: 'Not observed' }).count(), 6);
+    const graphicsText = await page.locator('main').textContent();
+    assert.doesNotMatch(graphicsText, /Start with the pictures|this run|One world creature|recorded pickup-cell family|Frames you can watch|different times/);
+    assert.equal(await page.locator('#people-and-pickup .dz-art-cell + figcaption strong').textContent(), 'MAN');
+    assert.match(await page.locator('#people-and-pickup .dz-art-cell + figcaption').textContent(), /Exact \$6C cell bytes · representative colours · not a screen crop/);
+    assert.match(await page.locator('#people-and-pickup .lede').textContent(), /The manual’s mission/);
+    assert.equal(await page.locator('#dz-pickup-verdict').evaluate(el => el.tagName), 'P');
+    assert.match(await page.locator('#dz-pickup-verdict').textContent(), /The recorded pickup does not require FIRE/);
+    assert.equal(await page.locator('.dz-pickup-layout,#people-and-pickup aside').count(), 0);
+    assert.match(await page.locator('#recorded-context').textContent(), /MAN rides underneath the hero/);
+    assert.match(await page.locator('#recorded-context').textContent(), /MAN is still underneath the hero/);
+    assert.match(await page.locator('#recorded-context .lede').textContent(), /These selected crops do not show the path or rate of the change/);
+    assert.match(await page.locator('#panel-font h2').textContent(), /The recorded bottom strip: status and minimap/);
+    assert.match(await page.locator('#panel-font .lede').textContent(), /MEN OUT\/IN counters, CLOAK meter, reserve lives and base minimap/);
+    assert.match(await page.locator('#panel-font .lede').textContent(), /This is the player’s view; the display-loop evidence is secondary/);
+    assert.match(await page.locator('#screen-construction h2').textContent(), /Play and a second hall-of-fame copy share \$4400/);
+    assert.match(await page.locator('#screen-construction').textContent(), /Title and the primary hall-of-fame display use the active \$F000 matrix/);
+    assert.match(await page.locator('#screen-construction').textContent(), /The second HoF copy is not the active display matrix/);
+    assert.equal(await page.locator('#screen-construction .dz-grid > figure').count(), 3);
+    assert.match(await page.locator('#creature-gallery').textContent(), /MAN is the rescue entry/);
     assert.match(await page.locator('#people-and-pickup').textContent(), /pickup, not a shot/);
-    assert.match(await page.locator('#dz-pickup-verdict').textContent(), /Pickup succeeded with no input, with FIRE, and with UP\|FIRE/);
-    assert.match(await page.locator('#dz-pickup-verdict').textContent(), /Delivery was verified only on UP\|FIRE; other delivery paths remain untested/);
-    assert.match(await page.locator('#dz-pickup-verdict').textContent(), /16 released-input frames below do not test delivery/);
     assert.match(await page.locator('#people-and-pickup').textContent(), /\$B8F2 is 0 at both recorded delivery endpoints/);
-    assert.match(await page.locator('#people-and-pickup').textContent(), /Exact charset bytes; representative colours; isolated cell, not a recorded screen crop/);
-    assert.match(await page.locator('#people-and-pickup').textContent(), /reference\/panel-band.png · crop \[40,206,48,21\]/);
-    assert.match(await page.locator('#recorded-context').textContent(), /Species and animation consumer: unknown/);
-    assert.match(await page.locator('#dz-context-conclusion').textContent(), /all 16 frames retain \$B8EC=1, \$B8F2=1 and OUT\/IN=\[5,0\]/);
-    assert.match(await page.locator('#dz-context-conclusion').textContent(), /These frames do not test delivery and do not establish a general animation cycle/);
     assert.match(await page.locator('#terrain-tiles').textContent(), /Raster lines 178\/186\/194\/202/);
     assert.match(await page.locator('#terrain-tiles').textContent(), /\$6000\/\$6800\/\$7000\/\$7800/);
     assert.equal(await page.locator('#terrain-tiles a[href="how-it-works.html#split-frame"]').count(), 1);
@@ -464,30 +479,30 @@ async function checkGlyphNotes(page, selector) {
     assert.match(await page.locator('#title-buildup').textContent(), /not the power-on disk load/);
     assert.match(await page.locator('#title-buildup').textContent(), /Frames 80, 84, 88, 92 and 96 are recorded black samples: 400 ms/);
     assert.match(await page.locator('#title-buildup').textContent(), /Frame 100 is the first visible artwork, a thin logo line/);
-    assert.match(await page.locator('#title-icons').textContent(), /twelve icon cells plus six blank second cells/);
     assert.match(await page.locator('#panel-font').textContent(), /display-loop test input, not an established player control/);
     assert.equal(await page.locator('#panel-font a[href="source.html#compute_scroll_bits"]').count(), 1);
     assert.equal(await page.locator('#panel-font a[href="source.html#b_367B"]').count(), 1);
+    assert.match(await page.locator('#font-map .lede').textContent(), /\$B000-\$B3FF.*\$FC00-\$FEFF/);
+    assert.match(await page.locator('#font-map').textContent(), /768\/768 bytes/);
+    assert.match(await page.locator('#font-map').textContent(), /outside the copied pages/);
 
     assert.deepEqual(await compareHeroArtwork(page), { nontransparent: 128, matched: 128, different: 0, isolatedDifferent: 0, isolatedTotal: 504 });
     assert.deepEqual(await compareLifeArtwork(page), { nontransparent: 184, matched: 184, different: 0 });
     assert.deepEqual(await compareImageCrop(page, '#people-and-pickup .dz-art-lives img', 'reference/panel-band.png', 40, 206, 48, 21), { different: 0, total: 1008 });
     assert.deepEqual(await compareCreatureCrops(page), { cells: 12, different: 0, total: 768 });
-    assert.deepEqual(await compareRescueTiles(page), { different: 0, total: 448 });
     assert.deepEqual(await compareTerrainSheets(page), { different: 0, total: 163840, rows: { 16: 0, 17: 0, 18: 0, 19: 0 } });
-    assert.deepEqual(await compareWorldCreature(page), { different: 0, total: 256 });
-    assert.deepEqual(await compareImageCrop(page, '#recorded-context .dz-art-world img', 'reference/world-creature-frame.png', 150, 59, 16, 16), { different: 0, total: 256 });
+    for (const frame of await page.evaluate(() => DZ_GRAPHICS.manSequence.frames)) {
+      const selector = '#recorded-context img[src="' + frame.image + '"]';
+      assert.deepEqual(await compareImageCrop(page, selector, frame.sourceImage, ...frame.crop), { different: 0, total: frame.crop[2] * frame.crop[3] }, frame.label + ' exact recorded crop');
+    }
+    assert.deepEqual(await compareImageCrop(page, '#panel-font > figure img', 'reference/frame-play.png', 0, 192, 384, 48), { different: 0, total: 18432 });
 
-    // Neither recording autoplays. Scrubbing selects real sheet cells, and the page clock plays them.
+    // The title recording does not autoplay. Scrubbing selects real sheet cells, and the page clock plays them.
     assert.equal(await page.locator('#dz-title-player').getAttribute('data-frame'), '420');
     assert.equal(await page.locator('#dz-title-player').getAttribute('data-playing'), 'false');
-    assert.equal(await page.locator('#dz-rescue-player').getAttribute('data-frame'), '1');
-    assert.equal(await page.locator('#dz-rescue-player').getAttribute('data-playing'), 'false');
     await page.waitForTimeout(200);
     assert.equal(await page.locator('#dz-title-player').getAttribute('data-frame'), '420');
-    assert.equal(await page.locator('#dz-rescue-player').getAttribute('data-frame'), '1');
     assert.deepEqual(await compareCanvasCrop(page, '#dz-title-canvas', 'reference/title-build-final.png', 0, 0, 384, 272), { different: 0, total: 104448 });
-    assert.deepEqual(await compareCanvasCrop(page, '#dz-rescue-canvas', 'reference/rescue-pickup-poster.png', 0, 0, 384, 272), { different: 0, total: 104448 });
 
     const openingSamples = [
       [80, 0, 1], [84, 0, 1], [88, 0, 1], [92, 0, 1], [96, 0, 1],
@@ -542,71 +557,9 @@ async function checkGlyphNotes(page, selector) {
     await page.waitForFunction(() => document.getElementById('dz-title-player').dataset.frame === '420' && document.getElementById('dz-title-player').dataset.playing === 'false', null, { timeout: 10000 });
     assert.deepEqual(await compareCanvasCrop(page, '#dz-title-canvas', 'reference/title-build-final.png', 0, 0, 384, 272), { different: 0, total: 104448 });
 
-    await setValue(page, '#dz-rescue-scrub', 15);
-    assert.equal(await page.locator('#dz-rescue-player').getAttribute('data-frame'), '16');
-    assert.deepEqual(await compareCanvasCrop(page, '#dz-rescue-canvas', 'reference/rescue-pickup-sheet.png', 3 * 384, 3 * 272, 384, 272), { different: 0, total: 104448 });
-    await setValue(page, '#dz-rescue-scrub', 0);
-    await page.locator('#dz-rescue-toggle').click();
-    await page.waitForFunction(() => document.getElementById('dz-rescue-player').dataset.playing === 'true' && Number(document.getElementById('dz-rescue-player').dataset.frame) > 1);
-    await page.locator('#dz-rescue-toggle').click();
-    const rescuePaused = await page.locator('#dz-rescue-player').getAttribute('data-frame');
-    await page.waitForTimeout(140);
-    assert.equal(await page.locator('#dz-rescue-player').getAttribute('data-frame'), rescuePaused, 'context pause holds the actual frame');
-    await setValue(page, '#dz-rescue-scrub', 14);
-    await page.locator('#dz-rescue-toggle').click();
-    await page.waitForFunction(() => document.getElementById('dz-rescue-player').dataset.frame === '16' && document.getElementById('dz-rescue-player').dataset.playing === 'false');
-    await page.locator('#dz-rescue-replay').click();
-    await page.waitForFunction(() => document.getElementById('dz-rescue-player').dataset.frame === '16' && document.getElementById('dz-rescue-player').dataset.playing === 'false', null, { timeout: 4000 });
-    assert.deepEqual(await compareCanvasCrop(page, '#dz-rescue-canvas', 'reference/rescue-pickup-sheet.png', 3 * 384, 3 * 272, 384, 272), { different: 0, total: 104448 });
 
-    for (const id of ['people-and-pickup', 'creature-gallery', 'recorded-context', 'terrain-tiles', 'title-buildup'])
-      await sectionShot(page, '#' + id, path.join(__dirname, 'work/pr-screenshots/after-graphics-' + id + '.png'));
-    await page.locator('#people-and-pickup details').evaluate(el => { el.open = true; });
-    await sectionShot(page, '#people-and-pickup', path.join(__dirname, 'work/pr-screenshots/after-graphics-people-evidence.png'));
-    await page.locator('#people-and-pickup details').evaluate(el => { el.open = false; });
-    await page.locator('#creature-gallery details').evaluate(el => { el.open = true; });
-    await sectionShot(page, '#creature-gallery', path.join(__dirname, 'work/pr-screenshots/after-graphics-creature-evidence.png'));
-    await page.locator('#creature-gallery details').evaluate(el => { el.open = false; });
-    console.log('OK - Graphics galleries: exact artwork/crops/tiles, 9 entries/12 cells, honest limits, no-JS images and timed title/context playback');
-
-    assert.notEqual(await canvasInk(page, '#dz-shape-grid canvas'), 0);
-    assert.match(await page.locator('#dz-shape-detail-out').textContent(), /Play bank-1 pointer target \$5240/);
-    await page.locator('#dz-shape-grid .dz-sprite-card button').filter({ hasText: '$5B00' }).click();
-    assert.match(await page.locator('#dz-shape-detail-out').textContent(), /63 zero bytes/);
-    assert.match(await page.locator('#dz-shape-detail-out').textContent(), /excerpt contains 0\/63/);
-    await page.locator('#dz-shape-category').selectOption('hof');
-    await page.waitForFunction(() => document.querySelectorAll('#dz-shape-grid .dz-sprite-card').length === 9);
-    await page.locator('#dz-shape-category').selectOption('bank1');
-    await page.waitForFunction(() => document.querySelectorAll('#dz-shape-grid .dz-sprite-card').length === 64);
-    assert.equal(await page.locator('#dz-shape-grid .dz-sprite-card').filter({ hasText: 'no bytes' }).count(), 12);
-    await page.locator('#dz-shape-grid .dz-sprite-card button').filter({ hasText: '$5B40' }).click();
-    assert.match(await page.locator('#dz-shape-detail-out').textContent(), /VIC slot.*\$5B6D-\$5B7E/);
-    await page.locator('#dz-shape-category').selectOption('bank2');
-    await page.waitForFunction(() => document.querySelectorAll('#dz-shape-grid .dz-sprite-card').length === 4);
-    for (const [address, source] of [['$BC40', '$A503'], ['$BC80', '$A539'], ['$BCC0', '$A575']]) {
-      await page.locator('#dz-shape-grid .dz-sprite-card button').filter({ hasText: address }).click();
-      assert.match(await page.locator('#dz-shape-detail-out').textContent(), new RegExp(source.replace('$', '\\$')));
-    }
-    await page.locator('#dz-shape-category').selectOption('charset');
-    await page.waitForFunction(() => !document.getElementById('dz-charset-widget').hidden);
-    assert.notEqual(await canvasInk(page, '#dz-charset-sheet'), 0);
-    await page.locator('#dz-charset-set').selectOption('6000');
-    await page.waitForFunction(() => document.getElementById('dz-shape-out').textContent.includes('stratum row 16'));
-    await setValue(page, '#dz-charset-code', 233);
-    assert.match(await page.locator('#dz-shape-detail-out').textContent(), /Glyph \$E9/);
-    await page.locator('[data-icon-frame="8"]').click(); assert.equal(await page.locator('#dz-icon-bands .dz-byte').count(), 18);
-    assert.match(await page.locator('#dz-icon-out').textContent(), /18 writes fill nine two-cell fields in three bands: twelve icon cells plus six blank second cells/);
-    assert.ok(await page.locator('#dz-icon-bands .dz-icon-grid').evaluateAll(grids => grids.length === 3 && grids.every(grid => getComputedStyle(grid).gridTemplateColumns.split(' ').length === 6)));
-    await setValue(page, '#dz-icon-frame', 1); assert.equal(await page.locator('#dz-icon-bands .dz-byte').count(), 0);
-    assert.match(await page.locator('#dz-icon-out').textContent(), /0 writes/);
-    await page.locator('[data-icon-frame="8"]').click(); await page.locator('#dz-icon-path').selectOption('0');
-    assert.equal(await page.locator('#dz-icon-bands .dz-byte').count(), 18);
-    await page.locator('#dz-copy-chunk').selectOption('1'); await page.locator('#dz-copy-path').click(); await setValue(page, '#dz-copy-steps', 7);
-    assert.match(await page.locator('#dz-copy-out').textContent(), /\$9CD1.*\$525A/);
-    await page.locator('#dz-x-buttons button').nth(6).click();
-    assert.doesNotMatch(await page.locator('#dz-x-out').textContent(), /\$\$/);
-    assert.match(await page.locator('#dz-x-out').textContent(), /Illustrative shape \$BC80/);
-    await page.locator('#dz-x-buttons button').last().click(); assert.match(await page.locator('#dz-x-out').textContent(), /out-of-range sentinel/);
+    // The bottom panel starts with the recorded player view; its technical evidence is expandable.
+    await page.locator('#panel-font details').evaluate(el => { el.open = true; });
     await setValue(page, '#dz-panel-input', 255);
     await page.waitForFunction(() => document.getElementById('dz-panel-out').textContent.includes('84 stores'));
     assert.match(await page.locator('#dz-panel-out').textContent(), /Display-loop test input/); assert.match(await page.locator('#dz-panel-out').textContent(), /26, 26, 26/);
@@ -631,17 +584,22 @@ async function checkGlyphNotes(page, selector) {
     assert.equal(await page.locator('#dz-title-awards canvas').count(), 0);
     assert.equal(await page.locator('#dz-graphics-compare').count(), 0);
     for (const image of await page.locator('#screen-construction img').all()) assert.ok(await image.evaluate(el => el.complete && el.naturalWidth > 0), 'shared-screen image loaded');
-    await page.locator('#dz-shape-category').selectOption('play');
-    await page.waitForFunction(() => document.querySelectorAll('#dz-shape-grid .dz-sprite-card').length === 9);
-    await page.locator('#dz-shape-grid .dz-sprite-card button').filter({ hasText: '$5240' }).click();
-    assert.match(await page.locator('#dz-shape-detail-out').textContent(), /Play bank-1 pointer target \$5240/);
-    await sectionShot(page, '#shape-viewer', path.join(__dirname, 'work/pr-screenshots/after-graphics-shapes.png'));
-    await sectionShot(page, '#sprite-construction', path.join(__dirname, 'work/pr-screenshots/after-graphics-sprite-construction.png'));
-    await sectionShot(page, '#title-icons', path.join(__dirname, 'work/pr-screenshots/after-graphics-title-icons.png'));
-    await sectionShot(page, '#panel-font', path.join(__dirname, 'work/pr-screenshots/after-graphics-panel.png'));
-    await sectionShot(page, '#font-map', path.join(__dirname, 'work/pr-screenshots/after-graphics-font.png'));
-    await sectionShot(page, '#screen-construction', path.join(__dirname, 'work/pr-screenshots/after-graphics-screen-construction.png'));
-    console.log('OK - Graphics: 9/9/64/4 inventories with provenance, construction, 15 glyphs, exact panel/title crops');
+
+    await page.locator('#panel-font details').evaluate(el => { el.open = false; });
+    for (const id of ['people-and-pickup', 'creature-gallery', 'recorded-context', 'terrain-tiles', 'title-buildup', 'panel-font', 'font-map', 'screen-construction'])
+      await sectionShot(page, '#' + id, path.join(__dirname, 'work/pr-screenshots/after-graphics-' + id + '.png'));
+    await page.locator('#people-and-pickup details').evaluate(el => { el.open = true; });
+    await sectionShot(page, '#people-and-pickup', path.join(__dirname, 'work/pr-screenshots/after-graphics-people-evidence.png'));
+    await page.locator('#people-and-pickup details').evaluate(el => { el.open = false; });
+    await page.locator('#creature-gallery details').evaluate(el => { el.open = true; });
+    await sectionShot(page, '#creature-gallery', path.join(__dirname, 'work/pr-screenshots/after-graphics-creature-evidence.png'));
+    await page.locator('#creature-gallery details').evaluate(el => { el.open = false; });
+    await page.locator('#recorded-context details').evaluate(el => { el.open = true; });
+    await sectionShot(page, '#recorded-context', path.join(__dirname, 'work/pr-screenshots/after-graphics-rescue-evidence.png'));
+    await page.locator('#recorded-context details').evaluate(el => { el.open = false; });
+    await page.locator('#panel-font details').evaluate(el => { el.open = true; });
+    await sectionShot(page, '#panel-font', path.join(__dirname, 'work/pr-screenshots/after-graphics-panel-expanded.png'));
+    console.log('OK - Graphics: 8 player-first sections, exact MAN/panel crops, title playback, font and shared-screen evidence');
     assert.deepEqual(errors, []);
 
     await go('about.html');
@@ -652,6 +610,12 @@ async function checkGlyphNotes(page, selector) {
     assert.match(about, /e9c461f6dc8e7b9464c3382a327bd5a08de5395ed83c6e5ed0c1f952356615e2/);
     assert.match(about, /Archer Maclean/); assert.match(about, /Arena Graphics/);
     assert.match(about, /grouped here rather than promoted to individual page sections/);
+    assert.match(about, /Graphics follow-up: eight player-first sections/);
+    assert.match(about, /35,894 assertions; nine Chromium browser groups passed/);
+    assert.match(about, /70 passed, 1 skipped, 0 failed across 71 affected kit tests/);
+    assert.match(about, /Zzap!64 browser-print PDF as secondary inspiration/);
+    assert.match(about, /earlier scan-download attempt failed on 29 December 2026/);
+    assert.match(about, /independent read-only explore agent for this follow-up; model unknown/);
     assert.equal(await page.locator('a[href="symbols.json"]').count(), 2);
     assert.equal(await page.locator('body').textContent().then(text => text.includes('{{')), false);
     await sectionShot(page, '.wrap', path.join(__dirname, 'work/pr-screenshots/after-about.png'));
@@ -663,15 +627,17 @@ async function checkGlyphNotes(page, selector) {
     await failure.route('**/listing.json', route => route.abort());
     await failure.goto(base + '/c64/dropzone/graphics.html', { waitUntil: 'domcontentloaded' });
     await failure.waitForFunction(() => document.documentElement.classList.contains('load-failed'));
-    await failure.waitForFunction(() => ['dz-title-player', 'dz-rescue-player'].every(id => document.getElementById(id).dataset.ready === 'true'));
+    await failure.waitForFunction(() => document.getElementById('dz-title-player').dataset.ready === 'true');
+    await failure.locator('#panel-font details').evaluate(el => { el.open = true; });
     assert.match(await failure.locator('#dz-panel-out').textContent(), /Panel font could not load/);
     assert.match(await failure.locator('#dz-panel-codes').textContent(), /panel codes have not loaded/);
     assert.ok(await failure.locator('#dz-panel-codes .load-late').isVisible(), 'load-late fallback is visible after a real listing failure');
     assert.equal(await failure.locator('#creature-gallery .dz-creature-card').count(), 9);
     assert.ok(await failure.locator('#dz-title-canvas').isVisible(), 'local title recording still works without the listing');
-    assert.ok(await failure.locator('#dz-rescue-canvas').isVisible(), 'local context recording still works without the listing');
+    assert.equal(await failure.locator('#recorded-context .dz-rescue-closeups img').count(), 3);
+    for (const image of await failure.locator('#recorded-context img').all()) assert.ok(await image.evaluate(el => el.complete && el.naturalWidth > 0), 'static MAN image works without the listing');
     await failureContext.close();
-    console.log('OK - load failure: technical fallback remains; static galleries and local recording players stay usable');
+    console.log('OK - load failure: technical fallback remains; static galleries, MAN sequence and local title recording stay usable');
 
     const imageFailureContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const imageFailure = await imageFailureContext.newPage();
@@ -682,10 +648,9 @@ async function checkGlyphNotes(page, selector) {
     assert.ok(await imageFailure.locator('#dz-title-canvas').isHidden(), 'failed title sheet does not leave a blank canvas');
     assert.match(await imageFailure.locator('#dz-title-status').textContent(), /could not load.*poster remains available/);
     assert.ok(await imageFailure.locator('#dz-title-toggle').isDisabled());
-    await imageFailure.waitForFunction(() => document.getElementById('dz-rescue-player').dataset.ready === 'true');
-    assert.ok(await imageFailure.locator('#dz-rescue-canvas').isVisible(), 'one failed sheet does not disable the other player');
+    assert.ok(await imageFailure.locator('#recorded-context .dz-rescue-closeups').isVisible(), 'static MAN sequence remains visible after a title-sheet failure');
     await imageFailureContext.close();
-    console.log('OK - recording failure: poster and explicit error remain; the independent player still works');
+    console.log('OK - recording failure: poster and explicit error remain; the static MAN sequence still works');
 
     const noJsContext = await browser.newContext({ viewport: { width: 1280, height: 900 }, javaScriptEnabled: false });
     const noJs = await noJsContext.newPage();
@@ -697,14 +662,16 @@ async function checkGlyphNotes(page, selector) {
     assert.equal(await noJs.locator('#creature-gallery .dz-creature-card').count(), 9);
     assert.equal(await noJs.locator('#dz-title-awards tbody tr').count(), 9);
     assert.equal(await noJs.locator('#terrain-tiles .dz-terrain-grid > figure').count(), 4);
-    for (const image of await noJs.locator('#people-and-pickup img,#creature-gallery img,#terrain-tiles img').all())
+    assert.equal(await noJs.locator('#recorded-context .dz-rescue-closeups > figure').count(), 3);
+    assert.ok(await noJs.locator('#panel-font > figure img').isVisible());
+    for (const image of await noJs.locator('#people-and-pickup img,#creature-gallery img,#recorded-context img,#terrain-tiles img,#panel-font > figure img,#screen-construction img').all())
       assert.ok(await image.evaluate(el => el.complete && el.naturalWidth > 0), 'no-JavaScript gallery image loaded');
     assert.ok(await noJs.locator('#dz-title-poster').isVisible());
     assert.ok(await noJs.locator('#dz-title-canvas').isHidden());
     assert.ok(await noJs.locator('#dz-title-status .load-late').isVisible());
     await sectionShot(noJs, '#creature-gallery', path.join(__dirname, 'work/pr-screenshots/after-graphics-nojs-gallery.png'));
     await noJsContext.close();
-    console.log('OK - no JavaScript: names, values, pictures, terrain and recording posters remain readable');
+    console.log('OK - no JavaScript: names, values, MAN sequence, minimap, terrain and title poster remain readable');
 
     const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     const small = await phone.newPage(); watchErrors(small, base, errors);
@@ -712,8 +679,7 @@ async function checkGlyphNotes(page, selector) {
       await small.goto(base + '/c64/dropzone/' + name, { waitUntil: 'domcontentloaded' });
       await small.waitForTimeout(600);
       if (name === 'graphics.html') {
-        await small.waitForFunction(() => document.querySelectorAll('#dz-shape-grid .dz-sprite-card').length === 9);
-        await small.waitForFunction(() => ['dz-title-player', 'dz-rescue-player'].every(id => document.getElementById(id).dataset.ready === 'true'));
+        await small.waitForFunction(() => document.getElementById('dz-title-player').dataset.ready === 'true');
       }
       const dimensions = await small.evaluate(() => ({ viewport: innerWidth, page: document.documentElement.scrollWidth, main: (document.querySelector('main') || document.querySelector('.wrap')).scrollWidth }));
       assert.ok(dimensions.page <= dimensions.viewport + 2, `${name} phone page width ${JSON.stringify(dimensions)}`);
@@ -726,14 +692,23 @@ async function checkGlyphNotes(page, selector) {
     await small.waitForFunction(() => document.getElementById('dz-resume-after').complete && document.getElementById('dz-resume-after').naturalWidth > 0);
     await small.locator('#controls').evaluate(el => window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 112));
     await small.screenshot({ path: path.join(__dirname, 'work/pr-screenshots/after-phone-how.png') });
+    for (const id of ['shared-work', 'sprite-x-example', 'sprite-copy-example', 'sound-data']) {
+      const file = path.join(__dirname, 'work/pr-screenshots/after-phone-how-' + id + '.png');
+      await viewportShot(small, '#' + id, file);
+      const bounds = await small.locator('#' + id).evaluate(section => {
+        const rect = section.getBoundingClientRect();
+        return { left: rect.left, right: rect.right, page: document.documentElement.scrollWidth, main: document.querySelector('main').scrollWidth, viewport: innerWidth };
+      });
+      assert.ok(bounds.left >= -1 && bounds.right <= bounds.viewport + 1, id + ' phone section bounds ' + JSON.stringify(bounds));
+      assert.ok(bounds.page <= bounds.viewport + 2 && bounds.main <= bounds.viewport + 2, id + ' phone page width ' + JSON.stringify(bounds));
+    }
     await small.goto(base + '/c64/dropzone/graphics.html', { waitUntil: 'domcontentloaded' });
-    await small.waitForFunction(() => document.querySelectorAll('#dz-shape-grid .dz-sprite-card').length === 9);
-    await small.waitForFunction(() => ['dz-title-player', 'dz-rescue-player'].every(id => document.getElementById(id).dataset.ready === 'true'));
+    await small.waitForFunction(() => document.getElementById('dz-title-player').dataset.ready === 'true');
     await small.waitForFunction(() => Array.from(document.images).every(image => image.complete));
     await small.waitForFunction(() => document.getElementById('dz-panel-location').title.includes('x=83, y=207'));
     await small.waitForFunction(() => document.getElementById('dz-font-map-out').textContent.includes('8/8 bytes match'));
     await small.waitForFunction(() => document.getElementById('dz-baked-font-out').textContent.includes('2560/2560 RGB pixels match'));
-    const phoneSectionIds = ['people-and-pickup', 'creature-gallery', 'recorded-context', 'terrain-tiles', 'title-buildup', 'shape-viewer', 'sprite-construction', 'title-icons', 'panel-font', 'font-map', 'screen-construction'];
+    const phoneSectionIds = ['people-and-pickup', 'creature-gallery', 'recorded-context', 'terrain-tiles', 'title-buildup', 'panel-font', 'font-map', 'screen-construction'];
     async function checkPhoneSection(id, expanded) {
       await small.locator('#' + id).evaluate(section => section.scrollIntoView({ block: 'start' }));
       await small.waitForTimeout(80);
@@ -760,12 +735,11 @@ async function checkGlyphNotes(page, selector) {
       await checkPhoneSection(id, false);
       await viewportShot(small, '#' + id, path.join(__dirname, 'work/pr-screenshots/after-phone-graphics-' + id + '.png'));
     }
-    assert.equal(await small.locator('#dz-icon-bands .dz-icon-grid').first().evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length), 3);
+    await small.locator('#panel-font details').evaluate(el => { el.open = true; });
     assert.equal(await small.locator('#dz-panel-codes').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length), 7);
-    for (let band = 1; band <= 3; band++)
-      await viewportShot(small, '#dz-icon-bands .dz-band:nth-child(' + band + ')', path.join(__dirname, 'work/pr-screenshots/after-phone-graphics-title-icons-band-' + band + '.png'));
     await viewportShot(small, '#dz-panel-location', path.join(__dirname, 'work/pr-screenshots/after-phone-graphics-panel-recorded.png'));
     await viewportShot(small, '#dz-panel-codes', path.join(__dirname, 'work/pr-screenshots/after-phone-graphics-panel-codes.png'));
+    await small.locator('#panel-font details').evaluate(el => { el.open = false; });
     await setValue(small, '#dz-title-scrub', 0);
     assert.equal(await small.locator('#dz-title-status').textContent(), 'Recorded black frame 80: no visible artwork in this sample.');
     await viewportShot(small, '#title-buildup', path.join(__dirname, 'work/pr-screenshots/after-phone-graphics-title-frame-80.png'));
@@ -781,17 +755,15 @@ async function checkGlyphNotes(page, selector) {
     assert.equal(await small.locator('#dz-title-player').getAttribute('data-frame'), phonePaused, 'phone touch pause holds the title frame');
     await viewportShot(small, '#title-buildup', path.join(__dirname, 'work/pr-screenshots/after-phone-graphics-title-paused.png'));
     await small.locator('details.dz-evidence').evaluateAll(nodes => nodes.forEach(node => { node.open = true; }));
-    await small.locator('#dz-shape-category').selectOption('bank2');
-    await small.waitForFunction(() => document.querySelectorAll('#dz-shape-grid .dz-sprite-card').length === 4);
     await small.locator('#dz-panel-diff').click();
     const phoneDimensions = await small.evaluate(() => ({ viewport: innerWidth, page: document.documentElement.scrollWidth, main: document.querySelector('main').scrollWidth }));
     assert.ok(phoneDimensions.page <= phoneDimensions.viewport + 2, `graphics expanded phone width ${JSON.stringify(phoneDimensions)}`);
     assert.ok(phoneDimensions.main <= phoneDimensions.viewport + 2, `graphics expanded phone main width ${JSON.stringify(phoneDimensions)}`);
     for (const id of phoneSectionIds) await checkPhoneSection(id, true);
     await viewportShot(small, '#people-and-pickup details', path.join(__dirname, 'work/pr-screenshots/after-phone-graphics-people-evidence.png'));
-    await viewportShot(small, '#title-icons', path.join(__dirname, 'work/pr-screenshots/after-phone-graphics-title-icons-expanded.png'));
+    await viewportShot(small, '#recorded-context details', path.join(__dirname, 'work/pr-screenshots/after-phone-graphics-rescue-evidence.png'));
     await viewportShot(small, '#dz-panel-diff-grid', path.join(__dirname, 'work/pr-screenshots/after-phone-graphics-panel-expanded.png'));
-    console.log('OK - phone: all five pages, touch playback and all 11 Graphics sections plus expanded evidence fit 390px after scrolling');
+    console.log('OK - phone: all five pages, touch playback and all 8 Graphics sections plus expanded evidence fit 390px after scrolling');
     assert.deepEqual(errors, []);
   } finally { await stop(); }
 })().catch(error => { console.error(error); process.exit(1); });
