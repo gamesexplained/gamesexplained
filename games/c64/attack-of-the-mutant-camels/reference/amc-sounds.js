@@ -1,5 +1,5 @@
 /* amc-sounds */
-// The SID's writes of each sound effect on How it works (sound), recorded from the port with only the
+// The SID's writes of each sound effect on the Sound tab, recorded from the port with only the
 // routines that make the sound writing the voices: made by test_sounds.js (node
 // games/c64/attack-of-the-mutant-camels/test_sounds.js --write), which says how. Each: the button's
 // name, the routines, the 25 registers $D400-$D418 as the sound starts, and the writes of each

@@ -148,3 +148,8 @@ cycles on average to 19, and every stretch's from 1.3 % to 0.4 %.
 
 The first page became an Overview of the game's makers, reviews and manual, and the old first page moved to `how-it-works.html`. Zzap!64's and Computer Gaming World's reviews describe rules the player never sees; each was checked against the listing, and the Big Bird letter (mail 11), whose three answers all end, turned up that way. The High Voltage SID Collection's file for the game was compared with the listing's bytes at `$4000`. Martech's advertisement gives U.N.N. as "United Nuclear Nations", which corrected two guesses on the site's pages ("United Nations of Nations" on the old first page, "United Nations Nuclear Force" on the Play tab).
 
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

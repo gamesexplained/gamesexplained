@@ -1,6 +1,6 @@
 // The sound: Castle Master's own driver ($C800-$CFEE, its tables $065A-$1046), run on the kit's 6502
-// (kit/cpu/cpu6502.js, the site's lib/cpu6502.js as C64Cpu) over the game's memory, as the How it
-// works page's tune player runs it (cm-music). A music driver run on the kit's 6502 counts as a port
+// (kit/cpu/cpu6502.js, the site's lib/cpu6502.js as C64Cpu) over the game's memory, as the
+// Sound page's tune player runs it (cm-music). A music driver run on the kit's 6502 counts as a port
 // (kit/skills/core/70-minisite). Its four entries are the game's: SID_PLAYER_INITIALIZE ($CF1B, a
 // tune or an effect in A), SID_PLAYER_TICK ($C885, once a frame from the raster interrupt),
 // SID_INITIALIZE_IF_ENABLED ($CFD8, an effect when the sound switch is on effects) and

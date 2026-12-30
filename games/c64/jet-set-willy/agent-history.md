@@ -186,3 +186,9 @@ start would, because a jump never ends below its take-off and a fall
 cannot be steered, and the ledges in question lie under the wall that
 such a jump crosses. Wikipedia's claim that the C64 plays Rondo alla
 Turca in some rooms does not match the code: the release has two tunes.
+
+## 30 December 2026: the Sound tab
+
+The music section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.

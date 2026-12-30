@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the page's speech player (index.html's ib-speech block) against the samples' bytes. ibSample
+// Hold the page's speech player (sound.html's ib-speech block) against the samples' bytes. ibSample
 // runs the game's say ($C1F3) and sample_nmi ($C199) on the kit's 6502; this test decodes the
 // same samples straight from the listing instead, as sample_nmi's code reads them: from the first
 // page say takes from $C1EB to the page before the end page it takes from $C1EF, each byte giving
@@ -12,7 +12,7 @@
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
-const g = game(__dirname), page = process.argv[2] || 'index.html';
+const g = game(__dirname), page = process.argv[2] || 'sound.html';
 const { ibSample, IB_SAMPLES } = g.run(page, 'ib-speech', 'ibSample', 'IB_SAMPLES');
 const L = g.listing(), r = L.ram;
 let bad = 0, total = 0;

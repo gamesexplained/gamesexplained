@@ -151,18 +151,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section>
-  <p class="fig">06 · Sound</p>
-  <h2 class="t">Sound: sixteen effects from one loop</h2>
-  <p class="lede">Every sound in the game comes from the same eight-byte recipe and the same routine. Press one to hear it.</p>
-  <div class="plate">
-    <div class="loc-pads" id="sd-pads"></div>
-    <p class="cap">Played from the edges of the speaker that the page works out from each sound's eight bytes at <code>$C7B0</code>, timed as the game's loop at <code>$C856</code> takes them. The Spectrum's speaker plays a square wave; low clicks below about 100 Hz are hard to hear on laptop and phone speakers.</p>
-  </div>
-  <p>A sound is a number of groups, a number of repeats, and three notes. Each note is an empty loop of its delay followed by one click of the speaker (<code>play_sound</code>). After each group every delay moves on by its own step, which turns three clicks into a rising or falling sweep. The game plays nothing during a turn the computer plays out of sight, and a sound started while the map is being drawn gets a step after each row, so the drawing and the sound share the time.</p>
-</section>
-
-<section>
-  <p class="fig">07 · Random numbers</p>
+  <p class="fig">06 · Random numbers</p>
   <h2 class="t">Random numbers from the refresh register</h2>
   <p class="lede">The game's dice depend on how many instructions the processor has run.</p>
   <p>random_below (<code>$A737</code>) takes the Z80's refresh register, R, which goes up by one with every instruction fetched, and ex-ors it with three bytes at each of two pointers that walk through memory a byte a call (<code>$606F</code>, <code>$6071</code>), and with a counter that every poll of the controls moves on (<code>$FFF8</code>). It draws again until the number is below the limit asked for.</p>
@@ -170,7 +159,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section>
-  <p class="fig">08 · The computer's turn</p>
+  <p class="fig">07 · The computer's turn</p>
   <h2 class="t">How the computer moves its creatures</h2>
   <p class="lede">The computer moves each of its creatures up to 50 times, choosing at each step from a fixed order of checks.</p>
   <p>computer_move_creature (<code>$974E</code>) loads a creature and asks, in order, whether it should drink a potion, eat, use a vial, pick something up, cast a spell, shoot, chase an enemy it can beat, run from one it cannot, or walk on along its route. Each test sets a reason it is done (<code>$D181</code>) when it ends the creature's move.</p>
@@ -179,7 +168,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section>
-  <p class="fig">09 · Saving to tape</p>
+  <p class="fig">08 · Saving to tape</p>
   <h2 class="t">Every file goes through the ROM's tape routines</h2>
   <p class="lede">Every file the game reads or writes goes through the ROM's own tape routines, with a twelve-character header of its own.</p>
   <p>A wizard is saved as its 70-byte record, named after the first word of its name and its level: MERLIN at level 2 becomes <code>MERLIN2</code> with the extension WIZ (<code>save_wizard_menu</code>). A saved game is the object table and creature records, then everything from the wizard records to the top of memory, with the extension SVG (<code>save_game</code>). A scenario is 12,285 bytes loaded at <code>$D003</code> with the extension GAM (<code>load_scenario</code>).</p>
@@ -745,7 +734,6 @@ function drawPads() {
     const e = LOCSound.edges(engine.ram.subarray(0xC7B0 + 8 * n, 0xC7B8 + 8 * n));
     h += '<button type="button" data-snd="' + n + '">sound ' + n + '<br><small>' + e.clicks.length + ' clicks, ' + (e.tstates / 3500).toFixed(0) + ' ms</small></button>';
   }
-  $('sd-pads').innerHTML = h;
   document.querySelectorAll('[data-snd]').forEach(b => b.addEventListener('click', () => play(+b.dataset.snd)));
 }
 

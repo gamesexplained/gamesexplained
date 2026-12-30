@@ -48,14 +48,6 @@ async function main(){
       await pick('start',4);assert.match(await text('outcome'),/falling/);
       await p.click('#result');assert.match(await text('outcome'),/wall/);
       await p.focus('#moment');await p.keyboard.press('Home');assert.equal(await picture('gap')===startPic,false);
-      await p.locator('#tune').scrollIntoViewIfNeeded();
-      await p.click('#tune button:first-child');
-      await p.waitForFunction(()=>/Note [2-9]/.test(document.getElementById('note').textContent));
-      await p.locator('#tune button').filter({hasText:'Stop'}).first().click();
-      const fx=p.locator('#effects .tedsnd-bar > button');
-      assert.equal(await fx.count(),12);
-      for(let i=0;i<11;i++)await fx.nth(i).click();
-      await fx.last().click();
       await p.locator('#lights').scrollIntoViewIfNeeded();
       assert.match(await text('take'),/= 10 points$/);
       const prizes=new Set();
@@ -65,6 +57,15 @@ async function main(){
         prizes.add(await picture('lights'));
       }
       assert.equal(prizes.size,4);
+      await open('sound');
+      await p.locator('#tune').scrollIntoViewIfNeeded();
+      await p.click('#tune button:first-child');
+      await p.waitForFunction(()=>/Note [2-9]/.test(document.getElementById('note').textContent));
+      await p.locator('#tune button').filter({hasText:'Stop'}).first().click();
+      const fx=p.locator('#effects .tedsnd-bar > button');
+      assert.equal(await fx.count(),12);
+      for(let i=0;i<11;i++)await fx.nth(i).click();
+      await fx.last().click();
       await open('discoveries');
       assert.equal(await text('value2'),'25 points');
       await p.focus('#length');await p.keyboard.press('ArrowRight');

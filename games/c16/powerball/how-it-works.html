@@ -64,7 +64,7 @@ blockquote{margin:16px 0;padding:2px 0 2px 18px;border-left:3px solid var(--line
 <header class="hero">
   <p class="eyebrow">{{year}} · {{publisher}}</p>
   <h1>{{title}}</h1>
-  <p class="sub">How Powerball bounces its ball, why the joystick only counts when the ball lands, how its sounds keep time with the volume, and how the map of nine levels fits in under three kilobytes.</p>
+  <p class="sub">How Powerball bounces its ball, why the joystick only counts when the ball lands, and how the map of nine levels fits in under three kilobytes.</p>
 </header>
 <main class="wrap">
 
@@ -96,36 +96,8 @@ blockquote{margin:16px 0;padding:2px 0 2px 18px;border-left:3px solid var(--line
   <p>So a player steers a bounce ahead: the direction held at a landing decides where the next bounce goes. Warren Pilkington, reviewing the game for the Mastertronic Collectors Archive in 2024, put it this way: "Working out the right bounces to progress past the obstacles in the way does take practice." The <a href="play.html">Play tab</a> runs the game's own rules, so you can try it.</p>
 </section>
 
-<section id="music">
-  <p class="fig">03 · The jingle</p>
-  <h2 class="t">Music: One jingle, for each new level and each chalice</h2>
-  <div class="plate">
-    <div id="pb-music"></div>
-    <p class="cap">The jingle as the game plays it: its own sound routine, <code>run_sound_effects</code>, run once a frame on a model of the C16's processor, through a model of TED, the chip that makes the C16's sound and picture.</p>
-  </div>
-  <p>Powerball's only music is a jingle of seven notes, close to D, E, G, E, D, E and C in the octave above middle C, each a little flat. It plays at the start of each level, while the ball waits at the left of the screen (<code>start_ball_for_level</code>), and again when the ball touches a chalice (<code>take_chalice</code>).</p>
-  <p>The jingle keeps time with the volume. Each note starts loud, and <code>jingle_frame</code> turns the volume down one step a frame. When the volume reaches 0, the next note starts. So a note's starting volume (<code>jingle_lengths</code>) is also its length: a note that starts at 15 lasts 16 frames, and one that starts at 9 lasts 10. The first, the third and the last notes are the long ones.</p>
-  <p>Strassen named his model in 2024: "I had played Donkey Kong (listen to the music when the game starts) and Mario Brothers [...] and wanted to write a game that had that style and game play."</p>
-  <p id="pb-music-off" class="cap" hidden>This part of the page has not loaded. Reload the page to try again.</p>
-</section>
-
-<section id="sound">
-  <p class="fig">04 · The sound effects</p>
-  <h2 class="t">Sound: A bounce during the jingle changes its rhythm</h2>
-  <div class="plate">
-    <div id="pb-sound"></div>
-    <p class="cap">Each sound from the game's own routines, as above. The last button plays the jingle with the ball bouncing every 21 frames, as it bounces when it takes a chalice. The bounce is a low note, about 110 Hz, which a laptop's or a phone's speaker plays quietly.</p>
-    <canvas class="pb-screen" id="jg-cv" width="640" height="150" role="img" aria-label="The jingle's notes on a line of frames, alone and with a bounce every 21 frames" style="margin-top:16px"></canvas>
-    <p class="cap">The jingle's seven notes frame by frame, alone and with a bounce every 21 frames, from the same two recordings. Each white tick on the lower line is a bounce.</p>
-  </div>
-  <p>TED has two voices and one volume for both. Every effect in Powerball works like the jingle: it sets the volume to 15 when it starts, turns it down one step a frame, and stops at 0. Voice 1 plays the bounce and the beep. Voice 2 plays the jingle and the noises.</p>
-  <p>When the ball takes a chalice, it is still bouncing. Then two routines turn the same volume down, two steps a frame in all, and the jingle's notes end sooner. Each new bounce also sets the volume back to 15, which makes the note playing at that moment longer. With a bounce every 21 frames, the jingle's last note starts at frame 60 rather than 72, and the notes between come at uneven times.</p>
-  <p>The noises warn about time and mark a lost ball. <code>tick_timer</code> plays a short noise at 90, 80 and each ten down to 10, and one at every unit below 10. <code>lose_ball</code> plays two noises one after the other.</p>
-  <p>The beeps belong to the end of a level: <code>level_bonus</code> plays four, then more while it counts the time left into the score. <code>resume_play</code> asks for a beep each time play starts, too, but the ball lands within a few frames, and its bounce takes voice 1 over. At the start of a level the ball lands before the beep begins, so that beep is never heard. After a lost ball it sounds for three frames, a click.</p>
-</section>
-
 <section id="box">
-  <p class="fig">05 · The ball's box</p>
+  <p class="fig">03 · The ball's box</p>
   <h2 class="t">The ball moves a pixel at a time inside a box of nine characters</h2>
   <p class="lede">The C16 has no sprites. Powerball draws its ball in characters, and keeps a box of three by three of them for it, so that the ball can move by single pixels inside the box.</p>
   <div class="plate">
@@ -143,7 +115,7 @@ blockquote{margin:16px 0;padding:2px 0 2px 18px;border-left:3px solid var(--line
 </section>
 
 <section id="map">
-  <p class="fig">06 · The map</p>
+  <p class="fig">04 · The map</p>
   <h2 class="t">Each level is 81 columns of four blocks</h2>
   <p class="lede">A level is 243 characters long and 12 high. The map holds it in 324 bytes: one byte for each block of three by three characters.</p>
   <div class="plate">
@@ -158,7 +130,7 @@ blockquote{margin:16px 0;padding:2px 0 2px 18px;border-left:3px solid var(--line
 </section>
 
 <section id="points">
-  <p class="fig">07 · Time and points</p>
+  <p class="fig">05 · Time and points</p>
   <h2 class="t">A fast level and a slow one score almost the same</h2>
   <p class="lede">The score grows by about ten points a second while the ball is in play, and by ten points for every unit of time left at the end of a level. The two are so close that speed hardly changes the score.</p>
   <div class="pb-wide"><table class="pb-table">
@@ -174,7 +146,7 @@ blockquote{margin:16px 0;padding:2px 0 2px 18px;border-left:3px solid var(--line
 </section>
 
 <section id="lost">
-  <p class="fig">08 · A lost ball</p>
+  <p class="fig">06 · A lost ball</p>
   <h2 class="t">A new ball lands on the first floor of bricks it finds</h2>
   <p class="lede">After a lost ball, the next one does not start where the last one was. The game looks along the screen for a safe place to put it.</p>
   <p>A ball is lost when it touches something deadly, falls off the bottom of the screen, or runs out of time. <code>lose_ball</code> shows the ball breaking up, plays two noises and waits about two seconds. Then <code>find_landing_place</code> looks along the screen's lowest row of play, from the seventh column, for three empty cells side by side with bricks under all three. The ball comes down above the first place it finds, with the timer back at 100.</p>
@@ -186,7 +158,6 @@ blockquote{margin:16px 0;padding:2px 0 2px 18px;border-left:3px solid var(--line
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c16.js"></script>
 <script src="../../lib/cpu6502.js"></script>
-<script src="../../lib/ted-sound.js"></script>
 <script src="reference/power.js"></script>
 <script>
 (function () {
@@ -270,55 +241,6 @@ C16.load('listing.json').then(L => {
   if ('IntersectionObserver' in window) new IntersectionObserver(es => { bnSeen = es[0].isIntersecting; }).observe($('bn-cv'));
   $('bn-bar').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (b) startBounce(b.dataset.m); });
   startBounce('none');
-
-  // --- 03 and 04: the jingle and the effects, from run_sound_effects on the kit's 6502 ----------
-  if (typeof TEDSound !== 'undefined') {
-    TEDSound.mount($('pb-music'), { tunes: [{ name: 'Jingle', log: Power.sound(L, 2, 1) }] });
-    const withBounces = [{ voice: 2, n: 1, at: 0 }];
-    for (let k = 0; k < 6; k++) withBounces.push({ voice: 1, n: 1, at: 21 * k });
-    TEDSound.mount($('pb-sound'), { bounce: false, message: 'Choose an effect to start.', tunes: [
-      { name: 'Bounce', log: Power.sound(L, 1, 1) },
-      { name: 'Beep, at a level\'s end', log: Power.sound(L, 1, 2, { set: { 0x22: 0xC4 } }) },
-      { name: 'Timer, at 90 to 10', log: Power.sound(L, 2, 2, { set: { 0x24: 0xBD } }) },
-      { name: 'Timer, below 10', log: Power.sound(L, 2, 2, { set: { 0x24: 0x02 } }) },
-      { name: 'Ball lost', log: Power.sound(L, 0, 0, { queue: [{ voice: 2, n: 2, set: { 0x24: 0x80 }, at: 0 }, { voice: 2, n: 2, set: { 0x24: 0x30 } }] }) },
-      { name: 'Jingle with bounces', log: Power.sound(L, 0, 0, { queue: withBounces }) }
-    ] });
-    // the jingle's notes on one line of frames, alone and with bounces: each note starts where
-    // jingle_frame writes voice 2's frequency ($FF0F), and the jingle ends where voice 2 goes off
-    const NOTE = { 0x42: 'D', 0x56: 'E', 0x71: 'G', 0x2A: 'C' };
-    const notes = log => {
-      const out = [];
-      let end = 0;
-      for (const [t, a, v] of log.writes) {
-        const f = Math.floor(t / Power.FRAME);
-        if ((a & 0x1F) === 0x0F) out.push({ f, v });
-        if ((a & 0x1F) === 0x11 && out.length && !(v & 0x60)) end = end || f;
-      }
-      out.forEach((n, i) => { n.to = i + 1 < out.length ? out[i + 1].f : (end || n.f + 16); });
-      return out;
-    };
-    const lanes = [['Alone', notes(Power.sound(L, 2, 1)), []],
-      ['With bounces', notes(Power.sound(L, 0, 0, { queue: withBounces })), withBounces.filter(q => q.voice === 1).map(q => q.at)]];
-    const jg = $('jg-cv'), j = jg.getContext('2d'), X = f => 110 + 5 * f;
-    j.fillStyle = '#111'; j.fillRect(0, 0, 640, 150);
-    j.font = '12px monospace'; j.textBaseline = 'middle';
-    lanes.forEach(([name, ns, bounces], i) => {
-      const y = 22 + 56 * i;
-      j.fillStyle = '#ccc'; j.fillText(name, 6, y + 14);
-      ns.forEach((n, k) => {
-        j.fillStyle = k % 2 ? '#ffd23f' : '#ff9f40';
-        j.fillRect(X(n.f), y, 5 * (n.to - n.f) - 2, 28);
-        j.fillStyle = '#111'; j.fillText(NOTE[n.v] || '?', X(n.f) + 4, y + 14);
-      });
-      j.fillStyle = '#fff';
-      for (const b of bounces) j.fillRect(X(b), y + 32, 2, 8);
-    });
-    j.fillStyle = '#888';
-    j.fillRect(X(0), 126, X(100) - X(0), 1);
-    for (let f = 0; f <= 80; f += 20) { j.fillRect(X(f), 126, 1, 5); j.fillText(String(f), X(f) - 3 * String(f).length, 140); }
-    j.fillText('frames', X(80) + 30, 140);
-  } else $('pb-music-off').hidden = false;
 
   // --- 05: the ball in its box, and the cells bounce_ball looks at ------------------------------
   function drawBox() {

@@ -123,3 +123,9 @@ two paragraphs on the erase lists, the planet and the stars, which the
 Graphics tab's third section repeats in more detail, are now one
 sentence and a link there; that section now names `draw_planet` and
 `store_stars1`.
+
+## 30 December 2026: the Sound tab
+
+The sound section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.

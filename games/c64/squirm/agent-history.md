@@ -133,3 +133,9 @@ table in `facts.md` left out; $56-$59, $5C, $5D, $80 and $BA-$FF are in
 none of them, and no use for them was found. How it works' paragraph on
 the character animation moved to the new tab, leaving one sentence and
 a link.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `index.html` to a `sound.html` of
+their own, with the text and the players unchanged. Links to the old
+addresses are redirected in `game.json`.

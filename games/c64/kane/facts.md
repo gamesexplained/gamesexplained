@@ -266,12 +266,15 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### how-it-works.html
 
-- The page runs the game's own music player, `music_step` at `$9492`, on the kit's 6502 with its code and tables from the listing, once a frame, as the game's raster interrupt calls it.
 - The page runs each effect's own routine from the listing on the kit's 6502 once a frame, as `play_effects` (`$91E7`) and `play_music` (`$9475`) call them, after setting the bytes the game sets when the effect starts.
 - The page runs the game's own sample player on the kit's 6502, with a model of the timer it waits on, and turns each bit into a level: voice 1 held high, or low, scaled by the volume.
 - Drawn by the site's C64 library from one whole frame recorded in the emulator: the memory as the frame began and every write to the video chip, with the line and cycle it happened on.
 - Every one of its 104,448 pixels matches the emulator's own picture of the same frame.
 - Drawn with the page's port of the game's three unpacking routines, from the packed bytes in the listing, at the pace the game's own routine runs on the kit's 6502.
+
+### sound.html
+
+- The page runs the game's own music player, `music_step` at `$9492`, on the kit's 6502 with its code and tables from the listing, once a frame, as the game's raster interrupt calls it.
 
 ### index.html
 

@@ -253,18 +253,21 @@
   // The blocks around the row are laid out only once on screen, each a little shorter or taller than
   // its estimate, and each that comes into view above it moves it. A browser without scroll anchoring
   // (Safari) lets those moves add up to a page or more. So the row is centred again whenever it moves,
-  // until it has stood still for a second, or the reader scrolls, or four seconds have passed.
+  // until it has stood still for a second, or the reader scrolls, or four seconds have passed. A slow
+  // computer can take a second over one frame, so both times also need a number of frames to have passed.
   let pin=0;
   const PIN_INPUT=['wheel','touchstart','keydown','mousedown'];
   function settle(el){
     const n=++pin, start=performance.now();
     const stop=()=>{ if(n===pin) pin++; }, off=()=>PIN_INPUT.forEach(t=>removeEventListener(t,stop,true));
     PIN_INPUT.forEach(t=>addEventListener(t,stop,true));
-    let y=el.getBoundingClientRect().top, moved=start;
+    let y=el.getBoundingClientRect().top, moved=start, still=0, frames=0;
     (function step(){ requestAnimationFrame(()=>{
       const now=performance.now();
-      if(n!==pin||hl!==el||now-moved>1000||now-start>4000){ off(); return; }
-      if(Math.abs(el.getBoundingClientRect().top-y)>2){ el.scrollIntoView({block:'center'}); y=el.getBoundingClientRect().top; moved=now; }
+      if(n!==pin||hl!==el){ off(); return; }
+      frames++; still++;
+      if(Math.abs(el.getBoundingClientRect().top-y)>2){ el.scrollIntoView({block:'center'}); y=el.getBoundingClientRect().top; moved=now; still=0; }
+      if((still>=10&&now-moved>1000)||(frames>=60&&now-start>4000)){ off(); return; }
       step();
     }); })();
   }

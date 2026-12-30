@@ -67,12 +67,12 @@ rendering every glyph and reading it (`work/font-*.png`, `work/decode2.py`):
 | `$DE` | `?` |
 | `$8A`-`$8F`, `$B0`-`$FF` (rest) | bar-graph segments, arrows, creature icons — the panel and scanner are drawn with these |
 
-**Title screen creature table** (decoded from the title matrix, rows
+**Title screen table** (decoded from the title matrix, rows
 14-24, and read off the screen, `work/title-table-zoom.png`): the names
 use the normal alphabet; each value row is `[icon 1-2 codes][blank][3 digit
 codes]`:
 
-| Creature | Points shown on the title screen |
+| Entry | Points shown on the title screen |
 |---|---|
 | MAN | `?` (variable) |
 | NEMESITE | 250 |
@@ -88,6 +88,76 @@ The manual and C64-Wiki's points list say Planter 250 and Nemesite 150 —
 the title screen shows them swapped. The observed live Planter and Nemesite
 awards in this image agree with the title screen, not the manual; see
 **Score awards** below.
+
+MAN is the rescue entry, not an enemy. The nine rows are title-table
+entries, not nine established in-play species mappings.
+
+**Recorded artwork and title construction (30 December 2026):**
+
+- **Hero:** at raster line 40, hardware sprite 4 points to `$5240` and is
+  24×21 multicolour at X=170, Y=168. Raw two-bit values map 0 to
+  transparent, 1 to colour 14 (unused here), 2 to grey 15 and 3 to blue 6.
+  All **128/128 nontransparent pixels** match the VICE crop at `x=178,
+  y=153` in `work/graphics-band-line40.png`; transparent pixels are not
+  compared with either terrain or the isolated black canvas. The published
+  crops are `reference/hero-world-vic.png` and `reference/hero-world.png`.
+- **Reserve-life panel, not rescue scientists:** `$BC40`, `$BC80` and
+  `$BCC0` hold three, two and one little-man figures, selected through
+  `$389F` and the pointer table at `$3897`. The displayed `$BC80` shape is
+  high-resolution and X-expanded. Rows 1-20 match **184/184 nontransparent
+  purple pixels** at `x=40, y=206` in `reference/panel-band.png`; row 0
+  belongs to an earlier raster state and remains unaltered. The listing
+  omits `$BC80-$BC89`: its other 53 bytes match, while all 63 bytes come
+  from the recorded play frame. Missing bytes are not zeroes.
+- **Pickup, not a shot:** `work/graphics-pickup-stopped/result.json` pauses
+  before loading and asserts PC=`$1D88`. Input 0, FIRE and UP|FIRE take the
+  same `$1D88-$1DAF` branch: `$B8F2` and `$B8EC` change 0→1, the
+  `$F980`/`$FA00` object entries clear, and execution reaches `$1DCD`.
+  The pickup is fire-independent. At pickup, zero-page `$58/$59`=`$EF5B`,
+  RAM[`$EF5B`]=`$6C`, `$1D6E` reads that cell through the walk pointer,
+  and decode-table entry `$A72C`=`$0A`.
+- **Delivery boundary:** on the verified UP|FIRE path only, OUT/IN changes
+  from [5,1] at `$9F0A` to [4,1] at `$9F0D`, with `$B8F2`=0 at both
+  endpoints. Delivery is not claimed to be fire-independent; other delivery
+  paths remain untested. A fresh 16-frame recording with every input
+  released keeps `$B8EC`=1, `$B8F2`=1 and OUT/IN=[5,0] throughout, and does
+  not test delivery. Immediate delivery screenshots have stale panel digits
+  and are not visual counter proof; the memory trace is the evidence.
+- **Pickup-cell family:** `$6B-$71` decode to `$0A` or `$4A`, all with low
+  nibble `$0A`. Only `$6C` is traced to this pickup; the other consumers
+  and general playback order are unknown. `reference/rescue-tile-*.png`
+  uses exact charset bytes and representative colours.
+  `reference/rescue-pickup-sheet.png` holds 16 consecutive no-input frames
+  in capture order, not a claimed animation cycle.
+- **Title icons:** eighteen writes fill nine two-cell fields in three bands:
+  twelve icon cells plus six blank second cells. Six entries have one icon;
+  SPORE, BLUNDER STORM and NMEYE have two each. All 12 icon cells are exact
+  crops of `reference/title.png` and match the runtime charset up to colour
+  renaming. Android world glyph `$5D` is an exact shape match (0/64
+  expanded pixels). Planter `$2C` and Nemesite `$96` are approximate shape
+  matches (8/64 each), with the observed award paths recorded separately
+  under **Score awards**. Pixel similarity alone does not identify species.
+- **Terrain specimens:** each of `reference/terrain-row-16.png` through
+  `terrain-row-19.png` contains 40 real tiles, codes `$C8-$EF`, from 320
+  exact frame-play RAM bytes; snapshot and frame bytes agree. Canonical
+  origins are sky `X=38+8*col, Y=35+8*row` and terrain
+  `X=39+8*col, Y=163+8*(row-16)`. Colours are representative. The isolated
+  sheets are not a cycle-level full-screen reconstruction.
+- **Unidentified world creature:** `reference/world-creature-frame.png`
+  comes from `graphics-series/frame-00`, not `play-round1.vsf`. Cells
+  `$4486`=`$43`, `$4487`=`$44`, `$44AE`=`$46` and `$44AF`=`$45` canonical-
+  match their charset patterns. Its species and animation consumer remain
+  unknown.
+- **Title build-up:** `work/title-build/frames.jsonl` contains 600 records,
+  frames 0-599, with screenshots every two frames. The page plays 86
+  samples, every fourth frame from 80 through 420, at 80 ms per sample.
+  Frames 80, 84, 88, 92 and 96 are completely black: 0 nonblack pixels and
+  one colour in each, hence 400 ms of recorded black samples. Frame 100 is
+  the first visible artwork, a thin logo line with 720 nonblack pixels and
+  bounding box `(34,42,348,45)`. Frame 420 has the complete nine-row table
+  and all printed values. The recording starts from the verified hand-over
+  snapshot; startup before frame 80 and later colour/icon animation are
+  omitted, and it is not the power-on disk load.
 
 ## Mechanics
 
@@ -106,15 +176,18 @@ awards in this image agree with the title screen, not the manual; see
   - Android: world glyph `$5D` matches title Android glyph `$B8` exactly
     (0/64 pixels different, trying every colour permutation and a horizontal
     flip) and award code 5 took the score from 220 to 270 (run 2, event 9).
-  - Planter: world glyph `$2C` is 4/64 pixels from title Planter `$C7`;
-    the next-nearest creature glyph is 14/64 away. Award code 6 took the
-    score from 0 to 150 (run 3, event 1).
-  - Nemesite: world glyph `$96` is 4/64 pixels from title Nemesite `$BC`;
-    the next-nearest creature glyph is 14/64 away. Codes 9 then 6 took the
-    score from 160 to 260 to 410, exactly 100+150=250 (run 3, events 3-4).
-    The glyph comparisons are in `work/match_title_glyphs.py` and
-    `work/title-glyph-matches.txt`. These are observed events, not an
-    identification of every animation frame in the shared type-`$06` path.
+  - Planter: world glyph `$2C` is 8/64 expanded pixels from title Planter
+    `$C7`; the next-nearest creature, Nemesite, is 28/64 away. Award code 6
+    took the score from 0 to 150 (run 3, event 1).
+  - Nemesite: world glyph `$96` is 8/64 expanded pixels from title Nemesite
+    `$BC`; Planter `$C7` and SPORE’s second cell `$C3` tie for next-nearest
+    at 28/64. Codes 9 then 6 took the score from 160 to 260 to 410, exactly
+    100+150=250 (run 3, events 3-4). The comparisons are in
+    `work/match_all_world_glyphs.py` and `work/all-world-glyph-matches.json`.
+    They count 64 expanded pixels, not 32 two-bit cells, and try 24 colour
+    permutations plus a horizontal flip. These are observed events, not an
+    identification of every animation frame in the shared type-`$06` path;
+    pixel similarity alone does not identify a species.
 - **Loss of life adds 10; it does not subtract 10.** State 3 at `$0B33`
   calls award code 8 at `$0B3D`. In runs 2 and 3, three calls added 10 each
   while `$B8B4` stepped 2→1→0, and the following init reset it to 2; for
@@ -249,8 +322,9 @@ open.
   `work/score-events-run1.jsonl` through `score-events-run3.jsonl`; runs 2
   and 3 added tile, column state and life counter. The observed Android,
   Planter, Nemesite and life-loss results, with exact score transitions,
-  are under **Score awards** above; `work/match_title_glyphs.py` compares
-  the tile pixels with the title icons.
+  are under **Score awards** above; `work/match_all_world_glyphs.py` and
+  `work/all-world-glyph-matches.json` record the expanded-pixel comparisons
+  with the title icons.
 
 ## Video memory map (verified from frame captures and snapshot comparisons, 28 Dec 2026)
 

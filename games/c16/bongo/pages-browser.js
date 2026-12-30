@@ -52,7 +52,7 @@ async function check(browser,base,width) {
   assert.match(await value('#pair'),/1D61/);
   await at('.pick button').first().click();
   assert.match(await value('#pair'),/1E5B/);
-  await open('how-it-works','#song button');
+  await open('how-it-works','#gemButtons button');
   const sites=new Set();
   for(let i=0;i<5;i++) {
     await at('#gemButtons button').nth(i).click();
@@ -63,18 +63,6 @@ async function check(browser,base,width) {
   assert.match(await value('#reward'),/1,500/);
   await range('#time',120);
   assert.match(await value('#paid'),/136 steps of 50 give 6,800/);
-  console.log('Testing playback at '+width+'px');
-  for (const box of ['song','cues']) {
-    const buttons=at('#'+box+' .tedsnd-bar > button');
-    for(let i=0;i<(await buttons.count())-1;i++) {
-      await buttons.nth(i).click();
-      await buttons.last().click();
-    }
-  }
-  assert.deepEqual(await p.evaluate(()=>window.peaks),Array(11).fill(true));
-  await at('#song [data-view=roll]').click();
-  await at('#song .tedsnd-roll').waitFor({state:'visible'});
-  await at('#song [data-view=ball]').click();
   const overlay=await picture('#frame');
   // Even the row that retains all four floor characters is in the grid.
   const coverage=await at('#frame').evaluate(el=>{
@@ -105,6 +93,20 @@ async function check(browser,base,width) {
   assert.notEqual(await picture('#chase'),left);
   await range('#hunter',30);
   assert.match(await value('#order'),/^Climb/);
+  await open('sound','#song button');
+  console.log('Testing playback at '+width+'px');
+  for (const box of ['song','cues']) {
+    const buttons=at('#'+box+' .tedsnd-bar > button');
+    for(let i=0;i<(await buttons.count())-1;i++) {
+      await buttons.nth(i).click();
+      await buttons.last().click();
+    }
+  }
+  assert.deepEqual(await p.evaluate(()=>window.peaks),Array(11).fill(true));
+  await at('#song [data-view=roll]').click();
+  await at('#song .tedsnd-roll').waitFor({state:'visible'});
+  await at('#song [data-view=ball]').click();
+
   await open('graphics','#cast canvas');
   const walker=await picture('#cast figure:first-child canvas');
   await p.waitForFunction(old=>document.querySelector('#cast canvas').toDataURL()!==old,walker);

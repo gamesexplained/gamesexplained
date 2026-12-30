@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the page's tune player (the ce2-music block in index.html) against the game's own code.
+// Hold the page's tune player (the ce2-music block in sound.html) against the game's own code.
 // The kit's 6502 runs play_tune ($1140) from the whole listing to its end, as lose_life calls it
 // at $7875, keeping every SID write with the cycle it was made on. The page's driver, given only
 // the bytes the page gives it, must make the same writes in the same order, each on the same
@@ -10,7 +10,7 @@
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js')), { CPU } = kit;
-const g = game(__dirname), page = process.argv[2] || 'index.html';
+const g = game(__dirname), page = process.argv[2] || 'sound.html';
 const { createDriver, CE2_MUSIC_RANGES } = g.run(page, 'ce2-music', 'createDriver', 'CE2_MUSIC_RANGES');
 const L = g.listing();
 let bad = 0;

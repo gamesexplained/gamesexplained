@@ -127,32 +127,12 @@ h3.tfp-h{font-size:19px;margin:28px 0 8px}
 <header class="hero">
   <p class="eyebrow">1985 · Hutchinson Computer Publishing (UK); Bantam Software (US)</p>
   <h1>The Fourth Protocol</h1>
-  <p class="sub">What the three episodes share, shown working from the game's own code: David Dunn's title tune, played by the title's own player; an operating system of the game's own, which draws every screen of episodes one and two and has 25 calls that would crash the machine; and the packing that fits their memos on the disk four bits at a time.</p>
+  <p class="sub">What the three episodes share, shown working from the game's own code: an operating system of the game's own, which draws every screen of episodes one and two and has 25 calls that would crash the machine; and the packing that fits their memos on the disk four bits at a time.</p>
 </header>
 <main class="wrap">
 
-<section data-part="title">
-  <p class="fig">01 · The title tune</p>
-  <h2 class="t">Music: David Dunn's title tune</h2>
-  <p class="lede">The tune plays while the title picture waits for SPACE. It lasts two and a half minutes, then starts again.</p>
-  <div class="plate"><div id="tfp-music"></div><p class="cap">The page runs the game's own player, <code>tune_play</code>, on a model of the Commodore's 6502 processor written in JavaScript, once a frame as the title's raster interrupt does. It reads the player and the tune from the title's listing, <code>$C388</code> to <code>$CF27</code>, and plays what the player writes to the sound chip through the site's model of the chip. A test beside the page runs the title's own interrupt on the same bytes for a whole pass of the tune and checks that every write matches. The filter's cutoff is one 6581's, and real chips differ. Voices 1 and 2 go down to 32 Hz, which laptop and phone speakers barely play.</p></div>
-  <p>The tune is a stream of bytes from <code>$C389</code>. A raster interrupt, a call the video chip makes each time it reaches a chosen line of the screen, runs <code>tune_play</code> once a frame from line 252 (<code>title_irq</code>). Every routine the tune can call sits in the 256 bytes from <code>$CD00</code>, and each command byte is the last two digits of its routine's address. The player writes the byte into a <code>JMP</code> instruction at <code>tune_dispatch</code> and jumps, so the commands need no table: command <code>$53</code> is the routine at <code>$CD53</code>.</p>
-  <div class="plate tfp-wide"><table class="tfp-tbl">
-    <tr><th>Command</th><th>What it does</th></tr>
-    <tr><td class="tfp-n"><code>$0E</code> <code>$17</code> <code>$20</code></td><td>Start a note on voice 1, 2 or 3, its frequency in the next two bytes</td></tr>
-    <tr><td class="tfp-n"><code>$29</code> <code>$38</code></td><td>Start notes on voices 1 and 2, or on all three</td></tr>
-    <tr><td class="tfp-n"><code>$53</code></td><td>End the step</td></tr>
-    <tr><td class="tfp-n"><code>$5B</code> <code>$8D</code> <code>$D4</code></td><td>Set the three voices' envelopes, pulse widths or waveforms</td></tr>
-    <tr><td class="tfp-n"><code>$CB</code></td><td>Set the length of a step, in frames</td></tr>
-    <tr><td class="tfp-n"><code>$E9</code></td><td>Set the filter and the volume</td></tr>
-    <tr><td class="tfp-n"><code>$82</code></td><td>Go back to the start of the stream</td></tr>
-    <tr><td class="tfp-n"><code>$4D</code> <code>$B4</code></td><td>Count and stop, which this tune never uses</td></tr>
-  </table></div>
-  <p>Every step lasts 17 frames, and each note's gate goes off three frames before the step ends, so the notes never quite join (<code>tune_step_length</code>). Within a step, <code>tune_effects</code> makes two voices warble: voice 2 flips between its note and the note plus <code>$30</code> every fifth frame, and voice 3 between its note and the note plus <code>$40</code> every sixth. The filter, its resonance at full, works on voice 2 or voice 3 by turns, and its mode and cutoff change as the tune goes on. The stream is 438 steps long, 7,446 frames. That is 2 minutes 29 seconds on a European machine, and then command <code>$82</code> sends the player back to the start.</p>
-</section>
-
 <section data-part="nato-documents">
-  <p class="fig">02 · One frame, rebuilt from memory</p>
+  <p class="fig">01 · One frame, rebuilt from memory</p>
   <h2 class="t">Cencom, drawn by an operating system of the game's own</h2>
   <p class="lede">Episodes one and two never print a character the Commodore's way. Everything on the screen is drawn into a high-resolution bitmap by a small operating system that the game keeps in the memory under the Commodore's own.</p>
   <div class="plate">
@@ -167,7 +147,7 @@ h3.tfp-h{font-size:19px;margin:28px 0 8px}
 </section>
 
 <section data-part="resident">
-  <p class="fig">03 · The operating system</p>
+  <p class="fig">02 · The operating system</p>
   <h2 class="t">25 of the operating system's 87 calls would crash the machine</h2>
   <p class="lede">A program asks the operating system for something by calling <code>os_call</code> with the number of what it wants in the accumulator, the processor's main register.</p>
   <div class="plate">
@@ -180,7 +160,7 @@ h3.tfp-h{font-size:19px;margin:28px 0 8px}
 </section>
 
 <section data-part="nato-documents">
-  <p class="fig">04 · Text</p>
+  <p class="fig">03 · Text</p>
   <h2 class="t">Every memo, packed four bits at a time</h2>
   <p class="lede">Episode one is mostly reading: 46 memos, 16 reports, the watchers' situation reports (sitreps), and the Blenheim files, which a telephone call with the code of the week releases. They fit on the disk because each word is stored as a number, often in just four bits, half a byte.</p>
   <div class="plate">
@@ -204,45 +184,6 @@ h3.tfp-h{font-size:19px;margin:28px 0 8px}
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c64.js"></script>
-<script src="../../lib/sid.js"></script>
-<script src="../../lib/cpu6502.js"></script>
-<script>
-/* tfp-music */
-// createDriver for C64Sid: David Dunn's title tune, played by the game's own player on the kit's
-// 6502 (C64Cpu, from ../../lib/cpu6502.js, which sid.js passes to createDriver), its code and the
-// tune taken from the title's listing over TFP_DRIVER_RANGES. The title's raster interrupt at line
-// 252 (title_irq, $413F) calls tune_play ($CCF5) once a frame, after start_tune has called
-// tune_init ($CE74). init() runs tune_init on the bytes as loaded and play() runs tune_play once;
-// stop() does what the title does when SPACE is pressed: its interrupts go off (stop_interrupts,
-// $4075), so tune_play is never called again, and the 25 registers are cleared from $D418 down to
-// $D400 ($4078). After that play() writes nothing and playing() is false. Until then, after 7,446
-// frames command $82 sends the player back to the start of the stream, as on the title, so the
-// tune runs on.
-const TFP_DRIVER_RANGES = [[0xC388, 0xCF27]];
-function createDriver(D, C64Cpu) {
-  const base = new Uint8Array(0x10000);
-  for (const [ad, bytes] of D.mem) base.set(bytes, ad);
-  const sid = new Uint8Array(25);
-  let m, cpu, writes = [], on = false;
-  const io = {                                                  // the chips at $D000-$DFFF
-    read(ad) { throw new Error('read $' + ad.toString(16)); },
-    write(ad, val) {
-      if (ad >= 0xD400 && ad <= 0xD418) { sid[ad - 0xD400] = val; writes.push(ad - 0xD400, val); return; }
-      throw new Error('write $' + ad.toString(16));
-    },
-  };
-  const run = (ad) => cpu.call(ad, {}, { maxSteps: 100000 });
-  return {
-    sid,
-    get writes() { return writes; },
-    init() { m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x35, io }); sid.fill(0); writes = []; on = true; run(0xCE74); },
-    stop() { on = false; writes = []; for (let r = 24; r >= 0; r--) { sid[r] = 0; writes.push(r, 0); } },
-    play() { writes = []; if (on) run(0xCCF5); },
-    playing() { return on; },
-  };
-}
-// end of tfp-music
-</script>
 <script>
 /* tfp-text */
 // Episode one's packed text, read as next_word ($642F) reads it and printed as print_text ($63AC)
@@ -329,12 +270,6 @@ function button(bar, label, on, pressed) {
 function comment(L, a) {
   const r = L.listing.records.find((x) => x.a === a);
   return r && r.c ? r.c : '';
-}
-
-// ---- the title tune
-function musicWidget(L) {
-  const mem = TFP_DRIVER_RANGES.map(([a, b]) => [a, L.ram.slice(a, b + 1)]);
-  C64Sid.mount($('tfp-music'), { driver: createDriver, data: { mem }, tunes: ['Title tune'], filter: '6581' });
 }
 
 // ---- Cencom
@@ -467,10 +402,6 @@ function memoWidget(L, R) {
   const need = (id, what) => { lacks($(id), what); };
   if (typeof C64 === 'undefined') { ['tfp-music', 'tfp-cen-out', 'tfp-os-out', 'tfp-memo-out'].forEach((i) => need(i, 'the site’s c64.js')); return; }
   try { cencomWidget(); } catch (e) { $('tfp-cen-out').textContent = 'The frame did not draw: ' + e.message; }
-  C64.load('parts/title/listing.json').then((L) => {
-    if (typeof C64Sid === 'undefined' || typeof C64Cpu === 'undefined') { need('tfp-music', 'the site’s sid.js and cpu6502.js'); return; }
-    musicWidget(L);
-  }).catch((e) => { $('tfp-music').textContent = 'The title’s listing did not load: ' + e.message; });
   C64.load('parts/resident/listing.json').then((R) => {
     osWidget(R);
     return C64.load('parts/nato-documents/listing.json').then((L) => memoWidget(L, R));

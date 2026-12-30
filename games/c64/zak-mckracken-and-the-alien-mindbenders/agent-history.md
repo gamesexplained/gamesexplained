@@ -211,3 +211,8 @@ paired a costume with a palette only when one script set both, and the
 dolphin's palette is set in script 50, before the sea's room puts the
 costume on. Eleven costumes took the colour of the actor that wears them.
 
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

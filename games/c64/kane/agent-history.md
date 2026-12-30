@@ -101,3 +101,9 @@ edited, following the site's standard for them.
 - Nothing shows stage shapes `$3C`-`$3E`, `$55`-`$57` (three small
   arrows) or `$5C`-`$7F` (empty but for stray bytes), nor ride shapes
   `$CF`-`$DF`: no pointer write or table in the code names them.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

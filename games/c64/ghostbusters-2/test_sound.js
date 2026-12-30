@@ -3,8 +3,8 @@ const assert = require('assert');
 const {CPU} = require('../../../kit/cpu/cpu6502.js');
 const {game} = require('../../../kit/scripts/port_check.js');
 const g = game(__dirname);
-const {createGhostSound} = g.run('index.html', 'airshaft-sound-driver', 'createGhostSound');
-const html = g.read('index.html');
+const {createGhostSound} = g.run('sound.html', 'airshaft-sound-driver', 'createGhostSound');
+const html = g.read('sound.html');
 const dataMatch = html.match(/<script id="sound-data" type="application\/json">([^<]+)<\/script>/);
 assert(dataMatch, 'the player must include its sound data');
 const mem = JSON.parse(dataMatch[1]);
@@ -91,7 +91,7 @@ console.log('OK - Broadway: 500 driver updates match the captured scene, first 3
 // list must give the effects asked for, with the voice of each one's first request (the airshaft's
 // first, then Broadway's, then the museum's), and its table only addresses that make that request.
 {
-  const {SOUND_EFFECTS} = g.run('index.html', 'sound-effects-list', 'SOUND_EFFECTS');
+  const {SOUND_EFFECTS} = g.run('sound.html', 'sound-effects-list', 'SOUND_EFFECTS');
   const WRAP = {
     airshaft: {0x8CFF: 1, 0x8D04: 2, 0x8D09: 3, reg: 0xA2},
     broadway: {0x83FB: 1, 0x8400: 2, 0x8405: 3, reg: 0xA2},

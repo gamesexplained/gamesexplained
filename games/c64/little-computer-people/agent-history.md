@@ -167,3 +167,9 @@ poses, the 25 props and the head frames `$18`-`$1E` other than the two
 mouths. `test_graphics.js` runs the page's block for 60,000 passes of
 the house and 3,000 of each activity and finds the images unpacked are
 exactly the page's list of the other 83.
+
+## 30 December 2026: the Sound tab
+
+The music section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.

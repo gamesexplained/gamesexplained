@@ -1,6 +1,6 @@
 'use strict';
 // Turrican's pages in Chromium: every widget from its first state, and what it must show.
-// Overview: the level pictures. How it works: the tune and effect players play, the frame's panel
+// Overview: the level pictures. How it works: the frame's panel
 // switch, the map's sliders and grid, and the damage table. Levels: every map draws, each differently, with
 // 2-1's extra row, the objects and hidden blocks, and the buttons and links that find the places
 // the notes name.
@@ -49,13 +49,7 @@ const { start, watchErrors } = require(path.join(ROOT, 'kit/scripts/play_browser
 
     // How it works
     await page.goto(url('how-it-works.html'));
-    await page.waitForFunction(() => document.querySelectorAll('#tu-music [data-tune]').length > 0, null, { timeout: 15000 });
-    const tunes = page.locator('#tu-music [data-tune]');
-    assert.equal(await tunes.count(), 6, 'six tunes');
-    for (let i = 0; i < 6; i++) await plays('#tu-music', tunes.nth(i), await tunes.nth(i).textContent());
-    const effects = page.locator('#tu-effects [data-tune]');
-    assert.equal(await effects.count(), 31, '31 effects');
-    await plays('#tu-effects', effects.nth(0), await effects.nth(0).textContent());
+    await page.waitForFunction(() => document.querySelectorAll('#tu-damage tbody tr').length >= 5, null, { timeout: 15000 });
     assert(await page.locator('#tu-damage tbody tr').count() >= 5, 'the damage table is filled from the listing');
     assert(await drawn('#tu-frame') > 20000, 'the frame of level 1-1 is drawn');
     const frame = await hash('#tu-frame');
@@ -74,7 +68,18 @@ const { start, watchErrors } = require(path.join(ROOT, 'kit/scripts/play_browser
     assert.equal(await hash('#tu-map'), plain, 'and takes them away');
     const widest = await page.locator('#tu-damage .tu-dmg').evaluateAll(b => Math.max(...b.map(x => x.offsetWidth)));
     assert(widest <= 110, 'the damage bars stay within 110 pixels: ' + widest);
-    console.log('OK - How it works: 6 tunes and an effect play; the frame, the map and its grid, and the damage table');
+    console.log('OK - How it works: the frame, the map and its grid, and the damage table');
+
+    // Sound
+    await page.goto(url('sound.html'));
+    await page.waitForFunction(() => document.querySelectorAll('#tu-music [data-tune]').length > 0, null, { timeout: 15000 });
+    const tunes = page.locator('#tu-music [data-tune]');
+    assert.equal(await tunes.count(), 6, 'six tunes');
+    for (let i = 0; i < 6; i++) await plays('#tu-music', tunes.nth(i), await tunes.nth(i).textContent());
+    const effects = page.locator('#tu-effects [data-tune]');
+    assert.equal(await effects.count(), 31, '31 effects');
+    await plays('#tu-effects', effects.nth(0), await effects.nth(0).textContent());
+    console.log('OK - Sound: 6 tunes and an effect play');
 
     // Overview
     await page.goto(url('index.html'));
@@ -205,7 +210,7 @@ const { start, watchErrors } = require(path.join(ROOT, 'kit/scripts/play_browser
     const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
     const p2 = await phone.newPage();
     p2.on('pageerror', e => errors.push(String(e)));
-    for (const f of ['index.html', 'how-it-works.html', 'levels.html', 'graphics.html', 'discoveries.html']) {
+    for (const f of ['index.html', 'how-it-works.html', 'sound.html', 'levels.html', 'graphics.html', 'discoveries.html']) {
       await p2.goto(url(f)); await p2.waitForTimeout(800);
       const w = await p2.evaluate(() => document.documentElement.scrollWidth);
       assert(w <= 391, f + ' is ' + w + ' pixels wide at 390');

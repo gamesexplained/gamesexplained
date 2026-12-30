@@ -91,3 +91,9 @@ A run of the long game first took three and a half minutes:
 `runPasses(1)` waits up to 100,000 frames for a pass, and when the lizard
 died or reached the cave there were no more passes. The test now asks for
 a pass within 40 frames and stops when none comes.
+
+## 30 December 2026: the Sound tab
+
+The sound section moved from `index.html` to a `sound.html` of its own,
+with the text and the players unchanged. Links to the old addresses are
+redirected in `game.json`.

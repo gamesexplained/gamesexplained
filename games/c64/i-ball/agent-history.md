@@ -68,3 +68,9 @@ steady 10 pixels a frame (the page had not given `death_delay` the 2
 that `materialise_wait` leaves). Glow Ball's colour step on the title
 was found while drawing the friends, from the reference screenshot's
 colour.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `index.html` to a `sound.html` of
+their own, with the text and the players unchanged. Links to the old
+addresses are redirected in `game.json`.

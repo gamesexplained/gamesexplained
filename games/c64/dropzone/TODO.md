@@ -46,7 +46,7 @@ Current tier and what is missing for the next one. Coverage gaps from
   in 3/3 comment calls. Final coverage remained 43,466/43,466 with bare 0.
   This is an estimate; the checker may have missed errors.
 - **Tier remains `bronze`.** The exact session model,
-  `Mistral 5 Flash (Preview)[max]`, is not listed as proven by
+  `Mistral 5 Flash (Preview)`, is not listed as proven by
   `kit/scripts/models.py`. Silver requires the maintainer check in
   `kit/CHECKING.md` (or the applicable known-contributor audit path), even
   though this run is building the full minisite rather than cutting it down
@@ -61,6 +61,25 @@ Current tier and what is missing for the next one. Coverage gaps from
   waves are identical. The bounded sound-data explanation stays on How it
   works; no `sound.html` is published for this `bronze` record, and the game
   is not claimed to be silent.
+- On 30 December 2026, the Graphics quality pass and its independent
+  reader review were settled. `test_mechanics.js` passed 35,861 assertions.
+  Chromium passed ten browser groups, including exact title-opening pixel
+  counts, static/no-JavaScript evidence, failure fallbacks, and all 11
+  Graphics sections at 390 px after scrolling with evidence collapsed and
+  expanded. The reader's model was `unknown`; it performed a static/content
+  review but could not operate Chromium, so the interactive checks are the
+  lead's, not an independent browser pass. Its 11 findings are settled in
+  `work/reports/reader-review-graphics-settlement.md`. The recorded pickup
+  is fire-independent; only UP|FIRE has verified delivery, and the other
+  delivery paths remain open below. Tier remains `bronze`.
+- Final checks for the Graphics pass on 30 December 2026: `check_binaries.py`
+  and `check_docs.py` passed; `check_listing.py` matched all 871 listings;
+  `test_kit.py --changed` reported **63 passed, 1 skipped, 0 failed** across
+  64 affected tests, with 1,305 left to CI. The skip was Spectrum media
+  because SkoolKit is not installed locally. `build.py` built 201 games, and
+  the address audit reported zero Dropzone warnings. New maintainer asks are
+  [kit#1454](https://github.com/gamesexplained/gamesexplained/issues/1454)
+  and [kit#1455](https://github.com/gamesexplained/gamesexplained/issues/1455).
 - On 29 December 2026, `test_mechanics.js` passed 35,641 assertions and
   `site-browser.js` passed seven groups—Overview, How it works, Discoveries,
   Graphics, About, load failure and phone—with no console errors in the normal
@@ -120,6 +139,11 @@ Current tier and what is missing for the next one. Coverage gaps from
 - The 156-byte second-stage copy is `$A6A3-$A73E` → `$0334-$03CF` (not
   `$A6A2` → `$0333`). VICE verified every copied byte; which state executes
   the destination remains open.
+- Which input paths other than the verified UP|FIRE path deliver a picked-up
+  man? Pickup succeeded with no input, FIRE and UP|FIRE. Delivery was checked
+  only on UP|FIRE, with `$B8F2`=0 at both `$9F0A` and `$9F0D`; the 16
+  released-input frames do not test delivery. No negative claim is made about
+  the untested paths.
 - Which events use the remaining score-table codes, including the
   zero-award type-`$0A` path and the 100–500 men awards? The observed
   Android 50, Planter 150, Nemesite 250 and life-loss +10 mappings are in

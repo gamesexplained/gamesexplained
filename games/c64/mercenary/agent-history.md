@@ -367,3 +367,9 @@ and cause of death; whether any of the cut features left code in the
 Commodore 64 game. Andy Krouwel's Edge article was read only through a
 summarising fetch, because its site answers scripts with a check page,
 so the page quotes it in short phrases.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

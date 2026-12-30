@@ -240,3 +240,8 @@ Crawly. The disk's place in the ending card is where the slide at `$78C9`
 leaves the real disk item, worked out from its y of 9 and the worm's y under
 2; it was not seen live.
 
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

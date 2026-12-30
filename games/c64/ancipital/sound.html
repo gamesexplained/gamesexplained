@@ -1,0 +1,205 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+a{color:var(--link)}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;white-space:nowrap}
+.an-note{font-family:var(--fm);font-size:13px;color:var(--coral);margin:8px 0 0}
+kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 6px;white-space:nowrap}
+#an-drums .sid-bar button[data-tune]{min-width:2.4em;padding:3px 5px;font-size:12.5px}
+@media (max-width:760px){:root{--gx:20px;--h1:34px;--pp:16px}}
+</style>
+
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">The Ancipital's music is a drum machine, and it finds its rhythms in the C64's own operating system. One voice is left over for the effects, from a shot's zap to the long fall of a lost life.</p>
+</header>
+<main class="wrap">
+
+<section id="music">
+  <p class="fig">01 · Music:</p>
+  <h2 class="t">Music: a new drum rhythm in every room, read from the ROM</h2>
+  <p class="lede">The only music is a drum machine, and it plays a different rhythm in each of the hundred rooms. The game stores none of them. It makes each one from five bytes of the C64's own operating system, the KERNAL ROM, picked by the room's number.</p>
+  <div class="plate">
+    <div id="an-drums"></div>
+    <p class="cap">The game's own drum routines, <code>make_room_rhythm</code> and <code>play_drums</code>, running on the site's 6502, with the first 104 bytes of the KERNAL ROM from <code>$E000</code> that they read. The buttons are the rooms, in order. Both drums are bursts of noise.</p>
+  </div>
+  <p>When the player enters a room, <code>make_room_rhythm</code> reads the bytes at <code>$E000</code> plus the room's number, from the first routine of the KERNAL ROM. It makes four bars for the snare drum and four for the bass drum. A bar is one byte, and each of its eight bits is a beat: a 1 bit plays the drum. The snare's first bar is the first ROM byte as it is. Its second bar is the first two ROM bytes added together. Its third bar is the second bar with every bit flipped. Its fourth bar keeps only the beats of the third bar that are also 1 bits in the third ROM byte. The bass drum's bars are the fourth and fifth ROM bytes, each with every other bit set, so the bass plays on at least every second beat.</p>
+  <p>The interrupt calls <code>play_drums</code> every frame, and it moves on a beat every six frames, eight and a third beats a second, with eight beats to a bar. Voice 2 plays the snare, a burst of high noise, and voice 3 plays the bass drum, a burst of low noise. D turns the drums off and on. On the title screen, every key but F1 and F3 makes a new rhythm from its key code in the same way.</p>
+  <p>The bytes are machine code: the end of BASIC's routine for powers of e and the start of its routine for polynomials, which the BASIC interpreter keeps in the first bytes of the KERNAL ROM because they do not fit in the BASIC ROM. These 104 bytes are the same in all three revisions of the C64's KERNAL, so every C64 plays the same rhythms.</p>
+</section>
+
+<section id="sound">
+  <p class="fig">02 · Sound:</p>
+  <h2 class="t">Sound: the effects</h2>
+  <p class="lede">Voice 1 plays every sound effect. A shot zaps and a touch pings, and the longer sounds, a death, a portal and the game's two endings, are sweeps the main program plays in loops while the action waits.</p>
+  <div class="plate">
+    <div id="an-sid"></div>
+    <p class="cap"><b>Each effect as the game plays it.</b> Each button plays what the game's own routines write to the SID from the moment the sound starts, with the drums turned off as D turns them off. The routines are ported to JavaScript, and their writes play through the site's model of the SID, twelve times a frame.</p>
+  </div>
+  <p>A shot's zap and a touch's ping are short, and the interrupt plays them out: <code>start_zap</code> and <code>play_ping</code> set voice 1 going. Each frame <code>sound_effects</code> works out the zap's pitch from its step, the room's number and the player's place across the screen, so a shot sounds different in every room and from every place. The ping is high when a creature hurts the player and low when a wall loses a point of strength.</p>
+  <p>The long sounds run in the main program, which does nothing else until they end. <code>lose_life</code> sweeps voice 1's pitch down from the top sixteen times, each sweep quicker than the one before. <code>set_off_bomb</code> first plays a burst of noise by writing a random pitch to the chip every 28 cycles, about 35,000 times a second. <code>leave_room</code> sweeps upward fifteen times as it lowers the volume, and <code>play_arrival</code> plays a warbling tone as the player's sprite flashes through the colours.</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script src="reference/anc-port.js"></script>
+<script src="reference/anc-play.js"></script>
+<script src="reference/anc-sounds.js"></script>
+<script>
+/* anc-drums */
+// createDriver for C64Sid (../../lib/sid.js): the drums of a room, the game's own make_room_rhythm
+// and play_drums run on the kit's 6502 (C64Cpu), with the listing's bytes and the KERNAL excerpt
+// they read in D.mem. init(t) does what enter_room does for room D.rooms[t]; play() is the
+// interrupt's call of play_drums.
+function createDriver(D, C64Cpu) {
+  const ROOM = 0x17, DRUMS_OFF = 0x5FF7, SILENCE = 0x4848, MAKE = 0x4EDA, PLAY = 0x4E90;
+  const self = { sid: new Uint8Array(25), writes: [], times: [] };
+  let cpu = null, on = false, t0 = 0;
+  const io = {
+    read: () => 0,
+    write: (a, v) => {
+      if (a < 0xD400 || a > 0xD418) return;
+      self.sid[a - 0xD400] = v; self.writes.push(a - 0xD400, v); self.times.push(cpu.cycles - t0);
+    },
+  };
+  const begin = () => { self.writes = []; self.times = []; t0 = cpu.cycles; };
+  self.init = (t) => {
+    const m = D.mem.slice();
+    m[ROOM] = D.rooms[t]; m[DRUMS_OFF] = 0;
+    cpu = new C64Cpu.CPU(m, { port: 0x35, io });
+    begin();
+    cpu.call(SILENCE);                       // silence_sid, which sets the volume
+    cpu.call(MAKE, { c: 0 });                // as enter_room calls it, with the carry clear
+    on = true;
+  };
+  self.play = () => { begin(); cpu.call(PLAY, { c: 0 }); };
+  self.stop = () => { if (cpu) { begin(); cpu.call(SILENCE); } on = false; };
+  self.playing = () => on;
+  return self;
+}
+// end of anc-drums
+</script>
+<script>
+/* anc-page */
+'use strict';
+const $ = (id) => document.getElementById(id);
+let D = null;
+
+if (typeof C64 === 'undefined') {
+} else {
+  C64.load('listing.json').then((d) => { D = d; start(); }).catch((e) => { console.error(e);});
+}
+
+effects();
+
+const VIEWS = [];
+let last = 0;
+function loop(t) {
+  const n = last ? Math.min(3, Math.round((t - last) / 20)) : 1;
+  if (n > 0) last = t;
+  for (const v of VIEWS) if (v.visible && v.sc) { for (let i = 0; i < n; i++) v.tick(); v.draw(); }
+  requestAnimationFrame(loop);
+}
+
+// each demonstration runs the game to its scene first: one at a time, so the page paints between them
+function start() {
+  requestAnimationFrame(loop);
+  const work = [gravity, drums, turns, walls, won, tables];
+  const next = () => { const f = work.shift(); if (!f) return; f(); setTimeout(next); };
+  next();
+}
+
+// ---- 01 gravity
+function gravity() {
+}
+
+// ---- 01 the drums of every room, on the game's own code
+function drums() {
+  if (typeof C64Sid === 'undefined') return;
+  const mem = D.ram.slice();
+  AncipitalPort.KERNAL_E000.forEach((b, i) => { mem[0xE000 + i] = b; });
+  const rooms = Array.from({ length: 100 }, (_, i) => i);
+  // the first bar is silent; the four bars from frame 48 repeat every 192 frames
+  C64Sid.mount($('an-drums'), { driver: createDriver, data: { mem, rooms }, tunes: rooms.map(String), noise: true,
+    loops: rooms.map(() => ({ from: 48, period: 192 })), message: 'Choose a room to start its drums.' });
+}
+
+// ---- 02 the effects: the recording of each (reference/anc-sounds.js, made by test_sounds.js), played
+// by kit/c64/sid_record.js's driver, copied here as it is there; the player calls it twelve times a
+// frame, as the recording was made
+function replayDriver(data) {
+  const sid = new Uint8Array(25), QUIET = [4, 0, 11, 0, 18, 0, 24, 0];
+  let tune = null, i = 0, quiet = null;
+  const d = { sid, writes: [],
+    init(t) { tune = data.tunes[t]; tune.list = tune.list || tune.calls.split(','); i = 0; quiet = null; },
+    stop() { if (tune || quiet) { tune = null; quiet = QUIET; } },
+    playing() { return !!tune || !!quiet; },
+    play() {
+      let w = [];
+      if (tune) {
+        if (i === 0) for (let r = 0; r < 25; r++) w.push(r, tune.regs[r]);
+        const s = tune.list[i++];
+        for (let k = 0; k + 3 < s.length; k += 4) w.push(parseInt(s.substr(k, 2), 16), parseInt(s.substr(k + 2, 2), 16));
+        if (i >= tune.list.length) { tune = null; quiet = QUIET; }
+      } else if (quiet) { w = quiet; quiet = null; }
+      for (let k = 0; k + 1 < w.length; k += 2) sid[w[k]] = w[k + 1];
+      d.writes = w;
+    } };
+  return d;
+}
+function effects() {
+  if (typeof C64Sid === 'undefined' || typeof ANC_SOUNDS === 'undefined' || typeof AncipitalPlay === 'undefined') return;
+  C64Sid.mount($('an-sid'), { driver: replayDriver, data: { tunes: ANC_SOUNDS.map((e) => ({ regs: e.regs, calls: e.calls })) },
+    tunes: ANC_SOUNDS.map((e) => e.name), period: AncipitalPlay.FRAME / AncipitalPlay.SLICES, noise: true, message: 'Choose an effect to start.' });
+}
+
+// ---- 04 turns a second
+function turns() {
+}
+
+// ---- 05 walls and the room clock
+function walls() {
+}
+
+function won() {
+}
+
+// ---- 07 the twenty tables
+function tables() {
+}
+// end of anc-page
+</script>

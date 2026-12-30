@@ -14,7 +14,7 @@ g.sameBlock('boards');
 g.sameBlock('art');
 const {board} = g.run('levels.html','boards','board');
 const {gems,route,payout} = g.run(how,'paths','gems','route','payout');
-const {soundtrack} = g.run(how,'bongo-sound','soundtrack');
+const {soundtrack} = g.run('sound.html','bongo-sound','soundtrack');
 const {pose,cycle} = g.run('graphics.html','art','pose','cycle');
 const {restore} = g.run(how,'captured','restore');
 

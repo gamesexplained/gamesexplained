@@ -73,48 +73,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>Each era is a handful of rooms with one puzzle in it, solved by bringing the right objects, some of them from another era. The gnome carries one thing at a time, and the button does everything: it picks things up, puts them down, opens doors and fires a lightning bolt. When all seven pieces lie in the Black Hole they show a message, and the message says how the game ends.</p>
 </section>
 
-<section id="music">
-  <p class="fig">02 · Music</p>
-  <h2 class="t">Music: each era's tune keeps its own speed</h2>
-  <p class="lede">Each era has a tune, and the mansion, the Black Hole and the throne room share one. The flute in Persia has two more.</p>
-  <div class="plate"><div id="tt-sid"></div>
-  <p class="cap">The game's own music code, taken from its listing (the program as the Source code tab shows it, here addresses <code>$BB11</code>-<code>$C5A7</code>) and run on the site's 6502, a copy of the C64's processor written for this page. It runs once a frame, a fiftieth of a second, as the game's raster interrupt runs it: a call the video chip makes at the same point of every picture it draws. A button starts its tune as the game does, with <code>tune_start</code> and the era's tempo.</p></div>
-  <p>The C64's sound chip, the SID, has three voices, and each plays one note at a time. The music uses the second and third, both with a triangle wave, a soft tone like a flute's, and leaves the first to the sound effects. A tune is a list of pairs for each voice, a note and a length (<code>tune_table</code>; a <code>$</code> marks a number in hexadecimal, base 16, the usual way to write memory addresses). Every note starts at volume 7 of 15 (the chip's sustain level) and drops a level on every fourth step until the next note (<code>music_play</code>), so each note dies away. A voice skips its first pair when the tune starts and plays it when the tune comes round again: in most tunes that pair is a rest, so the pause falls between repeats.</p>
-  <p>The speed comes from the era. <code>music_play</code> runs every frame, but the tune moves on a step only on some frames. The game counts frames, and the era's record holds a mask: a number whose binary digits pick which counts let the tune step. The mask 1 lets it step on every other frame, 3 on three in four, 7 on seven in eight, and the spaceship's <code>$FF</code> on all but one frame in 256.</p>
-  <table class="tt-tab">
-    <tr><th>Tune</th><th>Where it plays</th><th>Tempo mask</th><th>Steps a second</th></tr>
-    <tr><td class="n">0</td><td>Colonial Salem</td><td class="n">3</td><td class="n">37.5</td></tr>
-    <tr><td class="n">1</td><td>The California gold rush</td><td class="n">1</td><td class="n">25</td></tr>
-    <tr><td class="n">2</td><td>Magical Persia, and the flute put down</td><td class="n">1</td><td class="n">25</td></tr>
-    <tr><td class="n">3</td><td>Gnome Mansion, the Black Hole and the throne room</td><td class="n">7</td><td class="n">43.75</td></tr>
-    <tr><td class="n">4</td><td>The intergalactic spaceship</td><td class="n">$FF</td><td class="n">49.8</td></tr>
-    <tr><td class="n">5</td><td>The Stone Age</td><td class="n">1</td><td class="n">25</td></tr>
-    <tr><td class="n">6</td><td>The flute played in Persia</td><td class="n">1</td><td class="n">25</td></tr>
-    <tr><td class="n">7</td><td>Mythological Greece</td><td class="n">1</td><td class="n">25</td></tr>
-  </table>
-</section>
-
-<section id="effects">
-  <p class="fig">03 · Sound effects</p>
-  <h2 class="t">Sound: a second effect is dropped while one plays</h2>
-  <p class="lede">The effects play on the sound chip's first voice, one at a time.</p>
-  <div class="plate"><div id="tt-sfx"></div>
-  <p class="cap">The same sound code as the music, from the listing, on the site's copy of the C64's processor. A button calls <code>sfx_start</code> as the game does, then <code>sfx_play</code> once a frame, as the main loop does. Effects 2, 3, 4 and 6 repeat until the game stops them, so here they play until their button is pressed again.</p></div>
-  <p>An effect is a script of one-byte commands (<code>sfx_script</code>): set a pitch, set a waveform, fade, wait, slide up or down, loop, and warble. The code keeps track of one effect at a time, so <code>sfx_start</code> ignores a new effect while another plays. Seventeen places in the game start an effect.</p>
-  <table class="tt-tab">
-    <tr><th>Effect</th><th>Started by</th></tr>
-    <tr><td class="n">0</td><td>the closet (a store room he can reach from any era) refusing to let him go, the trip into the closet, Medusa beaten</td></tr>
-    <tr><td class="n">1</td><td>the living room's fire lighting, Medusa's shot, Salem's brew and the broom it makes</td></tr>
-    <tr><td class="n">2</td><td>the oxygen tank's valve appearing, in the gold rush (<code>gold_tank</code>)</td></tr>
-    <tr><td class="n">3</td><td>a trip in time (<code>time_travel</code>)</td></tr>
-    <tr><td class="n">4</td><td>the time machine's button, the spaceship's teleport</td></tr>
-    <tr><td class="n">5</td><td>arriving in an era, the machine's countdown over, the bolt that hits Persia's lamp, the dynamite going off, arriving on the moon</td></tr>
-    <tr><td class="n">6</td><td>the Black Hole's message</td></tr>
-  </table>
-</section>
-
 <section id="objects">
-  <p class="fig">04 · Objects</p>
+  <p class="fig">02 · Objects</p>
   <h2 class="t">Seven sprites for the objects in a room</h2>
   <p class="lede">Everything the gnome can see or carry is an object: the scorpion, the cage, the broom, the king on his throne. Each has a place in time and a picture.</p>
   <p>Objects 4 to <code>$6C</code> live in the world. For each one the game keeps five bytes in five tables: its era (<code>$069C</code>), its room (<code>$0705</code>, <code>$FF</code> for nowhere and 0 for carried), its x and y (<code>$076E</code>, <code>$07D7</code>), and the sprite it has on screen (<code>$0840</code>). On entering a room, <code>room_enter</code> gives a sprite to every object whose era and room are the current ones. Objects 0 to 3 are the gnome walking up, down, and to either side.</p>
@@ -123,7 +83,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="frame">
-  <p class="fig">05 · The screen</p>
+  <p class="fig">03 · The screen</p>
   <h2 class="t">One frame of play, rebuilt</h2>
   <p class="lede">The living room, drawn on this page from the memory and the video chip's registers (the settings it draws the screen by) over one frame of play.</p>
   <div class="plate"><canvas id="tt-frame" class="tt-cv" width="384" height="272" aria-label="The living room with the gnome, rebuilt from memory"></canvas>
@@ -132,7 +92,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="rooms">
-  <p class="fig">06 · Rooms</p>
+  <p class="fig">04 · Rooms</p>
   <h2 class="t">A room in about 400 bytes</h2>
   <p class="lede">Every room is one packed screen. The 44 screens take 17,911 bytes, where the plain screens would take 42,460.</p>
   <div class="plate">
@@ -146,7 +106,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="eras">
-  <p class="fig">07 · Eras</p>
+  <p class="fig">05 · Eras</p>
   <h2 class="t">Every era is one record in a table</h2>
   <p class="lede">The time machine has seven years on its dial. The game has nine eras: those seven, the mansion, and the throne room where the game ends.</p>
   <div class="plate"><div class="tt-wrapx"><table class="tt-tab" id="tt-eras"></table></div>
@@ -157,7 +117,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="controls">
-  <p class="fig">08 · Controls</p>
+  <p class="fig">06 · Controls</p>
   <h2 class="t">One button does everything</h2>
   <p class="lede">The game reads both joystick ports at once and one key, F7, for pause.</p>
   <div class="plate"><table class="tt-tab">
@@ -175,7 +135,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="closet">
-  <p class="fig">09 · The closet</p>
+  <p class="fig">07 · The closet</p>
   <h2 class="t">A closet outside time</h2>
   <p class="lede">Holding the button takes the gnome to a closet, from any era, with whatever he carries. Holding it again takes him back.</p>
   <div class="plate"><canvas id="tt-closet" class="tt-cv" width="384" height="272" aria-label="The closet, with the torch where the game starts it"></canvas>
@@ -185,7 +145,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="end">
-  <p class="fig">10 · The end</p>
+  <p class="fig">08 · The end</p>
   <h2 class="t">The message in the Black Hole</h2>
   <p class="lede">The seven pieces drift in the Black Hole until all seven are there. Then they line up and show a message.</p>
   <div class="plate tt-shots">
@@ -198,7 +158,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="broom">
-  <p class="fig">11 · The broom</p>
+  <p class="fig">09 · The broom</p>
   <h2 class="t">Salem's flying broom</h2>
   <p class="lede">The broom made in Salem's cauldron flies, with its own small physics.</p>
   <div class="plate">
@@ -218,81 +178,6 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c64.js"></script>
 <script src="../../lib/cpu6502.js"></script>
-<script src="../../lib/sid.js"></script>
-<script>
-/* tt-music */
-// createDriver for C64Sid: runs the game's own sound code, taken from the listing over
-// TT_DRIVER_RANGES, on the kit's 6502 (C64Cpu, from ../../lib/cpu6502.js, which sid.js passes to
-// createDriver). Zero page starts at 0 but for the pause flag $AF, $FF (running) as the start-up's
-// dec at $0E91 leaves it. Every button first runs the start-up's lda #$0F / sta $D418 ($0EA4),
-// which sets the chip's volume to 15: nothing in the sound code sets it for an effect, and the
-// chip is silent at volume 0. A tune's button then starts it as the game does: tune_start ($BCAA) with
-// X = the tune's number times 4, then its tempo mask in $A0 (era_enter takes both from the era's
-// record, $38B2; play_state sets mask 1 for the flute's tunes, $3513 and $353A). Then music_play
-// ($BCEE) once a frame, as the raster interrupt calls it. A tune repeats for ever. An effect's
-// button calls sfx_start ($BB32) with X = the effect, as the game's seventeen callers do, then
-// sfx_play ($BB51) once a frame, as main_loop calls it once a pass. An effect is over when its
-// script position ($7A) is back to 0; effects 2, 3, 4 and 6 loop until something stops them, so
-// those four play until their button is pressed again. The code reads no chip, and its writes are all to
-// the sound chip.
-const TT_DRIVER_RANGES = [[0x0EA4, 0x0EA8], [0xBB11, 0xC5A7]];
-const TT_TUNES = [
-  { name: 'The mansion, the black hole and the throne (3)', tune: 3, mask: 7 },
-  { name: 'The gold rush (1)', tune: 1, mask: 1 },
-  { name: 'Persia (2)', tune: 2, mask: 1 },
-  { name: 'The flute played (6)', tune: 6, mask: 1 },
-  { name: 'The stone age (5)', tune: 5, mask: 1 },
-  { name: 'Greece (7)', tune: 7, mask: 1 },
-  { name: 'The spaceship (4)', tune: 4, mask: 0xFF },
-  { name: 'Colonial Salem (0)', tune: 0, mask: 3 },
-];
-const TT_EFFECTS = [
-  { name: 'The closet; Medusa beaten (0)', sfx: 0 },
-  { name: 'A fire lights; Medusa\'s shot (1)', sfx: 1 },
-  { name: 'The oxygen tank\'s valve (2)', sfx: 2 },
-  { name: 'A trip in time (3)', sfx: 3 },
-  { name: 'The machine; the teleport (4)', sfx: 4 },
-  { name: 'Arriving; the dynamite (5)', sfx: 5 },
-  { name: 'The black hole\'s message (6)', sfx: 6 },
-];
-function createDriver(D, C64Cpu) {
-  const base = new Uint8Array(0x10000);
-  for (const [ad, bytes] of D.mem) base.set(bytes, ad);
-  base[0xAF] = 0xFF;
-  const sid = new Uint8Array(25);
-  let m, cpu, c, writes = [], times = [], t0 = 0, over = false;
-  const io = {
-    read(ad) { throw new Error('read $' + ad.toString(16)); },
-    write(ad, val) {
-      if (ad >= 0xD400 && ad < 0xD419) { sid[ad - 0xD400] = val; writes.push(ad - 0xD400, val); times.push(cpu.cycles - t0); return; }
-      throw new Error('write $' + ad.toString(16));
-    },
-  };
-  const run = (ad, regs) => cpu.call(ad, regs || {}, { maxSteps: 100000 });
-  return {
-    sid,
-    get writes() { return writes; }, get times() { return times; },
-    get mem() { return m; },
-    init(t) {
-      c = D.list[t];
-      m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x35, io });
-      sid.fill(0); over = false; writes = []; times = []; t0 = cpu ? cpu.cycles : 0;
-      cpu.pc = 0x0EA4; cpu.run({ until: 0x0EA9, maxSteps: 10 });
-      if (c.sfx === undefined) { run(0xBCAA, { x: c.tune * 4 }); m[0xA0] = c.mask; }
-      else run(0xBB32, { x: c.sfx });
-    },
-    stop() { over = true; writes = []; times = []; t0 = cpu ? cpu.cycles : 0; },
-    play() {
-      writes = []; times = []; t0 = cpu ? cpu.cycles : 0;
-      if (over) return;
-      if (c.sfx === undefined) run(0xBCEE);
-      else { run(0xBB51); if (!m[0x7A]) over = true; }
-    },
-    playing() { return !over; },
-  };
-}
-// end of tt-music
-</script>
 <script>
 /* tt-rooms */
 // ttRoom(ram, Cpu, era, room, torch): a room as the game draws it when the gnome walks in at the
@@ -406,12 +291,6 @@ const TT_FRAME = {"schema":1,"standard":"PAL","lines":312,"cycles":63,"about":""
   C64.load('listing.json').then((L) => {
     const r = L.ram, w = (a) => r[a] | r[a + 1] << 8, name = (a) => L.names.get(a) || H(a);
     const code = (t) => '<code>' + t + '</code>';
-    // the music and the effects
-    if (typeof C64Sid !== 'undefined' && typeof C64Cpu !== 'undefined') {
-      const mem = TT_DRIVER_RANGES.map(([a, b]) => [a, Array.from(r.subarray(a, b + 1))]);
-      C64Sid.mount($('tt-sid'), { driver: createDriver, data: { mem, list: TT_TUNES }, tunes: TT_TUNES.map((t) => t.name) });
-      C64Sid.mount($('tt-sfx'), { message: 'Choose an effect to start.', driver: createDriver, data: { mem, list: TT_EFFECTS }, tunes: TT_EFFECTS.map((t) => t.name), rows: [] });
-    } else { missing($('tt-sid'), 'The player'); missing($('tt-sfx'), 'The player'); }
 
     // the eras' records
     let t = '<tr><th>Era</th><th>Rooms</th><th>Each frame</th><th>Entering a room</th><th>Characters</th><th>Tune</th><th>Tempo</th><th>Arrives at x, y</th></tr>';

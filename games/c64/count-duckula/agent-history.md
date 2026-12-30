@@ -29,3 +29,9 @@ The pages were rewritten from the analysis. test_clock.js was added and failed, 
 ## 18 November 2026: maintainer's check
 
 Aaron asked for a fresh sample of his November Silver games on a Claude model, with an audit of any over the mark. The sample (seed 51121, 65 comments) found 6 wrong: Duckula's shapes were said to take the actor colour, the title's two colour planes were swapped, and the shapes of the picture that opens a game were placed on the winning screen. Those were corrected with the notes that shared them. One checker at a time then audited the 626 comments in three address ranges, and the last range took facts.md too: 100 comments and six facts were corrected. Its leads corrected three more things: the $2DA7 tail is unread, BURN THE WITCH needs no trailing space (cheats.md, features.md and the Discoveries text said it did), and the green sprite is stretched to double height ($D017 = 4), which the reference screenshot shows; the pages drew it at normal height, with the green over the beak, and now draw it stretched. A new sample (seed 51124, 65 comments) found none wrong.
+
+## 30 December 2026: the Sound tab
+
+The music section moved from `index.html` to a `sound.html` of its own,
+with the text and the players unchanged. Links to the old addresses are
+redirected in `game.json`.

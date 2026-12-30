@@ -265,9 +265,12 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### how-it-works.html
 
-- The page runs the game's own music driver on the kit's model of the C64's processor, the 6502.
-- Every register write in 16,000 frames matches the driver run in the kit's simulator on the game's memory.
 - Drawn by the page from one frame of play recorded in VICE (plane one over the sea, plane two over land, one player against the computer): every write to the video chip with the raster line and cycle it landed on, and the memory the drawing reads, drawn with the site's renderer.
 - 0 of the 104,448 pixels differ from VICE's own picture of the same frame.
 - The map picture, 30 by 12 characters at `$9800` in the character set at `$B000`, drawn by the page from the listing in the colours the video chip is given in plane one's map view in the kit's machine: black, light blue (`$D022`), white (`$D023`) and yellow (colour RAM `$0F`).
 - In VICE the game asked for square DD 5 and took orange, the colour this table gives it.
+
+### sound.html
+
+- The page runs the game's own music driver on the kit's model of the C64's processor, the 6502.
+- Every register write in 16,000 frames matches the driver run in the kit's simulator on the game's memory.

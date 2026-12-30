@@ -67,27 +67,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>Jack never moves on the screen. He is sprite 0, always in the same place, and the world scrolls under him half a pixel at a time in any direction (<code>scroll_view</code>). Sprite 1 is what he throws, and sprites 2 to 7 are the six creature slots.</p>
 </section>
 
-<section id="music">
-  <p class="fig">02 · Music</p>
-  <h2 class="t">Music: three tunes by Ben Daglish</h2>
-  <p class="lede">The title screen plays one tune, the game another, and a third plays when the game is over. The in-game tune starts again whenever nothing else is playing.</p>
-  <div class="plate"><div id="jh-music"></div>
-  <p class="cap">The game's own driver, <code>start_tune</code> and <code>music_play</code>, run once a frame on the site's 6502 from the listing's bytes, as <code>game_frame_band</code> runs it. Tune numbers 1, 0 and 12 in <code>tune_table</code>. The Finnish Retro Game Comparison Blog names the title tune: Henry Mancini's "Baby Elephant Walk".</p></div>
-  <p>The driver and its data take <code>$E000</code> to <code>$F1FF</code>, in the RAM under the KERNAL ROM. Each of the 26 tunes is six bytes in <code>tune_table</code>: the address of an order list for each voice. An order list names patterns, and the 60 patterns hold the notes. Pattern 11 is in memory, but it is left out of every order list.</p>
-</section>
-
-<section id="sound">
-  <p class="fig">03 · Sound effects</p>
-  <h2 class="t">Sound: every effect is a tune that cuts in</h2>
-  <p class="lede">There is no separate effects routine. A jump, a splash or a pick-up starts one of the driver's tunes, which takes the place of the music until it ends.</p>
-  <div class="plate"><div id="jh-sound"></div>
-  <p class="cap">Each button starts with the request's number, which is also its rank, and names what asks for the tune in play. A routine asks for a sound with a number (<code>$04BC</code>); the main loop drops a request ranked lower than the sound already playing, and turns the number into a tune through <code>sound_effect_tunes</code>. Tunes 15 to 25 set the third of the three voices to play the opening of the in-game music's first part, while the effect uses the other two.</p></div>
-  <p>The ranking is the request's number. A pick-up asks for the object's number plus 7, so the onion (object 15) outranks everything but a trick. A trick asks for 23, the highest of all, and its tune also plays three times as Jack walks out of the jungle at the end. Tune 24 is in the table, at request number 1, but the routines that ask for sounds all use other numbers (<a href="discoveries.html#tune24">Discoveries</a>).</p>
-  <p>Several pick-up tunes are jokes about the object. The mouse's tune plays the opening of "Three Blind Mice", and the pineapple's plays "Agadoo", the song that sings "push pineapple, shake the tree". Zzap!64's reviewers heard "Summer Nights", from the musical Grease, when Jack picks up the grease.</p>
-</section>
-
 <section id="map">
-  <p class="fig">04 · The map</p>
+  <p class="fig">02 · The map</p>
   <h2 class="t">A map of tiles, each four characters square</h2>
   <p class="lede">The map holds one byte for each tile: 40 rows of 208. A tile is 16 characters, four rows of four, and the game decodes the tiles near the view into a buffer of characters as Jack moves.</p>
   <div class="plate">
@@ -101,7 +82,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="tricks">
-  <p class="fig">05 · The tricks</p>
+  <p class="fig">03 · The tricks</p>
   <h2 class="t">Ten tricks fill the Naughtyometer</h2>
   <p class="lede">The goal is ten pieces of mischief, each an object used on one creature or in one place. Each one is a test inside a creature's routine, so the game has no list of tricks: the list below is gathered from the code.</p>
   <div class="plate"><div class="jh-scroll"><table class="jh-tbl" id="jh-tricks"><thead><tr><th>Object</th><th></th><th>On</th><th>What happens</th><th>Where in the code</th></tr></thead><tbody></tbody></table></div>
@@ -109,7 +90,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="lives">
-  <p class="fig">06 · Lives and deaths</p>
+  <p class="fig">04 · Lives and deaths</p>
   <h2 class="t">Nine lives, seven deaths and a checkpoint</h2>
   <p class="lede">Jack starts with nine lives. The game ends when he dies with none left, so it takes ten deaths to end a game.</p>
   <div class="plate"><div class="jh-scroll"><table class="jh-tbl" id="jh-deaths"><thead><tr><th></th><th>Death</th><th>Routine</th><th>Costs a life</th></tr></thead><tbody></tbody></table></div>
@@ -120,61 +101,12 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c64.js"></script>
-<script src="../../lib/sid.js"></script>
-<script src="../../lib/cpu6502.js"></script>
-<script>
-/* jack-music */
-// createDriver for C64Sid (../../lib/sid.js): Ben Daglish's driver, the game's own code and data
-// ($E000-$F1FF, D.mem) run on the site's 6502. init(i) clears the machine, puts the driver back
-// as the listing has it and runs start_tune ($E000) with A the tune number D.list[i]; play() runs
-// music_play ($E003) once, as game_frame_band does each frame. Besides its own bytes the driver
-// uses zero page $4B-$50. tune_playing ($E006) is 0 once a tune has ended. The game never stops a
-// tune but by starting another, so stop() does what start_tune_body does first: it turns the
-// three voices' gates off.
-function createDriver(D, C64Cpu) {
-  'use strict';
-  const m = new Uint8Array(0x10000), sid = new Uint8Array(25);
-  let writes = [], times = [], pending = [], pendingTimes = [], t0 = 0, bus = 0, env3 = 0, osc3 = 0, on = false;
-  const cpu = new C64Cpu.CPU(m, { port: 0x35, io: {
-    read(a) { if (a >= 0xD400 && a < 0xD800) { const r = a & 0x1F; return r === 0x1B ? osc3 : r === 0x1C ? env3 : bus; } return 0; },
-    write(a, v) { if (a >= 0xD400 && a < 0xD800) { const r = a & 0x1F; if (r < 25) { sid[r] = v; writes.push(r, v); times.push(cpu.cycles - t0); } bus = v; } },
-  } });
-  return {
-    sid,
-    get writes() { return writes; }, get times() { return times; },
-    readback(e3, o3, b) { env3 = e3; osc3 = o3; bus = b; },
-    init(i) {
-      m.fill(0); m.set(D.mem, 0xE000);
-      writes = []; times = []; t0 = cpu.cycles;
-      cpu.call(0xE000, { a: D.list[i], x: 0, y: 0, d: 0 }, { maxSteps: 100000 });
-      pending = writes; pendingTimes = times; writes = []; times = []; on = true;
-    },
-    stop() {
-      writes = []; times = []; pending = []; pendingTimes = [];
-      for (const r of [4, 11, 18]) { sid[r] &= 0xFE; writes.push(r, sid[r]); times.push(0); }
-      m[0xE006] = 0; on = false;
-    },
-    play() {
-      writes = pending; times = pendingTimes; pending = []; pendingTimes = [];
-      if (!on || !m[0xE006]) return;
-      t0 = cpu.cycles - (times.length ? times[times.length - 1] : 0);
-      cpu.call(0xE003, { d: 0 }, { maxSteps: 100000 });
-    },
-    playing() { return on && !!m[0xE006]; },
-  };
-}
-// end of jack-music
-</script>
 <script>
 'use strict';
 const $ = (id) => document.getElementById(id);
 const PAL = ['#000000', '#ffffff', '#813338', '#75cec8', '#8e3c97', '#56ac4d', '#2e2c9b', '#edf171', '#8e5029', '#553800', '#c46c71', '#4a4a4a', '#7b7b7b', '#a9ff9f', '#706deb', '#b2b2b2'];
 const hex = (v, n = 2) => '$' + v.toString(16).toUpperCase().padStart(n, '0');
 const JK_FRAME = {"schema":1,"standard":"PAL","lines":312,"cycles":63,"about":"","vic":[172,146,116,66,144,66,172,66,200,66,224,66,254,66,124,241,0,16,0,0,0,255,208,0,19,112,241,0,255,0,0,1,240,247,248,245,243,251,247,250,250,250,250,250,250,250,255],"cia2":[150,63],"cpu":[47,21],"writes":[[50,19,18424,118,118],[205,61,53265,112,112],[206,4,18424,112,112],[206,44,53270,215,215],[206,56,53265,119,119],[207,5,53272,21,20],[207,11,53281,240,0],[207,60,53282,251,11],[208,3,53283,252,12],[215,2,53265,23,23],[246,62,53281,247,7],[247,12,53282,248,8],[247,62,53283,245,5],[249,12,53270,208,208],[249,34,53265,16,16],[249,58,53272,19,18]],"colour":"CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgJCQkNDQ8JCQ0PCQ8PDQ8JCQ8NDQkJCQkNDwkJDQ0PCQ8JDw0PDQYGCQ0JCQUJDQ8PCQ8PCQ0HBwcHBwcHBwcHBwcHCQ0FBwcHBwcFCQ0GBgkPCQkDCQ0PDwkPDwkNDQ0NDQ0NDQ0NDQkJCQkNAwMDAwMDAwkNBgYJCQkJCQkNDQ8JDQkJDQkPCQ0JCQkPCQkNCQ8JCQkJCQ0JDwkJDwYODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODgIPCAcADwQPBA8FDwMOAAsECwIPAAcFDA==","ram":[{"a":17408,"b":"CgIDBQYHCAUGBwgJCgIDBQYHCAkKAgMFHwAAAAAAAHN0dHJyeHJzcgUGBwkKCwwJCgsMBAUGBwkKCwwEBQYHCSAAAAAAAAB0AAB0c3dzcnMFAwQNDg8QDQ4PEAgFAwQNDg8QCAUDBA0hAAAAAAAAAAAAAHdyc3h3AgMEAQMFBgECAwQBAgMEAQMFBgECAwQBAAAAAAAAAAAAAABzc3J1cgYHCAkKAgMFBgcIBQYHCAkKAgMFBgcIHwAAAAAAAAAAAAAAeHJzd3MKCwwEBQYHCQoLDAkKCwwEBQYHCQoLDCAAAAAAAAAAAAAAAHRzcnR0Dg8QCAUDBA0ODxANDg8QCAUDBA0ODxAhAAAAAAAAAAAAAAAAdHQAAAAAAOLGBAQBAsbhAAAAAABUVwAAAAAAxwAAAAAAAAAAAAAAAAAAAAAAAAAAAOIIxuEAAAAAAACfVlWeAAAAAMcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAe1RXewAAAADHx8cAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHxWVXwAAAAAx8fHAAAAAAAAAAAAAAAAAAAAAADHx8cAAAAAAAAAAAAAVFUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAxwDHAAAAAAAAAAAAAFZXAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMcAxwAAAAAAAAAAAABUVQAAAAAAAAAAAAAAAAAAAAAAAAAAAACbnJzHAMcAAAAAAJycmpoAVlcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwUGAQMFBgEDBQYBAwUGAQMFBgECAwQAAAAAAAAAAAAAAADHAAAAAAoCAwkKAgMJCgIDCQoCAwkKAgMFBgcIAAAAAAAAAAAAAAAAxwAAAAAFBgcEBQYHBAUGBwQFBgcEBQYHCQoLDAAAAAAAAAAAAAAAAMfHxwAABQMECAUDBAgFAwQIBQMECAUDBA0ODxAAAAAAAAAAAAAAAADHx8cAAAMFBgEDBQYBAwUGAQMFBgEDBQYBAgMEAAAAAAAAAAAAAAAAAAAAAAAAAQIDBAUGBwgJCgsJCAkMBgsODgYHCgYOCwYGAwQLDAsGCw4PECAgFRZkZRscHUpLVE5PHB0uITUnKDQ5Ly0lNCUyHB0bMyMvMiUbExQgIBESZmdJHh9MTVRQUR4fICAgICAgICAgIGhpah4fQEBAQEBAQBUWICAXGFpeWltXWGNWXF1aYltfW1xdYFpfVlpiXV9aVltgWlxdX14ZGiAgICAgIMcAxwAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA=="},{"a":18424,"b":"cHBwcHBwcHD//////////3R9f19fXVxcddffRxcXX1/EHXTx0cdFFcdfff10dfHVVxcXV1VVVVUcfPzd38fX9xVVVVUVFVXV3ddxdXR9/fdXV19dXXV09PXR1fV9fV9dxdH3f19dXX/00NHXdR1XV31dXxdXV19ffX8dXUfXV199f9dHHd10Xd9dfXT0dHV9"},{"a":18680,"b":"x19//3d389ffz08ff3/f339/f/9/P39/"},{"a":19104,"b":"UEDBxEhAQVD3f/d/d3f/d0FQQEJAyEBB/3f/dzd3/3c="},{"a":19344,"b":"K67uuLi67oviuy4urri4ujvuy+f7+//7+7zuP7vsvvs="},{"a":19384,"b":"7yy+zyvvPruv7xu76+6+7g=="},{"a":19416,"b":"AP8VFcfHx8cA18fHx8fH/w=="},{"a":19664,"b":"///308fHx9f/////////////////////"},{"a":19696,"b":"fz+3G0GQEUT389PBRAEQRA=="},{"a":20016,"b":"xB109cfd/////////////w=="},{"a":20232,"b":"FV63d+/ff/9NZdPZ9P39/w=="},{"a":20480,"b":"ABpqb66+uroAqtu/quuaaQCm+6rpmqpFAJ6up6erm2UAvfHytvbGxQCq76nqmquVAKrrrqqpalYAqu+quqaqRQDf7H2x/c3VAKn6lmpmqlUAGhsKRkaGkQCq/6qpappFAEKT4qaSQkY="},{"a":20592,"b":"ANq6tvbe7VcAqv+p6pqqaQC0vK2tvbm5urn66urmppqouamk5GSlpbq5uqpubq66ubm13d3t9fm6qroahpGournk4JGGSgbh6rm6Kpbp6pWp5qabrqplEHq5+uquqZpVuamlaaSZZVR1dzY8KCgoCG57GwUbGhsXtXmkUOSUpOQaGxcbBRtuatTk5HRQtNn5AAAAAAAAAAAAfMbG/sbGAA=="},{"a":20760,"b":"AHzmwMDmfAA="},{"a":20776,"b":"AP7A/MDA/gA="},{"a":20792,"b":"AHzGwN7GfAAAxsb+xsbGAA=="},{"a":20840,"b":"AMbu/tbGxgAAxub23s7GAAB8xsbGxnwA"},{"a":20880,"b":"APzGxvzMxgAAfMbwHsZ8AAB+GBgYGBgAAMbGxsbGfAA="},{"a":20936,"b":"AMbGbDg4OAA="},{"a":20992,"b":"AHzO3vbmfAA="},{"a":21064,"b":"AHzGxn4GBgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":21152,"b":"JSEYLTk5OTk="},{"a":21168,"b":"pvuq6ZqqmUWerqenq5upZb3x8rb2xsrV"},{"a":21200,"b":"quuuqqlqqlaq76q6pqqWRd/sfbH9zdbVqfqWamaqmVUaGwpGRoaCkar/qqlqmoZFQpPippJCR0o="},{"a":21264,"b":"2rq29t7t7Veq/6nqmqqpagAABRtueXd6AABAkKRUWVlpamoaBQAAAKRQpKRQAAAAAAEaL3266VBRpvnppqYGAVSlaTk56alU"},{"a":22072,"b":"AFRk"},{"a":22464,"b":"AAAAUAAApRUAqmpAq76Qru+cq7uYqq7mqqumqqrlqqukqmrkqqqkqpqkqpqkqlaQqQaQVAZEABpFQBkVQBkUjAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC6kAC6UAAVQAC6UAC6UACVUAC/0AC/0AC/0ACVUAC6UAC+UAApQAIwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD91AAwAAAwEADABADMAADMBADAAADABADCAADCJADIgADCJAA3UACIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALqQALpQABVAAL/QAL/QAJ3QAJ3QAJXQAJ3QAJ3QAL/QAL/QAClAAjAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAKAAA0AAAsAACgAACgAAKAAAKAAA0AAAsAACgAACgAAKAAACAAAIg="},{"a":23552,"b":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":23936,"b":"AH5AAeqQAVWkBl5kBlqkAaakAFqQAapAAamAAGZQAaeQAVeQAeeQAaqQAWpQAdXQAH9AABVAABpAABpAAGpA"},{"a":32767,"b":"iA=="}],"capture":{"phase_cycles_uncertain":0,"frame_cycles":19659,"frame_ended_on_line":0,"picture_lines_low":0,"writes_account_for_end_state":true,"ram_bytes_changed_during_frame":74,"colour_cells_changed_during_frame":0}};
-const MUSIC = [[1, 'The title screen'], [0, 'In play'], [12, 'Game over']];
-// [tune, what asks for it, request number]: sound_effect_tunes ($8D8C) turns request n into tune M[$8D8C + n]
-const SOUNDS = [[16, 'A jump; a deadly floor', 2], [17, 'A fall starts; sinking in mud', 3], [21, 'A slide; slipping', 4], [15, 'Falling in water', 5], [20, 'The cart overturns', 6], [22, 'Landing; a deadly ceiling', 7], [19, 'A pea shot', 8], [18, 'Something thrown lands', 9], [23, 'A creature explodes or catches Jack', 10],
-  [5, 'Picking up grease', 11], [10, 'Picking up termites', 12], [7, 'Picking up honey', 13], [14, 'Picking up the blowpipe', 14], [25, 'Picking up the shield', 15], [6, 'Picking up toffee', 16], [3, 'Picking up coconuts', 17], [8, 'Picking up the mouse: "Three Blind Mice"', 18], [11, 'Picking up dynamite', 19], [9, 'Picking up the pineapple: "Agadoo"', 20], [13, 'An extra life; picking up the rope', 21], [2, 'Picking up the onion', 22], [4, 'A trick done; the way out', 23], [24, 'Nothing asks for it', 1]];
 const TRICKS = [
   [0x66, 'toffee', 13, 'The toffee sticks the crocodile\'s jaws shut. It walks on with its mouth closed, and only open jaws can kill.', 'creature_type_13', 0xA9B0],
   [0x6C, 'onion', 14, 'The onion makes the bear cry: it changes to two pictures with drops running down from its eyes.', 'creature_type_14', 0xAA09],
@@ -222,12 +154,6 @@ else {
 
 function start(D) {
   const M = D.ram;
-  // the music and the sound effects
-  if (typeof C64Sid !== 'undefined') {
-    const mem = M.slice(0xE000, 0xF200);
-    C64Sid.mount($('jh-music'), { driver: createDriver, data: { mem, list: MUSIC.map((t) => t[0]) }, tunes: MUSIC.map((t) => `${t[1]} (tune ${t[0]})`), filter: '6581' });
-    C64Sid.mount($('jh-sound'), { driver: createDriver, data: { mem, list: SOUNDS.map((t) => t[0]) }, tunes: SOUNDS.map((t) => `${t[2]}: ${t[1]} (tune ${t[0]})`), filter: '6581' });
-  }
   // the tiles
   const sel = $('jh-tile'), used = new Uint16Array(256);
   for (let i = 0; i < 40 * 208; i++) used[M[0x1F00 + i]]++;

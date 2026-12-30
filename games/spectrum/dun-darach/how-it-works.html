@@ -44,7 +44,6 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .hw-snd button{display:flex;flex-direction:column;align-items:flex-start;padding:8px 12px}
 .hw-snd button small{font-family:var(--fm);font-size:11.5px;opacity:.75}
 .hw-snd button.on{background:var(--btn-on-bg);color:var(--btn-on-ink);border-color:var(--btn-on-line)}
-.hw-hold{display:block;margin-top:12px;font-size:14px;color:var(--ink-soft)}
 .hw-trade{border-collapse:collapse;width:100%;font-size:14.5px}
 .hw-trade th,.hw-trade td{text-align:left;padding:4px 10px 4px 0;border-bottom:1px solid var(--line-soft);vertical-align:middle}
 .hw-trade td:first-child{width:44px}
@@ -94,20 +93,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>Offering money to anyone gets nothing back, as <a href="discoveries.html#bribes">Discoveries</a> tells.</p>
 </section>
 
-<section id="sound">
-  <p class="fig">03 · Sound</p>
-  <h2 class="t">Sound: five beeps from the ROM</h2>
-  <p class="lede">The game has no music. It makes five short beeps, each one a call to the Spectrum ROM's <code data-nolink>BEEPER</code> routine with a pitch and a length.</p>
-  <div class="plate">
-    <div class="hw-snd" id="hw-snd"></div>
-    <label class="hw-hold"><input type="checkbox" id="hw-hold"> Hold each note for half a second, to hear its pitch</label>
-    <p class="cap">Square waves with the timing of the ROM's routine: the game hands the routine two numbers, in the Z80's register pairs HL and DE. HL sets the pitch: each half of a wave lasts 4 × HL + 118 ticks of the 3.5 MHz clock. DE is how many waves are played. Both numbers are read from the game's own instructions in the listing. Each beep lasts less than a hundredth of a second, so it sounds like a click, and holding the note shows what pitch it is.</p>
-  </div>
-  <p>The message beep sounds with every line of text, such as "good day" or "locked". A new district's name beeps a little lower than going through a door, and picking a thing up is the lowest of the five.</p>
-</section>
-
 <section id="trade">
-  <p class="fig">04 · Money</p>
+  <p class="fig">03 · Money</p>
   <h2 class="t">Five buyers pay more than the shops charge</h2>
   <p class="lede">Cuchulainn starts with 2,000 iridi. The licence and platina cost 10,000 each. The booklet says iridi are earned by working, but the game has no work: money comes in only from the five buyers, from the bank's interest and from the dice.</p>
   <div class="plate">
@@ -119,7 +106,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="bank">
-  <p class="fig">05 · The bank</p>
+  <p class="fig">04 · The bank</p>
   <h2 class="t">The bank pays one per cent at nightfall by moving the balance one byte</h2>
   <p class="lede">At every nightfall, <code>game_tick</code> adds the balance to itself moved along by one byte. A byte holds two decimal digits, so that is the balance divided by 100, with the fraction dropped.</p>
   <div class="plate">
@@ -133,7 +120,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="doors">
-  <p class="fig">06 · Doors</p>
+  <p class="fig">05 · Doors</p>
   <h2 class="t">A door opens with a key, three letters or a fee</h2>
   <p class="lede">When Cuchulainn presses ENTER at a door, <code>try_door</code> finds the door's record in the room behind it. A door that names a key opens only if he carries that thing. Then the kind of room decides whether he may leave again.</p>
   <div class="plate">
@@ -255,27 +242,6 @@ const DDParts = (() => {
       const t = document.createElement('div');
       t.innerHTML = `<b>${p.name}</b><span>${WANT[p.name] || ''}</span>`;
       d.appendChild(t); cast.appendChild(d);
-    }
-    // the sound: the five calls to BEEPER, DE and HL read from the instructions' operands
-    const BEEPS = [['A message', 0xAD28, 0xAD2B, 'show_message'], ['A district\'s name', 0xAF1F, 0xAF22, 'show_district'],
-      ['Through a door', 0x8874, 0x8877, 'enter_room'], ['Picking up', 0x9E45, 0x9E48, 'pick_up'], ['Putting down', 0x9ED3, 0x9ED6, 'drop']];
-    let ac = null;
-    const snd = $('hw-snd');
-    for (const [label, de, hl, who] of BEEPS) {
-      const DE = DDParts.w(ram, de), HL = DDParts.w(ram, hl);
-      const half = (4 * HL + 118) / 3500000, hz = 1 / (2 * half);
-      const b = document.createElement('button'); b.type = 'button';
-      b.innerHTML = `${label}<small>${Math.round(hz).toLocaleString('en-GB')} Hz, ${(2 * DE * half * 1000).toFixed(1)} ms</small>`;
-      b.title = `${who}: DE = ${DE}, HL = ${HL}`;
-      b.addEventListener('click', () => {
-        ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-        const halves = $('hw-hold').checked ? Math.round(0.5 / half) : 2 * DE;
-        const n = Math.ceil(halves * half * ac.sampleRate) + 64, buf = ac.createBuffer(1, n, ac.sampleRate), ch = buf.getChannelData(0);
-        for (let i = 0; i < n; i++) { const k = Math.floor(i / ac.sampleRate / half); ch[i] = k < halves ? (k & 1 ? -0.25 : 0.25) : 0; }
-        const src = ac.createBufferSource(); src.buffer = buf; src.connect(ac.destination); src.start();
-        b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 250);
-      });
-      snd.appendChild(b);
     }
     // the trade table
     const T = DDParts.trades(ram), by = {};

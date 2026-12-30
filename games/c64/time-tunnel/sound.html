@@ -1,0 +1,190 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time Tunnel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.tt-tab{border-collapse:collapse;width:100%;font-size:14px;margin-top:14px}
+.tt-tab th,.tt-tab td{border-bottom:1px solid var(--line-soft);padding:6px 8px;text-align:left;vertical-align:top}
+.tt-tab th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);font-weight:500}
+.tt-tab td.n{font-family:var(--fm);text-align:right}
+#tt-broom:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1985 · U.S. Gold</p>
+  <h1>Time Tunnel</h1>
+  <p class="sub">Time Tunnel has eight tunes, most of them for one of the seven eras, and it plays each at its own speed. The sound effects use the voice that the music leaves free.</p>
+</header>
+<main class="wrap">
+
+<section id="music">
+  <p class="fig">01 · Music</p>
+  <h2 class="t">Music: each era's tune keeps its own speed</h2>
+  <p class="lede">Each era has a tune, and the mansion, the Black Hole and the throne room share one. The flute in Persia has two more.</p>
+  <div class="plate"><div id="tt-sid"></div>
+  <p class="cap">The game's own music code, taken from its listing (the program as the Source code tab shows it, here addresses <code>$BB11</code>-<code>$C5A7</code>) and run on the site's 6502, a copy of the C64's processor written for this page. It runs once a frame, a fiftieth of a second, as the game's raster interrupt runs it: a call the video chip makes at the same point of every picture it draws. A button starts its tune as the game does, with <code>tune_start</code> and the era's tempo.</p></div>
+  <p>The C64's sound chip, the SID, has three voices, and each plays one note at a time. The music uses the second and third, both with a triangle wave, a soft tone like a flute's, and leaves the first to the sound effects. A tune is a list of pairs for each voice, a note and a length (<code>tune_table</code>; a <code>$</code> marks a number in hexadecimal, base 16, the usual way to write memory addresses). Every note starts at volume 7 of 15 (the chip's sustain level) and drops a level on every fourth step until the next note (<code>music_play</code>), so each note dies away. A voice skips its first pair when the tune starts and plays it when the tune comes round again: in most tunes that pair is a rest, so the pause falls between repeats.</p>
+  <p>The speed comes from the era. <code>music_play</code> runs every frame, but the tune moves on a step only on some frames. The game counts frames, and the era's record holds a mask: a number whose binary digits pick which counts let the tune step. The mask 1 lets it step on every other frame, 3 on three in four, 7 on seven in eight, and the spaceship's <code>$FF</code> on all but one frame in 256.</p>
+  <table class="tt-tab">
+    <tr><th>Tune</th><th>Where it plays</th><th>Tempo mask</th><th>Steps a second</th></tr>
+    <tr><td class="n">0</td><td>Colonial Salem</td><td class="n">3</td><td class="n">37.5</td></tr>
+    <tr><td class="n">1</td><td>The California gold rush</td><td class="n">1</td><td class="n">25</td></tr>
+    <tr><td class="n">2</td><td>Magical Persia, and the flute put down</td><td class="n">1</td><td class="n">25</td></tr>
+    <tr><td class="n">3</td><td>Gnome Mansion, the Black Hole and the throne room</td><td class="n">7</td><td class="n">43.75</td></tr>
+    <tr><td class="n">4</td><td>The intergalactic spaceship</td><td class="n">$FF</td><td class="n">49.8</td></tr>
+    <tr><td class="n">5</td><td>The Stone Age</td><td class="n">1</td><td class="n">25</td></tr>
+    <tr><td class="n">6</td><td>The flute played in Persia</td><td class="n">1</td><td class="n">25</td></tr>
+    <tr><td class="n">7</td><td>Mythological Greece</td><td class="n">1</td><td class="n">25</td></tr>
+  </table>
+</section>
+
+<section id="effects">
+  <p class="fig">02 · Sound effects</p>
+  <h2 class="t">Sound: a second effect is dropped while one plays</h2>
+  <p class="lede">The effects play on the sound chip's first voice, one at a time.</p>
+  <div class="plate"><div id="tt-sfx"></div>
+  <p class="cap">The same sound code as the music, from the listing, on the site's copy of the C64's processor. A button calls <code>sfx_start</code> as the game does, then <code>sfx_play</code> once a frame, as the main loop does. Effects 2, 3, 4 and 6 repeat until the game stops them, so here they play until their button is pressed again.</p></div>
+  <p>An effect is a script of one-byte commands (<code>sfx_script</code>): set a pitch, set a waveform, fade, wait, slide up or down, loop, and warble. The code keeps track of one effect at a time, so <code>sfx_start</code> ignores a new effect while another plays. Seventeen places in the game start an effect.</p>
+  <table class="tt-tab">
+    <tr><th>Effect</th><th>Started by</th></tr>
+    <tr><td class="n">0</td><td>the closet (a store room he can reach from any era) refusing to let him go, the trip into the closet, Medusa beaten</td></tr>
+    <tr><td class="n">1</td><td>the living room's fire lighting, Medusa's shot, Salem's brew and the broom it makes</td></tr>
+    <tr><td class="n">2</td><td>the oxygen tank's valve appearing, in the gold rush (<code>gold_tank</code>)</td></tr>
+    <tr><td class="n">3</td><td>a trip in time (<code>time_travel</code>)</td></tr>
+    <tr><td class="n">4</td><td>the time machine's button, the spaceship's teleport</td></tr>
+    <tr><td class="n">5</td><td>arriving in an era, the machine's countdown over, the bolt that hits Persia's lamp, the dynamite going off, arriving on the moon</td></tr>
+    <tr><td class="n">6</td><td>the Black Hole's message</td></tr>
+  </table>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script>
+/* tt-music */
+// createDriver for C64Sid: runs the game's own sound code, taken from the listing over
+// TT_DRIVER_RANGES, on the kit's 6502 (C64Cpu, from ../../lib/cpu6502.js, which sid.js passes to
+// createDriver). Zero page starts at 0 but for the pause flag $AF, $FF (running) as the start-up's
+// dec at $0E91 leaves it. Every button first runs the start-up's lda #$0F / sta $D418 ($0EA4),
+// which sets the chip's volume to 15: nothing in the sound code sets it for an effect, and the
+// chip is silent at volume 0. A tune's button then starts it as the game does: tune_start ($BCAA) with
+// X = the tune's number times 4, then its tempo mask in $A0 (era_enter takes both from the era's
+// record, $38B2; play_state sets mask 1 for the flute's tunes, $3513 and $353A). Then music_play
+// ($BCEE) once a frame, as the raster interrupt calls it. A tune repeats for ever. An effect's
+// button calls sfx_start ($BB32) with X = the effect, as the game's seventeen callers do, then
+// sfx_play ($BB51) once a frame, as main_loop calls it once a pass. An effect is over when its
+// script position ($7A) is back to 0; effects 2, 3, 4 and 6 loop until something stops them, so
+// those four play until their button is pressed again. The code reads no chip, and its writes are all to
+// the sound chip.
+const TT_DRIVER_RANGES = [[0x0EA4, 0x0EA8], [0xBB11, 0xC5A7]];
+const TT_TUNES = [
+  { name: 'The mansion, the black hole and the throne (3)', tune: 3, mask: 7 },
+  { name: 'The gold rush (1)', tune: 1, mask: 1 },
+  { name: 'Persia (2)', tune: 2, mask: 1 },
+  { name: 'The flute played (6)', tune: 6, mask: 1 },
+  { name: 'The stone age (5)', tune: 5, mask: 1 },
+  { name: 'Greece (7)', tune: 7, mask: 1 },
+  { name: 'The spaceship (4)', tune: 4, mask: 0xFF },
+  { name: 'Colonial Salem (0)', tune: 0, mask: 3 },
+];
+const TT_EFFECTS = [
+  { name: 'The closet; Medusa beaten (0)', sfx: 0 },
+  { name: 'A fire lights; Medusa\'s shot (1)', sfx: 1 },
+  { name: 'The oxygen tank\'s valve (2)', sfx: 2 },
+  { name: 'A trip in time (3)', sfx: 3 },
+  { name: 'The machine; the teleport (4)', sfx: 4 },
+  { name: 'Arriving; the dynamite (5)', sfx: 5 },
+  { name: 'The black hole\'s message (6)', sfx: 6 },
+];
+function createDriver(D, C64Cpu) {
+  const base = new Uint8Array(0x10000);
+  for (const [ad, bytes] of D.mem) base.set(bytes, ad);
+  base[0xAF] = 0xFF;
+  const sid = new Uint8Array(25);
+  let m, cpu, c, writes = [], times = [], t0 = 0, over = false;
+  const io = {
+    read(ad) { throw new Error('read $' + ad.toString(16)); },
+    write(ad, val) {
+      if (ad >= 0xD400 && ad < 0xD419) { sid[ad - 0xD400] = val; writes.push(ad - 0xD400, val); times.push(cpu.cycles - t0); return; }
+      throw new Error('write $' + ad.toString(16));
+    },
+  };
+  const run = (ad, regs) => cpu.call(ad, regs || {}, { maxSteps: 100000 });
+  return {
+    sid,
+    get writes() { return writes; }, get times() { return times; },
+    get mem() { return m; },
+    init(t) {
+      c = D.list[t];
+      m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x35, io });
+      sid.fill(0); over = false; writes = []; times = []; t0 = cpu ? cpu.cycles : 0;
+      cpu.pc = 0x0EA4; cpu.run({ until: 0x0EA9, maxSteps: 10 });
+      if (c.sfx === undefined) { run(0xBCAA, { x: c.tune * 4 }); m[0xA0] = c.mask; }
+      else run(0xBB32, { x: c.sfx });
+    },
+    stop() { over = true; writes = []; times = []; t0 = cpu ? cpu.cycles : 0; },
+    play() {
+      writes = []; times = []; t0 = cpu ? cpu.cycles : 0;
+      if (over) return;
+      if (c.sfx === undefined) run(0xBCEE);
+      else { run(0xBB51); if (!m[0x7A]) over = true; }
+    },
+    playing() { return !over; },
+  };
+}
+// end of tt-music
+</script>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const missing = (el, what) => { el.insertAdjacentHTML('afterend', '<p class="cap">' + what + ' needs the site\'s shared scripts, which did not load.</p>'); };
+  if (typeof C64 === 'undefined') { missing($('tt-frame'), 'This page'); return; }
+  C64.load('listing.json').then((L) => {
+    const r = L.ram;
+    // the music and the effects
+    if (typeof C64Sid !== 'undefined' && typeof C64Cpu !== 'undefined') {
+      const mem = TT_DRIVER_RANGES.map(([a, b]) => [a, Array.from(r.subarray(a, b + 1))]);
+      C64Sid.mount($('tt-sid'), { driver: createDriver, data: { mem, list: TT_TUNES }, tunes: TT_TUNES.map((t) => t.name) });
+      C64Sid.mount($('tt-sfx'), { message: 'Choose an effect to start.', driver: createDriver, data: { mem, list: TT_EFFECTS }, tunes: TT_EFFECTS.map((t) => t.name), rows: [] });
+    } else { missing($('tt-sid'), 'The player'); missing($('tt-sfx'), 'The player'); }
+
+    if (typeof C64Cpu === 'undefined') {
+      missing($('tt-room'), 'This picture'); missing($('tt-closet'), 'This picture'); missing($('tt-broom'), 'The broom');
+      return;
+    }
+  });
+})();
+</script>

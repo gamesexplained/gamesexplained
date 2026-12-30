@@ -81,3 +81,9 @@ inverted. A sweep of 38 saved states found the own piece equal to the
 game's buffer on 12,448 passes and no difference between two grids of
 pieces laid 11 and 9 tiles apart on 1,067 comparisons. `test_wide.js`
 holds the page to the same checks on one play-through.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

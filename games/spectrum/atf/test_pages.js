@@ -1,5 +1,5 @@
 'use strict';
-// The widgets of How it works, Discoveries, Graphics and Map held to the game's own code. Each page
+// The widgets of How it works, Discoveries, Graphics, Map and Sound held to the game's own code. Each page
 // carries the port's groups and port/page/pages.js as blocks; every page's copy of a block must be
 // the same, and the copy in how-it-works.html is run here in node beside the game's own routines on the
 // kit's Z80, on the memory listing.json holds (with the ROM's first 4 KB from rom-excerpt.json,
@@ -29,7 +29,7 @@ const fail = (...w) => { fails++; console.log('FAIL', ...w); };
 const ok = (...w) => console.log('ok', ...w);
 
 // every page's port blocks agree, and how-it-works.html's are run
-const PAGES = ['how-it-works.html', 'discoveries.html', 'graphics.html', 'levels.html'];
+const PAGES = ['how-it-works.html', 'discoveries.html', 'graphics.html', 'levels.html', 'sound.html'];
 const names = new Set();
 for (const p of PAGES) for (const m of g.read(p).matchAll(/^\/\* (port\/\S+\.js) \*\/$/gm)) names.add(m[1]);
 for (const n of names) g.sameBlock(n);
@@ -75,7 +75,7 @@ function sameEdges(a, b) {
   if (ask(178) !== 221) fail('question 178 answered', ask(178), 'where the game took 221');
 }
 
-// ---- How it works: the title tune
+// ---- Sound: the title tune
 {
   const page = A.tuneChip(L), M = memory();
   M[0xE4BD] |= 0x82;
@@ -92,9 +92,9 @@ function sameEdges(a, b) {
   if (d) fail('the tune on the beeper:', d); else ok('the tune on the beeper,', pb.edges.length, 'changes');
 }
 
-// ---- How it works: the sound effects
+// ---- Sound: the sound effects
 {
-  const noise = unb64(data('how-it-works.html', 'at-noise'));
+  const noise = unb64(data('sound.html', 'at-noise'));
   for (const bit of [0x02, 0x04, 0x08, 0x10, 0x20]) {
     for (const chip of [false, true]) {
       const page = A.effect(L, noise, bit, chip);

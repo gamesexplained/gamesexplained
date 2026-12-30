@@ -128,3 +128,9 @@ an id on two elements.
   `animateFace`, moved with them, and `test_face.js` now reads it from
   `graphics.html`. The creatures' animation left How it works, which keeps
   the life cycle, the odds and the collision table, and links to the tab.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

@@ -1,7 +1,7 @@
 'use strict';
 // Check every described later-load voice list and run the real sequencer through its captured loop.
 const assert=require('assert'),fs=require('fs'),path=require('path'),{CPU}=require('../../../kit/cpu/cpu6502.js');
-const root=__dirname,parts=path.join(root,'parts'),html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const root=__dirname,parts=path.join(root,'parts'),html=fs.readFileSync(path.join(root,'sound.html'),'utf8');
 const data=JSON.parse(html.match(/<script id="wb-sound-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
 function layer(mem,file){for(const r of JSON.parse(fs.readFileSync(file)).records)if(r.b)mem.set(r.b,r.a);}
 const memory=new Uint8Array(65536);layer(memory,path.join(parts,'resident/listing.json'));let total=0;

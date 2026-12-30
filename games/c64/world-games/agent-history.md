@@ -126,3 +126,8 @@ their reviews were found by searching the second upload of C+VG 63 and
 the leaf numbers in Wikipedia's references. Zzap!64 22's high-score
 table gave Gary Penn's cliff-diving 101, the gull's score.
 
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

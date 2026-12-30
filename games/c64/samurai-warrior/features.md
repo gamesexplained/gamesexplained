@@ -56,7 +56,7 @@ Sources (all read on 15 December 2026):
 | The goal: rescue Lord Noriyuki from Lord Hikiji's men | traced | the child at the end of area 16 (type 38) thanks Usagi for saving it, +50 karma, and moves the game to area 17; the game never names Noriyuki |
 | High-score table, "THE TOP FIVE", with names | traced | `$3D43`, table `$3D05` |
 | Pause (F7 in play) and restart (F1 in play) | traced | `$38DC` |
-| Music: a travelling tune, a fighting tune when the sword is drawn, more (three tracks, HG101) | live | tune 1 on the road, 6 in a fight, 4 for a death and the end; tunes 2 and 3 are never asked for (How it works `#music`, `test_music.js`) |
+| Music: a travelling tune, a fighting tune when the sword is drawn, more (three tracks, HG101) | live | tune 1 on the road, 6 in a fight, 4 for a death and the end; tunes 2 and 3 are never asked for (Sound `#music`, `test_music.js`) |
 | Dying figures show a skull in a speech bubble; some are beheaded; the defeated fade away as ghosts | open | |
 | Bandits disguised as peasants do not bow first, and attack when Usagi turns away (Vintage is the New Old) | open | |
 
@@ -110,7 +110,7 @@ Found in the code, not in the manual.
   `#gamble`); 20 ryo or more print as 1 and a font character
   (`ryo_print`, Discoveries `#ryo`).
 - While the road's tune plays at priority 4 on all three voices, a sound
-  effect of priority 3 or less gets no voice (How it works `#sound`).
+  effect of priority 3 or less gets no voice (Sound `#sound`).
 
 ## Open questions
 

@@ -30,6 +30,7 @@ async function exerciseHammerfist(page,base){
  await page.locator('#hf-unused-music [data-tune="0"]').click();await page.waitForTimeout(200);await page.locator('#hf-unused-music [data-stop]').click();
  await page.goto(root+'index.html');
  await page.locator('canvas.hf-msg').first().click();
+ await page.goto(root+'sound.html');
  await page.locator('#hf-music [data-tune="1"]').click();await page.waitForTimeout(200);await page.locator('#hf-music [data-stop]').click();
  await page.locator('#hf-effects [data-tune="1"]').click();await page.waitForTimeout(200);await page.locator('#hf-effects [data-stop]').click();
  for(const file of ['index.html','discoveries.html','graphics.html','levels.html']){

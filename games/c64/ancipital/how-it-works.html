@@ -84,33 +84,8 @@ kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px 
   <p>A wall is safe only to stand on. The interrupt reads the video chip's sprite-to-background collisions every frame, and when the player's sprite touches a brick any other way, <code>player_tick</code> takes a life.</p>
 </section>
 
-<section id="music">
-  <p class="fig">02 · Music:</p>
-  <h2 class="t">Music: a new drum rhythm in every room, read from the ROM</h2>
-  <p class="lede">The only music is a drum machine, and it plays a different rhythm in each of the hundred rooms. The game stores none of them. It makes each one from five bytes of the C64's own operating system, the KERNAL ROM, picked by the room's number.</p>
-  <div class="plate">
-    <div id="an-drums"></div>
-    <p class="cap">The game's own drum routines, <code>make_room_rhythm</code> and <code>play_drums</code>, running on the site's 6502, with the first 104 bytes of the KERNAL ROM from <code>$E000</code> that they read. The buttons are the rooms, in order. Both drums are bursts of noise.</p>
-  </div>
-  <p>When the player enters a room, <code>make_room_rhythm</code> reads the bytes at <code>$E000</code> plus the room's number, from the first routine of the KERNAL ROM. It makes four bars for the snare drum and four for the bass drum. A bar is one byte, and each of its eight bits is a beat: a 1 bit plays the drum. The snare's first bar is the first ROM byte as it is. Its second bar is the first two ROM bytes added together. Its third bar is the second bar with every bit flipped. Its fourth bar keeps only the beats of the third bar that are also 1 bits in the third ROM byte. The bass drum's bars are the fourth and fifth ROM bytes, each with every other bit set, so the bass plays on at least every second beat.</p>
-  <p>The interrupt calls <code>play_drums</code> every frame, and it moves on a beat every six frames, eight and a third beats a second, with eight beats to a bar. Voice 2 plays the snare, a burst of high noise, and voice 3 plays the bass drum, a burst of low noise. D turns the drums off and on. On the title screen, every key but F1 and F3 makes a new rhythm from its key code in the same way.</p>
-  <p>The bytes are machine code: the end of BASIC's routine for powers of e and the start of its routine for polynomials, which the BASIC interpreter keeps in the first bytes of the KERNAL ROM because they do not fit in the BASIC ROM. These 104 bytes are the same in all three revisions of the C64's KERNAL, so every C64 plays the same rhythms.</p>
-</section>
-
-<section id="sound">
-  <p class="fig">03 · Sound:</p>
-  <h2 class="t">Sound: the effects</h2>
-  <p class="lede">Voice 1 plays every sound effect. A shot zaps and a touch pings, and the longer sounds, a death, a portal and the game's two endings, are sweeps the main program plays in loops while the action waits.</p>
-  <div class="plate">
-    <div id="an-sid"></div>
-    <p class="cap"><b>Each effect as the game plays it.</b> Each button plays what the game's own routines write to the SID from the moment the sound starts, with the drums turned off as D turns them off. The routines are ported to JavaScript, and their writes play through the site's model of the SID, twelve times a frame.</p>
-  </div>
-  <p>A shot's zap and a touch's ping are short, and the interrupt plays them out: <code>start_zap</code> and <code>play_ping</code> set voice 1 going. Each frame <code>sound_effects</code> works out the zap's pitch from its step, the room's number and the player's place across the screen, so a shot sounds different in every room and from every place. The ping is high when a creature hurts the player and low when a wall loses a point of strength.</p>
-  <p>The long sounds run in the main program, which does nothing else until they end. <code>lose_life</code> sweeps voice 1's pitch down from the top sixteen times, each sweep quicker than the one before. <code>set_off_bomb</code> first plays a burst of noise by writing a random pitch to the chip every 28 cycles, about 35,000 times a second. <code>leave_room</code> sweeps upward fifteen times as it lowers the volume, and <code>play_arrival</code> plays a warbling tone as the player's sprite flashes through the colours.</p>
-</section>
-
 <section id="turns">
-  <p class="fig">04 · Spare time</p>
+  <p class="fig">02 · Spare time</p>
   <h2 class="t">The player moves on the time the interrupt leaves</h2>
   <p class="lede">Most games move the player once a frame. Ancipital's main program counts round a loop and gives the player a turn on every 192nd pass, so he gets as many turns as the interrupt leaves time for. The more the interrupt has to move, the fewer turns he gets.</p>
   <div class="plate">
@@ -128,7 +103,7 @@ kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px 
 </section>
 
 <section id="walls">
-  <p class="fig">05 · Walls</p>
+  <p class="fig">03 · Walls</p>
   <h2 class="t">Walls, keys and the room clock</h2>
   <p class="lede">Every room starts closed. The player breaks its walls down, then waits for the room's clock to run out. Then the room counts as done, and every open wall becomes a portal to the next room.</p>
   <div class="plate">
@@ -150,7 +125,7 @@ kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px 
 </section>
 
 <section id="won">
-  <p class="fig">06 · The win</p>
+  <p class="fig">04 · The win</p>
   <h2 class="t">The hundredth room wins the game</h2>
   <p class="lede">When the clock of the hundredth room runs out, the game stops the action and flashes the screen, tells the player FAR OUT! YOU DID IT!, counts a bonus into the score, and plays a rising arpeggio under SIMULATION: COMPLETE. Then it goes back to the title. The copy this site was made from can never get there, because room 68 crashes it.</p>
   <div class="plate">
@@ -166,7 +141,7 @@ kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px 
 </section>
 
 <section id="waves">
-  <p class="fig">07 · Waves</p>
+  <p class="fig">05 · Waves</p>
   <h2 class="t">Eight creature types and twenty tables to a room</h2>
   <p class="lede">The game has no code for any one creature. Each room's record holds twenty tables of eight bytes, a byte for each of eight creature types, and the same routines run every room from them.</p>
   <div class="plate">
@@ -180,7 +155,7 @@ kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px 
 </section>
 
 <section id="frame">
-  <p class="fig">08 · The screen</p>
+  <p class="fig">06 · The screen</p>
   <h2 class="t">One frame, rebuilt from memory</h2>
   <p class="lede">The screen is one simple picture: a text screen in multicolour mode with the eight sprites over it, and no splits, so every frame is drawn the same way from top to bottom.</p>
   <div class="plate">
@@ -199,47 +174,12 @@ kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px 
 <script src="../../lib/collide.js"></script>
 <script src="reference/anc-play.js"></script>
 <script src="reference/anc-scene.js"></script>
-<script src="reference/anc-sounds.js"></script>
 <script>
 /* anc-frame */
 // One frame of play recorded on a C64 emulator with kit/c64/frame.py (capture, then trim): every
 // write to the video chip with its line and cycle, and the memory the drawing reads.
 const ANC_FRAME = {"schema":1,"standard":"PAL","lines":312,"cycles":63,"about":"","vic":[0,218,0,3,194,128,206,96,92,116,142,122,46,188,64,140,1,27,0,0,0,253,216,0,25,245,241,255,0,0,0,0,240,240,251,250,243,247,248,241,241,245,252,245,245,249,245],"cia2":[199,63],"cpu":[47,54],"writes":[[19,51,53252,188,188],[21,33,53254,198,198],[22,57,53257,118,118],[23,15,53256,98,98],[24,40,53259,119,119],[24,61,53258,134,134],[26,23,53261,189,189],[28,6,53263,139,139],[28,27,53262,70,70]],"colour":"AQEBAQEBBgYGBgYGBgEBAQEBAQEBAQEBAQEBAQEBAQEBBAQEAQEAAQEBAQEBAQEBAQICAgICAgICAgIBAQEBAQEBBgEBAQEBAQQHBAEAAQUBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBBwEBAQEEBAQBAQEBCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ==","ram":[{"a":1024,"b":"EwMPEgUgMDAwMDAwMCAgICAgICAODxIUCCAwIBQ6MDYgICAgICAeIBMUEgUOBxQIIFZWVlZWVlZWVlcgFwUTFCAgMCAqOjAwICBGRiAdIB8GEhUJFAYVDCAgICAgICAgICAgICAgICAgICAgKDowOSAgRkYgIBwgQEFAQUBBQEFAQUBBQEFAQUBBQEFAQUBBQEFAQUBBQEFAQUBBQEFAQUBBICAgICAgICAgICAgICAgICAgICAgICAgICAgICUgICAgICAgQEFAQSAgICAgICAgJSAgICAgICAgICAgICAgICAgICAgICAgICAgIEBBQEEgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBAQUBBICAgICAgICAkICAgICAgICAgICAgICAgICAgICAgICAgICAgQEFAQSAgIyAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIEBBQEEgICAgICAgICAgICAgICAgICAgICYgICAgICAgICAgICAgICBAQUBBICAgICAgICAgICAgICAgICAgICAgICAgICAgJiAgICAgICAgQEFAQSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIEBBQEEgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBAQUBBICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgQEFAQSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIEBBQEEgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBAQUBBICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgQEFAQSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIEBBQEEgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBAQUBBICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgQEFAQSAgICAgICAgJCAgICAgICAgICAgICAgICAgICAgICAgICAgIEBBQEEgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBAQUBBICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgQEFAQSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIEBBQEFAQUBBQEFAQUBBQEFAQUBBQEFAQUBBQEFAQUBBQEFAQUBBQEFAQQ=="},{"a":2040,"b":"4Q=="},{"a":2042,"b":"+PT4+Pj4"},{"a":8216,"b":"PGbMwMDGfAA="},{"a":8232,"b":"PGbA+MDGfAA8ZmB4YGDAwDxmYMzGZj4G5mZmfmbGzsB82BgYMDB4AA=="},{"a":8288,"b":"MPAwYGDG/AA="},{"a":8304,"b":"5mZ2fm5mZsB8ZsbGxsx4AA=="},{"a":8336,"b":"fOZseHhsZsA+Y8ZwHMZ8AH7YGBgYGBgwZuZmZsbGfAA="},{"a":8376,"b":"Y+Nja393Y8A="},{"a":8416,"b":"ADAwMPx4MAAAEDB+fjAQAAAYPH4YGBgAAAgMfn4MCAAAAAAAAAAAAA=="},{"a":8472,"b":"AAAAAAAAAQEAAAAABAQAAAAAEBAAAAAAQEAAAAAAAAA="},{"a":8512,"b":"w8Pnflo8PBg="},{"a":8528,"b":"c9t2DDhu284="},{"a":8576,"b":"fGbO9sbMeAA="},{"a":8624,"b":"fOZgfMbGfAA="},{"a":8648,"b":"fOZmPgbMeAAAABgAABgAAA=="},{"a":8704,"b":"39/d3d/fwP//U1RUU/8A/w=="},{"a":8752,"b":"/8PDw8PDw/8="},{"a":8880,"b":"Bmf2/vzMzO4GZvb+/MzM7g=="},{"a":14400,"b":"B4HwDeeYEH4EAFoAAFoAADwAAFoAAeeAB//ABv9gDn9wDH8wAH8AAH8AAGcAAGMAAOMAAOOAAMGAAMGAA8Hg"},{"a":15616,"b":"ABgAADwAAH4AAP8AAf+AA//AB//gD//wH//4P//8P//8H//4D//wB//gA//AAf+AAP8AAH4AADwAABgAAAAA"},{"a":15872,"b":"DgPwA44cANhwAPPAAHwAD3OAP//Af//gf//gf/+AP/8AH/8AH/8AH/+AD//AD//AB/+AA84AAAAAAAAAAAAA"},{"a":16383,"b":"AA=="}],"capture":{"phase_cycles_uncertain":0,"frame_cycles":19656,"frame_ended_on_line":0,"picture_lines_low":0,"writes_account_for_end_state":true,"ram_bytes_changed_during_frame":31,"colour_cells_changed_during_frame":10}};
 // end of anc-frame
-</script>
-<script>
-/* anc-drums */
-// createDriver for C64Sid (../../lib/sid.js): the drums of a room, the game's own make_room_rhythm
-// and play_drums run on the kit's 6502 (C64Cpu), with the listing's bytes and the KERNAL excerpt
-// they read in D.mem. init(t) does what enter_room does for room D.rooms[t]; play() is the
-// interrupt's call of play_drums.
-function createDriver(D, C64Cpu) {
-  const ROOM = 0x17, DRUMS_OFF = 0x5FF7, SILENCE = 0x4848, MAKE = 0x4EDA, PLAY = 0x4E90;
-  const self = { sid: new Uint8Array(25), writes: [], times: [] };
-  let cpu = null, on = false, t0 = 0;
-  const io = {
-    read: () => 0,
-    write: (a, v) => {
-      if (a < 0xD400 || a > 0xD418) return;
-      self.sid[a - 0xD400] = v; self.writes.push(a - 0xD400, v); self.times.push(cpu.cycles - t0);
-    },
-  };
-  const begin = () => { self.writes = []; self.times = []; t0 = cpu.cycles; };
-  self.init = (t) => {
-    const m = D.mem.slice();
-    m[ROOM] = D.rooms[t]; m[DRUMS_OFF] = 0;
-    cpu = new C64Cpu.CPU(m, { port: 0x35, io });
-    begin();
-    cpu.call(SILENCE);                       // silence_sid, which sets the volume
-    cpu.call(MAKE, { c: 0 });                // as enter_room calls it, with the carry clear
-    on = true;
-  };
-  self.play = () => { begin(); cpu.call(PLAY, { c: 0 }); };
-  self.stop = () => { if (cpu) { begin(); cpu.call(SILENCE); } on = false; };
-  self.playing = () => on;
-  return self;
-}
-// end of anc-drums
 </script>
 <script>
 /* anc-page */
@@ -265,8 +205,6 @@ if (typeof C64 === 'undefined' || typeof AncipitalScene === 'undefined' || typeo
   C64.drawFrame($('an-frame'), ANC_FRAME, 1);
   C64.load('listing.json').then((d) => { D = d; start(); }).catch((e) => { console.error(e); $('an-g-out').textContent = 'The game could not start: ' + e.message; });
 }
-
-effects();
 
 // ---- a view: a scene of the game on a canvas, run at the game's pace while it is on the screen,
 // with a list of steps: hold the stick for n frames, or wait until something is so
@@ -349,44 +287,9 @@ function gravity() {
 // ---- 02 the drums of every room, on the game's own code
 function drums() {
   if (typeof C64Sid === 'undefined') return;
-  const mem = D.ram.slice();
-  AncipitalPort.KERNAL_E000.forEach((b, i) => { mem[0xE000 + i] = b; });
-  const rooms = Array.from({ length: 100 }, (_, i) => i);
-  // the first bar is silent; the four bars from frame 48 repeat every 192 frames
-  C64Sid.mount($('an-drums'), { driver: createDriver, data: { mem, rooms }, tunes: rooms.map(String), noise: true,
-    loops: rooms.map(() => ({ from: 48, period: 192 })), message: 'Choose a room to start its drums.' });
 }
 
-// ---- 03 the effects: the recording of each (reference/anc-sounds.js, made by test_sounds.js), played
-// by kit/c64/sid_record.js's driver, copied here as it is there; the player calls it twelve times a
-// frame, as the recording was made
-function replayDriver(data) {
-  const sid = new Uint8Array(25), QUIET = [4, 0, 11, 0, 18, 0, 24, 0];
-  let tune = null, i = 0, quiet = null;
-  const d = { sid, writes: [],
-    init(t) { tune = data.tunes[t]; tune.list = tune.list || tune.calls.split(','); i = 0; quiet = null; },
-    stop() { if (tune || quiet) { tune = null; quiet = QUIET; } },
-    playing() { return !!tune || !!quiet; },
-    play() {
-      let w = [];
-      if (tune) {
-        if (i === 0) for (let r = 0; r < 25; r++) w.push(r, tune.regs[r]);
-        const s = tune.list[i++];
-        for (let k = 0; k + 3 < s.length; k += 4) w.push(parseInt(s.substr(k, 2), 16), parseInt(s.substr(k + 2, 2), 16));
-        if (i >= tune.list.length) { tune = null; quiet = QUIET; }
-      } else if (quiet) { w = quiet; quiet = null; }
-      for (let k = 0; k + 1 < w.length; k += 2) sid[w[k]] = w[k + 1];
-      d.writes = w;
-    } };
-  return d;
-}
-function effects() {
-  if (typeof C64Sid === 'undefined' || typeof ANC_SOUNDS === 'undefined' || typeof AncipitalPlay === 'undefined') return;
-  C64Sid.mount($('an-sid'), { driver: replayDriver, data: { tunes: ANC_SOUNDS.map((e) => ({ regs: e.regs, calls: e.calls })) },
-    tunes: ANC_SOUNDS.map((e) => e.name), period: AncipitalPlay.FRAME / AncipitalPlay.SLICES, noise: true, message: 'Choose an effect to start.' });
-}
-
-// ---- 04 turns a second
+// ---- 02 turns a second
 function turns() {
   const sel = $('an-t-sel');
   for (let r = 0; r < 100; r++) {
@@ -416,7 +319,7 @@ function turns() {
   go();
 }
 
-// ---- 05 walls and the room clock
+// ---- 03 walls and the room clock
 function walls() {
   const out = $('an-w-out');
   const v = view($('an-w'), () => scene(0));
@@ -434,7 +337,7 @@ function walls() {
   }));
 }
 
-// ---- 06 the win: room 68, with its byte put back, as the hundredth room
+// ---- 04 the win: room 68, with its byte put back, as the hundredth room
 // the win's sound: the port's writes streamed to the SID as the scene runs, as on a Play tab, so
 // that the sound keeps time with the picture
 let host = null;
@@ -486,7 +389,7 @@ function won() {
   });
 }
 
-// ---- 07 the twenty tables
+// ---- 05 the twenty tables
 function tables() {
   const sel = $('an-w-sel');
   const ABOUT = {

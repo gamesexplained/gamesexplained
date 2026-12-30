@@ -344,10 +344,13 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### index.html
 
-- `test_music.js` runs the game's own starts (`era_enter`'s and the flute's) on the kit's simulator and checks that both write the same values to the sound chip, frame by frame, for 3,000 frames a tune.
-- `test_music.js` checks these against the game's own code as it does the tunes.
 - The living room, drawn on this page from the memory and the video chip's registers (the settings it draws the screen by) that the emulator recorded over one frame of play.
 - All 104,448 pixels match the emulator's picture of the same frame.
+
+### sound.html
+
+- `test_music.js` runs the game's own starts (`era_enter`'s and the flute's) on the kit's simulator and checks that both write the same values to the sound chip, frame by frame, for 3,000 frames a tune.
+- `test_music.js` checks these against the game's own code as it does the tunes.
 
 ### levels.html
 

@@ -1,5 +1,5 @@
 'use strict';
-// The How it works, Discoveries, Graphics and Map pages held to the game, on a clean checkout:
+// The How it works, Sound, Discoveries, Graphics and Map pages held to the game, on a clean checkout:
 // 1. The sounds each page carries (<script type="application/json" id="sd-sounds">) are the game's:
 //    each one's routine is run again on the kit's 48K Spectrum from the committed listing, with the
 //    ULA's contention (port/scripts/record-sounds.js), and every edge of the speaker must fall on
@@ -21,7 +21,7 @@ const lib = require('./port/test/lib.js');
 
 let fails = 0;
 const fail = (...w) => { fails++; console.log('FAIL', ...w); };
-const PAGES = ['how-it-works.html', 'discoveries.html', 'graphics.html', 'levels.html'].filter(p => fs.existsSync(path.join(__dirname, p)));
+const PAGES = ['how-it-works.html', 'sound.html', 'discoveries.html', 'graphics.html', 'levels.html'].filter(p => fs.existsSync(path.join(__dirname, p)));
 const SOUND_TAG = /(<script type="application\/json" id="sd-sounds">)([^<]*)(<\/script>)/;
 
 // --- 1. the sounds
@@ -40,7 +40,7 @@ else {
     const have = JSON.parse(m[2]);
     if (process.argv.includes('--write')) {
       // the sounds the page names, each recorded again
-      const ids = page === 'how-it-works.html' ? Object.keys(fresh) : Object.keys(have);
+      const ids = page === 'sound.html' ? Object.keys(fresh) : Object.keys(have);
       const out = {};
       for (const id of ids) out[id] = fresh[id];
       fs.writeFileSync(path.join(__dirname, page), text.replace(SOUND_TAG, (a, o, b, c) => o + JSON.stringify(out) + c));

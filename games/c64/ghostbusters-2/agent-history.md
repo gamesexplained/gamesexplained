@@ -271,3 +271,9 @@ The reader review found the Graphics tab hard to follow: shapes in pickers under
 - The airshaft's panel handler at `$90E7` gave the panel's five sprites, their colours and places, and showed that the weapon number is stored as the operand of the instruction that picks the weapon's picture. The cable close-up had been drawn in a guessed colour; the handler sets white.
 - `test_graphics.js` was rewritten for the two new data blocks and the code facts the cards rest on, and `site-browser.js` now drives the tab: the cards, Pause and Step, the Ghostbuster's buttons and the shape chooser.
 - A rope card was not made: the rope's five sprites change between multicolour and single-colour and double width as the raster bands change, and that was not settled. The rope's shapes are in the chooser.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `index.html` to a `sound.html` of
+their own, with the text and the players unchanged. Links to the old
+addresses are redirected in `game.json`.

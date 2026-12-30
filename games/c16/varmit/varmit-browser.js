@@ -26,15 +26,6 @@ async function visit(browser,base,width) {
   await shows('#result',/250 points · 9 nuggets/);
   await click('#reset');
   assert.equal(original,await canvas('#choice'));
-  for (const id of ['tunes','effects','trial']) {
-    const buttons = page.locator('#'+id+' .tedsnd-bar button');
-    const count = id==='trial' ? 1 : 2;
-    for (let i=0;i<count;i++) {
-      await buttons.nth(i).click();
-      await page.waitForFunction(id=>document.querySelector('#'+id+' button.on'),id);
-      await buttons.nth(count).click();
-    }
-  }
   await shows('#contact-result',/Contact/);
   const hit = await canvas('#contact');
   await click('#duck');
@@ -49,6 +40,17 @@ async function visit(browser,base,width) {
   await adjust('#time',8);
   await shows('#award',/floods/);
   assert.notEqual(dry,await canvas('#view'));
+
+  await open('sound');
+  for (const id of ['tunes','effects','trial']) {
+    const buttons = page.locator('#'+id+' .tedsnd-bar button');
+    const count = id==='trial' ? 1 : 2;
+    for (let i=0;i<count;i++) {
+      await buttons.nth(i).click();
+      await page.waitForFunction(id=>document.querySelector('#'+id+' button.on'),id);
+      await buttons.nth(count).click();
+    }
+  }
 
   await open('discoveries');
   await shows('#outcome',/5,548.*3 lives/);

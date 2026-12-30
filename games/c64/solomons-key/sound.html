@@ -1,0 +1,147 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05), 0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+figure{margin:0}
+figure img{width:100%;height:auto;display:block;border-radius:6px;image-rendering:pixelated}
+@media (max-width:760px){.two{grid-template-columns:1fr}:root{--gx:22px;--h1:34px}}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);font-weight:500}
+.note{background:var(--surface-2);border-left:3px solid var(--accent);padding:16px 18px;border-radius:0 6px 6px 0;color:var(--ink-soft)}
+canvas{image-rendering:pixelated;display:block;margin:0 auto;border-radius:6px}
+
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">David Whittaker's music for Solomon's Key changes when half the time in a room has gone. The game has fourteen sound effects as well.</p>
+</header>
+<main class="wrap">
+
+<section id="music">
+  <p class="fig">01 · The music</p>
+  <h2 class="t">Music: David Whittaker's score, from the game's own sound chip</h2>
+  <p class="lede">The music plays from the same interrupt that draws the screen, three voices through the sound chip. The player below runs the game's own driver, so you hear each tune as the game plays it: the room tune, the warning that plays when the clock runs low, the tune when a monster catches Dana, and the game-over tune. Choose one and listen.</p>
+  <div class="plate">
+    <div id="sk-music-player"></div>
+    <p class="cap">The first tune plays in every room until half the time has gone, when the second takes over. The third plays when a monster catches Dana. The fourth starts at game over and carries on over the title screens.</p>
+  </div>
+  <p>The driver architecture: the tick <code>music_tick</code> <code>$C135</code> runs from the last raster band and calls the sequencer <code>music_sequencer</code> <code>$C154</code>, which steps each of the three voices through its note stream, dispatching commands through the 23-entry pointer table <code>music_command_ptrs</code> <code>$C256</code>. <code>music_init</code> <code>$C000</code> loads a tune's divider and three note-stream pointers from <code>tune_table</code> <code>$C720</code> (7 bytes per tune). Voice parameters live in three 35-byte tables at <code>$C0C4</code>/<code>$C0E7</code>/<code>$C10A</code>, copied to the sound chip by <code>sid_write</code> <code>$C172</code>, and <code>note_frequency_table</code> <code>$C66E</code> holds 51 note periods.</p>
+</section>
+
+<section id="sfx">
+  <p class="fig">02 · The sound effects</p>
+  <h2 class="t">Sound: fourteen effects, from a treasure to an extra life</h2>
+  <p class="lede">Every action has its sound: collecting a treasure, taking the key, an extra life, a fall. Choose an effect in the player below and listen; each is the game's own, from the writes its sound code makes to the chip.</p>
+  <div class="plate">
+    <div id="sk-sfx-player"></div>
+    <p class="cap">The effects play through <code>sfx_start</code> <code>$CA78</code>, which copies a 20-byte parameter block from the pointer table at <code>$CC2A</code> into <code>$CBF4-$CC07</code> and streams it to the sound chip. Effects 2, 4-10 and 12 are not referenced by any walk-into handler; their triggers are elsewhere, or they are unused.</p>
+  </div>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script>
+/* sk-sound */
+// The game's own music and effects driver, run on the kit's 6502 (C64Cpu, ../../lib/cpu6502.js)
+// over its bytes from the listing. data: { bytes, start, stopped }: bytes for $C000 on; start the
+// routine that begins sound t with A = t, music_init $C000 or sfx_start $CA78; stopped the flag
+// that routine sets and the driver clears at the sound's end, $C12D or $C12E. music_tick $C135
+// then runs once a frame, as the game's last raster band calls it. The game-over tune's voice 3
+// rests, silent, until frame 289, and until then the driver takes the frequency it shows from the
+// bytes at $0000 on: $02 holds $88 in the game for most of that time.
+function createDriver(D, C64Cpu) {
+  const mem = new Uint8Array(0x10000), sid = new Uint8Array(25);
+  let writes = [], times = [], from = 0, on = false, first = false;
+  const cpu = new C64Cpu.CPU(mem, { port: 0x35, io: { read: (a) => mem[a],
+    write: (a, v) => { if (a >= 0xD400 && a <= 0xD418) { sid[a - 0xD400] = v; writes.push(a - 0xD400, v); times.push(cpu.cycles - from); } } } });
+  const begin = () => { writes = []; times = []; from = cpu.cycles; };
+  const call = (at, a) => cpu.call(at, { a, x: 0, y: 0 }, { maxSteps: 20000 });
+  return {
+    init(t) {
+      mem.fill(0); mem.set(D.bytes, 0xC000); mem[0xC12D] = mem[0xC12E] = 0; mem[2] = 0x88; sid.fill(0);
+      begin(); call(D.start, t); on = first = true;
+    },
+    stop() { begin(); if (on) call(0xC239, 0); on = false; },     // music_stop
+    play() {
+      if (!first) begin();
+      first = false;
+      if (!on) return;
+      call(0xC135, 0);
+      if (!mem[D.stopped]) on = false;
+    },
+    playing: () => on, sid, get writes() { return writes; }, get times() { return times; },
+  };
+}
+// end of sk-sound
+/* sk-tunes */
+const SK_TUNES = ['In the rooms', 'Time running low', 'Losing a life', 'Game over'];
+// the tunes that go round for as long as they play: from this frame, every so many
+const SK_LOOPS = [{ from: 289, period: 1152 }, { from: 1, period: 1470 }, null, { from: 306, period: 3744 }];
+const SK_SFX = ['Spawner child', 'Treasure collected', 'Sound 2', 'Key collected', 'Sound 4', 'Sound 5', 'Sound 6', 'Sound 7', 'Sound 8', 'Sound 9', 'Sound 10', 'Falling', 'Sound 12', 'Extra life'];
+// $C000-$CE32 of the listing: the driver, the tunes and the effects
+const SK_DRIVER = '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';
+// end of sk-tunes
+
+(function() {
+  if (typeof C64Sid === 'undefined') {
+    document.getElementById('sk-music-player').innerHTML = '<p style="color:var(--ink-mute)">The site\'s sound chip script is missing.</p>';
+    document.getElementById('sk-sfx-player').innerHTML = '<p style="color:var(--ink-mute)">The site\'s sound chip script is missing.</p>';
+    return;
+  }
+
+  const bytes = Uint8Array.from(atob(SK_DRIVER), (c) => c.charCodeAt(0));
+
+  // Music player
+  C64Sid.mount(document.getElementById('sk-music-player'), {
+    driver: createDriver,
+    data: { bytes, start: 0xC000, stopped: 0xC12D },
+    tunes: SK_TUNES,
+    loops: SK_LOOPS,
+    message: 'Choose a tune to play.',
+  });
+
+  // SFX player
+  C64Sid.mount(document.getElementById('sk-sfx-player'), {
+    driver: createDriver,
+    data: { bytes, start: 0xCA78, stopped: 0xC12E },
+    tunes: SK_SFX,
+    message: 'Choose an effect to play.',
+  });
+})();
+</script>

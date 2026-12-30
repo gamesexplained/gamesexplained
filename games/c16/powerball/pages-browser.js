@@ -1,5 +1,5 @@
 'use strict';
-// The Overview, How it works, Discoveries, Levels and Graphics tabs in Chromium: every widget draws,
+// The Overview, How it works, Discoveries, Levels, Graphics and Sound tabs in Chromium: every widget draws,
 // answers its controls, and every sound button plays something that is not silence; the Play
 // tab's Skip to the tunnel takes the ball to the tunnel; no page throws or logs an error, and none
 // is wider than the window, at 1280 and at 390 pixels.
@@ -45,6 +45,17 @@ async function check(browser, base, width) {
   const blocks = await picture('#map-cv');
   await at('#map-blocks').click();
   assert.notEqual(await picture('#map-cv'), blocks);
+  await open('discoveries', () => /239 of the level's 243/.test(document.getElementById('gap-state').textContent));
+  const tunnel = await picture('#gap-cv');
+  await at('#gap-bar [data-k="4"]').click();
+  assert.match(await text('#gap-state'), /243 of 243 columns/);
+  assert.notEqual(await picture('#gap-cv'), tunnel);
+  const beyond = await picture('#beyond-cv');
+  await at('#beyond-kind').click();
+  assert.notEqual(await picture('#beyond-cv'), beyond);
+  assert.equal(await at('#nine-table tbody tr').count(), 9);
+
+  await open('sound', () => document.querySelectorAll('#pb-sound .tedsnd-bar > button').length > 1);
   for (const box of ['#pb-music', '#pb-sound']) {
     const buttons = at(box + ' .tedsnd-bar > button');
     const n = await buttons.count();
@@ -68,16 +79,6 @@ async function check(browser, base, width) {
     }
     return bars;
   }), 14);
-
-  await open('discoveries', () => /239 of the level's 243/.test(document.getElementById('gap-state').textContent));
-  const tunnel = await picture('#gap-cv');
-  await at('#gap-bar [data-k="4"]').click();
-  assert.match(await text('#gap-state'), /243 of 243 columns/);
-  assert.notEqual(await picture('#gap-cv'), tunnel);
-  const beyond = await picture('#beyond-cv');
-  await at('#beyond-kind').click();
-  assert.notEqual(await picture('#beyond-cv'), beyond);
-  assert.equal(await at('#nine-table tbody tr').count(), 9);
 
   await open('levels', () => /Level 1:/.test(document.getElementById('lv-state').textContent));
   const one = await picture('#lv-cv');

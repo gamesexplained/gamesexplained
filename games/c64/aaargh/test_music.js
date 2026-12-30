@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the How it works page's music and effects players against the game's own code. index.html's
+// Hold the Sound page's music and effects players against the game's own code. sound.html's
 // ag-music block (createDriver) runs Wally Beben's driver on the site's 6502 over AG_DRIVER_RANGES,
 // for each button of the music player (AG_TUNES) and of the effects player (AG_EFFECTS). Here the
 // game's own path runs on the kit's simulator over the whole listing: for a tune, the title's and
@@ -17,7 +17,7 @@ const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js')), { CPU } = kit;
 const g = game(__dirname);
-const { createDriver, AG_TUNES, AG_EFFECTS, AG_DRIVER_RANGES } = g.run('index.html', 'ag-music', 'createDriver', 'AG_TUNES', 'AG_EFFECTS', 'AG_DRIVER_RANGES');
+const { createDriver, AG_TUNES, AG_EFFECTS, AG_DRIVER_RANGES } = g.run('sound.html', 'ag-music', 'createDriver', 'AG_TUNES', 'AG_EFFECTS', 'AG_DRIVER_RANGES');
 const L = g.listing();
 const FRAMES = 3000;
 let bad = 0, frames = 0;

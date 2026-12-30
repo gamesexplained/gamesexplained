@@ -115,3 +115,8 @@ target, level_cols 232, left the ball on the platform before the
 staircase, where right held stops it against the second step at 236, not
 in the tunnel's mouth; the run now ends at 239.
 
+## 29 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

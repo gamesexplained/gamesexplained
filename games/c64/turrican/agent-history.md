@@ -128,3 +128,9 @@ with "The game"; `site-browser.js` and `test_pages.js` point at the new
 files. tcrf.net refused automated reads (a Cloudflare check), so its
 prototype notes stay unused; the scans and the makers' words carry the
 page. `facts.md`, "Overview sources", lists every leaf.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

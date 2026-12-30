@@ -27,8 +27,9 @@ compare (open question for a later run or the contributor).
 Emulator: vice-mcp **release v4.0.0, v4.0.0-linux-x86_64-gui.zip** on
 Ubuntu 26.04.1 x86_64, with `libFLAC.so.12` and `libportaudio.so.2` from
 Ubuntu 24.04 unpacked in `tools/vice-libs/`. `check-emulator`: **57 of 57
-passed, none failed** (28 December 2026), so no workarounds from
-`tool-vice-mcp/workarounds.md` apply.
+passed, none failed** when first checked on 28 December 2026 and again on
+30 December 2026, so no workarounds from `tool-vice-mcp/workarounds.md`
+apply.
 
 ## From power-on to play
 

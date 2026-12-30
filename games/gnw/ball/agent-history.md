@@ -71,3 +71,9 @@ agent's benefit. This is the only file that narrates; `facts.md` and
 - Left: "87 bytes" stays (56 at $06C0-$06F7 and 31 at $0700-$071E; the
   reader added the listing's records, which include the filler); the
   interview's smaller claims stay on the Overview with their page links.
+
+## 30 December 2026: the Sound tab
+
+The sound section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.

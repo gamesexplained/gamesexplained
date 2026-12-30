@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the page's two sound players against the game's own code. index.html's gr-music block
+// Hold the page's two sound players against the game's own code. sound.html's gr-music block
 // (createDriver) runs the game's tune player and effects player on the kit's 6502 over
 // GR_DRIVER_RANGES, for every button of the music player (GR_TUNES) and the effects player
 // (GR_EFFECTS). The game's own path runs here on the kit's simulator over the whole listing: for a
@@ -16,7 +16,7 @@
 const path = require('path'), vm = require('vm'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js')), { CPU } = kit;
-const g = game(__dirname), page = process.argv[2] || 'index.html';
+const g = game(__dirname), page = process.argv[2] || 'sound.html';
 const B = g.run(page, 'gr-music', 'createDriver', 'GR_TUNES', 'GR_EFFECTS', 'GR_DRIVER_RANGES');
 const { GR_TUNES, GR_EFFECTS, GR_DRIVER_RANGES } = B;
 const createDriver = vm.runInNewContext('(' + B.createDriver.toString() + ')', {});

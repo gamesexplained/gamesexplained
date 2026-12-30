@@ -1,0 +1,124 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">Ben Daglish wrote three tunes for Jack the Nipper II. Every sound effect is a short tune too, and the game ranks them, so that a trick is heard over a jump.</p>
+</header>
+<main class="wrap">
+
+<section id="music">
+  <p class="fig">01 · Music</p>
+  <h2 class="t">Music: three tunes by Ben Daglish</h2>
+  <p class="lede">The title screen plays one tune, the game another, and a third plays when the game is over. The in-game tune starts again whenever nothing else is playing.</p>
+  <div class="plate"><div id="jh-music"></div>
+  <p class="cap">The game's own driver, <code>start_tune</code> and <code>music_play</code>, run once a frame on the site's 6502 from the listing's bytes, as <code>game_frame_band</code> runs it. Tune numbers 1, 0 and 12 in <code>tune_table</code>. The Finnish Retro Game Comparison Blog names the title tune: Henry Mancini's "Baby Elephant Walk".</p></div>
+  <p>The driver and its data take <code>$E000</code> to <code>$F1FF</code>, in the RAM under the KERNAL ROM. Each of the 26 tunes is six bytes in <code>tune_table</code>: the address of an order list for each voice. An order list names patterns, and the 60 patterns hold the notes. Pattern 11 is in memory, but it is left out of every order list.</p>
+</section>
+
+<section id="sound">
+  <p class="fig">02 · Sound effects</p>
+  <h2 class="t">Sound: every effect is a tune that cuts in</h2>
+  <p class="lede">There is no separate effects routine. A jump, a splash or a pick-up starts one of the driver's tunes, which takes the place of the music until it ends.</p>
+  <div class="plate"><div id="jh-sound"></div>
+  <p class="cap">Each button starts with the request's number, which is also its rank, and names what asks for the tune in play. A routine asks for a sound with a number (<code>$04BC</code>); the main loop drops a request ranked lower than the sound already playing, and turns the number into a tune through <code>sound_effect_tunes</code>. Tunes 15 to 25 set the third of the three voices to play the opening of the in-game music's first part, while the effect uses the other two.</p></div>
+  <p>The ranking is the request's number. A pick-up asks for the object's number plus 7, so the onion (object 15) outranks everything but a trick. A trick asks for 23, the highest of all, and its tune also plays three times as Jack walks out of the jungle at the end. Tune 24 is in the table, at request number 1, but the routines that ask for sounds all use other numbers (<a href="discoveries.html#tune24">Discoveries</a>).</p>
+  <p>Several pick-up tunes are jokes about the object. The mouse's tune plays the opening of "Three Blind Mice", and the pineapple's plays "Agadoo", the song that sings "push pineapple, shake the tree". Zzap!64's reviewers heard "Summer Nights", from the musical Grease, when Jack picks up the grease.</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script>
+/* jack-music */
+// createDriver for C64Sid (../../lib/sid.js): Ben Daglish's driver, the game's own code and data
+// ($E000-$F1FF, D.mem) run on the site's 6502. init(i) clears the machine, puts the driver back
+// as the listing has it and runs start_tune ($E000) with A the tune number D.list[i]; play() runs
+// music_play ($E003) once, as game_frame_band does each frame. Besides its own bytes the driver
+// uses zero page $4B-$50. tune_playing ($E006) is 0 once a tune has ended. The game never stops a
+// tune but by starting another, so stop() does what start_tune_body does first: it turns the
+// three voices' gates off.
+function createDriver(D, C64Cpu) {
+  'use strict';
+  const m = new Uint8Array(0x10000), sid = new Uint8Array(25);
+  let writes = [], times = [], pending = [], pendingTimes = [], t0 = 0, bus = 0, env3 = 0, osc3 = 0, on = false;
+  const cpu = new C64Cpu.CPU(m, { port: 0x35, io: {
+    read(a) { if (a >= 0xD400 && a < 0xD800) { const r = a & 0x1F; return r === 0x1B ? osc3 : r === 0x1C ? env3 : bus; } return 0; },
+    write(a, v) { if (a >= 0xD400 && a < 0xD800) { const r = a & 0x1F; if (r < 25) { sid[r] = v; writes.push(r, v); times.push(cpu.cycles - t0); } bus = v; } },
+  } });
+  return {
+    sid,
+    get writes() { return writes; }, get times() { return times; },
+    readback(e3, o3, b) { env3 = e3; osc3 = o3; bus = b; },
+    init(i) {
+      m.fill(0); m.set(D.mem, 0xE000);
+      writes = []; times = []; t0 = cpu.cycles;
+      cpu.call(0xE000, { a: D.list[i], x: 0, y: 0, d: 0 }, { maxSteps: 100000 });
+      pending = writes; pendingTimes = times; writes = []; times = []; on = true;
+    },
+    stop() {
+      writes = []; times = []; pending = []; pendingTimes = [];
+      for (const r of [4, 11, 18]) { sid[r] &= 0xFE; writes.push(r, sid[r]); times.push(0); }
+      m[0xE006] = 0; on = false;
+    },
+    play() {
+      writes = pending; times = pendingTimes; pending = []; pendingTimes = [];
+      if (!on || !m[0xE006]) return;
+      t0 = cpu.cycles - (times.length ? times[times.length - 1] : 0);
+      cpu.call(0xE003, { d: 0 }, { maxSteps: 100000 });
+    },
+    playing() { return on && !!m[0xE006]; },
+  };
+}
+// end of jack-music
+</script>
+<script>
+const MUSIC = [[1, 'The title screen'], [0, 'In play'], [12, 'Game over']];
+// [tune, what asks for it, request number]: sound_effect_tunes ($8D8C) turns request n into tune M[$8D8C + n]
+const SOUNDS = [[16, 'A jump; a deadly floor', 2], [17, 'A fall starts; sinking in mud', 3], [21, 'A slide; slipping', 4], [15, 'Falling in water', 5], [20, 'The cart overturns', 6], [22, 'Landing; a deadly ceiling', 7], [19, 'A pea shot', 8], [18, 'Something thrown lands', 9], [23, 'A creature explodes or catches Jack', 10],
+  [5, 'Picking up grease', 11], [10, 'Picking up termites', 12], [7, 'Picking up honey', 13], [14, 'Picking up the blowpipe', 14], [25, 'Picking up the shield', 15], [6, 'Picking up toffee', 16], [3, 'Picking up coconuts', 17], [8, 'Picking up the mouse: "Three Blind Mice"', 18], [11, 'Picking up dynamite', 19], [9, 'Picking up the pineapple: "Agadoo"', 20], [13, 'An extra life; picking up the rope', 21], [2, 'Picking up the onion', 22], [4, 'A trick done; the way out', 23], [24, 'Nothing asks for it', 1]];
+if (typeof C64Sid !== 'undefined' && window.C64) C64.load('listing.json').then((D) => {
+  const mem = D.ram.slice(0xE000, 0xF200);
+  C64Sid.mount(document.getElementById('jh-music'), { driver: createDriver, data: { mem, list: MUSIC.map((t) => t[0]) }, tunes: MUSIC.map((t) => `${t[1]} (tune ${t[0]})`), filter: '6581' });
+  C64Sid.mount(document.getElementById('jh-sound'), { driver: createDriver, data: { mem, list: SOUNDS.map((t) => t[0]) }, tunes: SOUNDS.map((t) => `${t[2]}: ${t[1]} (tune ${t[0]})`), filter: '6581' });
+}).catch((e) => console.error(e));
+</script>

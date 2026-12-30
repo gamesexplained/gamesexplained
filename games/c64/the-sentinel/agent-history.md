@@ -144,3 +144,9 @@ The sights and the scanner were added as the only sprites. The scanner
 is drawn by `draw_scanner` itself, in its static, half and solid states.
 Nothing was moved from How it works: its play-screen section is about
 how the screen is built, and it now links to the sprites here.
+
+## 30 December 2026: the Sound tab
+
+The sound section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.
