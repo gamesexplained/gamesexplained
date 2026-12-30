@@ -13,7 +13,8 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
     const errors = watchErrors(page, base);
     await page.goto(`${base}/spectrum/switchblade/sound.html`, { waitUntil: 'load' });
     await page.waitForFunction(() => document.querySelectorAll('#sb-sfx-table tbody tr').length === 14, null, { timeout: 15000 });
-    const bar = await page.locator('#sb-sfx .spay-bar > button').allInnerTexts();
+    // the text as written: innerText is empty while the browser leaves a section off the screen undrawn
+    const bar = await page.locator('#sb-sfx .spay-bar > button').allTextContents();
     assert.deepStrictEqual(bar, ['■ Stop'], 'the effects player shows its stop button alone');
     const music = await page.locator('#sb-music .spay-bar > button').count();
     assert.strictEqual(music, 4, 'the music player keeps a button for each of its three tunes, and stop');
