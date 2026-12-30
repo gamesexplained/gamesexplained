@@ -366,3 +366,9 @@ rooms' walls showed that the dragon stands in the only way to the twin,
 which the Overview had played down. A frame of the lair came out with a
 brown ceiling: the sensors' alarm flashes the view's colours six times a
 second, which no page had said.
+
+## 30 December 2026: the Sound tab
+
+The music section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.

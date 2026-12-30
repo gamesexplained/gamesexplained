@@ -162,3 +162,9 @@ tab now shows moving; it keeps the rules and links to the tab.
 The listing's comments on `$0B61` and `$0B62` say their meaning is not
 established. They are the main and tail rotor counters (`facts.md`); the
 comments need a session with the snapshot to regenerate the listing.
+
+## 30 December 2026: the Sound tab
+
+The sound section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.

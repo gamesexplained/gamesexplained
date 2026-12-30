@@ -78,3 +78,9 @@ agent's benefit. This is the only file that narrates; `facts.md` and
 - Two listing comments corrected: the Stairs' colour loops run once, and
   CIA 2's timer, which gives the third block's X, never runs (stopped at
   `$FFFF` in every snapshot), so that block always comes back at X 255.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `index.html` to a `sound.html` of
+their own, with the text and the players unchanged. Links to the old
+addresses are redirected in `game.json`.

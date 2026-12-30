@@ -117,12 +117,15 @@ const lit = (px) => { let n = 0; for (let i = 0; i < px.length; i += 4) if (px[i
       await until(async () => (await text('#an-g-out')).includes('object_gravity'), 15000, 'the gravity view starts', '#an-g-out');
       await page.click('#an-g-btns [data-g="t6"]');
       await until(async () => (await text('#an-g-out')).includes('standing on the left wall'), 15000, 'a Jump-Turn lands on the left wall', '#an-g-out');
-      assert.equal(await page.locator('#an-drums button').count() >= 100, true, 'a drum button for every room');
       // the win: room 68, with its byte put back, as the hundredth room
       await page.locator('#an-won').scrollIntoViewIfNeeded();
       await page.click('#an-won-go');
       await until(async () => (await text('#an-won-out')).includes('SIMULATION: COMPLETE'), 30000, 'the hundredth room wins the game', '#an-won-out');
       assert(await page.locator('section.cv').count() > 0, `how-it-works.html: the site has stopped drawing the sections off the screen, at width ${width}`);
+
+      // Sound: the drums
+      await open('sound.html');
+      await until(async () => (await page.locator('#an-drums button').count()) >= 100, 15000, 'a drum button for every room');
 
       // Discoveries: the seven keys, room 68's crash, and the G goat that never comes back
       await open('discoveries.html');
@@ -144,7 +147,7 @@ const lit = (px) => { let n = 0; for (let i = 0; i < px.length; i += 4) if (px[i
       assert.deepStrictEqual(errors, [], `console errors at width ${width}`);
       await page.close();
     }
-    console.log('OK - Overview, How it works, Discoveries, Map and Graphics, wide and narrow');
+    console.log('OK - Overview, How it works, Discoveries, Map, Graphics and Sound, wide and narrow');
   } finally {
     await stop();
   }
