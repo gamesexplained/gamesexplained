@@ -45,6 +45,7 @@ async function check(server,touch){
   await range('w-chk-rng',0);assert.match(await text('w-chk-out'),/bare skeleton/);assert.notEqual(await pic('w-chk'),full);
   const shape=await pic('w-shape');await click('#w-sh-next');assert.notEqual(await pic('w-shape'),shape);
   const turn=await pic('w-rot');await click('#w-rot-next');assert.notEqual(await pic('w-rot'),turn);
+  await open('sound');
   const effects=page.locator('#w-sfx button'),effectCount=await effects.count();
   assert(effectCount>=10);
   for(let i=0;i<effectCount;i++){

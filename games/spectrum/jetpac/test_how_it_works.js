@@ -1,5 +1,5 @@
 'use strict';
-// The recordings How it works plays, made again from the listing and held to the page's copy. Each
+// The recordings How it works and Sound play, made again from the listing and held to the page's copy. Each
 // is the game's own code run on the kit's 48K machine (kit/spectrum/machine.js) from the loader's
 // hand-over, with the listing's bytes, the ROM's bytes Play carries (play.html, jp-data) and Play's
 // stand-in for the ROM's interrupt routine (FRAMES moved on, its T-states taken, as test_play.js):
@@ -17,14 +17,14 @@
 //   each alien's type, x, y and colour; with the wave's pre-shifted alien pictures ($5E00-$5ECB)
 //   and the screen with only the ledges on it, as draw_level ($60BA) leaves it.
 // The loading notes need no recording here: the page takes them from its tape load's own data.
-//   node games/spectrum/jetpac/test_how_it_works.js           (check the page)
-//   node games/spectrum/jetpac/test_how_it_works.js --write   (write the recordings into the page)
+//   node games/spectrum/jetpac/test_how_it_works.js           (check the pages)
+//   node games/spectrum/jetpac/test_how_it_works.js --write   (write the recordings into the pages)
 const path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const { Machine } = require(path.join(ROOT, 'kit/spectrum/machine.js'));
 const g = game(__dirname);
-const PAGE = 'how-it-works.html', play = g.read('play.html');
+const play = g.read('play.html');
 const cost = JSON.parse(/^window\.JP_COST = ([\s\S]*?);\n<\/script>/m.exec(play)[1]);
 const data = JSON.parse(/<script type="application\/json" id="jp-data">([^<]*)<\/script>/.exec(play)[1]);
 const PASS = 0x6345;
@@ -217,8 +217,11 @@ if (!made.frame) fail('no moment of play with Jetman, a laser, three aliens and 
 else console.log('the frame: frame ' + made.frame.f + ', level ' + made.frame.level);
 for (const fl of made.flights) console.log('wave ' + (fl.level + 1) + ': ' + (b64(fl.passes).length / 28) + ' passes');
 
-const json = JSON.stringify(made);
-if (process.env.HW_DUMP) fs.writeFileSync(process.env.HW_DUMP, json);
+if (process.env.HW_DUMP) fs.writeFileSync(process.env.HW_DUMP, JSON.stringify(made));
+// Sound carries the sounds, and How it works the rest
+const { sounds: made_sounds, ...rest } = made;
+for (const [PAGE, part] of [['sound.html', { sounds: made_sounds }], ['how-it-works.html', rest]]) {
+const json = JSON.stringify(part);
 const html = fs.readFileSync(path.join(__dirname, PAGE), 'utf8');
 const re = /(<script type="application\/json" id="hw-data">)([^<]*)(<\/script>)/;
 if (process.argv.includes('--write')) {
@@ -229,7 +232,8 @@ if (process.argv.includes('--write')) {
   const m = re.exec(html);
   if (!m) fail(PAGE + ' has no hw-data block');
   else if (m[2] !== json) fail(PAGE + ': the recordings differ from the ones the listing makes now (run with --write)');
-  else console.log('the page\'s recordings are the ones the listing makes');
+  else console.log(PAGE + ': the recordings are the ones the listing makes');
+}
 }
 console.log(fails ? fails + ' check(s) failed' : 'all How it works recordings hold');
 process.exitCode = fails ? 1 : 0;

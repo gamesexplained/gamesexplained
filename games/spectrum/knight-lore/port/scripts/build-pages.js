@@ -1,6 +1,6 @@
 'use strict';
-// Writes games/spectrum/knight-lore/how-it-works.html (with the tape load), levels.html, graphics.html and index.html: port/how.template.html and
-// levels.template.html with, at <!-- port -->, the port's sources (each file of port/src as a
+// Writes games/spectrum/knight-lore/how-it-works.html (with the tape load), levels.html, sound.html, graphics.html and index.html: port/how.template.html,
+// levels.template.html and sound.template.html with, at <!-- port -->, the port's sources (each file of port/src as a
 // script of its own, core.js first), the page's machine (page/runtime.js), the rooms and tunes it
 // makes (page/rooms.js), what the pages draw them with (page/widgets.js), the pacing the fit wrote
 // (cost.json) and the machine as the pages carry it (scripts/pack-data.js, as play.html has it).
@@ -47,7 +47,7 @@ function tapeLoad() {
 }
 {
   const data = tapeLoad();
-  for (const [tpl, out] of [['how.template.html', 'how-it-works.html'], ['levels.template.html', 'levels.html']]) {
+  for (const [tpl, out] of [['how.template.html', 'how-it-works.html'], ['levels.template.html', 'levels.html'], ['sound.template.html', 'sound.html']]) {
     const html = fs.readFileSync(path.join(ROOT, tpl), 'utf8').replace('<!-- port -->', () => parts.join('\n')).replace('{{TAPE_LOAD}}', () => data);
     fs.writeFileSync(path.join(ROOT, '..', out), html);
     console.log('wrote ' + out + ', ' + Math.round(html.length / 1024) + ' KB');
