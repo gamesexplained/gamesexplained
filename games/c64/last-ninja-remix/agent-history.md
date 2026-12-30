@@ -139,3 +139,9 @@ held, which the test sets.
 The somersault, open since the first run, was traced while writing the
 tab: fresh fire while walking, within an eighth of a turn of the
 heading (`InterpretControls`, `$A5BD`).
+
+## 30 December 2026: the Sound tab
+
+The music section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.

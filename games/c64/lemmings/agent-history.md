@@ -118,3 +118,9 @@ Each new snapshot matched its listing byte for byte, except the
 resident's three bytes of zero page that change as the machine runs. The
 ending was reached by calling the loader's end-sequence entry from the
 briefing, which is quicker than winning the hundredth level.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `index.html` to a `sound.html` of
+their own, with the text and the players unchanged. Links to the old
+addresses are redirected in `game.json`.

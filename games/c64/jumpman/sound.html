@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jumpman</title><style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;white-space:nowrap}
+
+
+[hidden]{display:none!important}a{color:var(--link)}button{padding:8px 12px}summary:focus-visible{outline:3px solid #c25a00;outline-offset:3px}input[type=number],input[type=text]{padding:7px;width:10em;max-width:100%}input[type=range]{width:100%}.jm-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}.jm-controls label{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.jm-controls select{max-width:100%}.jm-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}.jm-canvas{display:block;width:100%;height:auto;image-rendering:pixelated;background:#11151e}.jm-picture{display:block;width:100%;height:auto;image-rendering:pixelated}.jm-table{border-collapse:collapse;width:100%;font-size:14px}.jm-table th,.jm-table td{text-align:left;border-bottom:1px solid var(--line);padding:8px;vertical-align:top}.jm-table th{font-weight:700}.jm-scroll{overflow:auto}.jm-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin:10px 0}.jm-legend span:before{content:'';display:inline-block;width:10px;height:10px;margin-right:6px;background:var(--swatch)}.jm-stat{font:700 18px var(--fm);color:var(--ink);padding:12px 0;display:block}.jm-note{font-size:14px;color:var(--ink-soft)}.jm-small{font-size:13px}.jm-disclosure{margin-top:14px}summary{cursor:pointer;color:var(--link)}.jm-rng-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:18px}.jm-rng-grid span{border:1px solid var(--line);padding:5px;text-align:center;font:14px var(--fm);background:white}.jm-rng-grid .jm-missing{border-color:#b74130;color:#993529;background:#fff0e9}.jm-rng-grid .jm-selected{outline:3px solid var(--link)}.jm-rng-grid .jm-unavailable{color:#929292;background:#e4e3df}.jm-frame-wrap{max-width:768px;margin:auto}.jm-jump .jm-jump-locked{color:#895500}.jm-jump .jm-jump-open{color:#176a61}.jm-jump tr[aria-current=true]{background:#d6e9e4}.jm-jump .jm-jump-pair,.jm-jump .jm-jump-caption{color:var(--ink-soft)}@media(max-width:650px){:root{--gx:20px;--pp:16px;--h1:38px;--sy:32px}.jm-grid{grid-template-columns:1fr}.jm-rng-grid span{font-size:12px;padding:4px 1px}.jm-controls{gap:7px}.jm-controls select{width:100%}}
+
+.jm-robot-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(210px,1fr);gap:22px}.jm-robot-layout canvas:focus-visible{outline:3px solid #c25a00;outline-offset:3px}.jm-robot-sliders{display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:14px}.jm-robot-passages{border:1px solid var(--line);margin:18px 0 0;padding:12px}.jm-robot-passages label{display:block;font-size:14px;margin:8px 0}.jm-robot-layout caption{text-align:left;font-size:13px;padding:0 0 10px}.jm-robot-layout .jm-stat{min-height:55px}.jm-robot-layout .jm-note{font-size:14px}#jm-robot-map{border-radius:5px}@media(max-width:850px){.jm-robot-layout{grid-template-columns:1fr}}
+</style>
+<!-- tabs -->
+<header class="hero"><p class="eyebrow">Commodore 64 · 1983 · Epyx</p><h1>Jumpman</h1><p class="sub">Jumpman's tunes and effects share the C64's three voices. When two of them want the same voice, the more important one plays.</p></header><main class="wrap" data-part="resident">
+
+<section id="three-voices"><p class="fig">01 · Three voices</p><h2 class="t">Music: the stored tunes and effects</h2><p class="lede">The sound driver schedules short byte streams on three voices. A higher-priority request can interrupt a lower one; equal priority leaves the existing sound running.</p><div id="jumpman-sound" class="plate"><span class="load-late">This part of the page has not loaded. Reload the page to try again.</span></div><p class="cap">Original bytecode through a PAL SID model. The driver matched 23,764 original-code frame/state comparisons and 23,413 ordered register writes. SID reads use a last-write bus approximation without decay; writes within a frame are applied together. This is a synthesized interpretation, not a hardware recording. Some effects below 100 Hz are faint on small speakers.</p><p>Commands select envelopes, pulse width and stream jumps; ordinary notes store frequency and duration. Definitions at <code>$603C</code> supply three requests to <code>$6000</code>. Completion chooses among IDs 0–7, while 14 follows the score table and 15 accompanies the finished mission. The browser's Stop control silences playback; the game's zero-priority “silent” requests do not interrupt occupied voices.</p></section>
+
+</main>
+<footer class="wrap cap"><a href="https://github.com/gamesexplained/gamesexplained">Games Explained</a> · C64 disk revision 1.0 · <a href="source.html">Annotated source and verified facts</a></footer>
+<script src="../../lib/sid.js"></script>
+<script>
+'use strict';
+// Behavioral port of $4D0F/$4DA6; bitmap writes are compared with the 6510 routine.
+function geometry(memory, start, opts={}) {
+  const m=memory, reads=new Set(), placements=[], commands=[];
+  const read=a=>{a&=65535;reads.add(a);return m[a]};
+  const word=a=>read(a)|(read(a+1)<<8);
+  let p=start,shape=0,dx=0,dy=0,budget=200000;
+  function stamp(x,y) {
+    let s=shape;
+    while(--budget>0){
+      const n=read(s);if(n===255)return;
+      const count=n||256,px=(x+read(s+1))&255,py=(y+read(s+2))&255;
+      let address=(0xA000+40*(py&248)+2*(px&252)+(py&7))&65535,slot=px&3;
+      for(let i=0;i<count;i++){
+        const raw=read(s+3+i),color=raw&3,shift=6-2*slot;
+        m[address]=(m[address]&~(3<<shift))|(color<<shift);
+        if(++slot===4){slot=0;address=(address+8)&65535;}
+      }
+      s=(s+3+n)&65535;
+    }
+    throw Error('shape instruction limit');
+  }
+  while(--budget>0){
+    const command=read(p);commands.push(p);
+    if(command===255)return {reads:[...reads].sort((a,b)=>a-b),placements,commands};
+    if(command===254)shape=word(p+1);
+    else if(command===253){dx=read(p+1);dy=read(p+2);}
+    else if(command===252){p=word(p+1);continue;}
+    else {
+      let x=command,y=read(p+1),n=read(p+2)||256;
+      for(let i=0;i<n;i++){
+        placements.push({command:p,shape,x,y});stamp(x,y);x=(x+dx)&255;y=(y+dy)&255;
+      }
+    }
+    p=(p+3)&65535;
+  }
+  throw Error('geometry instruction limit');
+}
+function bitmapPixels(m) {
+ const out=new Uint8Array(160*200);
+ for(let y=0;y<200;y++)for(let x=0;x<160;x++)out[y*160+x]=(m[0xA000+40*(y&248)+2*(x&252)+(y&7)]>>(6-2*(x&3)))&3;
+ return out;
+}
+if(typeof module!=='undefined')module.exports={geometry,bitmapPixels};
+
+'use strict';
+// The map deliberately runs only the collector's erase/draw operations, not callbacks.
+function bombScenery(memory,bomb){
+ memory[0x56bf]=bomb.x;memory[0x56c0]=bomb.y;
+ geometry(memory,0x56bc);geometry(memory,bomb.draw);
+ return memory;
+}
+function sceneryDifference(before,after){
+ const counts={platformAdded:0,platformRemoved:0,climbAdded:0,climbRemoved:0,bombAdded:0,bombRemoved:0,changed:0};
+ for(let i=0;i<before.length;i++)if(before[i]!==after[i]){
+  counts.changed++;
+  for(const [name,code] of [['platform',2],['climb',3],['bomb',1]]){
+   if(after[i]===code)counts[name+'Added']++;
+   if(before[i]===code)counts[name+'Removed']++;
+  }
+ }
+ return counts;
+}
+if(typeof module!=='undefined')module.exports={bombScenery,sceneryDifference};
+
+'use strict';
+function randomByte(state){for(let n=0;n<8;n++)state=((state<<1)|(((state>>>13)^(state>>>8))&1))&65535;return state;}
+const randomUnits='0123456789024681',randomTens='01201212';
+function randomLevel(state){let attempts=0,suffix;while(true){if(!state)return{state:0,suffix:null,attempts,stalled:true};state=randomByte(state);const u=randomUnits[state&15];state=randomByte(state);suffix=randomTens[state&7]+u;attempts++;if(suffix!=='00')return{state,suffix,attempts};}}
+if(typeof module!=='undefined')module.exports={randomByte,randomLevel};
+
+/* Jumpman's $6000/$458E/$44C0 sound system. Data contains sound excerpts only.
+ * The factory is self-contained for C64Sid's AudioWorklet serialization.
+ * Writable SID-register reads use the explicitly selected approximation below;
+ * see README.md for the distinction between CPU equivalence and chip accuracy.
+ */
+function createJumpmanDriver(data) {
+  'use strict';
+  const memory = new Uint8Array(65536), present = new Uint8Array(65536);
+  for (const chunk of data.chunks) {
+    const bytes = typeof chunk[1] === 'string'
+      ? chunk[1].match(/../g).map(v => parseInt(v, 16)) : chunk[1];
+    memory.set(bytes, chunk[0]); present.fill(1, chunk[0], chunk[0] + bytes.length);
+  }
+  const sid = new Uint8Array(25), slots = new Uint8Array(21);
+  const writes = [];
+  let pending = [], collecting = false, bus = 0, frame = 0, lock = 0;
+  const readMode = data.sidReadMode || 'last-write';
+  if (readMode !== 'shadow' && readMode !== 'last-write') throw Error('Unknown SID read model');
+  function write(register, value) {
+    // $D400-$D7FF are mirrors, though the game's usual releases never reach one.
+    register &= 31; value &= 255;
+    bus = value;
+    if (register < 25) {
+      sid[register] = value;
+      (collecting ? writes : pending).push(register, value);
+    }
+  }
+  function read(address) {
+    address &= 65535;
+    if (!present[address]) throw Error('Missing Jumpman sound byte $' + address.toString(16));
+    return memory[address];
+  }
+  function pointer(offset) { return slots[offset + 3] | slots[offset + 4] << 8; }
+  function setPointer(offset, address) {
+    slots[offset + 3] = address; slots[offset + 4] = address >> 8;
+  }
+  // $458E: first free slot, otherwise first strictly lower priority. Preserve the
+  // original preemption store indexed by the incoming release, not the victim.
+  function schedule(address, priority, release, control) {
+    priority &= 255; release &= 255;
+    lock = (lock + 1) & 255;
+    let offset = -1;
+    for (let x = 0; x < 21; x += 7) if (!slots[x + 2]) { offset = x; break; }
+    if (offset < 0) {
+      for (let x = 0; x < 21; x += 7) if (priority > slots[x + 2]) { offset = x; break; }
+      if (offset >= 0) write(4 + release, 0);
+    }
+    if (offset >= 0) {
+      slots[offset + 2] = priority; slots[offset] = release;
+      setPointer(offset, address); slots[offset + 5] = control & 254;
+    }
+    lock = (lock - 1) & 255;
+    if (offset >= 0) slots[offset + 1] = 0;
+    return offset < 0 ? -1 : offset / 7;
+  }
+  // $6000's selector is truncated by four 8-bit ASLs. Zero-priority entries
+  // request an idle slot; they do not stop a voice already in use.
+  function queueTune(selector) {
+    const tune = data.tunes[selector & 15];
+    for (const part of tune.parts) schedule(part[0], part[1], part[2], part[3]);
+  }
+  function queueEffect(index) {
+    const effect = data.effects[index];
+    if (!effect) throw Error('Unknown Jumpman effect');
+    for (const part of effect.parts) schedule(part[0], part[1], part[2], part[3]);
+  }
+  function play() {
+    writes.length = 0; writes.push(...pending); pending = []; collecting = true;
+    try {
+      if (lock) return;
+      frame++;
+      for (let x = 0; x < 21; x += 7) {
+        if (!slots[x + 2]) continue;
+        if (slots[x + 1]) {
+          slots[x + 1]--;
+          if (slots[x + 1]) {
+            if (slots[x + 1] === slots[x])
+              write(x + 4, (readMode === 'last-write' ? bus : sid[x + 4]) & 254);
+            continue;
+          }
+        }
+        // Controls 1/2/3 consume no frame. A corrupt self-jump would hang the
+        // original IRQ; bound it here so bad data cannot hang an AudioWorklet.
+        let steps = 0;
+        for (;;) {
+          if (++steps > 4096) throw Error('Jumpman sound control loop');
+          const p = pointer(x), op = read(p);
+          if (op === 0) {
+            write(x + 4, slots[x + 5] & 254);
+            slots[x + 1] = 0; slots[x + 2] = 0;
+            write(x, 0); write(x + 1, 0); break;
+          }
+          const b = read(p + 1), c = read(p + 2);
+          if (op === 3) { setPointer(x, b | c << 8); continue; }
+          setPointer(x, p + 3);
+          if (op === 1) { write(x + 5, b); write(x + 6, c); continue; }
+          if (op === 2) { write(x + 2, b); write(x + 3, c); continue; }
+          write(x, op); write(x + 1, b); slots[x + 1] = c;
+          write(x + 4, slots[x + 5] | 1); break;
+        }
+      }
+    } finally { collecting = false; }
+  }
+  // Browser transport reset. This is deliberately separate from queueTune():
+  // selecting a button starts a clean audition; in-game requests can overlap.
+  function reset() {
+    slots.fill(0); sid.fill(0); writes.length = 0; pending = []; bus = 0; frame = 0; lock = 0;
+    for (let r = 0; r < 25; r++) write(r, r === 24 ? 15 : 0);
+  }
+  function init(index) {
+    reset();
+    if (index < 16) queueTune(index); else queueEffect(index - 16);
+  }
+  function stop() {
+    slots.fill(0);
+    for (let x = 0; x < 21; x += 7) { write(x + 4, sid[x + 4] & 254); write(x, 0); write(x + 1, 0); }
+  }
+  function voice(index) {
+    const x = index * 7;
+    return { pointer: pointer(x), priority: slots[x + 2], remaining: slots[x + 1],
+      release: slots[x], control: slots[x + 5], frame };
+  }
+  return { init, stop, play, sid, writes, voice, queueTune, queueEffect, schedule,
+    playing: () => !!(slots[2] || slots[9] || slots[16]),
+    // Exposed for CPU comparison and a future scheduler widget; no global state.
+    state: () => ({ slots: Array.from(slots), frame, bus, lock, sidReadMode: readMode }) };
+}
+if (typeof module !== 'undefined') module.exports = createJumpmanDriver;
+
+'use strict';
+// Behavioral port of PLF27 $3396-$347F and resident $5832.
+// One step is one eligible robot update, not one video frame.
+class RobotRoutes {
+ constructor(data,seed=0x7b7b){
+  this.data=data;this.seed=seed;this.updates=0;this.open=[false,false];
+  this.player={...data.player};
+  this.robots=data.initial.map(p=>({...p,remaining:0,dx:0,dy:0,direction:null,from:null,to:null,frame:16,last:null}));
+ }
+ static random(seed){for(let i=0;i<8;i++)seed=((seed<<1)|(((seed>>13)^(seed>>8))&1))&65535;return seed;}
+ node(r){return this.data.nodes.findIndex(n=>n.x===r.x&&n.y===r.y);}
+ preferences(r){return [this.player.y<r.y?0:2,Math.floor(this.player.x/2)>Math.floor(r.x/2)?1:3];}
+ duration(node,direction){
+  const opening=this.data.openings.findIndex(o=>o.from===node&&o.direction===direction);
+  return opening>=0&&this.open[opening]?this.data.openings[opening].duration:this.data.nodes[node].edges[direction];
+ }
+ destination(node,direction,duration=this.duration(node,direction)){
+  const n=this.data.nodes[node],v=this.data.vectors[direction];
+  return this.data.nodes.findIndex(p=>p.x===n.x+v.dx*duration&&p.y===n.y+v.dy*duration);
+ }
+ step({pulse=1,mode=0,phase=0}={}){
+  if(!pulse||mode===2)return [];
+  this.updates++;
+  return this.robots.map(r=>{
+   r.frame=(16+phase)&255;
+   let event;
+   if(!r.remaining){
+    const node=this.node(r);
+    if(node<0)return r.last={kind:'off-path'};
+    this.seed=RobotRoutes.random(this.seed);
+    const direction=this.seed&3,duration=this.duration(node,direction);
+    const reason=!duration?'no-path':!this.preferences(r).includes(direction)?'away':null;
+    event={kind:reason?'wait':'choose',node,direction,reason};
+    if(reason)return r.last=event;
+    Object.assign(r,this.data.vectors[direction],{remaining:duration,direction,from:node,to:this.destination(node,direction,duration)});
+   }else event={kind:'continue',direction:r.direction};
+   r.remaining--;r.x=(r.x+r.dx)&65535;r.y=(r.y+r.dy)&255;
+   return r.last={...event,remaining:r.remaining};
+  });
+ }
+}
+if(typeof module!=='undefined')module.exports={RobotRoutes};
+
+const jmSoundData={"format":1,"sidReadMode":"last-write","tunes":[{"id":0,"name":"Level completion 1","descriptor":24636,"parts":[[25001,16,2,64],[25047,16,2,64],[24994,9,2,64]]},{"id":1,"name":"Level completion 2","descriptor":24652,"parts":[[25081,16,2,64],[25136,16,2,64],[24994,9,2,64]]},{"id":2,"name":"Level completion 3","descriptor":24668,"parts":[[25199,16,2,64],[25242,16,2,64],[24994,9,2,64]]},{"id":3,"name":"Level completion 4","descriptor":24684,"parts":[[25282,16,2,64],[25316,16,2,64],[24994,9,2,64]]},{"id":4,"name":"Level completion 5 (same as 4)","descriptor":24700,"parts":[[25282,16,2,64],[25316,16,2,64],[24994,9,2,64]]},{"id":5,"name":"Level completion 6","descriptor":24716,"parts":[[25371,16,2,64],[25402,16,2,64],[24994,9,2,64]]},{"id":6,"name":"Level completion 7","descriptor":24732,"parts":[[25454,16,2,64],[25506,16,2,64],[24994,9,2,64]]},{"id":7,"name":"Level completion 8 (same as 7)","descriptor":24748,"parts":[[25454,16,2,64],[25506,16,2,64],[24994,9,2,64]]},{"id":8,"name":"Death","descriptor":24764,"parts":[[24899,32,2,64],[24939,32,2,64],[24892,9,2,64]]},{"id":9,"name":"Silent transition request","descriptor":24780,"parts":[[24892,0,0,0],[24892,0,0,0],[24892,0,0,0]]},{"id":10,"name":"Game over","descriptor":24796,"parts":[[25543,32,2,64],[25595,32,2,64],[24892,32,2,64]]},{"id":11,"name":"Silent definition 11","descriptor":24812,"parts":[[24892,0,0,0],[24892,0,0,0],[24892,0,0,0]]},{"id":12,"name":"Silent definition 12","descriptor":24828,"parts":[[24892,0,0,0],[24892,0,0,0],[24892,0,0,0]]},{"id":13,"name":"Silent definition 13","descriptor":24844,"parts":[[24892,0,0,0],[24892,0,0,0],[24892,0,0,0]]},{"id":14,"name":"High-score display","descriptor":24860,"parts":[[25659,16,2,64],[25717,16,2,64],[24892,9,2,64]]},{"id":15,"name":"Mission complete","descriptor":24876,"parts":[[25769,16,2,64],[25887,16,2,64],[24892,9,2,64]]}],"effects":[{"name":"EPYX presentation","parts":[[37380,146,1,32],[37474,146,4,32]]},{"name":"Initial accepted","parts":[[9912,4,0,64]]},{"name":"Remaining-life award","parts":[[10764,42,1,64]]},{"name":"Title letter landing","parts":[[38624,150,0,64]]},{"name":"Demo effect 1","parts":[[40504,158,0,128]]},{"name":"Demo effect 2","parts":[[40511,158,0,64]]},{"name":"Demo effect 3","parts":[[40527,158,0,128]]},{"name":"Bonus counting","parts":[[22543,6,0,64]]},{"name":"Extra life","parts":[[24156,9,0,64]]},{"name":"Menu effect 1","parts":[[31611,7,0,32]]},{"name":"Menu effect 2","parts":[[31644,8,0,64]]}],"chunks":[[9912,"0100500288883d43080244443d430802cccc3d430800"],[10764,"0122420288889f2106301906cf100600"],[22543,"0100300288885f320400"],[24156,"01118102cccc3d43089f2108cf100868080800"],[24892,"010000040010000100600288889f21209f21109f21109f2120fb2710bd2510bd25109f21109f2110bc1f109f2140000100500288886808104c06106808104c06106808104c06106808104c06106808104c06106808104c06106808104c06103404104c06100001000004001400010060028888cf100a9f210acf110abc1f0ade120af4100afd130a451c0a2e150aaf1a0a30190ac6170a70161400010060028888cf1014980c14cf1014980c14cf1014980c14380b1401000004002000010060028888cf1014980c14cf1014980c14cf1014980c14680814980c14cf1014980c14cf1014980c14cf1014980c14680814980c14000100000288880400a001006002888830190ac6170a30190aaf1a0a30190aaf1a0a451c0aaf1a0a451c0af41d0a451c0af41d0a9f210a30190a9f211400"],[25199,"010060028888cf10202e151430193c2e150a7016142e15087016142e15087016143019082e1514cf10200001006002888868080a6f090a970a0a980c14cf101e980c1e970a0a380b50970a08980c1468082000010060028888cf1030980c20cf1020301910980c30de1220980c20de1210cf107000010060028888cf10102e15103019109f2120bd25109f2110f41d10bc1f10301920701620de1220de0f10cf10102e15103019109f214000010060028888680820970a206f0940680810970a106f0910680810980c40000100600288889f21203019109f2120301910701610301910cf1008cf11082e1508701608301908451c08bc1f08bd25089f2140000100600288889f2120e02c12fb27209f2120af1a08f41d14af1a09bc1f20fb2720bc1f09f41d09af1a09701609af1a0970163000010060028888cf1020380b30680d20fa0e09580d20e80830580d20fa0e09580d20380b30000100600288889f21103019109f2110301910f41d08f41d08f41d08f41d08f41d10701610af1a10fd1310af1a10fd131030194000010060028888cf1010980c10680810cf1010fa0e10380b106f0910fa0e10580d10ff0910ff0910580d10980c08580d08980c08580d08980c20010000040040000100600288889f21105f32105f32109f21105f32105f32109f21105f32109f2108bd25085c2a08e02c085f3208e02c085c2a08bd25089f214000010060028888cf10102e15102e1510cf10102e15102e1510cf10102e1510cf1020980c20cf1010980c10680820010000040040000100500288889f2120301920451c08301908451c08bc1f089f21109f21209f2110301910301910451c08301908451c08bc1f089f21209f2120301920451c08301908451c08bc1f089f21109f21109f2108bd25085c2a08e02c085f3208e02c085c2a08bd25089f21083019082e1508301908cf102000010050028888cf1008980c08cf1008980c08970a10970a10680820680820cf1008980c08cf1008980c08970a10970a10680820680820cf1008980c08cf1008980c08970a10970a10680820680820cf1020980c20cf1010980c1068082000"],[31611,"0100407a86023d43029f210200"],[31644,"0100620288883d4308cf10083404080d010800"],[37380,"0111610288889f21089e2308bd2508fb27085c2a08fb2708bd25089e23089f21089e2308bd2508fb27085c2a08fb2708bd25089e23089f21089e2308bd2508fb27085c2a089f21085c2a089f2108e02c089f2108451c089f2108701620000122640288886808204c06206808204c06206808204c06209c05084c06089c05084c06089c052000"],[38624,"010040028888c0c00480800440400400"],[40504,"01190040401800011120028888404008808008c0c008000100404040b400"]]};
+
+if(globalThis.C64Sid)C64Sid.mount(document.getElementById('jumpman-sound'),{driver:createJumpmanDriver,data:jmSoundData,tunes:[...jmSoundData.tunes,...jmSoundData.effects].map(t=>t.name),rows:[{k:'Stream',f:v=>'$'+v.pointer.toString(16).toUpperCase().padStart(4,'0')},{k:'Priority',f:v=>String(v.priority)},{k:'Frames remaining',f:v=>String(v.remaining)},{k:'Release threshold',f:v=>String(v.release)}],mark:(v,old)=>!!(v.ctrl&1)&&(!old||v.pointer!==old.pointer||v.remaining>old.remaining),gain:0.6});
+</script>
+</html>

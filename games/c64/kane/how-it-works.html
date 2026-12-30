@@ -62,41 +62,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </header>
 <main class="wrap">
 
-<section id="the-music">
-  <p class="fig">01 · The music</p>
-  <h2 class="t">Music: the William Tell Overture</h2>
-  <p class="lede">The game has one tune, the finale of Rossini's William Tell Overture, its trumpet call and then the galop. The tune plays on the title screen and on the ride to Kane, and again at the end of the game, slowing down as it goes.</p>
-  <div class="plate"><div id="kn-sid"></div>
-  <p class="cap">The page runs the game's own music player, <code>music_step</code>, with its code and tables from the listing, once a frame, as the game's raster interrupt calls it. A raster interrupt is a routine the video chip starts when it reaches a chosen line of the screen. The filter is on, with the cutoff curve of one 6581 chip, since the game sets the filter for this tune (<code>filter_setup</code>).</p></div>
-  <p>Each voice reads two bytes an event. The first byte's top two bits pick one of three instruments and its low six bits give the note's length in steps. The second byte is the note, 0 for a rest. A step is six frames (<code>tempo</code>), so a note of length one lasts about an eighth of a second. The gate is turned off two frames before a note ends, which gives each note a short gap and the galop its bounce. When voice 1 reaches <code>$9A3C</code> the tune starts again.</p>
-  <p>At the end of the game the tune should slow at nine places, listed in <code>tune_slowdowns</code>. It slows at two: the ending's button above plays it as the game does, and <a href="discoveries.html">Discoveries</a> says why.</p>
-</section>
-
-<section id="the-effects">
-  <p class="fig">02 · The effects</p>
-  <h2 class="t">Sound: the effects</h2>
-  <p class="lede">The canyon's drum, the arrow's whistle, the two kinds of gunshot and the train's hoofbeats are short routines that set the sound chip once a frame.</p>
-  <div class="plate"><div id="kn-sfx"></div>
-  <p class="cap">The page runs each effect's own routine from the listing once a frame, as <code>play_effects</code> and <code>play_music</code> call them, after setting the bytes the game sets when the effect starts. The drum is a low note: laptop and phone speakers play it quietly.</p></div>
-  <p>Each effect has a bit in <code>effects</code> (<code>$23</code>): bit 7 the Marshall's shot, bit 6 a gunman's, bit 5 the whistle, bit 4 the drum. The shots and the whistle clear their own bit when they end. The drum's bit stays set until the stage ends, so the drum beats for the whole canyon, every fifteen frames, a high note on one beat in four. The hoofbeats belong to the train. They are noise on all three voices, struck once a period that starts at 20 frames and shortens by a frame at each beat, so the train speeds up as the gallop does (<code>hoof_sound</code>).</p>
-</section>
-
-<section id="the-samples">
-  <p class="fig">03 · The samples</p>
-  <h2 class="t">Sound: a duck's cry is the Marshall's death, sped up</h2>
-  <p class="lede">A hit duck, a hit gunman, the Marshall's death, the horse's whinny and a man's voice saying “Well done” at the end of the game are recordings, one bit a sample, played while the whole game stops.</p>
-  <div class="plate">
-    <div class="kn-bar" id="kn-samps"></div>
-    <canvas id="kn-wave" class="kn-cv" width="800" height="120" style="background:#1d1f24"></canvas>
-    <p class="kn-out" id="kn-samp-out"></p>
-    <p class="cap">The page runs the game's own sample player, with a model of the timer it waits on, and turns each bit into a level: voice 1 held high, or low, scaled by the volume. The interrupts that still run during a sample would delay a bit here and there; the page leaves them out.</p>
-  </div>
-  <p>The player turns voice 1 into a switch. It sets the voice to a pulse wave of width <code>$FFF</code> with a frequency of 0, so the oscillator never moves and the output sits low. Setting the voice's test bit forces the output high. Each bit of the sample sets or clears the test bit (<code>$93E9</code>, <code>$93F0</code>), and CIA 2's timer A times the bits. The stream comes in blocks of a volume byte and sixteen bytes of bits, so the volume can change every 128 bits.</p>
-  <p>Three of the cries are one recording, the hit sample at <code>$F3F0</code>, played at three speeds and three volumes: <code>sample_rate</code> sets the length of a bit and <code>sample_volume</code> is taken off each block's volume. A duck's cry is the same sound as the Marshall's death, played in about half the time and quieter.</p>
-</section>
-
 <section id="one-frame-of-the-ride">
-  <p class="fig">04 · One frame of the ride</p>
+  <p class="fig">01 · One frame of the ride</p>
   <h2 class="t">One frame of the first ride, rebuilt</h2>
   <p class="lede">The ride's screen is eight bands, one above the other, each set up by its own raster interrupt as the picture is drawn. Press a band to see what its handler changes.</p>
   <div class="plate">
@@ -109,7 +76,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="the-pictures">
-  <p class="fig">05 · The pictures</p>
+  <p class="fig">02 · The pictures</p>
   <h2 class="t">Pictures drawn from a packed stream</h2>
   <p class="lede">Before each stage the game draws its picture a byte at a time, slowly enough to watch. The canyon takes about a second.</p>
   <div class="plate">
@@ -124,7 +91,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="the-rides">
-  <p class="fig">06 · The rides</p>
+  <p class="fig">03 · The rides</p>
   <h2 class="t">A course of 400 characters</h2>
   <p class="lede">Each ride's ground is a strip 400 characters long and five high, built from nine obstacles before the ride starts. The screen shows forty characters of the strip at a time.</p>
   <div class="plate">
@@ -141,7 +108,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="the-shoot-out">
-  <p class="fig">07 · The shoot-out</p>
+  <p class="fig">04 · The shoot-out</p>
   <h2 class="t">How a gunman picks where to appear</h2>
   <p class="lede">The bad guys come out of sixteen fixed places, four at a time at most. Press a place to see how its gunman appears.</p>
   <div class="plate">
@@ -157,8 +124,6 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c64.js"></script>
-<script src="../../lib/sid.js"></script>
-<script src="../../lib/cpu6502.js"></script>
 <script type="application/json" id="kn-frame-data">{"schema":1,"standard":"PAL","lines":312,"cycles":63,"about":"","vic":[31,167,79,167,127,167,175,167,223,167,15,167,63,167,111,167,224,27,0,209,0,0,192,0,19,126,241,0,0,0,218,0,240,240,247,249,240,241,240,240,240,240,240,240,240,240,240],"cia2":[199,63],"cpu":[47,54],"writes":[[2,6,53276,2],[2,18,56576,198],[2,24,53272,15],[2,52,53265,16],[3,2,53264,0],[3,21,53263,124],[3,48,53262,195],[3,61,53294,241],[4,12,53261,124],[4,25,53293,241],[4,39,53260,171],[4,52,53292,241],[5,3,53259,124],[5,16,53291,241],[5,30,53258,147],[5,43,53290,241],[5,57,53257,103],[6,7,53289,241],[6,21,53256,195],[6,34,53288,241],[6,48,53255,103],[7,12,53254,171],[7,39,53253,103],[8,3,53252,147],[8,30,53251,106],[8,57,53250,174],[9,21,53249,191],[9,34,53281,248],[9,48,53248,160],[10,13,17407,159],[10,27,17406,157],[10,41,17405,155],[10,55,17404,158],[11,6,17403,156],[11,20,17402,154],[11,34,17401,202],[11,48,17400,0],[11,60,53269,254],[12,3,53281,246],[12,9,53282,248],[86,9,53270,208],[107,8,53281,248],[126,36,53282,247],[130,22,53275,255],[154,50,53269,255],[154,56,53276,0],[154,60,53275,0],[155,28,53294,240],[155,40,17407,15],[155,54,53293,240],[156,3,17406,15],[156,17,53292,240],[156,29,17405,15],[156,43,53291,240],[156,55,17404,15],[157,6,53290,240],[157,18,17403,15],[157,32,53289,240],[157,44,17402,15],[157,58,53288,240],[158,7,17401,15],[158,33,17400,15],[158,48,53264,224],[158,62,53263,167],[159,13,53262,111],[159,27,53261,167],[159,41,53260,63],[159,55,53259,167],[160,6,53258,15],[160,63,53257,167],[161,14,53256,223],[161,28,53255,167],[161,42,53254,175],[161,56,53253,167],[162,7,53252,127],[162,21,53251,167],[162,35,53250,79],[162,49,53249,167],[162,63,53248,31],[163,14,53277,255],[170,32,53272,19],[170,42,56576,199],[170,48,53265,27],[170,54,53281,240],[176,33,53277,0],[176,37,53270,192],[176,41,53269,0]],"colour":"AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQENDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NAAAABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUFBQUFAAAAAAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHBwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==","ram":[{"a":969,"b":"////////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":1624,"b":"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIFQJDQUgUgUNAQkOCQ4HICAxLjU0IE0JDhUUBRNEICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgRAkTFAEOAwUgVA8gRw8gIDQuMDAgIE0JDAUTIEQgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIFMDDxIFICAgICAgICAyICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAbHCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgHR4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA=="},{"a":2040,"b":"Dw8PDw8PDw8="},{"a":2050,"b":"AA=="},{"a":2056,"b":"AAB4DHzMdgA="},{"a":2072,"b":"AAA8ZmBmPAA="},{"a":2088,"b":"AAA8Zn5gPAA="},{"a":2104,"b":"AAA+ZmY+Bnw="},{"a":2120,"b":"GAA4GBgYPAA="},{"a":2144,"b":"OBgYGBgYPAAAAGz+1tbGAAAA3GZmZmYAAAA8ZmZmPAA="},{"a":2192,"b":"AADcdmBg8AAAADxgPAZ8ADAwfDAwNhwAAABmZmZmPgA="},{"a":2264,"b":"AAcfNj9/b38A8Py2fn93f39vfz43HwcAf3d/Pnb88AA="},{"a":2304,"b":"AAAAAAAAAAA="},{"a":2416,"b":"AAAAAAAYGAA="},{"a":2432,"b":"fMbO1ubGfAAYOBgYGBh+ADxmBjxgZn4A"},{"a":2464,"b":"HDxszP4MHgB+YmB8BmY8AA=="},{"a":2592,"b":"+GxmZmZs+AA="},{"a":2616,"b":"PGbAwM5mPgA="},{"a":2664,"b":"xu7+/tbGxgA="},{"a":2704,"b":"/GZmfGxm5gA8ZmA8BmY8AH5aGBgYGDwA"},{"a":16383,"b":"BgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWFdZWl0AAAAAAAAAAAAAAAAAAAAAAAAAAFhXWVpdAAAAAAAAAABPUFFVVltcAAAAAAAAAAAAAAAAAAAAAAAAT1BRVVZbXAAAAAAAAAAAAAAAAAAAAAAAAAAATgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE4AAAAALS4vPD08RwBLTCpNAAAAAAAAAAAAAAAAAC0uLzw9PEcAS0wqTQArLCoqOjs+PkhJKioqKkoAAAAAAAAAAAAAKywqKjo7Pj5ISSoqKipKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAQACAAEAAQABAAAAAAEAAgAAAAAAAAAAAAAAAAAdHh8AAAAAAAACAAIAAQADAgEAAgAAAAACAAIAAQAAAAAAAAAAAAAgISIjJAAAAAAAAwICAgQAAAABAgQAAAAAAgACAAIAAAAAAAAAAAAAKSUmJygAAAAAAAAAAgAAAAAAAQAAAAAAAAMBAgEEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAIAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="},{"a":17344,"b":"////////////"},{"a":17400,"b":"Dw8PDw8PDw8="},{"a":18434,"b":"AA=="},{"a":26240,"b":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAB5AADj"},{"a":26304,"b":"AAHDAAGDAAEDAAADAAADAAABAAABAAADAAAHAAAeAAB4AABwAABgAABgAABgAABgAABgAAAwAAA4AAAAAAAA"},{"a":26368,"b":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADHAAHf+A/////////////"},{"a":26432,"b":"/////////////////////4f/7wAAxwAAAwAAAwAAAwAAAwAAAYAAAMAAAGAAADAAABgAAA4AAAcAAAAAAAAA"},{"a":26496,"b":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAGAAA+AAD+AAP/AA//gA//gA//wA/vwA/jwA/hwA/AgA"},{"a":26560,"b":"/AAA/AAA/AAA+AAA+AAA/AAA/AAAbgAAZwAAYwAAYwAAMwAAMwAAEwAAEwAAEwAAGYAADoAABwAAAAAAAAAA"},{"a":29312,"b":"AAAAAA8AAA8AAP/wAAoAAAoAADwAAPwAA/wAA/oAD/oAD/qAP/KsD/CsA/wAAD8AAA8AADwAADwAAPAAAPwA"},{"a":30720,"b":"AAAAAAAAAAC+/7/+7//+v+7/7//+v+//v/7/uz8LAwP///u///jwwA=="},{"a":30952,"b":"DR8/fx9//3fAwOBw4/f//wAADDw2//f9AAMDBwcDBw8/f1/3///3+9/3//3v+/v+3/3/v//f//eAwPB48P7e/P6Z5/v7/n7+v/3/7vvuvv7/7vnvv7//3njg8PDgYAAAf99/PQ8HAACqqqqqqqqqqgAAAAAASqqqAgIKKqqqqqoAAgoKKiqqqgBAkKSoqaqqAAAAAAAAQJI="},{"a":31184,"b":"pKmqqqqqqqqqqmqapqiqqgAAAAACCiqqAAAAAICgqKqqqqqqqgAAAA=="},{"a":31288,"b":"AAAAAICgqKiqqqqqqgACCgACiqqqqqqqQECQkKSqqqoAAAAAAAIqqgACCgqqqqqqAECAkKSoqaoAAAAAAAAkqQADDwcHH38HgOP//////8E/H7///////g=="},{"a":31400,"b":"////////vw+/3/D8/v/wgAAAAHD8/v7+AAAGHx8/fz8BAwMPDwc//4DA8PD4+f///x8AAAAAAAD8gAAAAAAAAAAAAOD4/P//"},{"a":32767,"b":"ng=="}],"capture":{"phase_cycles_uncertain":0,"frame_cycles":19656,"frame_ended_on_line":0,"picture_lines_low":0,"writes_account_for_end_state":true,"ram_bytes_changed_during_frame":8,"colour_cells_changed_during_frame":0}}</script>
 <script>
 /* kane-gfx */
@@ -296,185 +261,6 @@ const KANE = (() => {
 // end of kane-gfx
 </script>
 <script>
-/* kane-music */
-// createDriver for C64Sid: runs the game's own music and sound effects on the kit's 6502 (C64Cpu,
-// from ../../lib/cpu6502.js, which sid.js passes to createDriver), their code and tables taken from
-// the listing over KANE_DRIVER_RANGES. The game plays them from its raster interrupts, once a frame
-// (KANE_STEP cycles of the PAL clock): each handler ends by jumping to play_music ($9475), or in a
-// stage's lower handler to play_effects ($91E7), which end the interrupt themselves (irq_exit).
-// The driver takes the same interrupt on the 6502, through the KERNAL's entry that pushes A, X and
-// Y (cpu.irq with kernal: true), and runs the routine the game's handler jumps to.
-//   The tunes: init stores the stage start_tune ($944B) reads (1, the ducks', or 3, the ending; any
-//   stage but the train's, 2, also sets the filter from $96A8), clears music_off ($8FA0) and calls
-//   start_tune; then play_music plays the tune (music_step, $9492). The ending's button also does
-//   what the ending's own loop does at $31DC-$31FB between frames: when voice 1's low byte less $22
-//   is the place the loop waits for, the tempo goes up a frame and the loop takes the next place
-//   from tune_slowdowns ($8E5D), counting from the second entry after the first; once that value is
-//   $2B or more the loop ends, and so does the button.
-//   The effects: init clears the sound chip (clear_sid, $3B83) and sets the bytes in set, and an
-//   effect with a bit sets it in effects ($23); then play_effects runs it each frame while the bit
-//   is set, and for 25 frames after to let the last note's release be heard. The two shots start
-//   their count (shot_time, $25; gunman_shot_time, $9283) from 9, where every shot but the game's
-//   first leaves it, so their noise starts nine frames after the effect does, as in play. The hoofbeats are set
-//   up as start_ride ($2039-$2052) sets them for the train, with the volume ride_loop gives a train
-//   of three coaches, and play_music runs hoof_sound ($96FF) once a frame, as it does while music_off
-//   and hoofbeats ($8F99) are set.
-// hoof_sound reads CIA 1's timer A as a source of chance; here it reads a timer counting down
-// from the KERNAL's latch, $4025, once a cycle of this clock from the first frame, as the
-// machine's timer runs.
-const KANE_STEP = 19656;
-const KANE_DRIVER_RANGES = [[0x0016, 0x0025], [0x3B5B, 0x3B60], [0x3B83, 0x3B8D], [0x8E5D, 0x8E65],
-  [0x907B, 0x907B], [0x91E7, 0x9336], [0x944B, 0x9DE5]];
-const KANE_TUNES = [
-  { name: 'The overture', stage: 1 },
-  { name: 'The ending', stage: 3, ending: true },
-];
-const KANE_EFFECTS = [
-  { name: 'The canyon\'s drum', run: 0x91E7, bit: 0x10, set: [[0x9335, 1], [0x9336, 4]] },
-  { name: 'An arrow\'s whistle', run: 0x91E7, bit: 0x20, set: [[0x92C8, 0]] },
-  { name: 'The Marshall\'s shot', run: 0x91E7, bit: 0x80, set: [[0x0025, 9]] },
-  { name: 'A gunman\'s shot', run: 0x91E7, bit: 0x40, set: [[0x9283, 9]] },
-  { name: 'Hoofbeats on the train', run: 0x9475, set: [[0x981E, 4], [0x981A, 2], [0x9819, 1], [0x981C, 1],
-    [0x9818, 0x28], [0x9820, 0x14], [0x9821, 0x0E], [0x8FA0, 0xFF], [0x8F99, 0xFF]] },
-];
-function createDriver(D, C64Cpu) {
-  const STEP = D.step, TAIL = 25;
-  const base = new Uint8Array(0x10000);
-  for (const [ad, bytes] of D.mem) base.set(bytes, ad);
-  const sid = new Uint8Array(25);
-  let m, cpu, c, writes = [], bus = 0, now = 0, target = 0, x = 0, tail = 0, over = false;
-  const io = {                                                  // the chips at $D000-$DFFF
-    read(ad, k) {
-      if (ad >= 0xD400 && ad < 0xD800) return bus;
-      const t = 0x4025 - (now + k.cycles) % 0x4026;               // CIA 1's timer A, free-running
-      if (ad === 0xDC04) return t & 0xFF;
-      if (ad === 0xDC05) return t >> 8;
-      throw new Error('read $' + ad.toString(16));
-    },
-    write(ad, val) {
-      if (ad >= 0xD400 && ad < 0xD800) { const r = ad & 0x1F; if (r < 25) { sid[r] = val; writes.push(r, val); } bus = val; return; }
-      throw new Error('write $' + ad.toString(16));
-    },
-  };
-  const run = (ad) => { cpu.cycles = 0; cpu.call(ad, { a: 0, x: 0, y: 0 }, { maxSteps: 100000 }); };
-  const irq = (ad) => { cpu.cycles = 0; cpu.pc = 0x0C00; cpu.irq(ad, { kernal: true, maxSteps: 100000 }); };
-  return {
-    sid,
-    get writes() { return writes; },
-    get mem() { return m; },
-    init(t) {
-      c = D.tunes[t];
-      m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x36, io });
-      sid.fill(0); bus = 0; now = 0; tail = 0; over = false;
-      if (c.stage !== undefined) {
-        m[0x907B] = c.stage; m[0x8FA0] = 0;
-        run(0x944B);                                            // start_tune
-        target = m[0x8E5D]; x = 1;
-      } else {
-        run(0x3B83);                                            // clear_sid
-        for (const [ad, v] of c.set) m[ad] = v;
-        m[0x0023] = c.bit || 0;
-      }
-      writes = [];
-    },
-    stop() { over = true; writes = []; },
-    play() {
-      writes = [];
-      if (over) return;
-      if (c.stage !== undefined) {
-        irq(0x9475);                                            // play_music
-        if (c.ending) {
-          const at = (m[0x0016] - 0x22) & 0xFF;
-          while (at === target) { m[0x9640]++; x++; target = m[0x8E5D + x]; }
-          if (at >= 0x2B) over = true;
-        }
-      } else if (!c.bit || m[0x0023] & c.bit) irq(c.run);    // play_effects, or play_music
-      else if (++tail >= TAIL) over = true;
-      now += STEP;
-    },
-    playing() { return !over; },
-    voice(v) {
-      if (c && c.stage !== undefined) { const p = m[0x16 + 2 * v] | m[0x17 + 2 * v] << 8; return { at: p, tempo: m[0x9640] }; }
-      return { effects: m ? m[0x0023] : 0 };
-    },
-  };
-}
-// end of kane-music
-</script>
-<script>
-/* kane-samples */
-// Kane's five digitised sounds, played by the game's own sample player on the kit's 6502 (C64Cpu,
-// ../../lib/cpu6502.js) over the listing's bytes, and turned into sound for the browser.
-//   KANE_SAMPLES   each sound as the game asks for it: the routine (play_hit $9337, play_whinny
-//                  $935B, play_ending_sample $9349) and the two bytes its caller sets first,
-//                  sample_volume ($9448) and sample_rate ($9449).
-//   kaneSample(ram, C64Cpu, s)   runs the routine to its return and gives what it did to voice 1
-//                  and the volume: [cycle, bit, volume] at each change, bit 1 while voice 1's test
-//                  bit is set (the output held high) and 0 while it is clear (held low, the
-//                  oscillator stopped at a frequency of 0 against a pulse width of $FFF).
-//   kaneRender(events, rate)     those levels averaged into samples at rate per second, the DC
-//                  taken out as the C64's output stage does, for an AudioBuffer.
-// The player times each bit on CIA 2's timer A, which it reloads with $FFFF ($11 to $DD0E) and
-// reads until the low byte falls below sample_rate: here that timer counts down once a cycle of
-// the simulator from the cycle of the reload. It first waits for raster line $14 and then $13,
-// which here answer at once. The raster interrupts that still run while a sample plays, and the
-// cycles the video chip takes, would stretch a bit now and then; they are left out.
-const KANE_SAMPLES = [
-  { name: 'A duck is hit', entry: 0x9337, volume: 6, rate: 0xC8 },
-  { name: 'A gunman is hit', entry: 0x9337, volume: 9, rate: 0x96 },
-  { name: 'The Marshall is hit', entry: 0x9337, volume: 4, rate: 0x80 },
-  { name: 'The horse throws its rider', entry: 0x935B, volume: 0, rate: 0x70 },
-  { name: 'The ending: “Well done”', entry: 0x9349, volume: 0, rate: 0x70 },
-];
-function kaneSample(ram, C64Cpu, s) {
-  const m = ram.slice(), ev = [];
-  m[0x9448] = s.volume; m[0x9449] = s.rate;
-  let reload = 0, line = 0, bit = 0, vol = 0;
-  const mark = (c) => { if (!ev.length || ev[ev.length - 1][1] !== bit || ev[ev.length - 1][2] !== vol) ev.push([c, bit, vol]); };
-  const io = {
-    read(a, cpu) {
-      if (a === 0xD012) { line = line === 0x14 ? 0x13 : 0x14; return line; }
-      if (a === 0xDD04) return (0xFFFF - (cpu.cycles - reload)) & 0xFF;
-      throw new Error('kaneSample: read $' + a.toString(16));
-    },
-    write(a, v, cpu) {
-      if (a === 0xDD0E) { if (v & 0x10) reload = cpu.cycles; return; }
-      if (a === 0xDD04 || a === 0xDD05) return;
-      if (a === 0xD404) { bit = v & 0x08 ? 1 : 0; mark(cpu.cycles); return; }
-      if (a === 0xD418) { vol = v & 15; mark(cpu.cycles); return; }
-      if (a >= 0xD400 && a <= 0xD418) return;
-      throw new Error('kaneSample: write $' + a.toString(16));
-    },
-  };
-  const cpu = new C64Cpu.CPU(m, { port: { dir: 0x2F, data: 0x36 }, io });
-  cpu.cycles = 0;
-  cpu.call(s.entry, { a: 0, x: 0, y: 0 }, { maxSteps: 3e7 });
-  return ev;
-}
-function kaneRender(ev, rate) {
-  const CLOCK = 985248, start = ev[0][0], end = ev[ev.length - 1][0], step = CLOCK / rate;
-  const n = Math.max(1, Math.ceil((end - start) / step)), out = new Float32Array(n);
-  let k = 0;
-  for (let i = 0; i < n; i++) {
-    const c0 = start + i * step, c1 = c0 + step;
-    while (k + 1 < ev.length && ev[k + 1][0] <= c0) k++;
-    let acc = 0, c = c0, j = k;
-    while (c < c1) {
-      const next = j + 1 < ev.length ? Math.min(ev[j + 1][0], c1) : c1;
-      acc += ev[j][1] * ev[j][2] / 15 * (next - c);
-      c = next; j++;
-      if (j >= ev.length) break;
-    }
-    out[i] = acc / step;
-  }
-  const R = 1 - 2 * Math.PI * 16 / rate;                       // the output stage's 16 Hz high pass
-  let px = out[0], py = 0;
-  for (let i = 0; i < n; i++) { const x = out[i], y = x - px + R * py; px = x; py = y; out[i] = 0.7 * y; }
-  return out;
-}
-// end of kane-samples
-</script>
-<script>
 /* kane-page */
 // The page's widgets, on the blocks above and the listing (C64.load).
 const $ = (id) => document.getElementById(id);
@@ -497,7 +283,7 @@ function button(bar, label, on) {
   return b;
 }
 
-// ---- 04 the ride's frame
+// ---- 01 the ride's frame
 const KN_BANDS = [
   { line: 1, to: 0x55, at: 0x27F3, name: 'line 1', text: 'irq_ride: VIC bank 1, the ride\'s screen of characters at $4000 with the character set at $7800, every sprite placed from the game\'s copies of their registers, the sky\'s blue as the background. It also counts the clock down and plays the music.' },
   { line: 0x55, to: 0x6A, at: 0x28F3, name: 'line $55', text: 'irq_ride_2: the multicolour bit, so each character\'s pixels are pairs that pick one of four colours.' },
@@ -523,7 +309,7 @@ function frameWidget() {
   bar.children[0].click();
 }
 
-// ---- 05 the pictures
+// ---- 02 the pictures
 function picturesWidget(ram) {
   const bar = $('kn-pics'), cv = $('kn-pic'), tb = $('kn-pic-tbl').tBodies[0];
   let timer = 0;
@@ -555,7 +341,7 @@ function picturesWidget(ram) {
   bar.children[0].click();
 }
 
-// ---- 06 the courses
+// ---- 03 the courses
 const KN_RIDES = [{ name: 'Ride 1', stage: 1 }, { name: 'The train', stage: 2 }];
 function courseImage(m) {
   const W = 400 * 8, H = 40, px = new Uint8Array(W * H), cols = [8, 7, 9, 5];
@@ -595,7 +381,7 @@ function coursesWidget(ram) {
   bar.children[0].click();
 }
 
-// ---- 07 the hiding places
+// ---- 04 the hiding places
 const KN_KINDS = ['rises from below, five rows', 'rises from below, six rows', 'slides in from the right', 'slides in from the left'];
 const KN_KIND_COLOURS = ['#ffd34d', '#ffd34d', '#ff6b5b', '#5bc0ff'];
 const KN_KIND_ROWS = [5, 6, 11, 11];
@@ -631,45 +417,10 @@ function townWidget(ram) {
   $('kn-town-out').textContent = 'Sixteen places: ' + [0, 1, 2, 3].map((k) => places.filter((q) => q.kind === k).length + ' of kind ' + k).join(', ') + '.';
 }
 
-// ---- 01 and 02 the music and the effects
-function soundWidgets(ram) {
-  const mem = KANE_DRIVER_RANGES.map(([a, b]) => [a, ram.slice(a, b + 1)]);
-  const rows = [{ k: 'Tempo', f: (v) => v.tempo === undefined ? '' : String(v.tempo) }];
-  C64Sid.mount($('kn-sid'), { driver: createDriver, data: { mem, tunes: KANE_TUNES, step: KANE_STEP }, tunes: KANE_TUNES.map((t) => t.name), rows, filter: '6581' });
-  C64Sid.mount($('kn-sfx'), { message: 'Choose an effect to start.', driver: createDriver, data: { mem, tunes: KANE_EFFECTS, step: KANE_STEP }, tunes: KANE_EFFECTS.map((t) => t.name), rows: [] });
-}
-
-// ---- 03 the samples
-function samplesWidget(ram) {
-  const bar = $('kn-samps'), cv = $('kn-wave'), ctx = cv.getContext('2d');
-  let ac = null, src = null;
-  for (const s of KANE_SAMPLES) button(bar, s.name, () => {
-    const ev = kaneSample(ram, C64Cpu, s), span = ev[ev.length - 1][0] - ev[0][0];
-    ctx.fillStyle = '#1d1f24'; ctx.fillRect(0, 0, cv.width, cv.height);
-    ctx.fillStyle = '#ffd34d';
-    for (let i = 0; i < ev.length; i++) {
-      const e = ev[i], nx = i + 1 < ev.length ? ev[i + 1][0] : e[0];
-      if (!e[1]) continue;
-      const x0 = (e[0] - ev[0][0]) / span * cv.width, x1 = Math.max(x0 + 0.6, (nx - ev[0][0]) / span * cv.width), h = e[2] / 15 * 100;
-      ctx.fillRect(x0, 110 - h, x1 - x0, h);
-    }
-    const bits = ev.filter((e, i) => i && e[1] !== ev[i - 1][1]).length;
-    $('kn-samp-out').innerHTML = `<b>${s.name}</b>: <code>sample_rate</code> ${hex(s.rate, 2)}, <code>sample_volume</code> ${s.volume}, ${(span / 985248).toFixed(2)} seconds, ${bits.toLocaleString('en')} changes of level. Each bar is the output held high, its height the block's volume.`;
-    try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-      if (src) src.stop();
-      const pcm = kaneRender(ev, ac.sampleRate), buf = ac.createBuffer(1, pcm.length, ac.sampleRate);
-      buf.copyToChannel(pcm, 0);
-      src = ac.createBufferSource(); src.buffer = buf; src.connect(ac.destination); src.start();
-    } catch (e) { $('kn-samp-out').insertAdjacentText('beforeend', ' (This browser would not play it: ' + e.message + '.)'); }
-  });
-}
-
 frameWidget();
 C64.load('listing.json').then((L) => {
-  soundWidgets(L.ram); picturesWidget(L.ram); coursesWidget(L.ram); townWidget(L.ram); samplesWidget(L.ram);
-}).catch((e) => {
-  for (const id of ['kn-sid', 'kn-pic-out', 'kn-course-out', 'kn-town-out', 'kn-samp-out', 'kn-sfx'])
+picturesWidget(L.ram); coursesWidget(L.ram); townWidget(L.ram);}).catch((e) => {
+  for (const id of ['kn-pic-out', 'kn-course-out', 'kn-town-out', ])
     $(id).textContent = 'This widget runs in the built site, which serves the listing it reads (' + e.message + ').';
 });
 // end of kane-page

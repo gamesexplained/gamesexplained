@@ -124,11 +124,14 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 ### index.html
 
 - Right, four answers and the clock (screenshots of the game in VICE).
-- The player runs the game's own music driver on the kit's 6502 over the listing's bytes, once a frame, as the raster interrupt calls it (`music_play`, `$4C03`, after `music_init` at `$4C00` with A = 0).
-- It was checked against the game's code run on the whole of its memory in the simulator: the same writes to the sound chip, in the same order, for 14,000 frames.
 - The effects code that every block loads at $4F00, run on the kit's 6502: fx_init ($5095), then fx_start ($4FCB) with the effect and voice the game's own calls load, then fx_frame ($4F00) once a frame.
 - The page runs the game's own build_question (from `$3416`) and the part of build_answers from `$3AF6` to `$3C02` on the kit's 6502, and shows what they write: the question at $B500 and the four answers at $1BBA.
 - `test_play.js` runs the port beside the game's code on the kit's model of the C64, for one player and for two, and compares the two memories and the chips at every step of the show. /* createDriver */ function createDriver(M, C64Cpu) { // Mike Read's Computer Pop Quiz's own sound code run on the kit's 6502 (C64Cpu, which sid.js hands to // createDriver).
+
+### sound.html
+
+- The player runs the game's own music driver on the kit's 6502 over the listing's bytes, once a frame, as the raster interrupt calls it (`music_play`, `$4C03`, after `music_init` at `$4C00` with A = 0).
+- It was checked against the game's code run on the whole of its memory in the simulator: the same writes to the sound chip, in the same order, for 14,000 frames.
 
 ### questions.html
 
