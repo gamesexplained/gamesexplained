@@ -330,14 +330,17 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### how-it-works.html
 
-- The page runs the game's own music player: its code and every tune's bytes, from the listings, on the kit's 6502 simulator, from the `cr-music` block, once a frame, through the site's model of the SID.
-- `test_music.js` calls the same code on the simulator directly and compares every write to the SID, frame by frame, for every tune: to its end, or for 20,000 frames where it repeats.
 - The page runs the engine's own sound effect code, its routines and tables from the listing, on the kit's 6502 simulator as the music is, once a frame.
-- `test_sfx.js` runs the same calls on the kit's 6502 simulator and compares every write to the SID, frame by frame.
 - The rest of the screen is two frames recorded in the emulator, before and after the weapons tablet opens, drawn line by line.
 - `test_shop.js` holds the page's message box against the emulator's, frame by frame, through the greeting before level 1.2, three clues bought and a fourth refused, and checks every byte against the listings.
 - `test_end.js` holds the run against the emulator's, all 2,452 passes of the scenes, and five frames against its pictures.
 - They match to the pixel, but for 4 pixels on the line where the village's cliff colours come in.
+
+### sound.html
+
+- The page runs the game's own music player: its code and every tune's bytes, from the listings, on the kit's 6502 simulator, from the `cr-music` block, once a frame, through the site's model of the SID.
+- `test_music.js` calls the same code on the simulator directly and compares every write to the SID, frame by frame, for every tune: to its end, or for 20,000 frames where it repeats.
+- `test_sfx.js` runs the same calls on the kit's 6502 simulator and compares every write to the SID, frame by frame.
 
 ### levels.html
 

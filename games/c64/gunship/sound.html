@@ -1,0 +1,163 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gunship</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.gs-shots{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.gs-shots figure{margin:0}
+.gs-shots img,.gs-pic{width:100%;height:auto;image-rendering:pixelated;display:block;border-radius:4px}
+.gs-shots figcaption{font-size:13px;color:var(--ink-mute);margin-top:4px}
+@media (max-width:700px){:root{--gx:16px;--h1:34px}.gs-shots{grid-template-columns:1fr}.gf-top,.gf-controls{grid-template-columns:1fr}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1986 · MicroProse</p>
+  <h1>Gunship</h1>
+  <p class="sub">Wagner's Ride of the Valkyries plays under the title, and it is the only music in the game. In flight, ten short effects join the noise of the rotor and the engines.</p>
+</header>
+<main class="wrap">
+
+<section id="music-the-title" data-part="title">
+  <p class="fig">01 · Music: the title</p>
+  <h2 class="t">Music: the Ride of the Valkyries</h2>
+  <p class="lede">The title plays the opening of Wagner's Ride of the Valkyries once the helicopter has risen and GUNSHIP is written under it. It is the only music in the game.</p>
+  <div class="plate">
+    <div id="gs-music"></div>
+    <p class="cap">The game's own player, <code>tune_play</code>, run on the title's bytes by the site's copy of the 6502, the C64's processor. The title calls it once a frame from a raster interrupt, code that the video chip starts when it reaches a chosen line of the screen. A frame is one picture on the television, 50 a second in Europe. The notes go through the site's model of the SID, the C64's sound chip. Its three streams are set back to where they start when the file is loaded: <code>$9117</code>, <code>$91C7</code> and <code>$95D1</code>. A test beside the page runs the same calls on the title's whole memory and compares every write.</p>
+  </div>
+  <p>Each voice's stream is a note number and a length, two bytes a note. <code>$80</code> is a rest and <code>$81</code> the end. The length is multiplied by the tempo: 2 frames a unit on a PAL machine, the European C64 with 50 frames a second, and 3 on an NTSC machine, the American one with 60 (<code>tempo_by_tv</code>). A unit therefore lasts a twenty-fifth of a second on PAL and a twentieth on NTSC, so the tune plays a little slower in America. Each note number picks the note's frequency for the SID from two tables, one for the low byte and one for the high (<code>$9006</code>, <code>$9082</code>). The tables have 16 entries to an octave: 12 notes, then 4 zeros. The table's values are those of an NTSC machine, so on a PAL machine every note sounds a little flat.</p>
+  <p>The first voice plays a pulse wave and the other two a sawtooth (<code>tune_waves</code>). The player ends the tune when any voice reads <code>$81</code>. A key pressed during the tune skips it.</p>
+</section>
+
+<section id="sound-the-effects" data-part="flight">
+  <p class="fig">02 · Sound: the effects</p>
+  <h2 class="t">Sound: ten effects from one small table</h2>
+  <p class="lede">Every sound in a flight but the rotor and the engines is one of ten effects. Each is a list of values to write into the SID's registers, the sound chip's settings, and the frame on which to write each one.</p>
+  <div class="plate">
+    <div id="gs-sfx"></div>
+    <p class="cap">The game's own effect player, <code>sound_step</code>, run once a frame on the flight's bytes by the site's copy of the 6502, as the flight's raster interrupt calls it, after <code>sound_start</code> as the game starts each effect. It plays through the site's model of the SID. The test beside the page compares every write with the same calls on the flight's whole memory.</p>
+  </div>
+  <p>All ten effects sit in one page of 256 bytes, so each one's address is a single byte (<code>sound_effects</code>). An effect's entries are three bytes: the frame it is due on, a SID register and the value to write. A frame with bit 7 set starts a slide instead: from then on, each frame adds a step to a register. The slide's register is the low three bits of its start value, so a slide can only reach voice 1 and the first byte of voice 2. Effect 0 is never asked for by any of the flight's calls.</p>
+  <p>Effect 9, an engine's starter, is effect 0 with its slides going the other way. Its first entry names register <code>$50</code>, where effect 0's names register 1. The SID repeats its registers every 32 bytes, so the write lands on register 16, the low byte of voice 3's pulse width.</p>
+  <p>Under the effects, the main loop keeps two voices going all through the flight (<code>$3BBD</code>). Voice 2's pitch is the rotor's speed, and its pulse width follows the height. Voice 3 is the engines' whine.</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script>
+/* gs-music */
+// createDriver for C64Sid: runs the title's own tune player on the kit's 6502 (C64Cpu, which sid.js
+// passes to createDriver), its code and tables taken from the title's listing over
+// GS_TUNE_RANGES. init puts the three streams back where the file has them as it loads ($9117,
+// $91C7, $95D1; each note's count at 1 and the PAL tempo, 2, in tune_tempo) and calls tune_start
+// ($8E78), which sets the SID's 25 registers and marks the tune playing; play() is one call of
+// tune_play ($8E89), as the title's interrupt makes it once a frame; playing() is tune_done
+// ($8F52) still 0. The effects player runs the flight's sound_start ($9AAC) for effect t from the
+// list at $EC00, as sound ($59C7) does after setting the volume to 15, and then sound_step ($9A39)
+// once a frame; playing() is $819B, the effect's page, still set.
+const GS_TUNE_RANGES = [[0x8E5D, 0x8E5F], [0x8E78, 0x8F61], [0x9000, 0x96C3]];
+const GS_SFX_RANGES = [[0x00F5, 0x00F6], [0x819A, 0x819B], [0x9A35, 0x9AC6], [0xEC00, 0xECFF]];
+const GS_TUNES = [{ name: 'Ride of the Valkyries', tune: true }];
+const GS_EFFECTS = [
+  { name: '0, never used', n: 0 }, { name: '1, the cannon', n: 1 }, { name: '2, chaff or a flare', n: 2 },
+  { name: "3, a missile's end", n: 3 }, { name: '4, a jammer', n: 4 }, { name: '5, a missile hits you', n: 5 },
+  { name: '6, a missile fired', n: 6 }, { name: '7, an explosion', n: 7 }, { name: '8, a blip', n: 8 },
+  { name: "9, an engine's starter", n: 9 },
+];
+function createDriver(D, C64Cpu) {
+  const base = new Uint8Array(0x10000);
+  for (const [ad, bytes] of D.mem) base.set(bytes, ad);
+  const sid = new Uint8Array(25);
+  let m, cpu, writes = [], bus = 0, list = D.list, cur = null;
+  const io = {
+    read(ad) { if (ad >= 0xD400 && ad < 0xD800) return bus; throw new Error('read $' + ad.toString(16)); },
+    write(ad, val) {
+      if (ad >= 0xD400 && ad < 0xD800) { const r = ad & 0x1F; if (r < 25) { sid[r] = val; writes.push(r, val); } bus = val; return; }
+      throw new Error('write $' + ad.toString(16));
+    },
+  };
+  const run = (ad, regs) => cpu.call(ad, regs || { a: 0, x: 0, y: 0 }, { maxSteps: 200000 });
+  return {
+    sid,
+    get writes() { return writes; },
+    init(t) {
+      cur = list[t];
+      m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x35, io });
+      sid.fill(0); bus = 0; writes = [];
+      if (cur.tune) {
+        m.set([0x17, 0xC7, 0xD1, 0x91, 0x91, 0x95], 0x8F53);    // tune_stream_lo, tune_stream_hi
+        m.set([1, 1, 1], 0x8F5F);                                 // tune_left
+        m.set([2, 2, 2], 0x9000);                                 // tune_tempo, PAL
+        run(0x8E78);                                              // tune_start
+      } else {
+        io.write(0xD418, 0x0F);                                   // sound: the volume full
+        m[0xA5] = 0x00; m[0xA6] = 0xEC; m[0xA7] = cur.n;
+        run(0x9AAC);                                              // sound_start
+      }
+    },
+    stop() {
+      writes = [];
+      if (!m) return;
+      if (cur && cur.tune) m[0x8F52] = 1; else m[0x819B] = 0;
+      for (const r of [4, 11, 18]) io.write(0xD400 + r, sid[r] & 0xFE);
+    },
+    play() {
+      writes = [];
+      if (cur.tune) { if (!m[0x8F52]) run(0x8E89); } else if (m[0x819B]) run(0x9A39);
+    },
+    playing() { return !!m && (cur.tune ? m[0x8F52] === 0 : m[0x819B] !== 0); },
+  };
+}
+// end of gs-music
+
+const $ = (id) => document.getElementById(id);
+const need = (name, el) => { if (el) el.textContent = name + ' did not load, so this widget cannot run here.'; };
+
+if (typeof C64 === 'undefined') {
+  ['gs-music', 'gs-sfx'].forEach((id) => need('The site\'s scripts', $(id)));
+} else {
+  Promise.all([C64.load('parts/flight/listing.json'), C64.load('parts/title/listing.json')]).then(([F, T]) => {
+    if (typeof C64Sid === 'undefined' || typeof C64Cpu === 'undefined') ['gs-music', 'gs-sfx'].forEach((id) => need('sid.js', $(id)));
+    else {
+      const tmem = GS_TUNE_RANGES.map(([a, b]) => [a, T.ram.slice(a, b + 1)]);
+      const fmem = GS_SFX_RANGES.map(([a, b]) => [a, F.ram.slice(a, b + 1)]);
+      C64Sid.mount($('gs-music'), { driver: createDriver, data: { mem: tmem, list: GS_TUNES }, tunes: GS_TUNES.map((c) => c.name) });
+      C64Sid.mount($('gs-sfx'), { message: 'Choose an effect to start.', driver: createDriver, data: { mem: fmem, list: GS_EFFECTS }, tunes: GS_EFFECTS.map((c) => c.name) });
+    }
+  });
+}
+</script>

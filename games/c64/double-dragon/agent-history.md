@@ -25,3 +25,9 @@ Independent listing checker gpt-6.1-sol returned 77 right, two wrong details and
 Independent reader gpt-6.1-sol reviewed all six generated tabs and compared the article with the source notes. The browser backend was unavailable in that session. I replaced the findings' test narration with worked examples, linked the two facing-dependent routines, clarified the clear cue and the ending input, and gave the camera and animation viewers comparisons the reader can try. I added the status font and scenery replacement to the explanations and kept bank selection stable for the same pair. The clipped-waist detail remains in the layer demonstration, with the switch timing described beside it. The map-based fire exception and co-op camera limit were kept as follow-up leads because their live effect was not replayed.
 
 I tested Play, Pause and Next pose in both animation players in the browser. At 390 pixels wide I checked the stage bank and enemy slot comparisons, player move step, outline toggle, retained sprite pair, map position and grid, Source search, and About. Both pose viewers remained within the viewport width.
+
+## 30 December 2026: the Sound tab
+
+The sound section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.
