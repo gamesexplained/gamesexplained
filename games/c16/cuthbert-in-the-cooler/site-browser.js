@@ -49,9 +49,12 @@ async function check(browser,base,out=null) {
   assert.match(await page.locator('#ct-ai-result').textContent(),/Idle.*state 49/);
   await range('ct-ai-fresh',45);assert.match(await page.locator('#ct-ai-result').textContent(),/down.*fresh/);
   await page.locator('#ct-ai-roll').click();assert.match(await page.locator('#ct-ai-values').textContent(),/First timer read \d+ · fresh read \d+/);
+  await nonblank();await photos('how-it-works');
+
+  await go('sound');
   for(const name of ['Walking','Bomb and detonation','Held fire at the exit'])await page.getByRole('button',{name:new RegExp(name)}).click();
   const stop=page.getByRole('button',{name:/stop/i});if(await stop.count())await stop.last().click();
-  await nonblank();await photos('how-it-works');
+  await photos('sound');
 
   await go('discoveries');
   await page.locator('#ct-add-pickup').click();assert.equal(await page.locator('#ct-score').textContent(),'001000');
@@ -109,7 +112,7 @@ async function check(browser,base,out=null) {
   await page.locator('#ct-cast').selectOption('0');await nonblank();await photos('graphics');
   for(const width of [375,768]) {
     await page.setViewportSize({width,height:900});
-    for(const file of ['index','how-it-works','discoveries','levels','graphics']) {
+    for(const file of ['index','how-it-works','discoveries','levels','graphics','sound']) {
       await go(file);
       const size=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:innerWidth}));
       assert(size.scroll<=size.viewport+1,`${file} overflows at ${width}: ${JSON.stringify(size)}`);
@@ -142,7 +145,7 @@ async function check(browser,base,out=null) {
   assert.match(await animation.locator('#ct-cast-label').textContent(),/frame 2\/4/);
   await paced.close();
   assert.deepEqual(errors,[],'browser errors');
-  console.log('OK — five tabs, every level/shape, all controls, sound, 375/768px layouts, and actual animation pacing/boundaries');
+  console.log('OK — six tabs, every level/shape, all controls, sound, 375/768px layouts, and actual animation pacing/boundaries');
   await ctx.close();
 }
 

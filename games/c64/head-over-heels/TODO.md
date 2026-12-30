@@ -30,10 +30,7 @@ fixed), the minisite built and its reader review settled.
 
 ## From the reader review (left for Gold)
 
-- Draw each pickup's own sprite in the Gameplay and Maps item tables.
-- Highlight on the map the 71 room pairs that share a visited bit.
-- Decode one room step by step on Maps ("A stream of bits").
-- Animate the characters on Graphics; explain the Spectrum-derived names.
+- Explain the Spectrum-derived character names on Graphics.
 - Larger labels on the map grid, floor tiles and font at phone width; the
   Music table's last columns clip at 390 px.
 - Write up which four special records differ from the Spectrum's.

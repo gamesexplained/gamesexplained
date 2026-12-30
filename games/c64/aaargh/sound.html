@@ -1,0 +1,132 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aaargh!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+h3{font-size:19px;margin:26px 0 8px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;white-space:nowrap}
+.ag-sel{font-family:var(--fm);font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+.ag-note{font-family:var(--fm);font-size:13px;color:var(--coral)}
+@media (max-width:760px){:root{--gx:20px;--h1:34px;--pp:16px}.ag-round{grid-template-columns:repeat(2,1fr)}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1989 · Melbourne House</p>
+  <h1>Aaargh!</h1>
+  <p class="sub">Wally Beben wrote two tunes for Aaargh!, one for the title and one for the fight in the cave. The cities have no music, only sound effects, and sixteen more effects are stored in the game but never heard.</p>
+</header>
+<main class="wrap">
+
+<section id="sound">
+  <p class="fig">01 · Music</p>
+  <h2 class="t">Music: Wally Beben's tunes</h2>
+  <p class="lede">The title tune and the cave's tune, played by the game's own music driver.</p>
+  <div class="plate"><div id="ag-sid"></div>
+  <p class="cap">The game's own driver plays these: a button writes the tune's number to <code>$68F7</code>, as the title does, and then calls <code>music_play</code> once a frame, as the title's interrupt does.</p></div>
+  <p>The driver plays three voices, each reading an order list of patterns. A pattern byte below <code>$60</code> is a note; others set the note's length, its instrument (32 of them, eight bytes each at <code>$7021</code>), the speed, a slide or an arpeggio. A few instruments are drums, which step through a short table of waveforms and pitches. In play the same interrupt runs the sound effects instead of the music, so a city is silent but for its effects.</p>
+  <h3>Sound: the effects</h3>
+  <div class="plate"><div id="ag-sfx"></div>
+  <p class="cap">Each effect is a 16-byte record at <code>$7778</code>: a frequency, a step and a mode (rising, falling or swapping), a time, an envelope and a number of repeats. A button asks for it on the third voice, as the game does with <code>$753E</code>, and runs the effects player (<code>sfx_frame</code>) once a frame, as the play interrupt does. Ten of the 26 are used; the names say where.</p></div>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors</footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script>
+/* ag-music */
+// createDriver for C64Sid: runs Wally Beben's music driver and effects player, the game's own code
+// and tables taken from the listing over AG_DRIVER_RANGES, on the kit's 6502 (C64Cpu, from
+// ../../lib/cpu6502.js, which sid.js passes to createDriver). A tune's button starts it as the
+// title and the cave do, writing its number to $68F7, then calls $68F8 once a frame, as their
+// interrupts do; it stops when the driver clears its playing flag ($74B2). An effect's button
+// clears the effects (sfx_clear, $754E), asks for the effect on the third voice ($753E) and calls
+// the effects player ($753F) once a frame, as the play interrupt does; it stops when the third
+// voice has no effect playing or asked for ($7753, $753E).
+const AG_DRIVER_RANGES = [[0x00A7, 0x00AA], [0x68F7, 0x7917]];
+const AG_TUNES = [{ name: 'The title', tune: 1 }, { name: 'The cave', tune: 2 }];
+const AG_SFX_USE = { 0: 'A punch', 1: 'The cannon fires', 2: 'A flame hits the cannon, a hornet or the flyer', 3: 'A flame; the cannon gone', 4: 'A building falls',
+  5: 'A monster is hurt', 8: 'The egg taken', 11: 'A building burns', 13: 'Eating', 16: 'Dying' };
+const AG_EFFECTS = Array.from({ length: 26 }, (_, n) => ({ name: (AG_SFX_USE[n] || 'Unused') + ' (' + n + ')', sfx: n }));
+function createDriver(D, C64Cpu) {
+  const base = new Uint8Array(0x10000);
+  for (const [ad, bytes] of D.mem) base.set(bytes, ad);
+  const sid = new Uint8Array(25);
+  let m, cpu, c, writes = [], over = false;
+  const io = {
+    read(ad) { throw new Error('read $' + ad.toString(16)); },
+    write(ad, val) {
+      if (ad >= 0xD400 && ad < 0xD419) { sid[ad - 0xD400] = val; writes.push(ad - 0xD400, val); return; }
+      throw new Error('write $' + ad.toString(16));
+    },
+  };
+  const run = (ad) => cpu.call(ad, {}, { maxSteps: 100000 });
+  return {
+    sid,
+    get writes() { return writes; },
+    get mem() { return m; },
+    init(t) {
+      c = D.list[t];
+      m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x35, io });
+      sid.fill(0); over = false; writes = [];
+      if (c.tune) m[0x68F7] = c.tune;
+      else { run(0x754E); m[0x753E] = c.sfx; }
+    },
+    stop() { over = true; writes = []; },
+    play() {
+      writes = [];
+      if (over) return;
+      if (c.tune) { run(0x68F8); if (!m[0x74B2]) over = true; }
+      else { run(0x753F); if (!m[0x7753] && m[0x753E] === 0xFF) over = true; }
+    },
+    playing() { return !over; },
+  };
+}
+// end of ag-music
+</script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  if (!window.C64) { for (const id of ['ag-frame']) $(id).replaceWith(Object.assign(document.createElement('p'), { className: 'ag-note', textContent: 'This widget is drawn by the site\'s shared scripts; it works in the built site.' })); return; }
+  C64.load('listing.json').then((L) => {
+    const r = L.ram;
+    // the music and the effects
+    if (window.C64Sid && window.C64Cpu) {
+      const mem = AG_DRIVER_RANGES.map(([a, b]) => [a, Array.from(r.subarray(a, b + 1))]);
+      C64Sid.mount($('ag-sid'), { driver: createDriver, data: { mem, list: AG_TUNES }, tunes: AG_TUNES.map((t) => t.name) });
+      C64Sid.mount($('ag-sfx'), { message: 'Choose an effect to start.', driver: createDriver, data: { mem, list: AG_EFFECTS }, tunes: AG_EFFECTS.map((t) => t.name), rows: [] });
+    }
+  }).catch((e) => { console.error(e); });
+})();
+</script>

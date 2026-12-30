@@ -566,10 +566,13 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 ### index.html
 
 - The title screen and the first seconds of play, from the emulator.
-- The port was run beside the game's own code in a 6502 simulator, on the bytes of this page's listing: every write it makes to the SID matched the game's, in order, frame by frame, over 25,000 frames of the title tune, all of the other two, each of the sixteen sound effects alone, and the effects asked for over the title tune as the game asks for them.
-- The player runs the cassette's own code and notes, as the cassette leaves them in memory, on the kit's 6502 simulator, once a frame as the cassette does.
-- It was checked against the cassette loading in VICE: after each of the tune's first 6,100 frames, two minutes of it, the sound chip's registers are the player's, from the second frame on.
 - Show where the raster interrupts change the chip One frame recorded in VICE with every write to the video chip during it, and drawn here line by line with the state in force when the beam got there: 104,448 of 104,448 pixels match the emulator's own picture of the same frame.
 - Held down for 40 frames at a time, four presses made eight bullets in the emulator.
 - Both copies were stopped in the emulator as they hand over to the game at `$0850` and compared byte for byte.
 - The ending's widget runs the game's own code on the listing's bytes from `game_start` (`$0850`): fire for frames 300 to 309 starts a game, `area_start` (`$08B8`) sets `area_counter` to 3, and the hook at `$08C5` sets the map row `$0403` to 0 and the gate soldiers left to come `$04EF` to 0 before `build_play_screen` draws the screen. Run in node on the page's machine on 17 December 2026: the screen showed the fortress, Super Joe walked through its door unaided, `ending` (`$3CB2`) began 105 frames later, `next_area` (`$0939`) 254 frames after that, and `area_start` again 357 frames after that, after CONGRATULATIONS and MISSION COMPLETE had been typed.
+
+### sound.html
+
+- The port was run beside the game's own code in a 6502 simulator, on the bytes of this page's listing: every write it makes to the SID matched the game's, in order, frame by frame, over 25,000 frames of the title tune, all of the other two, each of the sixteen sound effects alone, and the effects asked for over the title tune as the game asks for them.
+- The player runs the cassette's own code and notes, as the cassette leaves them in memory, on the kit's 6502 simulator, once a frame as the cassette does.
+- It was checked against the cassette loading in VICE: after each of the tune's first 6,100 frames, two minutes of it, the sound chip's registers are the player's, from the second frame on.

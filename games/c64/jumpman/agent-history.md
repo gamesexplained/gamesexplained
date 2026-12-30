@@ -165,3 +165,9 @@ Integrated upstream `b262b0a` (kit 0.0.102). The three conflicts were in the C64
 All 48 kit test commands pass with tools required and no skips; all 85 Python modules import. All 29 games reproduce coverage, all 128 listings pass and the build produces 254 pages. Binary, documentation and skill-quotation checks pass. The new address report identifies 45 Jumpman links into omitted memory or numeric values; following those links now reports the absence instead of implying a neighbouring record contains the address.
 
 All 66 Jumpman symbols/listings, the part ledgers and facts, and the article/atlas match the pre-revision hashes. Browser checks cover all 33 source pages, 32 shared-engine links and layer toggles, 96 atlas links, facts links, an address inside an instruction, missing-address-to-facts navigation, titled external references, desktop/mobile layouts and the main interactive controls, with no script or local HTTP errors. The temporary browser and server are stopped. No emulator or disassembler session was needed, and no fresh native replay or independent semantic review is claimed. Detailed working records remain private under `work/review-2026-10-07/`.
+
+## 30 December 2026: the Sound tab
+
+The sound section moved from `index.html` to a `sound.html` of its own,
+with the text and the players unchanged. Links to the old addresses are
+redirected in `game.json`.

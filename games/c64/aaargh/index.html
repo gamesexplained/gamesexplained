@@ -91,20 +91,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   </table>
 </section>
 
-<section id="sound">
-  <p class="fig">03 · Music</p>
-  <h2 class="t">Music: Wally Beben's tunes</h2>
-  <p class="lede">The title tune and the cave's tune, played by the game's own music driver.</p>
-  <div class="plate"><div id="ag-sid"></div>
-  <p class="cap">The game's own driver plays these: a button writes the tune's number to <code>$68F7</code>, as the title does, and then calls <code>music_play</code> once a frame, as the title's interrupt does.</p></div>
-  <p>The driver plays three voices, each reading an order list of patterns. A pattern byte below <code>$60</code> is a note; others set the note's length, its instrument (32 of them, eight bytes each at <code>$7021</code>), the speed, a slide or an arpeggio. A few instruments are drums, which step through a short table of waveforms and pitches. In play the same interrupt runs the sound effects instead of the music, so a city is silent but for its effects.</p>
-  <h3>Sound: the effects</h3>
-  <div class="plate"><div id="ag-sfx"></div>
-  <p class="cap">Each effect is a 16-byte record at <code>$7778</code>: a frequency, a step and a mode (rising, falling or swapping), a time, an envelope and a number of repeats. A button asks for it on the third voice, as the game does with <code>$753E</code>, and runs the effects player (<code>sfx_frame</code>) once a frame, as the play interrupt does. Ten of the 26 are used; the names say where.</p></div>
-</section>
-
 <section id="frame">
-  <p class="fig">04 · One frame</p>
+  <p class="fig">03 · One frame</p>
   <h2 class="t">Sixteen sprites, by splitting the screen in two</h2>
   <p class="lede">A frame of play drawn from memory by the page, not a screenshot. Press a button to see what each band of sprites adds.</p>
   <div class="plate">
@@ -120,7 +108,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="monsters">
-  <p class="fig">05 · The monsters</p>
+  <p class="fig">04 · The monsters</p>
   <h2 class="t">A monster's legs are rebuilt every pass, to walk behind walls</h2>
   <p class="lede">Each monster is two sprites, legs and body, with 17 moves of four frames each. Every move plays on the <a href="graphics.html">Graphics</a> tab, at the game's pace.</p>
   <p>The bodies are ordinary sprite shapes, most of them in memory under the input and output chips and under the KERNAL (the machine's built-in program), where the processor never reads but the video chip does. The legs are not shown from where they are kept. Each pass, <code>$9772</code> copies the legs' frame into a buffer at <code>$9D12</code>, and <code>$9811</code> looks at the screen cells around the monster's feet. The screen is a grid of characters, tiles of 8 by 8 pixels, each with a number. Where a cell holds a wall or a building's front (a character numbered below <code>$A0</code>), the routine clears that part of the frame. The result goes to the sprite at <code>$CC80</code> or <code>$CD00</code>, so a monster's legs disappear behind a wall as it walks past.</p>
@@ -128,7 +116,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="cities">
-  <p class="fig">06 · The cities</p>
+  <p class="fig">05 · The cities</p>
   <h2 class="t">Three cities, then the volcano, for ever</h2>
   <p class="lede">The manual promises twelve cities and the volcano after five eggs. Roll a round to see what the code picks.</p>
   <div class="plate">
@@ -140,7 +128,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="smash">
-  <p class="fig">07 · Smashing</p>
+  <p class="fig">06 · Smashing</p>
   <h2 class="t">Punches cost power, flames are free</h2>
   <p class="lede">Each monster has two bars beside its score: the top one is its health, the second its punching power.</p>
   <p>A punch knocks a hole in the building that way (<code>draw_hole</code>), scores 100 and starts it on its way down, but only while the monster has punching power (<code>lizard_power</code>), and each punch spends a cell of the second bar (<code>power_spend</code>). With the bar empty, a punch does nothing. A flame needs no power: it burns the building a little every second pass for 10 points a time, and burns the hornets, the white flyer, the cannon, and the other monster too.</p>
@@ -149,7 +137,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="enemies">
-  <p class="fig">08 · The city fights back</p>
+  <p class="fig">07 · The city fights back</p>
   <h2 class="t">What a city sends against a monster</h2>
   <p class="lede">Everything that hurts a monster calls one routine, <code>$931E</code>.</p>
   <table class="ag-tab">
@@ -161,7 +149,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="cave">
-  <p class="fig">09 · The cave</p>
+  <p class="fig">08 · The cave</p>
   <h2 class="t">With one player, the computer fights for the egg</h2>
   <p class="lede">Taking a city's egg ends the city in the cave, where the two monsters fight to five hits.</p>
   <div class="plate"><div class="ag-shots"><figure><img src="reference/cave-fight.png" alt="The two monsters fighting in the cave" width="384" height="272"><figcaption>The cave. The lizard had no player here, and the computer's ogre won five hits to none.</figcaption></figure></div></div>
@@ -170,7 +158,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="random">
-  <p class="fig">10 · Chance</p>
+  <p class="fig">09 · Chance</p>
   <h2 class="t">A table of random numbers that rewrites itself</h2>
   <p class="lede">Most of the game's choices read one table of 256 numbers from 1 to 4.</p>
   <p>The table at <code>$9C12</code> is read at a place kept in an instruction's own operand, the byte after the instruction that it works on: the <code>ldx #</code> at <code>$A91D</code>. Nearly every choice counts the place on by one and reads the number there: which way a person steps, when a hornet comes, what the rubble holds, which city comes next. Each pass of play writes a new number at the current place (<code>$89CC</code>), from a 32-bit shift register at <code>$B7B0</code> that a routine steps eight times for each number (<code>$B75E</code>). The title counts the place on every pass too, so how long the title runs before fire is pressed changes the game.</p>
@@ -179,59 +167,6 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors</footer>
 <script src="../../lib/c64.js"></script>
-<script src="../../lib/cpu6502.js"></script>
-<script src="../../lib/sid.js"></script>
-<script>
-/* ag-music */
-// createDriver for C64Sid: runs Wally Beben's music driver and effects player, the game's own code
-// and tables taken from the listing over AG_DRIVER_RANGES, on the kit's 6502 (C64Cpu, from
-// ../../lib/cpu6502.js, which sid.js passes to createDriver). A tune's button starts it as the
-// title and the cave do, writing its number to $68F7, then calls $68F8 once a frame, as their
-// interrupts do; it stops when the driver clears its playing flag ($74B2). An effect's button
-// clears the effects (sfx_clear, $754E), asks for the effect on the third voice ($753E) and calls
-// the effects player ($753F) once a frame, as the play interrupt does; it stops when the third
-// voice has no effect playing or asked for ($7753, $753E).
-const AG_DRIVER_RANGES = [[0x00A7, 0x00AA], [0x68F7, 0x7917]];
-const AG_TUNES = [{ name: 'The title', tune: 1 }, { name: 'The cave', tune: 2 }];
-const AG_SFX_USE = { 0: 'A punch', 1: 'The cannon fires', 2: 'A flame hits the cannon, a hornet or the flyer', 3: 'A flame; the cannon gone', 4: 'A building falls',
-  5: 'A monster is hurt', 8: 'The egg taken', 11: 'A building burns', 13: 'Eating', 16: 'Dying' };
-const AG_EFFECTS = Array.from({ length: 26 }, (_, n) => ({ name: (AG_SFX_USE[n] || 'Unused') + ' (' + n + ')', sfx: n }));
-function createDriver(D, C64Cpu) {
-  const base = new Uint8Array(0x10000);
-  for (const [ad, bytes] of D.mem) base.set(bytes, ad);
-  const sid = new Uint8Array(25);
-  let m, cpu, c, writes = [], over = false;
-  const io = {
-    read(ad) { throw new Error('read $' + ad.toString(16)); },
-    write(ad, val) {
-      if (ad >= 0xD400 && ad < 0xD419) { sid[ad - 0xD400] = val; writes.push(ad - 0xD400, val); return; }
-      throw new Error('write $' + ad.toString(16));
-    },
-  };
-  const run = (ad) => cpu.call(ad, {}, { maxSteps: 100000 });
-  return {
-    sid,
-    get writes() { return writes; },
-    get mem() { return m; },
-    init(t) {
-      c = D.list[t];
-      m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x35, io });
-      sid.fill(0); over = false; writes = [];
-      if (c.tune) m[0x68F7] = c.tune;
-      else { run(0x754E); m[0x753E] = c.sfx; }
-    },
-    stop() { over = true; writes = []; },
-    play() {
-      writes = [];
-      if (over) return;
-      if (c.tune) { run(0x68F8); if (!m[0x74B2]) over = true; }
-      else { run(0x753F); if (!m[0x7753] && m[0x753E] === 0xFF) over = true; }
-    },
-    playing() { return !over; },
-  };
-}
-// end of ag-music
-</script>
 <script>
 /* ag-rounds */
 // agCityType(ram, count, r): the city type the picker at $8444 chooses for the city count `count`
@@ -261,12 +196,6 @@ const AG_PLACES = { 1: 'the temple in the mountains', 2: 'the castle', 3: 'the c
   frame('all');
   C64.load('listing.json').then((L) => {
     const r = L.ram;
-    // the music and the effects
-    if (window.C64Sid && window.C64Cpu) {
-      const mem = AG_DRIVER_RANGES.map(([a, b]) => [a, Array.from(r.subarray(a, b + 1))]);
-      C64Sid.mount($('ag-sid'), { driver: createDriver, data: { mem, list: AG_TUNES }, tunes: AG_TUNES.map((t) => t.name) });
-      C64Sid.mount($('ag-sfx'), { message: 'Choose an effect to start.', driver: createDriver, data: { mem, list: AG_EFFECTS }, tunes: AG_EFFECTS.map((t) => t.name), rows: [] });
-    }
     // a round of cities
     function roll() {
       $('ag-round').innerHTML = [1, 2, 3, 4].map((c) => {

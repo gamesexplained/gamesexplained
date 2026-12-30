@@ -12,7 +12,7 @@ const fs = require('fs'), path = require('path'), zlib = require('zlib');
 const ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const g = game(__dirname);
-const page = process.argv[2] ? path.resolve(process.argv[2]) : path.join(__dirname, 'index.html');
+const page = process.argv[2] ? path.resolve(process.argv[2]) : path.join(__dirname, 'how-it-works.html');
 const { SC_FRAME1, SC_FRAME2 } = g.run(page, 'frames', 'SC_FRAME1', 'SC_FRAME2');
 g.lib('c64'); const C64 = globalThis.C64;
 const ram = g.listing().ram;

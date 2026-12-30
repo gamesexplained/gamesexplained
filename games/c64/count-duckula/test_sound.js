@@ -2,7 +2,7 @@
 const path=require('path'),assert=require('assert'),vm=require('vm');
 const {game}=require(path.resolve(__dirname,'../../../kit/scripts/port_check.js'));
 const Cpu=require(path.resolve(__dirname,'../../../kit/cpu/cpu6502.js'));
-const g=game(__dirname),L=g.listing(),b=g.block('index.html','duckula-music').text;
+const g=game(__dirname),L=g.listing(),b=g.block('sound.html','duckula-music').text;
 const createDriver=vm.runInNewContext(b+'\ncreateDriver',{});
 const driver=createDriver(Array.from(L.ram.slice(0xe00,0x171a)),Cpu);
 let expected=[];const sid=new Uint8Array(25),mem=L.ram.slice();

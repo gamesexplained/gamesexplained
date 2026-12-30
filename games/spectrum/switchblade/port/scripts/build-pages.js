@@ -10,7 +10,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), GAME = path.join(ROOT, '..');
 const script = (name, text) => '<script>\n/* ' + name + ' */\n' + text.replace(/<\/script/gi, '<\\/script') + '</script>';
 const rom = JSON.parse(fs.readFileSync(path.join(GAME, 'rom-excerpt.json'), 'utf8'));
-for (const page of ['how-it-works.html', 'levels.html', 'graphics.html', 'discoveries.html']) {
+for (const page of ['how-it-works.html', 'sound.html', 'levels.html', 'graphics.html', 'discoveries.html']) {
   const file = path.join(GAME, page);
   if (!fs.existsSync(file)) continue;
   let html = fs.readFileSync(file, 'utf8');

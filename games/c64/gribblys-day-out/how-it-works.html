@@ -53,9 +53,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .gdo-done button{font-size:12px;padding:6px 0}
 .gdo-done button.on{background:var(--btn-on-bg);color:var(--btn-on-ink);border-color:var(--btn-on-line)}
 .gdo-log{font-family:var(--fm);font-size:12.5px;color:var(--ink-soft);margin:10px 0 0;max-height:170px;overflow:auto}
-.gdo-msg{font-size:13px;color:var(--coral)}
 ul.gdo-list li{margin:0 0 .5em}
-.gdo-v{font-family:var(--fm);font-size:.9em}
 .gdo-face-row{display:grid;grid-template-columns:320fr 448fr}
 .gdo-face-row canvas{width:100%;height:auto}
 @media (max-width:640px){.gdo-face-row{grid-template-columns:1fr}}
@@ -65,41 +63,11 @@ ul.gdo-list li{margin:0 0 .5em}
 <header class="hero">
   <p class="eyebrow">1985 · Hewson Consultants</p>
   <h1>Gribbly's Day Out</h1>
-  <p class="sub">Gribbly never moves sideways on the screen: the world scrolls round him, and the wall at its right-hand end is the left wall seen one row down. In play the sound chip's third voice stays silent, because the game reads it for every random number. What else the code hides is on <a href="discoveries.html">Discoveries</a>.</p>
+  <p class="sub">Gribbly never moves sideways on the screen: the world scrolls round him, and the wall at its right-hand end is the left wall seen one row down. What else the code hides is on <a href="discoveries.html">Discoveries</a>.</p>
 </header>
 <main class="wrap">
 <section>
-  <p class="fig">01 · Music</p>
-  <h2 class="t">Music: the title tune plays 65 cents flat on a European C64</h2>
-  <p class="lede">The tune plays only on the title pages. Its note table holds equal-tempered pitches for the American machine's clock, so a European (PAL) machine, whose clock is 3.7 % slower, plays every note about two thirds of a semitone flat.</p>
-  <div class="plate">
-    <div id="gdo-tune"><p class="gdo-msg">The player needs the site's sound script, which loads when the page is served with the rest of the site.</p></div>
-    <p class="cap">The game's own driver (<code>sound</code> <code>$7554</code>), ported and played through the site's model of the SID with the filter of a 6581, the original chip. The player stops where the game loops back to the first note.</p>
-  </div>
-  <p>The driver runs from a timer interrupt on CIA 1, every 47,288 cycles, 20.8 times a second (<code>irq_title</code> <code>$7413</code>). Every fourth call the driver reads the next byte of three note lists at <code>$FE00</code>, <code>$FE80</code> and <code>$FF00</code>. A byte's high four bits are the octave and the low four the semitone, so <code>$40</code> is C4 and <code>$49</code> is A4; 1 holds the note and 0 silences the voice. The three voices use a sawtooth, a triangle and a pulse wave, and the third, the bass, runs through the low-pass filter.</p>
-  <table class="gdo-tbl">
-    <tr><th>Note</th><th>Table value</th><th>On an American (NTSC) C64</th><th>On a European (PAL) C64</th></tr>
-    <tr><td>A2, <code>$29</code></td><td class="n"><span class="gdo-v">$070C</span></td><td class="n">110.0 Hz</td><td class="n">105.9 Hz</td></tr>
-    <tr><td>C4, <code>$40</code></td><td class="n"><span class="gdo-v">$10C3</span></td><td class="n">261.6 Hz</td><td class="n">252.0 Hz</td></tr>
-    <tr><td>A4, <code>$49</code></td><td class="n"><span class="gdo-v">$1C31</span></td><td class="n">439.9 Hz</td><td class="n">423.8 Hz</td></tr>
-  </table>
-  <p>The note table is at <code>$FD00</code>, two bytes a note with the high byte first. The f5 and f6 keys on the title pages change the tune's volume, which starts at 5 of 15. The keys have no effect on the sound effects in play, which always run at full volume.</p>
-</section>
-
-<section>
-  <p class="fig">02 · Sound effects</p>
-  <h2 class="t">Sound: the third voice is the game's random number generator</h2>
-  <p class="lede">The effects play on voices 1 and 2 only. Voice 3 runs white noise at its top frequency with its output switched off, and whenever the game needs a random number it reads that voice's oscillator at <code>$D41B</code>.</p>
-  <div class="plate">
-    <div id="gdo-fx"><p class="gdo-msg">The player needs the site's sound script, which loads when the page is served with the rest of the site.</p></div>
-    <p class="cap">The same port of the driver, called every other frame as the play loop calls it, with each effect requested on the voice the game uses. Each effect is a 16-byte record at <code>$FB80</code>: an instrument, then a start frequency and a sweep, a step counter, a repeat count, a pulse width and its sweep, a mode, a reset frequency and an effect to chain to (<code>start_effect</code> <code>$7706</code>).</p>
-  </div>
-  <p>An effect with bit 7 set in its request cannot be cut short by the next one on its voice: saving a Gribblet (<code>$94</code>) and the web's power-down (<code>$98</code>) are two.</p>
-  <p>Two effects chain into another when they end: the end of a level into effect 22, and the power-down into effect 13. A chain is read from the wrong byte on voice 2, from the voice's repeat count, which has just run out, so an effect played on voice 2 never chains. The game requests both chaining effects on voice 1.</p>
-</section>
-
-<section>
-  <p class="fig">03 · The play screen</p>
+  <p class="fig">01 · The play screen</p>
   <h2 class="t">An invalid video mode hides the switch to the panel</h2>
   <p class="lede">The play view and the status panel are two different character screens with two different fonts. Four raster interrupts switch between them on every frame.</p>
   <div class="plate">
@@ -123,7 +91,7 @@ ul.gdo-list li{margin:0 0 .5em}
 </section>
 
 <section>
-  <p class="fig">04 · The creatures</p>
+  <p class="fig">02 · The creatures</p>
   <h2 class="t">From seed pod to Flyer</h2>
   <p class="lede">One creature grows into the next. Seed pods fall and land as Topsies, which flip Gribblets onto their backs. A Topsy can turn into a chrysalis, the chrysalis hatches a Stomper, and a Stomper that walks onto a flipped Gribblet absorbs it and flies off as a Flyer. Every one of them, stepping through its frames at the game's rate, is on the <a href="graphics.html">Graphics</a> tab.</p>
   <p>Each change has its own odds. Once every 256 frames, about five seconds, a seed pod may appear at the top of the map while there are fewer than level + 8 creatures (<code>spawn_seed_pod</code> <code>$5D8B</code>). Once every 256 frames, too, a Topsy may turn into a chrysalis and a chrysalis may hatch, each with a chance of <code>spawn_chance</code> in 256, where <code>spawn_chance</code> is level x 2 + 20 + your performance (<code>level_start</code> <code>$4573</code>). Playing well makes the creatures breed faster.</p>
@@ -137,7 +105,7 @@ ul.gdo-list li{margin:0 0 .5em}
 </section>
 
 <section>
-  <p class="fig">05 · Psi energy</p>
+  <p class="fig">03 · Psi energy</p>
   <h2 class="t">Every level starts with exactly 40 psi</h2>
   <p class="lede">Gribbly's energy, psi, is a number from 0 to 64. Before each level the transfer stage moves energy one unit at a time between psi and the bank until psi is 40 (<code>transfer_stage</code> <code>$5FC1</code>).</p>
   <table class="gdo-tbl">
@@ -153,7 +121,7 @@ ul.gdo-list li{margin:0 0 .5em}
 </section>
 
 <section>
-  <p class="fig">06 · Progress</p>
+  <p class="fig">04 · Progress</p>
   <h2 class="t">The better you play, the further ahead the next level can be</h2>
   <p class="lede">A level is over when each of its eight Gribblets is saved or lost. Save fewer than six and the same level is built again. Save six or more and the next level is chosen by <code>level_result</code>.</p>
   <div class="plate">
@@ -172,7 +140,7 @@ ul.gdo-list li{margin:0 0 .5em}
 </section>
 
 <section>
-  <p class="fig">07 · Seon and the web</p>
+  <p class="fig">05 · Seon and the web</p>
   <h2 class="t">Seon stays still for minutes unless you wake him</h2>
   <p class="lede">Seon, the guardian, is a creature like the others but waits before he moves. His timer starts at (28 - level) x 2 and counts down once every 256 frames, so on level 0 he waits nearly five minutes.</p>
   <table class="gdo-tbl" id="gdo-seon"></table>
@@ -184,15 +152,11 @@ ul.gdo-list li{margin:0 0 .5em}
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" aria-label="GitHub" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a href="https://discord.gg/3V9GWyRDWV" aria-label="Discord" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c64.js"></script>
-<script src="../../lib/sid.js"></script>
 <script>
 (function () {
   'use strict';
   // One frame of level 0, recorded by kit/c64/frame.py and trimmed to the memory the drawing reads.
   const FRAME = {"schema":1,"standard":"PAL","lines":312,"cycles":63,"about":"","vic":[171,119,135,107,183,107,159,143,0,0,0,0,171,119,159,107,0,16,0,0,0,1,192,142,25,114,241,0,65,142,0,0,240,240,249,245,243,241,240,245,241,241,241,245,246,245,244],"cia2":[151,63],"cpu":[47,37],"writes":[[44,21,53272,43],[44,34,53270,208],[44,47,53265,23],[44,54,53281,246],[45,27,53274,245],[45,38,65534,224],[182,44,53274,241],[182,57,65534,36],[189,52,53265,127],[189,58,53272,25],[190,5,53270,192],[190,22,53281,240],[190,34,65534,175],[197,42,53265,16],[198,18,65534,90]],"colour":"Dw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIICAgICAgICAgICAgICAgICAgICAgICAgICAgICAEBAQEBAQEBAQEBAQgICAgICAgICAgICAgICAgICAgICAgICAgICAgBAQEBAQEBAQEBAQEICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODgIPCAcADwQPBA8FDwMOAAsECwIPAAcFDA==","ram":[{"a":1704,"b":"MLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwMDBJaRwSKjA4ODg4ODAwMDAwMDAwO1sKFxQqMDg4MDAwMDAwMDkwMDAwyemckqqwuLi4uLiwsLCwsLCwsLvbipeUqrC4uLCwsLCwsLC5sLCwMDtbGB4XDA4wMDAwMDAwMDAwTGwMGBsOLjAwMDAwMDAwMDAwMDAAMDC725iel4yOsLCwMDAwMLCwsMzsjJibjq4wMDAwsLCwsLCwsLCwgDAwMAEqAAAqAAAKFjAwMDBAYAoWDh0SFg4uMDAwMDAAKgAAKgMEKAIwMLCBqoCAqoCAipYwMDAwwOCKlo6dkpaOrjAwMDCwgKqAgKqDhKiCMA=="},{"a":2048,"b":"BAQEBASRBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBARUUFBQUFCdnAQEBAQEoQQEBAQEBAQEBAQEBAQEBDc3Nzc3Nzc3Nzc3VFBQUFCdUFAEBAQEgAQEBAQEBAQEBAQEBAQEBARKS1xdXFxdXV1cXVRQUFBQUFBQBAQEkwQEBAQEBAQEBAQEBAQEBAQEBARMX01QUFBQnJ1UUFBQUFBQnAQEBKMEBAQEBAQEBAQEBAQEBAQEBAQEBAQETF9fTVBQVFBQUFBQUFAEBIIEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBARMX1RQUFBQnFBQBJEEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBARUUFBQUFCcnQShBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEVFBQUFBQUJwEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBFRQUFBQUFCdBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBARUUFBQUFBQnC4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uVFBQUFBQUFBdXVxdXFxcXF1dXVxdXFxcXFxcXV1dXV1dXFxcXVxcXVRQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFA="},{"a":3064,"b":"wQ=="},{"a":8192,"b":"AAAAABgsRmYAAAAABDwMDAAAAAA8QkYMAAAAADxGRgQAAAAABAwUJA=="},{"a":8272,"b":"AAAAAAAAPEw="},{"a":8288,"b":"AAAAAAAAPGQ="},{"a":8304,"b":"AAAAAAAAPEA="},{"a":8336,"b":"AAAAGBAAMDA="},{"a":8352,"b":"GDRkaGBgbHY="},{"a":8368,"b":"AAAAAAAA0m0AAAAAAADMcgAAAAAAADhM"},{"a":8408,"b":"AAAAAAAAeJgAAAAAABwwWAAABAgYGH4wAAAAAAAAjEw="},{"a":8512,"b":"AAAAAAAAAAA="},{"a":8528,"b":"AAAAABgYAAA="},{"a":8560,"b":"AAAAAAAAAHI="},{"a":8576,"b":"AAAAAAAAAAA="},{"a":8640,"b":"AAAQOHz+qqoQOHz+qqq67g=="},{"a":8664,"b":"AB8gISMTAwY="},{"a":8704,"b":"AAEGGDBgYGA="},{"a":8776,"b":"AAd4QWJmJiY="},{"a":8800,"b":"AAABAgMBAD4="},{"a":8920,"b":"APgMBAh4DAY="},{"a":8960,"b":"APwCAgQY4g4="},{"a":9032,"b":"APgMBgYCxHg="},{"a":9056,"b":"AHyCBACAwGA="},{"a":9216,"b":"YmI8AAAAAAAYGBgQIAAAADBCfAAAAAAAOAwGYjwAAABISnwICBAAAA=="},{"a":9296,"b":"iJp0AAAAAAA="},{"a":9312,"b":"wIJ8AAAAAAA="},{"a":9328,"b":"cMJ8AAAAAAA="},{"a":9360,"b":"YGQ4AAAAAAA="},{"a":9376,"b":"bMjGAAAAAAA="},{"a":9392,"b":"ScnSAAAAAABkzM4AAAAAAMbCfAAAAAAA"},{"a":9432,"b":"MDIcAAAAAAAIEnwAAAAAADBCfAAAAAAAiJp0AAAAAAA="},{"a":9536,"b":"ADAwAAAAAAA="},{"a":9552,"b":"ADAwAAAAAAA="},{"a":9584,"b":"nAAAAAAAAAA="},{"a":9600,"b":"AAAAAAAAAAA="},{"a":9664,"b":"qqqqqqqqAADuuu7u7rqqqg=="},{"a":9688,"b":"Bgw/QAAAAAA="},{"a":9728,"b":"OA8AAAADBAA="},{"a":9800,"b":"BgR4AAAAAAA="},{"a":9824,"b":"QIB/AAAAAAA="},{"a":9944,"b":"Bgz4AAAAAAA="},{"a":9984,"b":"NsYEBAjwAAA="},{"a":10056,"b":"AAAAAAAAAAA="},{"a":10080,"b":"MDDgAAAAAAA="},{"a":10272,"b":"AAAAAAAAAAA="},{"a":10608,"b":"AAAAAAAAiKo="},{"a":10680,"b":"AAAAAAAAiKo="},{"a":10832,"b":"qisqCgAAAACqqq67qgsKAq8vKwoAAAAA7r/rur4rCgI="},{"a":10880,"b":"//////////8="},{"a":10912,"b":"vy+7L6+/r7s="},{"a":10976,"b":"rrv7vu/////uq77u+////w=="},{"a":11000,"b":"//q+qiAAAAA="},{"a":11264,"b":"AAAAAAAAAAA="},{"a":11280,"b":"AAAAAAAAAAA="},{"a":11400,"b":"AAAAAAAAAAA="},{"a":11416,"b":"AAAAAAAAAAA="},{"a":11488,"b":"v7u/67vr+u7+7vvr7+u/rw=="},{"a":11528,"b":"AAAAAAAAAAA="},{"a":11544,"b":"AAAAAAAAAAA="},{"a":12352,"b":"8AAMDAAzAwAwAwDAAwDAAQBABUFQB2nQCapgKqqoqqqqqqqqq//qKqqoCqqgAKoAABQAAKoAAqqAAu6AAC6A"},{"a":13319,"b":"AA=="},{"a":13327,"b":"AA=="},{"a":13335,"b":"AA=="},{"a":13343,"b":"AA=="},{"a":13351,"b":"AA=="},{"a":13359,"b":"YA=="},{"a":13367,"b":"AA=="},{"a":13375,"b":"AA=="},{"a":13383,"b":"AA=="},{"a":13391,"b":"AA=="},{"a":13399,"b":"AA=="},{"a":13407,"b":"Cw=="},{"a":13415,"b":"AQ=="},{"a":13423,"b":"AA=="},{"a":13431,"b":"AA=="},{"a":13439,"b":"AA=="},{"a":13447,"b":"AA=="},{"a":13455,"b":"AA=="},{"a":13463,"b":"AA=="},{"a":13471,"b":"Ug=="},{"a":13479,"b":"AA=="},{"a":13487,"b":"AA=="},{"a":13495,"b":"1g=="},{"a":13503,"b":"AA=="},{"a":13511,"b":"AA=="},{"a":13519,"b":"AA=="},{"a":13527,"b":"AA=="},{"a":13535,"b":"Zg=="},{"a":13543,"b":"AA=="},{"a":13551,"b":"gA=="},{"a":13559,"b":"BA=="},{"a":13567,"b":"AA=="},{"a":13575,"b":"AA=="},{"a":13583,"b":"AA=="},{"a":13591,"b":"AA=="},{"a":13599,"b":"AA=="},{"a":13607,"b":"Xw=="},{"a":13615,"b":"wA=="},{"a":13622,"b":"AAA="},{"a":13630,"b":"AAAAAAAAAAAA"},{"a":13640,"b":"AAAAAAAAAA=="},{"a":13648,"b":"AAAAAAAAAA=="},{"a":13656,"b":"AAAAAAAAAA=="},{"a":13664,"b":"AAAQAABUAA=="},{"a":13672,"b":"XAAA/AAA/A=="},{"a":13680,"b":"ADvAADq8AA=="},{"a":13688,"b":"qwADqwAA/A=="},{"a":13696,"b":"AAAAAAAAAA=="},{"a":13704,"b":"AAAAAAAAAA=="},{"a":13712,"b":"AAAAAAAAAA=="},{"a":13720,"b":"AAAAAAAAAA=="},{"a":13728,"b":"AAAQAABUAA=="},{"a":13736,"b":"XAAA/AAA/A=="},{"a":13744,"b":"A7AADsAAOg=="},{"a":13752,"b":"ADrAAD8AAA=="},{"a":13760,"b":"AAAAAAAAAA=="},{"a":13768,"b":"AAAAAAAAAA=="},{"a":13776,"b":"AAAAAAAAAA=="},{"a":13784,"b":"AAAAAAAAAA=="},{"a":13792,"b":"AAAABAAAFQ=="},{"a":13800,"b":"/9cOqr86rw=="},{"a":13808,"b":"6rAM6sAAPw=="},{"a":13816,"b":"AAAAAAAAAA=="},{"a":13824,"b":"AAAAAAAAAA=="},{"a":13832,"b":"AAAAAAAAAA=="},{"a":13840,"b":"AAAAAAAAAA=="},{"a":13848,"b":"8AAA7AAA6w=="},{"a":13856,"b":"AD7QAANU"},{"a":13864,"b":"XAAA/AAA"},{"a":13872,"b":"ADAAAAAA"},{"a":13880,"b":"AAAAAAAA"},{"a":13888,"b":"AAAAAAAA"},{"a":13896,"b":"AAAAAAAA"},{"a":13904,"b":"AAAAAPAA"},{"a":13912,"b":"AAOsAAOs"},{"a":13920,"b":"sAAawABX"},{"a":13928,"b":"XAAA/AAA"},{"a":13936,"b":"ADAAAAAA"},{"a":13944,"b":"AAAAAAAA"},{"a":16383,"b":"AA=="}],"capture":{"phase_cycles_uncertain":1,"frame_cycles":19654,"frame_ended_on_line":0,"picture_lines_low":0,"writes_account_for_end_state":true,"ram_bytes_changed_during_frame":100,"colour_cells_changed_during_frame":0}};
-  const PALC = ['#000000', '#ffffff', '#813338', '#75cec8', '#8e3c97', '#56ac4d', '#2e2c9b', '#edf171',
-                '#8e5029', '#553800', '#c46c71', '#4a4a4a', '#7b7b7b', '#a9ff9f', '#706deb', '#b2b2b2'];
-  const say = (id, s) => { const e = document.getElementById(id); if (e) e.innerHTML = '<p class="gdo-msg">' + s + '</p>'; };
   const hex = (n, w) => '$' + n.toString(16).toUpperCase().padStart(w || 2, '0');
 
   // level_result ($64F3), ported: which level comes next once every Gribblet is saved or lost.
@@ -212,148 +176,6 @@ ul.gdo-list li{margin:0 0 .5em}
   }
 // end of nextLevel
 
-  // The game's sound driver, $7554-$77FF, ported for the site's SID player (../../lib/sid.js),
-  // which runs this function's source in an AudioWorklet: it refers to nothing outside itself.
-  // D holds bytes read from the game: the instruments $FB00-$FB61, the effect records
-  // $FB80-$FCFF, the note frequencies $FD00-$FDFF and the tune's three note lists from $FE00,
-  // $FE80 and $FF00. D.kind picks what the player plays: 'tune', the title tune, which the game
-  // drives from CIA 1's timer every 47,288 cycles (its player calls play() as often, one call of
-  // the driver each), or 'fx', the sound effects, which play calls every other frame. The
-  // zero-page bytes the driver keeps are kept here in z at the same addresses.
-  function createDriver(D) {
-    const sid = new Uint8Array(25), z = new Uint8Array(256);
-    let writes = [], frame = 0, ended = false, list = [], held = 0, notes = [0, 0, 0];
-    const W = (r, v) => { sid[r] = v; writes.push(r, v); };
-    function voiceOffset(x) { z[0xA3] = (0xF9 + 7 * x) & 255; }                     // $77C5
-    function gateOff() { const y = z[0xA3]; W(y + 4, 0x08); W(y + 4, 0x00); }      // $7785
-    function loadInstrument(x) {                                                       // $7792
-      z[0xA2] = (0xF9 + 7 * x) & 255;
-      gateOff();
-      for (let k = 0; k < 7; k++) { W(z[0xA3], D.inst[z[0xA2]]); z[0xA2]++; z[0xA3]++; }
-      W(z[0xA3] - 3, D.inst[z[0xA2] - 3] | 1);
-    }
-    function sidClear() { for (let y = 0x18; y > 0; y--) W(y, 0); W(0, 0); z[0xA1] = 0; }   // $77D0
-    function sidClearFx() {                                                            // $77E0
-      for (let y = 0x0D; y > 0; y--) W(y, 0); W(0, 0);
-      z[0xA1] = z[0xC6] = z[0xD4] = z[0xED] = z[0xEE] = z[0xEF] = z[0x9E] = z[0x9F] = z[0xA0] = 0;
-    }
-    function playNote(a, v) {                                                          // $775D
-      if (a === 1) return;
-      if (a === 0) { gateOff(); notes[v] = 0; return; }
-      const y = (a << 1) & 255;
-      z[0xA2] = y;
-      W(z[0xA3] + 1, D.freq[y]);
-      W(z[0xA3], D.freq[(y + 1) & 255]);
-      W(z[0xA3] + 4, D.inst[4 + z[0xA3]] | 1);
-      notes[v] = a;
-    }
-    function musicReset() {                                                            // $76E3
-      for (let x = 1; x <= 3; x++) { voiceOffset(x); loadInstrument(x); }
-      z[0xA1] = 1;
-    }
-    function musicStep() {                                                             // $75AE
-      z[0xE1] = (z[0xE1] - 1) & 255;
-      if (z[0xE1] & 3) return;
-      voiceOffset(1);
-      const a = D.v1[z[0xA1]];
-      if (a === 0xFF) { z[0xA1] = 1; ended = true; return; }
-      if (a === 0xFE) { musicReset(); return; }
-      playNote(a, 0);
-      voiceOffset(2); playNote(D.v2[z[0xA1]], 1);
-      voiceOffset(3); playNote(D.v3[z[0xA1]], 2);
-      z[0xA1]++;
-    }
-    function startEffect(v) {                                                          // $7706
-      z[0xAA] = v; voiceOffset(v);
-      z[0xA4] = (z[0xA4] - 1) & 255;
-      const rec = (z[0xA4] & 0x7F) * 16;
-      loadInstrument(D.fx[rec]);
-      z[0xA2] = 1; z[0xA3] = v === 1 ? 0 : 0x0F;
-      for (let k = 0; k < 15; k++) { z[0xC0 + z[0xA3]] = D.fx[rec + z[0xA2]]; z[0xA2]++; z[0xA3]++; }
-    }
-    function effectsStep() {                                                           // $75F2
-      z[0xA1] = 0;
-      if (z[0x9E]) { if (!(z[0xED] & 0x80)) { z[0xA4] = z[0xED] = z[0x9E]; startEffect(1); } z[0x9E] = 0; }
-      if (z[0x9F]) { if (!(z[0xEE] & 0x80)) { z[0xA4] = z[0xEE] = z[0x9F]; startEffect(2); } z[0x9F] = 0; }
-      z[0xA4] = 2;
-      let y = 0, x = 1;
-      z[0xA2] = 0;
-      for (;;) {
-        voiceOffset(x);
-        let idle = !z[0xC6 + y], tick = false;
-        if (!idle) {
-          let s = z[0xC0 + y] + z[0xC2 + y]; z[0xC0 + y] = s; W(z[0xA3], s & 255);
-          s = z[0xC1 + y] + z[0xC3 + y] + (s > 255 ? 1 : 0); z[0xC1 + y] = s; W(z[0xA3] + 1, s & 255);
-          s = z[0xC7 + y] + z[0xC9 + y]; z[0xC7 + y] = s; W(z[0xA3] + 2, s & 255);
-          s = z[0xC8 + y] + z[0xCA + y] + (s > 255 ? 1 : 0); z[0xC8 + y] = s; W(z[0xA3] + 3, s & 255);
-          z[0xC4 + y]--;
-          if (z[0xC4 + y] === 0) {
-            z[0xC4 + y] = z[0xC5 + y];
-            if (z[0xCB + y] === 1) { z[0xC0 + y] = z[0xCC + y]; z[0xC1 + y] = z[0xCD + y]; }
-            else {
-              const lo = (~z[0xC2 + y] & 255) + 1;
-              z[0xC2 + y] = lo; z[0xC3 + y] = (~z[0xC3 + y] & 255) + (lo > 255 ? 1 : 0);
-            }
-            z[0xC6 + y]--;
-            if (z[0xC6 + y] === 0) {
-              gateOff();                                     // leaves Y at the voice's offset:
-              const c = z[0xCE + z[0xA3]];                   // $CE for voice 1, $D5 for voice 2
-              if (c) z[0x9E] = c;
-              idle = true;
-            }
-          }
-        }
-        if (idle) { if (z[0xA4] === 1) z[0xEE] = 0; else z[0xED] = 0; }
-        y = 0x0F; z[0xA2] = 0x0F;
-        z[0xA4]--;
-        if (z[0xA4] === 0) return;
-        x = 2;
-      }
-    }
-    function sound() {                                                                 // $7554
-      const m = z[0x9D];
-      if (m === 0) sidClear();
-      else if (m === 2) effectsStep();
-      else if (m === 1) musicStep();
-      else if (m === 0x11) { z[0x9D] = 1; sidClear(); W(0x16, 0); W(0x17, 0x24); W(0x18, 0x10 | z[0x79]); }
-      else if (m === 0x12) {
-        z[0x9D] = 2; sidClearFx();
-        W(0x18, 0x8F); W(0x0E, 0xFF); W(0x0F, 0xFF); W(0x13, 0x88); W(0x14, 0x88); W(0x12, 0x81);
-      }
-    }
-    function quiet() { return !z[0xC6] && !z[0xD5] && !z[0x9E] && !z[0x9F]; }
-    return {
-      sid, z, sound,
-      get writes() { return writes; },
-      init(n) {
-        sid.fill(0); z.fill(0); writes = []; frame = 0; ended = false; held = 0;
-        notes = [0, 0, 0];
-        z[0x79] = 5;                                         // the volume start_game sets
-        z[0x9D] = D.kind === 'tune' ? 0x11 : 0x12;
-        list = D.kind === 'tune' ? [] : D.requests[n].slice();
-      },
-      stop() { ended = true; for (let v = 0; v < 3; v++) { z[0xA3] = 7 * v; gateOff(); } },
-      play() {
-        writes = [];
-        if (D.kind === 'tune') {
-          if (!ended) sound();
-          if (ended) for (let v = 0; v < 3; v++) if (sid[7 * v + 4] & 1) W(7 * v + 4, sid[7 * v + 4] & 0xFE);
-        } else {
-          if (frame % 2 === 0) {                             // main_loop's odd frames
-            if (frame === 2) for (const [voice, n] of list) z[voice === 1 ? 0x9E : 0x9F] = n;
-            sound();
-            if (frame >= 2 && quiet()) held++;
-          }
-          frame++;
-        }
-      },
-      playing() { return D.kind === 'tune' ? !ended : held < 4; },
-      voice(x) {
-        return D.kind === 'tune' ? { step: z[0xA1], note: notes[x] }
-          : { step: z[0xA1], left: x < 2 ? z[0xC6 + 15 * x] : 0 };
-      }
-    };
-  }
 // end of createDriver
 
   // the frame, with the interrupt lines and the tile grid laid over it
@@ -448,7 +270,6 @@ ul.gdo-list li{margin:0 0 .5em}
   if (!window.C64) return;
   C64.load('listing.json').then(G => {
     const ram = G.ram;
-    const cols0 = [6, 9, 5, 7];                              // level 0: background, $D022, $D023, colour RAM & 7
     {
       const TYPES = ['bubble', 'seed pod', 'Topsy', 'chrysalis', 'Stomper', 'Flyer', 'Seon', 'falling Gribblet'];
       const grid = document.getElementById('gdo-coll'), outc = document.getElementById('gdo-coll-out');
@@ -471,27 +292,6 @@ ul.gdo-list li{margin:0 0 .5em}
         outc.innerHTML = `<code>${hex(a, 4)}</code> = <code>${hex(v)}</code>. A ${TYPES[r]} touching a ${TYPES[c]}: ` + (k ? SAY[k](TYPES[r], TYPES[c]) : 'nothing happens to it.');
       });
     }
-    // 02 and 08: the players
-    if (!window.C64Sid) return;
-    const D = { inst: Array.from(ram.subarray(0xFB00, 0xFB62)), fx: Array.from(ram.subarray(0xFB80, 0xFD00)),
-                freq: Array.from(ram.subarray(0xFD00, 0xFE00)), v1: Array.from(ram.subarray(0xFE00, 0xFE61)),
-                v2: Array.from(ram.subarray(0xFE80, 0xFEE0)), v3: Array.from(ram.subarray(0xFF00, 0xFF60)) };
-    const NN = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-    C64Sid.mount(document.getElementById('gdo-tune'), {
-      driver: createDriver, data: Object.assign({ kind: 'tune', requests: [[]] }, D), tunes: ['Title tune'], filter: '6581',
-      period: 47288,                                     // irq_title's CIA 1 timer
-      rows: [{ k: 'Step', f: v => String(v.step) }, { k: 'Note byte', f: v => v.note ? hex(v.note) + ' ' + NN[v.note & 15] + (v.note >> 4) : '-' }]
-    });
-    const FX = [['Big bounce', [[1, 1]]], ['Bubble', [[2, 2]]], ['Web control', [[1, 3]]], ['Pick up', [[1, 4]]], ['Put down', [[1, 5]]],
-      ['Materialise', [[1, 0x86]]], ['Level over', [[1, 7]]], ['Psi draining', [[2, 8]]], ['Gribblet hops', [[1, 0x89]]], ['Topsy', [[2, 0x0A]]],
-      ['Stomper', [[2, 0x0B]]], ['Flyer', [[1, 0x0C]]], ['Lands safe', [[1, 0x0E]]], ['Squeak', [[1, 0x0F]]], ['Bank', [[1, 0x10]]],
-      ['Game over', [[1, 0x11], [2, 0x11]]], ['Signature letter', [[1, 0x12]]], ['Psi-grub', [[2, 0x13]]], ['Gribblet saved', [[1, 0x94]]],
-      ['Seon', [[1, 0x15]]], ['Seed pod', [[2, 0x17]]], ['Web power-down', [[1, 0x98], [2, 0x8D]]], ['Effect 22 alone', [[1, 0x16]]], ['Effect 13 alone', [[2, 0x0D]]]];
-    C64Sid.mount(document.getElementById('gdo-fx'), {
-      message: 'Choose an effect to start.',
-      driver: createDriver, data: Object.assign({ kind: 'fx', requests: FX.map(f => f[1]) }, D), tunes: FX.map(f => f[0]),
-      rows: [{ k: 'Repeats left', f: v => String(v.left) }]
-    });
-  }).catch(e => { say('gdo-tune', 'The listing could not be loaded: ' + e.message); say('gdo-fx', 'The listing could not be loaded.'); });
+  }).catch(e => {});
 })();
 </script>

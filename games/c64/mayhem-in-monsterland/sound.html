@@ -1,0 +1,540 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mayhem in Monsterland</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;white-space:nowrap}
+
+.mim-tbl{border-collapse:collapse;font-size:14px;width:100%}
+.mim-tbl th,.mim-tbl td{text-align:left;vertical-align:top;padding:6px 10px;border-bottom:1px solid var(--line-soft)}
+.mim-tbl th{font-weight:700;color:var(--ink-soft)}
+.mim-form input{font-size:13px;padding:4px 6px}.mim-form select{font-size:13px}
+.mim-h3{font-size:19px;margin:30px 0 12px}
+.mim-bar{margin:0 0 12px;justify-content:space-between}
+.mim-pick{flex:1 1 240px;margin:0}
+.mim-gch{max-width:432px;margin:0 auto;background:#3a3d44}
+.mim-may{display:grid;grid-template-columns:minmax(0,192px) 1fr;gap:18px;align-items:start;margin:0 0 14px}
+.mim-poses{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.mim-pose{font:inherit;font-family:var(--fm);font-size:11px;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:4px 2px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.mim-pose canvas{width:48px;height:42px;image-rendering:pixelated}
+.mim-mon{display:flex;flex-direction:column;gap:12px}
+.mim-mons{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:12px 0 0}
+.mim-card{font:inherit;font-family:var(--fm);font-size:11px;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;max-width:100%}
+.mim-card canvas{image-rendering:pixelated;max-width:100%;height:auto;border-radius:3px}
+.mim-mots{display:flex;flex-wrap:wrap;gap:6px}
+.mim-monout{line-height:1.5}
+.mim-grp{border-top:1px solid var(--line-soft);padding-top:10px}
+.mim-grp p{margin:0 0 6px;font-size:13px;color:var(--ink-soft);line-height:1.45}
+.mim-grp p b{color:var(--ink);font-family:var(--fm);font-weight:500}
+.mim-frames{display:flex;flex-wrap:wrap;gap:6px}
+.mim-frames button{font-size:11px;padding:2px;display:flex;flex-direction:column;align-items:center}
+.mim-frames canvas{width:72px;height:63px;image-rendering:pixelated;border-radius:3px}
+.mim-sw{display:inline-block;width:.9em;height:.9em;border-radius:2px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
+@media (max-width:700px){:root{--gx:18px;--pp:14px;--h1:36px}.mim-may{grid-template-columns:1fr}.mim-frames canvas{width:48px;height:42px}.mim-star{grid-template-columns:1fr}}
+.mim-groups{display:grid;grid-template-columns:max-content 1fr;gap:8px 14px;align-items:baseline;margin:0 0 14px}
+.mim-glab{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute)}
+.mim-gbtn{display:flex;flex-wrap:wrap;gap:6px}
+.mim-miss{font-size:14px;color:var(--ink-mute);margin:0}
+.mim-scroll{overflow-x:auto;margin:22px 0}
+.mim-tbl{border-collapse:collapse;font-size:14px;width:100%}
+.mim-tbl th,.mim-tbl td{text-align:left;vertical-align:top;padding:6px 10px;border-bottom:1px solid var(--line-soft)}
+.mim-tbl th{font-weight:700;color:var(--ink-soft)}
+@media (max-width:640px){.mim-groups{grid-template-columns:1fr;gap:4px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1993 · Apex Computer Productions</p>
+  <h1>Mayhem in Monsterland</h1>
+  <p class="sub">Mayhem in Monsterland stores 24 tunes. In play the music keeps to one voice, and many of its notes are very low.</p>
+</header>
+<main class="wrap">
+
+<section id="music" data-part="engine">
+  <p class="fig">01 · Music</p>
+  <h2 class="t">Music: every tune the game stores</h2>
+  <p class="lede">The game keeps 24 tunes: two in the intro, six in the engine, three in each land's file and one in the ending. The player below runs the game's music driver, ported from its code, once a frame through a model of the SID chip.</p>
+  <div class="plate"><div id="mim-music"></div>
+  <p class="cap">The port of the driver (<code>$033C</code>-<code>$0A6F</code>) plays the tunes' own bytes. The game never routes a voice through the SID's filter, so the player leaves the filter out. In play the driver plays voice 3 alone, and many of its notes there lie below 100 Hz, down to 29 Hz, which laptop and phone speakers barely play: listen with headphones.</p></div>
+  <div class="mim-scroll"><table class="mim-tbl">
+    <tr><th>Tune</th><th>Where the game plays it</th><th>Started by</th></tr>
+    <tr><td>Mayhem TV<br><code data-part="intro">$9EB6</code></td><td>the intro's opening, the Mayhem TV and Apex sequence; 20 s, then it stops</td><td><code data-part="intro">$5382</code>-<code data-part="intro">$5386</code>, as soon as the intro has copied its driver to <code>$033C</code> (<code data-part="intro">$533C</code>)</td></tr>
+    <tr><td>Roll call<br><code data-part="intro">$9A00</code></td><td>the intro's roll call of the characters, after the opening fades</td><td><code data-part="intro">$53BB</code>-<code data-part="intro">$53BF</code> (<code data-part="intro">$5391</code>)</td></tr>
+    <tr><td>Title<br><code>$1600</code></td><td>the title screen, which runs from Jellyland's file; the engine keeps the tune at <code>$1600</code>-<code>$17FF</code> with its last 163 bytes under the I/O chips at <code>$D6CB</code>-<code>$D76D</code></td><td><code data-part="jellyland">$A5A7</code>-<code data-part="jellyland">$A5AB</code>, at <code data-part="">$7000</code> after <code data-part="jellyland">$9E6A</code> swaps it in</td></tr>
+    <tr><td>Stage card, sad<br><code>$FC56</code></td><td>the card shown before a stage, while the land is sad</td><td><code>$3C93</code>, its address from <code>$3B3B</code>/<code>$3B3D</code> by the sad/happy flag <code>$1BEC</code></td></tr>
+    <tr><td>Stage card, happy<br><code>$FDB6</code></td><td>the card shown before a stage, once the land is happy; 1 min 20 s, then it stops</td><td><code>$3C93</code>, as above</td></tr>
+    <tr><td>Sad land<br><code>$E000</code></td><td>every land while it is sad: entry 9 of each land's tune table, the same tune in all five</td><td><code>$1E81</code> (Y = 9), then <code>$1E7B</code> calls <code>play_land_tune</code>, which starts it at <code>$E4D0</code></td></tr>
+    <tr><td>Power-up<br><code>$B111</code></td><td>the power-up, about 15 s, after which the land's tune starts again: entry 8 of each land's table</td><td><code>$BB95</code>-<code>$BB9A</code>; <code>$BD12</code>-<code>$BD18</code> brings the land's tune back</td></tr>
+    <tr><td>Stage complete<br><code>$FCFA</code></td><td>the stage-complete screen</td><td><code>$F32E</code>-<code>$F332</code>, then <code>$1292</code> leaves it voices 2 and 3</td></tr>
+    <tr><td>Jellyland: Column 49<br><code data-part="jellyland">$98ED</code></td><td>happy Jellyland, from the tune marker at map column 49</td><td>the map's marker (<code>$2A20</code>), then <code>$2003</code> and <code>$E4C5</code>/<code>$E4D0</code></td></tr>
+    <tr><td>Jellyland: Column 82<br><code data-part="jellyland">$9838</code></td><td>happy Jellyland, from the tune marker at map column 82</td><td>the map's marker (<code>$2A20</code>), then <code>$2003</code> and <code>$E4C5</code>/<code>$E4D0</code></td></tr>
+    <tr><td>Jellyland: Column 159<br><code data-part="jellyland">$97DA</code></td><td>happy Jellyland, from the tune marker at map column 159</td><td>the map's marker (<code>$2A20</code>), then <code>$2003</code> and <code>$E4C5</code>/<code>$E4D0</code></td></tr>
+    <tr><td>Pipeland: Column 28<br><code data-part="pipeland">$9857</code></td><td>happy Pipeland, from the tune marker at map column 28</td><td>the map's marker (<code>$2A20</code>), then <code>$2003</code> and <code>$E4C5</code>/<code>$E4D0</code></td></tr>
+    <tr><td>Pipeland: Column 111<br><code data-part="pipeland">$98F3</code></td><td>happy Pipeland, from the tune marker at map column 111</td><td>the map's marker (<code>$2A20</code>), then <code>$2003</code> and <code>$E4C5</code>/<code>$E4D0</code></td></tr>
+    <tr><td>Pipeland: Column 233<br><code data-part="pipeland">$97D9</code></td><td>happy Pipeland, from the tune marker at map column 233</td><td>the map's marker (<code>$2A20</code>), then <code>$2003</code> and <code>$E4C5</code>/<code>$E4D0</code></td></tr>
+    <tr><td>Spottyland: Column 49<br><code data-part="spottyland">$97DD</code></td><td>happy Spottyland, from the tune marker at map column 49</td><td>the map's marker (<code>$2A20</code>), then <code>$2003</code> and <code>$E4C5</code>/<code>$E4D0</code></td></tr>
+    <tr><td>Spottyland: Column 73<br><code data-part="spottyland">$98B4</code></td><td>happy Spottyland, from the tune marker at map column 73</td><td>the map's marker (<code>$2A20</code>), then <code>$2003</code> and <code>$E4C5</code>/<code>$E4D0</code></td></tr>
+    <tr><td>Spottyland: Column 140<br><code data-part="spottyland">$9932</code></td><td>happy Spottyland, from the tune marker at map column 140</td><td>the map's marker (<code>$2A20</code>), then <code>$2003</code> and <code>$E4C5</code>/<code>$E4D0</code></td></tr>
+    <tr><td>Cherryland: Column 25<br><code data-part="cherryland">$97E3</code></td><td>happy Cherryland, from the tune marker at map column 25</td><td>the map's marker (<code>$2A20</code>), then <code>$2003</code> and <code>$E4C5</code>/<code>$E4D0</code></td></tr>
+    <tr><td>Cherryland: Column 82<br><code data-part="cherryland">$987D</code></td><td>happy Cherryland, from the tune marker at map column 82</td><td>the map's marker (<code>$2A20</code>), then <code>$2003</code> and <code>$E4C5</code>/<code>$E4D0</code></td></tr>
+    <tr><td>Cherryland: Column 247<br><code data-part="cherryland">$9996</code></td><td>happy Cherryland, from the tune marker at map column 247</td><td>the map's marker (<code>$2A20</code>), then <code>$2003</code> and <code>$E4C5</code>/<code>$E4D0</code></td></tr>
+    <tr><td>Rockland: Column 21<br><code data-part="rockland">$9867</code></td><td>happy Rockland, from the tune marker at map column 21</td><td>the map's marker (<code>$2A20</code>), then <code>$2003</code> and <code>$E4C5</code>/<code>$E4D0</code></td></tr>
+    <tr><td>Rockland: Column 121<br><code data-part="rockland">$97DA</code></td><td>happy Rockland, from the tune marker at map column 121</td><td>the map's marker (<code>$2A20</code>), then <code>$2003</code> and <code>$E4C5</code>/<code>$E4D0</code></td></tr>
+    <tr><td>Rockland: Column 158<br><code data-part="rockland">$9967</code></td><td>happy Rockland, from the tune marker at map column 158</td><td>the map's marker (<code>$2A20</code>), then <code>$2003</code> and <code>$E4C5</code>/<code>$E4D0</code></td></tr>
+    <tr><td>Ending<br><code data-part="ending">$6CEE</code></td><td><a href="how-it-works.html#ending">the ending</a>; 6 min 9 s, then it stops</td><td><code data-part="ending">$5B15</code>-<code data-part="ending">$5B19</code></td></tr>
+  </table></div>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" aria-label="GitHub" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a href="https://discord.gg/3V9GWyRDWV" aria-label="Discord" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
+<script>
+(function () {
+'use strict';
+// The tunes as the game stores them: extracted from the snapshots by work/music/extract.py.
+// Mayhem in Monsterland's tunes as the game stores them, extracted from the snapshots by
+// work/music/extract.py: the driver's tables ($0943-$0AAF; introTail, the 64 bytes past the intro's
+// own frequency table) and, for each tune, its bytes from 'at'
+// and how the code that starts it sets the driver up.
+const MIM_MUSIC = {"tables":"00070E0000412111815100000000000000000000000000000000000000000000000000302C759AE428F224186F1C6996FC20A4C0D2DAE0000F1317F9FA1BE0E473F61F02343F06F20808060805080508080808070807080505050505060606060606060606080607070808070606011601270138014B015E0173018901A101BA01D401F0010D022C024E0271029602BD02E702130342037403A803E0031B0459049C04E2042C057B05CE0527068406E8065107C0073608B3083809C409590AF60A9D0B4E0C090DD00DA20E810F6D10671170128813B214ED153A179C18131AA01B441D021FDA20CE22E02411276429DA2B752E383126344037893A043EB4419C45C049224EC852B457EB5C71624C68806E1275087C6883398B8093459C90A569AFD7B9E3C499D000DD25EA10F8A0018C9A0ABE7C0CBD3A0CF01CDE3E0CD00EBD340C9D3E0CBD3B0C49019D3B0CB9790C8DFF00209F0AA0008810D460BD350C302538BD320CE9019D320CB01ADE","introTail":"78A936850158A9008D15D08D1CD08D20D08D21FFFF00000000FFFFFFFF00000000FFFFFFFF00000000FFFFFFFF00000000FFFFFFFF00000000FFFFFFFF000000","tunes":[{"name":"Mayhem TV","addr":40630,"at":40630,"hex":"41008A000001010F250102010A11038195091902020A0A0A0D2C0C010F0122A9B50BB50BB518B5280B00029C0A0D03810DE80C030F0122DD090ED99019010000190000011E000102010A11038115D20E5004080B0116140D2C0C01228CA10919020F010341020A0A0AA90BA90BA918A9280B00029C0A0D03810DC80C000F01228C090E959619010000190000011E000102010A1A03810B0516520DA00C0F22CAADF1190102CA0A0AC5180F01020AB20BB20BB218B2280F00029C0A0D03810D2C0C010F0122B9090EBB90190100011EE8","variant":"intro","vol0":0,"lim":0,"copy":0,"prime":true,"vol":true,"group":"Intro","part":"intro"},{"name":"Roll call","addr":39424,"at":39424,"hex":"C7006E010001010F020A0A0A04080E3715D2130007010506031114000D5E0C01110023820400238204002382040023820400238204002382040023820400238B04001A05238204002382040023820400238B04001A022382040023820400238204009D0C9C0C9B0C9A0C1AF91008140C0D380C1805020702110023820400238204002382040023820400238204002382040023820400238B04001A05238204002382040023820400238B04001A022382040023820400238204009D0C9C0C9B0C9A0C1AF9100212FF00011E000102080A5904080E7315D20D2C0C01090800001903034107010524130014E823F2030012020311140002AC0A0A1100D401D101C801C501C801D1011AFF107F00061900020914E80F000B0A16010701050C1100237104002371040023710400237104001A0523710400237104001A0223710400237104001AF91002130003110503070214000F01090A23DD030023DD030023DD030023DD03000F0014F423F2030012FF00011E0001020D0A0D031104010EFF15D21100020D0A6A0341040815D20E500D580C020F0109081300110023A304000009190023940400000A190023A304000009190023940400000A1900100323A304000009190023940400000A190023A304000003190023940400000419002394040000041900239404000004190012081300110023A30400C10923940400C10A23A30400BC0923940400BC0A100323A30400C30923940400C30A23A30400C50323940400C50423940400C50423940400000419001204130014000701050502061100B00CB90CBC06B906BC06B906100814051100B00CB90CBC06B906BC06B906100414071100B00CB90CBC06B906BC06B906100412020D580C02090813000F011400110023A304000009190023940400000A190023A304000009190023940400000A1900100323A304000009190023940400000A190023A3040000031900239404000004190023940400000419002394040000041900110023A304000009190023940400000A190023A304000009190023940400000A1900100323A304000009190023940400000A190023A3040000031900239404000004190023940400000419002394040000041900110023A304000009190023940400000A190023A304000009190023940400000A1900100323A304000009190023940400000A190023A3040000031900239404000004190023940400000419002394040000041900110023A304000009190023940400000A190023A304000009190023940400000A1900100323A304000009190023940400000A190023A30400000319002394040000041900239404000004190023940400000419000F0014F423F2030012FF00011E1100C10CC10CBC0CBC0C1003C30CC30CC50CC50C241100C830000C1900CD0600061900CF0CCD0CD40CCD0CD10CCD0CC80600061900C80CC50600061900C50C100214E1C830000C1900CD0600061900CF0CCD0CD40CCF0CD10CCD0CCF0600061900CF0CCD0600061900CC0C14E3C830000C1900CD0600061900CF0CCD0CD40CD106CF06D10CCF06CD06CF0CCD06CA06CD0CD10C24D40CCD0CD10CCD0CC80CCD0CD10CCD0C249D0CA90C980CA90C249D0C9D0C9F0CA10C24020E0341AD010381C5010311020824020E0341A4010381BE010341A401031102082441","variant":"intro","vol0":0,"lim":0,"copy":0,"prime":true,"vol":true,"group":"Intro","part":"intro"},{"name":"Title","addr":28672,"at":28672,"hex":"D900AA010001010F250102090A0A040815D20E460D2C0C010F012285821E03411100A93210030F0002081100239A02001AFF10101402A914020A031107010506001319001300140211002351020023510200235102009D0AA40A980AA40A9D140381B901B0010311A901A401A101980200031900980A1A02100225020700141816020B3CB90ABC1EBE0ABC1EB90ABC0AC00ABC0ABE0ABC1E1A02B90ABC1EBE0ABC1EBE0ABC0ABE0AC00AC11EBC0A070125010B00120407050B3C14001100239A02001AFF10101402034107000B009D1498149D6019EA0000190000011E00010209040015D20E3C821E038113001100BC01C801D401DD01C8011AFF100900051900120300741900028803110A8814020B14BC14130016021100820A236F02008219236F02008241236F0200820F820A236F02008219236F020082410311C105C50502080A1A0381C81403000A8802A81A021002140016001100B505BC05236F020023620200236F0200820A0311BC05100214021100B505BC05236F020023620200236F0200820A0311BC0510021204140C1100239A02001AFF1010140E0A0A9D1498149D6019EA0000190000011E00010209040415D20E50821E03431100D4321AF91003020803410A2F14F41100239A02001A0110101402C114020A0B141601BC1413000311070205041100237A0200B90ABC0A000A1900BC0ABE0AC00ABE0ABC0A237A0200BE0ABC0ABE0AC00AC10A000A1900000A1900BC0A1A02100207001400238D0200B90ABC0AC00ABC0ABE0ABC14BC0A1402238D0200BE0ABC0ABE0AC00AC11EBC0A070312040000190000011E9D0AA40A980AA40A9F0AA40A980AA40A240311C505C805BC05B705BC05240311C105C505C805030024B90ABC0A000A1900BC0ABE0ABC0AC00ABC0A24B90ABC14BC0ABE0ABC14BC0A240351BC020321BC0424E0","variant":"engine","vol0":15,"lim":0,"copy":0,"prime":true,"vol":true,"group":"Title and stages","part":"jellyland"},{"name":"Stage card, sad","addr":64598,"at":64598,"hex":"1B0074000001010F25010E41239100001100229B9AC0229798C010FF00011E000102090AD90B14160203170D260C000F01110022A6BEB40F000A0AC804C704C304020C1300BE01CA01C801CA01C801CA01C701CA01C701C501C701C3011AFF12061400BE02A605AD0502090AD90F0122BEB26C10FF00011E0001200C0E3723910000110022A2A1C0229E9FC010FF00011E040815D202060A7A03410D0A0C000F0109602409","variant":"engine","vol0":15,"lim":0,"copy":0,"prime":true,"vol":true,"group":"Title and stages","part":"engine"},{"name":"Stage card, happy","addr":64950,"at":64950,"hex":"930038010001010F2501040815D20E410F0122D10DFA0C00038102CAB918020A0DF40C0113001100229823D50100A90B23D50100980523D50100AD0B229F23D501009F0522A223D50100A90B229E23D501009E05229F23D50100AD0B23D50100AD0510082298A448070303810DE80C03020AB906000C1900B90600061900229FB906B90CB906B90CB906020A07000DF40C0112FF00011E00018218040815D20E4B02090AAA1300110023E3010023E30100140323E30100140023E3010023E30100140323E30100140023E3010023E30100140323E30100140523E3010023E30100140323E301001400100800901900110023E3010023E30100140323E30100140023DC010023E30100140323E30100140023E3010023E30100140323E30100140023DC0100140523E30100140023DC010010080090190012FF00011E0001038102BABC18020D0A0A040215D20E500D2C0C010F0109082293070305121300110023D50100A40B23D50100A40523D50100A40B23D50100AB0523D50100AE0B23D50100AA0523D50100AB0B23D50100AE051012140707031100A412A40CAB06AE0CAA06AB0CAE061405100214000701020A1202090607001100A40C23F20100AB0C23F20100AE0C23F20100B00CAE061BFF100F00011E0381DF010341240381DD060341240351C801BC01B001CF01C301B701240311BC01C801D401CF01C301B701248D","variant":"engine","vol0":15,"lim":0,"copy":0,"prime":true,"vol":true,"group":"Title and stages","part":"engine"},{"name":"Sad land","addr":57344,"at":57344,"hex":"0900120000010000190000011E00010000190000011E0001010F250104080E4115D202080A2A034114F41100C801000B1900C901000B1900CA01000B1900CB01000B1900CC01000B1900CB01000B1900CA01000B1900C901000B1900100413000701050C1100C801A40BC901000B1900CA01A40BCB01000B1900CC01000B1900CB01A50BCA01000B1900C901A50B10041100A40C000C1900A40C00181900A50C000C1900A50C10081100A40C0001190023410100A40C000119002341010000011900234C0100A50C00011900234C0100A50C10071100B00C1AFF10081100A40C0001190023410100A40C000119002341010000011900234C0100A50C00011900234C0100A50C10071100B00C1A0110081100C801A40BC90123410100CA01A40BCB0123410100CC01234C0100CB01A50BCA01234C0100C901A50B101012FF00011E07000321B00B034107012407000321B10B0341070124AD","variant":"engine","vol0":15,"lim":2,"copy":14,"prime":false,"vol":false,"group":"Title and stages","part":"engine"},{"name":"Power-up","addr":45329,"at":45329,"hex":"0D0016000001010F25010000190000011E00010000190000011E0001040C15D20EFF035102040A390B191601070105061C0C080222C314F913001100BC06BC06BF06C306BC06C606BC06C3061007C606BC06C706BC06C806BC06C606C8061A0112FF0000190000011EEA","variant":"engine","vol0":15,"lim":2,"copy":14,"prime":false,"vol":false,"group":"Title and stages","part":"engine"},{"name":"Stage complete","addr":64762,"at":64762,"hex":"0900540000010000190000011E0001010F250102080A2A040815D20E46110023AB00001AFF100814FE0DC20C010F011100229AA90C9A0C22A6AD0622A4A40C22A1A10C22A4A40622A6A90C229FAD0C22A1AD0C10FF00011E0001820602060A4A040815D20E46200C110023AB00001A011007110014FE23AB00009A0623AB00009A0623AB0000A606A40623AB0000A10623AB0000A406A60614FC23AB0000A10623AB0000A30610FF00011E0381CA010351C501CA01C501BE0203412493","variant":"engine","vol0":15,"lim":0,"copy":0,"prime":true,"vol":true,"after":[1,7],"group":"Title and stages","part":"engine"},{"name":"Column 49","addr":39149,"at":39149,"hex":"0900120000010000190000011E00010000190000011E00012501010F020A0A0A04080E5015D20311070105081300110023550000235500001AF9235500001A02235500001A051004110023550000100412FF00011E9A0AA60A9D0AA90A9F0AAB0AA1059F059D0598052481","variant":"engine","vol0":15,"lim":2,"copy":14,"prime":false,"vol":false,"group":"Jellyland","part":"jellyland"},{"name":"Column 82","addr":38968,"at":38968,"hex":"0900120000010000190000011E00010000190000011E00012501010F020A0A5A04080E5015D203110701050608001400130011002395000023A40000140523950000140723A4000014002395000023A4000014FB2395000014F923A40000140010041403110023950000239500002395000023A40000100214FB110023950000239500002395000023A400001002140012FF00011E9D0EA909A405980998059A099A05249D09A705A909A405980998059A099A052409","variant":"engine","vol0":15,"lim":2,"copy":14,"prime":false,"vol":false,"group":"Jellyland","part":"jellyland"},{"name":"Column 159","addr":38874,"at":38874,"hex":"0900120000010000190000011E00010000190000011E00012501010F02090A2A04080E6415D2034107020510080014001100234D00001405234D00001407234D00001400234D000010FF00011E9D1AA91AA41AA91AA11AA91A981AA11A2409","variant":"engine","vol0":15,"lim":2,"copy":14,"prime":false,"vol":false,"group":"Jellyland","part":"jellyland"},{"name":"Column 28","addr":38999,"at":38999,"hex":"0900120000010000190000011E00010000190000011E00012501010F02090A8A04080E5015D2070105080321130014000A8A110023890000238900001405238900001407238900001400238900002389000014FB2389000014F9238900001400100205040A0A11001400238900001407238900001402238900001405238900001002050812FF00011E9A0CA60C98069A0C9D0C9F06A10CA40CA60C2409","variant":"engine","vol0":15,"lim":2,"copy":14,"prime":false,"vol":false,"group":"Pipeland","part":"pipeland"},{"name":"Column 111","addr":39155,"at":39155,"hex":"0900120000010000190000011E00010000190000011E00012501010F020A0A0A04080E3C15D20311070105060800130014001100236D0000236D000014F9236D000014FB236D000014001004110014FE236D0000236D00001400236D000014FE236D00001002032112FF00011E9A0AA60A9D0AA90A9F0AAB0AA1059F05A90598052481","variant":"engine","vol0":15,"lim":2,"copy":14,"prime":false,"vol":false,"group":"Pipeland","part":"pipeland"},{"name":"Column 233","addr":38873,"at":38873,"hex":"0900120000010000190000011E00010000190000011E00012501010F020A0A0A04080E3215D20D2C0C0109120F01228203410702050A1100236B0000236B00001405236B00001407236B00001400140C236B0000236B00001407236B00001405236B0000140010FF00011E98149F149314A11498149F0A980AA1149F142409","variant":"engine","vol0":15,"lim":2,"copy":14,"prime":false,"vol":false,"group":"Pipeland","part":"pipeland"},{"name":"Column 49","addr":38877,"at":38877,"hex":"0900120000010000190000011E00010000190000011E00012501010F02090A2A04080E3C15D21100031107010507080014002347000023470000234700002396000010FF00011E2297970AAF0A9E0AAF0AA30AAF0A9E0AAF0A2295A10AB40A9C0AB40AA10AB40A9C0AA10A2297A30AAF0A9E0AAF0AA30AAF0A9E0AAF0A2295A10A9C0A22929E0AA10A2297A30AA00A22949E0AA00A24A30AAF0A9E0AAF0AA30AAF0A970A9B0A9C0AB40AA00AB40AA30AB40A9C0AA20AA30AAF0A9B0AAF0A9E0AAF0A970AAF0AA10AAD0AA20AAF0AA30AA00A9E0AA00A2409","variant":"engine","vol0":15,"lim":2,"copy":14,"prime":false,"vol":false,"group":"Spottyland","part":"spottyland"},{"name":"Column 73","addr":39092,"at":39092,"hex":"0900120000010000190000011E00010000190000011E00012501010F02090A2A04080E3C15D21100031107010507040C233D0000233D0000102000011E970997099E099E09A309A3099E09A309A809A809A309A8099C099C09A0099C09A309A3099E099E09A309A0099E099D099C099C09A009A009A3099E09A009A2092409","variant":"engine","vol0":15,"lim":2,"copy":14,"prime":false,"vol":false,"group":"Spottyland","part":"spottyland"},{"name":"Column 140","addr":39218,"at":39218,"hex":"0900120000010000190000011E00010000190000011E00012501010F02090A2A04080E3C15D2110003410702050B23370000102000011E9714AF149E14AF14A314AF149E14AF14A114B4149C14B414A114B4149C14A114A314AF149E14AF14A314AF149E14AF14A1149C149E14A114A314A0149E14A0142481","variant":"engine","vol0":15,"lim":2,"copy":14,"prime":false,"vol":false,"group":"Spottyland","part":"spottyland"},{"name":"Column 25","addr":38883,"at":38883,"hex":"0900120000010000190000011E00010000190000011E0001010F2501040815D20E5502060A3B050E13000700110014FE2359000014032359000014FE235900001405235900001004070214FE110023590000100412FF00011E0311C801034198190311C8010341980C0311CF0103419F190381D9010341A10C0381D6010341A4190381D6010341A40C0381D6010341A1190381D60103419F0C2409","variant":"engine","vol0":15,"lim":2,"copy":14,"prime":false,"vol":false,"group":"Cherryland","part":"cherryland"},{"name":"Column 82","addr":39037,"at":39037,"hex":"0900120000010000190000011E00010000190000011E0001010F2501040815D20E4B020A0A790F010D2C0C011300110014FE23970000AB0B0381DE010341A40514F92397000022A8AB0B0381DE0122A90341A90510080514110023E700001004140C090A050803210701110023DA00001AFBA10BA30623DA00001A05A10BA30610040F010900051414FE110023E70000100412FF00011E22980381DE010341A80B0381DE010341980522A40381DE010341AB0B229F0381DE0103419F0522A20381DE010341A80B03410381DE0103419E0522A40381DE01034124980C9806A40C9F06A20CA20624070322980381DE010341A90B0381DE010341000519000381DE010341AD0B0381DE0103410005190007002403","variant":"engine","vol0":15,"lim":2,"copy":14,"prime":false,"vol":false,"group":"Cherryland","part":"cherryland"},{"name":"Column 247","addr":39318,"at":39318,"hex":"0900120000010000190000011E00010000190000011E0001010F2501040815D20E5502090A7B0F010DF40C0105081300110014FE229823FF0000A90A23FF0000980422A423FF0000AD0A229F23FF00009F04229823FF0000A90A23FF00009804229F23FF0000AD0A22A423FF0000A4041403229823FF0000A90A23FF0000980422A423FF0000AD0A229F23FF00009F0422A223FF0000A90A229E23FF00009E0422A423FF0000AD0A23FF0000A404100314FE07021100229823FF0000A90F22A423FF0000AD0F10021403229823FF0000AD0F22A423FF0000AD0F22A223FF0000AD0A229E23FF0000AD0422A423FF0000AD0A23FF0000AD04070012FF00011E0381D90103412481","variant":"engine","vol0":15,"lim":2,"copy":14,"prime":false,"vol":false,"group":"Cherryland","part":"cherryland"},{"name":"Column 21","addr":39015,"at":39015,"hex":"0900120000010000190000011E00010000190000011E0001010F250102090A1A0341040815D20E4118FD1D0F0DF40C0113001100140223A9000023DF000023C4000023DF000023A9000023DF000023C4000023DF000014FD23A9000023DF000023C4000023DF0000140023A9000023DF000023C4000023DF0000100414FB110023DF0000100414F9110023DF0000100414FB110023DF0000100414F9110023DF0000100412FF00011E0F0122980381BE010341A9080F0098090381C5010341A408A209240F0122980381BE010341A9080F00A4090381C5010341A2089809240F01229F0381BE010341A9080F009F090381C5010341A2080381C5010341A4082409","variant":"engine","vol0":15,"lim":2,"copy":14,"prime":false,"vol":false,"group":"Rockland","part":"rockland"},{"name":"Column 121","addr":38874,"at":38874,"hex":"0B001400100200010000190000011E00010000190000011E0001010F2501020A0A1A034115D20702130004000E011100238000001002050B1100236D0000100404080E3C1100236D0000236D0000140522A4236D0000140022A4236D00001002110023800000100212FF00011E9818A4189F18A2189818A4189318960C970C24051498309F30A430A41893182409","variant":"engine","vol0":15,"lim":2,"copy":14,"prime":false,"vol":false,"group":"Rockland","part":"rockland"},{"name":"Column 158","addr":39271,"at":39271,"hex":"0900120000010000190000011E00010000190000011E0001010F250102090A2A040815D20E550DF40C01130014021100236B0000236B000023A100002386000010041AFB236B0000236B0000236B000023A100001AFE236B0000236B0000236B000023A1000012FF00011E0F0122A40381D6010341A9060F0098070381D1010341A406A207240F0122980381D6010341A9060F009F070381D1010341A2069807240F0122A40381D6010341A9060F00A2070381DD0103419D060381DD0103419F062481","variant":"engine","vol0":15,"lim":2,"copy":14,"prime":false,"vol":false,"group":"Rockland","part":"rockland"},{"name":"Ending","addr":27886,"at":27886,"hex":"6300700100010100250102080A790408034115D20E3C0DFA0C000F01130011002298A61C22A1AB07229F9A072385020022A1A10E229F9F0722A1A60E229FAB0E229D9D0E108C0F0003110B64160220240004190014F41100C870CD70CC70CF38CC38101000011E00010A54040415D20EFA0BC816020D200C0311001B019A18100F9A581300006C1901032114F40B140A11C81C0A22C80E0A33C80E0A44C80E0A54C80E0F01032102030A540F01110022CF0954C862090ECE01CD0122CDCC6ECE01CF01D00122CFD127091CCD38D001D101D201D30122C8CC7A22C50907C80E22CF0954C862090ECE01CD0122CDCC6ECE01CF01D00122CFD127091CCD38D001D101D201D30122D1D47A22C80907D10E10010F001100CD0ECC0EC82ACD0EC80ECC0E100403411100C870CD70CC70CF38CC38100202AC0A0D031111000381DB010311D4010321C8010311C301BC01C801D401103F0007190002030A54120503110B6414F41100C870CD70CC70CF38CC38102000011E000102050A5A0381040815D20E500D640C000F01091413001100CA0123900200CA01239002000208C50A020500041900CA0123900200CA010311B0060381C50400031900CA01239002000208C50A020500041900CA0114090906229D2390020014000914CA0123970200CA01239702000208C50A020500041900CA0123970200CA010311B0060381C50400031900CA01239702000208C50A020500041900CA0114090906229D2390020014000914100A09181100CA01239E0200CA0123A502000341B01C0381CA020311B0050381C50400021900CA02239E020023AC0200CA0223A5020010081205031114F41100CD0ECC0EC82ACD0EC80ECC0E100A1100CD0ECC0EC82ACD0EC80ECC0E1BFF100F00011E03510907980709000341240341A40D0381240341A90D0381240341B50D0381240341B40D0381240341B00D038124EA","variant":"engine","vol0":15,"lim":0,"copy":0,"prime":true,"vol":true,"group":"Ending","part":"ending"}]};
+let mimDriver; {
+// <music-driver>
+/* Mayhem in Monsterland's music driver (Steve Rowlands), ported from the game's 6502 code for the
+   site's shared SID player (site/lib/sid.js): the tune start ($080C, body $052F), the frame entry
+   ($087B, $0880) and its work ($033D), the note reader ($0464, $048A), the effects (slide $076D,
+   vibrato $06A8, arpeggio $0679, pulse sweep $0623, waveform table $03FF) and the 37 commands
+   (event bytes $01-$25, handlers through $0966/$098B). m is a 64 KB array laid out as the game's
+   memory: the driver's variables sit where the engine keeps them ($089E-$0965) and its tables are
+   read where they are (D.tables, $0943-$0AAF: voice offsets, waveform table, handler table, the
+   96-note frequency table and the 64 bytes after it). A note above the table's 96 (note plus
+   transpose, $60-$7F) reads its frequency from those 64 bytes, which are the sound-effect
+   player's code in the engine ($0A70-$0AAF) and, in the intro, the end of its file and the RAM
+   after it (D.introTail). Each tune's bytes go in at their own address when it starts, as the
+   part that holds it has them in memory.
+   The intro carries its own build of the driver (loaded at $4B00, run from $033C, variables
+   elsewhere): the same code but for three things, which variant 'intro' reproduces. It always
+   plays all three voices, primes before turning itself on, and its frame entry ($0879) writes
+   $D418 a second time after the 25 registers.
+   The engine's callers patch it per use ($128A, $1292, $12AF, $12BE), and each tune carries the
+   patch its caller makes: lim, the lowest voice the frame works ($045E: 0 all three, 1 voices
+   2 and 3, 2 voice 3 alone); copy, the lowest register the frame writes ($088F: 0, 7 or $0E);
+   prime, whether the start runs two frames at once ($058A: JSR or RTS); vol, whether stopping
+   writes 0 to $D418 ($05A0: STA or RTS); after, a lim/copy pair set once the start has
+   returned (the stage-complete jingle's $1292).
+   createDriver(D) returns {init, stop, play, sid, writes, playing, voice, m} for sid.js. writes
+   is every SID write of the last frame in order, init's before it. Tested by work/music/test.js
+   against the game's own code run in the kit's 6502 simulator on each part's snapshot: every
+   SID write of every frame, in order. */
+function createDriver(D) {
+  'use strict';
+  const m = new Uint8Array(0x10000);
+  const hexb = (s) => { const b = new Uint8Array(s.length >> 1); for (let i = 0; i < b.length; i++) b[i] = parseInt(s.substr(2 * i, 2), 16); return b; };
+  const TABLES = hexb(D.tables), TAIL = hexb(D.introTail);
+  const TUNES = D.tunes.map((t) => Object.assign({}, t, { bytes: hexb(t.hex) }));
+  const sid = new Uint8Array(25), writes = [];
+  let pending = false;
+  const W = (r, v) => { sid[r] = v & 0xFF; writes.push(r, v & 0xFF); };
+  // the variables, where the engine keeps them
+  const ON = 0x033C, FV = 0x089E, TEMPO = 0x089F, TC = 0x08A0, FLO = 0x08A1, FHI = 0x08A4, NOTE = 0x08A7,
+    CTRL = 0x08AA, RELAT = 0x08AD, ARPM = 0x08B0, WTM = 0x08B3, WTT = 0x08B6, DIV = 0x08B9, FSL = 0x08BC,
+    FSH = 0x08BD, FSTART = 0x08BE, SLM = 0x08BF, P1H = 0x08C2, P1L = 0x08C5, SLD = 0x08C8, AGE = 0x08CB,
+    VDEP = 0x08CE, VWAIT = 0x08D1, VDEL = 0x08D4, ARPPH = 0x08D7, ARP1 = 0x08DA, ARP2 = 0x08DD,
+    P2L = 0x08E0, P2H = 0x08E3, DIVC = 0x08E6, DIVS = 0x08E9, DET = 0x08EC, LENH = 0x08EF, VCNT = 0x08F2,
+    VPH = 0x08F5, PDIR = 0x08F8, PLOW = 0x08FB, PHIGH = 0x08FE, TRANS = 0x0901, SLLO = 0x0904,
+    SLHI = 0x0907, SR = 0x090A, WAVE = 0x090D, PSTART = 0x0910, AD = 0x0913, PSTEP = 0x0916,
+    RCNT = 0x0919, RLO = 0x091F, RHI = 0x0925, CLO = 0x092B, C2LO = 0x092E, CHI = 0x0931, C2HI = 0x0934,
+    VPER = 0x0937, LENL = 0x093A, PTRH = 0x093D, PTRL = 0x0940, VREGS = 0x0943, BLO = 0x0946,
+    BHI = 0x0947, SH = 0x094D, CUTL = 0x0962, CUTH = 0x0963, RES = 0x0964, VOL = 0x0965, FREQ = 0x09B0;
+  let fc = 0, fd = 0, fe = 0;                       // the zero page: $FC/$FD data pointer, $FE voice offset
+  let tune = null, lim = 0, copy = 0, intro = false;
+  const shown = [{}, {}, {}];
+  let count = 0, cmds = [[], [], []];
+  const ind = (y) => m[((fc | fd << 8) + y) & 0xFFFF];   // LDA ($FC),Y
+  function ptrNext() {                              // $0800; returns the Z flag the caller's BNE tests
+    const a = fc + 2;
+    fc = a & 0xFF;
+    if (a > 0xFF) { fd = (fd + 1) & 0xFF; return fd === 0; }
+    return fc === 0;
+  }
+  function noteFreq(x, a) {                         // $0751: [low, high] of note A + transpose, + detune
+    const y = ((((a & 0x7F) + m[TRANS + x]) & 0xFF) << 1) & 0xFF;
+    const lo = m[FREQ + y] + m[DET + x];
+    return [lo & 0xFF, (m[FREQ + 1 + y] + (lo > 0xFF ? 1 : 0)) & 0xFF];
+  }
+  function shadowFreq(x, y) { m[SH + 1 + y] = m[FHI + x]; m[SH + y] = m[FLO + x]; }   // $07EF
+  function silence() {                              // $0596: the shadow cleared, and $D418 = 0 unless patched out
+    for (let k = 0x17; k >= 0; k--) m[SH + k] = 0;
+    if (tune.vol || intro) W(0x18, 0);
+  }
+  function stopTune() { m[ON] = 0; silence(); }     // $0591
+
+  // the commands: event byte b ($01-$25), argument a, voice x; returns 'end' or 'call' where the
+  // handler leaves the read loop's ordinary way ($0873, $083F)
+  function command(b, a, x) {
+    switch (b) {
+      case 0x01: m[VOL] = a; break;
+      case 0x02: m[AD + x] = a; break;
+      case 0x03: m[WAVE + x] = a; break;
+      case 0x04: m[PSTART + x] = a; break;
+      case 0x05: if (a >= 100) m[RELAT + x] = a - 100; else m[WTT + x] = a; break;
+      case 0x06: m[DIV + x] = a; break;
+      case 0x07: if (a >= 0x63) m[FV] = (a - 100) & 0xFF; else m[WTM + x] = a; break;
+      case 0x08: m[ARPM + x] = a; break;
+      case 0x09: m[SLD + x] = a; break;
+      case 0x0A: m[SR + x] = a; break;
+      case 0x0B: m[VDEP + x] = a; break;
+      case 0x0C: m[SLHI + x] = a; break;
+      case 0x0D: m[SLLO + x] = a; break;
+      case 0x0E: m[PSTEP + x] = a; break;
+      case 0x0F: m[SLM + x] = a; break;
+      case 0x10: case 0x12: {                       // $05A4, $05D2: a repeat's end, outer and inner
+        const y = x + (b === 0x12 ? 3 : 0);
+        m[RCNT + y] = (m[RCNT + y] + 1) & 0xFF;
+        if (m[RCNT + y] < a) { fc = m[RLO + y]; fd = m[RHI + y]; }
+        break;
+      }
+      case 0x11: case 0x13: {                       // $05C0, $05DA: a repeat's start
+        const y = x + (b === 0x13 ? 3 : 0);
+        m[RLO + y] = fc; m[RHI + y] = fd; m[RCNT + y] = 0;
+        break;
+      }
+      case 0x14: m[TRANS + x] = a; break;
+      case 0x15: m[PHIGH + x] = a & 0x0F; m[PLOW + x] = a >> 4; break;
+      case 0x16: m[VPER + x] = a; break;
+      case 0x17: m[RES] = a; break;
+      case 0x18: m[FSTART] = a; break;
+      case 0x19: break;                             // a length's high byte, read after a note ($051A)
+      case 0x1A: m[TRANS + x] = (m[TRANS + x] + a) & 0xFF; break;
+      case 0x1B: m[VOL] = (m[VOL] + a) & 0xFF; break;
+      case 0x1C: m[ARP2 + x] = a; break;
+      case 0x1D: m[FSH] = a >> 3; m[FSL] = a & 7; break;
+      case 0x1E: stopTune(); return 'end';         // $0873: stops, and leaves the frame unwritten
+      case 0x1F: m[ARP1 + x] = a; break;
+      case 0x20: m[DET + x] = a; break;
+      case 0x21: m[VDEL + x] = a; break;
+      case 0x22: { const [lo, hi] = noteFreq(x, a); m[P1L + x] = lo; m[P1H + x] = hi; break; }
+      case 0x23: {                                  // $083F: a call, to the tune base + the 16-bit argument
+        m[C2LO + x] = m[CLO + x]; m[C2HI + x] = m[CHI + x];
+        m[CLO + x] = fc; m[CHI + x] = fd;
+        const hi = ind(2), lo = a + m[BLO];
+        fc = lo & 0xFF; fd = (hi + m[BHI] + (lo > 0xFF ? 1 : 0)) & 0xFF;
+        return 'call';
+      }
+      case 0x24:                                    // $0706: back to the call, past it
+        fc = m[CLO + x]; fd = m[CHI + x];
+        m[CLO + x] = m[C2LO + x]; m[CHI + x] = m[C2HI + x];
+        ptrNext();
+        break;
+      case 0x25: m[TEMPO] = a; break;
+    }
+    return null;
+  }
+
+  function slide(x, y, mode) {                      // $076D
+    const up = () => {                              // $07C9
+      const lo = m[FLO + x] + m[SLLO + x]; m[FLO + x] = lo & 0xFF;
+      m[FHI + x] = (m[FHI + x] + m[SLHI + x] + (lo > 0xFF ? 1 : 0)) & 0xFF; shadowFreq(x, y);
+    };
+    const down = () => {                            // $07DC
+      const lo = m[FLO + x] - m[SLLO + x]; m[FLO + x] = lo & 0xFF;
+      m[FHI + x] = (m[FHI + x] - m[SLHI + x] - (lo < 0 ? 1 : 0)) & 0xFF; shadowFreq(x, y);
+    };
+    const snap = () => { m[FLO + x] = m[P1L + x]; m[FHI + x] = m[P1H + x]; shadowFreq(x, y); };
+    if (mode === 2) return up();
+    if (mode === 3) return down();
+    if (mode !== 1) return;
+    const th = m[P1H + x], tl = m[P1L + x];         // glide to the first partner and stop on it
+    let goUp;
+    if (th < m[FHI + x]) goUp = false;
+    else if (th !== m[FHI + x]) goUp = true;
+    else if (tl === m[FLO + x]) return;
+    else goUp = tl >= m[FLO + x];
+    if (goUp) {
+      up();
+      if (m[FHI + x] < th) return;
+      if (m[FHI + x] === th && m[FLO + x] < tl) return;
+      snap();
+    } else {
+      down();
+      if (m[FHI + x] < th) return snap();
+      if (m[FHI + x] !== th) return;
+      if (m[FLO + x] >= tl) return;
+      snap();
+    }
+  }
+
+  function vibrato(x, y) {                          // $06A8
+    if (m[VWAIT + x]) { m[VWAIT + x]--; return; }
+    const ph = m[VPH + x];
+    if (ph === 1 || ph === 2) {                     // $0738: down by the depth
+      const lo = m[FLO + x] - m[VDEP + x]; m[FLO + x] = lo & 0xFF; m[SH + y] = lo & 0xFF;
+      m[FHI + x] = (m[FHI + x] - (lo < 0 ? 1 : 0)) & 0xFF;
+    } else {                                        // $0723: up by the depth
+      const lo = m[FLO + x] + m[VDEP + x]; m[FLO + x] = lo & 0xFF; m[SH + y] = lo & 0xFF;
+      m[FHI + x] = (m[FHI + x] + (lo > 0xFF ? 1 : 0)) & 0xFF;
+    }
+    m[SH + 1 + y] = m[FHI + x];
+    let a = (m[VCNT + x] + 1) & 0xFF;
+    if (a >= m[VPER + x]) { m[VPH + x] = (m[VPH + x] + 1) & 3; a = 0; }
+    m[VCNT + x] = a;
+  }
+
+  function arpeggio(x, y, mode) {                   // $0679
+    let k;
+    if (mode === 1) k = m[DIVS + x] & 1 ? 0 : 1;
+    else k = m[ARPPH + x];
+    if (k === 0) shadowFreq(x, y);
+    else if (k === 1) { m[SH + 1 + y] = m[P1H + x]; m[SH + y] = m[P1L + x]; }
+    else { m[SH + 1 + y] = m[P2H + x]; m[SH + y] = m[P2L + x]; }
+  }
+
+  function pulseSweep(x, y) {                       // $0623
+    if (m[DIVC + x]) return;
+    const add = () => {
+      const lo = m[SH + 2 + y] + m[PSTEP + x]; m[SH + 2 + y] = lo & 0xFF;
+      m[SH + 3 + y] = (m[SH + 3 + y] + (lo > 0xFF ? 1 : 0)) & 0xFF;
+    };
+    if (!m[PLOW + x]) return add();
+    if (m[PDIR + x]) {                              // going down
+      const lo = m[SH + 2 + y] - m[PSTEP + x]; m[SH + 2 + y] = lo & 0xFF;
+      if (lo >= 0) return;
+      const hi = (m[SH + 3 + y] - 1) & 0xFF; m[SH + 3 + y] = hi;
+      if (hi >= m[PHIGH + x]) return;
+      m[PDIR + x] = 0;
+      return;
+    }
+    const hi = m[SH + 3 + y];
+    if (hi < m[PLOW + x]) return add();
+    if (hi < m[PHIGH + x]) return;
+    m[PDIR + x] = 1;
+  }
+
+  function newNote(x, y) {                          // $048A: the voice's next note
+    m[SH + 2 + y] = 0;
+    m[AGE + x] = 0; m[VCNT + x] = 0; m[PDIR + x] = 0; m[VPH + x] = 0;
+    m[DIVC + x] = 0; m[DIVS + x] = 0; m[ARPPH + x] = 0;
+    if (x === m[FV]) { m[CUTL] = 0; m[CUTH] = m[FSTART]; }
+    m[SH + 5 + y] = m[AD + x]; m[SH + 6 + y] = m[SR + x]; m[SH + 3 + y] = m[PSTART + x];
+    m[VWAIT + x] = m[VDEL + x];
+    const from = (fc | fd << 8);
+    const n = ind(0);
+    m[NOTE + x] = n;
+    let lo = 0, hi = 0;
+    if (n) {
+      if (m[ARP2 + x]) m[P2H + x] = noteFreq(x, (m[ARP2 + x] + n) & 0xFF)[1];   // the high byte alone
+      if (m[ARP1 + x]) { const f = noteFreq(x, (m[ARP1 + x] + n) & 0xFF); m[P1L + x] = f[0]; m[P1H + x] = f[1]; }
+      [lo, hi] = noteFreq(x, n);
+    }
+    m[SH + 1 + y] = hi; m[FHI + x] = hi; m[SH + y] = lo; m[FLO + x] = lo;
+    const len = ind(1);                             // $0503
+    m[LENL + x] = len;
+    ptrNext();
+    m[SH + 4 + y] = m[WAVE + x]; m[CTRL + x] = m[WAVE + x];
+    let lenHi = 0, nb = 2;
+    if (ind(0) === 0x19) { lenHi = ind(1); ptrNext(); nb = 4; }
+    m[LENH + x] = lenHi;
+    shown[x] = { addr: from, bytes: Array.from({ length: nb }, (_, k) => m[(from + k) & 0xFFFF]),
+      note: n, rest: !n, ticks: len | lenHi << 8, cmds: cmds[x], n: ++count, wave: m[WAVE + x],
+      ad: m[AD + x], sr: m[SR + x], transpose: m[TRANS + x] };
+    cmds[x] = [];
+  }
+
+  function noteCount(x, y) {                        // $0464
+    const lo = m[LENL + x] - 1; m[LENL + x] = lo & 0xFF;
+    if (lo < 0) m[LENH + x] = (m[LENH + x] - 1) & 0xFF;
+    if (m[LENH + x]) return;
+    const a = m[LENL + x];
+    if (a === 0) return newNote(x, y);
+    if (a >= m[RELAT + x]) return;
+    m[SH + 4 + y] &= 0xFE;                          // the release: the gate off
+  }
+
+  function tick() {                                 // $033D; false when the tune ended this frame
+    m[TC] = (m[TC] + 1) & 0xFF;
+    if (m[TC] >= m[TEMPO]) m[TC] = 0;
+    let a = (m[CUTL] + m[FSL]) & 0xFF, c = 0;      // the filter sweep
+    m[CUTL] = a;
+    if (a >= 8) { m[CUTL] = a & 7; c = 1; }
+    m[CUTH] = (m[CUTH] + m[FSH] + c) & 0xFF;
+    for (let x = 2; ; ) {
+      const y = fe = m[VREGS + x];
+      a = (m[DIVC + x] + 1) & 0xFF;
+      if (a >= m[DIV + x]) {
+        m[DIVS + x] = (m[DIVS + x] + 1) & 0xFF;
+        const p = (m[ARPPH + x] + 1) & 0xFF;
+        m[ARPPH + x] = p >= 3 ? 0 : p;
+        a = 0;
+      }
+      m[DIVC + x] = a;
+      fc = m[PTRL + x]; fd = m[PTRH + x];
+      if (m[TC] === 0) {
+        m[AGE + x] = (m[AGE + x] + 1) & 0xFF;
+        const lh = m[LENH + x];
+        if (lh === 0xFF || (lh === 0 && m[LENL + x] === 1)) {
+          for (;;) {                                // $03B7: the voice's commands, up to its next note
+            const b = ind(0);
+            if (((b - 1) & 0xFF) >= 0x25) break;
+            const arg = ind(1);
+            cmds[x].push(b, arg);
+            const r = command(b, arg, x);
+            if (r === 'end') return false;
+            if (r === 'call') continue;
+            if (ptrNext()) break;
+          }
+        }
+      }
+      if (m[NOTE + x]) {                            // $03DD: the effects, while a note sounds
+        if (m[SLM + x] && m[AGE + x] >= m[SLD + x]) slide(x, y, m[SLM + x]);
+        if (m[VDEP + x]) vibrato(x, y);
+        const wt = m[WTM + x];
+        if (wt) {                                   // the waveform table ($0948)
+          let v = -1;
+          if (wt >= 6) { if (!(m[DIVS + x] & 1)) v = m[BHI + ((wt - 5) & 0xFF)]; }
+          else if (m[AGE + x] >= 1 && !(m[WTT + x] && m[WTT + x] < m[AGE + x])) v = m[BHI + wt];
+          m[SH + 4 + y] = v > 0 ? v : m[CTRL + x];
+        }
+        if (m[ARPM + x]) arpeggio(x, y, m[ARPM + x]);
+        if (m[PSTEP + x]) pulseSweep(x, y);
+      }
+      if (m[TC] === 0) noteCount(x, y);
+      m[PTRL + x] = fc; m[PTRH + x] = fd;
+      x--;
+      if (((x - lim) & 0x80) !== 0) break;          // $045D: DEX, CPX #lim, BMI
+    }
+    return true;
+  }
+
+  function frame() {                                // $0880 (the intro's $087E)
+    if (!tick()) return;
+    for (let r = 0x18; ; ) {
+      W(r, m[SH + r]);
+      r--;
+      if (r < 0 || r < copy) break;                 // BMI, then CPY #copy / BCS
+    }
+    if (intro) W(0x18, m[VOL]);                     // the intro's entry writes $D418 again ($088D)
+  }
+
+  function init(k) {                                // $080C / $052F: start tune k of D.tunes
+    tune = TUNES[k];
+    intro = tune.variant === 'intro';
+    m.fill(0);
+    m.set(TABLES, 0x0943);
+    if (intro) m.set(TAIL, 0x0A70);                 // what lies past the intro's own frequency table
+    m.set(tune.bytes, tune.at);
+    m[VOL] = tune.vol0;
+    lim = intro ? 0 : tune.lim; copy = intro ? 0 : tune.copy;
+    if (!pending) { writes.length = 0; pending = true; }
+    fc = tune.addr & 0xFF; fd = tune.addr >> 8;
+    m[ON] = 0;
+    for (let a = 0x089E; a <= 0x0938; a++) m[a] = 0;
+    for (let y = 2; y >= 0; y--) { m[RELAT + y] = 2; m[LENH + y] = 0; m[LENL + y] = 1; m[VPER + y] = 1; }
+    m[TEMPO] = 1;
+    m[BLO] = fc; m[PTRL] = (fc + 4) & 0xFF;
+    m[BHI] = fd; m[PTRH] = (fd + (fc + 4 > 0xFF ? 1 : 0)) & 0xFF;
+    for (let v = 1, y = 0; v <= 2; v++, y += 2) {   // voices 2 and 3 from the header's offsets
+      const lo = ind(y) + m[PTRL];
+      m[PTRL + v] = lo & 0xFF;
+      m[PTRH + v] = (ind(y + 1) + m[PTRH] + (lo > 0xFF ? 1 : 0)) & 0xFF;
+    }
+    for (let x = 0; x < 3; x++) { shown[x] = {}; cmds[x] = []; }
+    if (intro) { silence(); frame(); frame(); m[ON] = (m[ON] + 1) & 0xFF; }
+    else {
+      m[ON] = (m[ON] + 1) & 0xFF;
+      silence();
+      if (tune.prime) { frame(); frame(); }
+    }
+    if (tune.after) { lim = tune.after[0]; copy = tune.after[1]; }
+  }
+
+  function stop() {                                 // $0591, as the game silences the music
+    if (!tune) return;
+    if (!pending) { writes.length = 0; pending = true; }
+    stopTune();
+  }
+
+  function play() {                                 // $087B, once a frame
+    if (!pending) writes.length = 0;
+    pending = false;
+    if (!tune || !m[ON]) return;
+    frame();
+  }
+
+  function voice(x) {
+    const s = shown[x];
+    return { read: s.addr !== undefined ? s : null, ptr: m[PTRL + x] | m[PTRH + x] << 8,
+      worked: x >= lim, written: 7 * x >= copy };
+  }
+
+  return { init, stop, play, sid, writes, playing: () => !!(tune && m[ON]), voice, m,
+    regs: () => ({ fc, fd, fe }) };
+}
+// </music-driver>
+mimDriver = createDriver; }
+
+// ---- the music: the port above, played through the site's SID model (../../lib/sid.js)
+const root = document.getElementById('mim-music');
+const S = globalThis.C64Sid;
+if (!S) { root.innerHTML = '<p class="mim-miss">The player is built on the site’s shared scripts, which the built site serves.</p>'; return; }
+const { hex, bytes } = S;
+const WAVES = { 1: 'triangle', 2: 'sawtooth', 4: 'pulse', 5: 'triangle + pulse', 8: 'noise' };
+const wave = (w) => (WAVES[w >> 4] || hex(w, 2)) + (w & 1 ? '' : ', gate off');
+const tunes = MIM_MUSIC.tunes;
+S.mount(root, {
+  driver: mimDriver, data: MIM_MUSIC,
+  tunes: tunes.map((t) => t.name),
+  rows: [
+    { k: 'Read', f: (v) => !v.worked ? 'not played: the driver skips this voice ($045E)' : v.read ? hex(v.read.addr, 4) + ': ' + bytes(v.read.bytes) : '-' },
+    { in: true, f: (v) => v.worked && v.read ? (v.read.rest ? 'rest' : 'note ' + hex(v.read.note, 2) + (v.read.transpose ? ', transposed ' + hex(v.read.transpose, 2) : '')) +
+        ', ' + v.read.ticks + (v.read.ticks === 1 ? ' tick' : ' ticks') : '' },
+    { k: 'Commands', f: (v) => v.worked && v.read && v.read.cmds.length ? bytes(v.read.cmds) : '-' },
+    { k: 'Sound', f: (v) => v.worked && v.read ? wave(v.read.wave) + ', AD ' + hex(v.read.ad, 2) + ', SR ' + hex(v.read.sr, 2) : '-' },
+  ],
+});
+// one row of buttons a part: the player's buttons, moved into labelled groups
+const bar = root.querySelector('.sid-bar'), groups = document.createElement('div');
+groups.className = 'mim-groups';
+const order = [];
+tunes.forEach((t) => { if (!order.includes(t.group)) order.push(t.group); });
+for (const g of order) {
+  const lab = document.createElement('span'), row = document.createElement('div');
+  lab.className = 'mim-glab'; lab.textContent = g; row.className = 'mim-gbtn';
+  tunes.forEach((t, k) => { if (t.group === g) row.appendChild(root.querySelector('[data-tune="' + k + '"]')); });
+  groups.append(lab, row);
+}
+bar.parentNode.insertBefore(groups, bar);
+})();
+</script>
+<!-- mimi-script: after the page's other scripts -->
+<!-- /mimi-script -->
+<!-- mims-script: after the page's other scripts -->
+<!-- /mims-script -->

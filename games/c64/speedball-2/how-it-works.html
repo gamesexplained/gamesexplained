@@ -169,75 +169,11 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>In a match, P pauses until fire, and RUN/STOP ends the match and goes back to the main menu (<code>match_frame</code>, <code>$212E</code>). RESTORE goes to the main menu from anywhere in the game (<code>nmi</code>), and does nothing in the intro (<code data-part="intro">$13FB</code>). The manual names F for a fast mode, and the code has none: F does something only with the cheat on (<a href="discoveries.html#cheat">Discoveries</a>).</p>
 </section>
 
-<section id="music" data-part="intro">
-  <p class="fig">07 · The tune</p>
-  <h2 class="t">Music: the only tune is in the intro</h2>
-  <p class="lede">The intro plays the game's one tune while the story scrolls. The match has only sound effects.</p>
-  <div class="plate">
-    <div id="sb-sid"><p class="sb-miss"><span class="load-late">This part of the page has not loaded. Reload the page to try again.</span></p></div>
-    <p class="cap">Each button runs the intro's own music player, <code>$0200</code>-<code>$0EC3</code> of the first load, on a model of the C64's processor, the 6502, in the page. What the player writes to the sound chip, the SID, plays through a model of the SID.</p>
-  </div>
-  <p>The intro credits the music to Martin Walker, and the original score to Nation 12. The music player is a short routine that runs once a frame, each time the screen is drawn, 50 times a second (<code>music_play</code>). The SID has three voices, and each voice reads its own track. A track is a list of patterns, each played a set number of times, and a pattern is a list of notes, each with a length in ticks. A tick here is two frames (<code>$0D83</code>, the tune's speeds). An instrument sets how a note starts and fades (its envelope) and the shape of its sound wave, and can add a pulse sweep, a slide, an arpeggio or a drum sound (<code>voice_effects</code>).</p>
-  <p>Fire does not stop the tune. It starts a fade (<code>music_fade</code>), which turns the volume down a step every nine frames, about a fifth of a second. The intro loads the game only when the tune has faded to nothing. The second button presses fire ten seconds in.</p>
-  <p>The tune's data holds a second tune, three patterns of one note each that end the tune at once. The intro starts its music twice, and both times it asks for tune 0 (<code>$146B</code>, <code>$14A4</code>), so tune 1 is never heard (<a href="discoveries.html#unused-tune">Discoveries</a>).</p>
-</section>
+
 
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c64.js"></script>
-<script src="../../lib/cpu6502.js"></script>
-<script src="../../lib/sid.js"></script>
-<script>
-/* sb-music */
-// createDriver for C64Sid: runs the intro's own music player on the kit's 6502 (C64Cpu, from
-// ../../lib/cpu6502.js, which sid.js passes to createDriver). The first frame calls music_init
-// ($0200) with the tune's number in A, as the music object does ($146B, $14A4); every frame then
-// calls music_play ($025D), as the frame top runs the music object ($1BDC). A button with fire
-// sets fade_speed ($0627) to 8 before that frame's call, as the music object's message 2 does
-// (music_fade, $14B8). D.mem gives the player's bytes as [[address, bytes]] (SB_MUSIC_RANGES of
-// the intro's listing) and D.tunes the buttons. The player reads no chip register, so io.read
-// is never called for one; its zero page pointer ($02-$03) it sets itself. music_on ($0628) says
-// whether the tune still plays.
-const SB_MUSIC_RANGES = [[0x0200, 0x0EC3]];
-const SB_TUNES = [
-  { name: 'Tune 0: the intro', tune: 0 },
-  { name: 'Tune 0, with fire after 10 seconds', tune: 0, fire: 500, ends: 635 },
-  { name: 'Tune 1: never played', tune: 1, ends: 6 },
-];
-function createDriver(D, C64Cpu) {
-  const sid = new Uint8Array(25);
-  let m, cpu, c, writes = [], frame = 0, on = false;
-  const io = {
-    read() { return 0; },
-    write(ad, val) { if (ad >= 0xD400 && ad <= 0xD418) { sid[ad - 0xD400] = val; writes.push(ad - 0xD400, val); } },
-  };
-  const call = (ad, a) => cpu.call(ad, { a, x: 0, y: 0 }, { maxSteps: 200000 });
-  return {
-    sid,
-    get writes() { return writes; },
-    init(t) {
-      c = D.tunes[t];
-      m = new Uint8Array(0x10000);
-      for (const [ad, bytes] of D.mem) m.set(bytes, ad);
-      cpu = new C64Cpu.CPU(m, { port: 0x35, io });
-      sid.fill(0); writes = []; frame = 0; on = true;
-    },
-    stop() { writes = [24, 0]; sid[24] = 0; on = false; if (m) m[0x0628] = 0; },   // music_stop ($1499)
-    play() {
-      writes = [];
-      if (!on) return;
-      if (frame === 0) call(0x0200, c.tune);
-      if (c.fire === frame) m[0x0627] = 8;
-      call(0x025D, 0);
-      frame++;
-      on = (m[0x0628] & 0x80) !== 0;
-    },
-    playing() { return on; },
-    voice(x) { return m ? { pattern: m[0x0683 + x], note: m[0x0692 + x], instrument: m[0x0698 + x] } : {}; },
-  };
-}
-// end of sb-music
-</script>
 <script>
 'use strict';
 const $ = (id) => document.getElementById(id);
@@ -540,14 +476,6 @@ else {
   C64.load('parts/game/listing.json').then((G) => {
     const F = arenaFrames(G);
     scoring(G); arena(G); pickups(G, F); league(G); gym(G, F); controls(G);
-  });
-  C64.load('parts/intro/listing.json').then((I) => {
-    if (typeof C64Sid === 'undefined' || typeof C64Cpu === 'undefined') return;
-    const mem = SB_MUSIC_RANGES.map(([a, b]) => [a, I.bytes(a, b - a + 1).slice()]);
-    const el = $('sb-sid'); el.innerHTML = '';
-    C64Sid.mount(el, { driver: createDriver, data: { mem, tunes: SB_TUNES }, tunes: SB_TUNES.map((t) => t.name),
-      rows: [{ k: 'Pattern', f: (v) => v.pattern == null ? '-' : v.pattern >= 0xFE ? hex(v.pattern, 2) : v.pattern },
-             { k: 'Instrument', f: (v) => v.instrument == null || v.instrument === 0xFF ? '-' : v.instrument }] });
   });
 }
 </script>

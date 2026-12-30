@@ -165,3 +165,14 @@ parts: `main`, the game, and `overlay`, the 2 KB of code swapped in at
   parked, waiting for the stick (`work/spy-start.vsf`).
 - *live* Driving into the Q-truck opens the shop with the items and
   prices listed above (`work/spy-shop.vsf`).
+
+## Lives and the penalty
+
+- `draw_hud` (`$2981`) gives a life whenever the high nibble of `$9E` (the
+  hundred-thousands digit) differs from `$F6`, in either direction.
+  `hit_person`'s penalty (`$2FB7`) takes 5 from the hundreds byte `$9F`,
+  stopping at zero, so a drop below a multiple of 100,000 gives a life
+  (`test_penalty_life.js`, 4,001 scores from 0 to 400,000).
+- The armour's price (`show_item`, overlay `$44BC`): `((255 - armour) >> 3
+  & $17) + 1`, read as two decimal digits (`test_armour_price.js`, all 256
+  values).

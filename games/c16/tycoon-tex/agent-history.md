@@ -165,3 +165,9 @@ as `orientation.md`).
   stack pointer at `$F7`. `orientation.md`, `features.md` and `TODO.md`
   were corrected in place.
 - Nothing is open.
+
+## 29 December 2026: the Sound tab
+
+The sound section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.

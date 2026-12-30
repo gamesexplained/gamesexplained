@@ -57,7 +57,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <header class="hero">
   <p class="eyebrow">{{year}} · {{publisher}}</p>
   <h1>{{title}}</h1>
-  <p class="sub">One landscape, 402 characters long, scrolls under a pigeon that never leaves the middle of the screen. Six raster interrupts a frame use the eight sprites again in each band. The tune players step once for every pass of whichever loop is waiting, so each tune keeps its own loop's pace.</p>
+  <p class="sub">One landscape, 402 characters long, scrolls under a pigeon that never leaves the middle of the screen. Six raster interrupts a frame use the eight sprites again in each band.</p>
 </header>
 <main class="wrap">
 
@@ -75,22 +75,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>The sprites are drawn behind the scenery in the sky band and in front of it on the road. The game never reads the video chip's collision registers: every hit is worked out from the sprites' places in memory. The <a href="graphics.html">Graphics</a> tab shows every sprite picture the game holds.</p>
 </section>
 
-<section id="music">
-  <p class="fig">02 · The music</p>
-  <h2 class="t">Music: each tune moves on once for every pass of the loop that plays it</h2>
-  <div class="plate">
-    <div id="pp-music"></div>
-    <p class="cap">The game's own tune players, <code>play_tune_step</code> and <code>ingame_tune</code>, run on the site's 6502 over the game's bytes, at the pace the game calls them.</p>
-  </div>
-  <p>The title tune is the theme of <i>All Creatures Great and Small</i>, the BBC's series about a country vet, as Commodore User's reviewer heard it. Its melody plays on voices 1 and 2 at once, a pulse wave and a sawtooth, and the bass plays on voice 3. The death tune is the funeral march from Chopin's second piano sonata: its melody opens on four B flats, and its bass rocks between B flat and D flat. The title screen credits it to Ben Daglish.</p>
-  <p>One player, <code>play_tune_step</code>, plays both tunes, a step at each call. Each voice reads a note of three bytes: the frequency's high and low bytes and the number of steps it lasts. The game calls the player once for each pass of the loop that is waiting. The title screen's loop calls it about every 3.2 frames, and the attract mode's loop about every 3.0 frames, so the same tune plays 6 % faster there. A lost life calls it about every 2 frames, and so does the GAME OVER screen. Neither tune is timed by an interrupt, so each one keeps the pace of its loop.</p>
-  <p>A lost life stops the march at the eighth note of its bass. The GAME OVER screen lets it play on to the 33rd, or until fire or SPACE ends the wait. The game never writes a voice's sustain and release, so every note dies away after its attack and decay.</p>
-  <p>The tune for play, <code>ingame_tune</code>, plays the title tune's notes again: the melody on voice 3 and the bass on voice 2, both as triangle waves, a step every third frame. It never plays in this release, as the <a href="discoveries.html#twigs">Discoveries</a> tab explains, so the fourth button is the only place to hear it.</p>
-  <p>Straight after the title tune's bass, at <code data-nolink>$90B3</code>, the music data holds twelve more notes and two rests, with the end mark the other tunes use. Every instruction that sets a voice's place in the music points elsewhere. The fifth button plays them with the title tune's player and pace, on voice 3, the bass's voice. Which voice they were written for is not known.</p>
-</section>
-
 <section id="landscape">
-  <p class="fig">03 · The landscape</p>
+  <p class="fig">02 · The landscape</p>
   <h2 class="t">All ten levels fly over one landscape, 402 characters long, which wraps round</h2>
   <p class="lede">The pigeon stays in the middle of the screen. The landscape scrolls under it, up to 8 pixels a frame.</p>
   <div class="plate">
@@ -109,11 +95,11 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   </div>
   <p>The map is 14 characters high and 404 columns long, one column after another, from <code data-nolink>$4000</code>. The landscape fills screen rows 6 to 19 in multicolour characters. When the fine scroll passes 8 pixels, <code>scroll_right</code> or <code>scroll_left</code> moves rows 5 to 23 of the screen a byte along in memory and writes a new column of 14 characters from the map at the edge. The road below comes from its own table. Every sprite on the landscape moves with it, and the clouds move at half the speed. The interrupt at line <code data-nolink>$53</code> writes the fine scroll, so the panel and the sky above it stay still.</p>
   <p>The map holds 404 columns, and the landscape the pigeon flies round is 402 of them. Flying left, after column 0 the landscape goes on from column 401. Flying right, after column 402 it goes on from column 403, which is a copy of column 1, and then from column 2. So flying right the pigeon sees column 402 where flying left it sees column 0. The two columns differ in one character, the fourth from the bottom of the landscape. The view above does the same.</p>
-  <p>The nest is at columns 13 and 14, over the delivery spot (section 05). Among the shops are JUST MICRO and Wizard dev., two names from the game's history that the <a href="index.html#history">Overview</a> explains.</p>
+  <p>The nest is at columns 13 and 14, over the delivery spot (section 04). Among the shops are JUST MICRO and Wizard dev., two names from the game's history that the <a href="index.html#history">Overview</a> explains.</p>
 </section>
 
 <section id="flying">
-  <p class="fig">04 · Flying</p>
+  <p class="fig">03 · Flying</p>
   <h2 class="t">Left and right change the scrolling speed, and the pigeon must stop before it turns</h2>
   <p>A push left or right does not move the pigeon. It changes the landscape's speed, one step every fifth frame, from 0 to 8 pixels a frame. A push the other way slows it down. When the speed reaches 0 the pigeon turns, and the next push starts it again at speed 1 (<code>left_right_control</code>). Up and down move the pigeon 2 lines on four frames in five, between lines <code data-nolink>$3C</code> and <code data-nolink>$DA</code> (<code>move_pigeon_up_down</code>). Fire or SPACE lets a dropping go. It falls 4 lines on four frames in five and splats on the road.</p>
   <div class="pp-tablewrap"><table class="pp-tab">
@@ -137,7 +123,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="nest">
-  <p class="fig">05 · Twigs and the nest</p>
+  <p class="fig">04 · Twigs and the nest</p>
   <h2 class="t">Ten twigs build the nest, and the tenth ends the level</h2>
   <div class="plate">
     <div class="pp-nestbox"><canvas id="pp-nest" aria-label="The nest in the landscape, drawn from the map and the character set"></canvas></div>
@@ -154,7 +140,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="hazards">
-  <p class="fig">06 · What kills the pigeon</p>
+  <p class="fig">05 · What kills the pigeon</p>
   <h2 class="t">Planes, balloons, the cat, the ferret and the cars kill the pigeon, and the sparrows only fall</h2>
   <div class="pp-tablewrap"><table class="pp-tab pp-pics" id="pp-hazards">
     <thead><tr><th></th><th>What</th><th>Flown into</th><th>A dropping on it</th></tr></thead>
@@ -165,7 +151,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="levels">
-  <p class="fig">07 · The levels</p>
+  <p class="fig">06 · The levels</p>
   <h2 class="t">Each level changes what flies over the landscape, and how fast</h2>
   <div class="pp-tablewrap"><table class="pp-tab pp-pics" id="pp-levels">
     <thead><tr><th>Level</th><th>First sky pair</th><th>Second sky pair</th><th>Sparrows</th><th>Cat</th><th>Ferret</th><th>Hills</th><th>Cars' speed</th><th>Rival's top speed</th></tr></thead>
@@ -178,81 +164,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c64.js"></script>
-<script src="../../lib/sid.js"></script>
-<script src="../../lib/cpu6502.js"></script>
 <script type="application/json" id="pp-frame-data">{"schema":1,"standard":"PAL","lines":312,"cycles":63,"about":"Cosmi's 1986 disk, level 0 in play: kit/c64/frame.py capture, then trim, in VICE (vice-mcp release v4.0.0) on 15 December 2026","vic":[172,140,0,233,0,210,172,208,95,191,142,191,163,190,210,190,52,27,0,209,0,255,214,240,19,243,245,0,255,240,255,255,252,246,240,254,243,241,240,247,242,249,242,244,244,244,244],"cia2":[199,63],"cpu":[47,54],"writes":[[0,53,4095,0,0],[1,14,53280,254,14],[2,4,53251,70,70],[2,26,53270,216,24],[2,61,53264,54,54],[3,4,53271,0,0],[3,8,53277,0,0],[3,14,53291,254,14],[3,18,53292,254,14],[3,26,53293,254,14],[3,34,53294,254,14],[3,47,53256,100,100],[3,56,53257,100,100],[4,6,2044,160,160],[4,22,53258,124,124],[4,31,53259,100,100],[4,44,2045,161,161],[4,60,53260,0,0],[5,6,53261,95,95],[5,19,2046,162,162],[5,35,53262,24,24],[5,44,53263,95,95],[5,57,2047,163,163],[6,6,53275,240,240],[6,32,53264,38,38],[7,9,53264,6,6],[7,58,53264,70,70],[8,35,53264,198,198],[9,44,2042,132,132],[9,52,53252,235,235],[9,60,53253,140,140],[10,17,53264,194,194],[10,35,53264,198,198],[10,41,53289,248,8],[84,34,4095,1,1],[84,51,53280,252,12],[85,8,53270,214,22],[85,41,53250,66,66],[85,47,53251,105,105],[85,55,2041,198,198],[86,23,53264,196,196],[86,53,53264,198,198],[120,57,4095,2,2],[121,57,53250,130,130],[122,4,53251,135,135],[122,12,2041,254,254],[122,38,53264,196,196],[122,57,53271,240,240],[123,2,53277,240,240],[123,63,53256,0,0],[124,9,2044,168,168],[124,29,53258,48,48],[124,38,2045,169,169],[124,63,53260,96,96],[125,9,2046,170,170],[125,29,53262,144,144],[125,38,2047,171,171],[127,3,53264,132,132],[127,41,53264,4,4],[128,2,53257,136,136],[128,9,53291,253,13],[128,28,53259,136,136],[128,35,53292,253,13],[128,54,53261,136,136],[128,61,53293,253,13],[129,17,53263,136,136],[129,24,53294,253,13],[157,18,4095,3,3],[158,32,53251,169,169],[159,31,53264,6,6],[176,14,4095,4,4],[177,30,53252,0,0],[177,38,2042,254,254],[177,46,53253,210,210],[178,19,53264,2,2],[178,37,53264,6,6],[178,49,53289,249,9],[180,49,4095,5,5],[181,47,4095,255,255],[182,12,53291,244,4],[182,28,53292,244,4],[182,44,53293,244,4],[183,2,53294,244,4],[183,21,53256,96,96],[183,30,2044,167,167],[184,3,53264,22,22],[184,23,53258,143,143],[184,32,2045,166,166],[185,5,53264,54,54],[185,25,53260,162,162],[185,34,2046,164,164],[186,14,53262,209,209],[186,23,2047,165,165],[186,57,53261,190,190],[187,2,53263,190,190],[187,8,53257,191,191],[187,12,53259,191,191],[188,10,53275,0,0],[188,18,53250,0,0],[188,40,53251,233,233],[189,7,53264,52,52]],"colour":"DQEBAQEBDQsLCwsLCw0NAQEBAQENCw0NAQEBAQEBAQENCwsLCwsLDQgBAQEBCAoKCgoKCgoKDAwMDAwMDAwMDw8PDw8PDw8PDw8PDw8PDw8GBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGAQEBAQEBAQEBAQEBAQEBAQEBAQEGBgYGBgYGBgYGDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0LCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwIPCAcADwQPBA8FDwMOAAsECwIPAAcFDA==","ram":[{"a":1024,"b":"QBMDDxIFQDAwMDAwMEBADAkWBRNAMkBACAktEwMPEgVAMDAwMDAwQEAUCQ0FQMXGxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGyMsgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgYmRlY2RdYCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgXVJAW1tbWWBdXyBiZF1gICAgICBeYCAgICAgICAgICAgICAgXSAgIFhaWUBbOlJaUjphWFpSXyAgICAgXFpgICAgICAgICAgICAgXVsgICBUXFpZWVhUOlJUVVI6XyAgICAgXVxbXyAgICAgICAgICAgIFJaICAgIFxYWlI6IFI6ICAgQ1QgICAgXVpbWFlhICAgICAgICAgICAgXCBdZV5aUlM6OyBDVUZHQ0JiICAgIFxbWVlfWmAgICAgICAgICAgXVsgVFtaUlZUUjtDRERFRERcUmEgICBXVFpZU1RVICAgICAgICAgXltZICBUUlUgIDpBQiAgICBXVlUgICBdZFdZQ11fICAgICAgICAgIFxZWCAgICAgICA6OyAgY11gZSAgICBeWFthO0JcWl8gICAgICAgICBXWFMgYGRkZGRkOjtlXltYW1hgXWBdXFpYXztYWVlZZF1gZGRlY2RlIFY7IIuFQEBAQDo7XFpbWltaW1laWFtZWl87WFo6W1laQFtbQEBbQGBjOyBbW1tbQEA6Oz5cXFlZWllZWVlZU1laO1pZOllbQFpAWltbW1pbWjsgQEBbW1s8PT4/WUFnOmc6Zzo6ZztaWTs8ZzpnZ1pAQEBAW1taWz14IEBAQEBAQEBAQEBAQEBAQEBAQEBAQD49PkBAQEBAQEBAQEBAQFtAQCBoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWprbGpqa2xqamtsamprbGpqa2xqamtsamprbGpqa2xqamtsamprbGptbm9tbW5vbW1ub21tbm9tbW5vbW1ub21tbm9tbW5vbW1ub21tbm9tcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwIA=="},{"a":2040,"b":"gf7+/qempKU="},{"a":2072,"b":"cNjMzMDmfgA="},{"a":2088,"b":"PjJgfGDG/AA="},{"a":2112,"b":"2NjM/MzGxgDAwGBgYDAwAA=="},{"a":2144,"b":"MDBgYGDA/gBs1tbGxsbGAA=="},{"a":2168,"b":"cNjMxsbGfAA="},{"a":2192,"b":"wPjOzvjYxgBw2MB4DsZ8AA74GDAwYGAA"},{"a":2224,"b":"xsbGxszY8AA="},{"a":2304,"b":"AAAAAAAAAAA="},{"a":2408,"b":"AAAAPAAAAAA="},{"a":2432,"b":"/+rV2dnZ1eo="},{"a":2448,"b":"/+rV6dXa1eo="},{"a":2512,"b":"VZmaZVlqpmappaqmqZqplv362llV55//mqVV1N////+lWvbV1v3//7+fq1t2fb////////////+UWmppapVZFJSkkFBAQAAABAYGBhoWSWVmlqpmmVVBAACRZppWRQAAKJaVlZWVJQqoWlZWVlZYoA=="},{"a":2704,"b":"////93fdVQX/33/3f93UUP//9113FQQA3XVc0EAAAAD9d9d1FBAAAH0XHQUHAQAA//d933991////d933V1139/91//d93/d///////93/d/Hx13Fx13VwAAAAUfBx13AQEXBV13FQf03fTQ1HTddQAAQNBQ1HTcQEDQdFDQRNQAAAAQVRYfdwAAAAAUBR13AAAAABB13/cAAAAAQNB03Q=="},{"a":2872,"b":"WVlZZVld//////9Vf39/VVVVVVX1VVVVVVVVVf+qqqpvq39b35ufm/nq+eX35vbmVQCqqv+q//9fC48rL4vw//Xg8uj44g////+q/6qqAFU="},{"a":3008,"b":"mmaZVf////8="},{"a":3112,"b":"BR9///////8="},{"a":3160,"b":"///////1338="},{"a":3624,"b":"///d/f0A/////1WqqlX//w=="},{"a":3648,"b":"//9UpKRU//8="},{"a":3672,"b":"//8AAAAA//8="},{"a":8256,"b":"AAAAAAAAAAAAAAAAKAAoqiiqAqqAAL4AAKoAAMMAAEEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":8448,"b":"AAAAAAAAAAAAAAAAACgAAiiACr6gCKogIMMIIEEIgAACgAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":10240,"b":"AAAAABFAEUVQURlQVVpQFVZABVUUABRVAABVAAVZFFlWVZZWVZVVFVZZBVVmGVVWFVlbFVlsBmZsAPHwAAAA"},{"a":10304,"b":"AAEAAAVAAAVAABlgABWUBRVUGWVQZVVAVVWAVVWQVVZQVVVUVZVUVVVQWVVUZVVVpXlkzk6gAwKAAAAAAAAA"},{"a":10368,"b":"AAAAAAAAAUFABWVQBVlWJVZlWVVVWWWVVlpVFVVVFVVVVVVVEVqWAW1qArC8AAAAAAAAAAAAAAAAAAAAAAAA"},{"a":10432,"b":"AAAAAAAAAEAAAFQAQBQAUAQAUEAAgVEAk1FAVlBAVWFQlUFQJlVYBVJkCnCUAsAgAAAAAAAAAAAAAAAAAAAA"},{"a":10496,"b":"AAAAAAAAAAAPAAAvAAC1AALfAAtfD//qP/3+P///P///P///P7//Xu//CtzqCpw/ArAAAAAAAAAAAAAAAAAA"},{"a":10560,"b":"AAAAAAAA//AA//wA6XwA6l8A658A75/A6q/A///w///w///w/+/U//vwq7cA/6cAAKwAAAAAAAAAAAAAAAAA"},{"a":10624,"b":"AAAAAAAA8AAA+AAAXgAA94AA+eAAq//wv3/8///8///8///8//78//u1qzeg/DagAA6AAAAAAAAAAAAAAAAA"},{"a":10688,"b":"AAAAAAAAAA//AD//AD1rAPWrAPbrA/b7A/qrD///D///D///F/v/D+//AN7qANr/ADoAAAAAAAAAAAAAAAAA"},{"a":10752,"b":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAA/AAD/AAD/AAP/AAP/AA//AD//AD//AP//A///P///////"},{"a":10816,"b":"AAAAAAAAAAAAAwAAD8AAP/AA//wA//8A///A///8////zP//8////P//88///D///P///P///P//////////"},{"a":10880,"b":"AAAAAAAAAAAAAPAAA/wAA/8AA//AA//zA///A///A///zP///z///P//8///////////////////////////"},{"a":10944,"b":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAA8AAA/8AA//wAP/8AzP/A8//wz//8z///z///"},{"a":12672,"b":"AAAAAAAAACgAAKoAAKaAAJaKQJqmHJqaP6qqP+rrDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":16256,"b":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":16383,"b":"/w=="}],"capture":{"phase_cycles_uncertain":0,"frame_cycles":19654,"frame_ended_on_line":0,"picture_lines_low":0,"writes_account_for_end_state":true,"ram_bytes_changed_during_frame":17,"colour_cells_changed_during_frame":0}}</script>
-<script>
-/* pp-music */
-// createDriver for C64Sid (../../lib/sid.js): the game's own tune players run on the kit's 6502
-// (C64Cpu) over the listing's bytes (D.mem). play_tune_step ($CC67) plays the title tune and the
-// death march, one step a call, and the game calls it once a pass of whichever loop is waiting:
-// the title screen's, a lost life's and the GAME OVER wait's, each with its own delay, so each
-// tune keeps the pace of its loop (period: the cycles between the game's calls, the median
-// measured on the kit's C64). ingame_tune ($CF29) is the tune for play, which this release never
-// calls; the main loop would call it once a frame, and it steps every third call. Its last
-// instruction goes on to the twig and nest check, so the driver's copy returns there instead.
-function createDriver(D, C64Cpu) {
-  const FRAME = 19656, STEP = 0xCC67, INGAME = 0xCF29;
-  const TUNES = [
-    { start: 0x606E, period: 63643 },                 // start_title_tune; ends at $8CBA
-    { start: 0xCC3F, period: 39870, end: 0x21 },      // start_death_tune; a life lost
-    { start: 0xCC3F, period: 38404, end: 0x6A },      // the same, to the end of the GAME OVER wait
-    { start: 0, period: FRAME },                      // ingame_tune, once a frame
-    // twelve notes after the title tune's bass, $90B3-$90DF, that no pointer reaches: the title
-    // tune's set-up, with voices 1 and 2 on the melody's closing rest and voice 3 on these notes
-    { start: 0x606E, period: 63643, v3: 0x90B3 },
-  ];
-  // those bytes, $90B3-$90DF, which the listing leaves out: twelve notes and two rests, then the
-  // end mark $00 $00 $64
-  const SPARE = [0x10, 0x2F, 0x04, 0x0D, 0x9C, 0x04, 0x0F, 0x46, 0x04, 0x0D, 0x9C, 0x04, 0x0F, 0x46, 0x04, 0x0D, 0x9C, 0x04, 0x0F, 0x46, 0x04, 0x0D, 0x9C, 0x04, 0x0F, 0x46, 0x04, 0x0D, 0x9C, 0x04, 0x00, 0x00, 0x04, 0x15, 0x9A, 0x04, 0x00, 0x00, 0x04, 0x15, 0x9A, 0x10, 0x00, 0x00, 0x64];
-  const self = { sid: new Uint8Array(25), writes: [], times: [] };
-  let cpu = null, m = null, tune = null, on = false, due = 0, t0 = 0, keep = false;
-  const io = {
-    read: () => 0,
-    write: (a, v) => {
-      if (a < 0xD400 || a > 0xD418) return;
-      self.sid[a - 0xD400] = v; self.writes.push(a - 0xD400, v); self.times.push(Math.max(0, cpu.cycles - t0));
-    },
-  };
-  const begin = () => { if (!keep) { self.writes = []; self.times = []; } keep = false; t0 = cpu.cycles; };
-  self.init = (t) => {
-    tune = TUNES[t];
-    m = D.mem.slice();
-    m[0xCFCE] = 0x60;                                 // RTS where ingame_tune jumps to the twig check
-    cpu = new C64Cpu.CPU(m, { port: 0x35, io });
-    self.writes = []; self.times = []; t0 = cpu.cycles;
-    // what the game has set by then: the volume (reset_scene) and the pulse widths start_title_tune
-    // gives voices 1 and 3, which nothing else changes
-    io.write(0xD418, 0x0F); io.write(0xD403, 0x05); io.write(0xD411, 0x0B);
-    if (tune.start === 0x606E) cpu.call(0x606E);
-    else if (tune.start) { cpu.pc = tune.start; cpu.a = 0; cpu.run({ until: 0xCD0D }); }   // to lose_a_life
-    if (tune.v3) { m.set(SPARE, tune.v3); m[0xDC] = m[0xDE] = 0xBA; m[0xDD] = m[0xDF] = 0x8C; m[0xE0] = tune.v3 & 0xFF; m[0xE1] = tune.v3 >> 8; }
-    self.times = self.times.map(() => 0);
-    keep = true; on = true;
-    due = tune.start ? tune.period : 0;
-  };
-  const step = (at) => {
-    t0 = cpu.cycles - at;
-    if (tune.start) cpu.call(STEP); else cpu.call(INGAME);
-    if (tune.v3) { if (m[0xE1] === 0x90 && m[0xE0] >= 0xE0) on = false; }
-    else if (tune.start === 0x606E) { if (m[0xDC] >= 0xBA && m[0xDD] >= 0x8C) on = false; }
-    else if (tune.end && m[0xE0] >= tune.end) on = false;
-  };
-  self.play = () => {
-    begin();
-    let at = 0;
-    while (on && due < FRAME - at) { at += due; step(at); due = tune.period; }
-    due -= FRAME - at;
-  };
-  self.stop = () => {
-    if (cpu) { begin(); io.write(0xD404, 0); io.write(0xD40B, 0); io.write(0xD412, 0); }
-    on = false;
-  };
-  self.playing = () => on;
-  return self;
-}
-// end of pp-music
-</script>
 <script>
 (function () {
   'use strict';
@@ -378,13 +290,6 @@ function createDriver(D, C64Cpu) {
 
   C64.load('listing.json').then((D) => {
     const ram = D.ram;
-
-    // 02 · The music: the game's own players over the listing's bytes
-    C64Sid.mount($('pp-music'), {
-      driver: createDriver, data: { mem: ram },
-      tunes: ['Title screen', 'A life lost', 'Game over', 'During play (never heard)', 'Twelve notes no code plays'],
-      loops: [null, null, null, { from: 1, period: 2787 }, null],
-    });
 
     // 03 · The landscape: 402 columns of 14 characters, drawn once, then shown through a window
     const COLS = 402, VIEW = 38, MAPH = 14 * 8, MAPW = COLS * 8;

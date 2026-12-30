@@ -347,11 +347,14 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### how-it-works.html
 
+- Every byte is the same as the view the game builds in its buffer at `$AE10`, both in ZEsarUX at the start of play and in `test_maps.js`, which runs the game's own drawing (`$A012`).
+- In ZEsarUX, standing still at the start of play, the clock counted 2,441 in 3,000 frames.
+
+### sound.html
+
 - The recordings are the game's own sound driver (`$7000`) run on the kit's Z80 from the listing, one call at a time as the interrupt makes them, 50 calls a second, and played here through a model of the 128K's sound chip.
 - `test_music.js` makes them again from the listing and holds the page to them.
 - In ZEsarUX 13.0 the chip's registers followed the recording frame for frame through 79 seconds of the title tune and of the second tune.
-- Every byte is the same as the view the game builds in its buffer at `$AE10`, both in ZEsarUX at the start of play and in `test_maps.js`, which runs the game's own drawing (`$A012`).
-- In ZEsarUX, standing still at the start of play, the clock counted 2,441 in 3,000 frames.
 
 ### levels.html
 

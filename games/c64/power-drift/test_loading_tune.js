@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold index.html's loading tune player (the blocks pd-loader-tune and pd-loader-data) to the
+// Hold sound.html's loading tune player (the blocks pd-loader-tune and pd-loader-data) to the
 // cassette. The page runs the cassette's copy of the sound driver on the kit's 6502 over the bytes
 // in pd-loader-data: $F4-$FF and $B800-$C884 as VICE 3.10 (vice-mcp 3.14.0) held them on 11 November
 // 2026 when the 1989 Activision cassette, the Ultimate Tape Archive's "Power_Drift.tap" (805,770
@@ -23,13 +23,13 @@ const ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const C64Cpu = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
 const g = game(__dirname);
-const { createLoaderTune } = g.run('index.html', 'pd-loader-tune', 'createLoaderTune');
+const { createLoaderTune } = g.run('sound.html', 'pd-loader-tune', 'createLoaderTune');
 const sha = (b) => crypto.createHash('sha256').update(Buffer.from(b)).digest('hex');
 let bad = 0;
 const check = (what, got, want) => { if (got !== want) { bad++; console.log('DIFFERS', what, got, 'want', want); } };
 
-const m = /<script type="application\/json" id="pd-loader-data">([^<]*)<\/script>/.exec(g.read('index.html'));
-if (!m) { console.log('index.html has no pd-loader-data block'); process.exit(1); }
+const m = /<script type="application\/json" id="pd-loader-data">([^<]*)<\/script>/.exec(g.read('sound.html'));
+if (!m) { console.log('sound.html has no pd-loader-data block'); process.exit(1); }
 const D = JSON.parse(m[1]);
 const bytes = D.blocks.map(([, s]) => Buffer.from(s, 'base64'));
 check('blocks', D.blocks.map(([a], i) => a + ':' + bytes[i].length).join(), '244:12,47104:4229');

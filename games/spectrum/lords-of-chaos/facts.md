@@ -626,6 +626,9 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - The squares next to the viewer are always seen. test_sight.js holds the page's line to the game's code on 20,000 pairs of squares in each scenario.
 - The blow follows `$8645`; test_combat.js runs the game's code for every combat and defence from 0 to 255 with the random number fixed at each value it can take, and compares the damage with the page's.
 - A spell with nothing to leave shows its flight, the missile drawn in its colour. test_spells.js runs every spell's routine in the game's own code, in all three scenarios, and checks that it puts on the screen what this table says.
+
+### sound.html
+
 - Played from the edges of the speaker that the page works out from each sound's eight bytes at `$C7B0`, timed as the game's loop at `$C856` takes them. test_sound.js runs the game's routine on the kit's Z80 for all sixteen and compares the time of every click.
 
 ### index.html

@@ -324,3 +324,35 @@ cases, 1,024 initial enemy choices, 2,700 approach cases, 3,200 close waits,
 all 23 room item/effect records, 302 exits, 304 rendered frames and 16
 inventory pictures. The JavaScript demonstrations omit terrain collision,
 projectile flight and the complete enemy controller.
+
+## Ninja Magic and the puzzle outcomes
+
+- The pickup dispatch at `$597D` treats item codes `$10`, `$12` and
+  `$13` as effects. Code `$10` (Wilderness room 17) sets the colour
+  cycle's high byte `$B1` to `$23`. Code `$12` (Palace room 14) sets
+  the colour effect `$7D` to 5, which stays until a life is lost or
+  the chapter restarts (`$7877`, `$6DF0`). Code `$13` (Inner Sanctum
+  room 12) sets `$7D` to 2 and saves the tick; `$561F` clears it once
+  250 ticks have passed.
+- Three room checks read those bytes. The Wilderness hazard at
+  `$A749` kills (power 0, the death action) at Y `$64`–`$71` and X
+  `$82` or more only while the colour cycle is idle. The Palace
+  boundary `$16` at `$BE04` starts the cycle, the sprite dissolve and
+  the room retry only while `$7D` is 0. The Inner Sanctum boundary
+  `$0E` at `$BE85` starts the opponent script at `$4E3E` unless `$7D`
+  is 2. `test_magic.js` runs all three and the pickups (289 cases).
+- Run/Stop at `$6FAF` sets `$B6`, the same request an empty power
+  meter sets. `$6687` then starts the fall once the current player
+  script ends.
+- The puzzle handlers' outcomes: the amulet plays scripted moves
+  while player Y is `$54` or more; the rope plays its move, starts
+  the colour cycle, waits 100 ticks and sets player X to `$FF`, and
+  any other state at that boundary empties power; the claw climbs
+  until Y is below `$14`; the key sets Y to 0 and runs the top-edge
+  exit; the flower is consumed and opens the first collision segment.
+- Only the Wastelands, Wilderness and Palace Gardens have safe
+  rectangles; the other three chapters' groups at `$DC00` point
+  straight at the `$FF` end marker. A failed landing in the
+  Wastelands goes to `$BEF2`, which clears power and lowers the
+  clip limit so Armakuni sinks.
+

@@ -249,10 +249,13 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 ### how-it-works.html
 
 - `test_marks.js` checks the page against the routine.
-- `test_music.js` runs every button against the game's code and checks every write to the sound chip, frame by frame.
-- `test_music.js` checks every write against the game's code.
 - Drawn by the site's model of the video chip from the frame's memory and the 30 writes the game made to the chip during it, recorded in the emulator in the left-hand bend from stretch 21, the sled high on the right wall.
 - The drawing matches the emulator's picture of the same frame pixel for pixel, but for the player's name on the bottom row: the video chip draws that row's letters from the character ROM, where the C64 keeps its own letters, and the page does not carry it.
+
+### sound.html
+
+- `test_music.js` runs every button against the game's code and checks every write to the sound chip, frame by frame.
+- `test_music.js` checks every write against the game's code.
 
 ## Overview sources
 

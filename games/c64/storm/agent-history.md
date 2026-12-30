@@ -172,3 +172,9 @@ controls table and the comment on `joystick` said two. `turn_delay` is
 counted down once per run of the controls, which run every other pass.
 With both sticks held, Storm never turned, because the counter is
 shared. All three are corrected, and `facts.md` records the sharing.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `index.html` to a `sound.html` of
+their own, with the text and the players unchanged. Links to the old
+addresses are redirected in `game.json`.

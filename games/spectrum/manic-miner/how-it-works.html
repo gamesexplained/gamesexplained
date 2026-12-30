@@ -42,7 +42,6 @@ th{font-weight:700;color:var(--ink-soft);font-size:13px;text-transform:uppercase
 .mm-bar button{font-size:14px;padding:7px 12px}
 .mm-bar input[type=range]{flex:1 1 200px;min-width:160px}
 .mm-stat{font-family:var(--fm);font-size:12px;color:var(--ink-mute);margin-left:auto}
-.mm-ball{margin-top:14px;height:300px;border-radius:6px;overflow:hidden;background:#101216}
 .mm-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .mm-pair figure{margin:0}
 .mm-pair figcaption{font-family:var(--fm);font-size:12px;color:var(--ink-mute);margin-top:6px;text-align:center}
@@ -68,36 +67,8 @@ th{font-weight:700;color:var(--ink-soft);font-size:13px;text-transform:uppercase
   <p>To play the game itself, open the <a href="play.html">Play</a> tab.</p>
 </section>
 
-<section id="music">
-  <p class="fig">02 · Music</p>
-  <h2 class="t">Music</h2>
-  <p class="lede">The Spectrum's speaker has one bit. The game sets the bit or clears it, and the speaker clicks each time it changes. The title tune still plays two pitches at once, and the piano on the title screen lights a key for each of them.</p>
-  <div class="plate">
-    <div class="mm-bar"><button type="button" id="mu-title">▶ Title tune: The Blue Danube</button><button type="button" id="mu-game">▶ In-game tune: In the Hall of the Mountain King</button><button type="button" id="mu-stop">■ Stop</button><span class="mm-stat" id="mu-stat" aria-live="polite"></span></div>
-    <canvas class="mm-scr" id="mu-cv" width="288" height="224" style="margin-top:14px" role="img" aria-label="The title screen, with the piano keys for the notes that play lit"></canvas>
-    <div class="mm-ball" id="mu-ball"></div>
-    <p class="cap">The game's own two tunes, played by the Play tab's port of its two music routines, <code>play_tune</code> and <code>play_note</code>, from the notes in the game at <code>$846E</code> and <code>$858C</code>. Every click is at the moment the game's loop makes it. Each ball follows one note of the pair. The first count's key is lit red and the second count's cyan. When both counts fall on the same key, it shows cyan. The border takes its colour from the second key.</p>
-  </div>
-  <p>The title tune is The Blue Danube waltz. It has 95 notes, three bytes each: how long the note lasts, then two counts. <code>play_tune</code> runs a loop of 56 T-states, and a T-state is one tick of the processor's 3.5 MHz clock. The loop counts both numbers down on every turn. When either count reaches 0, the loop flips the speaker bit and reloads that count. So the bit changes at two rates at once, and the ear hears two square waves. A small count runs out often, which gives a high note. In 36 of the 95 notes, the two counts are one apart, such as 128 and 129. Both waves play almost the same pitch, they drift in and out of step, and the note wavers. In most of the other notes, the two counts are different notes, most often two to five semitones apart. The tune lasts about 20 seconds. ENTER starts the game between any two notes.</p>
-  <p>For each note, the routine finds a key on the piano with <code>piano_key</code>. The key's place is worked out from the count, so a higher note lights a key further right. The byte that the routine sends to the speaker port is the low byte of the second key's address in the colour map. The low three bits of any byte sent to that port set the border colour, so the border changes with every note.</p>
-  <p>The in-game tune is In the Hall of the Mountain King, 64 notes from the table at <code>$858C</code>. The game plays one short burst of a note on every pass of its main loop: 768 turns of a 40 T-state loop, about 9 milliseconds of a pass that lasts about 86. Each note lasts two passes, so the tune comes out as a row of short blips. Everything on the screen stands still for those 9 milliseconds. With the tune switched off by H, J, K, L or ENTER, a pass is about 9 % shorter, and everything moves about 9 % faster. The air is counted in passes, and it lasts at most 1,792 of them. With the tune on, that is about 2 minutes 34 seconds. With the tune off, it is about 2 minutes 21 seconds, for the same number of moves. A tune switched off stays off in the next game, because a new game leaves that switch as it is.</p>
-</section>
-
-<section id="sound">
-  <p class="fig">03 · Sound</p>
-  <h2 class="t">Sound: each effect's pitch comes from a number in the game</h2>
-  <p class="lede">Every sound effect is a loop that flips the speaker bit and waits a number of turns between flips. The number of turns comes from the game's state: Willy's height in a jump, how long he has fallen, the air that is left.</p>
-  <div class="plate">
-    <div class="mm-bar" id="fx-bar"><button type="button" data-fx="jump">▶ Jump</button><button type="button" data-fx="fall">▶ Fall too far</button><button type="button" data-fx="over">▶ Game over</button><button type="button" data-fx="bonus">▶ Air bonus</button><button type="button" data-fx="ending">▶ The ending</button><button type="button" id="fx-stop">■ Stop</button><span class="mm-stat" id="fx-stat" aria-live="polite"></span></div>
-    <canvas class="mm-scr" id="fx-cv" width="288" height="224" style="margin-top:14px" role="img" aria-label="The screen as the game draws it while the sound plays"></canvas>
-    <p class="cap">Each effect is played by the Play tab's port of the game in Central Cavern or The Final Barrier, with the screen drawn as the game draws it while the sound plays. Willy is put where the effect happens: on the floor for the jump, high up for the fall, on the portal with every item taken for the air bonus and the ending. While the jump, the fall and the air bonus play, the bar above the screen shows the number that sets each note.</p>
-  </div>
-  <p>A jump's note is played once on each of its 18 passes. Its wait comes from the jump's count, so the note is highest at the top of the jump and lowest at each end. A fall's note gets lower with every pass of the fall. When Willy dies, the game steps the colour of the whole screen from white ink to black, and plays a falling tone with each step. The air bonus counts the air that is left into the score, one point a tick, and the tone gets lower as the air bar empties.</p>
-  <p>The game over has the most sound. A boot comes down on Willy on a plinth with a falling tone, and then the words GAME OVER flash in turn. The ending is the longest effect. After the twentieth cavern, the game draws Willy in a garden beside a house and a swordfish where the portal stood, and plays a rising sound for about 8 seconds. Then the game goes on at the first cavern again.</p>
-</section>
-
 <section id="pass">
-  <p class="fig">04 · One pass</p>
+  <p class="fig">02 · One pass</p>
   <h2 class="t">Each picture is built out of sight, and the work alone sets the pace</h2>
   <p class="lede">The game never draws on the screen while it builds a picture. It builds each picture in a copy of the screen, then copies the whole picture to the screen at once. Step through one pass of the main loop in Central Cavern.</p>
   <div class="plate">
@@ -114,7 +85,7 @@ th{font-weight:700;color:var(--ink-soft);font-size:13px;text-transform:uppercase
 </section>
 
 <section id="jump">
-  <p class="fig">05 · Jumping</p>
+  <p class="fig">03 · Jumping</p>
   <h2 class="t">A jump has 18 steps, and only two of them can land on a ledge</h2>
   <p class="lede">Willy jumps to the right from the floor of Central Cavern, and lands on the ledge two cells higher. Step through the passes and watch his height change.</p>
   <div class="plate">
@@ -129,7 +100,7 @@ th{font-weight:700;color:var(--ink-soft);font-size:13px;text-transform:uppercase
 </section>
 
 <section id="guardians">
-  <p class="fig">06 · Guardians</p>
+  <p class="fig">04 · Guardians</p>
   <h2 class="t">A guardian kills only when one of its pixels touches</h2>
   <p class="lede">Willy stands still in the path of a guardian in The Processing Plant. Step through the passes as it walks into him.</p>
   <div class="plate">
@@ -142,7 +113,7 @@ th{font-weight:700;color:var(--ink-soft);font-size:13px;text-transform:uppercase
 </section>
 
 <section id="specials">
-  <p class="fig">07 · The special caverns</p>
+  <p class="fig">05 · The special caverns</p>
   <h2 class="t">Four caverns run code that no other cavern runs</h2>
   <p class="lede">The main loop checks the cavern's number and calls a routine of that cavern's own. Pick one to watch it run.</p>
   <div class="plate">
@@ -167,8 +138,6 @@ th{font-weight:700;color:var(--ink-soft);font-size:13px;text-transform:uppercase
 <script src="../../lib/sound.js"></script>
 <script src="../../lib/crt.js"></script>
 <script src="../../lib/spectrum-tape.js"></script>
-<script src="../../lib/ay.js"></script>
-<script src="../../lib/bounce.js"></script>
 <script>
 /* port/src/mm.js */
 // Manic Miner's whole program, ported routine by routine from the listing ($8400-$934B), on the
@@ -1376,151 +1345,6 @@ const MM = (() => {
   const now = () => (audio ? Math.max(0, MMView.Sound.now()) : (performance.now() - t0) / 1000) * MMView.CLOCK;
   function stop() { MMView.Sound.stop(); audio = false; }
   return { $, mem, paint, start, now, stop };
-})();
-</script>
-<script>
-// Music: the two tunes, from the port's play_tune and play_note, with the title screen's piano lit
-(() => {
-  const { $, mem, paint, start, now, stop } = MM;
-  const RATE = 50;
-  let tunes = null, raf = 0, ball = null, playing = null, lastNote = -1;
-  const stat = $('mu-stat');
-  async function prepare() {
-    if (tunes) return tunes;
-    const m = await mem();
-    const screen = MMView.title(m).slice(0x4000, 0x5B00);
-    const title = MMView.titleTune(m), game = MMView.gameTune(m, 300862, 128);
-    const cav = MMView.cavern(m, 0, { passes: 1 });
-    const semis = hz => 12 * Math.log2(hz / 16.3516);
-    // the ball's score: each voice's pitch at RATE ticks a second
-    function score(notes, T, pitchesOf, voices) {
-      const n = Math.ceil(T / MMView.CLOCK * RATE), vs = [];
-      for (let v = 0; v < voices; v++) vs.push({ hz: new Float32Array(n), level: new Float32Array(n), start: new Array(n).fill(false) });
-      let i = 0, was = -1;
-      for (let k = 0; k < n; k++) {
-        const t = k / RATE * MMView.CLOCK;
-        while (i + 1 < notes.length && notes[i + 1].t <= t) i++;
-        const hz = pitchesOf(notes[i]);
-        for (let v = 0; v < voices; v++) { vs[v].hz[k] = hz[v]; vs[v].level[k] = 1; vs[v].start[k] = i !== was; }
-        was = i;
-      }
-      return { rate: RATE, voices: vs.map(v => NoteBounce.voice(v)) };
-    }
-    tunes = {
-      title: { rec: title, screen, border: 7,
-        score: () => score(title.notes, title.T, n => [MMView.hz(n.d, 56), MMView.hz(n.e, 56)], 2) },
-      game: { rec: game, screen: cav.slice(0x4000, 0x5B00), border: cav[0x8073],
-        score: () => score(game.notes.filter((n, k) => k === 0 || n.i !== game.notes[k - 1].i), game.T, n => [MMView.hz(n.count, 40)], 1) },
-    };
-    void semis;
-    return tunes;
-  }
-  function drawTitle(tune, k) {
-    const notes = tune.rec.notes;
-    if (k === lastNote && k >= 0) return;
-    lastNote = k;
-    const s = tune.screen.slice();
-    let border = tune.border;
-    if (k >= 0 && k < notes.length) {
-      const [a, b] = notes[k].keys;
-      s[a - 0x4000] = 0x50; s[b - 0x4000] = 0x28; border = b & 7;
-    }
-    paint($('mu-cv'), s, border);
-  }
-  function frame() {
-    const tune = tunes[playing], T = now();
-    if (T >= tune.rec.T) { end(); return; }
-    if (playing === 'title') {
-      const notes = tune.rec.notes;
-      let k = 0;
-      while (k + 1 < notes.length && notes[k + 1].t <= T) k++;
-      drawTitle(tune, k);
-    }
-    if (ball) ball.draw(T / MMView.CLOCK * RATE);
-    stat.textContent = (T / MMView.CLOCK).toFixed(1) + ' s of ' + (tune.rec.T / MMView.CLOCK).toFixed(1) + ' s';
-    raf = requestAnimationFrame(frame);
-  }
-  function end() {
-    cancelAnimationFrame(raf); stop(); playing = null; lastNote = -1;
-    for (const b of [$('mu-title'), $('mu-game')]) b.setAttribute('aria-pressed', 'false');
-    if (tunes) drawTitle(tunes.title, -1);
-    stat.textContent = '';
-  }
-  async function play(which) {
-    end();
-    stat.textContent = 'Working out the notes…';
-    try { await prepare(); } catch (e) { stat.textContent = 'This needs the site\'s shared scripts and the listing, which the built site serves.'; return; }
-    const tune = tunes[which];
-    if (globalThis.NoteBounce && !ball) ball = NoteBounce.stage($('mu-ball'), { colors: ['#d04a3a', '#1f9bb0'] });
-    if (ball) ball.score(tune.score());
-    if (which === 'game') paint($('mu-cv'), tune.screen, tune.border);
-    playing = which;
-    $(which === 'title' ? 'mu-title' : 'mu-game').setAttribute('aria-pressed', 'true');
-    await start(tune.rec.edges, tune.rec.T);
-    raf = requestAnimationFrame(frame);
-  }
-  $('mu-title').addEventListener('click', () => play('title'));
-  $('mu-game').addEventListener('click', () => play('game'));
-  $('mu-stop').addEventListener('click', end);
-  // before Play: the title screen with its piano, and the title tune's notes laid out at its start
-  prepare().then(t => {
-    drawTitle(t.title, -1);
-    if (globalThis.NoteBounce && !ball) { ball = NoteBounce.stage($('mu-ball'), { colors: ['#d04a3a', '#1f9bb0'] }); ball.score(t.title.score()); ball.draw(0); }
-  }, () => { stat.textContent = 'This needs the site\'s shared scripts and the listing, which the built site serves.'; });
-})();
-</script>
-<script>
-// Sound: the effects, each a stretch of play run by the port (MMView.scene) with the screen kept in step
-(() => {
-  const { $, mem, paint, start, now, stop } = MM;
-  const stat = $('fx-stat'), cv = $('fx-cv');
-  // Willy put at a cell, standing
-  const place = (row, col) => P => { const M = P.M, a = 0x5C00 + row * 32 + col; M[0x8068] = row * 16; M[0x806C] = a & 255; M[0x806D] = a >> 8; M[0x806B] = 0; M[0x8069] = 0; };
-  // every item taken and Willy on the portal
-  const onPortal = P => {
-    const M = P.M;
-    for (let a = 0x8075; M[a] !== 0xFF; a += 5) M[a] = 0;
-    const c = M[0x80B0] | M[0x80B1] << 8;
-    M[0x8068] = ((c - 0x5C00) >> 5) * 16; M[0x806C] = c & 255; M[0x806D] = c >> 8; M[0x806B] = 0;
-  };
-  const SETUP = {
-    jump: m => MMView.scene(m, 0, { warm: 1, passes: 22, keys: k => k < 2 ? ['SPACE'] : [], watch: M => M[0x806B] === 1 ? 'Jump count ' + M[0x806E] : '' }),
-    fall: m => MMView.scene(m, 0, { warm: 1, passes: 30, before: place(4, 5), watch: M => M[0x806B] > 1 && M[0x806B] < 0xFF ? 'Fall count ' + M[0x806B] : '' }),
-    over: m => MMView.scene(m, 0, { warm: 1, passes: 30, lives: 0, before: place(4, 5) }),
-    bonus: m => MMView.scene(m, 0, { warm: 1, passes: 3, before: onPortal, watch: M => 'Air left: ' + ((M[0x80BC] - 0x24) * 64 + (M[0x80BD] >> 2)) + ' ticks' }),
-    ending: m => MMView.scene(m, 19, { warm: 1, passes: 3, before: onPortal }),
-  };
-  const made = {};
-  let raf = 0, cur = null;
-  function frame() {
-    const T = now(), fr = cur.frames;
-    let k = 0;
-    while (k + 1 < fr.length && fr[k + 1].t <= T) k++;
-    paint(cv, fr[k].screen, fr[k].border);
-    stat.textContent = (fr[k].v ? fr[k].v + ' · ' : '') + (Math.min(T, cur.T) / MMView.CLOCK).toFixed(1) + ' s of ' + (cur.T / MMView.CLOCK).toFixed(1) + ' s';
-    if (T >= cur.T) { end(true); return; }
-    raf = requestAnimationFrame(frame);
-  }
-  function end(keep) {
-    cancelAnimationFrame(raf); stop();
-    for (const b of document.querySelectorAll('#fx-bar [data-fx]')) b.setAttribute('aria-pressed', 'false');
-    if (!keep) stat.textContent = '';
-    cur = null;
-  }
-  async function play(b) {
-    end();
-    stat.textContent = 'Running the game…';
-    let m;
-    try { m = await mem(); } catch (e) { stat.textContent = 'This needs the site\'s shared scripts and the listing, which the built site serves.'; return; }
-    const name = b.dataset.fx;
-    cur = made[name] || (made[name] = SETUP[name](m));
-    b.setAttribute('aria-pressed', 'true');
-    await start(cur.edges, cur.T);
-    raf = requestAnimationFrame(frame);
-  }
-  for (const b of document.querySelectorAll('#fx-bar [data-fx]')) b.addEventListener('click', () => play(b));
-  $('fx-stop').addEventListener('click', () => end());
-  mem().then(m => { const r = made.jump = SETUP.jump(m); paint(cv, r.frames[0].screen, r.frames[0].border); }, () => {});
 })();
 </script>
 <script>

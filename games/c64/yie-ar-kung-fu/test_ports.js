@@ -22,7 +22,7 @@ const HOW = 'how-it-works.html', DIS = 'discoveries.html';
 const run = (page, block, ...ids) => Object.assign(globalThis, g.run(page, block, ...ids));
 run(HOW, 'yk-game', 'yk'); run(HOW, 'yk-attacks', 'ATTACKS', 'DEAD', 'practice', 'away'); run(HOW, 'yk-reach', 'reach');
 run(HOW, 'yk-verdict', 'verdict', 'contact'); run(HOW, 'yk-duel', 'duel'); run(DIS, 'yk-life', 'life', 'score');
-run(HOW, 'yk-sound', 'createDriver'); run(HOW, 'yk-tunes', 'TUNES', 'EFFECTS', 'TAPE', 'LOOPS');
+run('sound.html', 'yk-sound', 'createDriver'); run('sound.html', 'yk-tunes', 'TUNES', 'EFFECTS', 'TAPE', 'LOOPS');
 run(HOW, 'yk-ask', 'ask', 'ASK'); run(DIS, 'yk-throwing', 'throwing', 'sixteen'); run(DIS, 'yk-dive', 'dive'); run(DIS, 'yk-twice', 'twice');
 
 // does an attack land from this distance, on the running game

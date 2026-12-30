@@ -36,3 +36,9 @@ agent's benefit. This is the only file that narrates; `facts.md` and
   drawn whole), Graphics (every sprite shape, the last boss drawn dot by
   dot) and Discoveries. Tests beside the pages: `test_map.js`,
   `test_music.js` and `test_brain.js`.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `index.html` to a `sound.html` of
+their own, with the text and the players unchanged. Links to the old
+addresses are redirected in `game.json`.

@@ -409,11 +409,14 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 - One frame of the status screen with Syylk chosen, recorded in the emulator and drawn here from the bitmap at `$2000`, the colours at `$0C00`, colour RAM and the sprites, by the site's renderer.
 - All 104,448 pixels of the drawing match the emulator's own picture of the frame.
+- `test_map.js` checks every cell of all 164 windows against the routine itself run on the simulator.
+- `test_pictures.js` checks it against the routine on every one of the 83 pictures these pages draw.
+
+### sound.html
+
 - The page runs the game's own music driver, its bytes `$1600`-`$1FC5` from the listing, on the kit's 6502, and plays what it writes through a model of the SID.
 - `test_music.js` checks every write of each button against the same driver run on the simulator, two rounds of the ring for the title music.
 - `test_music.js` checks these four as well.
-- `test_map.js` checks every cell of all 164 windows against the routine itself run on the simulator.
-- `test_pictures.js` checks it against the routine on every one of the 83 pictures these pages draw.
 
 ### levels.html
 

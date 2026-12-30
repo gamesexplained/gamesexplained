@@ -1,0 +1,184 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speedball</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.sb-pics{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.sb-pics figure{margin:0}
+.sb-pics img{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:4px}
+.sb-pics figcaption{font-size:13px;color:var(--ink-mute);margin-top:6px;line-height:1.45}
+@media (max-width:640px){:root{--gx:16px;--h1:36px;--pp:14px}.sb-pics{grid-template-columns:minmax(0,1fr)}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1989 · Image Works</p>
+  <h1>Speedball</h1>
+  <p class="sub">David Whittaker wrote seven tunes for Speedball, among them a jingle for each side's goals. The game also stores 26 sound effects and uses twelve of them.</p>
+</header>
+<main class="wrap">
+
+<section id="music">
+  <p class="fig">01 · The music</p>
+  <h2 class="t">Music: a goal plays the scoring side's own tune</h2>
+  <p class="lede">The menu's credits name Dave Whittaker for the music and the sound effects. Of his seven tunes, two are short jingles for a goal, one for each side, and green's plays again at full time.</p>
+  <div class="plate">
+    <div id="sb-music"></div>
+    <p class="cap">The game's own sound driver, the code that plays its music, run on the site's 6502, a model of the C64's processor, on the bytes in the Source tab, and heard through the site's model of the SID, the C64's sound chip. Names in code type are the routines and variables the Source tab names, and numbers that start with $ are their addresses in memory, in hexadecimal. Each tune starts as the game starts it (<code>tune_play</code>) and plays one call a frame, fifty times a second, as the game's interrupt makes it (<code>music_frame</code>). A test holds the page to the driver, every write of every frame.</p>
+  </div>
+  <p>The driver is the disk's file <code>FILE0</code>, which loads into memory at <code>$0810</code>. The SID has three voices, each playing one note at a time. Each tune has seven bytes in <code>tune_table</code>: its tempo, then where each voice finds its list of patterns, the short runs of notes the tune is built from. Once a frame the driver adds the tempo to a running total (<code>music_frame_voices</code>). Each time the total goes past 255 and starts again, every voice moves on a step in its pattern, so a larger tempo plays faster. Tunes 5 and 6, the goal jingles, end on their own; the others loop.</p>
+  <p>The cassette plays the menu tune while it loads. It starts it as the SPEEDBALL picture comes up, a little over two minutes into the tape, and keeps it going for two and a half minutes, until the game itself takes over (<a href="graphics.html#loading">Graphics</a>).</p>
+</section>
+
+<section id="sound-effects">
+  <p class="fig">02 · Sound effects</p>
+  <h2 class="t">Sound: over half the driver's effects are never played</h2>
+  <p class="lede">The driver holds 26 sound effects and the launcher's hum. The game asks for twelve of the effects and never for the other fourteen.</p>
+  <div class="plate">
+    <div id="sb-sfx"></div>
+    <p class="cap">The game's own driver again, each effect started as the game starts it (<code>sound_play</code>) after the kick-off's launcher has set the volume. The ones marked unused are records in <code>effect_table</code> that the game never asks for.</p>
+  </div>
+  <p>An effect is a record of 20 bytes: its length in frames, and for voices 1 and 3 a starting pitch, an envelope (how the volume rises and falls), a waveform (the shape of the tone) and a slide (how the pitch moves). Starting one takes those voices from the music (<code>effect_start</code>). The launcher's hum is voice 2 alone (<code>hum_start</code>), held while the launcher spins and stopped when it shoots the ball out (<code>launcher_sequence</code>).</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script>
+/* sb-music */
+// createDriver for C64Sid: runs the game's own sound code on the kit's 6502 (C64Cpu, from
+// ../../lib/cpu6502.js, which sid.js passes to createDriver), its code and tables taken from the
+// listing over SB_DRIVER_RANGES: the driver (FILE0, $0810-$1B8F), the game's calls into it
+// ($8B2F-$8BB7) and its two banking routines ($94B2-$94BB). A tune starts as the game starts one,
+// tune_play ($8B2F) with the tune in A; an effect as sound_play ($8B80) with its number in A, and
+// the launcher's hum with $FE, stopped with $FF after SB_HUM frames as launcher_sequence stops it.
+// Each start comes after music_stop ($8B4C), as kickoff and the screens call it, and an effect
+// after the launcher's start and stop too, as in a match: music_stop leaves the chip's volume at 0,
+// and only the hum's start writes 15 there before the effects' own writes take it up. What the
+// start writes to the chip is played with the first frame. Once a frame the
+// game's interrupt banks the chips in ($01 = $0D) and calls music_frame ($8B5F), which plays the
+// music and the effects and counts the fade; it banks them out again on its way out. A read of a
+// SID register returns the data bus, the last value written.
+const SB_DRIVER_RANGES = [[0x000F, 0x000F], [0x0051, 0x0053], [0x0072, 0x0073], [0x00F0, 0x00F1],
+  [0x0810, 0x1B8F], [0x8B2F, 0x8BB7], [0x94B2, 0x94BB]];
+const SB_HUM = 150;
+const SB_TUNES = [
+  { name: 'The menu', tune: 0 },
+  { name: 'Before a match', tune: 1 },
+  { name: 'League table, won or drawn', tune: 2 },
+  { name: 'League table, lost', tune: 3 },
+  { name: 'Choosing a team', tune: 4 },
+  { name: 'Green scores, and full time', tune: 5 },
+  { name: 'Red scores', tune: 6 },
+];
+const SB_EFFECTS = [
+  { name: 'The ball is caught', effect: 0 }, { name: 'A throw', effect: 1 },
+  { name: 'A tile is taken', effect: 3 }, { name: 'A dome', effect: 5 },
+  { name: 'Knocked down', effect: 6 }, { name: 'A token appears', effect: 11 },
+  { name: 'A power-up appears', effect: 12 }, { name: 'A wall', effect: 15 },
+  { name: 'The countdown', effect: 18 }, { name: 'A slide', effect: 20 },
+  { name: 'Through a warp tunnel', effect: 22 }, { name: 'Full time', effect: 25 },
+  { name: 'The launcher', hum: true },
+  { name: 'Unused 2', effect: 2 }, { name: 'Unused 4', effect: 4 }, { name: 'Unused 7', effect: 7 },
+  { name: 'Unused 8', effect: 8 }, { name: 'Unused 9', effect: 9 }, { name: 'Unused 10', effect: 10 },
+  { name: 'Unused 13', effect: 13 }, { name: 'Unused 14', effect: 14 }, { name: 'Unused 16', effect: 16 },
+  { name: 'Unused 17', effect: 17 }, { name: 'Unused 19', effect: 19 }, { name: 'Unused 21', effect: 21 },
+  { name: 'Unused 23', effect: 23 }, { name: 'Unused 24', effect: 24 },
+];
+function createDriver(D, C64Cpu) {
+  const base = new Uint8Array(0x10000);
+  for (const [ad, bytes] of D.mem) base.set(bytes, ad);
+  const sid = new Uint8Array(25);
+  let m, cpu, writes = [], started = [], bus = 0, c = null, frames = 0;
+  const io = {                                                  // the chips at $D000-$DFFF
+    read(ad) { if (ad >= 0xD400 && ad < 0xD800) return bus; throw new Error('read $' + ad.toString(16)); },
+    write(ad, val) {
+      if (ad >= 0xD400 && ad < 0xD800) { const r = ad & 0x1F; if (r < 25) { sid[r] = val; writes.push(r, val); } bus = val; return; }
+      throw new Error('write $' + ad.toString(16));
+    },
+  };
+  const run = (ad, a) => cpu.call(ad, { a: a || 0, x: 0, y: 0 }, { maxSteps: 100000 });
+  return {
+    sid,
+    get writes() { return writes; },
+    init(t) {
+      c = D.tunes[t];
+      m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x30, io });
+      sid.fill(0); bus = 0; frames = 0; writes = [];
+      run(0x8B4C);                                              // music_stop
+      if (c.tune !== undefined) run(0x8B2F, c.tune);            // tune_play
+      else {
+        if (!c.hum) { run(0x8B80, 0xFE); run(0x8B80, 0xFF); }    // the kick-off's launcher first
+        run(0x8B80, c.hum ? 0xFE : c.effect);                   // sound_play
+      }
+      started = writes;                                         // played with the first frame
+    },
+    stop() { run(0x8B4C); writes = []; },
+    play() {
+      writes = started; started = [];
+      cpu.portWrite(1, 0x0D);
+      run(0x8B5F);                                              // music_frame
+      cpu.portWrite(1, 0x30);
+      if (c.hum && ++frames === D.hum) run(0x8B80, 0xFF);
+    },
+    playing() { return !!(m[0x093C] | m[0x093D] | m[0x0941]); },
+    voice(x) { return { music: m[0x093E + x] ? 'music' : 'effect' }; },
+  };
+}
+// end of sb-music
+</script>
+<script>
+/* sb-ui */
+'use strict';
+const $ = (id) => document.getElementById(id);
+function missing(el, what) { el.innerHTML = '<p class="cap">This needs ' + what + ', which did not load.</p>'; }
+
+// ---- 02 and 10 the music and the effects
+function soundWidgets(ram) {
+  const mem = SB_DRIVER_RANGES.map(([a, b]) => [a, ram.slice(a, b + 1)]);
+  const rows = [{ k: 'Plays', f: (v) => v.music }];
+  C64Sid.mount($('sb-music'), { driver: createDriver, data: { mem, tunes: SB_TUNES, hum: SB_HUM }, tunes: SB_TUNES.map((c) => c.name), rows });
+  C64Sid.mount($('sb-sfx'), { message: 'Choose an effect to start.', driver: createDriver, data: { mem, tunes: SB_EFFECTS, hum: SB_HUM }, tunes: SB_EFFECTS.map((c) => c.name), rows });
+}
+
+if (typeof C64 === 'undefined') {
+  for (const id of ['sb-music', 'sb-sfx']) missing($(id).parentNode, 'the site\'s C64 library');
+} else {
+  C64.load('listing.json').then((L) => {
+    if (typeof C64Sid === 'undefined') { missing($('sb-music'), 'the site\'s sound chip'); missing($('sb-sfx'), 'the site\'s sound chip'); }
+    else soundWidgets(L.ram);
+  });
+}
+// end of sb-ui
+</script>

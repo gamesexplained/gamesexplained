@@ -121,3 +121,9 @@ things that move gets one. How it works keeps the rules (walls and
 platforms, the sprite pairing, the object records) and links to the tab.
 The walk and the charge, shown as still images before, now play at the
 rate `$EE9E` steps them; the walk's rate was read from `$EF1E`-`$EF36`.
+
+## 30 December 2026: the Sound tab
+
+The music section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.

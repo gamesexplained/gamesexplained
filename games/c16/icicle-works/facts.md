@@ -258,7 +258,10 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 ### index.html
 
 - Room 1 in plus4emu.
-- All 1,304 game-tune register writes and 759 title-tune writes match independent plus4emu captures in value and order.
 - Show emulator reference
 - alt="The emulator frame used for the pixel comparison" hidden>This 320 × 200 picture matches all 64,000 pixels of the emulator's display window.
 - The control code at `$6D42` was checked with both keyboard and joystick inputs in plus4emu.
+
+### sound.html
+
+- All 1,304 game-tune register writes and 759 title-tune writes match independent plus4emu captures in value and order.

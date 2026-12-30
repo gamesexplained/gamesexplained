@@ -73,3 +73,9 @@ straight bat entering room one. The guide explains why a second duck
 matters. The timing paragraph names both waits that pay the full
 bonus. The description of the moving tub identifies its load. I also
 added the stationary bat to the list of leads.
+
+## 29 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

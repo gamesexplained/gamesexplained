@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the page's port of the tune player against the game's own. index.html's clowns-music block
+// Hold the page's port of the tune player against the game's own. sound.html's clowns-music block
 // (createDriver) runs beside play_tune ($F3AA) on the kit's 6502 simulator, over the bytes of the
 // committed listing. Each tick of the game ends where wait_tick ($F711) restarts the timer
 // (INC $DC0E); the SID writes of every tick must be the port's for that play(), in order, for all
@@ -9,7 +9,7 @@
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const { CPU } = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
-const g = game(__dirname), page = process.argv[2] ? path.resolve(process.argv[2]) : 'index.html';
+const g = game(__dirname), page = process.argv[2] ? path.resolve(process.argv[2]) : 'sound.html';
 const { createDriver } = g.run(page, 'clowns-music', 'createDriver');
 const L = g.listing(), image = L.ram;
 const DATA = { notes: Array.from(image.slice(0xFF17, 0xFF73)), lengths: Array.from(image.slice(0xFF73, 0xFFA0)),

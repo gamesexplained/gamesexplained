@@ -105,3 +105,9 @@ from that map, and the swimming entry stub at `$17D0`-`$182E`, which
 patches its own `JMP`, was typed as code. Swimming lies over all of the
 engine, so its `part.json` has no ranges, as a program that replaces the
 whole of memory.
+
+## 29 December 2026: the Sound tab
+
+The anthems section moved from `gameplay.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.

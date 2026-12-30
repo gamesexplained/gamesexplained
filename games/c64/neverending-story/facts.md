@@ -327,13 +327,16 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 ### index.html
 
 - The driver's code (`$9680-$9FEE`), its data (`$F000-$F768`) and its zero page run on the kit's 6502 simulator inside the page, called as the opening calls them: `MUSIC_STOP` and `MUSIC_INIT` once, then `MUSIC_PLAY` once a frame.
-- `test_music.js` makes the same calls on the simulator directly and finds every SID write the same, in the same order.
 - Drawn by the page from one frame of Part 2's first room, recorded in the emulator after LOOK: memory as the frame began and the eight writes during it that change the picture, to `$D011`, `$D016`, `$D018` and `$D021`, with the line and cycle of each.
 - Drawn by the site's renderer, all 104,448 pixels are the same as the emulator's picture of that frame.
 - The page's test is a port of `COND_RANDOM` (`$1222`); `test_chance.js` runs the game's routine for every number and every one of the 312 lines, 79,872 cases, and finds the same answer in each.
 - The port of `BLIT_ROOM_GRAPHIC` on How it works is held to the game's routine by `test_pictures.js` on all 57 records, byte for byte.
 - Printed by a port of the game's printer (`PRINT_ROOM_TEXT`, `PRINT_EVENT_TEXT` or `PRINT_SENTENCE`), which `test_text.js` holds to the game's routines on every room, event and sentence of the three parts, screen and colour byte for byte.
 - Read by a port of `PARSE_INPUT`, `RESOLVE_VERB_NOUN` and `DISPATCH_COMMAND`, which `test_parser.js` holds to the game's routines on every word of the vocabulary and thousands of lines made from them.
+
+### sound.html
+
+- `test_music.js` makes the same calls on the simulator directly and finds every SID write the same, in the same order.
 
 ### levels.html
 

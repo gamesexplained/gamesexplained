@@ -177,3 +177,9 @@ are reachable on foot; the flight from the wasteland into the hall was
 run on the kit's 48K too. The Maps tab's corridor plate draws the route
 and how far each creature gets, and test_corridor.js holds it to
 classify_step, move_selected and load_figures.
+
+## 30 December 2026: the Sound tab
+
+The sound section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.

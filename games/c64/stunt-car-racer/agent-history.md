@@ -330,3 +330,9 @@ three of the map's rules (its own line, the middle, holding its course),
 so `test_opponents.js` also runs the game's own OPPONENT_LINE in the
 kit's 6502 simulator over 61,776 places on the map and compares the
 machine with the page's: every rule appears, and the two agree.
+
+## 29 December 2026: the Sound tab
+
+The sound section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.

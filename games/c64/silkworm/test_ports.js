@@ -53,7 +53,7 @@ mem[0x7F0D] = 0xA9; mem[0x7F0F] = 0x60;             // random_number answers wan
 }
 
 { // the sound effects
-  const { createEffects } = g.run('how-it-works.html', 'sw-effects', 'createEffects');
+  const { createEffects } = g.run('sound.html', 'sw-effects', 'createEffects');
   const { createGuns } = g.run('discoveries.html', 'sw-guns', 'createGuns');
   const D = { bytes: ram.slice(0x4AE7, 0x4BFC), events: [...Array(11).keys()].map((e) => ({ effects: [e, (e + 3) % 11] })) };
   for (let t = 0; t < 11; t++) {

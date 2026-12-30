@@ -377,7 +377,7 @@ alone:
   the next begins; the creatures' kinds against the rooms' lists; the
   six screens of the 128's story against `intro_pages` run on the
   game's code.
-- `test_music.js` (How it works, Music and Sound): the page's player
+- `test_music.js` (Sound): the page's player
   against `sound_requests` on the game's code, every write to the AY,
   call by call: tune 0 for 8,509 calls, tune 1 for 10,104 and tune 2 for
   146, the same; each of the 14 effects the same, and silent after.

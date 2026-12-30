@@ -68,7 +68,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <header class="hero">
   <p class="eyebrow">1985 · Gremlin Graphics</p>
   <h1>Tycoon Tex</h1>
-  <p class="sub">The play screen running on the game's own code, then each part of it taken apart: the speed that Tex's place on the screen sets, the sound, the five bands the screen is drawn in, the pipe and its breaks, the oil pressure that only ever falls, the enemies, the levels, the controls and the score.</p>
+  <p class="sub">The play screen running on the game's own code, then each part of it taken apart: the speed that Tex's place on the screen sets, the five bands the screen is drawn in, the pipe and its breaks, the oil pressure that only ever falls, the enemies, the levels, the controls and the score.</p>
 </header>
 <main class="wrap">
 
@@ -95,25 +95,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>Running also scores. While the speed is above 0 the main loop adds a point to the score and 0 to 4 eighths of a cell to % COMPLETED every 24 passes, more at the higher speeds (<code>main_loop</code>, <code>completed_rates</code>). Tex standing at column 1 completes nothing.</p>
 </section>
 
-<section id="sound">
-  <p class="fig">02 · Sound</p>
-  <h2 class="t">Sound: three effects and no music</h2>
-  <p class="lede">SOUND is OFF on the menu as the game loads. Switched on, it plays the sixgun, a hit, and a falling tone while the pressure left at the end of a level is counted into the score.</p>
-  <div class="plate">
-    <div class="tt-scroll"><table class="tt-table tt-left" id="tt-sfx"><tr><th></th><th>Effect</th><th>What TED plays</th><th>Frames</th></tr>
-      <tr data-k="0"><td></td><td>the sixgun</td><td>voice 1's square wave at full volume, its pitch falling from about 18,500 Hz to 739 Hz</td><td>20</td></tr>
-      <tr data-k="1"><td></td><td>a hit</td><td>voice 2's noise at full volume, its pitch falling from about 7,900 Hz to 440 Hz</td><td>19</td></tr>
-      <tr data-k="2"><td></td><td>the pressure counted</td><td>voice 2's square wave at volume 3, a step lower for each eighth of pressure counted, from about 2,260 Hz to 435 Hz for a full bar</td><td>about 246</td></tr></table></div>
-    <div class="tt-bar"><label><input type="checkbox" id="tt-meant"> The sixgun with its falling high bits in voice 1's register, <code>$FF12</code></label></div>
-    <div id="tt-sfxroll"></div>
-    <p class="cap">Each effect is the game's own code from the listing: <code>shot_sound</code> or <code>hit_sound</code> once, then <code>tick_sounds</code> once a frame, as <code>irq_scroller</code> calls it; and for the count, <code>level_complete</code>'s loop from <code>$3916</code> with a full bar. Its writes to TED's sound registers play through the site's model of TED. Each of the count's passes is played 42,290 cycles apart, the average in the game, where they take 39,068 to 47,517 as the interrupts' work changes.</p>
-  </div>
-  <p>TED, the chip that also draws the screen, has two voices: two square waves, or a square and noise. The game sets their pitch values and the volume straight into TED's registers, the sixgun when Tex fires (<code>fire_bullet</code>) and the hit when a bullet scores (<code>move_bullet</code>). Every routine returns at once while SOUND is off (<code>sound_on</code>).</p>
-  <p><code>tick_shot_sound</code> lowers the sixgun's pitch value by 8 a frame, and when the low byte runs below zero it takes 1 from the high bits it keeps in <code>$DC</code>. It ORs those bits into <code>$FF10</code>, which is voice 2's, where voice 1's are in <code>$FF12</code>. So voice 1 keeps the high bits 3 that <code>shot_sound</code> gave it and the sweep stays in the top quarter of TED's range, values <code>$3F9</code> down to <code>$369</code>: it starts above what most ears hear and falls to 739 Hz. With the bits in <code>$FF12</code>, as the checkbox plays it, the value would drop to <code>$2F9</code> in the first frame and sweep from 423 Hz to 273 Hz. That version is a guess at what was meant, not the game's (<a href="discoveries.html#shot">Discoveries</a>).</p>
-</section>
-
 <section id="frame">
-  <p class="fig">03 · One frame, rebuilt from memory</p>
+  <p class="fig">02 · One frame, rebuilt from memory</p>
   <h2 class="t">The screen is drawn in five bands</h2>
   <p class="lede">Five raster interrupts a frame each set TED up for one band of the screen, so one picture needs five sets of its registers.</p>
   <div class="plate">
@@ -137,7 +120,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="pipe">
-  <p class="fig">04 · The pipeline</p>
+  <p class="fig">03 · The pipeline</p>
   <h2 class="t">A break is one more piece of pipe</h2>
   <p class="lede">The pipe comes in at the right edge one column at a time, from pieces chosen at random. A break is a piece too, and the columns that kill are decided by the character under Tex's feet.</p>
   <div class="plate">
@@ -157,7 +140,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="pressure">
-  <p class="fig">05 · Oil pressure</p>
+  <p class="fig">04 · Oil pressure</p>
   <h2 class="t">The pressure only ever falls</h2>
   <p class="lede">The inlay says the faster Tex runs, the quicker the pressure builds. The code never raises it during a level: it falls an eighth of a cell at a steady pace, faster on the harder settings, and when it runs out the game ends.</p>
   <div class="plate">
@@ -177,7 +160,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="enemies">
-  <p class="fig">06 · The enemies</p>
+  <p class="fig">05 · The enemies</p>
   <h2 class="t">Three of the four enemies change with the scene</h2>
   <p class="lede">Every enemy is a few characters drawn into the play field. The arrow, the bouncing bomb and the crash explosive are redrawn for each scene; the jet and its bomb are the same everywhere. Each of them, in every scene, is on the <a href="graphics.html">Graphics</a> tab.</p>
   <div class="tt-scroll"><table class="tt-table tt-left">
@@ -192,7 +175,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="levels">
-  <p class="fig">07 · Levels</p>
+  <p class="fig">06 · Levels</p>
   <h2 class="t">A level chooses its enemies</h2>
   <p class="lede">Each level is a stretch of pipe in its scene. What changes from one to the next is which enemies come, how soon they come back, and how often their timers count.</p>
   <div class="plate">
@@ -204,7 +187,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="controls">
-  <p class="fig">08 · Controls</p>
+  <p class="fig">07 · Controls</p>
   <h2 class="t">A joystick in either port, or five keys</h2>
   <p class="lede">K and J on the menu choose the keyboard or the joystick, and the picture between the two boxes shows which. The game reads both through TED itself, never through the KERNAL.</p>
   <div class="plate">
@@ -224,7 +207,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="score">
-  <p class="fig">09 · Score and lives</p>
+  <p class="fig">08 · Score and lives</p>
   <h2 class="t">A life for every 10,000 points</h2>
   <p class="lede">The score lives on the screen itself, six digits at <code>$0C56</code>-<code>$0C5B</code>, and the lives come from watching one of them.</p>
   <div class="plate">
@@ -245,11 +228,10 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <script src="../../lib/c16.js"></script>
 <script src="../../lib/cpu6502.js"></script>
 <script src="reference/tex.js"></script>
-<script src="../../lib/ted-sound.js"></script>
 <script>
 (function () {
   const $ = id => document.getElementById(id);
-  if (!window.C16 || !window.C64Cpu || !window.Tex || !window.TEDSound) {
+  if (!window.C16 || !window.C64Cpu || !window.Tex) {
     for (const id of ['tt-run', 'tt-frame', 'tt-break', 'tt-bar', 'tt-ltable', 'tt-sfxroll', 'tt-ctl']) {
       const el = $(id); if (!el) continue;
       const p = document.createElement('p'); p.className = 'tt-need';
@@ -271,9 +253,6 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     for (let j = 0; j < h; j++) px.set(pic.px.subarray((y + j) * pic.w + x, (y + j) * pic.w + x + w), j * w);
     return { w, h, px };
   };
-  // TED for a widget's drawing: 40 columns, no scroll, the row at the window's top; the play field's
-  // character set and colours, or the pipe's, as the scene's variables in m hold them
-  const FIELD = m => ({ 0x06: 0x1B, 0x07: 0x18, 0x12: 0xC0, 0x13: 0x3C, 0x14: 0x08, 0x15: m[0x96], 0x16: m[0x94], 0x17: m[0x95], 0x19: 0 });
   const PIPE = m => ({ 0x06: 0x1B, 0x07: 0x98, 0x12: 0xC0, 0x13: 0x10, 0x14: 0x08, 0x15: m[0x76], 0x16: m[0x9A], 0x17: m[0x9B], 0x19: 0 });
   const TOP = { 0x06: 0x1B, 0x07: 0x18, 0x12: 0xC0, 0x13: 0x3C, 0x14: 0x08, 0x15: 0x70, 0x16: 0x51, 0x17: 0x31, 0x19: 0x70 };
   // w by h cells drawn from a copy of m with put(col, row) giving [character, colour] at the top left
@@ -340,26 +319,6 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
       }
       go(0);
       requestAnimationFrame(loop);
-    })();
-
-    /* The sound effects */
-    (function () {
-      const T = $('tt-sfx'), meant = $('tt-meant');
-      const NAMES = ['shot', 'hit', 'count'];
-      const log = k => TEDSound.pack(Tex.sound(L, NAMES[k], { meant: k === 0 && meant.checked }));
-      const rows = [...T.querySelectorAll('tr[data-k]')];
-      const player = TEDSound.mount($('tt-sfxroll'), {
-        tunes: NAMES.map((n, k) => ({ name: n, log: log(k) })),
-        buttons: false, bounce: false,
-        onTime(t, k) { rows.forEach((r, i) => r.classList.toggle('now', t !== null && i === k)); },
-      });
-      for (const r of rows) {
-        const k = +r.dataset.k, b = document.createElement('button');
-        b.textContent = '▶ Play'; b.title = 'Play ' + r.cells[1].textContent;
-        b.onclick = () => player.play(k);
-        r.cells[0].appendChild(b);
-      }
-      meant.onchange = () => { player.set(0, log(0)); player.play(0); };
     })();
 
     /* One frame, rebuilt from memory */

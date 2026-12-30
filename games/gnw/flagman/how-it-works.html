@@ -71,8 +71,6 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .pp-grid td span.cur{background:var(--coral);color:#fff;font-weight:700}
 .pp-grid td span.old{background:var(--hl)}
 .pp-bar button[aria-pressed="true"]{background:var(--btn-on-bg);color:var(--btn-on-ink);border-color:var(--btn-on-line)}
-.pp-notes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
-.pp-notes button{font-size:15px;padding:10px 6px}
 #chart{width:100%;height:auto;margin-top:6px}
 #chart text{font-family:var(--fm);font-size:13px;fill:var(--ink-soft)}
 </style>
@@ -80,7 +78,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <header class="hero">
   <p class="eyebrow">1980 · Nintendo</p>
   <h1>Flagman: How it works</h1>
-  <p class="sub">How a chip with 65 memory cells of four bits each remembers a row of sixty flags, why Game B gets faster and Game A never does, and the note each flag plays.</p>
+  <p class="sub">How a chip with 65 memory cells of four bits each remembers a row of sixty flags, and why Game B gets faster and Game A never does.</p>
 </header>
 <main class="wrap">
 
@@ -129,19 +127,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>A press counts once. The program marks it as held, and takes no other press until the button has gone up. Two buttons pressed together make a number that is no flag at all, so they always count as a mistake.</p>
 </section>
 
-<section id="notes">
-  <p class="fig">05 · Sound: a note for each flag</p>
-  <h2 class="t">Sound: four flags, four notes</h2>
-  <div class="plate">
-    <div id="note-screen"></div>
-    <div class="pp-notes"><button type="button" data-note="1">Flag 1</button><button type="button" data-note="2">Flag 2</button><button type="button" data-note="3">Flag 3</button><button type="button" data-note="4">Flag 4</button></div>
-    <p class="cap" id="note-cap">Press a flag to hear its note, played by this site's port of the tone routines.</p>
-  </div>
-  <p>The unit has a tiny buzzer and no music. Each flag has a note of its own: about 2,640 cycles a second for flag 1, 2,270 for flag 2, 1,940 for flag 3 and 1,740 for flag 4, each about a tenth of a second long. Each note is a loop that switches the buzzer on and off; the four loops differ by a few instructions, and that sets the pitch.</p>
-</section>
-
 <section id="miss">
-  <p class="fig">06 · A miss and the end</p>
+  <p class="fig">05 · A miss and the end</p>
   <h2 class="t">A miss waits for the clock</h2>
   <div class="plate"><img class="photo" src="reference/miss.png" width="966" height="624" alt="Flagman's screen after a miss: all four flags up, the digits reading 2:04">
     <p class="cap">A miss: all four flags go up. The digit before the colon now shows 2, the misses left.</p></div>
@@ -152,7 +139,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="clock">
-  <p class="fig">07 · The clock</p>
+  <p class="fig">06 · The clock</p>
   <h2 class="t">A clock with a waving flagman</h2>
   <div class="plate"><div id="clock-screen"></div>
     <p class="cap">The clock as <code>clock_second</code> draws it: each second the flagman puts up the next flag, in the order 1, 2, 4, 3.</p></div>
@@ -1249,24 +1236,7 @@ const HZ = 16384;
 })();
 // ---- 05: the notes, played by the port's tone routines
 (function () {
-  const scr = flagmanScreen(document.getElementById('note-screen'), { label: 'The flagman raising the flag whose note plays' });
-  scr.show(flagmanPose([]));
   let ctx = null;
-  function play(f) {
-    const edges = []; const P = FlagmanPort({ buzz: (level, T) => edges.push([level, T]) });
-    const t0 = P.T; P.sub['tone_flag_' + f]();
-    scr.show(flagmanPose([f])); setTimeout(() => scr.show(flagmanPose([])), 500);
-    if (!edges.length) return;
-    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-    const rate = ctx.sampleRate, end = P.T, n = Math.ceil((end - t0) / HZ * rate) + 1;
-    const buf = ctx.createBuffer(1, n, rate), d = buf.getChannelData(0);
-    let level = 0, k = 0;
-    for (let i = 0; i < n; i++) { const T = t0 + i / rate * HZ; while (k < edges.length && edges[k][1] <= T) level = edges[k++][0]; d[i] = level ? 0.15 : -0.15; }
-    const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.start();
-    const period = (edges[edges.length - 1][1] - edges[0][1]) / ((edges.length - 1) / 2) / HZ;
-    document.getElementById('note-cap').textContent = 'Flag ' + f + ': ' + Math.round(1 / period) + ' cycles a second for ' + ((end - t0) / HZ).toFixed(2) + ' s, ' + edges.length + ' switches of the buzzer pin.';
-  }
-  for (const b of document.querySelectorAll('[data-note]')) b.onclick = () => play(+b.dataset.note);
   document.getElementById('alarm').onclick = () => {
     const edges = []; const P = FlagmanPort({ buzz: (level, T) => edges.push([level, T]) });
     const t0 = P.T; P.sub.miss_tone_once(); if (!edges.length) return;
@@ -1276,7 +1246,7 @@ const HZ = 16384;
     const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.start();
   };
 })();
-// ---- 07: the clock, run by the port: Time pressed after power on, then the clock as it draws itself
+// ---- 06: the clock, run by the port: Time pressed after power on, then the clock as it draws itself
 (function () {
   const scr = flagmanScreen(document.getElementById('clock-screen'), { label: "The clock, the flagman waving a flag a second" });
   let P = null;

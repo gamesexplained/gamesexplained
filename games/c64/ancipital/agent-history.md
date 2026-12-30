@@ -70,3 +70,9 @@ agent's benefit. This is the only file that narrates; `facts.md` and
   in a timer 40 to 45 ms into the click did it 6 times in 9. The site now
   switches a section on the screen only once it has left, and the check
   holds that.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

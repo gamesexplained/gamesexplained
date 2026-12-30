@@ -49,7 +49,7 @@ copy, which records `steward` and moves `copy` on from `agent-draft`.
   ported. A widget that draws it would show what the 128's replaced.
 - **SLOPPY's starts.** Rooms 40, 66 and 113 lie beside guardian rooms 39,
   58 and 112. Which guardians each start skips is untried.
-- **The first channel's octave** (How it works 02): a switch on the
+- **The first channel's octave** (Sound 01): a switch on the
   music player that plays channel A as its patterns write it, then an
   octave lower as the game plays it.
 

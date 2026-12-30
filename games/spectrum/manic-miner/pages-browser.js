@@ -1,7 +1,7 @@
 'use strict';
 // The tabs other than Play, as the built site serves them: each opens with no error, and each of its
-// widgets draws what the port gives it. How it works: the title tune plays and lights the piano,
-// an effect plays, the pass steps, the jump and the guardian step, a special cavern runs. Caverns:
+// widgets draws what the port gives it. How it works: the pass steps, the jump and the guardian step,
+// a special cavern runs. Sound: the title tune plays and lights the piano, an effect plays. Caverns:
 // a cavern runs and the table has all twenty. Graphics: the cards are drawn. Discoveries: the
 // leftovers, the source, the cheat typed on the keys and its jump, and both drops.
 //   node games/spectrum/manic-miner/pages-browser.js [<site>] [--chromium <path>]
@@ -23,16 +23,6 @@ const ok = (w) => console.log('ok   ' + w);
 
   await page.goto(url('how-it-works.html'));
   if (!await waitText('#ps-stat', /Step 1 of 6/)) fail('how it works: the pass did not load');
-  await page.click('#mu-title');
-  if (await waitText('#mu-stat', /^[1-9][\d.]* s of 20\.2 s/)) ok('how it works: the title tune plays'); else fail('how it works: the title tune: ' + await text('#mu-stat'));
-  // a note of two pitches lights a red key and a cyan one; a note of one pitch lights one cyan key
-  const red = await page.waitForFunction(() => { const c = document.getElementById('mu-cv'), d = c.getContext('2d').getImageData(16, 16 + 15 * 8, 256, 8).data;
-    for (let i = 0; i < d.length; i += 4) if (d[i] > 150 && d[i + 1] < 60 && d[i + 2] < 60) return true; return false; }, null, { timeout: 8000 }).then(() => true, () => false);
-  if (red) ok('how it works: a piano key is lit red'); else fail('how it works: no piano key lit');
-  await page.click('#mu-stop');
-  await page.click('[data-fx=bonus]');
-  if (await waitText('#fx-stat', /of 2\.4 s/)) ok('how it works: the air bonus plays'); else fail('how it works: the air bonus: ' + await text('#fx-stat'));
-  await page.click('#fx-stop');
   for (let i = 0; i < 5; i++) await page.click('#ps-next');
   if (/copied to the screen/.test(await text('#ps-read'))) ok('how it works: the pass steps to the copy'); else fail('how it works: the pass: ' + await text('#ps-read'));
   await page.waitForFunction(() => +document.getElementById('jp-step').max > 0, null, { timeout: 20000 }).catch(() => {});
@@ -43,6 +33,18 @@ const ok = (w) => console.log('ok   ' + w);
   await page.$eval('#gd-step', e => { e.value = e.max; e.dispatchEvent(new Event('input')); });
   if (/dies/.test(await text('#gd-read'))) ok('how it works: the guardian kills at the last pass'); else fail('how it works: the guardian: ' + await text('#gd-read'));
   if (await lit('sp-cv') > 0.1) ok('how it works: a special cavern runs'); else fail('how it works: the special cavern is blank');
+
+  await page.goto(url('sound.html'));
+  await page.click('#mu-title');
+  if (await waitText('#mu-stat', /^[1-9][\d.]* s of 20\.2 s/)) ok('sound: the title tune plays'); else fail('sound: the title tune: ' + await text('#mu-stat'));
+  // a note of two pitches lights a red key and a cyan one; a note of one pitch lights one cyan key
+  const red = await page.waitForFunction(() => { const c = document.getElementById('mu-cv'), d = c.getContext('2d').getImageData(16, 16 + 15 * 8, 256, 8).data;
+    for (let i = 0; i < d.length; i += 4) if (d[i] > 150 && d[i + 1] < 60 && d[i + 2] < 60) return true; return false; }, null, { timeout: 8000 }).then(() => true, () => false);
+  if (red) ok('sound: a piano key is lit red'); else fail('sound: no piano key lit');
+  await page.click('#mu-stop');
+  await page.click('[data-fx=bonus]');
+  if (await waitText('#fx-stat', /of 2\.4 s/)) ok('sound: the air bonus plays'); else fail('sound: the air bonus: ' + await text('#fx-stat'));
+  await page.click('#fx-stop');
 
   await page.goto(url('levels.html'));
   if (await waitText('#cv-read', /Central Cavern: 5 items/)) ok('caverns: Central Cavern runs'); else fail('caverns: ' + await text('#cv-read'));

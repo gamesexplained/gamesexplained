@@ -37,3 +37,9 @@ A second run (`gemini-4-neon`, the id Aaron gave; PR 1425) analysed the same sna
 Both listings hold the same 29,957 bytes from $6000 and agree everywhere on what is code and what is data. The first also covers the loading picture and splits the game into 537 blocks against 251. They differed only in what the comments said. Claude Opus 5.6 settled each difference by reading the code again or running it on the kit's Z80. The first run was right about the Z and Caps Shift keys, the acceleration, the 149 rooms, the three spare lives, the mushroom, the chicken's redraw, the spanner's score and the menu order. The second was right about the Serf's sword (the first called it an arrow), the leaf sent to Room 107, the five unused fragments, the two unused room outlines and the monsters that burst as the hero appears. The merged listing keeps the first run's blocks with the second's names and opening lines.
 
 Checking the key tables turned up something neither had: the pieces, the Green Key and the Red Key all use the same three bits of the clock, so one sighting places the rest. Drawing the diagonal sword beside its missing row showed that the row belongs to the hilt, where both the first run and the first draft of the merge had called it the tip. The two health meter drawings had also been named the wrong way round.
+
+## 30 December 2026: the Sound tab
+
+The sound section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.

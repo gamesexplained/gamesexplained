@@ -367,11 +367,14 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### how-it-works.html
 
-- `test_music.js` holds each button to the game's code over the listing's whole memory, every write to the sound chip in order, for 60 seconds of each.
 - One frame of side 1's demo, drawn by the page from the memory and the video chip's registers that VICE held for it, with the changes the game made during it.
 - It matches VICE's own picture of the same frame in all 104,448 pixels.
 - `test_rules.js` holds it to the game's routine, run on the page's 6502 over the listing, for every level, pose and distance at one count and every level and count at a spread of poses and distances, 43,456 cases.
 - Screenshots from VICE, side 2, after a win at level 7.
+
+### sound.html
+
+- `test_music.js` holds each button to the game's code over the listing's whole memory, every write to the sound chip in order, for 60 seconds of each.
 
 ### levels.html
 

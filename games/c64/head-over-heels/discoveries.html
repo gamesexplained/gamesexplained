@@ -98,7 +98,7 @@ button.hoh-b{font-size:13px;padding:4px 10px}
   <p class="fig">02 · A trap that never arms</p>
   <h2 class="t">The memory wipe that nothing can reach</h2>
   <p>Nine bytes in the middle of the jump code are never run (<a href="source.html#7F90"><code>cbm80_header_leftover</code></a>). They are a cartridge header: two copies of the address <code>$B596</code>, then the letters CBM80 with their top bits set. When the C64 is reset, or RESTORE is pressed, the KERNAL looks for exactly those letters at <code>$8004</code>, and if it finds them it jumps through the addresses in front of them. Laid at <code>$8000</code>, this header would send a reset to <code>$B596</code>, where a routine zeroes memory from <code>$0300</code> to <code>$B2FF</code> and then resets the machine for real (<a href="source.html#B596"><code>memory_wipe_reset</code></a>). That is a guard against a common trick of the day: resetting a running game to look at it, or copy it, while it is still in memory.</p>
-  <p>Nothing in the program copies the header to <code>$8000</code>, and nothing else jumps to the wipe, so the guard is never set. The header and the wipe are complete; only the code that would put the header in place is missing.</p>
+  <p>The program never copies the header to <code>$8000</code>, and never jumps to the wipe from anywhere else, so the guard is never set. The header and the wipe are complete; only the code that would put the header in place is missing.</p>
 </section>
 
 <section id="jump-sound">
@@ -135,8 +135,8 @@ button.hoh-b{font-size:13px;padding:4px 10px}
   <p class="fig">08 · Leftovers</p>
   <h2 class="t">Code from an earlier build</h2>
   <ul>
-    <li>The 62 bytes at <a href="source.html#B616"><code>set_facing_dir_stale</code></a> are an exact copy of the code at <code>$B5C4</code>, <code>$52</code> bytes further on, with the table after it copied too. Nothing calls the copy. It looks like the tail of an earlier assembly that a shorter new one did not overwrite.</li>
-    <li>A sound helper that checks whether any voice is still playing (<a href="source.html#1578"><code>any_voice_sounding</code></a>) sits right after the driver, and nothing calls it.</li>
+    <li>The 62 bytes at <a href="source.html#B616"><code>set_facing_dir_stale</code></a> are an exact copy of the code at <code>$B5C4</code>, <code>$52</code> bytes further on, with the table after it copied too. The game never calls the copy. It looks like the tail of an earlier assembly that a shorter new one did not overwrite.</li>
+    <li>A sound helper that checks whether any voice is still playing (<a href="source.html#1578"><code>any_voice_sounding</code></a>) sits right after the driver, and the game never calls it.</li>
     <li>Three areas, 224 bytes after the room-object buffer (<a href="source.html#1F40"><code>objects_spare_area</code></a>), 112 bytes before the music data (<a href="source.html#B668"><code>stale_bytes_b668</code></a>), and 132 bytes beside the bitmap's colour matrix (<a href="source.html#C410"><code>spare_bytes_c410</code></a>), are never read or written: no instruction, pointer, or tune names them.</li>
   </ul>
 </section>

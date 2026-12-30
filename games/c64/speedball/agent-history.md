@@ -129,3 +129,9 @@ tiles is the January Amiga box reused, so the C64 claim is only Gordon
 Houghton's sentence. Cheat listings printed in Commodore User (June 1989)
 and Zzap!64 (issue 55) patch the cassette version at addresses that do
 not fall on instructions in this disk copy, so they stay off the page.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

@@ -78,6 +78,9 @@ sup.fn + sup.fn::before{content:","}
 .hoh-map{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 .hoh-key{display:inline-block;min-width:1.6em;text-align:center;font:500 12px/1.6 var(--fm);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin:0 2px 0 0;background:var(--surface)}
 button.hoh-b{font-size:13px;padding:4px 10px}
+.hoh-anim{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
+.hoh-anim figure{margin:0;font-size:12px;color:var(--ink-mute);line-height:1.35}
+.hoh-anim canvas{image-rendering:pixelated;display:block;border-radius:4px}
 </style>
 <!-- tabs -->
 <header class="hero">
@@ -99,6 +102,8 @@ button.hoh-b{font-size:13px;padding:4px 10px}
   <p class="fig">02 · Head and Heels</p>
   <h2 class="t">Three frames each way</h2>
   <p>Each character has three walking frames seen from the front and three from the back. Head's eyebrows move on their own: every so often the game XORs a few bytes of one of his frames with one of two small patches, raising or lowering them (<a href="source.html#78C5"><code>eyebrow_xor_patches</code></a>). When a character vanishes or appears, three frames of a cloud take its place (<a href="source.html#34F0"><code>sprite_vape1</code></a>).</p>
+  <div class="plate"><div class="hoh-anim" id="hohAnim"></div>
+    <p class="cap">At the game's speed: the main loop runs at most 12.5 times a second (<a href="source.html#5C1F"><code>wait_frame</code></a> waits four frames), and each pass a walking character takes the next sprite of its loop (<a href="source.html#76C8"><code>heels_loop</code></a> to <a href="source.html#76DA"><code>head_back_loop</code></a>) and an animated object the next of its sequence (<a href="source.html#6F6F"><code>anim_sequences</code></a>). A code with bit 7 set is the same picture flipped. Grey marks the mask, the pixels the picture leaves see-through.</p></div>
   <div class="plate hoh-sheet" id="hohChars"></div>
 </section>
 
@@ -169,6 +174,31 @@ button.hoh-b{font-size:13px;padding:4px 10px}
     const s24 = [], s28 = [];
     for (let i = 0; i < 53; i++) { const a = 0x2E30 + 144 * i; s24.push({ a, w: 3, h: 24, code: 0x18 + i, tag: hex(0x18 + i, 2) + ' ' + short(L, a) }); }
     for (let i = 0; i < 13; i++) { const a = 0x4C00 + 0xE0 * i; s28.push({ a, w: 4, h: 28, code: 0x54 + i, tag: hex(0x54 + i, 2) + ' ' + short(L, a) }); }
+    // Animations: a loop of sprite codes (bit 7 = flipped), one a main-loop pass (at most 12.5 a second).
+    const list = (a) => { const out = []; while (L.ram[a]) out.push(L.ram[a++]); return out; };
+    const ANIMS = [['Heels walking', 0x76C9], ['Heels walking away', 0x76CF], ['Head walking', 0x76D5], ['Head walking away', 0x76DB],
+      ['Vanishing', 0x76E1], ['Appearing', 0x76EF], ['Teleport', 0x6F82], ['Fish', 0x6F7D], ['Spring', 0x6F85], ['Monocat', 0x6F8B],
+      ['Monocat, from behind', 0x6F90], ['Bee', 0x6FA0], ['Beacon', 0x6FA5], ['Helicopter platform', 0x6FB8]].map(([n, a]) => [n, a, list(a)]);
+    const spr = c => { c &= 0x7F; return c >= 0x54 ? { a: 0x4C00 + 0xE0 * (c - 0x54), w: 4, h: 28 } : { a: 0x2E30 + 144 * (c - 0x18), w: 3, h: 24 }; };
+    const AS = 3, anims = ANIMS.map(([name, at, codes]) => {
+      const big = codes.some(c => (c & 0x7F) >= 0x54), w = big ? 32 : 24, h = big ? 28 : 24;
+      const fig = document.createElement('figure'), cv = document.createElement('canvas'), cap = document.createElement('figcaption');
+      const ctx = C64.canvas(cv, w * AS, h * AS); cv.style.width = (w * AS) + 'px';
+      cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', name + ', sprite codes ' + codes.map(c => hex(c, 2)).join(' '));
+      cap.innerHTML = '<b>' + name + '</b><br>' + hex(at, 4) + ', ' + codes.length + ' steps<br><span></span>';
+      fig.append(cv, cap); $('hohAnim').append(fig);
+      return { codes, ctx, fr: cap.querySelector('span'), i: 0 };
+    });
+    function drawFlip(ctx, c) {
+      const { a, w, h } = spr(c), flip = c & 0x80;
+      for (let r = 0; r < h; r++) for (let x = 0; x < w * 8; x++) {
+        const sx = flip ? w * 8 - 1 - x : x, b = sx >> 3, bit = 0x80 >> (sx & 7);
+        const im = L.ram[a + r * w + b], mk = L.ram[a + w * h + r * w + b];
+        ctx.fillStyle = (mk & bit) ? CLEAR : (im & bit) ? INK : PAPER; ctx.fillRect(x * AS, r * AS, AS, AS);
+      }
+    }
+    function stepAnims() { for (const a of anims) { const c = a.codes[a.i]; drawFlip(a.ctx, c); a.fr.textContent = hex(c, 2) + (c & 0x80 ? ' (flipped)' : ''); a.i = (a.i + 1) % a.codes.length; } }
+    stepAnims(); setInterval(stepAnims, 80);
     sheet($('hohChars'), L, s24.slice(0, 15), 6);
     const big = [[0x2A10, 'door left'], [0x2B60, 'door right']].map(([a, t]) => ({ a, w: 3, h: 56, tag: t }))
       .concat([[0x2CB0, 0x10], [0x2D70, 0x11]].map(([a, c]) => ({ a, w: 3, h: 32, code: c, tag: hex(c, 2) + ' ' + short(L, a) })));

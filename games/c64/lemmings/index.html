@@ -47,33 +47,8 @@
   <p>On line 217 the interrupt switches to the screen at <code data-part="">$4000</code> with a third character set, at <code>$7000</code>, for the panel, and puts four sprites over it, one of them the highlight on the chosen skill (<code>band_panel</code> and <code>panel_setup</code>). At line 251 the frame's first interrupt sets everything back for the top of the next frame and does the frame's other work: the screen swap, the music, the cursor and the keyboard.</p>
 </section>
 
-<section data-part="">
-  <p class="fig">03 · Music</p>
-  <h2 class="t">Music: eleven tunes on three players</h2>
-  <p class="lede">The intro, every level and the end sequence have tunes of their own. The credits name Jeroen Tel, and the play engine's driver carries his name. The end tune, with its sampled applause, has its player in the end sequence's section below.</p>
-  <div class="plate">
-    <div id="lm-music"></div>
-    <p class="cap"><b>The game's own players</b>, run through the site's model of the SID with the 6581's filter. The level tunes play on the play engine's driver (<a href="source-game.html#sound_init" title="$3000"><code>sound_init</code></a>), started as play starts them; the intro's on the intro's own driver (<a href="source-intro.html#intro_sound_init" title="$4000"><code>intro_sound_init</code></a>).</p>
-  </div>
-  <p data-part="game">Nine tunes play in the levels, one to a file of its own, SA to SI, loaded with the level to <code>$3652</code> (<code>load_level</code>). The play engine's driver reads it through a table of 64 sequences, the tunes' parts and the sound effects together (<code>seq_ptr_lo</code>). The music starts with the first lemming out of the trap door, which starts sequences 1 and 2 on the first two voices (<code>release_lemmings</code>). With sound effects chosen at the title (key 4), the same driver plays effects instead (<code>play_sound</code>).</p>
-  <p data-part="game">The driver's text <code>(C) 1993 JEROEN TEL / MANIACS OF NOISE</code> sits at <code>$3009</code>, between its three entry points and its variables. The intro's driver is a smaller relative, without the text, and the ending's a third, with a channel for a sampled sound: an NMI from CIA 2's timer writes four bits at a time into the SID's volume (<code>sample_nmi</code>, ending <a href="source-ending.html#0938"><code>$0938</code></a>).</p>
-</section>
-
 <section data-part="game">
-  <p class="fig">04 · Sound effects</p>
-  <h2 class="t">Sound: six effects, one note each</h2>
-  <p class="lede">With sound effects chosen at the title (key 4) instead of music, the same driver plays the effects. Each is one note of one instrument.</p>
-  <div class="plate">
-    <div id="lm-sfx"></div>
-    <div class="lm-table-wrap"><table class="lm-table" id="sfx-table"></table></div>
-    <p class="cap"><b>The play engine's driver</b>, starting each effect as <code>play_sound</code> does, with the tune file of level 1 loaded; every tune file carries the same six.</p>
-  </div>
-  <p>An effect is a sequence like any part of a tune, kept in the level's tune file beside the music: sequences <code>$1A</code> to <code>$1F</code> of the table at <code>$3652</code>. Each is four to seven bytes: an instrument, a length, a note and the end. The instruments, 11 to 15 of the file's set, do the work with their own waveform, pulse and arpeggio settings, so a single note is enough for an explosion. <code>play_sound</code> starts the effect on voice 1 or voice 3 by turns, rewriting its own <code>LDX</code> operand each time, so an effect does not cut off the one before; in music mode it plays nothing. The trap door's creak is the exception: the level start plays it on voice 3 in either mode (<code>$2AB2</code>), and in music mode the tune then starts on voices 1 and 2.</p>
-  <p>None of these sounds is sampled. The digitised voices the developer's diary mentions, "Let's go" and "Oh no", are not in the game part: its driver writes the three voices only, and its NMI vector in play points at a bare <code>RTI</code>.</p>
-</section>
-
-<section data-part="game">
-  <p class="fig">05 · The lemmings</p>
+  <p class="fig">03 · The lemmings</p>
   <h2 class="t">Twenty-one actions, eight skills</h2>
   <p class="lede">Each lemming is a handful of bytes: an action, a direction, a position and an animation frame.</p>
   <p>A level has up to 50 lemmings, each with an action number in the low five bits of <code>lemming_action</code> (resident <a href="source-resident.html#0424"><code>$0424</code></a>) and its direction in bit 7. Its X, a 9-bit value, is the level's pixel plus 8, and its Y is the line it stands on. Every pass, <code>move_lemming</code> calls the handler for its action from a table of 21 (<code>action_handler_lo</code>). The <a href="graphics.html">Graphics</a> tab plays every action's animation.</p>
@@ -83,7 +58,7 @@
 </section>
 
 <section data-part="game">
-  <p class="fig">06 · Levels and files</p>
+  <p class="fig">04 · Levels and files</p>
   <h2 class="t">A level is one file that unpacks itself</h2>
   <p class="lede">Every level file brings a 160-byte header, its terrain packed, the routine that unpacks the terrain, and its objects.</p>
   <div class="plate"><div class="lm-table-wrap"><table class="lm-table" id="hdr-table"></table></div><p class="cap"><b>Level 1's header, read by this page from the listing</b> (<code>level_header</code>), where the game part's snapshot has it at the briefing.</p></div>
@@ -92,7 +67,7 @@
 </section>
 
 <section data-part="menu">
-  <p class="fig">07 · The code sheet</p>
+  <p class="fig">05 · The code sheet</p>
   <h2 class="t">320 numbers from one addition</h2>
   <p class="lede">Before the title, the game asks for a number from a page of the manual, picked by the lemming picture on that page. The manual's sixteen tables follow a rule.</p>
   <div class="plate">
@@ -108,7 +83,7 @@
 </section>
 
 <section data-part="intro">
-  <p class="fig">08 · The intro</p>
+  <p class="fig">06 · The intro</p>
   <h2 class="t">Lemmings in pairs of sprites</h2>
   <p class="lede">Five pictures, each unpacked from the files IA and IB, with lemmings that walk, float down under umbrellas and climb.</p>
   <div class="lm-split">
@@ -120,7 +95,7 @@
 </section>
 
 <section data-part="ending">
-  <p class="fig">09 · The end</p>
+  <p class="fig">07 · The end</p>
   <h2 class="t">The end sequence: a photograph and an applause</h2>
   <p class="lede">After level 25 of Mayhem the loader fetches one more file, IC, and runs it at <code>$C400</code>.</p>
   <div class="plate"><img src="reference/ending.png" alt="A multicolour bitmap of five people in a row with a green-haired lemming held up among them"><p class="cap">The end picture: five people with a lemming among them, a still multicolour bitmap (<code>end_bitmap</code>).</p></div>
@@ -140,37 +115,6 @@
 <script src="../../lib/cpu6502.js"></script>
 <script src="reference/lem-frame.js"></script>
 <script src="reference/lem-tunes.js"></script>
-<script>
-/* lm-music */
-// createDriver for C64Sid: runs the game's own players on the kit's 6502 (C64Cpu, which sid.js
-// passes in). D.blocks holds each player's code and the level tunes' files; a tune names its blocks,
-// the calls that start it ([entry, A, X], in the order the game makes them) and the routine called
-// once a frame. The SID's registers are kept as the player writes them; other chips' writes (the
-// ending's CIA 2 timer for its sample channel) go nowhere, and reads of them return 0.
-function createDriver(D, C64Cpu) {
-  'use strict';
-  const m = new Uint8Array(0x10000), sid = new Uint8Array(25);
-  let writes = [], pending = [], T = null, on = false;
-  const cpu = new C64Cpu.CPU(m, { port: 0x35, io: {
-    read(a) { return 0; },
-    write(a, v) { if (a >= 0xD400 && a <= 0xD418) { sid[a - 0xD400] = v; writes.push(a - 0xD400, v); } },
-  } });
-  return {
-    sid,
-    get writes() { return writes; },
-    init(t) {
-      T = D.tunes[t]; m.fill(0); sid.fill(0); writes = [];
-      for (const b of T.blocks) for (const [base, hex] of D.blocks[b]) for (let i = 0; i < hex.length / 2; i++) m[base + i] = parseInt(hex.substr(2 * i, 2), 16);
-      for (const [e, a, x] of T.calls) cpu.call(e, { a, x, y: 0, d: 0 }, { maxSteps: 1e6 });
-      pending = writes; writes = []; on = true;
-    },
-    stop() { on = false; writes = []; pending = []; },
-    play() { writes = pending; pending = []; if (on) cpu.call(T.play, { d: 0 }, { maxSteps: 1e6 }); },
-    playing() { return on; },
-  };
-}
-// end of lm-music
-</script>
 <script>
 /* lm-end-music */
 // createDriver for the end tune, called once every D.period cycles (sid.js's period), not once a
@@ -290,21 +234,10 @@ function pageNumbers(first) {
     draw();
   })();
 
-  // ---- the music
+  // ---- the end tune
   (function () {
-    const el = $('lm-music'), D = window.LEM_TUNES;
-    if (typeof C64Sid === 'undefined' || typeof C64Cpu === 'undefined' || !D) { el.innerHTML = '<p class="lm-note">The player runs the game\'s own code through the site\'s shared scripts, ../../lib/sid.js and ../../lib/cpu6502.js, which the built site serves.</p>'; return; }
-    C64Sid.mount(el, {
-      driver: createDriver, data: D, filter: '6581',
-      tunes: D.tunes.map(T => T.levels ? `${T.name} (${T.levels} levels)` : T.name),
-    });
-    C64Sid.mount($('lm-sfx'), {
-      message: 'Choose an effect to start.',
-      driver: createDriver, data: { blocks: D.blocks, tunes: D.sfx }, filter: '6581',
-      tunes: D.sfx.map(T => T.name),
-    });
-    $('sfx-table').innerHTML = '<thead><tr><th>Sequence</th><th class="lm-l">Effect</th><th class="lm-l">When</th></tr></thead><tbody>' +
-      D.sfx.map(T => `<tr><td><code>$${T.seq.toString(16).toUpperCase()}</code></td><td class="lm-l">${T.name}</td><td class="lm-l">${T.what}</td></tr>`).join('') + '</tbody>';
+    const D = window.LEM_TUNES;
+    if (typeof C64Sid === 'undefined' || typeof C64Cpu === 'undefined' || !D) return;
     C64Sid.mount($('lm-end-music'), {
       driver: createEndDriver, data: D.end, filter: '6581', period: D.end.period, digi: 2,
       tunes: [D.end.name],

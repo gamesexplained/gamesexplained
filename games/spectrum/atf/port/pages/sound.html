@@ -1,0 +1,132 @@
+<!-- template-head -->
+.at-pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.at-pics figure{margin:0}
+.at-pics img{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:3px}
+.at-pics figcaption{font-size:13px;color:var(--ink-mute);margin-top:6px}
+.at-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}
+.at-count{font-family:var(--fm);font-size:13px;color:var(--ink-mute)}
+.at-fx{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.at-fx div{border:1px solid var(--line-soft);border-radius:4px;padding:10px 12px}
+.at-fx b{display:block;font-size:15px;margin-bottom:4px}
+.at-fx p{font-size:13px;color:var(--ink-soft);margin:0 0 8px}
+.at-code{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:17px}
+.at-code input{width:6em}
+.at-code output{font-family:var(--fm);font-size:28px;min-width:3.5em}
+.at-map{display:block;width:100%;max-width:768px;height:auto;image-rendering:pixelated;border-radius:4px;background:#0000d7;cursor:crosshair}
+.at-scroll{overflow-x:auto}
+.at-scroll .at-map{min-width:560px}
+.at-land{display:block;width:100%;max-width:480px;height:auto;image-rendering:pixelated;border-radius:4px}
+.at-key{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 0;padding:0;list-style:none;font-size:14px;color:var(--ink-soft)}
+.at-key li{display:flex;align-items:center;gap:6px}
+.at-key canvas{width:18px;height:18px}
+.at-work{font-family:var(--fm);font-size:14px;line-height:1.6;margin:12px 0 0;white-space:pre-wrap;color:var(--ink-soft)}
+.at-thr{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft);margin:0 0 8px}
+table.at-t{border-collapse:collapse;font-size:15px;margin:10px 0 0}
+table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px 14px 6px 0;text-align:left;vertical-align:top}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">ATF has one tune, for its title screen, and a set of effects for the flying. A Spectrum 128 plays them on its sound chip and a 48K on the beeper.</p>
+</header>
+<main class="wrap">
+
+<section id="music">
+  <p class="fig">01 · Music</p>
+  <h2 class="t">Music: the title tune plays only the first time the title appears</h2>
+  <p class="lede">The game has one tune. On a 128K it plays on the sound chip in three parts, and on a 48K the beeper plays the melody alone.</p>
+  <div class="plate">
+    <div class="at-row"><button type="button" id="tuneChip">▶ 128K sound chip</button><button type="button" id="tuneBeep">▶ 48K beeper</button><span class="at-count" id="tuneStat" aria-live="polite"></span></div>
+    <p class="cap">Each button plays the tune once through, from the game's own notes, with the game's routines (<code>$E26B</code> and <code>$ED2F</code>) and the site's model of the two sound sources. In the game the tune repeats until a key is pressed.</p>
+  </div>
+  <p>On the sound chip the routine at <code>$E26B</code> runs once a frame. Each of the three channels steps through its own list of notes: the melody, a bass line, and drums made from the chip's noise. An order list at <code>$E4BE</code> says which notes each channel plays next. A note's byte holds its pitch in five bits and its length in three, from 8 to 64 frames.</p>
+  <p>The beeper version (<code>play_beeper_tune</code>) reads the melody's notes from the same bytes and plays each one as a square wave, with the interrupts off. After every note it checks the keyboard, so a key press stops the tune at the end of a note.</p>
+  <p>The tune plays while the title menu waits (<code>title_wait</code>). The game sets a byte at <code>$FF05</code> after the first time, so after a game the title menu is silent.</p>
+  <p>On a 128K a key stops the tune (<code>play_ay_tune</code>), and the routine that silences the chip (<code>stop_ay_tune</code>) also tries to clear the tune's flags at <code>$E4BD</code>. At that moment a register still holds the keyboard's rows, so the byte goes into the ROM, where a write changes nothing. The mistake does no harm, because the tune never plays again: from the first sortie on, the view's buffer and the war's working bytes take over the memory that holds the tune and its player.</p>
+</section>
+
+<section id="sound">
+  <p class="fig">02 · Sound</p>
+  <h2 class="t">Sound: the cannon and a hit play their own code as noise</h2>
+  <p class="lede">The game asks for an effect by setting a bit in one byte, <code>$FF58</code>. The interrupt plays the highest one asked for, 50 times a second, on the beeper or on the sound chip.</p>
+  <div class="plate">
+    <div class="at-fx" id="fx"></div>
+    <p class="cap">Each effect played by the game's routines a frame at a time, from the interrupt (<code>beeper_effects</code> for the beeper, <code>sound_effects</code> for the sound chip). The engine is heard only on the sound chip.</p>
+  </div>
+  <p>The beeper makes its sounds by switching the speaker on and off in timed loops, inside the interrupt. While a loop runs, the game stops. The missile's sound takes about two frames, so every launch holds up the flight loop for that long.</p>
+  <p>Three of the beeper's noises come from bytes that were never meant as sound. The cannon (<code>$CA65</code>) sends bit 4 of 48 bytes to the speaker, starting at its own first instruction, so the noise is the routine's own code. The rasp of a hit (<code>$C9FB</code>) does the same with 24 bytes of its own code, every other frame for 16 frames. The missile (<code>$CA34</code>) mixes the bytes of the Spectrum's ROM into a running value and sends one bit of it to the speaker. Each launch carries on through the ROM from where the last one stopped.</p>
+</section>
+
+</main>
+<!-- template-foot -->
+<script src="../../lib/spectrum.js"></script>
+<script src="../../lib/ay.js"></script>
+<!-- port: src/core.js src/g-maths.js src/g-panel.js src/g-war.js src/g-flight.js src/g-enemy.js src/g-weapons.js src/g-sound.js src/g-menu.js src/g-security.js page/pages.js -->
+<script type="application/json" id="at-noise">
+"sExk5kLuxbVedTuEZC3M0UoIFwdMBrT6AezxQDX3ppRBdl2oSN1VLCWglXXeKw0ZcgHYNjUjcDv3/a4Zz/T4rWCuWf1dNhlKorTtVtoT5xY6Be7jj+NjdQRXWaEpT0WAxBtUfRSIcA+7UtQ7v9GZgh1cVjT4G2D7rY2e7GAxyNYZV2VTGaNuB46dZeZ5ulV6D+mqoMNzZjUJ6L75mJiTmTcnIBW6gH1MfPwVV4kN/ogSbAOzNvw0FeJGkYp7lxGDJgrDDkTuFazyOxynfe4D9+2L2NAzI0mgpuLhc9lsMoSwkcfB0Foh2iI1Rh3vP5lVfE1c6yOjhVxkn5UIKVOunSFFdAZ+L5GT568GgA391tr03bDZNO5NtEEorOieA9x7BC62Vk67i0deMDI5tt81IxTB/52m5+ly483UgF2umygjQB1fPAIaNMbv3dycpNbcW9BjYma1pLEIxPxPgMm3hHFYRwVf1l1rhuBjBpKtgeB4DiAtQ02Rg2fXhkxp5JtGtiqKgtWf0WnEej4ok1wJuo36CSLQCgjshOECcej22XVHXFtyQqKhpSYPqW/TTZpBlVzCEzslgDbPrh6ao5m7h6S9Jl2NXcVyrh8acHohaLiVzRMGdFY1sjDaVAo4E/FHHWNNu7w2P+y3fjGXgjpBpsg52WKkYgRaVcU0bR1kj/ZTLRgYE07OdXld6Ar5TYyNAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+</script>
+<script>
+// end of the port's blocks
+(function () {
+  const $ = id => document.getElementById(id);
+  if (typeof Spectrum === 'undefined' || typeof SpectrumAY === 'undefined') { $('tuneStat').textContent = 'This page needs the site\'s Spectrum and sound scripts, which did not load.'; return; }
+  const A = ATPages;
+  let L = null, noise = Spectrum.unbase64(JSON.parse($('at-noise').textContent));
+
+  // ---- the title tune
+  let tuneOn = null;
+  const reset = () => { $('tuneChip').textContent = '▶ 128K sound chip'; $('tuneBeep').textContent = '▶ 48K beeper'; tuneOn = null; $('tuneStat').textContent = ''; };
+  function tune(which) {
+    if (!L) return;
+    if (tuneOn === which) { A.stop(); reset(); return; }
+    A.stop(); reset();
+    $('tuneStat').textContent = 'Working out the tune…';
+    setTimeout(() => {
+      const secs = A.play(rate => which === 'chip' ? A.renderCalls(A.tuneChip(L), rate) : (b => A.renderEdges(b.edges, rate))(A.tuneBeeper(L)), reset);
+      tuneOn = which;
+      $(which === 'chip' ? 'tuneChip' : 'tuneBeep').textContent = '■ Stop';
+      $('tuneStat').textContent = Math.floor(secs / 60) + ' min ' + Math.round(secs % 60) + ' s';
+    }, 20);
+  }
+  $('tuneChip').addEventListener('click', () => tune('chip'));
+  $('tuneBeep').addEventListener('click', () => tune('beep'));
+
+  // ---- the effects: [bit of $FF58, name, what asks for it, on the beeper, options]
+  const FX = [
+    [0x20, 'NO FUEL', 'Five bleeps when the player tries to take off with no fuel on board.', true],
+    [0x10, 'A hit or a crash', 'A rasp of noise from the bytes of its own code, every other frame, when the ATF is hit, shoots something down or crashes.', true],
+    [0x08, 'A missile\'s launch', 'Noise made from the ROM\'s bytes.', true],
+    [0x04, 'The cannon', 'A short burst of noise from the bytes of its own code.', true],
+    [0x02, 'A click', 'A click for each choice on the menus and the reports, and for the SAM lamp as it flashes.', true],
+    [0x01, 'The engine', 'Noise on all three channels, higher and louder with more thrust. The sound chip only.', false, { frames: 100, thrust: 31 }, true],
+  ];
+  const fx = $('fx');
+  for (const [bit, name, note, beeper, o, thrust] of FX) {
+    const d = document.createElement('div'), b = document.createElement('b'), p = document.createElement('p');
+    b.textContent = name; p.textContent = note; d.append(b, p);
+    if (thrust) {
+      const lab = document.createElement('label'), r = document.createElement('input'), out = document.createElement('span');
+      lab.className = 'at-thr'; r.type = 'range'; r.min = 0; r.max = 31; r.value = o.thrust;
+      out.textContent = o.thrust; lab.append('Thrust', r, out);
+      r.addEventListener('input', () => { o.thrust = +r.value; out.textContent = r.value; });
+      d.appendChild(lab);
+    }
+    const row = document.createElement('div'); row.className = 'at-row'; row.style.margin = '0'; row.style.border = '0'; row.style.padding = '0';
+    for (const chip of beeper ? [false, true] : [true]) {
+      const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = chip ? '▶ Sound chip' : '▶ Beeper';
+      btn.addEventListener('click', () => {
+        if (!L) return;
+        const got = A.effect(L, noise, bit, chip, o || {});
+        A.play(rate => chip ? A.renderCalls(got, rate, 0.2) : A.renderEdges(got.edges, rate, 0.2));
+      });
+      row.appendChild(btn);
+    }
+    d.appendChild(row); fx.appendChild(d);
+  }
+
+  Spectrum.load('listing.json').then(got => {
+    L = got;
+  }).catch(e => { $('tuneStat').textContent = 'The listing did not load: ' + e.message; });
+})();
+</script>

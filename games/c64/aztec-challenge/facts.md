@@ -267,11 +267,14 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 - The title, and the first level, the Gauntlet, in VICE.
 - Each button runs the game's own code on the kit's 6502: the start-up's sound set-up (`$1000`), the menu's (`$1121`), a level's start (`$1CA0`) and the stage routine once for each stage, then the interrupt at `$1C00` 60 times a second, as the computer's own timer calls it.
-- `test_music.js` holds every button against the same code run along the game's own path.
 - Each button runs the stretch of the game's code that makes the effect on the kit's 6502, a video frame's worth of cycles at a time, so the effect keeps the pace its delay loops give it in the game.
-- `test_sounds.js` holds each button against the same code run along the game's path.
 - EverythingCharacters only One frame recorded with `kit/c64/frame.py` in VICE on 8 November 2026 and drawn by the site's `C64.drawFrame`: all 104,448 pixels match the emulator's picture of the same frame.
 - Checked in VICE: the Gauntlet won with no life lost and no achievements added 1,010; five lives lost with none added 10.
+
+### sound.html
+
+- `test_music.js` holds every button against the same code run along the game's own path.
+- `test_sounds.js` holds each button against the same code run along the game's path.
 
 ### levels.html
 

@@ -1,0 +1,106 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choplifter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;white-space:nowrap}
+
+.ch-pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.ch-pair img,.ch-screen{width:100%;display:block;border-radius:4px;image-rendering:pixelated;background:#000}
+.ch-tbl{border-collapse:collapse;font-size:14px;width:100%}
+.ch-tbl th,.ch-tbl td{border-bottom:1px solid var(--line-soft);padding:6px 8px;text-align:left;vertical-align:top}
+.ch-tbl th{font-weight:700;color:var(--ink-soft);font-size:13px}
+.ch-tbl tr.on td{background:var(--hl)}
+.ch-scroll{overflow-x:auto}
+.ch-note{font-size:14px;color:var(--ink-soft)}
+.ch-sound{background:#111;border-radius:6px;padding:8px 10px;color:#ddd}
+.ch-err{color:var(--coral);font-size:14px}
+@media (max-width:760px){:root{--gx:16px;--pp:14px}.ch-pair{grid-template-columns:1fr}.ch-stat{margin-left:0}.ch-tilts{grid-template-columns:repeat(6,1fr)}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1982 · Broderbund Software · Apple II</p>
+  <h1>Choplifter</h1>
+  <p class="sub">Every sound in Choplifter is a series of clicks from the Apple II's speaker, from the shots and explosions to the short tune of a new game.</p>
+</header>
+<main class="wrap">
+
+<section id="sound">
+  <p class="fig">01 · Sound</p>
+  <h2 class="t">Sound: every effect is the speaker clicked by a delay loop</h2>
+  <p class="lede">The Apple II's speaker makes a click each time the program touches <code>$C030</code>, and a tone is clicks at a steady spacing. Choplifter makes all of its sounds that way, from three routines, and there is no engine sound and no music.</p>
+  <div class="plate">
+    <div class="ch-sound" id="snd"><span class="ch-err" id="snd-msg">Loading the listing…</span></div>
+    <p class="cap">Each button runs the code that makes that effect in the game, from the listing, and plays the clicks it makes on the speaker; the drawing shows each note's pitch and, along the foot, every click. The noise of a tank or a jet firing takes its delays from the bytes of the jet's own code at <code>$8101</code> onwards (<a href="discoveries.html">Discoveries</a>).</p>
+  </div>
+  <p><code>tone</code> clicks the speaker Y times, waiting X turns of a delay loop between clicks and adding A to X after each. A turn is five cycles, so a tone of period X has its clicks 5X + 30 cycles apart and sounds at 1,020,484 / (2 × (5X + 30)) Hz. <code>noise</code> clicks in pairs, and <code>click</code> clicks once. Every click is followed by a read of <code>$C020</code>, the cassette output, so a speaker plugged into the cassette socket plays the same sound.</p>
+  <div class="ch-scroll"><table class="ch-tbl">
+    <tr><th>Effect</th><th>Code</th><th>What it plays</th></tr>
+    <tr><td>A new game</td><td><code>$0B7C</code></td><td>three phrases of three notes: periods 144, 67, 97 (680, 1,398 and 991 Hz), then 112, 67, 97, then 80, 67, 97</td></tr>
+    <tr><td>A shot</td><td><code>$0E36</code></td><td>a falling tone, period 48, one longer after each of 32 clicks</td></tr>
+    <tr><td>A hostage climbs in</td><td><code>$61E1</code></td><td>three notes, periods 255, 224 and 152, once a frame at most</td></tr>
+    <tr><td>A hostage killed</td><td><code>$79F0</code></td><td>three notes, periods 48, 67 and 97, once a frame at most</td></tr>
+    <tr><td>A hostage home</td><td><code>$7A30</code></td><td>one note, period 40</td></tr>
+    <tr><td>A helicopter lost with hostages aboard</td><td><code>$7A6B</code></td><td>four falling notes, periods 64, 84, 97 and 131</td></tr>
+    <tr><td>A tank fires, a jet fires</td><td><code>$686B</code>, <code>$8BEC</code></td><td>noise</td></tr>
+    <tr><td>A drone drops a shell</td><td><code>$8DDB</code></td><td>a steady tone, period 48</td></tr>
+  </table></div>
+  <p class="ch-note">Every sound routine first checks that a game is on and the sound is on (CTRL-S switches it), so the title and the demonstration are silent.</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/apple2.js"></script>
+<script src="../../lib/apple2-speaker.js"></script>
+<script src="reference/sound.js"></script>
+<script>
+(async function () {
+  const $ = id => document.getElementById(id);
+  const missing = [['C64Cpu', 'cpu6502.js'], ['Apple2', 'apple2.js'], ['Apple2Speaker', 'apple2-speaker.js'],
+    ['ChopSound', 'reference/sound.js']].filter(([g]) => !globalThis[g]).map(([, f]) => f);
+  const say = msg => { $('snd').innerHTML = '<span class="ch-err">' + msg + '</span>'; };
+  if (missing.length) { say('This widget needs the built site (missing: ' + missing.join(', ') + ').'); }
+
+  let L = null;
+  if (!missing.length) {
+    try { L = await Apple2.load('listing.json'); } catch (e) { say('The listing did not load: ' + e.message); }
+  }
+
+  // --- 01: the sound effects ---------------------------------------------------------------------
+  if (L) {
+    $('snd').innerHTML = '';
+    const tunes = ChopSound.EFFECTS.map((e, k) => ({ name: e.name, log: ChopSound.log(L, k) }));
+    Apple2Speaker.mount($('snd'), { tunes, bounce: false });
+  }
+})();
+</script>

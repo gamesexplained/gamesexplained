@@ -1,0 +1,245 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aztec Challenge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a; --chip:#2f3136; --chip-ink:#ffffff;
+  --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+h3{font-size:18px;margin:26px 0 10px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;white-space:nowrap}
+.az-ctl label{font:inherit;font-size:14px}.az-ctl button,.az-ctl select{font-size:14px}
+.az-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.az-gal figure{margin:0;font-size:13px;color:var(--ink-soft);text-align:center;line-height:1.35}
+.az-gal figure b{display:block;color:var(--ink);font-size:14px;margin-top:6px}
+.az-gal figure span{font-family:var(--fm);font-size:12px;color:var(--ink-mute)}
+.az-gal canvas{margin:0 auto}
+.az-sw{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:4px;vertical-align:-1px;border:1px solid #0003}
+@media (max-width:640px){:root{--gx:16px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1983 · Cosmi</p>
+  <h1>Aztec Challenge</h1>
+  <p class="sub">Aztec Challenge starts each level with a low pulse and builds a tune on it as the runner gets further. The players here run the music stage by stage, and each of the sound effects without the music behind it.</p>
+</header>
+<main class="wrap">
+
+<section id="music">
+  <p class="fig">01 · The music</p>
+  <h2 class="t">Music: the soundtrack is the level's progress, played aloud</h2>
+  <p>Every level counts its progress in stages, 0 to 9 (the byte <code>$45</code>), and calls one routine each time the count goes up (<code>music_stage</code>). That routine changes the music: at stage 1 the three voices switch from soft triangle waves to sawtooth; at stage 2 the melody comes in; at 3 the title tune returns, faster; at 4 a tune heard nowhere else takes over and a voice drops out; at 5 that voice comes back, and at 6 it turns to a sawtooth too. A player who hears the melody start knows they are a fifth of the way through, which is what the manual means when it says the music will "indicate the extent of your progress". Hopaztec is the one level that never calls it, so its music never builds.</p>
+  <div class="plate">
+    <div id="az-sid"></div>
+    <p class="cap">Each button runs the game's own code: the start-up's sound set-up (<code>cold_start</code>), the menu's (<code>$1121</code>), a level's start (<code>music_reset</code>) and the stage routine once for each stage, then the interrupt at <code>$1C00</code> 60 times a second, as the computer's own timer calls it. The menu's pulse is very low, about 15 to 55 hertz: laptop and phone speakers barely play it, and headphones do.</p>
+  </div>
+  <p>The music player itself is 155 bytes (<code>$1C00</code>-<code>$1C9A</code>). It steps through a tune six bytes at a time, the high and low byte of each voice's pitch, one step every few interrupts (<code>$36</code>), and starts again at the address in <code>$30</code>/<code>$31</code> when it reads a byte <code>$FF</code>. It never touches a voice's waveform or volume: those are set once by the start-up from the table at <code>$41C0</code> and changed only by the levels and the stage routine. That is why the same tune sounds different at different stages.</p>
+  <p>The game keeps three tunes. The first, at <code>$5F00</code>, opens with seven steps of a low pulse that the menu and every level start with, and goes on at <code>$5F30</code> with the melody that stage 2 switches to. The title tune, at <code>$5700</code>, plays under the logo and comes back at stage 3. The level tune, at <code>$4900</code>, is the longest, 127 steps, and plays only from stage 4 on, so a player hears it only deep into a level.</p>
+</section>
+
+<section id="sfx">
+  <p class="fig">02 · The sound effects</p>
+  <h2 class="t">Sound: the effects are part of each level's code, timed by its delay loops</h2>
+  <p>There is no sound-effects driver. A level makes its noises itself, by writing voice 1's waveform and pitch in the middle of its own code, and the noise lasts as long as that code takes to run. The spears' whoosh is noise whose pitch drops one step each time the spear moves (<code>spear_move</code>); the fall through the Bridge lowers the pitch a step for each line the runner sinks, with the delay between steps growing (<code>$7E1B</code>); the swimmer eaten by the piranhas sets all three voices to noise and changes their pitch from voice 3's own noise at every row of water it redraws (<code>piranha_eaten</code>).</p>
+  <div class="plate">
+    <div id="az-sfx"></div>
+    <p class="cap">Each button runs the stretch of the game's code that makes the effect, a video frame's worth of cycles at a time, so the effect keeps the pace its delay loops give it in the game. The music is left out: in the game the tune's interrupt goes on writing the same voices, so an effect on voice 1 is heard against the tune. The Gauntlet's fall is noise at the lowest pitch, a dull thud that small speakers barely play.</p>
+  </div>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script>
+/* az-music */
+// createDriver for C64Sid: Aztec Challenge's music, the game's own code run on the kit's 6502
+// (C64Cpu, from ../../lib/cpu6502.js, which sid.js passes to createDriver) over the listing's
+// bytes in AZ_DRIVER_RANGES. A button sets the music up the way the game does for that moment:
+// the start-up at $1000-$103D (the SID's 25 values from $41C0, the title's tune $5700), then for
+// the levels the menu's set-up at $1121-$1155 (tune $5F00, three triangle voices), a level's
+// start ($1CA0) and the stage changer $6530 once for each stage up to the button's, with the
+// stage in $45, as each level calls it while the player gets on. Each play() is one interrupt:
+// the game's handler at $1C00, entered through the KERNAL's vector at $0314 and left through its
+// exit at $EA31, which the simulator stands in for. The KERNAL's interrupt comes 60 times a
+// second (CIA 1 timer A, latch $4025: a period of 16,422 cycles). A stage's new tune starts when
+// the tune playing reaches its end mark, as in the game; AZ_TUNES' start says where the button
+// starts the tune itself, so the button plays the stage's music at once.
+const AZ_DRIVER_RANGES = [[0x1000, 0x115A], [0x1C00, 0x1CBF], [0x41C0, 0x41D8], [0x4900, 0x4BFF], [0x5700, 0x57FF], [0x5F00, 0x5FEF], [0x6530, 0x658A]];
+const AZ_TUNES = [
+  { name: 'The title: the title tune ($5700)', stage: -1 },
+  { name: 'The menu, and every level as it starts: the pulse ($5F00)', stage: 0 },
+  { name: 'Stage 1: the pulse on sawtooth voices', stage: 1 },
+  { name: 'Stage 2: the melody ($5F30)', stage: 2, start: 0x5F30 },
+  { name: 'Stage 3: the title tune again, faster ($5700)', stage: 3, start: 0x5700 },
+  { name: 'Stage 4: the level tune ($4900), voice 3 off', stage: 4, start: 0x4900 },
+  { name: 'Stage 5: the level tune, voice 3 back', stage: 5, start: 0x4900 },
+  { name: 'Stage 6: the level tune, voice 3 on a sawtooth', stage: 6, start: 0x4900 },
+];
+const AZ_PERIOD = 16422;
+function createDriver(D, C64Cpu) {
+  const base = new Uint8Array(0x10000);
+  for (const [ad, bytes] of D.mem) base.set(bytes, ad);
+  const sid = new Uint8Array(25);
+  let m, cpu, writes = [], stopped = false;
+  const io = {
+    read(ad) { throw new Error('read $' + ad.toString(16)); },
+    write(ad, val) {
+      if (ad >= 0xD400 && ad < 0xD800) {             // the SID answers every 32 bytes up to $D7FF
+        const r = (ad - 0xD400) & 0x1F;
+        if (r < 25) { sid[r] = val; writes.push(r, val); }
+        return;
+      }
+      if (ad === 0xD01A || ad === 0xD020 || ad === 0xD021) return;   // the interrupt mask, the colours
+      throw new Error('write $' + ad.toString(16));
+    },
+  };
+  const upto = (from, to) => { cpu.pc = from; cpu.run({ until: to, maxSteps: 100000, hooks: { 0xFFD2: (c) => { c.rts(); } } }); };
+  return {
+    sid,
+    get writes() { return writes; },
+    get mem() { return m; },
+    init(t) {
+      const c = D.list[t];
+      m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x37, io });
+      sid.fill(0); writes = []; stopped = false;
+      upto(0x1000, 0x103E);                         // the start-up: the SID, $0314, the title's tune
+      if (c.stage >= 0) {
+        upto(0x1121, 0x1158);                       // the menu's set-up
+        cpu.call(0x1CA0, {}, { maxSteps: 1000 });   // a level starts
+        for (let s = 1; s <= c.stage; s++) { m[0x45] = s; cpu.call(0x6530, {}, { maxSteps: 1000 }); }
+      }
+      if (c.start) { m[0x34] = c.start & 0xFF; m[0x35] = c.start >> 8; m[0x33] = 0; }
+    },
+    stop() {                                        // the gates off: each voice goes into its release
+      stopped = true; writes = [];
+      for (const r of [4, 11, 18]) { sid[r] &= 0xFE; writes.push(r, sid[r]); }
+    },
+    play() {
+      writes = [];
+      if (stopped) return;
+      cpu.irq(null, { kernal: true, maxSteps: 10000 });
+    },
+    playing() { return !stopped; },
+  };
+}
+// end of az-music
+
+/* az-sfx */
+// createSfxDriver for C64Sid: four of Aztec Challenge's sound effects, each the game's own code run on
+// the kit's 6502 (C64Cpu) over the listing's bytes in AZ_SFX_RANGES, 19,656 cycles a call, one PAL
+// frame: the effects are written inline by the levels' code, timed by its delay loops, so running the
+// code for a frame's worth of cycles keeps their pace. A button sets the SID up as the start-up
+// ($1000-$103D) and a level's start ($1CA0) leave it (volume 15, all three voices triangle), puts the
+// sprites where the effect expects them (AZ_SFX's vic: [register, value] pairs) and the zero-page
+// bytes it reads (zp), and runs the code from its first instruction until it reaches its end:
+//   $7502  Hopaztec's trapped tile, as $7309 calls it: a spear in from the left, one from the
+//          right, a rumble; the routine's RTS ends it
+//   $6470  the Gauntlet's runner falls, hit from the left ($20 = 1), up to $64F7, where it resets
+//   $1B80  the swimmer eaten, up to $1BD2, where the level is restarted
+//   $7E15  the fall through the Bridge, from the hole check's branch to its RTS
+// What the code reads from the chips is answered here: the sprite registers as written, no
+// collisions, and for the CIA 1 timer and voice 3's oscillator a xorshift of the page's own (the
+// game's values depend on the moment). The music's interrupt is not run, so each effect plays alone;
+// in the game the tune goes on beside it on the same voices.
+const AZ_SFX_RANGES = [[0x0000, 0x00FF], [0x0400, 0x07FF], [0x1000, 0x1FFD], [0x2000, 0x2FFF], [0x41C0, 0x41D8], [0x4FF0, 0x4FF7], [0x5F00, 0x5FEF], [0x6000, 0x7FE4]];
+const AZ_SFX = [
+  { name: 'A trapped tile: spears from both walls (Hopaztec)', at: 0x7502, call: true, vic: [[0x00, 0x82], [0x01, 0x96], [0x02, 0x82], [0x03, 0xAB], [0x10, 0x00]] },
+  { name: 'Speared in the Gauntlet: the runner falls', at: 0x6470, until: 0x64F7, zp: [[0x20, 1]], vic: [[0x00, 0xA8], [0x01, 0xC8], [0x02, 0xA8], [0x03, 0xDC], [0x04, 0x90], [0x05, 0xCE], [0x10, 0x0C]] },
+  { name: 'Eaten by the piranhas', at: 0x1B80, until: 0x1BD2, zp: [[0x29, 6]], vic: [[0x00, 0xA0], [0x01, 0x90], [0x02, 0xA0], [0x03, 0xA5]] },
+  { name: 'Falling through the Bridge', at: 0x7E15, call: true, vic: [[0x00, 0x70], [0x01, 0x58], [0x02, 0x70], [0x03, 0x6D], [0x15, 0xFF]] },
+];
+const AZ_FRAME_CYCLES = 19656;
+function createSfxDriver(D, C64Cpu) {
+  const base = new Uint8Array(0x10000);
+  for (const [ad, bytes] of D.mem) base.set(bytes, ad);
+  const sid = new Uint8Array(25), vic = new Uint8Array(0x40);
+  let m, cpu, c, writes = [], over = true, seed = 0x2545F491;
+  const rnd = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return (seed >>> 8) & 255; };
+  const io = {
+    read(ad) {
+      if (ad >= 0xD000 && ad < 0xD400) { const r = ad & 0x3F; return r === 0x1E || r === 0x1F ? 0 : vic[r]; }
+      if ((ad & 0xFF1F) === 0xD41B) return rnd();
+      if (ad === 0xDC04 || ad === 0xDD04) return rnd();
+      throw new Error('read $' + ad.toString(16));
+    },
+    write(ad, val) {
+      if (ad >= 0xD400 && ad < 0xD800) { const r = (ad - 0xD400) & 0x1F; if (r < 25) { sid[r] = val; writes.push(r, val); } return; }
+      if (ad >= 0xD000 && ad < 0xD400) { vic[ad & 0x3F] = val; return; }
+      if (ad >= 0xD800 && ad < 0xDC00) return;                  // colour RAM
+      throw new Error('write $' + ad.toString(16));
+    },
+  };
+  return {
+    sid,
+    get writes() { return writes; },
+    init(t) {
+      c = D.list[t];
+      m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x37, io });
+      sid.fill(0); vic.fill(0); writes = []; over = false; seed = 0x2545F491;
+      cpu.pc = 0x1000; cpu.run({ until: 0x103E, maxSteps: 100000, hooks: { 0xFFD2: (k) => { k.rts(); } } });
+      cpu.call(0x1CA0, {}, { maxSteps: 1000 });
+      for (const [r, v] of c.vic || []) vic[r] = v;
+      for (const [a, v] of c.zp || []) m[a] = v;
+      cpu.sp = 0xFF;
+      if (c.call) { m[0x01FF] = 0xFF; m[0x01FE] = 0xFE; cpu.sp = 0xFD; }   // an RTS from the routine lands on $FFFF
+      cpu.pc = c.at;
+    },
+    stop() {
+      over = true; writes = [];
+      for (const r of [4, 11, 18]) { sid[r] &= 0xFE; writes.push(r, sid[r]); }
+    },
+    play() {
+      writes = [];
+      if (over) return;
+      const end = c.call ? 0xFFFF : c.until;
+      cpu.run({ until: end, cycles: 19656, maxSteps: 1e6 });       // one PAL frame, AZ_FRAME_CYCLES: the worklet sees nothing outside this function
+      if (cpu.pc === end) {                         // the effect is over: the gates off, as Stop does
+        over = true;
+        for (const r of [4, 11, 18]) { sid[r] &= 0xFE; writes.push(r, sid[r]); }
+      }
+    },
+    playing() { return !over; },
+  };
+}
+// end of az-sfx
+</script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  if (typeof C64 === 'undefined') {
+    for (const id of ['az-frame']) $(id).replaceWith(Object.assign(document.createElement('p'), { className: 'cap', textContent: 'This picture is drawn by the site\'s shared scripts; it works in the built site.' }));
+    return;
+  }
+  C64.load('listing.json').then((L) => {
+    const r = L.ram;
+    // the music
+    if (typeof C64Sid !== 'undefined' && typeof C64Cpu !== 'undefined') {
+      const mem = AZ_DRIVER_RANGES.map(([a, b]) => [a, Array.from(r.subarray(a, b + 1))]);
+      C64Sid.mount($('az-sid'), { driver: createDriver, data: { mem, list: AZ_TUNES }, tunes: AZ_TUNES.map((t) => t.name), period: AZ_PERIOD });
+      const smem = AZ_SFX_RANGES.map(([a, b]) => [a, Array.from(r.subarray(a, b + 1))]);
+      C64Sid.mount($('az-sfx'), { message: 'Choose an effect to start.', driver: createSfxDriver, data: { mem: smem, list: AZ_SFX }, tunes: AZ_SFX.map((t) => t.name), rows: [] });
+    } else for (const id of ['az-sid', 'az-sfx']) $(id).textContent = 'The player is the site\'s shared script; it works in the built site.';
+  }).catch((e) => console.error(e));
+})();
+</script>

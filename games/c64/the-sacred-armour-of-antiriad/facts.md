@@ -622,14 +622,17 @@ printed page is given beside the leaf.
 
 ### how-it-works.html
 
-- The page runs the game's own sound driver, its code and tables from the listing (`$AFC5`-`$C1A9`, the instruments at `$F7C9`-`$FBAA`), on the kit's 6502, called from the two timers as the game sets them, and plays what it writes through a model of the SID.
-- `test_music.js` checks every write of 60 seconds of each button against the same driver run on the simulator over the game's whole memory.
-- The tempo matches the emulator, where the first part took 826 steps in 19.66 million cycles; the effects timer runs about half a per cent fast here, most likely because on the machine the raster interrupt can run inside the music routine and hold it back, which the player leaves out.
-- `test_music.js` checks these as well.
 - One frame in room `$2B` with the suit worn, recorded in the emulator and drawn here from the screen at `$4000`, the two character sets, colour RAM, the sprites and every register the game wrote during the frame, by the site's renderer.
 - All 104,448 pixels of the drawing match the emulator's own picture of the frame.
 - `test_rooms.js` checks the screen, colour RAM, every character's shape and the multicolours of all 69 rooms against the routine itself run on the simulator, and the sprites against `place_room_sprites`.
 - Set off, the panel's strip scrolls message `$93` as section 07 does, and then the playfield dissolves as `victory_sequence` (`$8AD9`) dissolves it, which `test_ending.js` holds to the routine step by step.
+
+### sound.html
+
+- The page runs the game's own sound driver, its code and tables from the listing (`$AFC5`-`$C1A9`, the instruments at `$F7C9`-`$FBAA`), on the kit's 6502, called from the two timers as the game sets them, and plays what it writes through a model of the SID.
+- `test_music.js` checks every write of 60 seconds of each button against the same driver run on the simulator over the game's whole memory.
+- The tempo matches the emulator, where the first part took 826 steps in 19.66 million cycles; the effects timer runs about half a per cent fast here, most likely because on the machine the raster interrupt can run inside the music routine and hold it back, which the player leaves out.
+- `test_music.js` checks these as well.
 
 ### levels.html
 

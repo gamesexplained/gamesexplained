@@ -142,3 +142,9 @@ character set, `rooms_visited`, the missing ceiling) changed nothing,
 and a read watch showed nothing reading the record during play. The
 run's colour bytes had gone to `$DC01-$DC42`, CIA 1; putting back its
 timer control registers stopped the walk. Discoveries §07 explains it.
+
+## 30 December 2026: the Sound tab
+
+The sound section moved from `index.html` to a `sound.html` of its own,
+with the text and the players unchanged. Links to the old addresses are
+redirected in `game.json`.

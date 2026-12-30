@@ -458,10 +458,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### index.html
 
-- The title tune played by the game's own music driver: its bytes, `$9000`-`$99C1`, run once a frame on the kit's 6502 simulator in the page, heard through the site's model of the SID.
-- Checked against the same bytes called on the simulator directly: every register write of 7,000 frames matches.
 - Each effect played by the game's own code, `sfx_start` and then `sfx_update` once a frame (`$5632`-`$5937`), on the kit's 6502 simulator in the page.
-- Checked against the same code called on the simulator directly: every register write of all 15 effects, 805 frames, matches.
 - Drawn by the game's own routines, run on the kit's 6502 simulator in the page over the listing's bytes, after `reset_walls` and `reset_objects` have put every room back as a new game finds it.
 - Checked against the same code called on the simulator directly: in all 100 rooms, drawn whole and with each list left out, every byte of memory matches.
 - Run plays 19 passes a second, the rate counted in the emulator with six monsters out.
@@ -470,6 +467,12 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - In the emulator, Agravain with armour 4 ended 500 frames with the energy he started with.
 - A frame of play recorded in the emulator (every write to the video chip, with the line and cycle it came on, and memory as the frame began) and drawn by the site's model of the chip.
 - All 104,448 pixels match the emulator's picture.
+
+### sound.html
+
+- The title tune played by the game's own music driver: its bytes, `$9000`-`$99C1`, run once a frame on the kit's 6502 simulator in the page, heard through the site's model of the SID.
+- Checked against the same bytes called on the simulator directly: every register write of 7,000 frames matches.
+- Checked against the same code called on the simulator directly: every register write of all 15 effects, 805 frames, matches.
 
 ### levels.html
 

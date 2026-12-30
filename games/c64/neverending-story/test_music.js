@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the page's tune player against the game's code. index.html's nes-music block (createDriver)
+// Hold the page's tune player against the game's code. sound.html's nes-music block (createDriver)
 // runs the title tune's driver on the kit's 6502, handed in as sid.js hands it, over the bytes the
 // page gives it: the driver's zero page $10-$21, its code $9680-$9FEE and its data $F000-$F768.
 // The same calls on the simulator itself, over the whole of the engine's listing with I/O in
@@ -16,7 +16,7 @@
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js')), { CPU } = kit;
-const g = game(__dirname), page = process.argv[2] ? path.resolve(process.argv[2]) : 'index.html';
+const g = game(__dirname), page = process.argv[2] ? path.resolve(process.argv[2]) : 'sound.html';
 const { createDriver } = g.run(page, 'nes-music', 'createDriver');
 const L = g.listing('parts/engine/listing.json');
 let bad = 0;

@@ -277,9 +277,12 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 - The title, from a clean boot in VICE.
 - Each picture is a frame recorded in VICE, the memory and the video chip's registers at the start of a frame and every write to them during it, drawn by the site's renderer.
-- A test, `test_sound.js`, runs every button on the engine's own code and compares every SID write of every frame.
 - A test, `test_unpack.js`, runs both routines on every picture and on made-up streams and compares the 10 KB they write.
 - A test, `test_odds.js`, feeds each code to the engine's routine and checks the character it gives.
+
+### sound.html
+
+- A test, `test_sound.js`, runs every button on the engine's own code and compares every SID write of every frame.
 
 ### levels.html
 

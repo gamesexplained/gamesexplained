@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The sound effects on How it works (sound) are a recording, reference/anc-sounds.js: voice 1 plays
+// The sound effects on the Sound tab are a recording, reference/anc-sounds.js: voice 1 plays
 // every effect, written by the routine that makes it (the interrupt's zap and ping, and the long
 // sounds the main program plays in loops), so there is no driver to run in the page's player. This
 // makes the recording again and fails where it differs.
@@ -82,7 +82,7 @@ function record(fx) {
 
 const made = EFFECTS.map((fx) => { const r = record(fx); return { name: fx.name, regs: r.regs, calls: SidRecord.encode(r.calls) }; });
 const text = '/* anc-sounds */\n' +
-  '// The SID\'s writes of each sound effect on How it works (sound), recorded from the port: made by\n' +
+  '// The SID\'s writes of each sound effect on the Sound tab, recorded from the port: made by\n' +
   '// test_sounds.js (node games/c64/ancipital/test_sounds.js --write), which says how. Each: the\n' +
   '// button\'s name, the 25 registers $D400-$D418 as the sound starts, and the writes of each twelfth\n' +
   '// of a frame (kit/c64/sid_record.js, encode).\n' +
@@ -103,8 +103,8 @@ for (const e of made) {
   check(heard, `${e.name}: the volume is up while a voice's gate is on with a pitch`);
 }
 
-const page = fs.readFileSync(path.join(__dirname, 'how-it-works.html'), 'utf8');
-check(page.includes(SidRecord.driverSource), 'How it works plays the recording with kit/c64/sid_record.js\'s driver, as it is there');
-check(page.includes('<script src="reference/anc-sounds.js"></script>'), 'How it works loads the recording');
+const page = fs.readFileSync(path.join(__dirname, 'sound.html'), 'utf8');
+check(page.includes(SidRecord.driverSource), 'the Sound tab plays the recording with kit/c64/sid_record.js\'s driver, as it is there');
+check(page.includes('<script src="reference/anc-sounds.js"></script>'), 'the Sound tab loads the recording');
 console.log(fails ? `${fails} failure(s)` : 'OK - the sound effects\' recording');
 process.exit(fails ? 1 : 0);

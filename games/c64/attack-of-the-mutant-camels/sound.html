@@ -1,0 +1,93 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attack of the Mutant Camels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8; --coral:#d04a3a;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+a{color:var(--link)}
+.amc-small{max-width:480px}
+.amc-b.m i{background:#2e2c9b}.amc-b.h i{background:#56ac4d}.amc-b.r i{background:#c46c71}.amc-b.x i{background:#813338}
+@media (max-width:760px){:root{--gx:20px;--h1:34px;--pp:16px}.amc-two{grid-template-columns:1fr}ol.amc-loop{columns:1}#amc-sectors .amc-b i,#amc-sectors th code{display:none}#amc-sectors th{font-size:11px;letter-spacing:0}#amc-sectors th,#amc-sectors td{padding:4px 4px}}
+</style>
+
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1983 · Llamasoft</p>
+  <h1>Attack of the Mutant Camels</h1>
+  <p class="sub">There is no music in Attack of the Mutant Camels, and no part of the program looks after the sound. Whatever fires, walks or explodes makes its own noise.</p>
+</header>
+<main class="wrap">
+
+<section id="sound">
+  <p class="fig">01 · Sound</p>
+  <h2 class="t">Sound: each routine writes its own sound to the chip</h2>
+  <p class="lede">The game has no music. It has no sound routine either: each routine that makes a noise writes the SID's registers itself, at the moment it happens. Voice 1 carries the engine, the cannon and a camel's destruction, voice 2 the bolts, the footsteps and a lost shield, and voice 3 the hits.</p>
+  <div class="plate">
+    <div id="amc-sid"></div>
+    <p class="cap"><b>Each effect on its own.</b> Each button plays what one effect's routines write to the SID in one of the replays above, with every other sound of that moment left out. The routines are ported to JavaScript, and their writes play through the site's model of the SID, twelve times a frame.</p>
+  </div>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/sid.js"></script>
+<script src="reference/amc-sounds.js"></script>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+
+// ---- the sound effects: the recording of each (reference/amc-sounds.js, made by test_sounds.js),
+// played by kit/c64/sid_record.js's driver, copied here as it is there; the player calls it twelve
+// times a frame, as the recording was made
+function replayDriver(data) {
+  const sid = new Uint8Array(25), QUIET = [4, 0, 11, 0, 18, 0, 24, 0];
+  let tune = null, i = 0, quiet = null;
+  const d = { sid, writes: [],
+    init(t) { tune = data.tunes[t]; tune.list = tune.list || tune.calls.split(','); i = 0; quiet = null; },
+    stop() { if (tune || quiet) { tune = null; quiet = QUIET; } },
+    playing() { return !!tune || !!quiet; },
+    play() {
+      let w = [];
+      if (tune) {
+        if (i === 0) for (let r = 0; r < 25; r++) w.push(r, tune.regs[r]);
+        const s = tune.list[i++];
+        for (let k = 0; k + 3 < s.length; k += 4) w.push(parseInt(s.substr(k, 2), 16), parseInt(s.substr(k + 2, 2), 16));
+        if (i >= tune.list.length) { tune = null; quiet = QUIET; }
+      } else if (quiet) { w = quiet; quiet = null; }
+      for (let k = 0; k + 1 < w.length; k += 2) sid[w[k]] = w[k + 1];
+      d.writes = w;
+    } };
+  return d;
+}
+if (typeof C64Sid !== 'undefined' && typeof AMC_SOUNDS !== 'undefined') {
+  C64Sid.mount($('amc-sid'), { driver: replayDriver, data: { tunes: AMC_SOUNDS.map((e) => ({ regs: e.regs, calls: e.calls })) },
+    tunes: AMC_SOUNDS.map((e) => e.name), period: 19656 / 12, noise: true, message: 'Choose an effect to start.' });
+}
+</script>

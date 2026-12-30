@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the theme on the How it works tab against the game. The page's themeSteps reads PROCsnd1's DATA
+// Hold the theme on the Sound tab against the game. The page's themeSteps reads PROCsnd1's DATA
 // from each part's committed listing: 103 steps, 52 notes each followed by a rest, the same in both
 // parts, and the lengths 4, 9, 14, 19 and 30 played for 2, 6, 9, 12 and 20 twentieths. The page's
 // recording of the chip (TUNES.theme), decoded by site/lib/sn76489.js, must then have 52 notes on each
@@ -10,8 +10,8 @@
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const g = game(__dirname);
-const { themeSteps } = g.run('how-it-works.html', 'ports', 'themeSteps');
-const { TUNES } = g.run('how-it-works.html', 'data', 'TUNES');
+const { themeSteps } = g.run('sound.html', 'ports', 'themeSteps');
+const { TUNES } = g.run('sound.html', 'data', 'TUNES');
 g.lib('sn76489');
 
 let bad = 0;

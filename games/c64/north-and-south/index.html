@@ -73,26 +73,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>Numbers written like <code>$9000</code> are places in the C64's 64 kilobytes of memory, counted in hexadecimal (base 16, with the digits 0 to 9 and A to F). Each one links to that place in the Source code tab. A name beside it, like <code>year_setup</code>, is the name the listing gives the routine or table there.</p>
 </section>
 
-<section data-part="">
-  <p class="fig">02 · Music</p>
-  <h2 class="t">Music: Jeroen Tel's three tunes</h2>
-  <p class="lede">The title has one tune, and the ending has two: one for the winner's screen and one for the loser's.</p>
-  <div class="plate"><div id="ns-music"></div>
-    <p class="cap">The buttons run the game's own music players and play what they write through the site's model of the C64's sound chip, the SID. They run once a frame, 50 times a second, as the game's screen interrupt (code the video chip sets off at a line of the screen) calls them: the title's player (<code>$9000</code> starts, <code>$9003</code> plays a frame, title part) and the ending's (<code>$3000</code> and <code>$3003</code>, tune 0 for the victory and 1 for the defeat, ending part).</p></div>
-  <p>Each of the SID's three voices plays an order list, a list of patterns, and each pattern is a short run of notes. The ending's player is a later build of the title's. It keeps the same variables and adds three things. A glide slides from one note to the next (pattern byte <code>$FD</code>). An arpeggio, a fast run of notes that sounds like a chord, can take its base note from the order list. And a small detune from the instrument is added to every frequency (<span data-part="ending"><code>$3107</code></span>). The two ending tunes share 22 of their patterns, and the defeat's is played a semitone higher (its transpose is 1).</p>
-</section>
-
 <section data-part="map">
-  <p class="fig">03 · Sound</p>
-  <h2 class="t">Sound: 31 effects</h2>
-  <p class="lede">The menu loads a sound player that stays in memory for the rest of the game. The map, the battle, the fort and the train all start their sounds through it by number.</p>
-  <div class="plate"><div id="ns-sfx"></div>
-    <p class="cap">The game's own sound player, run from the map part's listing: <code>$F128</code> sets it up, <code>$F12B</code> starts sound A, <code>$F12E</code> plays a frame. Each button is named for where the game asks for that number. Five numbers, 9, 10, 14, 21 and 25, are asked for nowhere, and a few sounds go on until something else stops them. Sound 17 is silence: for 14 frames it writes 0 to every voice's registers, which stops whatever was playing.</p></div>
-  <p>The battle, the fort and the train load over the map but stop short of <code>mapsfx_init</code>, so the player is still there when they run. The menu has its own copy of the player with a table of 16 sounds (<span data-part="menu"><code>$FC0E</code></span>), and its sound numbers mean other sounds.</p>
-</section>
-
-<section data-part="map">
-  <p class="fig">04 · The map</p>
+  <p class="fig">02 · The map</p>
   <h2 class="t">Each start year puts the armies where the war stood</h2>
   <p class="lede">The menu's calendar picks 1861, 1862, 1863 or 1864. Each year starts with its own owners for the 26 territories and its own armies.</p>
   <div class="plate">
@@ -105,7 +87,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section data-part="map">
-  <p class="fig">05 · A turn</p>
+  <p class="fig">03 · A turn</p>
   <h2 class="t">Where an army moves decides what happens</h2>
   <p>A side's armies move one territory each, or stay. The one under the storm cloud, when the storm is on, cannot move (<code>list_armies</code>). Clicking the band with the month and year ends the turn. What a move does depends only on what is in the territory it enters:</p>
   <table class="ns-tab">
@@ -120,7 +102,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section data-part="map">
-  <p class="fig">06 · The computer</p>
+  <p class="fig">04 · The computer</p>
   <h2 class="t">The computer general picks one of five plans each turn</h2>
   <p class="lede">Before it moves, the computer sets a plan number from four questions (<code>ai_plan</code>). The plan changes how much each territory is worth to its armies.</p>
   <div class="plate">
@@ -138,7 +120,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section data-part="">
-  <p class="fig">07 · The levels</p>
+  <p class="fig">05 · The levels</p>
   <h2 class="t">The levels count one way in the arcade and the other way in strategic mode</h2>
   <p class="lede">Clicking a character's head on the menu steps that side's level: corporal, sergeant, captain (<span data-part="menu"><code>click_union_head</code></span>, kept in <span data-part="resident"><code>$0380</code></span> and <span data-part="resident"><code>$0381</code></span>). Each part of the game reads the level for itself, and they do not agree on which end is strong.</p>
   <p>Where the table says "a random number from <code>$7F</code>", the game draws a number from 0 to 255 and the thing happens when it comes out at <code>$7F</code> (127) or more.</p>
@@ -158,7 +140,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section data-part="battle">
-  <p class="fig">08 · The battle</p>
+  <p class="fig">06 · The battle</p>
   <h2 class="t">Each battle is fought on one of three fields, picked at random</h2>
   <p class="lede">A random number from 0 to 255 picks the field (<code>field_unpack</code>): the canyon with a wooden bridge or the river with a stone bridge, 85 chances in 256 each, or the open field, 86 in 256.</p>
   <div class="plate">
@@ -171,7 +153,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section data-part="battle">
-  <p class="fig">09 · The units</p>
+  <p class="fig">07 · The units</p>
   <h2 class="t">The three kinds of unit</h2>
   <p>A player picks which of the three units the stick moves (RUN/STOP for the Union, F5 for the Confederacy).</p>
   <ul>
@@ -189,7 +171,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section data-part="fort">
-  <p class="fig">10 · The fort and the train</p>
+  <p class="fig">08 · The fort and the train</p>
   <h2 class="t">The train is the fort's engine on a moving floor</h2>
   <p>To take a town, the attacker runs through its fort to the flag at the far end before the clock runs out: about 76 seconds, 3,780 frames (<code>fort_clock</code>). Guards come one at a time, a dog runs out now and then, and barrels roll in. Fire next to a guard swings the sabre; farther away it throws a knife, four in all (<code>fighter_strike</code>; <code>fighter_throw</code>). A knife passes over a fighter who ducks (<code>knife_hits</code>).</p>
   <p>The train's file holds the same code, rebuilt at other addresses: the fighters, their poses, the knives and the guards. It takes away the walls, the dog and the barrels, and adds scenery in three bands that scroll at different speeds, wheels that turn and a driver in the cab. The attacker has 43 seconds (<span data-part="train"><code>train_clock</code>, <code>$8ADE</code></span>) to reach the locomotive. A fighter who climbs down to the ground is left behind as the train pulls away, and is beaten 30 columns later unless he climbs back on (<span data-part="train"><code>left_behind</code>, <code>$8D4D</code></span>).</p>
@@ -197,7 +179,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section data-part="ending" id="ending">
-  <p class="fig">11 · The ending</p>
+  <p class="fig">09 · The ending</p>
   <h2 class="t">A picture for the winner, another for the loser</h2>
   <p>When one side has no army left, the map loads the ending. It shows the winner's screen with the victory tune, the loser's with the defeat, or both when two people played (<code>ending_main</code>). A message scrolls along a text row above the picture. It names the player's rank, CORPORAL, SERGEANT or CAPTAIN, from the level picked on the menu (<code>rank_words</code>), and puts the number of months the war lasted over its XX (<span data-part="resident"><code>$0399</code></span>, <span data-part="resident"><code>$039A</code></span>). There are four messages, one for each side winning and losing (<code>$847B</code>-<code>$86BF</code>).</p>
   <div class="plate" id="ns-end">
@@ -215,7 +197,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section data-part="resident">
-  <p class="fig">12 · The tapes</p>
+  <p class="fig">10 · The tapes</p>
   <h2 class="t">Fourteen files on four sides of tape</h2>
   <p>A short program stays in memory from the boot to the end (<code>script</code>). It loads every file by number through one routine (<code>load_file</code>) with Cyberload, a fast loader that reads the tape with routines of its own in place of the C64's slow built-in ones, and asks for the right side first: "REWIND TAPE 1 SIDE 2, HIT FIRE THEN PLAY" (<code>rewind_prompt</code>).</p>
   <table class="ns-tab">
@@ -233,66 +215,6 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <script src="../../lib/c64.js"></script>
 <script src="../../lib/sid.js"></script>
 <script src="../../lib/cpu6502.js"></script>
-<script>
-/* ns-music */
-// createDriver for C64Sid: runs the game's own players on the kit's 6502 (C64Cpu, which sid.js
-// passes in), their code and tables taken from the parts' listings over NS_DRIVER_RANGES. Each
-// button names its player (src), the routine that starts it (init, with A = a), the routine the
-// game's raster interrupt calls once a frame (play) and the bytes that are non-zero while it plays
-// (on). The effects player is set up first ($F128, as the map does when it loads) and then asked
-// for sound a ($F12B). The writes the start makes go out with the first frame. stop() puts the
-// volume at 0, where the title's fade ends.
-const NS_DRIVER_RANGES = {
-  title: [[0x00F0, 0x00FF], [0x3E97, 0x3EA1], [0x8197, 0x81A1], [0x9000, 0x9FF9]],
-  ending: [[0x00F0, 0x00FF], [0x3000, 0x3BE8]],
-  effects: [[0x00F0, 0x0101], [0xF128, 0xFFF9]],
-};
-const NS_TUNES = [
-  { name: 'Title', src: 'title', init: 0x9000, play: 0x9003, a: 0, on: [0x9016] },
-  { name: 'Victory', src: 'ending', init: 0x3000, play: 0x3003, a: 0, on: [0x3017] },
-  { name: 'Defeat', src: 'ending', init: 0x3000, play: 0x3003, a: 1, on: [0x3017] },
-];
-const NS_EFFECTS = [
-  'A fort or train taken', "The map's battle panel", 'Cavalry moves off', 'The cavalry charge', 'A cannon fires',
-  'A unit chosen', 'Rifles fire', 'The dog bites', 'Smoke after the bomb', 'Unused 9', 'Unused 10',
-  'A bag of gold counted', 'The supply arrives', 'A hit', 'Unused 14', 'A ball lands', 'The fort panel',
-  'An interception, the ship (silent)', 'The bomb bursts', 'An army lost', 'A knife thrown', 'Unused 21',
-  "The reinforcements' ship", 'The supply train', 'An army moves', 'Unused 25', 'Time is up',
-  'An army reinforced', 'A knife hits', 'A bark', 'A sabre stroke',
-].map((name, n) => ({ name: n + ' · ' + name, src: 'effects', reset: 0xF128, init: 0xF12B, play: 0xF12E, a: n, on: [0xF13B, 0xF13C, 0xF13D] }));
-function createDriver(D, C64Cpu) {
-  const bases = {};
-  for (const k in D.mem) { const b = new Uint8Array(0x10000); for (const [ad, bytes] of D.mem[k]) b.set(bytes, ad); bases[k] = b; }
-  const sid = new Uint8Array(25);
-  let m = null, cpu = null, c = null, writes = [], first = [], stopped = true;
-  const io = {                                                  // the chips at $D000-$DFFF
-    read(ad) { throw new Error('read $' + ad.toString(16)); },
-    write(ad, val) {
-      if (ad >= 0xD400 && ad < 0xD800) { const r = ad & 0x1F; if (r < 25) { sid[r] = val; writes.push(r, val); } return; }
-      throw new Error('write $' + ad.toString(16));
-    },
-  };
-  const run = (ad, a) => cpu.call(ad, { a: a || 0, x: 0, y: 0 }, { maxSteps: 200000 });
-  return {
-    sid,
-    get writes() { return writes; },
-    init(t) {
-      c = D.tunes[t]; m = bases[c.src].slice(); cpu = new C64Cpu.CPU(m, { port: 0x35, io });
-      sid.fill(0); writes = []; stopped = false;
-      if (c.reset !== undefined) run(c.reset);
-      run(c.init, c.a);
-      first = writes; writes = [];
-    },
-    stop() { writes = [24, 0]; sid[24] = 0; stopped = true; },
-    play() {
-      writes = first; first = [];
-      if (!stopped) run(c.play);
-    },
-    playing() { return !stopped && c.on.some((ad) => m[ad] !== 0); },
-  };
-}
-// end of ns-music
-</script>
 <script>
 /* ns-map */
 // nsYearMap(ram, year, C64Cpu): the map's own code run on the kit's 6502 over a copy of the map
@@ -359,7 +281,6 @@ function nsField(ram, t) {
 </script>
 <script>
 const $ = (id) => document.getElementById(id);
-const hex = (v, n = 4) => '$' + v.toString(16).toUpperCase().padStart(n, '0');
 const RGB = (typeof C64 !== 'undefined' ? C64.PAL : ['#000000']).map((h) => [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16)));
 function missing(el, what) { el.insertAdjacentHTML('beforeend', '<p class="cap">' + what + ' needs the site\'s shared scripts, which this copy of the page could not load. Open it from the built site.</p>'); }
 // a multicolour bitmap: 8,000 bitmap bytes, 1,000 screen bytes (colours 1 and 2), 1,000 colour RAM
@@ -385,15 +306,6 @@ function buttons(el, names, pick) {
   bs.forEach((b, i) => b.addEventListener('click', () => press(i)));
   return press;
 }
-const ranges = (ram, list) => list.map(([a, b]) => [a, ram.slice(a, b + 1)]);
-
-// ---- 02 and 10 the music and the effects
-if (typeof C64 === 'undefined' || typeof C64Sid === 'undefined' || typeof C64Cpu === 'undefined') { missing($('ns-music'), 'The tune player'); missing($('ns-sfx'), 'The sound player'); }
-else Promise.all(['parts/title/listing.json', 'parts/ending/listing.json', 'parts/map/listing.json'].map((u) => C64.load(u))).then(([ti, en, mp]) => {
-  const mem = { title: ranges(ti.ram, NS_DRIVER_RANGES.title), ending: ranges(en.ram, NS_DRIVER_RANGES.ending), effects: ranges(mp.ram, NS_DRIVER_RANGES.effects) };
-  C64Sid.mount($('ns-music'), { driver: createDriver, data: { mem, tunes: NS_TUNES }, tunes: NS_TUNES.map((c) => c.name) });
-  C64Sid.mount($('ns-sfx'), { message: 'Choose an effect to start.', driver: createDriver, data: { mem, tunes: NS_EFFECTS }, tunes: NS_EFFECTS.map((c) => c.name), bounce: false });
-});
 
 // ---- 03 the map by year
 const SIDES = ['Union', 'Confederacy'];
@@ -415,7 +327,7 @@ else C64.load('parts/map/listing.json').then((L) => {
   })(0);
 });
 
-// ---- 05 the computer's plan
+// ---- 03 the computer's plan
 const PLANS = [
   'Plan 0: no railway. Each army\'s scores for one of four lists of territories, chosen by the territory it stands on, are multiplied by 4 ($BF42, $BF5C).',
   'Plan 1: the enemy\'s train ran. The scores of the railway territories the enemy holds are tripled, to cut the line.',
@@ -434,7 +346,7 @@ function plan() {
 ['ns-p-rail', 'ns-p-train', 'ns-p-reinf', 'ns-p-own', 'ns-p-enemy'].forEach((id) => $(id).addEventListener('input', plan));
 plan();
 
-// ---- 07 the battlefields
+// ---- 05 the battlefields
 if (typeof C64 === 'undefined') missing($('ns-field').parentNode, 'The battlefields');
 else C64.load('parts/battle/listing.json').then((L) => {
   let t = 0;
@@ -450,7 +362,7 @@ else C64.load('parts/battle/listing.json').then((L) => {
   $('ns-hz').addEventListener('change', show);
 });
 
-// ---- 08 the cannon's range
+// ---- 06 the cannon's range
 function gauge() {
   const r = +$('ns-gauge').value, cv = $('ns-shot'), ctx = cv.getContext('2d'), x = (r + 2) * 8;
   $('ns-gauge-v').textContent = `${r}: ${(r + 2) * 2} frames, ${x} pixels`;

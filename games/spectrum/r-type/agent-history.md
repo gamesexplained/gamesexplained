@@ -89,3 +89,9 @@ each:
   Discoveries and C64 version; the 156 mark is named.
 - Leads: the 128K line is on How it works; the rest of the reader's
   missing findings are in `TODO.md`.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

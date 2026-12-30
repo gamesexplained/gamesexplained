@@ -615,10 +615,13 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### index.html
 
-- Checked against the game's code run on the kit's 6502 simulator, every register after every call for 2,000 calls (`test_music.js`).
 - One frame of play recorded in VICE: the video chip's registers as the frame began and every write to them afterwards, with the memory the drawing reads.
 - All 104,448 pixels match the emulator's own picture of the same frame.
 - Every one of these was tried in the emulator from a snapshot of play, one input at a time.
+
+### sound.html
+
+- Checked against the game's code run on the kit's 6502 simulator, every register after every call for 2,000 calls (`test_music.js`).
 
 ### levels.html
 

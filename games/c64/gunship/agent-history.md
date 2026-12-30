@@ -143,3 +143,9 @@ own first step takes it from `$40` to `$3F` on one of its two paths; the
 scene starts it at `$3F`. On the other path (`$B28C`) the interrupt may
 see `$40` first, which gives the explosion sprite block `$5F`, code at
 `$57C0`, for one frame. That was not checked in the emulator.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

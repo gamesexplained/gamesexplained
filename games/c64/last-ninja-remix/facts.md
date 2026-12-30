@@ -370,8 +370,6 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### how-it-works.html
 
-- Each button runs the tune's own player on the kit's 6502 in the page and plays what it writes to the sound chip through a model of the SID.
-- `test_music.js` checks every write of 6,000 frames of each tune against the same player run on the kit's simulator over the listing.
 - The picture beside them is the panel's USING box, drawn by the level's own `DrawUiImageRecord` (`$B411`) on the kit's 6502 into the frame of section 03.
 - `test_index.js` holds each port against the game's routine in all seven levels: every stick direction and heading with every weapon, each of the player's 36 animations record by record, every frame they show with each weapon, and 41,520 placings of the two fighters in each level.
 - Each area is drawn by the level's own renderer on the kit's 6502, with the objects not yet taken (`DrawInactiveObject`), as in section 04.
@@ -383,6 +381,11 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - The unpacker on this page is ported from `DecodeSpriteMaskRle63` (`$BF3F`); `test_index.js` unpacks all 242 with the port and with the game's routine on the kit's 6502, and they agree in every byte.
 - `test_index.js` runs the port and the game's routine on the kit's 6502 over 4,378 pairs of times, every boundary and wrap of the counter among them, and the spiral port against the engine's code for every energy, counting up and counting down; they agree on every one.
 - The code comes from the engine's clock by a port of CopyClockToCode ($B9B2 in The Basement); `test_index.js` runs the port and the game's routine on the kit's 6502 for all 3,600 minutes and seconds, and they give the same code for every one.
+
+### sound.html
+
+- Each button runs the tune's own player on the kit's 6502 in the page and plays what it writes to the sound chip through a model of the SID.
+- `test_music.js` checks every write of 6,000 frames of each tune against the same player run on the kit's simulator over the listing.
 
 ### levels.html
 

@@ -1,6 +1,6 @@
 'use strict';
 // The pages’ demonstrations in Chromium: the trapped Ghostbusters on Discoveries, the
-// sound-effect player on How it works, and the moving figures on Graphics. Run after
+// sound-effect player on Sound, and the moving figures on Graphics. Run after
 // kit/scripts/build.py; argv as play_browser.js.
 const assert = require('assert/strict'), path = require('path');
 const ROOT = path.resolve(__dirname, '../../..');
@@ -44,7 +44,7 @@ const {start, watchErrors} = require(path.join(ROOT, 'kit/scripts/play_browser.j
     assert.match(await status(), /still in the first room/);
     console.log('OK - Discoveries: the doorway traps both Ghostbusters on the original disk; the cracked copy lets them walk');
 
-    await page.goto(base + '/c64/ghostbusters-2/index.html');
+    await page.goto(base + '/c64/ghostbusters-2/sound.html');
     const effects = page.locator('#effects-sound button');
     await page.waitForFunction(() => document.querySelectorAll('#effects-sound button').length > 0);
     const names = await effects.allTextContents();
@@ -52,7 +52,7 @@ const {start, watchErrors} = require(path.join(ROOT, 'kit/scripts/play_browser.j
       assert(names.some(t => t.includes(want)), 'a button for ' + want);
     }
     assert.equal(await page.locator('table.sfx tbody tr').count(), 21);
-    console.log('OK - How it works: the effect player has a button for each of the 26 effects, and the table lists them');
+    console.log('OK - Sound: the effect player has a button for each of the 26 effects, and the table lists them');
 
     await page.goto(base + '/c64/ghostbusters-2/graphics.html');
     await page.waitForFunction(() => document.querySelectorAll('#museum-figures .gx-card').length > 0);

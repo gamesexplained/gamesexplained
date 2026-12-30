@@ -201,7 +201,6 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - One frame of Jellyland, recorded in VICE with every write to the video chip and the sprite pointers during the frame, drawn line by line with the state in force when the beam got there: at column 1, where it was recorded, 104,448 of 104,448 pixels match the emulator's own picture.
 - Each screen below is one frame recorded in the emulator: memory as the frame began and every write to the video chip during it, drawn again here.
 - Checked two ways: the port prints the six strings the recorded stage card and loading screen show into the same cells the game did (480 screen cells, all equal); and it agrees with `$B817` itself, run in a 6502 simulator, on every character from `$20` to `$5F` alone, every pair of them, and 2,000 random strings, 6,160 strings in all.
-- Run beside the game's code in a 6502 simulator, on the snapshot of the part that holds each tune and started the way the game starts it, the port made the same writes to the SID, in the same order, in every frame of all 24 tunes from the first frame to the driver's end command and past it: 8 057 196 frames.
 - The order of the columns, repeats included, is the order the game's own scroller produced them when it was run in a 6502 simulator from each land's starting point to the end of the map and back to its first column: the same in every column of all five lands.
 - Run beside the game's own code in a 6502 simulator for 6,000 frames, more than three whole cycles, the port kept the same counters and copied the same images on the same frames.
 - Checked against the intro itself, run whole in a 6502 simulator on the intro's snapshot with a model of the raster's timing: at 11,493 frames of the roll call (all but the 18 whose interrupt finds a page half set up) the screen, colour memory, character set, sprite registers and colours agree with the port.
@@ -213,6 +212,10 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - One frame of the title, recorded and drawn as the play frame is: 11 of its 104,448 pixels differ from the emulator's picture, all on line 202.
 - The recording keeps memory as the frame began, and two of the card's handlers scroll characters on screen before the beam reaches them; drawn from that memory, 860 pixels differ from the emulator's picture.
 - It matches the emulator's picture in all 104,448 pixels.
+
+### sound.html
+
+- Run beside the game's code in a 6502 simulator, on the snapshot of the part that holds each tune and started the way the game starts it, the port made the same writes to the SID, in the same order, in every frame of all 24 tunes from the first frame to the driver's end command and past it: 8 057 196 frames.
 
 ### index.html
 

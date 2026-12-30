@@ -185,16 +185,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
   <p>The panel's two numbers count exploring and arrows, and nothing else. AREA COVERED is the share of the wood Robin has walked: the game keeps one mark for each pair of neighbouring screens, 160 in all, and shows the share in steps of five. OVERALL is a quarter of that, counted once more for each charmed arrow he holds. Soldiers killed, gold and lives left add nothing. Each field has room for two digits, so the whole wood walked shows 99 rather than 100, and so does a win with three arrows after walking all of it. The panel calls the arrows MAGIC ARROWS, where the instructions call them charmed.</p>
 </section>
 
-<section id="music">
-  <p class="fig">06 · Music</p>
-  <h2 class="t">Music: two loops of tunes, one for the title and one for the wood</h2>
-  <p class="lede">The game's music player runs once a frame and plays two of the sound chip's three voices; the third is kept for sound effects. Each tune names the one to follow it, so the music never stops by itself.</p>
-  <div class="plate">
-    <div id="rw-music"></div>
-    <p class="cap"><b>The game's own player.</b> The player at <code>$A0F2</code> runs here on the tune records and note tables from the Source tab, and its writes to the sound chip go through a model of the SID. These are the game's tunes, not a recording.</p>
-  </div>
-  <p>The title menu starts tune 1, and tunes 1 to 10 then follow each other round and round. Starting a game sets tune 21, which hands on to tune 12, and tunes 12 to 20 then loop for as long as the game lasts. A tune is one or two lines of notes, a byte to a step. Steps last six frames at the title and eight in the wood, so the wood's music is the slower of the two. One of the 21 tunes, number 11, is twelve steps that name no note at all. No tune hands on to it and nothing in the game starts it, so it is never heard.</p>
-</section>
+
 
 </main>
 
@@ -207,70 +198,12 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
 <script src="../../lib/c64-screen.js"></script>
 <script src="reference/robin-page.js"></script>
 <script>
-/* robin-music */
-// The game's music player at $A0F2, run as the game runs it: one call a frame on the interrupt. The
-// tune's number goes in $46 and the player's own zero page; the driver patches its note-table
-// operands and writes the two voices of the SID. A tune's last record byte names the next tune, so
-// the player never stops by itself; Stop is the page's.
-function createDriver(D, C64Cpu) {
-  const base = new Uint8Array(0x10000);
-  base.set(D.mem, D.base);
-  const sid = new Uint8Array(25);
-  let mem, cpu, writes = [], bus = 0;
-  const io = {
-    // The chip answers no register in $D400-$D418, so a read of one hands back the data bus: the
-    // last value written. The player leans on it. $A13D loads the waveform byte, stores it in the
-    // voice's control register and then does INC on the same register to switch the gate on, and
-    // that INC reads the register before it writes — without the bus the gate comes on with no
-    // waveform chosen ($01 instead of $11), which is silence.
-    read(ad) { return ad >= 0xD400 && ad <= 0xD418 ? bus : 0; },
-    write(ad, val) {
-      if (ad >= 0xD400 && ad <= 0xD418) { sid[ad - 0xD400] = val; bus = val; writes.push(ad - 0xD400, val); }
-    },
-  };
-  return {
-    sid,
-    get writes() { return writes; },
-    init(t) {
-      mem = base.slice();
-      cpu = new C64Cpu.CPU(mem, { port: 0x15, io });
-      sid.fill(0); writes = [];
-      // The game's own sound set-up at $8DD4 sits outside the bytes this page carries, and it is
-      // what makes the chip audible: it zeroes $D400-$D41C, then writes voice 1's attack/decay,
-      // $D418 = $1F (volume 15 and the low-pass filter), voice 2's attack/decay, voice 2's low
-      // frequency and voice 1's pulse width. Without $D418 the driver runs and the chip is silent.
-      for (const [reg, val] of [[0x05, 0x09], [0x18, 0x1f], [0x0c, 0x0b], [0x09, 0x64], [0x02, 0xff]]) io.write(0xd400 + reg, val);
-      writes = [];                    // the set-up is not a frame of the driver's work
-      // The rest of $8DFC-$8E21: the player's own zero page, which the driver reads for its voices'
-      // control bytes ($4F = $40 and $50 = $10, which every tune's record then sets to $40, pulse), its counters
-      // ($4A = $80, $4E = $20, $51 = 1) and the flags it clears on the way in.
-      mem[0x4a] = 0x80; mem[0x4e] = 0x20; mem[0x4f] = 0x40; mem[0x50] = 0x10; mem[0x51] = 0x01;
-      for (const z of [0x48, 0x49, 0x4b, 0x4c, 0x4d, 0x52]) mem[z] = 0;
-      // title_menu sets these three at $A8B8-$A8C2 as it draws the menu: $47 = 1 lets the voices
-      // step, $53 = $FF is the flag that stops the driver clearing $47 again, and $46 is the tune
-      // (1 there; choosing START GAME puts 21 in it at $A8FC). The player sets $46 to $80 once it has
-      // read the tune's record, which is what keeps it running.
-      mem[0x47] = 0x01; mem[0x53] = 0xff;
-      mem[0x46] = D.tunes[t] & 0xFF;
-    },
-    stop() { cpu = null; },
-    play() {
-      if (!cpu) return;
-      writes = [];
-      cpu.call(0xA0F2, {}, { maxSteps: 30000 });
-    },
-    playing() { return !!cpu; },
-  };
-}
-// end of robin-music
-</script>
-<script>
 /* robin-scenes: every widget on this page runs the game's own code (reference/robin-page.js) */
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
   // the game's tunes play on voices 1 and 2 and its sound effects on voice 3; the widgets play
-  // the effects alone, and the tunes are on How it works' Music section
+  // the effects alone, and the tunes are on the Sound tab
   const MUSIC = [0, 1];
   const ready = globalThis.C64 && globalThis.C64Machine && globalThis.C64Screen && globalThis.RW;
   if (!ready) {
@@ -474,22 +407,6 @@ function createDriver(D, C64Cpu) {
       go.disabled = false; go.addEventListener('click', () => (ran ? room() : run()));
       room();
     }).catch(fail(say)));
-  })();
-
-  // ---- 06 music -------------------------------------------------------------------------------
-  (() => {
-    const el = $('rw-music');
-    if (typeof C64Sid === 'undefined' || typeof C64Cpu === 'undefined') {
-      el.innerHTML = '<p class="note">The tune player needs the site\'s shared sound scripts; it works in the built site.</p>';
-      return;
-    }
-    whenSeen(el, () => game().then(({ L }) => {
-      C64Sid.mount(el, {
-        driver: createDriver,
-        data: { mem: Array.from(L.ram.subarray(0xA083, 0xA62C)), base: 0xA083, tunes: [1, 21] },
-        tunes: ['The title menu: tune 1, then 2 to 10 and round again', 'A game: tune 21, then 12 to 20 and round again'],
-      });
-    }).catch((e) => { console.error(e); el.textContent = 'The tunes did not load: ' + e.message; }));
   })();
 })();
 </script>

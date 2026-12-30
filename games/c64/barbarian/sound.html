@@ -1,0 +1,189 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barbarian: The Ultimate Warrior</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+@media (max-width:720px){:root{--gx:16px;--h1:34px;--pp:16px}.bb-pics,.bb-sticks{grid-template-columns:1fr}.bb-picks{grid-template-columns:repeat(8,minmax(0,1fr))}.bb-replies{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1987 · Palace Software</p>
+  <h1>Barbarian: The Ultimate Warrior</h1>
+  <p class="sub">Richard Joseph's title tune has five parts, and two of them are also the music for a fight. The swings, clashes and falls are short tunes for the same player, and four of them are never used.</p>
+</header>
+<main class="wrap">
+
+<section id="music" data-part="practice">
+  <p class="fig">01 · The title tune</p>
+  <h2 class="t">Music: six minutes before it repeats</h2>
+  <p class="lede">Richard Joseph's title tune plays when F3 is pressed. It runs for 6 minutes 16 seconds before it starts again, and two of its five parts are also the music for a fight.</p>
+  <div class="plate">
+    <div id="bb-music"></div>
+    <p class="cap">The game's own sound driver, running on the page over the bytes in the listing and called as the game calls it, from two timers: the sequencer (<code>sound_tick</code>) at the tune's tempo, the effects and the copy into the sound chip (<code>effects_tick</code>) 98.5 times a second. Each routine runs to its end before the other starts.</p>
+  </div>
+  <p>The driver plays three voices, and each reads its own sequence: notes, their lengths, and commands to wait, repeat, jump to another sequence or call one and come back, change the instrument, the tempo or the filter (<code>do_command</code>). A tune is three sequence numbers, one for each voice. The title tune is <code>$80</code>, <code>$81</code> and <code>$82</code>.</p>
+  <p>The tune has five parts, and each part's three sequences end by asking for the next three (command <code>$F5</code>). The fourth part, <code>$89</code> to <code>$8B</code>, is the music the game plays as the two fighters walk on (<code>walk_on</code>). The fifth, <code>$D4</code> to <code>$D6</code>, plays while the goblin drags a body off (<code>goblin_drags</code>). After the fifth comes <code>$80</code> again.</p>
+  <p>The note table holds 192 quarter tones (<code>note_freqs</code>), and its numbers fit an American NTSC machine's clock: each semitone is within 10 cents of true pitch at 1,022,727 Hz. A European PAL machine runs at 985,248 Hz, so it plays the whole tune 65 cents flat, about two thirds of a semitone. The player above plays it as a PAL machine does.</p>
+</section>
+
+<section id="sound" data-part="practice">
+  <p class="fig">02 · The sound effects</p>
+  <h2 class="t">Sound: every effect is a short tune</h2>
+  <p class="lede">The sound effects are sequences for the same driver as the music. A blow, a clash or the goblin's kick asks for one sequence on each of up to three voices.</p>
+  <div class="plate">
+    <div id="bb-sfx"></div>
+    <p class="cap">The game's own sound driver, as in the title tune's player above, with each effect asked for as the game asks for it in a fight. The four marked unused are sequences in the driver's list that the game never asks for.</p>
+  </div>
+  <p>A swing of the sword asks for its sound when the move reaches a set frame (<code>move_sound_moves</code>): the web of death, the body chop, the neck chop, the overhead chop and the leg chop all use sequence <code>$DD</code>, the flying neck chop its own, <code>$DE</code>. A blow that lands asks for one of four hit sounds through its record (<code>hit_sounds</code>), and the knocked-down fighter's fall has its own. On side 2, Drax's star uses the swing's sequence on all three voices.</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script>
+/* bb-music */
+// createDriver for C64Sid: runs the game's own sound driver on the kit's 6502 (C64Cpu, from
+// ../../lib/cpu6502.js, which sid.js passes to createDriver), its code and tables taken from side
+// 1's listing over BB_DRIVER_RANGES. The game calls it from two of CIA 1's timers (irq, $93A5):
+// timer B runs sound_tick ($97F4), the sequencer, every latch + 1 cycles ($5161 as restart sets
+// it, then whatever a tune's tempo command, $F6, writes to $DC06-$DC07, from the period after the
+// write), and timer A runs effects_tick ($9D73), the voices' effects and the copy of the shadow
+// registers into the chip, every 10,001 cycles. One play() is BB_STEP cycles: it runs each routine
+// whose timer runs out inside them, sound_tick first when both are due, as irq takes them. Each
+// routine runs whole. On the machine an interrupt of timer A that comes while sound_tick runs finds
+// the sequencer busy ($98) and returns, but leaves its flags in $97, so the interrupted irq runs
+// effects_tick as soon as sound_tick ends: the same order as here, a little later. init(t) puts
+// back the driver's bytes as loaded, clears the sound as silence ($9D47) does and asks each voice
+// for its sequence (sound_requests, $DD-$DF). The title tune is asked for as F3 asks (read_keys):
+// sound_mode ($B8) negative and a fade in from silence ($E1 = $81); the rest as a fight asks,
+// sound_mode 0 and the volume ($E0) at 15, where the fade in at the start of the game leaves it.
+// A read of a SID register returns the data bus, the last value written.
+const BB_STEP = 1000;
+const BB_DRIVER_RANGES = [[0x0031, 0x0049], [0x0098, 0x0098], [0x00B8, 0x00B8], [0x00CF, 0x00EE],
+  [0x0200, 0x0259], [0x97F4, 0xA550], [0xCDA6, 0xCDB0], [0xED80, 0xFC03]];
+const BB_TUNES = [
+  { name: 'Title tune', tracks: [0x80, 0x81, 0x82], title: true },
+  { name: 'Walk-on', tracks: [0x89, 0x8A, 0x8B] },
+  { name: "The goblin's drag", tracks: [0xD4, 0xD5, 0xD6] },
+];
+const BB_EFFECTS = [
+  { name: 'Swing', tracks: [0xDD, 0xDD, 0] },
+  { name: 'Flying neck chop', tracks: [0xDE, 0xDE, 0] },
+  { name: 'A blow lands', tracks: [0xE9, 0, 0xEA] },
+  { name: 'Clash', tracks: [0xDA, 0xDB, 0xDC] },
+  { name: 'Head off', tracks: [0xE1, 0xE1, 0] },
+  { name: 'Head butt', tracks: [0xEE, 0xEE, 0] },
+  { name: 'Knocked down', tracks: [0xD7, 0xD7, 0] },
+  { name: 'The head bounces', tracks: [0xDF, 0, 0] },
+  { name: 'The goblin kicks the head', tracks: [0xEB, 0xEB, 0xEB] },
+  { name: 'The goblin grabs the body', tracks: [0xE2, 0, 0] },
+  { name: "Drax's star", tracks: [0xDD, 0xDD, 0xDD] },
+  { name: 'Unused $E0', tracks: [0xE0, 0, 0] },
+  { name: 'Unused $EF', tracks: [0xEF, 0, 0] },
+  { name: 'Unused $F0', tracks: [0xF0, 0, 0] },
+  { name: 'Unused $F1', tracks: [0xF1, 0, 0] },
+];
+function createDriver(D, C64Cpu) {
+  const STEP = D.step, PERIOD_A = 10001;
+  const base = new Uint8Array(0x10000);
+  for (const [ad, bytes] of D.mem) base.set(bytes, ad);
+  const sid = new Uint8Array(25);
+  let m, cpu, writes = [], bus = 0, now = 0, tA = 0, tB = 0, latch = 0x5161;
+  const io = {                                                  // the chips at $D000-$DFFF
+    read(ad) { if (ad >= 0xD400 && ad < 0xD800) return bus; throw new Error('read $' + ad.toString(16)); },
+    write(ad, val) {
+      if (ad >= 0xD400 && ad < 0xD800) { const r = ad & 0x1F; if (r < 25) { sid[r] = val; writes.push(r, val); } bus = val; return; }
+      if (ad === 0xDC06) { latch = (latch & 0xFF00) | val; return; }      // the tempo (cmd_tempo)
+      if (ad === 0xDC07) { latch = (latch & 0x00FF) | val << 8; return; }
+      throw new Error('write $' + ad.toString(16));
+    },
+  };
+  const run = (ad) => cpu.call(ad, { a: 0, x: 0, y: 0 }, { maxSteps: 100000 });
+  const busy = () => [0, 1, 2].some((v) => (m[0x0251 + v] | m[0xDD + v]) & 0x80);
+  return {
+    sid,
+    get writes() { return writes; },
+    init(t) {
+      const c = D.tunes[t];
+      m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x35, io });
+      sid.fill(0); bus = 0;
+      run(0x9D47);                                              // silence
+      writes = [];
+      if (c.title) { m[0xB8] = 0x80; m[0xE1] = 0x81; } else { m[0xB8] = 0; m[0xE0] = 15; }
+      c.tracks.forEach((n, v) => { if (n) m[0xDD + v] = n; });
+      latch = 0x5161; now = 0; tA = 0; tB = 0;
+    },
+    stop() { run(0x9D47); writes = []; },
+    play() {
+      writes = [];
+      const end = now + STEP;
+      while (Math.min(tA, tB) < end) {
+        if (tB <= tA) { const p = latch + 1; run(0x97F4); tB += p; }     // sound_tick
+        else { run(0x9D73); tA += PERIOD_A; }                            // effects_tick
+      }
+      now = end;
+    },
+    playing: busy,
+    voice(x) { const n = m[0x0251 + x]; return { seq: n & 0x80 ? m[0x0254 + x] : 0 }; },
+  };
+}
+// end of bb-music
+</script>
+<script>
+/* bb-ui */
+'use strict';
+const $ = (id) => document.getElementById(id);
+const hex = (n, w) => '$' + n.toString(16).toUpperCase().padStart(w || 2, '0');
+function missing(el, what) { el.innerHTML = '<p class="cap">This needs ' + what + ', which did not load.</p>'; }
+
+// ---- 01 and 03 the music and the effects
+function soundWidgets(ram) {
+  const mem = BB_DRIVER_RANGES.map(([a, b]) => [a, ram.slice(a, b + 1)]);
+  const rows = [{ k: 'Sequence', f: (v) => v.seq ? hex(v.seq) : '-' }];
+  C64Sid.mount($('bb-music'), { driver: createDriver, data: { mem, tunes: BB_TUNES, step: BB_STEP }, tunes: BB_TUNES.map((c) => c.name), rows, period: BB_STEP, filter: '6581' });
+  C64Sid.mount($('bb-sfx'), { message: 'Choose an effect to start.', driver: createDriver, data: { mem, tunes: BB_EFFECTS, step: BB_STEP }, tunes: BB_EFFECTS.map((c) => c.name), rows, period: BB_STEP, filter: '6581' });
+}
+
+if (typeof C64 === 'undefined') {
+  for (const id of ['bb-music', 'bb-sfx']) missing($(id).parentNode, 'the site\'s C64 library');
+} else {
+  C64.load('parts/practice/listing.json').then((L) => {
+    if (typeof C64Sid === 'undefined') { missing($('bb-music'), 'the site\'s sound chip'); missing($('bb-sfx'), 'the site\'s sound chip'); }
+    else soundWidgets(L.ram);
+  });
+}
+// end of bb-ui
+</script>

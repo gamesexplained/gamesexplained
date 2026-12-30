@@ -1,0 +1,487 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Encounter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+h3{font-size:16px;margin:26px 0 8px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+p{max-width:68ch}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow);margin:18px 0}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;white-space:nowrap}
+canvas{display:block;max-width:100%;image-rendering:pixelated;background:#000;border-radius:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+input[type=range]{width:220px}
+select{font-size:12.5px}
+table{border-collapse:collapse;font-size:14px;width:100%;margin:10px 0}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+th{font-family:var(--fm);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);font-weight:500}
+td.n{font-family:var(--fm);text-align:right}
+td.m{font-family:var(--fm);font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:700px){.two{grid-template-columns:1fr}}
+.tok.row{background:#e7e5fb;border-color:#c9c4f2}.tok.fill{background:#dff1e5;border-color:#b5dbc3}.tok.edge{background:#fbe9d6;border-color:#efcca6}.tok.end{background:#f8dcdc;border-color:#e6b3b3}
+</style>
+<style>.en-l-cv{width:100%;max-width:768px;image-rendering:pixelated;display:block;background:#000;border-radius:6px}.en-l-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0;font-family:var(--fm);font-size:13px}.en-l-bar button{padding:5px 10px}.en-l-bar input{flex:1 1 160px;min-width:120px}.en-l-bar span{flex:1 1 100%;color:var(--ink-2);overflow-wrap:anywhere}</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1984 · Novagen Software</p>
+  <h1>Encounter</h1>
+  <p class="sub">Encounter has sound effects and no music. The interrupt keeps the engine and a saucer's hum going, and the main loop plays the rest. Before any of that comes the cassette's loader, which plays the whole game through the sound chip, byte by byte, as it loads.</p>
+</header>
+<main class="wrap">
+
+<section id="sound">
+  <p class="fig">01 · Sound</p>
+  <h2 class="t">Sound: the engine is noise at two pitches, swapped every frame</h2>
+  <p class="lede">There is no sound driver. The raster interrupt steps two short pitch tables once a frame, one for the engine on voice 1 and one for a saucer's hum on voice 3, and the main loop writes the chip itself wherever something happens: a shot, a bump, an explosion, the stargate.</p>
+  <div class="plate">
+    <div id="enc-sid"></div>
+    <p class="cap">Each button runs the game's own code for the sound, its bytes from the listing, on a 6502 in the page: the interrupt every frame, and the pieces of the main loop on the frames the main loop reached them in play. A sound that lasts as long as something stays true (the engine while the stick is pushed, a saucer's hum, the warp at full speed) loops until Stop.</p>
+  </div>
+  <table>
+    <tr><th>Sound</th><th>Voice</th><th>What the code writes</th><th>Where</th></tr>
+    <tr><td>Engine</td><td class="n">1</td><td>noise, its pitch byte <code>$08</code> and <code>$FF</code> on alternate frames; gate on and no waveform with the stick centred</td><td class="m"><code>engine_sound_select</code>, <code>irq_frame_tick_voice1</code>, <code>engine_pitch_loop</code></td></tr>
+    <tr><td>Your shot</td><td class="n">1</td><td>noise at frequency <code data-nolink>$1414</code>, decay 8, cut after 12 frames</td><td class="m"><code>$ACCF</code></td></tr>
+    <tr><td>Your shot hits an obelisk</td><td class="n">1</td><td>noise at frequency <code data-nolink>$1414</code>, attack 3, decay 6, only while voice 1 is free</td><td class="m"><code>$A09F</code></td></tr>
+    <tr><td>Driving into an obelisk</td><td class="n">1</td><td>noise at frequency <code data-nolink>$1414</code>, decay 10; the engine waits 44 frames</td><td class="m"><code>player_blocked_bump</code></td></tr>
+    <tr><td>A saucer's hum</td><td class="n">3</td><td>triangle, its pitch byte stepped a frame at a time: 40 30 20 30 while it moves, 40 38 30 28 20 28 30 38 while it hovers</td><td class="m"><code>$A616</code>, <code>irq_frame_tick_voice3</code>, <code>hum_pitch_loops</code></td></tr>
+    <tr><td>A saucer warms up to fire</td><td class="n">3</td><td>square wave from frequency <code data-nolink>$0800</code>, up <code>$80</code> a pass</td><td class="m"><code>$A64D</code>, <code>saucer_hover_done</code></td></tr>
+    <tr><td>A saucer's shot</td><td class="n">2</td><td>noise at frequency <code data-nolink>$1400</code>, decay 8</td><td class="m"><code>$A9BA</code></td></tr>
+    <tr><td>Its shot hits an obelisk</td><td class="n">2</td><td>noise at frequency <code data-nolink>$1414</code>, attack 3, decay 6</td><td class="m"><code>$A0E8</code></td></tr>
+    <tr><td>A saucer destroyed</td><td class="n">3</td><td>noise, decay 11, its pitch byte <code>$16</code>, <code>$14</code>, <code>$12</code>, <code>$10</code> and round again while the fragments fly</td><td class="m"><code>enemy_destroyed</code>, <code>enemy_explosion_update</code></td></tr>
+    <tr><td>A homing missile</td><td class="n">2, 3</td><td>two triangles pitched from its range, rising as it closes in</td><td class="m"><code>$A3D5</code>, <code>$A811</code></td></tr>
+    <tr><td>You are hit</td><td class="n">1</td><td>noise at frequency <code data-nolink>$1414</code>, decay 11; voices 2 and 3 off</td><td class="m"><code>$AB9D</code></td></tr>
+    <tr><td>The stargate</td><td class="n">2, 3</td><td>two triangles <code>$100</code> apart, falling as the gate opens and rising as it closes</td><td class="m"><code>$A2DD</code>, <code>$A04F</code>, <code>warp_tone_update</code></td></tr>
+    <tr><td>The warp</td><td class="n">2, 3</td><td>noise on voice 3 rising with the speed; at full speed a sawtooth chord at frequencies <code data-nolink>$0800</code> and <code data-nolink>$1121</code></td><td class="m"><code>warp_travel_start</code>, <code>warp_phase_frame</code></td></tr>
+    <tr><td>A burst-fire saucer</td><td class="n">3</td><td>a pass-long triangle beep at <code>$30</code>, every 16 passes, 16 times</td><td class="m"><code>saucer_type_burst_fire</code></td></tr>
+    <tr><td>A level key on the title screen</td><td class="n">1</td><td>sawtooth at frequency <code data-nolink>$0606</code> while the key is held</td><td class="m"><code>$9CEA</code></td></tr>
+  </table>
+  <p>The engine is the interrupt's table, <code>engine_pitch_loop</code>, read from its second entry: <code>$08</code>, <code>$FF</code>, then the 0 that sends it back. Voice 1 plays noise with those two pitch bytes in turn, a frame each, so the sound repeats 25 times a second. It runs whenever the stick is pushed, turning included, and stops the moment the stick is centred: <code>engine_sound_select</code> picks entry 1 of <code>engine_loop_starts</code> for any direction and entry 0 for none.</p>
+  <p>Voice 1 is shared with your shot, the bump and your death. Each of those sets a countdown at <code>$1D</code>, 12, 44 and 63 frames, and plays its own noise; the interrupt leaves the voice alone until the countdown runs out, then gives it back to the engine. A shot that hits an obelisk tests the same countdown, so its sound is lost when it lands while the shot's own sound still plays.</p>
+  <p>A saucer is heard on voice 3 from the moment it arrives, a triangle whose pitch the interrupt steps through one of two loops in <code>hum_pitch_loops</code>: a quick four-step wobble while it moves, and a slower eight-step one while it hovers. Before it fires, the hum stops and a square wave climbs a step every pass (<code>$A64D</code>), until a counter at <code>$91</code>, falling four a pass from <code>$FF</code>, drops below the value at <code>$92</code>. One pass later the shot goes off, as noise on voice 2 (<code>$A9BA</code>). A burst-fire saucer turns the hum off and beeps instead: sixteen pass-long blips, one every 16 passes, and then its burst.</p>
+  <p>A homing missile is heard as a whine on voices 2 and 3 (<code>$A811</code>). Voice 3 plays at <code>((~range) | $80) × 16</code> and voice 2 lower by the range's complement, so as the range falls from <code>$EE</code> to <code>$8A</code> the pair rises from <code data-nolink>$0910</code> to <code data-nolink>$0F50</code> and drifts further apart. Two tones that close beat at the difference between them, which here grows from 1 Hz to 7 Hz as the missile comes in.</p>
+  <p>The stargate's two triangles are one pitch byte apart, 15 Hz, and beat 15 times a second. Their pitch comes from <code>$75</code>, which <code>$A04F</code> moves eight a pass: the tone falls as the gate opens, holds while it stays open, and climbs back as it closes. It climbs back too when the player flies in, and then the warp starts. Voice 3 plays noise at <code>h × h + $100</code>, where <code>h</code> is the square of the warp's progress <code>$A5</code> divided by 256, so the hiss rises slowly at first and then fast. At full speed it gives way to a sawtooth chord on voices 2 and 3, held until the warp's time is up, and then the noise falls back the same way. The chord's top note is <code data-nolink>$1121</code> because <code>$A1CA</code> stores the control byte, <code>$21</code>, as its low byte where the other voice gets 0.</p>
+  <p>The volume is 15 throughout: the title's set-up (<code>reset_to_title_screen</code>) clears the chip and sets it, and each life's set-up (<code>$A043</code>) sets it again. The game never routes a voice through the filter.</p>
+</section>
+
+<section id="loading">
+  <p class="fig">02 · The loading sound</p>
+  <h2 class="t">Sound: the cassette plays the game out loud as it loads</h2>
+  <p class="lede">Novagen's 1984 cassette is never quiet. Its loader sends every byte it reads from the tape to the sound chip as a pitch, so the two minutes of loading are the game itself, heard as a sawtooth buzz that changes note about 275 times a second.</p>
+  <div class="plate">
+    <canvas class="en-l-cv" id="en-l-cv" width="384" height="272" role="img" aria-label="LOADING ENCOUNTER! in a yellow frame on red, a purple bar reading BLOCKS TO LOAD with the count beside it, and COPYRIGHT 1984 NOVAGEN SOFTWARE LTD. beneath"></canvas>
+    <div class="en-l-bar">
+      <button type="button" id="en-l-run" aria-pressed="false">Play</button>
+      <input type="range" id="en-l-seek" min="0" max="128" step="1" value="0" aria-label="Blocks loaded">
+      <span id="en-l-stat" aria-live="polite"></span>
+    </div>
+    <p class="cap">The cassette's screen, drawn as the video chip draws it, with the count as it stood at each moment of the load, and the load played through the site's model of the sound chip: the 32,768 bytes in the order the tape brings them, each sounding until the next arrives, for as long as its bits take on the tape. The slider starts the load at any block. The screen is built from the C64's own character set in ROM, and the page carries only the characters it shows and the ten digits, 400 bytes of Commodore's character ROM 901225-01, from its upper-case set at offsets <code>$0008</code>-<code>$0507</code>.</p>
+  </div>
+  <p>Before the first byte the loader sets up voice 1: a sawtooth, at full volume, with nothing in its envelope to soften it. Then each byte it takes from the tape goes to two places, to memory and to <code>$D401</code>, the high byte of the voice's pitch. The low byte stays at <code>$F0</code>, so a 0 is a 14-hertz rattle and <code>$FF</code> a 3,848-hertz whistle.</p>
+  <p>A byte sounds for as long as the next one takes to arrive. The tape gives each bit one pulse, a short one of 311 cycles for a 0 and a long one of 690 for a 1, so a byte of zeros takes two and a half thousandths of a second and a byte of eight 1s more than twice that. Code is a blur of notes. A run of one value holds a single note: at 93 and again at 89 blocks to go the tape brings 276 bytes of <code>$FF</code> in a row, and the load whistles for a second and a half each time.</p>
+  <p>After every 256 bytes the tape sends one more, their sum, and the loader checks it before it takes the block off the counter. A block that does not add up sends the C64 to its reset routine, and the load is over. After the last block the final note holds for nearly two seconds, until the game starts and turns the volume down.</p>
+</section>
+
+</main>
+
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/c64.js"></script>
+<script>
+/* enc-sound */
+// The sound effects, on the game's own code. Encounter has no music and no sound routine of its
+// own: the raster interrupt steps two pitch tables once a frame ($B415-$B45E), and the main loop
+// writes the SID in a dozen places as things happen. createDriver runs those pieces of the game
+// (ENC_PIECES, their bytes from the listing in ENC_MEM) on the kit's 6502 (C64Cpu, from
+// ../../lib/cpu6502.js, which sid.js passes to createDriver): the interrupt's every frame, and on
+// the frames where the main loop makes a pass, the pieces that pass reaches, with the game's
+// variables set as play sets them. A sound is a plan (ENC_SOUNDS): its set-up, then [frame,
+// steps] for each pass, where a step is a piece's name or [address, value], a variable the rest of
+// the game keeps (the stick at $6D, a missile's range at $31, the explosion's timer at $83F8). A
+// pass takes two frames on a quiet plain and three with an explosion on it; the missile and the
+// warp take their passes on the frames they came on in play. A plan with loop [from, period]
+// repeats its frames from `from` for as long as it plays, as the engine does while the stick is
+// held. When a plan ends, or Stop is pressed, the player lets each voice go (its gate off), which
+// the game itself leaves to the next sound.
+const ENC_PIECES = {
+  irq: [[0xB415, 0xB45F]],                       // every frame: voice 1's and voice 3's tables
+  title: [[0x9D8B, 0x9DA5]],                     // the title's set-up: every register 0, volume 15
+  level: [[0xA00E, 0xA04C]],                     // each life's set-up
+  engine: [[0xA231, 0xA248]],                    // the engine's table, chosen by the stick
+  shot: [[0xACCF, 0xACF0]],                      // your shot
+  obelisk: [[0xA09F, 0xA0BE]],                   // your shot hits an obelisk
+  bump: [[0xB53F, 0xB560]],                      // driving into an obelisk
+  hum: [[0xA616, 0xA625]],                       // a saucer's hum, voice 3 on the triangle
+  warm: [[0xA64D, 0xA673]],                      // a saucer starts warming up to fire
+  warmstep: [[0xA676, 0xA673, 0xA68C]],          // ... and rises four steps a pass to its mark
+  eshot: [[0xA9BA, 0xA9D7]],                     // a saucer's shot
+  eobelisk: [[0xA0E8, 0xA103]],                  // its shot hits an obelisk
+  hit: [[0xA8B2, 0xA8CC], [0xA8DA, 0xA8ED]],     // a saucer destroyed (the console lamps left out)
+  blast: [[0xA14F, 0xA168]],                     // its explosion, a pass at a time
+  missile: [[0xA3D5, 0xA3EF]],                   // a homing missile arrives
+  whine: [[0xA811, 0xA84A]],                     // its whine, pitched by its range
+  death: [[0xAB9D, 0xABC0]],                     // you are hit
+  burst: [[0xA563, 0xA5B2, 0xA595]],             // a burst-fire saucer counts down
+  fire: [[0xA595, 0xA59D]],                      // ... and fires
+  gate: [[0xA2DD, 0xA2F8]],                      // the stargate opens
+  ramp: [[0xA04F, 0xA067]],                      // the gate's ramp, $75, eight a pass
+  tone: [[0xA4CD, 0xA4EB]],                      // the gate's tone, from $75
+  missed: [[0xA55A, 0xA560]],                    // the gate closes unused: voices 2 and 3 off
+  warpstart: [[0xA722, 0xA740]],                 // the warp starts
+  warp: [[0xA19E, 0xA1EA, 0xA1F7]],              // the warp's sound, from its progress $A5
+  climb: [[0xA7D5, 0xA7DD]],                     // the warp's progress, one more a pass
+  fall: [[0xA794, 0xA7DD, 0xA798]],              // ... and one less once its time is up
+  key: [[0x9CEA, 0x9CF7]],                       // a level key held on the title screen
+  nokey: [[0x9CFA, 0x9CFF]],                     // ... and let go
+};
+// The listing's bytes the pieces run and read: the pieces, mul8x8 at $B4C0, and the tables at
+// $80A0-$811F (voice 3's, voice 1's choice and voice 1's) and $8CF0 (the explosion's colours).
+const ENC_MEM = [
+ [0x80A0, '00403020300000000000000000000000403830282028303800000000000000000101010101000100' +
+    '0008FF000000F0F0C000000000000000800000000000000040000000000000002000000000000000' +
+    '1000000000000000080000000000000F000000000000000000000000000000000000000000000000' +
+    '0000000000000000'],
+ [0x8CF0, '0909099A9A9AA7A7A771717171711111'],
+ [0x9CEA, 'A9068D00D48D01D4A9218D04D44CB49CA9008D04D4'],
+ [0x9D8B, 'A217A9009D00D4CA10FA8D15D08D1AD0A90F8D18D4A9F08D06D4'],
+ [0xA00E, 'A9148D00D48D01D4A9008D0DD48D14D48D04D4A9208D06D485488593A9008D02D48D09D48D10D4A9' +
+    '088D03D48D0AD48D11D48D17D4A90F8D18D4A901851D2084B5A575A476D00938E908B00BA900F007' +
+    '1869089002A9FF8575'],
+ [0xA09F, 'A51DD01BA90C851DA9148D00D48D01D4A9368D05D4A9808D04D4A9818D04D4'],
+ [0xA0E8, 'A55AD017A9148D07D48D08D4A9368D0CD4A9808D0BD4A9818D0BD4'],
+ [0xA14F, 'ADF883F02DA84AEA290FAABDF08C85A7980A290609108D0FD4'],
+ [0xA19E, 'A5A5F055A49C20C0B41869308DA017A5A5C9FFD01CA9218D0BD48D12D4A2088E08D4A2118E0FD4A2' +
+    '008E07D48D0ED4F01BA2008E0BD4A820C0B4A820C0B41869018D0FD48C0ED4A9818D12D4A9002008' +
+    'B5A5688DA0174C11A2'],
+ [0xA231, 'A5A5D013A56D4A256D2905A61CD0020902AABDC0808593'],
+ [0xA2DD, 'A9008D13D48D0CD4A9F08D14D48D0DD4A9108D0BD48D12D420CDA4'],
+ [0xA3D5, 'A900855885488D12D48D0BD48D0CD48D13D4A9C08D0DD48D14D4'],
+ [0xA4CD, 'A9008548A57549FF4A4A4A18690FAA8E08D4E88E0FD4A9118D0BD48D12D460'],
+ [0xA55A, '8D0BD48D12D44C6FA9A545F014C645F02A290FD008A9118D12D44CB2A5A910D0F6A90085488D12D4' +
+    '855EA9308D0FD4A9F08D14D4A9008D13D4F0D2A91F851DA9108545207AA9C645D0F9A9008DE283A9' +
+    '38854D854C4C6FA9'],
+ [0xA616, 'A9808D14D4A9008D13D4A9118D12D4'],
+ [0xA64D, 'A9008548A9FF859149FFA00084FF4A66FF4A66FF4A66FF69088D0FD4A5FF8D0ED4A9418D12D44C94' +
+    'A8A491C492900888888888984C53A6A9FF8547A9108548'],
+ [0xA722, 'A91F8590A9008558851B8D0BD48D12D48D0CD48D13D4A9F08D0DD48D14D4'],
+ [0xA794, 'C6A5D045A90085A785AEA202A0032029AAA95F8590A59D38E91029708563CDCB68B0038DCB68EE14' +
+    '60EE1460EE1560EE1560A9FF8583A902859EA9D0859C4C62A9A5A5C9FFF002E6A5'],
+ [0xA811, 'A531C980B002A98049FF85FF0980850CA900460C6A460C6A460C6A460C6A8D0ED438E5FF8D07D4A5' +
+    '0C8D0FD4E9008D08D4A9118D0BD48D12D4'],
+ [0xA8B2, 'A90085589DE0838D0BD48D12D48D0ED48D07D4854885918DE283'],
+ [0xA8DA, 'A93F855AA90B8D13D4A9008D14D4A9818D12D4'],
+ [0xA9BA, 'A9148D08D4A9088D0CD4A9008D0DD4A9808D0BD4A9818D0BD4A907855A'],
+ [0xAB9D, 'A93F851DA90B8D05D4A9148D00D48D01D4A9808D04D4A9818D04D4A9008D0BD48D12D4'],
+ [0xACCF, 'A51DC90FB01BA90C851DA9148D00D48D01D4A9088D05D4A9808D04D4A9818D04D4'],
+ [0xB415, 'A51DF00DC61DD027A6938694A9008D05D4A901A693F015E694A694BDC880D007A6938694BDC8808D' +
+    '01D4A9818D04D4A55AF002C65AA448F011E649A649BDA080D0058449B9A0808D0FD4'],
+ [0xB4C0, '85208421A008A900662190031865206A662288D0F3A42260'],
+ [0xB53F, 'A51CD01DA92C851C851DA9148D00D48D01D4A90A8D05D4A9808D04D4A9818D04D4'],
+];
+// A missile's range at each pass, and the frames between its passes, as one came in during play;
+// the frames between the warp's passes as it climbs and as it falls (its spheres slow the passes).
+const ENC_MISSILE = { gaps: '2233323223232323323233333323233',
+  range: [0xEE, 0xED, 0xED, 0xEB, 0xEA, 0xE9, 0xE8, 0xE7, 0xE6, 0xE5, 0xE3, 0xE1, 0xE0, 0xDE, 0xDD,
+    0xDA, 0xD8, 0xD6, 0xD3, 0xD1, 0xCD, 0xCA, 0xC6, 0xC1, 0xBB, 0xB2, 0xA7, 0x9A, 0x94, 0x8A] };
+const ENC_CLIMB = '1111111111111111111111111111111111111111111111111111111111111111111111111221222222222222' +
+  '2222223233333323223223333222222222223222323233333233323222222223222323333323233232333322' +
+  '222222223222222222222222222222222233222232222222233222223333233223232223222222';
+const ENC_FALL = '2222232222222223222222223222222222222323222222223232323222222222323333333332233322222222' +
+  '2222222232222222223233232223233333333333333333232333332232222333333333343333333333333222' +
+  '323233333332333333332222222222223233333322222222222222222222121212112111111111';
+// One sound's plan: its set-up steps, then n passes, pass k's steps from steps(k) (none: a pass
+// that writes nothing), gap the frames from each pass to the next (a number, or a string of
+// digits, one a pass), and tail the frames after the last.
+function encPlan(o) {
+  const passes = [];
+  let f = o.start || 0;
+  for (let k = 0; k < o.n; k++) {
+    const s = o.steps(k);
+    if (s && s.length) passes.push([f, s]);
+    if (k + 1 < o.n) f += typeof o.gap === 'string' ? +o.gap[k] : o.gap || 2;
+  }
+  const end = f + 1 + (o.tail || 0);
+  return { name: o.name, init: o.init, passes, frames: o.loop ? o.loop[0] + o.loop[1] : end,
+    loop: o.loop || null, irq: o.irq !== false };
+}
+const ENC_LET_GO = 0x1F, ENC_FORWARD = 0x1E;               // the stick at $6D: let go, and forward
+// Every sound in play starts from the title's set-up and a life's, with the engine's table and
+// voice 3's left off as the first pass of a life leaves them and the stick let go.
+const encLife = (...more) => ['title', 'level', [0x1C, 0], [0x1D, 0], [0x45, 0], [0x5A, 0], [0x93, 0],
+  [0x94, 0], [0x48, 0], [0x49, 0], [0xA5, 0], [0x6D, ENC_LET_GO], ...more];
+const ENC_SOUNDS = (() => {
+  const S = [];
+  const add = (o) => S.push(encPlan(o));
+  add({ name: 'Engine', init: encLife([0x6D, ENC_FORWARD]), n: 2, steps: () => ['engine'], loop: [2, 2] });
+  add({ name: 'Your shot', init: encLife(), n: 1, steps: () => ['shot'], tail: 20 });
+  add({ name: 'Your shot hits an obelisk', init: encLife(), n: 9, steps: (k) => k === 0 ? ['shot'] : k === 8 ? ['obelisk'] : null, tail: 20 });
+  add({ name: 'Driving into an obelisk', init: encLife([0x6D, ENC_FORWARD]), n: 50,
+    steps: (k) => k === 10 ? ['bump', 'engine'] : ['engine'] });
+  // voice 3's table starts from its first entry, the moving saucer's, and goes on from the one
+  // $48 picks: for a hovering saucer, the loop starts with its own table
+  add({ name: 'A saucer on the move', init: encLife([0x48, 0x01]), n: 3, steps: () => ['hum'], loop: [2, 4] });
+  add({ name: 'A saucer hovering', init: encLife([0x48, 0x10]), n: 6, steps: () => ['hum'], loop: [4, 8] });
+  add({ name: 'A saucer warms up and fires', init: encLife([0x48, 0x10], [0x92, 0xA8]), n: 58,
+    steps: (k) => k < 8 ? ['hum'] : k === 8 ? ['hum', 'warm'] : k < 32 ? ['hum', 'warmstep'] : k === 32 ? ['eshot'] : null });
+  add({ name: 'Its shot hits an obelisk', init: encLife([0x48, 0x10]), n: 14,
+    steps: (k) => k === 0 ? ['hum'] : k === 1 ? ['eshot'] : k === 13 ? ['eobelisk'] : null, tail: 30 });
+  add({ name: 'A saucer destroyed', init: encLife([0x48, 0x10]), n: 36, gap: '22224' + '3'.repeat(30),
+    steps: (k) => k < 4 ? ['hum'] : k === 4 ? ['hum', 'hit'] : [[0x83F8, 0x24 - k], 'blast'], tail: 30 });
+  add({ name: 'A homing missile closes in', init: encLife(), n: 32, gap: ENC_MISSILE.gaps,
+    steps: (k) => k === 0 ? ['missile'] : k === 31 ? ['death'] : [[0x31, ENC_MISSILE.range[k - 1]], 'whine'], tail: 66 });
+  add({ name: 'You are hit', init: encLife(), n: 1, steps: () => ['death'], tail: 66 });
+  add({ name: 'The stargate, missed', init: encLife([0x75, 0], [0x76, 0xFF]), n: 275,
+    steps: (k) => k === 0 ? ['gate'] : k === 240 ? ['ramp', 'tone', [0x76, 0]] : k === 274 ? ['ramp', 'tone', 'missed'] : ['ramp', 'tone'], tail: 10 });
+  // through the gate: its timeout, its tone rising as the gate closes, the warp's climb, its hum
+  const hold = 2 * 33 + 1 + [...ENC_CLIMB].reduce((a, d) => a + +d, 0) + 2;
+  add({ name: 'Through the stargate', init: encLife([0x75, 0xFF], 'gate', [0x76, 0]), n: 290,
+    gap: '2'.repeat(33) + '1' + ENC_CLIMB + '2',
+    steps: (k) => k === 0 ? ['tone'] : k < 33 ? ['ramp', 'tone'] : k === 33 ? ['ramp', 'warpstart'] : ['warp', 'climb'],
+    loop: [hold, 2] });
+  add({ name: 'The warp ends', init: encLife('warpstart', [0xA5, 0xFF]), n: 25 + 255,
+    gap: '2'.repeat(25) + ENC_FALL, steps: (k) => k < 25 ? ['warp'] : ['warp', 'fall'], tail: 10 });
+  add({ name: 'A burst-fire saucer', init: encLife(), n: 256, steps: (k) => k < 255 ? ['burst'] : ['burst', 'fire', 'eshot'], tail: 50 });
+  add({ name: 'A level key on the title screen', init: ['title'], irq: false, n: 26, gap: 1,
+    steps: (k) => k < 25 ? ['key'] : ['nokey'], tail: 10 });
+  return S;
+})();
+
+// createDriver for C64Sid: plays ENC_SOUNDS[t] (D.sounds) on the pieces of the game in D.mem.
+// voice(x) says which piece last wrote the voice, and whether its gate went off and on again within
+// the frame, which starts its sound afresh as a gate turned on does.
+function createDriver(D, C64Cpu) {
+  const base = new Uint8Array(0x10000);
+  for (const [ad, hex] of D.mem) for (let i = 0; 2 * i < hex.length; i++) base[ad + i] = parseInt(hex.substr(2 * i, 2), 16);
+  const sid = new Uint8Array(25), by = ['', '', ''], cut = [false, false, false], again = [false, false, false];
+  let m, cpu, P, at, f = 0, over = true, letGo = false, fresh = false, writes = [], now = '';
+  const io = {
+    read(ad) { throw new Error('read $' + ad.toString(16)); },
+    write(ad, v) {                                  // the title's set-up also writes the video chip
+      if (ad < 0xD400 || ad > 0xD418) return;
+      const r = ad - 0xD400, x = Math.floor(r / 7);
+      if (r < 21 && r % 7 === 4) { if (!(v & 1)) cut[x] = true; else if (cut[x]) again[x] = true; }
+      sid[r] = v; writes.push(r, v);
+      if (r < 21 && now) by[x] = now;
+    },
+  };
+  function piece(name) {
+    const runs = D.pieces[name];
+    now = '$' + runs[0][0].toString(16).toUpperCase() + ' ' + name;
+    for (const [start, ...stops] of runs) {
+      const hooks = {};
+      for (const s of stops) hooks[s] = () => true;
+      cpu.pc = start;
+      cpu.run({ hooks, maxSteps: 50000 });
+    }
+    now = '';
+  }
+  const step = (s) => { if (typeof s === 'string') piece(s); else m[s[0]] = s[1]; };
+  function off() {                                  // each voice let go, as the player ends a sound
+    for (let x = 0; x < 3; x++) io.write(0xD404 + 7 * x, sid[4 + 7 * x] & 0xFE);
+  }
+  return {
+    sid,
+    get writes() { return writes; },
+    init(t) {
+      P = D.sounds[t];
+      m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x35, io }); cpu.sp = 0xFF;
+      sid.fill(0); by.fill(''); writes = []; at = new Map(P.passes); f = 0; over = false; letGo = false; fresh = true;
+      cut.fill(false); again.fill(false);
+      P.init.forEach(step);
+    },
+    stop() { if (!over) letGo = true; },
+    play() {
+      if (!fresh) writes = [];                      // the first frame's writes start with init's
+      fresh = false;
+      cut.fill(false); again.fill(false);
+      if (over) return;
+      let g = f++;
+      if (letGo || (g >= P.frames && !P.loop)) { off(); over = true; return; }
+      if (g >= P.frames) g = P.loop[0] + (g - P.loop[0]) % P.loop[1];
+      if (P.irq) piece('irq');
+      const s = at.get(g);
+      if (s) s.forEach(step);
+    },
+    playing() { return !over; },
+    voice(x) { return { by: by[x], again: again[x] }; },
+  };
+}
+// end of enc-sound
+</script>
+<script>
+// ---- 01 sound: the game's own code for each effect (enc-sound, above) -----------------------
+(function(){
+  const el=document.getElementById('enc-sid');
+  if(!el||!window.C64Sid||!window.C64Cpu) return;
+  C64Sid.mount(el,{ message: 'Choose an effect to start.', driver:createDriver, data:{ mem:ENC_MEM, pieces:ENC_PIECES, sounds:ENC_SOUNDS },
+    tunes:ENC_SOUNDS.map(s=>s.name), noise:true,
+    loops:ENC_SOUNDS.map(s=>s.loop&&{ from:s.loop[0]+1, period:s.loop[1] }),
+    rows:[{ k:'Written by', f:v=>v.by||'-' }],
+    mark:(v,p)=>v.again||(!!(v.ctrl&1)&&!(p&&p.ctrl&1)) });
+})();
+</script>
+<script type="application/json" id="en-loading-data">{"frame":{"schema":1,"standard":"PAL","lines":312,"cycles":63,"about":"Novagen's 1984 cassette 100 seconds in, the Ultimate Tape Archive's Encounter!.tap, with 67 blocks to load: kit/c64/frame.py capture, then trim, in VICE 3.10 (vice-mcp 3.14.0) on 12 November 2026","vic":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,27,0,0,0,0,200,0,21,113,240,0,0,0,246,255,242,242,241,242,243,244,240,241,242,243,244,245,246,247,252],"cia2":[151,63],"cpu":[47,6],"writes":[],"colour":"Dg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4OBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcODg4ODg4ODg4ODg4ODgcODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4HDg4ODg4ODg4ODg4ODg4HDg4OAQEBAQEBAQEBAQEBAQEBAQEBDg4OBw4ODg4ODg4ODg4ODg4OBw4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODgcODg4ODg4ODg4ODg4ODgcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHDg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4EBAQEBAQEBAQEBAQEBAQEBAQEBAQEDg4ODg4ODg4ODg4ODg4ODg4OBAQEBAQEBAQEBAQEBAQEBAQEAQEBBA4ODg4ODg4ODg4ODg4ODg4ODgQEBAQEBAQEBAQEBAQEBAQEBAQEBAQODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4EDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODgIPCAcADwQPBA8FDwMOAAsECwIPAAcFDA==","ram":[{"a":1024,"b":"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKAgICAgICAgICAgICAgIKAgICAgICAgICAgICAgICAgICAgICAgICCgICAgICAgICAgICAgICCgICAgDA8BBAkOByAFDgMPFQ4UBRIhICAgoCAgICAgICAgICAgICAgoCAgICAgICAgICAgICAgICAgICAgICAgIKAgICAgICAgICAgICAgIKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICCgoKCgoKCgoKCgoKCgoKCgoE93d3dQICAgICAgICAgICAgICAgICAgoIKMj4OLk6CUj6CMj4GEoKB0MDY3ZyAgICAgICAgICAgICAgICAgIKCgoKCgoKCgoKCgoKCgoKCgTG9vb3ogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAMPEBkSCQcIFCAxOTg0IA4PFgEHBQ4gEw8GFBcBEgUgDBQELiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA=="},{"a":16383,"b":"VA=="}],"capture":{"phase_cycles_uncertain":0,"frame_cycles":19656,"frame_ended_on_line":0,"picture_lines_low":0,"writes_account_for_end_state":true,"ram_bytes_changed_during_frame":14,"colour_cells_changed_during_frame":0},"rom_excerpt":{"rom":"chargen 901225-01","ranges":[{"a":8,"b":"GDxmfmZmZgA="},{"a":24,"b":"PGZgYGBmPAB4bGZmZmx4AH5gYHhgYH4AfmBgeGBgYAA8ZmBuZmY8AGZmZn5mZmYAPBgYGBgYPAA="},{"a":96,"b":"YGBgYGBgfgA="},{"a":112,"b":"ZnZ+fm5mZgA8ZmZmZmY8AHxmZnxgYGAA"},{"a":144,"b":"fGZmfHhsZgA8ZmA8BmY8AH4YGBgYGBgAZmZmZmZmPABmZmZmZjwYAGNjY2t/d2MA"},{"a":200,"b":"ZmZmPBgYGAA="},{"a":256,"b":"AAAAAAAAAAAYGBgYAAAYAA=="},{"a":368,"b":"AAAAAAAYGAA="},{"a":384,"b":"PGZudmZmPAAYGDgYGBh+ADxmBgwwYH4APGYGHAZmPAAGDh5mfwYGAH5gfAYGZjwAPGZgfGZmPAB+ZgwYGBgYADxmZjxmZjwAPGZmPgZmPAA="},{"a":608,"b":"wMDAwMDA//8="},{"a":632,"b":"///AwMDAwMD//wMDAwMDAw=="},{"a":824,"b":"AwMDAwMDAwM="},{"a":888,"b":"AAAAAAAA//8="},{"a":928,"b":"wMDAwMDAwMA="},{"a":952,"b":"//8AAAAAAAA="},{"a":976,"b":"AwMDAwMD//8="},{"a":1032,"b":"58OZgZmZmf+DmZmDmZmD/8OZn5+fmcP/h5OZmZmTh/8="},{"a":1112,"b":"mZOHj4eTmf+fn5+fn5+B/w=="},{"a":1144,"b":"w5mZmZmZw/8="},{"a":1176,"b":"w5mfw/mZw/+B5+fn5+fn/w=="},{"a":1280,"b":"//////////8="}]}},"from":15872,"moved":[16384,8192,8192],"patch":[[15872,"UAUBIEAAASBBANAPCwcBIEIAASBD"],[15894,"ASBEAAJFIEUAUAUBIEYAAkcgSADQEQwIASBJSgABIEsAAkogTAACTSBNAFAGAk4gTwACUCBRAEYLAg=="],[15953,"IFNBAlQhVQACViBXAlghAEYLAlkgWlsCWCFUAAJcIF1FAiJVAEYJAl4hXwIiWAADSmAgYWIDVSJUADwNAmMgZFYDVSMDVSMAA0FlIGZSA1QiWA=="],[16036,"VCJYADwRA2doIGlqawNUI1UDVCNVAANsbSBpbgNYIwNYIwAyEwJvIFdwA3EjYgNYI1QDWCNUAAJyIHNBA3QiYUoDJFUDJFUAMhMDdXYgd3hSA2EjeQMkWAMkWAADencgd3tBBHwkfQRVJFQEVSRUADISA35tIGlofwRVJQRVJQRVJQAEa1xpIGlqgARUJFgEVCRYBFQkWAAoGQJvIIFwBGeCI4NrBFQlVQRUJVUEVCVVAAKBIIFBBIRgImGFBFglBFglBFglACgZA2N2IHd4VgRxJWIEWCVUBFglVARYJVQABEFldyB3e1IEdCRhSgQmVQQmVQQmVQAoGASAaoYgh4hcawSJJYoEJlgEJlgEJlgABH9oTyCHbX4FTiaLBVUmVAVVJlQFVSZUAB4bA0FXIFNzBUGMYSNgjQVVJwVVJwVVJwVVJwADcFMgU44Fj4MkgpAFVCZYBVQmWAVU"],[24300,"MAJSIB8IQQRSnGEhnX5BBlKcYSWdfkEIUpxhKZ1+QQpSnGEtnX5BDFKcYTGdfkEAAnUgmAR1oSKimAZ1oSaimAh1oSqimAp1oS6imAx1oTKimAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"],[24596,"hIU="],[24604,"hIWKiw=="],[24656,"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOABIQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgYEEAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAoMAAAAAAAAD/n5++//////////////////9//////////////////18//////////x/+3v///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////w=="],[25594,"sLCwsLCw"],[25664,"AH0AfQAAAAAAAAAAAAAAfQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgASEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYGBBAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAKDAAAAAAAAA/5+fvv//////////////////f/////////////////9fP/////////8f/t7///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAA="],[26618,"sLCwsLCw"],[26824,"EA=="],[26826,"AA=="],[32768,"SA=="],[32770,"SA=="],[33378,"LQ=="],[33383,"FMQ="],[33474,"hw=="],[33479,"vjY="],[33570,"8g=="],[33575,"EBM="],[33666,"Bg=="],[33671,"2q4="],[33762,"AA=="],[33768,"AA=="],[33954,"BA=="],[33958,"BA=="],[33960,"Bw=="],[33986,"2Q=="],[33990,"Hw=="],[33992,"VA=="],[35752,"FA=="],[36672,"sLCwsLCwsLCwsLA="],[36684,"sLCw"],[36688,"sLCw"],[36692,"sLCw"],[36700,"ARoBKA=="],[36705,"gA=="],[36707,"kg=="],[36712,"UFBQUFBQUFBQUFA="],[36724,"UFBQ"],[36728,"UFBQ"],[36732,"UFBQAA=="],[39939,"AQ=="],[40166,"kBI="],[40954,"AqIAIHCq"],[48638,"AEA="]],"short":311,"long":690,"hold":1816884,"period":63,"counter":1651}</script>
+<script>
+/* en-loading */
+// The cassette's load, as the screen and the sound chip have it. D is the block en-loading-data: D.frame is the
+// screen recorded in VICE, with the characters of the C64's ROM it shows in D.frame.rom_excerpt (enFont).
+// enTape(ram, D) is the 32,768 bytes the tape brings, $3E00-$BDFF in the order they come, made from ram, the
+// listing's 64 KB (C64.load): the game copies $4000-$5FFF down to $2000 when it starts (D.moved), and D.patch
+// holds the bytes the listing does not have as the tape brings them, the ones the game changes or clears.
+// Each byte takes as long as its eight bits take on the tape, a short pulse (D.short cycles) for a 0 and a long
+// one (D.long) for a 1 (enByteTime). After each 256 comes one more, their sum, which the loader checks before it
+// takes a block off the counter. enTimes(B, D) gives T[k], the cycle at which byte k arrives counted from the
+// first, C[j], the cycle at which the counter drops after block j, and end, the cycle at which the game turns the
+// volume down, D.hold after the last byte.
+function enFont(F) {
+  const font = new Uint8Array(4096);
+  for (const r of F.rom_excerpt.ranges) font.set(Uint8Array.from(atob(r.b), (c) => c.charCodeAt(0)), r.a);
+  return Object.assign({}, F, { charrom: btoa(String.fromCharCode(...font)) });
+}
+function enTape(ram, D) {
+  const B = new Uint8Array(0x8000), [mv, to, n] = D.moved;
+  for (let a = D.from; a < D.from + B.length; a++) B[a - D.from] = ram[a >= mv && a < mv + n ? a - mv + to : a];
+  for (const [a, s] of D.patch) B.set(Uint8Array.from(atob(s), (c) => c.charCodeAt(0)), a - D.from);
+  return B;
+}
+function enByteTime(b, D) {
+  let ones = 0;
+  for (let x = b; x; x >>= 1) ones += x & 1;
+  return 8 * D.short + ones * (D.long - D.short);
+}
+function enTimes(B, D) {
+  const T = new Float64Array(B.length), C = new Float64Array(B.length / 256);
+  let t = 0, sum = 0;
+  for (let k = 0; k < B.length; k++) {
+    if (k) {
+      if (k % 256 === 0) { t += enByteTime(sum, D); C[k / 256 - 1] = t; sum = 0; }
+      t += enByteTime(B[k], D);
+    }
+    sum = (sum + B[k]) & 255;
+    T[k] = t;
+  }
+  C[C.length - 1] = t + enByteTime(sum, D);
+  return { T, C, end: t + D.hold };
+}
+// createDriver for C64Sid (../../lib/sid.js), called every data.period cycles. init sets the sound chip as the
+// loader does before the tape's first byte: voice 1 a sawtooth with its gate on, its pitch's low byte $F0, attack
+// and decay 0, sustain 15, the volume 15. Each byte then goes to $D401, the pitch's high byte, as it arrives,
+// timed as enTimes times it; D.hold after the last the volume goes to 0 and the load is over.
+function enLoadDriver(data) {
+  const B = data.bytes, sid = new Uint8Array(25);
+  const time = (b) => { let ones = 0; for (let x = b; x; x >>= 1) ones += x & 1; return 8 * data.short + ones * (data.long - data.short); };
+  let on = false, now = 0, next = 0, k = 0, sum = 0, set = [];
+  const d = { sid, writes: [],
+    init() {
+      set = [0, 0xF0, 6, 0xF0, 24, 0x0F, 4, 0, 5, 0, 11, 0, 18, 0, 4, 0x21];
+      sid.fill(0);
+      for (let i = 0; i < set.length; i += 2) sid[set[i]] = set[i + 1];
+      on = true; now = 0; next = 0; k = 0; sum = 0;
+    },
+    stop() { on = false; sid[24] = 0; set = [24, 0]; },
+    play() {
+      d.writes = set; set = [];
+      while (on && next <= now) {
+        if (k === B.length) { sid[24] = 0; d.writes.push(24, 0); on = false; break; }
+        sid[1] = B[k]; d.writes.push(1, B[k]);
+        sum = (sum + B[k]) & 255; k++;
+        if (k === B.length) next += data.hold;
+        else {
+          if (k % 256 === 0) { next += time(sum); sum = 0; }
+          next += time(B[k]);
+        }
+      }
+      now += data.period;
+    },
+    playing: () => on };
+  return d;
+}
+// end of en-loading
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const cv = $('en-l-cv'), stat = $('en-l-stat'), run = $('en-l-run'), seek = $('en-l-seek');
+  if (typeof C64 === 'undefined' || typeof C64Sid === 'undefined') { stat.textContent = 'The screen and the sound need the site\'s shared scripts, which the built site serves.'; return; }
+  const D = JSON.parse($('en-loading-data').textContent), F = enFont(D.frame), HZ = 985248;
+  const mem = new Uint8Array(0x10000);
+  for (const r of F.ram) mem.set(Uint8Array.from(atob(r.b), (c) => c.charCodeAt(0)), r.a);
+  let B = null, Q = null, host = null, ctx = null, loading = null, t0 = 0, from = 0, raf = 0, shown = -1, playing = false;
+  const hex = (v, n) => '$' + v.toString(16).toUpperCase().padStart(n, '0');
+  const draw = (left) => {
+    if (left === shown) return;
+    const m = mem.slice(), s = String(left).padStart(3, '0');
+    for (let i = 0; i < 3; i++) m[D.counter + i] = 0x30 + +s[i];
+    C64.drawFrame(cv, Object.assign({}, F, { mem: m }), 1);
+    shown = left;
+  };
+  const blocksAt = (t) => { let j = 0; while (j < Q.C.length && Q.C[j] <= t) j++; return j; };
+  const byteAt = (t) => { let lo = 0, hi = Q.T.length - 1; while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (Q.T[mid] <= t) lo = mid; else hi = mid - 1; } return lo; };
+  const say = (t) => {
+    if (t >= Q.end) { stat.textContent = 'Loaded: 32,768 bytes in ' + (Q.T[Q.T.length - 1] / HZ).toFixed(1) + ' seconds'; return; }
+    const k = byteAt(t);
+    stat.textContent = hex(D.from + k, 4) + ' ' + hex(B[k], 2) + ', a pitch of ' + Math.round(((B[k] << 8) | 0xF0) * HZ / 16777216).toLocaleString('en') + ' Hz';
+  };
+  const stopAt = (t) => { playing = false; run.textContent = 'Play'; run.setAttribute('aria-pressed', 'false'); cancelAnimationFrame(raf); raf = 0; if (t != null) say(t); };
+  const tick = () => {
+    const t = from + Math.max(0, ctx.currentTime - t0) * HZ, done = blocksAt(t);
+    draw(128 - done); seek.value = String(done); say(t);
+    if (t >= Q.end) { stopAt(t); return; }
+    raf = requestAnimationFrame(tick);
+  };
+  const ready = () => {
+    if (!loading) loading = C64.load('listing.json').then((L) => { B = enTape(L.ram, D); Q = enTimes(B, D); });
+    return loading;
+  };
+  const play = (block) => {
+    if (!B) { stat.textContent = 'Fetching the listing'; ready().then(() => play(block), () => { stat.textContent = 'The listing did not load.'; }); return; }
+    // the sound starts inside the click, where browsers allow it
+    if (!host) host = C64Sid.host({ driver: enLoadDriver, data: { bytes: B, short: D.short, long: D.long, hold: D.hold, period: D.period }, period: D.period, gain: 0.5 });
+    host.then((h) => {
+      if (h.ctx.state !== 'running') h.ctx.resume();
+      const at = Math.ceil(Q.T[256 * block] / D.period);
+      from = at * D.period; t0 = h.ctx.currentTime + (h.ctx.outputLatency || 0) + 0.01; ctx = h.ctx;
+      h.send({ cmd: 'start', tune: 0, at });
+      playing = true; run.textContent = 'Stop'; run.setAttribute('aria-pressed', 'true');
+      cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
+    }, (e) => { stat.textContent = e.message || 'The sound could not start.'; });
+  };
+  run.addEventListener('click', () => {
+    if (playing) { host.then((h) => h.send({ cmd: 'stop' })); stopAt(null); }
+    else play(+seek.value >= 128 ? 0 : +seek.value);
+  });
+  seek.addEventListener('input', () => { draw(128 - +seek.value); if (!playing) stat.textContent = (128 - +seek.value) + ' blocks to load'; });
+  seek.addEventListener('change', () => { if (playing) play(Math.min(127, +seek.value)); });
+  draw(128);
+  // fetch the listing as the screen comes near, so Play can start the sound at once
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); ready().catch(() => {}); } }, { rootMargin: '400px' });
+    io.observe(cv);
+  } else ready().catch(() => {});
+})();
+</script>

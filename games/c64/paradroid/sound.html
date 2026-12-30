@@ -1,0 +1,138 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paradroid</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;white-space:nowrap}
+a{color:var(--link)}
+.pd-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.pd-chips{display:flex;flex-wrap:wrap;gap:6px}
+@media (max-width:760px){
+  :root{--gx:16px;--h1:36px;--pp:16px}
+  .pd-two,.pd-shots,.pd-droid{grid-template-columns:minmax(0,1fr)}
+}
+.pd-droid + .pd-scroll{margin-top:14px}   /* what follows a panel keeps clear of its edge */
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1985 · Hewson Consultants</p>
+  <h1>Paradroid</h1>
+  <p class="sub">Paradroid has 31 sound effects and no music. Its title plays a noise that is different every time.</p>
+</header>
+<main class="wrap">
+
+<section id="sound">
+  <p class="fig">01 · Sound</p>
+  <h2 class="t">Sound: the title makes up its noise as it plays</h2>
+  <p class="lede">There is no music in this game. The title's sound is put together at random, frame by frame, and play has 31 effects on two voices. Press any of them.</p>
+  <div class="plate">
+    <div id="pd-sid"></div>
+    <p class="cap">The page runs the game's own sound driver, <code>sound_frame</code> (<code>$0500</code>-<code>$0767</code>, with the effects in <code>sound_effects</code> and the instruments in <code>instruments</code>), once a frame, as the deck's raster interrupt calls it, and plays what it writes through the site's model of the SID. Each button starts its effect as the game asks for one, by its number in channel 0's request.</p>
+  </div>
+  <p>An effect is 16 bytes (<code>sound_effects</code>): an instrument, which gives the waveform, the envelope, a pulse width and how long to hold the note, then a starting frequency, a slide added every few frames, how many times to add it, a pulse width with a slide of its own, and an effect to chain to when it ends. The driver keeps two channels on the SID's first two voices. The third voice runs noise at its highest frequency with its output switched off, and every random number in the game is a read of its waveform (<code>$D41B</code>).</p>
+  <p>The title's sound (<code>title_sound</code>) uses that noise to choose. Every 128 frames it starts one of the three title effects, <code>$1D</code>-<code>$1F</code>, at random; twice in every 64 frames it plays the lift's effect, <code>$10</code>, on the second channel; and every 16 frames it pushes the first channel's slide up or down by a random amount. Every visit to the title sounds different, and so does every press of its button here. The decks hum with one effect, <code>$18</code>, whose three slide bytes <code>deck_start</code> sets for each deck from <code>hum_count</code>, <code>hum_period</code> and <code>hum_length</code>.</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script>
+/* pd-sound */
+// createDriver for C64Sid: runs Paradroid's own sound driver, sound_frame ($0500, the code at
+// $0500-$0767 with the effects at $C610 and the instruments at $EAA0, from the listing), on the
+// kit's 6502 (C64Cpu, from ../../lib/cpu6502.js, which sid.js passes to createDriver). play() is one
+// call of sound_frame, as irq_deck makes it every frame in play and title_screen once a frame on
+// the title. init(t) starts from the driver's bytes as loaded, sets the title's volume ($47) to 5 as
+// init_vars does, and makes the game's own calls: for an effect, $12 into the mode ($90) and one call,
+// which resets the driver to play mode as game_start does, then the effect's number in channel 0's
+// request ($91), as the game asks for one; for the title's sound, mode 0 and a call (sound_off), as
+// restart does, then $11 and a call, which resets it to the title's mode. The title's sound reads
+// voice 3's waveform ($D41B) for its random numbers, which the player answers from its model of the
+// chip; any other read of the SID returns the data bus.
+const PD_SOUNDS = [
+  { name: "The title's sound", title: true },
+  ...['Shot: no weapon (the 001)', 'Shot: gun 1', 'Shot: gun 2', 'Shot: disruptor', 'Game over', 'New game', 'Beam-in',
+    'Low energy', 'Transfer board', 'Pulser', 'Transfer won', 'Transfer lost', 'Burnt out', 'Deadlock', 'Static',
+    'Lift', 'Hit', 'Explosion', "The 001's end", 'Energiser', 'Console: move', 'Console: choose', 'Deck cleared',
+    'The hum', 'Player hit', 'Ram', 'Countdown', 'Transfer mode', 'Title 1', 'Title 2', 'Title 3']
+    .map((name, i) => ({ name: (i + 1).toString(16).toUpperCase().padStart(2, '0') + ' · ' + name, effect: i + 1 })),
+];
+function createDriver(D, C64Cpu) {
+  const base = new Uint8Array(0x10000);
+  for (const [ad, bytes] of D.mem) base.set(bytes, ad);
+  const sid = new Uint8Array(25);
+  let m, cpu, tune, writes = [], times = [], t0 = 0, bus = 0, env3 = 0, osc3 = 0;
+  const io = {                                                  // the chips at $D000-$DFFF
+    read(ad) { if (ad >= 0xD400 && ad < 0xD800) { const r = ad & 0x1F; return r === 0x1B ? osc3 : r === 0x1C ? env3 : bus; } return m[ad]; },
+    write(ad, val) { if (ad >= 0xD400 && ad < 0xD800) { const r = ad & 0x1F; if (r < 25) { sid[r] = val; writes.push(r, val); times.push(cpu.cycles - t0); } bus = val; return; } m[ad] = val; },
+  };
+  const call = () => cpu.call(0x0500, { a: 0, x: 0, y: 0, n: 0, v: 0, d: 0, z: 0, c: 0 }, { maxSteps: 200000 });
+  return {
+    sid,
+    get writes() { return writes; }, get times() { return times; },
+    readback(e3, o3, b) { env3 = e3; osc3 = o3; bus = b; },
+    init(t) {
+      tune = D.tunes[t];
+      m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x35, io });
+      sid.fill(0); writes = []; times = []; t0 = cpu ? cpu.cycles : 0; bus = 0;
+      m[0x47] = 5;
+      if (tune.title) { m[0x90] = 0; call(); m[0x90] = 0x11; call(); } else { m[0x90] = 0x12; call(); m[0x91] = tune.effect; }
+    },
+    stop() { writes = []; times = []; t0 = cpu ? cpu.cycles : 0; m[0x90] = 0; },
+    play() { writes = []; times = []; t0 = cpu ? cpu.cycles : 0; call(); },
+    playing() { return m[0x90] !== 0 && (tune.title || (m[0x9D] | m[0x9E] | m[0x91] | m[0x92]) !== 0); },
+    voice(x) { return x === 0 ? { effect: m[0x9D] } : x === 1 ? { effect: m[0x9E] } : { effect: 0 }; },
+  };
+}
+// end of pd-sound
+</script>
+<script>
+/* pd-page */
+'use strict';
+const $ = (id) => document.getElementById(id);
+const hex = (n, w) => '$' + n.toString(16).toUpperCase().padStart(w || 2, '0');
+
+// ---- 03 the sound
+function soundWidget(m) {
+  const mem = [[0x0500, m.slice(0x0500, 0x0768)], [0xC610, m.slice(0xC610, 0xC800)], [0xEAA0, m.slice(0xEAA0, 0xEB00)]];
+  const rows = [{ k: 'Effect', f: (v) => (v.effect & 0x7F ? hex(v.effect & 0x7F) : '-') }];
+  C64Sid.mount($('pd-sid'), { message: 'Choose an effect to start.', driver: createDriver, data: { mem, tunes: PD_SOUNDS }, tunes: PD_SOUNDS.map((c) => c.name), rows });
+}
+
+C64.load('listing.json').then((L) => {
+  const m = L.ram;
+  soundWidget(m);
+});
+// end of pd-page
+</script>

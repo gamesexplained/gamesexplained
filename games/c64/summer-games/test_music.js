@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the Gameplay page's two music players against the game's own code. gameplay.html's sg-music
+// Hold the Sound page's two music players against the game's own code. sound.html's sg-music
 // block (createDriver) runs the game's player over the bytes in SG_ENGINE.ranges (the engine) or
 // SG_CEREMONY.ranges (the opening ceremony) only. Here the same calls run on the kit's simulator
 // over the whole listing of the part: the set-up (the engine's sound_init $1E02, the ceremony's
@@ -16,7 +16,7 @@ const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js')), { CPU } = kit;
 const g = game(__dirname);
-const W = g.run('gameplay.html', 'sg-music', 'createDriver', 'SG_TUNES', 'SG_ENGINE', 'SG_CER_TUNES', 'SG_CEREMONY');
+const W = g.run('sound.html', 'sg-music', 'createDriver', 'SG_TUNES', 'SG_ENGINE', 'SG_CER_TUNES', 'SG_CEREMONY');
 // the driver made from its source text alone, as the player's AudioWorklet makes it
 const isolated = require('vm').runInNewContext('(' + W.createDriver + ')', {});
 const N = 3000;

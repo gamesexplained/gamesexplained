@@ -181,3 +181,9 @@ same pass fixed the Maps tab's Size buttons, which the canvas's
 
 A recorded route through a mission, and the questions in `TODO.md` that
 need somebody to play the game further than this run did.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `index.html` to a `sound.html` of
+their own, with the text and the players unchanged. Links to the old
+addresses are redirected in `game.json`.

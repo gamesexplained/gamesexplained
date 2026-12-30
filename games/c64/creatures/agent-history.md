@@ -232,3 +232,9 @@ of what had been drawn, so the cell stayed blank while the creature was
 selected. Each canvas now keeps its own. The speed button "a quarter"
 ran the gallery at four times the game's speed, and now runs it at a
 quarter. `test_gallery.js` reads the cr-anim block from graphics.html.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

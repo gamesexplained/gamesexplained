@@ -129,3 +129,9 @@ question of which weapon is which.
 ## Reader review, 21 December 2026
 
 A reader that wrote none of the pages (kit step 75-review, Opus 5.5) reported 12 points. Fixed: the fuel rate given as the listing's 18 and 200 ticks (facts.md corrected: it read "every `$3064` frames", an address); the helicopter's heading told as four headings of three frames, matching Graphics; the explosion row names its three weapons; a stray "Music:" label; a research note cut from the Overview; How it works' summary describes this tab instead of the loader. The spawn-limit item, leftovers, sources and map markers are in TODO.md.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

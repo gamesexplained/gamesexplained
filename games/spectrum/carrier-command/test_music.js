@@ -1,5 +1,5 @@
 'use strict';
-// The title tune the How it works page plays: bank 4's own music code (from parts/bank-04/listing.json)
+// The title tune the Sound page plays: bank 4's own music code (from parts/bank-04/listing.json)
 // run on the kit's Z80, a turn of its loop at a time, as the title loop ($D0C0) runs it, and what it
 // writes to the AY recorded. The tune has no interrupt to keep time: its loop ($C000) turns about
 // 10,300 times a second with the interrupts off, and every 80th turn is a tick that moves each
@@ -14,7 +14,7 @@ const ROOT = path.join(__dirname, '..', '..', '..');
 const { CPU } = require(path.join(ROOT, 'kit', 'spectrum', 'z80.js'));
 require(path.join(ROOT, 'site', 'lib', 'ay.js'));
 const AY = globalThis.SpectrumAY;
-const PAGE = path.join(__dirname, 'how-it-works.html');
+const PAGE = path.join(__dirname, 'sound.html');
 
 const CLOCK = 3546900, TURN = 344, TICK = 1340, PER_WRITE = 140, HZ = 200;
 // the time-out's count ($D0BC = $A028, then $D0BE = 6 counted down to 0): 41,000 + 5 x 65,536 turns
@@ -89,7 +89,7 @@ const json = JSON.stringify({ tunes: [{ id: 'title', log: r.log }] });
 if (process.argv.includes('--write')) {
   if (!re.test(html)) throw new Error('no <script id="cc-sound"> on the page');
   fs.writeFileSync(PAGE, html.replace(re, (_, a, b, c) => a + json + c));
-  console.log('wrote the recording into how-it-works.html');
+  console.log('wrote the recording into sound.html');
 } else {
   const m = html.match(re);
   check('the page plays the tune the listing makes', !!m && m[2] === json);

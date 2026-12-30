@@ -1,5 +1,5 @@
 'use strict';
-// The music player on how-it-works.html (the block jack-music) against the game's own driver: for
+// The music player on sound.html (the block jack-music) against the game's own driver: for
 // every one of the 26 tunes, the page's createDriver and start_tune ($E000) then music_play ($E003)
 // called directly on the listing's memory give the same writes to the SID, in the same order,
 // frame by frame, until the tune ends, and the page's driver says the tune has ended (playing())
@@ -8,7 +8,7 @@ const path = require('path');
 const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_check.js'));
 const C64Cpu = require(path.resolve(__dirname, '../../../kit/cpu/cpu6502.js'));
 const g = game(__dirname);
-const { createDriver } = g.run('how-it-works.html', 'jack-music', 'createDriver');
+const { createDriver } = g.run('sound.html', 'jack-music', 'createDriver');
 const L = g.listing();
 const mem = L.ram.slice(0xE000, 0xF200);
 let fails = 0, frames = 0;

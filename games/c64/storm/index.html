@@ -82,33 +82,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>The lair is a hundred rooms, one screen each. Generators in the rooms make monsters that walk towards the players and drain their energy by touch, and the energy also runs down with hunger, so the players eat the food they find and drink bottles of restorative fluid. Keys open locked doors, and three snake brooches open the laboratory where Corrine is held. Finding her ends the game; when every player's energy has run out, the game is over.</p>
 </section>
 
-<section id="music">
-  <p class="fig">02 · The title tune</p>
-  <h2 class="t">Music: one tune, on the title only</h2>
-  <p class="lede">David Whittaker's tune plays while the title waits and stops the moment play starts. A game has no music at all, only effects.</p>
-  <div class="plate"><div id="st-sid"></div>
-    <p class="cap">The title tune played by the game's own music driver: its bytes, <code>$9000</code>-<code>$99C1</code>, run once a frame in the page, heard through the site's model of the SID. The bass goes down to about 31 Hz, which laptop and phone speakers barely play.</p></div>
-  <p>The driver is the file <code>storm-c</code>, the one HVSC lists as Whittaker's Storm: <code>music_init</code> starts it and <code>music_play</code> plays a frame of it. The title calls the first, and the interrupt that draws the panel calls the second once a frame while <code>title_mode</code> is set. When a game starts, <code>music_stop</code> silences the chip.</p>
-  <p>Each voice reads an order list of patterns (<code>tune_orders</code>), and each pattern is a run of bytes: below <code>$80</code> a note, <code>$80</code>-<code>$93</code> a command such as a waveform, a drum, or the end of the pattern, <code>$C0</code>-<code>$CF</code> an arpeggio and <code>$E0</code>-<code>$FF</code> a note's length. A tick comes every five frames, and the whole tune is 640 ticks, so it loops every 64 seconds.</p>
-  <table class="st-tbl">
-    <tr><th>Voice</th><th>Intro, 128 ticks</th><th>Then, 512 ticks</th></tr>
-    <tr><td>1</td><td><code>bass_intro</code> four times</td><td>bass and drums under A minor, F, C, and G (<code>bass_a</code> ... <code>bass_g</code>), eight times</td></tr>
-    <tr><td>2</td><td><code>chime_intro</code>: ring-modulated chimes on C</td><td>each chord as an arpeggio (<code>chord_a</code> ... <code>chord_g</code>), eight times</td></tr>
-    <tr><td>3</td><td><code>pad_intro</code>: a held C with an octave jump</td><td>the melody in four-bar phrases: <code>tune_1</code>, 1, 2, 2, 3, 3, 1, 1</td></tr>
-  </table>
-</section>
-
-<section id="sound">
-  <p class="fig">03 · Sound effects</p>
-  <h2 class="t">Sound: fifteen effects on two voices</h2>
-  <p class="lede">Every sound in play is one of fifteen records of twenty bytes, swept on voices 1 and 3 once a frame.</p>
-  <div class="plate"><div id="st-sfx"></div>
-    <p class="cap">Each effect played by the game's own code, <code>sfx_start</code> and then <code>sfx_update</code> once a frame (<code>$5632</code>-<code>$5937</code>), in the page. Each starts from a silenced chip, as the first effect of a game does.</p></div>
-  <p>A record (<code>sfx_records</code>) holds a duration, a step length, start frequencies, envelopes, waveforms, and pulse widths for both voices, a sweep for each, a repeat count, and a flag that adds a random byte to voice 1's pitch at each repeat. <code>sfx_update</code> sweeps both voices every frame, restarts them at each repeat, and stops the effect when its duration runs out. Effect 5 is never asked for.</p>
-</section>
-
 <section id="rooms">
-  <p class="fig">04 · A room</p>
+  <p class="fig">02 · A room</p>
   <h2 class="t">Each room is four short lists and its doorways</h2>
   <p class="lede">A room is drawn from four lists, of floor pieces, walls, generators, and objects, and four bits that say where its outer wall has doorways. Turn each part off and on to see what it draws.</p>
   <div class="plate" id="st-room">
@@ -131,7 +106,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="monsters">
-  <p class="fig">05 · Monsters</p>
+  <p class="fig">03 · Monsters</p>
   <h2 class="t">One monster moves at a time, straight at Agravain</h2>
   <p class="lede">Every 50 passes of the main loop a generator puts out a monster, and on each pass one monster takes a step. Run the game's own code and watch them come.</p>
   <div class="plate" id="st-mon">
@@ -152,7 +127,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="energy">
-  <p class="fig">06 · Energy</p>
+  <p class="fig">04 · Energy</p>
   <h2 class="t">Armour that outweighs a drain stops it completely</h2>
   <p class="lede">Hunger and monsters' touches drain each player's energy. Armour stands in front of every drain, and while it is greater than the drain, nothing at all is lost.</p>
   <div class="plate" id="st-en">
@@ -182,7 +157,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="objects">
-  <p class="fig">07 · Objects</p>
+  <p class="fig">05 · Objects</p>
   <h2 class="t">The same picture can be food or a trap</h2>
   <p class="lede">Every object in a room is one of 28 pictures. A second byte decides whether touching it takes it, stops the player, or springs a trap.</p>
   <div class="plate"><div class="st-gal" id="st-gal"></div>
@@ -193,7 +168,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="screen">
-  <p class="fig">08 · The screen</p>
+  <p class="fig">06 · The screen</p>
   <h2 class="t">Four raster interrupts split every frame</h2>
   <p class="lede">Four raster interrupts split the screen into a panel in the C64's own font, a scrolling message line, and the play area in the game's characters.</p>
   <div class="plate">
@@ -213,7 +188,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="controls">
-  <p class="fig">09 · Controls</p>
+  <p class="fig">07 · Controls</p>
   <h2 class="t">Turn, then walk</h2>
   <p class="lede">Left and right turn a player a quarter turn; up walks one cell the way he faces. Down is magic.</p>
   <table class="st-tbl">
@@ -230,7 +205,6 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c64.js"></script>
-<script src="../../lib/sid.js"></script>
 <script src="../../lib/cpu6502.js"></script>
 <script>
 /* storm-machine */
@@ -432,69 +406,7 @@ function stormPaint(d, rows, cols) {
 // end of storm-machine
 </script>
 <script>
-/* storm-music */
-// createDriver for C64Sid: runs Storm's own music driver, David Whittaker's (its bytes $9000-$99C1
-// from the listing), on the kit's 6502 (C64Cpu, from ../../lib/cpu6502.js, which sid.js passes to
-// createDriver): music_init ($9000) for init, music_play ($911B) once a frame as panel_band calls
-// it on the title, music_stop ($9227) for stop. Each call starts with A, X and Y 0 and every flag
-// clear.
-function createDriver(D, C64Cpu) {
-  const m = new Uint8Array(0x10000);
-  for (const [ad, bytes] of D.mem) m.set(bytes, ad);
-  const sid = new Uint8Array(25);
-  let writes = [], bus = 0, env3 = 0, osc3 = 0;
-  const cpu = new C64Cpu.CPU(m, { port: 0x35, io: {             // the chips at $D000-$DFFF
-    read(ad) { if (ad >= 0xD400 && ad < 0xD800) { const r = ad & 0x1F; return r === 0x1B ? osc3 : r === 0x1C ? env3 : bus; } return m[ad]; },
-    write(ad, val) { if (ad >= 0xD400 && ad < 0xD800) { const r = ad & 0x1F; if (r < 25) { sid[r] = val; writes.push(r, val); } bus = val; return; } m[ad] = val; },
-  } });
-  const call = (entry) => cpu.call(entry, { a: 0, x: 0, y: 0, n: 0, v: 0, d: 0, z: 0, c: 0 }, { maxSteps: 200000 });
-  return {
-    sid,
-    get writes() { return writes; },
-    readback(e3, o3, b) { env3 = e3; osc3 = o3; bus = b; },
-    init() { writes = []; call(0x9000); },
-    stop() { writes = []; call(0x9227); },
-    play() { writes = []; call(0x911B); },
-    playing() { return m[0x9116] !== 0; },
-    voice(i) {
-      const r = 0x90AA + 36 * i, at = m[r + 1] | m[r + 2] << 8;
-      return { at, note: m[r + 0x12], left: m[r + 0x10] };
-    },
-  };
-}
-// end of storm-music
-</script>
-<script>
-/* storm-sfx */
-// createSfxDriver for C64Sid: runs Storm's own sound effects (their records and code, $5632-$5937
-// from the listing) on the kit's 6502 as well: sfx_reset ($5632) and then sfx_start ($5645) with
-// the effect's number in A for init, as the first effect of a game is started, and sfx_update
-// ($5830) once a frame for play, as play_band calls it. Each call starts with A, X and Y 0 (A the
-// effect's number for sfx_start) and every flag clear.
-function createSfxDriver(D, C64Cpu) {
-  const m = new Uint8Array(0x10000);
-  for (const [ad, bytes] of D.mem) m.set(bytes, ad);
-  const sid = new Uint8Array(25);
-  let writes = [], bus = 0, env3 = 0, osc3 = 0;
-  const cpu = new C64Cpu.CPU(m, { port: 0x35, io: {             // the chips at $D000-$DFFF
-    read(ad) { if (ad >= 0xD400 && ad < 0xD800) { const r = ad & 0x1F; return r === 0x1B ? osc3 : r === 0x1C ? env3 : bus; } return m[ad]; },
-    write(ad, val) { if (ad >= 0xD400 && ad < 0xD800) { const r = ad & 0x1F; if (r < 25) { sid[r] = val; writes.push(r, val); } bus = val; return; } m[ad] = val; },
-  } });
-  const call = (entry, t) => cpu.call(entry, { a: t || 0, x: 0, y: 0, n: 0, v: 0, d: 0, z: 0, c: 0 }, { maxSteps: 200000 });
-  return {
-    sid,
-    get writes() { return writes; },
-    readback(e3, o3, b) { env3 = e3; osc3 = o3; bus = b; },
-    init(t) { writes = []; call(0x5632); call(0x5645, t); },
-    stop() { writes = []; call(0x5632); },
-    play() { writes = []; call(0x5830); },
-    playing() { return m[0x58FF] !== 0; },
-  };
-}
-// end of storm-sfx
-</script>
-<script>
-// The frame of section 07, as kit/c64/frame.py recorded and trimmed it, with the 152 bytes of the
+// The frame of section 05, as kit/c64/frame.py recorded and trimmed it, with the 152 bytes of the
 // character ROM the panel shows (rom_excerpt: Commodore 901225-01, offsets in its 4 KB).
 const ST_FRAME = {"schema":1,"standard":"PAL","lines":312,"cycles":63,"vic":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,27,0,0,0,0,208,0,21,112,241,0,0,0,0,0,240,242,248,247,243,244,240,241,242,243,244,245,246,247,252],"cia2":[199,63],"cpu":[47,55],"writes":[[89,59,53281,246],[90,13,53270,209],[98,36,53270,208],[98,62,53272,19],[99,5,53281,240],[256,54,53272,21],[256,60,53281,242]],"colour":"AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoBAQEBCgoBAQEBAQEBAQEBAQEODg4ODg4ODg4ODg4ODg4ODg4OAQoKAQEBAQoKAQEBAQEBAQEBAQEBDg4ODg4ODg4ODg4ODg4ODg4ODgEKCgEBAQEKCgEBAQEKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoODg4OCgoBAQEBCgoBAQEBCgoBAQEBAQENDQ0NCQkNDQ0NAQEBAQoKDg4ODgoKAQEBAQoKAQEBAQoKAQEBAQEBAQEBAQEBAQEBAQEBAQEKCg4ODg4KCgEBAQEKCgEBAQEKCgEBAQEBAQEBAQEBAQEBAQEBAQEBCgoODg4OCgoBAQEBCgoBAQEBCgoBAQEBAQEKCgoKAQEBAQEBAQEBAQoKDg4ODgoKAQEBAQoKDg4OAQoKCgoKAQEBCgoKCgEBAQEBAQEBAQEKCgoKAQEKCgEBAQEKCg4ODgEKCgoKCgEBAQEBAQEBAQEBAQEBAQEBCgoKCgEBCgoBAQEBCgoBAQEBCgoBAQEBAQEBAQEBAQEBAQEBAQEBAQoKAQEBAQoKAQEBAQoKDQ0NDQoKDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NAQEKCgEBAQEKCgEBAQEKCg0NDQ0KCg0NDQ0NDQ0NDQ0NDQ0NDQ0NDQEBCgoBAQEBCgoBAQEBCgoBAQEBCgoBAQEBAQEBAQEBAQEBAQ0NDQ0BAQoKAQEBAQoKAQEBAQoKAQEBAQoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgEBAQEKCgEBAQEKCgEBAQEBAQEBAQEBAQEBAQEBAQEBDQ0NDQEBAQEBAQEBCgoBAQEBCgoBAQEBAQEBAQEBAQEBAQEBAQEBAQ0NDQ0BAQEBAQEBAQoKAQEBAQoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQIPCAcADwQPBA8FDwMOAAsECwIPAAcFDA==","ram":[{"a":1024,"b":"ICAgICAQDAEZBRIgMSAgICAgICAgICAgICAgEAwBGQUSIDIgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIBMDDxIFICAgBQ4FEgcZICAgICAgICATAw8SBSAgIAUOBRIHGSAgICAwMDAwICAgIDE5NjggICAgICAgICAgMDAwMCAgICAwMDAwICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKAAAFBgUGBQYFBgUGBQYFBgUGAAAAAAUGBQYFBgUGBQYFBgUGBQYAAAAABQYAAAAAAAAAAAAAAACwsbKzuLm6u8DBwsPIycrLgoOEAAUGAAAAAAUGAAAAAAAAAAAAAAAAtLW2t7y9vr/ExcbHzM3Oz4WGhwAFBgAAAAAFBgAAAAAFBgUGBQYFBgUGBQYFBgUGBQYFBgUGBQYAAAAABQYAAAAABQYAAAAABQYAAAAAAAAAAAAAAAAAAAAAAAAAAAUGqKmqqwUGAAAAAAUGAAAAAAUGAAAAAAAAAAAAAAAAAAAAAAAAAAAFBqytrq8FBgAAAAAFBgAAAAAFBgAAAAAAAAAAAAAAAAAAAAAAAAAABQagoaKjBQYAAAAABQYAAAAABQYAAAAAAAA6Ozw9AAAAAAAAAAAAAAUGpKWmpwUGAAAAAAAAQkNEAAUGSktMAAAAPj9AQQAAAAAAAAAAAAAFBlJTAAAAAAAAAAAAAEVGRwAFBk1OTwAAAAAAAAAAAAAAAAAAAAAABQZUVQAAAAAAAAAABQYAAAAABQYAAAAAAAAAAAAAAAAAAAAAAAAAAAUGAAAAAAUGAAAAAAUGEhMUFQUGFBUSExQVGhscHRITFBUSExQVAAAFBgAAAAAFBgAAAAAFBhYXGBkFBhgZFhcYGR4fICEWFxgZFhcYGQAABQYAAAAABQYAAAAABQYAAAAABQYAAAAAAAAAAAAAAAAAABITFBUAAAUGAAAAAAUGAAAAAAUGAAAAAAUGBQYFBgUGBQYFBgUGBQYFBgUGBQYFBgAAAAAFBgAAAAAFBgAAAAAAAAAAAAAAAAAAAAAAAAAAEhMUFQAAAAAAAAAABQYAAAAABQYAAAAAAAAAAAAAAAAAAAAAAAAAABYXGBkAAAAAAAAAAAUGAAAAAAUGBQYFBgUGBQYFBgUGBQYAAAAABQYFBgUGBQYFBgUGBQYFBgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="},{"a":2048,"b":"AAAAAAAAAAA="},{"a":2088,"b":"BRVV9///Pw+gaFZV1fX88A=="},{"a":2192,"b":"WCpZRRVUBVgFVFVAAABVVVUFVlUBFUFWVYGlgVBVkKUqWUAVRVlqSEBVBQBVAVBURQFVAUFWBFSAVQVQlaCVBAAAAAAAAAAAAFRVQAAAUFQFBVZVAQUBAlCApYFQVZClKlBAAAUAAAFAUAQAVQEQVQEAAQFBVgRUgFQFUJWglQQ="},{"a":2512,"b":"EFRUfDw8/P8AAAAAAAACCqoqAgAAAJCnEKSWFjw8/////z8/Dw8DAPr5+vrqqqorl1eXpVWVV33//PD8/HxwAAEFVRVVBQEBgEBAQEBATn8AAAAAAAAAgAENBRUUFBUFcENPPPTUVFDAwAAAAAAAAA=="},{"a":2640,"b":"AwMAAPM8MDAMzPAwDA8DDAAAMDDAwADwPA8DAAAAAADwwAAAAAAAAAwMAAAAAAAA"},{"a":2704,"b":"VdXRFRAVERVUVQFVQVURVRAVEBVUFRBVEVUVVQFVQVQ="},{"a":3088,"b":"AAAXV1dXQiogIKurq6u6/gAAUFRUVPSsqup+V1cXAAD+/rqrq6sgIKis9FRUUAAA"},{"a":3328,"b":"AAAAAw8PDz8AAAMV1VVQAwAW1lZcfwMAoGBQUMDw8PA/DzD+/so+Dg8Pu////78Pw8uy/v7+ygDA8MAw8MCAAAAqO/vLOP48P//////uPz8L6/r7++APDwDAMPDwwADA8Pz/M6WpqaAMANVVVXxAAA9fX39MAAAAwAAAAAAAAACqqikVFQ0NAD//PPBwQFBQM/z6Iw87/zvA+Kj4/P///wAAAwAAAAAAVNT//wMAAAAPC/7zzwMAAPz4qu/M8AAAqqopFRUNDQA//zzwcEBQUDP8+iMPO/87wPio+Pz///8AAAMAAAAAAFTU//8DAAAADwv+888DAAD8+KrvzPAAAKqqKRUVDQ0AP/888HBAUFAz/PojDzv/O8D4qPj8////AAADAAAAAABU1P//AwAAAA8L/vPPAwAA/Piq78zwAAAAAAADDw8PPwAAAxXVVVADABbWVlx/AwCgYFBQwPDw8D8PMP7+yj4ODw+7////vw/Dy7L+/v7KAMDwwDDwwIAA"},{"a":16383,"b":"IA=="}],"capture":{"phase_cycles_uncertain":0,"frame_cycles":19655,"frame_ended_on_line":0,"picture_lines_low":0,"writes_account_for_end_state":true,"ram_bytes_changed_during_frame":15,"colour_cells_changed_during_frame":0},"rom_excerpt":{"rom":"chargen 901225-01","ranges":[{"a":8,"b":"GDxmfmZmZgA="},{"a":24,"b":"PGZgYGBmPAA="},{"a":40,"b":"fmBgeGBgfgA="},{"a":56,"b":"PGZgbmZmPAA="},{"a":80,"b":"HgwMDAxsOAA="},{"a":96,"b":"YGBgYGBgfgA="},{"a":112,"b":"ZnZ+fm5mZgA="},{"a":120,"b":"PGZmZmZmPAA="},{"a":128,"b":"fGZmfGBgYAA="},{"a":144,"b":"fGZmfHhsZgA="},{"a":152,"b":"PGZgPAZmPAA="},{"a":200,"b":"ZmZmPBgYGAA="},{"a":256,"b":"AAAAAAAAAAA="},{"a":384,"b":"PGZudmZmPAA="},{"a":392,"b":"GBg4GBgYfgA="},{"a":400,"b":"PGYGDDBgfgA="},{"a":432,"b":"PGZgfGZmPAA="},{"a":448,"b":"PGZmPGZmPAA="},{"a":456,"b":"PGZmPgZmPAA="}]}};
 </script>
@@ -517,29 +429,6 @@ const NAMES = { 0: 'scroll', 1: 'restorative fluid', 2: 'armour', 3: 'key', 4: '
   0x19: 'food', 0x1A: 'door: special key 8', 0x1B: 'laboratory door' };
 const objName = (t) => NAMES[t] || 'scenery';
 const CLASSES = { 1: 'taken or opened', 2: 'solid' };
-
-// ---- 02 the title tune
-function musicWidget(ram) {
-  const D = { mem: [[0x9000, ram.slice(0x9000, 0x99C2)]] };
-  const pats = [[0x9824, 'bass_intro'], [0x9863, 'bass_a'], [0x988E, 'bass_f'], [0x98AE, 'bass_c'], [0x98D9, 'bass_g'],
-    [0x98F9, 'chime_intro'], [0x991F, 'chord_a'], [0x9927, 'chord_f'], [0x992F, 'chord_c'], [0x9937, 'chord_g'],
-    [0x993F, 'pad_intro'], [0x9951, 'tune_1'], [0x9978, 'tune_2'], [0x999B, 'tune_3']];
-  const pat = (at) => { let n = '-'; for (const [a, l] of pats) if (at >= a) n = l; return n; };
-  C64Sid.mount($('st-sid'), {
-    driver: createDriver, data: D, tunes: ['The title tune'],
-    rows: [{ k: 'Pattern', f: (v) => pat(v.at) }, { k: 'Reading', f: (v) => hex(v.at, 4) }],
-  });
-}
-
-// ---- 09 the sound effects
-function sfxWidget(ram) {
-  C64Sid.mount($('st-sfx'), {
-    message: 'Choose an effect to start.',
-    driver: createSfxDriver, data: { mem: [[0x5632, ram.slice(0x5632, 0x5938)]] },
-    tunes: ['0 Locked door', '1 Leaving a room', '2 Armour or chest', '3 Food', '4 Amulet or scroll', '5 Never played',
-      '6 Shot', '7 Kill or magic', '8 Mask', '9 Brooch', '10 Death', '11 Trap', '12 Key', '13 Fluid', '14 Warning or Corrine'],
-  });
-}
 
 // ---- 03 a room
 function roomWidget(ram) {
@@ -566,7 +455,7 @@ function roomWidget(ram) {
   show();
 }
 
-// ---- 04 monsters
+// ---- 02 monsters
 function monsterWidget(ram) {
   const R = stormRooms(ram), cv = $('st-mon-cv'), sel = $('st-mon-room'), run = $('st-mon-run');
   const rooms = monsterRooms(R);
@@ -600,7 +489,7 @@ function monsterWidget(ram) {
   reset();
 }
 
-// ---- 05 energy
+// ---- 03 energy
 function energyWidget(ram) {
   const E = stormEnergy(ram);
   const who = $('st-en-who'), arm = $('st-en-arm'), nrg = $('st-en-nrg'), dr = $('st-en-drain');
@@ -632,7 +521,7 @@ function energyWidget(ram) {
   fillDrains();
 }
 
-// ---- 06 objects
+// ---- 04 objects
 function objectWidget(ram) {
   const O = stormObjects(ram);
   // How often each type is placed, by class: taken (1), solid (2) or a trap (any other)
@@ -647,7 +536,7 @@ function objectWidget(ram) {
   for (let t = 0; t < 28; t++) paintTo($('st-obj-' + t), stormPaint(O.draw(t), [7, 9], [4, 8]));
 }
 
-// ---- 07 the frame
+// ---- 05 the frame
 function frameWidget() {
   const F = ST_FRAME, font = new Uint8Array(4096);
   for (const r of F.rom_excerpt.ranges) font.set(Uint8Array.from(atob(r.b), (c) => c.charCodeAt(0)), r.a);
@@ -677,8 +566,6 @@ if (typeof C64 === 'undefined' || typeof C64Cpu === 'undefined') {
   frameWidget();
   C64.load('listing.json').then((L) => {
     roomWidget(L.ram); monsterWidget(L.ram); energyWidget(L.ram); objectWidget(L.ram);
-    if (typeof C64Sid !== 'undefined') { musicWidget(L.ram); sfxWidget(L.ram); }
-    else { note($('st-sid'), NEEDS); note($('st-sfx'), NEEDS); }
   }, (e) => { for (const id of ['st-room', 'st-mon', 'st-en', 'st-gal']) note($(id), 'The listing did not load: ' + e.message); });
 }
 // end of storm-page

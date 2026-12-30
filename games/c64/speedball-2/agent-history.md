@@ -113,3 +113,9 @@ colours and the tokens' time; the table on the Overview sets them out.
 No source was found for BRADFORD-ON-AVON or for whose face MARTIN shows.
 readonlymemory.com answered with a Cloudflare check, and c64-wiki was
 not tried.
+
+## 30 December 2026: the Sound tab
+
+The music section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.

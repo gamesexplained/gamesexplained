@@ -96,3 +96,9 @@ agent's benefit. This is the only file that narrates; `facts.md` and
     starting place, so the page leaves the fans out. Left as they are: the
     list of throws is mentioned on two pages, and the reviewer's words are
     quoted on two.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

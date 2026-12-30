@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the How it works page's music player against the game's own code. index.html's az-music block
+// Hold the Sound page's music player against the game's own code. sound.html's az-music block
 // (createDriver) runs the game's code over the bytes in AZ_DRIVER_RANGES only. Here the same path
 // runs on the kit's simulator over the whole listing, as the game takes it: the start-up from $1000
 // to $103E (the SID's values from $41C0, the interrupt vector $0314, the title's tune), and for a
@@ -17,7 +17,7 @@ const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js')), { CPU } = kit;
 const g = game(__dirname);
-const { createDriver, AZ_TUNES, AZ_DRIVER_RANGES, AZ_PERIOD } = g.run('index.html', 'az-music', 'createDriver', 'AZ_TUNES', 'AZ_DRIVER_RANGES', 'AZ_PERIOD');
+const { createDriver, AZ_TUNES, AZ_DRIVER_RANGES, AZ_PERIOD } = g.run('sound.html', 'az-music', 'createDriver', 'AZ_TUNES', 'AZ_DRIVER_RANGES', 'AZ_PERIOD');
 const L = g.listing();
 // the driver made from its source text alone, as the player's AudioWorklet makes it: one that uses a
 // name from the page's scope throws there, and the page is silent (site/lib/sid.js)

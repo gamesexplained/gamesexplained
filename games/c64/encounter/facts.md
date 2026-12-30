@@ -605,7 +605,7 @@ a1f6a9c318dca0814701b09c35575512d6f732c64cc81dbfe1f2e6b086f2d458), in VICE 3.10 
   two pieces of code: $9CE6 `90 12` where the listing has `EA EA`, and
   $9FFA-$9FFF `02 A2 00 20 70 AA` where it has `KSTA:*`. $8000 and $8002
   load as $48 and the game rewrites them to $3E.
-- How it works plays the load (test_loading_sound.js).
+- The Sound tab plays the load (test_loading_sound.js).
 
 ## Oddities to settle
 
@@ -709,7 +709,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 - Tested with the emulator set to NTSC: the title screen is drawn and the processor parks at `$DBE8` for good.
 
-### how-it-works.html
+### sound.html
 
 - `test_sound.js` holds every write of every frame to the same code run on the whole listing.
 - Play The cassette's screen, recorded in VICE and drawn as the video chip draws it, with the count as it stood at each moment of the load, and the load played through the site's model of the sound chip: the 32,768 bytes in the order the tape brings them, each sounding until the next arrives, for as long as its bits take on the tape.

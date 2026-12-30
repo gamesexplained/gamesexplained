@@ -1,5 +1,5 @@
 /* anc-sounds */
-// The SID's writes of each sound effect on How it works (sound), recorded from the port: made by
+// The SID's writes of each sound effect on the Sound tab, recorded from the port: made by
 // test_sounds.js (node games/c64/ancipital/test_sounds.js --write), which says how. Each: the
 // button's name, the 25 registers $D400-$D418 as the sound starts, and the writes of each twelfth
 // of a frame (kit/c64/sid_record.js, encode).

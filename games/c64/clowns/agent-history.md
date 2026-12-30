@@ -55,3 +55,8 @@ notes: the run's 13th drawing is never seen, since the leap replaces it in
 the same tick, and the see-saw shows its new picture a tick after the clown
 has moved to the other end.
 
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `index.html` to a `sound.html` of
+their own, with the text and the players unchanged. Links to the old
+addresses are redirected in `game.json`.
