@@ -80,7 +80,7 @@ function page(opts) {
   Object.assign(cv, { width: opts.w || 384, height: opts.h || 272, parentElement: parent,
     getBoundingClientRect: () => ({ left: 104, top: 205.5, width: 890, height: 629.25 }),
     insertAdjacentElement(where, e) { cv.inserted = [where, e]; } });
-  const ctx = { putImageData() { log.push(['put']); }, drawImage() { log.push(['image']); } };
+  const ctx = { putImageData() { log.push(['put']); }, drawImage() { log.push(['image']); }, fillRect() { log.push(['fill']); }, clearRect() { log.push(['clear']); } };
   cv.getContext = kind => (kind === '2d' ? ctx : null);
   const button = element('button');
   delete require.cache[require.resolve(LIB)];
@@ -138,6 +138,10 @@ function page(opts) {
   check(p.log.some(l => l[0] === 'drawArrays'), 'a CRT frame is drawn');
   p.log.length = 0; p.ctx.putImageData(); p.run();
   check(p.log.some(l => l[0] === 'texSubImage2D') && !p.log.some(l => l[0] === 'texImage2D'), 'later frames update the texture in place');
+  p.log.length = 0; p.ctx.fillRect();
+  check(p.run() === 1 && p.log.some(l => l[0] === 'drawArrays'), 'fillRect on the 2D context asks for a CRT frame');
+  p.log.length = 0; p.ctx.clearRect();
+  check(p.run() === 1 && p.log.some(l => l[0] === 'drawArrays'), 'clearRect on the 2D context asks for a CRT frame');
   p.button.click();
   check(!p.crt.on && screen.style.display === 'none' && p.button.attrs['aria-pressed'] === 'false', 'a second click switches it off and hides the CRT canvas');
   check(p.store.get('gamesexplained.crt') === '0' && p.changes.join() === 'true,false', 'switching off is stored and told');

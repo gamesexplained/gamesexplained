@@ -8,8 +8,9 @@ description: Give the finished minisite to one reader that wrote none of it, wit
 An author reads past the gaps in their own pages, as a model does in its
 own listing, so the finished site goes to one reader: an agent that
 wrote none of the pages, with [reader.md](reader.md) beside this file as
-its brief. Start it once `70-minisite` has built the site and its
-browser checks pass. A Bronze run, which builds no full minisite, skips
+its brief — including the runtime and playable sanity pass across Play,
+Sound, Graphics, and Levels. Start it once `70-minisite` has built the
+site and its browser checks pass. A Bronze run, which builds no full minisite, skips
 this step.
 
 One reader is not a fan-out: start it without asking and run it alone,

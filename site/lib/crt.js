@@ -15,7 +15,7 @@
 //     onChange  called with true or false when the screen is switched, so a page can turn off
 //               what cannot be drawn through it (a view at the screen's own resolution)
 //   crt.on, crt.set(on), crt.frame()
-// A page makes no call per frame: every putImageData and drawImage on canvas's 2D context draws
+// A page makes no call per frame: every putImageData, drawImage, fillRect and clearRect on canvas's 2D context draws
 // the CRT picture again, from source, at the next animation frame (crt.frame() does the same for
 // a page that draws some other way). The viewer's choice holds on every page with the screen
 // (localStorage 'gamesexplained.crt'), and until they make one it starts on. That start is not
@@ -183,7 +183,8 @@ void main() {
 
     if (!supported()) { if (button) button.style.display = 'none'; return api; }
     const ctx = canvas.getContext('2d');
-    if (ctx) for (const m of ['putImageData', 'drawImage']) {
+    if (ctx) for (const m of ['putImageData', 'drawImage', 'fillRect', 'clearRect']) {
+      if (typeof ctx[m] !== 'function') continue;
       const f = ctx[m];
       ctx[m] = function () { const r = f.apply(this, arguments); frame(); return r; };
     }
