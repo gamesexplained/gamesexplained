@@ -72,3 +72,9 @@ is true now; this file is the story.
   Game B's note bug is told with the flags numbered one way; Discoveries
   07 lost its guess and explains latches and the empty pages $18-$1C;
   MAME's "only works after power-on" is set against the code.
+
+## 30 December 2026: the Sound tab
+
+The sound section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.
