@@ -359,3 +359,56 @@ shows the initial dashes, unlit bars, prompt and filter switch. The reviewer
 returned **CLOSED** in `reader-review-sound-followup-5-visual-closure.md`.
 No shared kit or site file changed; this was a page-local initialization-view
 repair, not another maintainer ask.
+
+## Sound player-first follow-up retrospective (31 December 2026)
+
+Run: contributor feedback on Draft PR `temetavis/gamesexplained#1`, branch
+`game/c64/dropzone-sound`. Lead model: `Mistral 5 Flash (Preview)`, unproven;
+tier remains `bronze` and copy `agent-draft`. Independent reader model:
+`unknown`, static/content/image access only.
+
+### Skill text that changed what I did
+
+- `70-minisite`: "The caption says what the reader hears": moved regeneration,
+  register and probe detail out of the player captions into collapsed technical
+  disclosures, and rewrote the confirmed effects around the player's situation.
+- `75-review`: "Fix each weakness that holds": the independent reader caught the
+  dropped UP|FIRE delivery limit; I restored it in player language, added a
+  regression assertion, repeated the browser run and obtained CLOSED.
+
+### What was changed in the kit
+
+None. The change is confined to Dropzone's page, browser checks and notes.
+`site/lib/sid.js`, shared scripts, skills, `kit/VERSION` and lessons are
+unchanged, so this follow-up needs no `[kit-bump]`.
+
+### Candidates
+
+None. The disabled gate showed itself in a fresh browser run, and the copy
+regression showed itself in independent review. No silent general lesson or a
+second game with the same shape was established.
+
+### Maintainer asks
+
+None new. [kit#1487](https://github.com/gamesexplained/gamesexplained/issues/1487)
+already covers the shared pending-start/seek cancellation question. The
+page-local per-root initialization preserves Dropzone's coordination without
+another shared-site edit.
+
+### What cost the most time
+
+Removing the Enable gate without reopening the pending-start races cost the
+most time. A shared request-generation fix with seek/Stop coverage in
+`site/lib/sid.js`, already proposed in kit#1487, would give the next game a
+simpler direct-click player and is the maintainer's decision rather than a new
+ask here.
+
+### Tools and review limits for this pass
+
+No tool was installed or downloaded. Checks used system Node.js v22.22.1,
+Playwright Core 1.66.1 and the existing Chromium 159.0.8154.112 snap. The
+independent reader returned NOT CLOSED on the delivery-input limit and then
+CLOSED after its repair; it did not run Chromium, operate controls or hear
+audio. The lead's seven revised Sound groups, nine site groups, 121 recording
+checks, 35,894 mechanics assertions and 19 shared SID-check buttons supply the
+interaction evidence separately.

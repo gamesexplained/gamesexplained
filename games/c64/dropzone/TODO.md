@@ -58,8 +58,8 @@ Current tier and what is missing for the next one. Coverage gaps from
   is built, with generated Source and About. No Levels tab is published
   because verified play is one continuously scrolling arena and no separately
   drawable wave maps have been established; this does not settle whether
-  waves are identical. `sound.html` has nineteen regenerated players and a
-  per-channel evidence ledger. Its independent `75-review` reader returned
+  waves are identical. `sound.html` has three players with nineteen regenerated recordings and a
+  collapsed per-channel evidence ledger. Its independent `75-review` reader returned
   **CLOSED** after the repairs and follow-ups recorded below; the game is not
   claimed to be silent or to have a verified complete tune. Tier remains
   `bronze` pending the proven-model maintainer check.
@@ -128,7 +128,7 @@ Current tier and what is missing for the next one. Coverage gaps from
   delayed `addModule()`, coordinated root Stop/Stop all and seek cancellation
   on desktop and at 390 px. `kit/c64/sid_check.js` passed all nineteen public
   buttons for two seconds each. Direct VICE comparisons checked all **3,384
-  writes** across the nineteen players with zero mismatches. The independent
+  writes** across the nineteen recordings with zero mismatches. The independent
   reader, model `unknown` with static/content access only, returned **CLOSED**
   after nine initial weaknesses and three follow-up transport findings were
   settled; the lead also fixed a nested-click root Stop regression. A final
@@ -148,6 +148,20 @@ Current tier and what is missing for the next one. Coverage gaps from
   `test_mechanics.js` passed **35,894 assertions**, `site-browser.js` passed
   **nine groups**, and `sound-browser.js` passed **seven groups**. These
   checks do not constitute a new listing sample.
+- **Contributor player-first follow-up on 31 December 2026:** a fresh lead
+  Chromium run reproduced all **19/19 recording buttons disabled** and a
+  direct-click timeout before the fix. The replacement removes the Enable gate,
+  enables every recording on arrival and initializes only the clicked player
+  before starting the requested recording through its resolved audio promise.
+  Players now precede situation-led cards, and four native technical
+  disclosures start collapsed. The MAN-delivery card retains the recorded
+  holding UP and FIRE path and says other delivery inputs remain untested. The
+  independent reader, model `unknown` with static/content/image access only,
+  found no concrete older-public-recording async path; it returned NOT CLOSED
+  on the dropped delivery limit and CLOSED after that limit was restored. Seven
+  revised Sound groups, 121 recording checks, 35,894 mechanics assertions, nine
+  site groups and all 19 shared SID-check buttons passed on the lead's runs.
+  Tier and the open questions below are unchanged.
 - **Shortcut checks added under kit 0.0.423:** every route into the ending
   and simultaneous left+right / up+down behavior remain unmeasured. The new
   checklist reached this run after the contributor's 15:00 Europe/Helsinki

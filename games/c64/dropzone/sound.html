@@ -42,6 +42,9 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .dz-evidence-card{border:1px solid var(--line);border-radius:6px;padding:14px;background:var(--surface-2);font-size:14px;min-width:0}
 .dz-evidence-card h3{font-size:16px;margin-bottom:6px}
 .dz-evidence-card p{margin:6px 0}
+.dz-technical{margin-top:18px;padding-top:14px;border-top:1px solid var(--line-soft)}
+.dz-technical>summary{cursor:pointer;font-weight:700}
+.dz-technical[open]>summary{margin-bottom:14px}
 .dz-footer{margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a}
 .dz-footer a{color:#1f5fa8;text-decoration:none}
 .dz-sound-player{min-width:0;max-width:100%}
@@ -71,91 +74,107 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <header class="hero">
   <p class="eyebrow">{{year}} · {{publisher}}</p>
   <h1>{{title}}</h1>
-  <p class="sub">Sixteen event channels, a life-loss sequence and chip-dependent background noise, played from the game’s own SID writes. Nothing autoplays.</p>
+  <p class="sub">Short electronic effects mark actions such as collecting and delivering MAN, removing an Android, and losing a life. Choose a button to hear one on its own; nothing plays until you choose.</p>
 </header>
 <main class="wrap">
-<p class="dz-readout" id="dz-sound-status" aria-live="polite">The players require JavaScript. The notes, speaker warnings and event ledger below remain readable without them.</p>
-<button type="button" id="dz-sound-enable" class="dz-stop-all" hidden>Enable sound</button>
+<p class="dz-readout" id="dz-sound-status" aria-live="polite">The players require JavaScript. The event descriptions, speaker warnings and technical evidence below remain readable without them.</p>
 <button type="button" id="dz-sound-stop-all" class="dz-stop-all" hidden disabled>Stop all</button>
 
 <section id="channels">
-  <p class="fig">01 · Event channels</p>
-  <h2 class="t">Sixteen sound slots, named by the code path that selects them</h2>
-  <p class="lede">These buttons isolate each channel in the game’s sound driver. They are not sixteen confirmed creature calls: a 90.048-second live probe reached only some of them, so every slot is also forced here to make its writes audible.</p>
-  <h3>Verified events in play</h3>
-  <div class="dz-event-grid" id="dz-verified-events">
-    <div class="dz-event-card"><img src="reference/creature-android.png" width="8" height="8" alt="ANDROID title icon"><div><h3>Slot 10 · Android removal</h3><p>Four type-5 writer hits; a recorded Android award paid 50. The icon is title art, not a frame of the sound event.</p><p><a href="graphics.html#creature-gallery">Android and the cast</a> · <a href="how-it-works.html#score-awards">recorded score event</a></p></div></div>
-    <div class="dz-event-card"><img src="reference/man-contact.png" alt="MAN beside the hero at the recorded pickup"><div><h3>Slot 11 · MAN pickup</h3><p>Two writer hits. The contact recording shows MAN beside the hero; the verified pickup branch did not require FIRE.</p><p><a href="graphics.html#recorded-context">recorded contact and carried stills</a></p></div></div>
-    <div class="dz-event-card"><img src="reference/man-carried-9.png" alt="MAN carried underneath the hero in a selected still"><div><h3>Slot 12 · MAN delivery</h3><p>One writer hit. The verified UP|FIRE path changed OUT/IN from [5,1] to [4,1]. This carried-MAN still is not delivery proof.</p><p><a href="graphics.html#people-and-pickup">pickup and delivery limits</a></p></div></div>
-  </div>
-  <h3>Isolated driver paths</h3>
+  <p class="fig">01 · Sound effects</p>
+  <h2 class="t">Sound: hear each effect on its own</h2>
+  <p class="lede">Choose any button below. The first click starts sound, and another choice stops the previous effect. The clearest moments are collecting MAN, delivering MAN, removing an Android and losing a life. For the other effects, the button names the code event; its exact creature or situation is still open.</p>
   <div class="plate">
-    <div id="dz-sound-channels" class="dz-sound-player"><p class="load-late">The channel player needs JavaScript and <code>reference/dropzone-sounds.js</code>. The channel ledger below is still available.</p></div>
-    <p class="cap"><b>One slot per recording.</b> Every recording button on this tab replays a recording regenerated from the game’s routines; it does not run those routines live in your browser. The channel recordings were generated through <a href="source.html#sound_driver_state_hook">sound_driver_state_hook</a> with one slot at <code data-nolink>$B895-$B8A4</code> active and the others at <code data-nolink>$F0</code>. Playback starts from the recorded play SID registers with <code data-nolink>$D404</code>, <code data-nolink>$D40B</code> and <code data-nolink>$D412</code> cleared for isolation; <code data-nolink>$D418</code> remains <code data-nolink>$1F</code>. <b>Enable sound</b> initializes all three players before any recording button is enabled. Starting any recording then stops the other two players, and <b>Stop all</b> silences the tab. Seek controls are hidden and disabled for these fixed recordings. Filter and Mute controls remain per player.</p>
+    <div id="dz-sound-channels" class="dz-sound-player"><p class="load-late">The channel player needs JavaScript and <code>reference/dropzone-sounds.js</code>. The event descriptions and technical ledger below are still available.</p></div>
+    <p class="cap"><b>Play one at a time.</b> Each button plays a fixed recording made from the game’s own sound routine, not a live emulator. Starting one stops the others, and <b>Stop all</b> silences the tab. Filter and Mute compare the three voices.</p>
+    <p class="dz-note"><b>Small-speaker warning — channels 07 and 15:</b> much of their sound is below 100 Hz. Laptop and phone speakers may barely play those low parts, so these two can sound quieter than the others.</p>
+  </div>
+  <h3>When you hear the confirmed effects</h3>
+  <p class="cap">These three situations have event evidence in the recorded play and code traces. The remaining names identify code paths, not confirmed creature calls: “Type-1”, “Type-9” and “Type-11” are not identified species.</p>
+  <div class="dz-event-grid" id="dz-verified-events">
+    <div class="dz-event-card"><img src="reference/creature-android.png" width="8" height="8" alt="ANDROID title icon"><div><h3>Android removed</h3><p>A short effect plays when an Android is removed. The recorded event also awarded 50 points. The icon is title art, not a frame of the sound event.</p><p><a href="graphics.html#creature-gallery">Meet the Android</a> · <a href="how-it-works.html#score-awards">See the recorded score event</a></p></div></div>
+    <div class="dz-event-card"><img src="reference/man-contact.png" alt="MAN beside the hero at the recorded pickup"><div><h3>MAN collected</h3><p>A short signal plays when the hero collects MAN. The recorded contact shows MAN beside the hero.</p><p><a href="graphics.html#recorded-context">See the recorded contact and carried stills</a></p></div></div>
+    <div class="dz-event-card"><img src="reference/man-carried-9.png" alt="MAN carried underneath the hero in a selected still"><div><h3>MAN delivered</h3><p>A separate signal plays on the verified MAN-delivery path. In the recorded delivery made while holding UP and FIRE, OUT/IN changed from 5 OUT / 1 IN to 4 OUT / 1 IN; other delivery inputs remain untested. The picture is a selected carried-MAN still, not the delivery frame.</p><p><a href="graphics.html#people-and-pickup">See the pickup and delivery evidence</a></p></div></div>
+  </div>
+  <details class="dz-technical" id="dz-channel-technical">
+    <summary>Technical details: driver paths, recording setup and probe counts</summary>
+    <p class="cap"><b>One slot per recording.</b> Every recording button replays a recording regenerated from the game’s routines; it does not run those routines live in your browser. The channel recordings were generated through <a href="source.html#sound_driver_state_hook">sound_driver_state_hook</a> with one slot at <code data-nolink>$B895-$B8A4</code> active and the others at <code data-nolink>$F0</code>. Playback starts from the recorded play SID registers with <code data-nolink>$D404</code>, <code data-nolink>$D40B</code> and <code data-nolink>$D412</code> cleared for isolation; <code data-nolink>$D418</code> remains <code data-nolink>$1F</code>. The first click initializes only the player being used, and later starts use its resolved audio promise. Seek controls are hidden and disabled for these fixed recordings.</p>
     <p class="cap">Slot 07 uses its caller’s external <code data-nolink>$1F</code>-through-<code data-nolink>$00</code> counter sequence. Slot 13 is one deterministic oscillator/paddle run, not a fixed melody. Finite recordings include a 180-frame release tail.</p>
     <p class="cap"><b>Slot 05’s two voices share one byte.</b> On the X=<code data-nolink>$05</code> path, <a href="source.html#select_sound_voice">select_sound_voice</a> writes the high byte to voice 1 unshifted and shifted left twice to voice 2. The first three recorded <code data-nolink>$D401 → $D408</code> pairs are <code data-nolink>$10 → $40</code>, <code data-nolink>$0F → $3C</code> and <code data-nolink>$0D → $34</code>. Use the voice Mute buttons to compare the parts.</p>
-    <p class="cap">The event channels use unfiltered voices 1 and 2; their measured RMS is the same with the 6581 and 8580 models. The filter buttons are still shown because the starting register state routes voice 3. Only Android removal and MAN pickup/delivery have event/type evidence in the recorded probe and decode-table traces. “Type-1”, “Type-9” and “Type-11” name code paths, not identified species.</p>
-    <p class="dz-note"><b>Speaker warning — channels 07 and 15:</b> respectively 67.31% and 24.40% of the measured 20–10,000 Hz analysis band’s energy was below 100 Hz. Small speakers may not reproduce that part. These are spectral measurements of the site model’s renderings, not measurements of every physical SID or speaker.</p>
-  </div>
-  <div class="dz-tablewrap"><table class="dz-table" id="dz-channel-ledger">
-    <thead><tr><th>Slot</th><th>Writer or mechanism</th><th>Hits in the 90.048-second live probe</th></tr></thead>
-    <tbody>
-      <tr><td>00 Step reset</td><td><code data-nolink>$1C72</code>, <code>init_step_vars</code></td><td>2</td></tr>
-      <tr><td>01 Life/bomb increment</td><td><code data-nolink>$3987</code>, score-carry path</td><td>0 — not reached in this run</td></tr>
-      <tr><td>02 Counter 6</td><td><code data-nolink>$38DD</code>, counter equals 6</td><td>1</td></tr>
-      <tr><td>03 Column pair</td><td><code data-nolink>$22A4</code> / <code data-nolink>$26AE</code></td><td>3 + 1</td></tr>
-      <tr><td>04 Column flag</td><td><code data-nolink>$245A</code></td><td>6</td></tr>
-      <tr><td>05 Column motion</td><td><code data-nolink>$342F</code>; shared <code data-nolink>$3F89/$3F8A</code> frequency stream</td><td>10 — checkpoint cap reached</td></tr>
-      <tr><td>06 Type-1 removal</td><td><code data-nolink>$1B42</code></td><td>0 — not reached in this run</td></tr>
-      <tr><td>07 Counter sweep</td><td><code data-nolink>$1E1B</code> / <code data-nolink>$1E25</code>, externally decremented</td><td>10 + 10 — both checkpoint caps reached</td></tr>
-      <tr><td>08 Type-9 removal</td><td><code data-nolink>$1C47</code></td><td>2</td></tr>
-      <tr><td>09 Type-11 removal</td><td><code data-nolink>$1C54</code></td><td>0 — not reached in this run</td></tr>
-      <tr><td>10 Android removal</td><td><code data-nolink>$1B5E</code>, type-5 path</td><td>4</td></tr>
-      <tr><td>11 MAN pickup</td><td><code data-nolink>$1DA4</code></td><td>2</td></tr>
-      <tr><td>12 MAN delivery</td><td><code data-nolink>$9F04</code></td><td>1</td></tr>
-      <tr><td>13 Random-pitch column</td><td><code data-nolink>$960A</code> / <code data-nolink>$961A</code>; oscillator reads <code data-nolink>$D41A/$D41B</code></td><td>0 — not reached in this run</td></tr>
-      <tr><td>14 Score-award removal</td><td><code data-nolink>$1B9F</code></td><td>10 — checkpoint cap reached</td></tr>
-      <tr><td>15 Sprite-Y update</td><td><code data-nolink>$9AEA</code>, <code>update_sprite_y</code>; <code data-nolink>$3E96/$3E97</code> table</td><td>4 — checkpoint cap reached</td></tr>
-    </tbody>
-  </table></div>
-  <p class="cap">The probe logged 72 events with no unexpected emulator stop; a positive-control checkpoint recorded 4,142 hits. A zero above means “not reached in this run”, not “absent from the game”. Capped counts are lower bounds, not totals.</p>
+    <p class="cap">The event channels use unfiltered voices 1 and 2; their measured RMS is the same with the 6581 and 8580 models. The filter buttons are still shown because the starting register state routes voice 3. Only Android removal and MAN pickup/delivery have event/type evidence in the recorded probe and decode-table traces.</p>
+    <div class="dz-tablewrap"><table class="dz-table" id="dz-channel-ledger">
+      <thead><tr><th>Slot</th><th>Writer or mechanism</th><th>Hits in the 90.048-second live probe</th></tr></thead>
+      <tbody>
+        <tr><td>00 Step reset</td><td><code data-nolink>$1C72</code>, <code>init_step_vars</code></td><td>2</td></tr>
+        <tr><td>01 Life/bomb increment</td><td><code data-nolink>$3987</code>, score-carry path</td><td>0 — not reached in this run</td></tr>
+        <tr><td>02 Counter 6</td><td><code data-nolink>$38DD</code>, counter equals 6</td><td>1</td></tr>
+        <tr><td>03 Column pair</td><td><code data-nolink>$22A4</code> / <code data-nolink>$26AE</code></td><td>3 + 1</td></tr>
+        <tr><td>04 Column flag</td><td><code data-nolink>$245A</code></td><td>6</td></tr>
+        <tr><td>05 Column motion</td><td><code data-nolink>$342F</code>; shared <code data-nolink>$3F89/$3F8A</code> frequency stream</td><td>10 — checkpoint cap reached</td></tr>
+        <tr><td>06 Type-1 removal</td><td><code data-nolink>$1B42</code></td><td>0 — not reached in this run</td></tr>
+        <tr><td>07 Counter sweep</td><td><code data-nolink>$1E1B</code> / <code data-nolink>$1E25</code>, externally decremented</td><td>10 + 10 — both checkpoint caps reached</td></tr>
+        <tr><td>08 Type-9 removal</td><td><code data-nolink>$1C47</code></td><td>2</td></tr>
+        <tr><td>09 Type-11 removal</td><td><code data-nolink>$1C54</code></td><td>0 — not reached in this run</td></tr>
+        <tr><td>10 Android removal</td><td><code data-nolink>$1B5E</code>, type-5 path</td><td>4</td></tr>
+        <tr><td>11 MAN pickup</td><td><code data-nolink>$1DA4</code></td><td>2</td></tr>
+        <tr><td>12 MAN delivery</td><td><code data-nolink>$9F04</code></td><td>1</td></tr>
+        <tr><td>13 Random-pitch column</td><td><code data-nolink>$960A</code> / <code data-nolink>$961A</code>; oscillator reads <code data-nolink>$D41A/$D41B</code></td><td>0 — not reached in this run</td></tr>
+        <tr><td>14 Score-award removal</td><td><code data-nolink>$1B9F</code></td><td>10 — checkpoint cap reached</td></tr>
+        <tr><td>15 Sprite-Y update</td><td><code data-nolink>$9AEA</code>, <code>update_sprite_y</code>; <code data-nolink>$3E96/$3E97</code> table</td><td>4 — checkpoint cap reached</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">Channels 07 and 15 respectively measured 67.31% and 24.40% of their energy below 100 Hz. The probe logged 72 events with no unexpected emulator stop; a positive-control checkpoint recorded 4,142 hits. A zero above means “not reached in this run”, not “absent from the game”. Capped counts are lower bounds, not totals. Speaker percentages are measurements of the site model’s renderings, not of every physical SID or speaker.</p>
+  </details>
 </section>
 
 <section id="life-and-state">
   <p class="fig">02 · Life loss and state 2</p>
-  <h2 class="t">A life loss is sixteen steps; state 2 is only a bounded excerpt</h2>
-  <p class="lede">The life-loss recording follows <a href="source.html#play_sound_effect">play_sound_effect</a> across all three voices. The state-2 button plays 128 calls of <a href="source.html#j_9BA7">j_9BA7</a>; it does not claim to contain the complete transition.</p>
+  <h2 class="t">Sound: the burst when a life is lost</h2>
+  <p class="lede">You’ll hear the life-loss burst when a reserve life is lost. The second button is a short state-2 excerpt; its complete ordinary-play transition is still open.</p>
   <div class="plate">
-    <div id="dz-sound-events" class="dz-sound-player"><p class="load-late">The life-loss and state-2 player needs JavaScript and <code>reference/dropzone-sounds.js</code>. Their evidence notes remain below.</p></div>
-    <div class="dz-life-context" id="dz-life-context"><img src="reference/lives-panel-vic.png" width="48" height="21" alt="Purple reserve-life figures in the recorded bottom panel"><span class="dz-life-score">150 → 160</span><span>Three recorded life-loss events added 10 points. The reserve-life panel supplies play context, not a frame of each sound event. <a href="discoveries.html#life-loss">See the three score transitions</a>.</span></div>
-    <p class="cap"><b>Life loss:</b> the writer at <code data-nolink>$0B73</code> started six writer hits across three observed life-loss sequences. The IRQ state-3 path calls through <code data-nolink>$0D43</code>; counter <code data-nolink>$B8A6</code> runs sixteen steps using the control and sustain/release tables at <code data-nolink>$9DCE</code> and <code data-nolink>$9DE0</code>.</p>
-    <p class="dz-note"><b>Speaker warning — life loss:</b> 40.20% of the measured 6581 recording’s 20–10,000 Hz analysis-band energy was below 100 Hz. Small speakers may not reproduce that part. This is a spectral measurement of the site model’s rendering, not a measurement of every physical SID or speaker.</p>
-    <p class="cap"><b>State 2:</b> counter <code data-nolink>$B8A7</code> is cleared by the init at <code data-nolink>$09EB</code> and ends at <code data-nolink>$F0</code> through <code data-nolink>$0ACC</code>. The live probe did not reach that init, and the complete ordinary-play transition remains open. The button is therefore labelled as a 128-frame excerpt and then has a release tail.</p>
+    <div id="dz-sound-events" class="dz-sound-player"><p class="load-late">The life-loss and state-2 player needs JavaScript and <code>reference/dropzone-sounds.js</code>. Their descriptions and evidence notes remain below.</p></div>
+    <div class="dz-life-context" id="dz-life-context"><img src="reference/lives-panel-vic.png" width="48" height="21" alt="Purple reserve-life figures in the recorded bottom panel"><span class="dz-life-score">150 → 160</span><span>Three recorded life losses added 10 points. The reserve-life panel supplies play context, not a frame of each sound event. <a href="discoveries.html#life-loss">See the three score transitions</a>.</span></div>
+    <p class="dz-note"><b>Small-speaker warning — life loss:</b> much of the burst is below 100 Hz, so laptop and phone speakers may barely play its lowest part.</p>
   </div>
+  <details class="dz-technical" id="dz-life-technical">
+    <summary>Technical details: life-loss and state-2 evidence</summary>
+    <p class="cap"><b>Life loss:</b> the writer at <code data-nolink>$0B73</code> started six writer hits across three observed life-loss sequences. The IRQ state-3 path calls through <code data-nolink>$0D43</code>; counter <code data-nolink>$B8A6</code> runs sixteen steps using the control and sustain/release tables at <code data-nolink>$9DCE</code> and <code data-nolink>$9DE0</code>. The recording follows <a href="source.html#play_sound_effect">play_sound_effect</a> across all three voices.</p>
+    <p class="cap"><b>State 2:</b> the button plays 128 calls of <a href="source.html#j_9BA7">j_9BA7</a> and then a release tail. Counter <code data-nolink>$B8A7</code> is cleared by the init at <code data-nolink>$09EB</code> and ends at <code data-nolink>$F0</code> through <code data-nolink>$0ACC</code>. The live probe did not reach that init, so this is not presented as the complete transition.</p>
+    <p class="cap">Life loss on 6581 measured 40.20% of its energy below 100 Hz. These are spectral measurements of the site model’s rendering, not measurements of every physical SID or speaker.</p>
+  </details>
 </section>
 
 <section id="background">
-  <p class="fig">03 · Chip-dependent background</p>
-  <h2 class="t">The no-input path changes with the filter model</h2>
-  <p class="lede">With 6581 selected, this idle recording is non-silent in the site’s SID model. With 8580 selected, the same recording renders exactly flat. Use the player’s Filter buttons to compare them.</p>
+  <p class="fig">03 · Background sound</p>
+  <h2 class="t">Sound: the background when nothing is touched</h2>
+  <p class="lede">On the 6581 model, the idle recording leaves a faint background sound. On the 8580 model, the same recording is silent. Choose <b>Idle background noise</b>, then use Filter to compare them. Off (bypass) is not silence.</p>
   <div class="plate">
-    <div id="dz-sound-idle" class="dz-sound-player"><p class="load-late">The idle player needs JavaScript and <code>reference/dropzone-sounds.js</code>. The chip-dependence notes remain below.</p></div>
+    <div id="dz-sound-idle" class="dz-sound-player"><p class="load-late">The idle player needs JavaScript and <code>reference/dropzone-sounds.js</code>. The chip-comparison notes remain below.</p></div>
+    <p class="cap"><b>Compare the chip models.</b> The 6581 output is non-flat for this setup; the 8580 output is exactly flat. Off (bypass) lets the unfiltered signal through.</p>
+    <p class="dz-note"><b>Small-speaker warning — idle on 6581:</b> much of this sound is below 200 Hz and some is below 100 Hz, so laptop and phone speakers may barely play it. The 8580 model’s output for this exact setup is flat.</p>
+  </div>
+  <details class="dz-technical" id="dz-idle-technical">
+    <summary>Technical details: idle setup and filter measurements</summary>
     <p class="cap">Normal no-input idle uses <code data-nolink>$B929=$0F</code>. The recording contains four setup calls through <a href="source.html#sound_driver_state_hook">sound_driver_state_hook</a>, then 256 empty calls so the sustained output can be heard. Title/hall-of-fame setup at <code data-nolink>$802F</code> and <code data-nolink>$8E3D</code> is separate; this button does not support a universal “title is silent” claim.</p>
     <p class="cap" id="dz-idle-filter-results"><b>Off means filter bypass, not silence.</b> At 44,100 Hz, the site model measured RMS <b>0.005345</b> with 6581, <b>exactly 0</b> with 8580 and <b>0.016463</b> with Off (bypass). These three results belong to this recording and register setup, not to every physical chip.</p>
-    <p class="dz-note"><b>Speaker warning — idle on 6581:</b> 15.06% of the measured recording’s 20–10,000 Hz analysis-band energy was below 100 Hz and another 40.92% was between 100 and 200 Hz. The 8580 model’s output for this exact setup is flat. These are model/recording measurements, not universal physical-hardware measurements.</p>
-  </div>
+    <p class="cap">Idle on 6581 measured 15.06% of its energy below 100 Hz and 40.92% between 100 and 200 Hz. These figures and the flat-output result describe this model recording, not universal physical-hardware behaviour.</p>
+  </details>
 </section>
 
 <section id="evidence">
-  <p class="fig">04 · Evidence and limits</p>
-  <h2 class="t">What the recordings prove—and what remains open</h2>
-  <div class="dz-evidence">
-    <div class="dz-evidence-card"><h3>Regenerated, not just embedded</h3><p><code>test_sounds.js</code> runs the routines on the kit 6502 from <code>listing.json</code>, regenerates all nineteen recordings, checks their exact call/write counts, renders both chip models and idle filter bypass, and exercises Stop. <code>reference/dropzone-sounds.js</code> contains SID-register writes and small data excerpts, not a program image.</p></div>
-    <div class="dz-evidence-card"><h3>Direct emulator comparison</h3><p>On 31 December 2026, direct VICE comparisons checked all 3,384 SID writes across the sixteen slots, life loss, state 2 and idle, with zero mismatches. Slot 13 excluded only the oscillator-derived high frequency byte; store PCs/counts and the other registers still compared. The committed test regenerates all nineteen recordings.</p></div>
-    <div class="dz-evidence-card"><h3>Why three small excerpts are present</h3><p>The listing leaves <code data-nolink>$3D65-$3D7F</code>, <code data-nolink>$3DF8-$3E6A</code> and <code data-nolink>$B8FA</code> empty. The verified play capture supplied those 143 data bytes; without them, slots 2 and 4 generate silence and other writes differ. They are data reads, not omitted instructions, and no whole snapshot is embedded.</p></div>
-    <div class="dz-evidence-card" id="dz-spectral-method"><h3>Speaker measurements</h3><p>The warning percentages come from <code>reference/dropzone-sounds.js</code> rendered through the site SID model at 44,100 Hz. They use 8,192-sample Hann windows with 4,096-sample hops, normalized over 20–10,000 Hz. They describe these model recordings, not every physical SID or speaker.</p></div>
-    <div class="dz-evidence-card"><h3>Still open</h3><p>The complete state-2 transition; ordinary-play reachability of slots 1, 6, 9 and 13; species names for type-only channels; and whether any separate tuned music exists. This page does not turn the wiki’s “no music” wording into a verified claim. Source follows <a href="source.html#select_sound_voice">select_sound_voice</a> and the <a href="how-it-works.html#sound-data">How it works sound summary</a>.</p></div>
-  </div>
+  <p class="fig">04 · Technical evidence</p>
+  <h2 class="t">How these recordings were checked</h2>
+  <p class="lede">Open this section for the regeneration and emulator checks, and for the questions that remain open.</p>
+  <details class="dz-technical" id="dz-verification-technical">
+    <summary>Verification method and open questions</summary>
+    <div class="dz-evidence">
+      <div class="dz-evidence-card"><h3>Regenerated, not just embedded</h3><p><code>test_sounds.js</code> runs the routines on the kit 6502 from <code>listing.json</code>, regenerates all nineteen recordings, checks their exact call/write counts, renders both chip models and idle filter bypass, and exercises Stop. <code>reference/dropzone-sounds.js</code> contains SID-register writes and small data excerpts, not a program image.</p></div>
+      <div class="dz-evidence-card"><h3>Direct emulator comparison</h3><p>On 31 December 2026, direct VICE comparisons checked all 3,384 SID writes across the sixteen slots, life loss, state 2 and idle, with zero mismatches. Slot 13 excluded only the oscillator-derived high frequency byte; store PCs/counts and the other registers still compared. The committed test regenerates all nineteen recordings.</p></div>
+      <div class="dz-evidence-card"><h3>Why three small excerpts are present</h3><p>The listing leaves <code data-nolink>$3D65-$3D7F</code>, <code data-nolink>$3DF8-$3E6A</code> and <code data-nolink>$B8FA</code> empty. The verified play capture supplied those 143 data bytes; without them, slots 2 and 4 generate silence and other writes differ. They are data reads, not omitted instructions, and no whole snapshot is embedded.</p></div>
+      <div class="dz-evidence-card" id="dz-spectral-method"><h3>Speaker measurements</h3><p>The warning percentages come from <code>reference/dropzone-sounds.js</code> rendered through the site SID model at 44,100 Hz. They use 8,192-sample Hann windows with 4,096-sample hops, normalized over 20–10,000 Hz. They describe these model recordings, not every physical SID or speaker.</p></div>
+      <div class="dz-evidence-card"><h3>Still open</h3><p>The complete state-2 transition; ordinary-play reachability of slots 1, 6, 9 and 13; species names for type-only channels; and whether any separate tuned music exists. This page does not turn the wiki’s “no music” wording into a verified claim. Source follows <a href="source.html#select_sound_voice">select_sound_voice</a> and the <a href="how-it-works.html#sound-data">How it works sound summary</a>.</p></div>
+    </div>
+  </details>
 </section>
 </main>
 <footer class="dz-footer"><a href="https://github.com/gamesexplained/gamesexplained">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT">MIT</a></footer>
@@ -191,13 +210,11 @@ function replayDriver(data) {
 (() => {
   'use strict';
   const status = document.getElementById('dz-sound-status');
-  const enable = document.getElementById('dz-sound-enable');
   const stopAll = document.getElementById('dz-sound-stop-all');
   if (typeof C64Sid === 'undefined' || !globalThis.DZ_SOUNDS) {
     document.documentElement.classList.add('load-failed');
-    enable.hidden = true;
     stopAll.hidden = true;
-    status.textContent = 'The players could not load. The notes, speaker warnings and event ledger remain readable.';
+    status.textContent = 'The players could not load. The event descriptions, speaker warnings and technical evidence remain readable.';
     return;
   }
   const groups = [
@@ -205,9 +222,22 @@ function replayDriver(data) {
     { id: 'dz-sound-events', names: ['life', 'state2'], message: 'Choose an effect.' },
     { id: 'dz-sound-idle', names: ['idle'], message: 'Choose idle noise.' }
   ];
+  const labels = {
+    0: 'Step state resets', 1: 'Life/bomb counter rises', 2: 'Counter reaches 6',
+    3: 'Column pair changes', 4: 'Column flag changes', 5: 'Column moves',
+    6: 'Removal path: type 1', 7: 'Counter sweeps down', 8: 'Removal path: type 9',
+    9: 'Removal path: type 11', 10: 'Android removed', 11: 'MAN collected',
+    12: 'MAN delivered', 13: 'Column pitch varies', 14: 'Removal with a score award',
+    15: 'Sprite moves vertically'
+  };
+  const labelFor = effect => {
+    if (effect.kind === 'slot') return String(effect.slot).padStart(2, '0') + ' · ' + labels[effect.slot];
+    if (effect.kind === 'life') return 'Life lost';
+    if (effect.kind === 'state2') return 'State-2 excerpt';
+    return 'Idle background noise';
+  };
   const players = [], seekInputs = new Set();
-  let generation = 0, initializing = false, ready = false;
-  let internalClick = false, dispatching = false;
+  let generation = 0, internalClick = false, dispatching = false;
   const internal = button => {
     internalClick = true;
     try { button.click(); } finally { internalClick = false; }
@@ -238,14 +268,61 @@ function replayDriver(data) {
       player.voices.querySelectorAll('[data-mute]').forEach(button => { button.disabled = false; });
     }
   };
-  const waitForStart = async (button, root) => {
+  const waitForAudio = async player => {
     for (let i = 0; i < 400; i++) {
-      if (button.getAttribute('aria-pressed') === 'true') return;
-      const message = root.querySelector('.sid-msg');
+      if (player.root.dataset.sidAudio) return;
+      const message = player.root.querySelector('.sid-msg');
       if (message && !message.hidden && message.textContent) throw new Error(message.textContent);
       await new Promise(resolve => setTimeout(resolve, 25));
     }
-    throw new Error('The browser did not finish initializing ' + root.id + '.');
+    throw new Error('The browser did not finish initializing ' + player.root.id + '.');
+  };
+  const startRecording = (button, request) => {
+    if (request !== generation || button.disabled || !button.isConnected) return;
+    const player = players.find(candidate => candidate.root.contains(button));
+    if (!player || !player.ready || player.failed) return;
+    activatePlayerView(player);
+    dispatching = true;
+    try { button.click(); } finally { dispatching = false; }
+    setTimeout(() => parkSeek(player), 0);
+    status.textContent = 'Playing ' + button.textContent + '. Choose another recording or Stop all to stop it.';
+  };
+  const initializePlayer = async (player, button, request) => {
+    player.pending = { button, request };
+    player.initializing = true;
+    player.options.data.tunes.push(player.silent);
+    player.options.tunes.push('Silent initialization');
+    try {
+      // This nested click is made synchronously inside the reader's first recording click.
+      // It unlocks only this root; the requested public recording starts after the await.
+      internal(player.silentButton);
+      await waitForAudio(player);
+      internal(player.stop);
+      parkSeek(player);
+      restoreInitialView(player);
+      player.root.querySelectorAll('[data-tune]').forEach(button => button.setAttribute('aria-pressed', 'false'));
+      player.silentButton.remove();
+      player.ready = true;
+      player.root.dataset.audioReady = 'true';
+    } catch (e) {
+      generation++;
+      internal(player.stop);
+      parkSeek(player);
+      restoreInitialView(player);
+      player.failed = true;
+      player.root.dataset.audioFailed = 'true';
+      player.silentButton.remove();
+      player.buttons.forEach(button => { button.disabled = true; });
+      status.textContent = 'Sound could not start: ' + e.message + ' The written evidence remains available.';
+    } finally {
+      player.options.data.tunes.pop();
+      player.options.tunes.pop();
+      player.initializing = false;
+    }
+    const pending = player.pending;
+    player.pending = null;
+    if (player.ready && pending && pending.request === generation)
+      setTimeout(() => startRecording(pending.button, pending.request), 0);
   };
   try {
     for (const group of groups) {
@@ -254,13 +331,11 @@ function replayDriver(data) {
       const options = {
         driver: replayDriver,
         data: { tunes: effects.map(e => ({ regs: e.regs, calls: e.calls })) },
-        tunes: effects.map(e => e.name),
+        tunes: effects.map(labelFor),
         filter: '6581', noise: true, bounce: false, message: group.message
       };
       C64Sid.mount(root, options);
-      // These are fixed recordings, not seekable tunes. mount() closes over its original input
-      // and change listener; detach that input and leave a disabled clone in the hidden box.
-      // The shared listener therefore has no public target, and capture rejects dispatched events.
+      // Fixed recordings are not seekable. Detach the shared input and its listener's target.
       const sharedSeek = root.querySelector('.sid-seek input'), seekBox = root.querySelector('.sid-seek');
       const seek = sharedSeek.cloneNode(true);
       sharedSeek.replaceWith(seek);
@@ -270,13 +345,11 @@ function replayDriver(data) {
       seekBox.hidden = true;
       seekBox.style.display = 'none';
       seekBox.setAttribute('aria-hidden', 'true');
-      // Keep the shared canvas out of the public root during silent initialization. The prompt
-      // clone keeps its exact bitmap; the first real recording swaps the shared canvas back.
+      // Silent initialization updates detached originals; public prompts retain the exact
+      // initial bitmap, readouts, envelope widths and disabled Mute controls until real play.
       const canvas = root.querySelector('canvas.sid-roll'), canvasPrompt = canvas.cloneNode(true);
       canvasPrompt.getContext('2d').drawImage(canvas, 0, 0);
       canvas.replaceWith(canvasPrompt);
-      // Detach the dynamic readouts as well. Their clones keep the captured initial dashes,
-      // classes and envelope widths while mount() updates the detached originals.
       const stat = root.querySelector('.sid-stat'), voices = root.querySelector('.sid-voices');
       voices.querySelectorAll('[data-mute]').forEach(button => { button.disabled = true; });
       const readouts = [...stat.querySelectorAll('[data-g="vol"], .sid-vol i'),
@@ -286,8 +359,6 @@ function replayDriver(data) {
       const statPrompt = stat.cloneNode(true), voicesPrompt = voices.cloneNode(true);
       stat.replaceWith(statPrompt);
       voices.replaceWith(voicesPrompt);
-      // A silent, sustained tune unlocks this root's shared audio() promise. It is not one of
-      // the nineteen public recordings and is removed from the mount options after each use.
       const silentButton = document.createElement('button');
       silentButton.type = 'button';
       silentButton.dataset.tune = String(effects.length);
@@ -299,17 +370,15 @@ function replayDriver(data) {
       silentButton.textContent = 'Silent initialization';
       root.querySelector('[data-stop]').before(silentButton);
       const buttons = [...root.querySelectorAll('[data-tune]:not([data-silent-init])')];
-      buttons.forEach(button => { button.disabled = true; });
       root.querySelector('[data-filter="none"]').textContent = 'Off (bypass)';
       root.dataset.ready = 'true';
       root.dataset.effects = String(effects.length);
       players.push({ root, options, buttons, silentButton, seek, canvas, canvasPrompt,
         stat, statPrompt, voices, voicesPrompt, readouts, stop: root.querySelector('[data-stop]'),
+        ready: false, initializing: false, failed: false, pending: null,
         silent: { regs: Array(25).fill(0), calls: Array(600).fill('').join(',') } });
     }
 
-    // The shared seek change handler calls start() directly, bypassing click coordination.
-    // No seek event reaches that handler; a dispatched event also invalidates a deferred click.
     const blockSeek = event => {
       if (!seekInputs.has(event.target)) return;
       event.preventDefault();
@@ -321,18 +390,10 @@ function replayDriver(data) {
     document.addEventListener('input', blockSeek, true);
     document.addEventListener('change', blockSeek, true);
 
-    // A recording click is deferred by one task. A newer recording or Stop invalidates its
-    // generation before the synthetic click reaches mount(), whose own start() is asynchronous.
-    // Initialization above means that start() never has to wait for addModule() at this point.
     document.addEventListener('click', event => {
       if (internalClick || dispatching) return;
       const button = event.target.closest('button[data-tune], button[data-stop], button[data-mute], #dz-sound-stop-all');
       if (!button) return;
-      if (initializing || !ready) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        return;
-      }
       if (button.hasAttribute('data-mute')) {
         if (button.disabled) {
           event.preventDefault();
@@ -345,12 +406,13 @@ function replayDriver(data) {
         event.stopImmediatePropagation();
         generation++;
         for (const player of players) internal(player.stop);
+        status.textContent = 'Stopped. Choose any recording to play it.';
         return;
       }
       if (button.hasAttribute('data-stop')) {
-        // Let the original event reach mount(); re-clicking the same button here would be
-        // suppressed as a nested click. The generation still cancels any deferred recording.
+        // Let the original event reach mount(); a nested click on this same button is suppressed.
         generation++;
+        status.textContent = 'Stopped. Choose any recording to play it.';
         return;
       }
       event.preventDefault();
@@ -358,77 +420,31 @@ function replayDriver(data) {
       if (button.hasAttribute('data-silent-init')) return;
       const request = ++generation;
       for (const player of players) internal(player.stop);
-      setTimeout(() => {
-        if (request !== generation || button.disabled || !button.isConnected) return;
-        const player = players.find(candidate => candidate.root.contains(button));
-        if (player) activatePlayerView(player);
-        dispatching = true;
-        try { button.click(); } finally { dispatching = false; }
-        if (player) setTimeout(() => parkSeek(player), 0);
-      }, 0);
+      const player = players.find(candidate => candidate.root.contains(button));
+      if (!player || player.failed) return;
+      if (player.ready) {
+        setTimeout(() => startRecording(button, request), 0);
+        return;
+      }
+      if (player.initializing) {
+        player.pending = { button, request };
+        status.textContent = 'Starting sound. The latest choice will play when this player is ready.';
+        return;
+      }
+      status.textContent = 'Starting sound…';
+      initializePlayer(player, button, request).catch(e => {
+        status.textContent = 'Sound could not start: ' + e.message + ' The written evidence remains available.';
+        console.error(e);
+      });
     }, true);
 
-    stopAll.hidden = true;
-    stopAll.disabled = true;
-    enable.hidden = false;
-    enable.disabled = false;
-    status.textContent = '19 recordings in three players. Enable sound to initialize them. No sound has autoplayed.';
-    enable.addEventListener('click', async () => {
-      if (initializing || ready) return;
-      initializing = true;
-      generation++;
-      enable.disabled = true;
-      status.textContent = 'Initializing the three players. Recording buttons stay disabled until this finishes.';
-      try {
-        for (const player of players) {
-          player.options.data.tunes.push(player.silent);
-          player.options.tunes.push('Silent initialization');
-          try {
-            internal(player.silentButton);
-            await waitForStart(player.silentButton, player.root);
-            internal(player.stop);
-            parkSeek(player);
-            restoreInitialView(player);
-            player.root.querySelectorAll('[data-tune]').forEach(button => button.setAttribute('aria-pressed', 'false'));
-            player.silentButton.remove();
-          } finally {
-            player.options.data.tunes.pop();
-            player.options.tunes.pop();
-          }
-        }
-        ready = true;
-        for (const player of players) {
-          player.buttons.forEach(button => { button.disabled = false; });
-          parkSeek(player);
-          restoreInitialView(player);
-          player.root.querySelectorAll('[data-tune]').forEach(button => button.setAttribute('aria-pressed', 'false'));
-        }
-        stopAll.hidden = false;
-        stopAll.disabled = false;
-        enable.hidden = true;
-        status.textContent = '19 recordings in three players are ready. No sound has autoplayed. Starting one stops the other two; Stop all silences the tab.';
-      } catch (e) {
-        generation++;
-        for (const player of players) {
-          internal(player.stop);
-          parkSeek(player);
-          restoreInitialView(player);
-          player.buttons.forEach(button => { button.disabled = true; });
-        }
-        stopAll.hidden = true;
-        stopAll.disabled = true;
-        enable.hidden = false;
-        enable.disabled = true;
-        enable.textContent = 'Sound unavailable';
-        status.textContent = 'Sound could not start: ' + e.message + ' The written evidence remains available.';
-      } finally {
-        initializing = false;
-      }
-    });
+    stopAll.hidden = false;
+    stopAll.disabled = false;
+    status.textContent = '19 recordings in three players. Choose any recording to start sound. No sound has autoplayed.';
   } catch (e) {
     document.documentElement.classList.add('load-failed');
-    enable.hidden = true;
     stopAll.hidden = true;
+    document.querySelectorAll('[data-tune]:not([data-silent-init])').forEach(button => { button.disabled = true; });
     status.textContent = 'A player could not start: ' + e.message + '. The written evidence remains available.';
     console.error(e);
   }

@@ -29,20 +29,22 @@ async function assertPromptView(page, view) {
   assert.equal(await page.locator('.dz-sound-player .sid-fsw:visible').count(), 3, 'all filter switches return after initialization');
   assert.equal(await page.locator('.dz-sound-player .sid-fnote:visible').count(), 0, 'no silent-tune filter note remains');
 }
-async function enableSound(page) {
-  const view = await playerView(page);
-  await page.locator('#dz-sound-enable').click();
-  await page.waitForFunction(() => {
-    const buttons = [...document.querySelectorAll('[data-tune]:not([data-silent-init])')];
-    return buttons.length === 19 && buttons.every(button => !button.disabled) &&
-      document.getElementById('dz-sound-enable').hidden &&
-      !document.getElementById('dz-sound-stop-all').hidden &&
-      !document.getElementById('dz-sound-stop-all').disabled &&
-      document.querySelectorAll('[data-silent-init]').length === 0 &&
-      [...document.querySelectorAll('.dz-sound-player .sid-seek input')].every(input => input.disabled);
-  }, null, { timeout: 20000 });
-  await assertPromptView(page, view);
-  assert.equal(await page.locator('.dz-sound-player [data-mute]:disabled').count(), 9, 'all prompt Mute controls remain disabled at readiness');
+async function assertDirectButtons(page) {
+  const buttons = page.locator('[data-tune]:not([data-silent-init])');
+  assert.equal(await buttons.count(), 19);
+  assert.equal(await page.locator('[data-tune]:not([data-silent-init]):disabled').count(), 0,
+    'every recording button is enabled without a separate Enable gate');
+  assert.equal(await page.locator('#dz-sound-enable').count(), 0);
+  assert.equal(await page.locator('#dz-sound-stop-all').isVisible(), true);
+  assert.equal(await page.locator('#dz-sound-stop-all').isEnabled(), true);
+}
+async function startRecording(page, root, tune) {
+  const button = page.locator('#' + root + ' [data-tune="' + tune + '"]');
+  assert.equal(await button.isEnabled(), true, root + ' tune ' + tune + ' is directly clickable');
+  await button.click();
+  await page.waitForFunction(({ root, tune }) =>
+    document.querySelector('#' + root + ' [data-tune="' + tune + '"]').getAttribute('aria-pressed') === 'true' &&
+    document.getElementById(root).dataset.audioReady === 'true', { root, tune }, { timeout: 20000 });
 }
 async function assertSeekParked(page) {
   await page.waitForFunction(() => {
@@ -103,7 +105,11 @@ async function assertLocalAnchors(page) {
   assert.deepEqual(failures, [], 'local HTML anchors on ' + page.url());
 }
 async function viewportShot(page, selector, file) {
-  await page.locator(selector).evaluate(el => el.scrollIntoView({ block: 'start' }));
+  await page.locator(selector).evaluate(el => {
+    const details = el.closest('details');
+    if (details) details.open = true;
+    el.scrollIntoView({ block: 'start' });
+  });
   await page.waitForTimeout(60);
   const chrome = page.locator('.gametabs,.pagenav,.pagenav-btn,.pagenav-scrim,.sitesearch,.react'), count = await chrome.count();
   for (let i = 0; i < count; i++) await chrome.nth(i).evaluate(el => el.style.setProperty('visibility', 'hidden', 'important'));
@@ -155,21 +161,32 @@ async function checkPhoneSection(page, id) {
     assert.equal(await page.locator('[data-silent-init]:visible').count(), 0);
     assert.equal(await page.locator('.dz-sound-player .sid-seek input:disabled').count(), 3);
     assert.equal(await page.locator('.dz-sound-player .sid-seek:visible').count(), 0);
-    assert.equal(await page.locator('[data-tune]:not([data-silent-init]):disabled').count(), 19);
+    await assertDirectButtons(page);
     assert.equal(await page.locator('.dz-sound-player [data-mute]:disabled').count(), 9, 'prompt Mute controls stay disabled before a real recording');
-    assert.equal(await page.locator('#dz-sound-enable').isVisible(), true);
-    assert.equal(await page.locator('#dz-sound-enable').isEnabled(), true);
-    assert.equal(await page.locator('#dz-sound-stop-all').isVisible(), false);
-    assert.equal(await page.locator('#dz-sound-stop-all').isEnabled(), false);
     assert.equal(await page.locator('[data-filter="none"]').allTextContents().then(x => x.every(t => t === 'Off (bypass)')), true);
-    assert.match(await page.locator('#dz-sound-status').textContent(), /19 recordings in three players/);
+    assert.match(await page.locator('#dz-sound-status').textContent(), /Choose any recording to start sound/);
     assert.match(await page.locator('#dz-sound-status').textContent(), /No sound has autoplayed/);
-    assert.match(await page.locator('#channels').textContent(), /Enable sound initializes all three players before any recording button is enabled/);
-    assert.match(await page.locator('#channels').textContent(), /replays a recording regenerated from the game’s routines/);
-    assert.match(await page.locator('#channels').textContent(), /\$D404.*\$D40B.*\$D412/);
-    assert.match(await page.locator('#channels').textContent(), /Starting any recording then stops the other two players/);
-    assert.match(await page.locator('#channels').textContent(), /Seek controls are hidden and disabled for these fixed recordings/);
-    assert.match(await page.locator('#channels').textContent(), /\$10 → \$40.*\$0F → \$3C.*\$0D → \$34/);
+    assert.match(await page.locator('header.hero').textContent(), /collecting and delivering MAN, removing an Android, and losing a life/);
+    assert.match(await page.locator('#channels').textContent(), /Sound: hear each effect on its own/);
+    assert.match(await page.locator('#channels').textContent(), /The clearest moments are collecting MAN, delivering MAN, removing an Android and losing a life/);
+    assert.match(await page.locator('#dz-verified-events').textContent(), /A short effect plays when an Android is removed/);
+    assert.match(await page.locator('#dz-verified-events').textContent(), /A short signal plays when the hero collects MAN/);
+    assert.match(await page.locator('#dz-verified-events').textContent(), /A separate signal plays on the verified MAN-delivery path/);
+    assert.match(await page.locator('#dz-verified-events').textContent(), /holding UP and FIRE.*other delivery inputs remain untested/);
+    assert.ok(await page.locator('#dz-sound-channels').evaluate(el =>
+      !!(el.compareDocumentPosition(document.getElementById('dz-verified-events')) & Node.DOCUMENT_POSITION_FOLLOWING)), 'the player precedes the event cards');
+    assert.equal(await page.locator('details.dz-technical').count(), 4);
+    assert.equal(await page.locator('details.dz-technical[open]').count(), 0, 'technical reports start collapsed');
+    assert.equal(await page.locator('#dz-channel-technical #dz-channel-ledger').count(), 1);
+    assert.equal(await page.locator('#dz-sound-channels [data-tune="10"]').textContent(), '10 · Android removed');
+    assert.equal(await page.locator('#dz-sound-channels [data-tune="11"]').textContent(), '11 · MAN collected');
+    assert.equal(await page.locator('#dz-sound-channels [data-tune="12"]').textContent(), '12 · MAN delivered');
+    assert.equal(await page.locator('#dz-sound-events [data-tune="0"]').textContent(), 'Life lost');
+    assert.equal(await page.locator('#dz-sound-idle [data-tune="0"]').textContent(), 'Idle background noise');
+    assert.match(await page.locator('#dz-channel-technical').textContent(), /replays a recording regenerated from the game’s routines/);
+    assert.match(await page.locator('#dz-channel-technical').textContent(), /\$D404.*\$D40B.*\$D412/);
+    assert.match(await page.locator('#dz-channel-technical').textContent(), /Seek controls are hidden and disabled for these fixed recordings/);
+    assert.match(await page.locator('#dz-channel-technical').textContent(), /\$10 → \$40.*\$0F → \$3C.*\$0D → \$34/);
     assert.match(await page.locator('#channels').textContent(), /67\.31% and 24\.40%.*below 100 Hz/);
     assert.match(await page.locator('#life-and-state').textContent(), /40\.20%.*below 100 Hz/);
     assert.match(await page.locator('#background').textContent(), /15\.06%.*below 100 Hz/);
@@ -191,7 +208,7 @@ async function checkPhoneSection(page, id) {
     await viewportShot(page, '#background', path.join(__dirname, 'work/pr-screenshots/after-sound-idle.png'));
     await viewportShot(page, '#dz-idle-filter-results', path.join(__dirname, 'work/pr-screenshots/after-sound-filter-results.png'));
     await viewportShot(page, '#dz-spectral-method', path.join(__dirname, 'work/pr-screenshots/after-sound-spectral-method.png'));
-    console.log('OK - Sound: 19 recording buttons, static ledger, warnings and no autoplay');
+    console.log('OK - Sound: 19 directly enabled buttons, player-first copy, collapsed evidence and no autoplay');
 
     const cases = [
       { name: 'MAN pickup', mount: 0, tune: 11, filter: '6581', silent: false },
@@ -217,15 +234,11 @@ async function checkPhoneSection(page, id) {
       'filter Off is audible bypass, not silence');
     console.log('OK - Sound AudioWorklet: eight selected outputs and Stop, including all three idle filter choices');
 
-    // The visible controls use the same players. Starting idle must stop the channel transport,
-    // Filter changes the selected chip, and Stop all clears every pressed recording.
-    await enableSound(page);
-    await assertSeekParked(page);
-    assert.equal(await page.locator('[data-silent-init]').count(), 0);
-    assert.ok(await page.locator('.dz-sound-player .sid-seek input').evaluateAll(inputs => inputs.every(input => input.value === '0')), 'initialization clears every public seek');
     const channelPrompt = await page.locator('#dz-sound-channels canvas.sid-roll').evaluate(canvas => canvas.toDataURL());
-    await page.locator('#dz-sound-channels [data-tune="11"]').click();
-    await page.waitForFunction(() => document.querySelector('#dz-sound-channels [data-tune="11"]').getAttribute('aria-pressed') === 'true');
+    await startRecording(page, 'dz-sound-channels', '11');
+    await assertDirectButtons(page);
+    assert.equal(await page.locator('.sid-player[data-sid-audio]').count(), 1, 'the first click initializes only its own player');
+    assert.equal(await page.locator('[data-silent-init]').count(), 2);
     await page.waitForFunction(prompt => document.querySelector('#dz-sound-channels canvas.sid-roll').toDataURL() !== prompt, channelPrompt, { timeout: 5000 });
     await page.waitForFunction(() => document.querySelector('#dz-sound-channels .sid-v[data-voice="0"] [data-row="freq"]').textContent !== '-');
     const mute = page.locator('#dz-sound-channels [data-mute="0"]');
@@ -236,8 +249,9 @@ async function checkPhoneSection(page, id) {
     assert.equal(await mute.getAttribute('aria-pressed'), 'false');
     assert.equal(await page.locator('#dz-sound-channels [data-tune="11"]').getAttribute('aria-pressed'), 'true');
     await assertSeekParked(page);
-    await page.locator('#dz-sound-idle [data-tune="0"]').click();
-    await page.waitForFunction(() => document.querySelector('#dz-sound-idle [data-tune="0"]').getAttribute('aria-pressed') === 'true');
+    await startRecording(page, 'dz-sound-idle', '0');
+    assert.equal(await page.locator('.sid-player[data-sid-audio]').count(), 2);
+    assert.equal(await page.locator('[data-silent-init]').count(), 1);
     assert.equal(await page.locator('#dz-sound-channels [data-tune="11"]').getAttribute('aria-pressed'), 'false', 'starting idle stops the channel player');
     assert.equal(await page.locator('#dz-sound-idle [data-tune="0"]').getAttribute('aria-pressed'), 'true');
     await page.locator('#dz-sound-idle [data-filter="8580"]').click();
@@ -245,13 +259,17 @@ async function checkPhoneSection(page, id) {
     assert.equal(await page.locator('#dz-sound-idle [data-filter="6581"]').getAttribute('aria-pressed'), 'false');
     await page.locator('#dz-sound-stop-all').click();
     assert.deepEqual(await pressedRecordings(page), [], 'Stop all clears every recording');
-    await page.locator('#dz-sound-channels [data-tune="11"]').click();
-    await page.waitForFunction(() => document.querySelector('#dz-sound-channels [data-tune="11"]').getAttribute('aria-pressed') === 'true');
+    await startRecording(page, 'dz-sound-events', '0');
+    assert.equal(await page.locator('.sid-player[data-sid-audio]').count(), 3);
+    assert.equal(await page.locator('[data-silent-init]').count(), 0);
+    assert.equal(await page.locator('#dz-sound-idle [data-tune="0"]').getAttribute('aria-pressed'), 'false');
+    await page.locator('#dz-sound-stop-all').click();
+    await startRecording(page, 'dz-sound-channels', '11');
     await page.locator('#dz-sound-channels [data-stop]').click();
     assert.deepEqual(await pressedRecordings(page), [], 'a root Stop clears its own recording');
     assert.deepEqual(errors, []);
     await context.close();
-    console.log('OK - Sound controls: reader-started audio, coordinated starts, filter selection, root Stop and Stop all');
+    console.log('OK - Sound controls: direct first clicks in all three players, coordinated starts, filter, Mute and Stop');
 
     const raceContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const race = await raceContext.newPage(); watchErrors(race, base, errors);
@@ -272,34 +290,43 @@ async function checkPhoneSection(page, id) {
         next();
       };
     });
-    const raceView = await playerView(race);
-    await race.locator('#dz-sound-enable').click();
+    await assertDirectButtons(race);
+    await race.locator('#dz-sound-channels [data-tune="11"]').click();
     await race.waitForFunction(() => window.__dzModuleGate.held.length === 1);
-    assert.equal(await race.locator('[data-tune]:not([data-silent-init]):disabled').count(), 19);
-    assert.equal(await race.locator('#dz-sound-stop-all').isVisible(), false);
-    assert.equal(await race.locator('#dz-sound-stop-all').isEnabled(), false);
-    await race.evaluate(() => {
-      // dispatchEvent reaches the capture guard even on a disabled button, unlike .click().
-      for (const selector of ['#dz-sound-channels [data-tune="11"]', '#dz-sound-idle [data-tune="0"]', '#dz-sound-stop-all'])
-        document.querySelector(selector).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
-    });
-    assert.deepEqual(await pressedRecordings(race), [], 'no recording starts while initialization is pending');
-    for (let released = 1; released <= 3; released++) {
-      await race.evaluate(() => window.__dzModuleGate.release());
-      if (released < 3) await race.waitForFunction(() => window.__dzModuleGate.held.length === 1);
-    }
-    await race.waitForFunction(() => {
-      const buttons = [...document.querySelectorAll('[data-tune]:not([data-silent-init])')];
-      return buttons.every(button => !button.disabled) && !document.getElementById('dz-sound-stop-all').hidden;
-    }, null, { timeout: 20000 });
-    assert.equal(await race.locator('#dz-sound-enable').isVisible(), false);
-    assert.equal(await race.locator('#dz-sound-stop-all').isEnabled(), true);
-    assert.equal(await race.locator('[data-silent-init]').count(), 0, 'initialization buttons are removed after startup');
-    assert.equal(await race.locator('.dz-sound-player [data-mute]:disabled').count(), 9, 'delayed initialization leaves every prompt Mute disabled');
+    await race.locator('#dz-sound-channels [data-tune="12"]').click();
+    assert.equal(await race.evaluate(() => window.__dzModuleGate.held.length), 1, 'a newer choice in the same initializing player adds no module');
+    await assertDirectButtons(race);
+    assert.deepEqual(await pressedRecordings(race), [], 'no public recording starts while its module is pending');
+    await race.evaluate(() => window.__dzModuleGate.release());
+    await race.waitForFunction(() => document.querySelector('#dz-sound-channels [data-tune="12"]').getAttribute('aria-pressed') === 'true', null, { timeout: 20000 });
+    assert.deepEqual(await pressedRecordings(race), ['dz-sound-channels:12'], 'the latest first-click choice wins');
+    assert.equal(await race.locator('[data-silent-init]').count(), 2);
+    const beforeCancel = await playerView(race);
+
+    await race.locator('#dz-sound-idle [data-tune="0"]').click();
+    await race.waitForFunction(() => window.__dzModuleGate.held.length === 1);
+    await race.locator('#dz-sound-events [data-tune="0"]').click();
+    await race.waitForFunction(() => window.__dzModuleGate.held.length === 2);
+    await race.locator('#dz-sound-stop-all').click();
+    await assertDirectButtons(race);
+    assert.deepEqual(await pressedRecordings(race), [], 'Stop all clears the earlier real recording immediately');
+    await race.evaluate(() => window.__dzModuleGate.release());
+    await race.waitForFunction(() => document.getElementById('dz-sound-idle').dataset.audioReady === 'true', null, { timeout: 20000 });
+    assert.deepEqual(await pressedRecordings(race), [], 'the older pending first click stays cancelled');
+    await race.evaluate(() => window.__dzModuleGate.release());
+    await race.waitForFunction(() => document.getElementById('dz-sound-events').dataset.audioReady === 'true', null, { timeout: 20000 });
+    await race.waitForTimeout(100);
+    assert.deepEqual(await pressedRecordings(race), [], 'Stop all cancels every pending first click');
+    assert.equal(await race.locator('[data-silent-init]').count(), 0);
+    assert.equal(await race.locator('[data-tune][aria-pressed="true"]').count(), 0, 'no real or initialization tune remains selected');
+    const afterCancel = await playerView(race);
+    assert.deepEqual(afterCancel.prompts.slice(1), beforeCancel.prompts.slice(1), 'cancelled initialization leaves the other prompt canvases pixel-identical');
+    assert.deepEqual(afterCancel.readouts.slice(1), beforeCancel.readouts.slice(1), 'cancelled initialization preserves every other public readout and Mute state');
+    assert.equal(await race.locator('.dz-sound-player .sid-fsw:visible').count(), 3);
+    assert.equal(await race.locator('.dz-sound-player .sid-fnote:visible').count(), 0);
     await assertSeekParked(race);
-    await assertPromptView(race, raceView);
-    assert.ok(await race.locator('.dz-sound-player .sid-seek input').evaluateAll(inputs => inputs.every(input => input.value === '0')), 'startup leaves every public seek cleared');
     assert.ok(await race.evaluate(() => window.__sidMounts.every(m => m.o.tunes.length === m.o.data.tunes.length && !m.o.tunes.includes('Silent initialization'))), 'initialization tunes are removed from mount options');
+
     const seekEvents = await race.evaluate(() => {
       const results = [];
       for (const input of document.querySelectorAll('.dz-sound-player .sid-seek input')) {
@@ -314,11 +341,10 @@ async function checkPhoneSection(page, id) {
     });
     assert.ok(seekEvents.every(result => result.prevented && result.value === '0'), 'seek events are cancelled and cleared synchronously');
     await race.waitForTimeout(100);
-    assert.deepEqual(await pressedRecordings(race), [], 'dispatched seek input/change starts nothing after initialization');
-    assert.equal(await race.locator('[data-tune][aria-pressed="true"]').count(), 0, 'no real or initialization tune is selected');
+    assert.deepEqual(await pressedRecordings(race), [], 'dispatched seek input/change starts nothing');
     await assertSeekParked(race);
-    // The gate remains installed: a real recording must use the already-resolved audio promise,
-    // not a new addModule call. Two intents in one JavaScript task leave only the second playing.
+
+    // Every root is ready now. Real starts must use resolved audio promises, not new modules.
     await race.evaluate(() => {
       document.querySelector('#dz-sound-channels [data-tune="11"]').click();
       document.querySelector('#dz-sound-idle [data-tune="0"]').click();
@@ -326,10 +352,7 @@ async function checkPhoneSection(page, id) {
     await race.waitForFunction(() => document.querySelector('#dz-sound-idle [data-tune="0"]').getAttribute('aria-pressed') === 'true');
     await race.waitForTimeout(100);
     assert.deepEqual(await pressedRecordings(race), ['dz-sound-idle:0'], 'A then B in one task leaves only B');
-    await assertSeekParked(race);
-    assert.equal(await race.evaluate(() => window.__dzModuleGate.held.length), 0, 'real starts do not load another module');
-    // The channel was stopped by idle, but its old tune and seek remain in the shared closure.
-    // Neither may restart it behind the idle recording.
+    assert.equal(await race.evaluate(() => window.__dzModuleGate.held.length), 0, 'ready real starts load no additional module');
     await race.evaluate(() => {
       const input = document.querySelector('#dz-sound-channels .sid-seek input');
       input.value = '1';
@@ -338,7 +361,6 @@ async function checkPhoneSection(page, id) {
     });
     await race.waitForTimeout(100);
     assert.deepEqual(await pressedRecordings(race), ['dz-sound-idle:0'], 'a stopped channel seek cannot restart behind idle');
-    await assertSeekParked(race);
     await race.evaluate(() => {
       document.querySelector('#dz-sound-channels [data-tune="11"]').click();
       document.querySelector('#dz-sound-stop-all').click();
@@ -351,8 +373,7 @@ async function checkPhoneSection(page, id) {
     });
     await race.waitForTimeout(150);
     assert.deepEqual(await pressedRecordings(race), [], 'A then its root Stop in one task leaves nothing playing');
-    await race.locator('#dz-sound-channels [data-tune="11"]').click();
-    await race.waitForFunction(() => document.querySelector('#dz-sound-channels [data-tune="11"]').getAttribute('aria-pressed') === 'true');
+    await startRecording(race, 'dz-sound-channels', '11');
     await race.evaluate(() => {
       const root = document.getElementById('dz-sound-channels'), input = root.querySelector('.sid-seek input');
       input.value = '1';
@@ -361,8 +382,7 @@ async function checkPhoneSection(page, id) {
     });
     await race.waitForTimeout(150);
     assert.deepEqual(await pressedRecordings(race), [], 'seek then root Stop in one task leaves nothing playing');
-    await race.locator('#dz-sound-channels [data-tune="11"]').click();
-    await race.waitForFunction(() => document.querySelector('#dz-sound-channels [data-tune="11"]').getAttribute('aria-pressed') === 'true');
+    await startRecording(race, 'dz-sound-channels', '11');
     await race.evaluate(() => {
       const input = document.querySelector('#dz-sound-channels .sid-seek input');
       input.value = '1';
@@ -375,7 +395,7 @@ async function checkPhoneSection(page, id) {
     assert.equal(await race.evaluate(() => window.__dzModuleGate.held.length), 0);
     assert.deepEqual(errors, []);
     await raceContext.close();
-    console.log('OK - Sound startup race: delayed addModule, disabled controls, A/B, seek and Stop cancellation');
+    console.log('OK - Sound direct-start races: latest first click, pending Stop all, ready A/B, seek and Stop cancellation');
 
     const failureContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const failure = await failureContext.newPage();
@@ -386,11 +406,28 @@ async function checkPhoneSection(page, id) {
     assert.equal(await failure.locator('#dz-channel-ledger tbody tr').count(), 16);
     assert.equal(await failure.locator('.load-late:visible').count(), 3);
     assert.equal(await failure.locator('#dz-sound-stop-all').isVisible(), false);
-    assert.equal(await failure.locator('#dz-sound-enable').isVisible(), false);
+    assert.equal(await failure.locator('#dz-sound-enable').count(), 0);
     assert.equal(await failure.locator('#dz-verified-events .dz-event-card').count(), 3);
     assert.match(await failure.locator('#evidence').textContent(), /Still open/);
     await failureContext.close();
-    console.log('OK - Sound recording failure: explicit error and all written evidence remain');
+
+    const audioContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const audioFailure = await audioContext.newPage();
+    await audioFailure.addInitScript(() => {
+      Object.defineProperty(window, 'AudioContext', { configurable: true, value: undefined });
+      Object.defineProperty(window, 'webkitAudioContext', { configurable: true, value: undefined });
+    });
+    await audioFailure.goto(base + '/c64/dropzone/sound.html', { waitUntil: 'domcontentloaded' });
+    await audioFailure.waitForFunction(() => document.getElementById('dz-sound-channels')?.dataset.ready === 'true');
+    await audioFailure.locator('#dz-sound-channels [data-tune="11"]').click();
+    await audioFailure.waitForFunction(() => document.getElementById('dz-sound-channels').dataset.audioFailed === 'true');
+    assert.match(await audioFailure.locator('#dz-sound-status').textContent(), /Sound could not start/);
+    assert.equal(await audioFailure.locator('[data-tune]:not([data-silent-init]):disabled').count(), 16, 'only the failed player disables its buttons');
+    assert.equal(await audioFailure.locator('#dz-sound-stop-all').isEnabled(), true);
+    assert.equal(await audioFailure.locator('#dz-channel-ledger tbody tr').count(), 16);
+    assert.equal(await audioFailure.locator('#dz-channel-technical > summary').isVisible(), true);
+    await audioContext.close();
+    console.log('OK - Sound failures: explicit load/audio errors and all written evidence remain');
 
     const noJsContext = await browser.newContext({ viewport: { width: 1280, height: 900 }, javaScriptEnabled: false });
     const noJs = await noJsContext.newPage();
@@ -399,37 +436,40 @@ async function checkPhoneSection(page, id) {
     assert.equal(await noJs.locator('.load-late:visible').count(), 3);
     assert.equal(await noJs.locator('.sid-bar').count(), 0);
     assert.equal(await noJs.locator('#dz-sound-stop-all').isVisible(), false);
-    assert.equal(await noJs.locator('#dz-sound-enable').isVisible(), false);
+    assert.equal(await noJs.locator('#dz-sound-enable').count(), 0);
     assert.equal(await noJs.locator('#dz-verified-events .dz-event-card').count(), 3);
     for (const image of await noJs.locator('#dz-verified-events img,#dz-life-context img').all()) assert.ok(await image.evaluate(el => el.complete && el.naturalWidth > 0), 'no-JavaScript Sound event image loaded');
-    assert.match(await noJs.locator('#life-and-state').textContent(), /Speaker warning/);
+    assert.match(await noJs.locator('#life-and-state').textContent(), /Small-speaker warning/);
     assert.match(await noJs.locator('#background').textContent(), /8580 model’s output.*flat/);
     assert.match(await noJs.locator('#background').textContent(), /Off means filter bypass, not silence/);
+    await noJs.locator('#dz-channel-technical > summary').click();
+    assert.equal(await noJs.locator('#dz-channel-technical').getAttribute('open'), '');
+    assert.equal(await noJs.locator('#dz-channel-ledger').isVisible(), true, 'native details exposes the ledger without JavaScript');
     await noJsContext.close();
-    console.log('OK - Sound without JavaScript: ledger, limits and speaker warnings remain readable');
+    console.log('OK - Sound without JavaScript: event copy, native technical disclosures and speaker warnings remain readable');
 
     const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     const small = await phone.newPage(); watchErrors(small, base, errors);
     await small.goto(base + '/c64/dropzone/sound.html', { waitUntil: 'domcontentloaded' });
     await small.waitForFunction(() => ['dz-sound-channels', 'dz-sound-events', 'dz-sound-idle'].every(id => document.getElementById(id).dataset.ready === 'true'));
     await assertLocalAnchors(small);
+    await assertDirectButtons(small);
     for (const id of ['channels', 'life-and-state', 'background', 'evidence']) {
       await checkPhoneSection(small, id);
       await viewportShot(small, '#' + id, path.join(__dirname, 'work/pr-screenshots/after-phone-sound-' + id + '.png'));
     }
     for (const [selector, name] of [['#dz-life-context', 'life-context'], ['#life-and-state .dz-note', 'life-warning'], ['#dz-idle-filter-results', 'filter-results'], ['#background .dz-note', 'idle-warning'], ['#dz-spectral-method', 'spectral-method']])
       await viewportShot(small, selector, path.join(__dirname, 'work/pr-screenshots/after-phone-sound-' + name + '.png'));
-    await enableSound(small);
-    await small.locator('#dz-sound-channels [data-tune="11"]').click();
-    await small.waitForFunction(() => document.querySelector('#dz-sound-channels [data-tune="11"]').getAttribute('aria-pressed') === 'true');
-    await small.locator('#dz-sound-idle [data-tune="0"]').click();
-    await small.waitForFunction(() => document.querySelector('#dz-sound-idle [data-tune="0"]').getAttribute('aria-pressed') === 'true');
+    await small.locator('details.dz-technical').evaluateAll(nodes => nodes.forEach(node => { node.open = true; }));
+    for (const id of ['channels', 'life-and-state', 'background', 'evidence']) await checkPhoneSection(small, id);
+    await startRecording(small, 'dz-sound-channels', '11');
+    await startRecording(small, 'dz-sound-idle', '0');
     assert.equal(await small.locator('#dz-sound-channels [data-tune="11"]').getAttribute('aria-pressed'), 'false', 'phone start stops the other player');
     await small.locator('#dz-sound-stop-all').click();
     assert.deepEqual(await pressedRecordings(small), [], 'phone Stop all clears every recording');
     await checkPhoneSection(small, 'channels');
     assert.deepEqual(errors, []);
     await phone.close();
-    console.log('OK - Sound phone: all four sections, event cards, coordinated starts and Stop all fit 390px after scrolling');
+    console.log('OK - Sound phone: direct controls, player-first sections and open technical disclosures fit 390px');
   } finally { await stop(); }
 })().catch(error => { console.error(error); process.exit(1); });

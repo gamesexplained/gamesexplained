@@ -409,25 +409,46 @@ its oscillator-derived high frequency byte because a snapshot does not
 preserve the internal noise state; store PCs/counts and non-frequency
 registers still compared. `test_sounds.js` passed 121 checks covering exact
 call/write counts, regenerated data, both chip models, idle filter bypass,
-natural ends and Stop. `sound-browser.js` passed seven groups: static content
-and no autoplay; eight selected actual AudioWorklet output/Stop cases;
-reader-started controls with root Stop and Stop all; delayed `addModule()` and
-same-task recording/seek cancellation; recording-failure and no-JavaScript
-fallbacks; and all four sections at 390 px. **Enable sound** initializes the
-three players before the nineteen recording buttons are enabled. These fixed
-recordings hide and disable seek; the shared seek input is detached, and the
-page's capture guard cancels dispatched seek events. Before the first real
-recording, prompt clones preserve the captured initial canvas, filter and
-volume/voice readouts, and prompt Mute buttons are disabled. A valid real start
-restores and reattaches the originals and enables that root's Mute controls;
-cancelled starts activate nothing. `kit/c64/sid_check.js`
-passed all nineteen public buttons for two seconds each and confirmed Stop.
+natural ends and Stop. `sound-browser.js` passed seven groups: nineteen directly enabled buttons,
+player-first copy and no autoplay; eight selected actual AudioWorklet
+output/Stop cases; direct first clicks in all three players with coordinated
+root Stop and Stop all; delayed `addModule()` with latest-choice and pending
+Stop-all cancellation; load/audio failures and native no-JavaScript disclosures;
+and all four sections with technical disclosures open at 390 px. All nineteen
+recording buttons are enabled on arrival and there is no Enable gate. The first
+click initializes only its own player through a hidden silent recording, then
+starts the requested public recording after the audio promise resolves. Newer
+choices and Stop invalidate older requests, and ready starts use the resolved
+promise. These fixed recordings hide and disable seek; the shared seek input is
+detached, and the page's capture guard cancels dispatched seek events. Before
+the first real recording, prompt clones preserve the captured initial canvas,
+filter and volume/voice readouts, and prompt Mute buttons are disabled. A valid
+real start restores and reattaches the originals and enables that root's Mute
+controls; cancelled starts activate nothing. The players precede the event
+cards; confirmed copy names Android removal, MAN pickup/delivery and life loss,
+while other button labels name code events without inventing species. Four
+native technical disclosures start collapsed and remain operable without
+JavaScript. `kit/c64/sid_check.js` passed all nineteen public buttons for two
+seconds each and confirmed Stop.
+
 The independent `75-review` reader, model `unknown` with static/content access
-only, returned **CLOSED** after nine initial weaknesses and three follow-up
-transport findings were settled; the lead also fixed a nested-click root Stop
-regression. The reviewer also returned **CLOSED** on the final prompt/readout
-view. Its reports are in `work/reports/`; the lead's browser and audio runs are
-not represented as independent reviewer execution.
+only, returned **CLOSED** on the earlier Enable-gated design after nine initial
+weaknesses and three follow-up transport findings were settled; the lead also
+fixed a nested-click root Stop regression. The reviewer also returned **CLOSED**
+on that design's final prompt/readout view.
+
+**Contributor player-first follow-up on 31 December 2026:** before the
+replacement above, a fresh lead Chromium run reproduced all 19 recording
+buttons disabled and a direct-click timeout. The independent reader then found
+no concrete older-public-recording async path in the replacement, but returned
+**NOT CLOSED** when the MAN-delivery card dropped the verified UP|FIRE input
+limit. The card now names the recorded delivery made while holding UP and FIRE,
+gives the OUT/IN `[5,1]` → `[4,1]` transition and says other delivery inputs
+remain untested. The reviewer returned **CLOSED** on that repair and found no
+new regression. Its reports are `work/reports/reader-review-sound-player-first.md`
+and `reader-review-sound-player-first-closure.md`. This was static/content/image
+review only; the lead's browser and audio runs are not represented as
+independent reviewer execution.
 
 **Measured spectra of the site model's 44,100 Hz renderings:** the committed
 `reference/dropzone-sounds.js` was rendered by `work/sound_page_render.js`

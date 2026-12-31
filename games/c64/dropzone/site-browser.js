@@ -632,6 +632,12 @@ async function checkGlyphNotes(page, selector) {
     assert.match(about, /The reviewer returned CLOSED on the transport and final visual state/);
     assert.match(about, /71 passed, 1 skipped, 0 failed across 72 affected kit tests/);
     assert.match(about, /Tier remains bronze pending the proven-model maintainer check/);
+    assert.match(about, /31 December 2026 Sound player-first follow-up: all 19 recording buttons are enabled/);
+    assert.match(about, /no Enable gate/);
+    assert.match(about, /holding UP and FIRE/);
+    assert.match(about, /other delivery inputs remain untested/);
+    assert.match(about, /returned NOT CLOSED on the dropped UP\|FIRE limit, then CLOSED/);
+    assert.match(about, /found no concrete older-public-recording async path/);
     assert.match(about, /Which ordinary-play events drive sound slots 1, 6, 9 and 13/);
     assert.match(about, /complete state-2 transition/);
     assert.equal(await page.locator('a[href="symbols.json"]').count(), 2);

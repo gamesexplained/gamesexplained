@@ -781,3 +781,55 @@ these assertions. The reviewer returned **CLOSED** on the final visual state in
 `work/reports/reader-review-sound-followup-5-visual-closure.md`, explicitly
 leaving the settled transport repairs intact. This was static/content/image
 review; the lead's browser operation and captures remain the interaction proof.
+
+### Contributor player-first follow-up (31 December 2026)
+
+The contributor reported that the draft's recording buttons were mostly grey
+and unclickable, and that the copy read like a technical report. A fresh lead
+Chromium run reproduced the interaction exactly: all **19 of 19** public
+recording buttons were disabled, a direct slot-11 click timed out, and the
+separate Enable workflow then worked. This was a real gate, not merely a grey
+style.
+
+The replacement removes the Enable element and leaves every recording button
+enabled on arrival. The first recording click synchronously starts a hidden
+silent initialization only in that root, waits for its shared audio promise,
+cleans up the silent selection, and only then starts the requested public
+recording through the resolved promise. Per-player pending/ready/failure state
+and the existing global generation let a newer choice, root Stop, Stop all or
+seek invalidate an older request. Ready starts add no module load. Prompt
+canvas/stat/voice clones and captured readouts still prevent silent frames from
+leaking into the public initial view; an audio failure disables only the failed
+root. `site/lib/sid.js` remains unchanged.
+
+The players now precede the event cards. Situation-led copy names Android
+removal, MAN pickup/delivery and life loss; other labels use plainer code-event
+wording without assigning species. Four native technical disclosures start
+collapsed, with registers, probe counts, regeneration and spectral methods
+inside them. Small-speaker warnings remain beside the sounds, while exact
+percentages moved into the disclosures. The disclosures work without
+JavaScript and were checked open at 390 px.
+
+The independent reader, model `unknown` with static/content/image access only,
+found no concrete async path that starts an older public recording after a
+newer choice or Stop. Its first follow-up returned **NOT CLOSED** on one copy
+regression: the MAN-delivery card had dropped the verified UP|FIRE input limit.
+The card now names the recorded delivery made while holding UP and FIRE, gives
+the OUT/IN `[5,1]` → `[4,1]` transition and says other delivery inputs remain
+untested. The reviewer returned **CLOSED** on that repair and found no new
+regression. The lead preserved both responses as
+`work/reports/reader-review-sound-player-first.md` and
+`reader-review-sound-player-first-closure.md`; they are not independent
+Chromium, touch or audio execution.
+
+Final lead evidence for the replacement is seven revised Sound browser groups,
+121 recording checks, 35,894 mechanics assertions, nine site browser groups,
+all 19 shared SID-check buttons for two seconds each, and 201 games built.
+The follow-up commit's required repository-check totals are recorded in the
+pull request description. Canonical `listing.json` and `symbols.json` retain
+SHA-256 `8c02f901bc415f4dceead70a5a6fed359b4b31d1541477a0375ab8ea78ef9845`
+and `09b94d7ab1e954dcc6dad1c01ee6041b8f629a2ad5f141ecc1095623c841a5ca`.
+No listing comment or new sample changed. Tier remains `bronze`; the
+proven-model maintainer check, complete state-2 transition, ordinary-play
+reachability of slots 1/6/9/13, type-only species names and any separate tune
+remain open.
