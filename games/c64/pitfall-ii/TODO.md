@@ -23,20 +23,16 @@ section.
 
 ## Leads not on a page
 
-- The rat throws Harry onto the next screen when it passes x $8D even
-  when it is not touching him (`move_creatures`): read from the code,
-  not tried in the emulator.
-- The higher jump (`jump_arc_high`, 33 pixels) in column 4 below view
-  row 7: not tried in the emulator.
 - `latch_hits` stores the first band's collisions in `$93`, which is also
   `taken_bits` for map row 28; row 28 holds no item, so nothing shows.
-- A straight fall in a band with a floor moves sideways only once every
-  128 frames, where the manual promises drift (`features.md`, differs).
 - When the rat pushes Harry off its screen, `move_creatures` goes on
   from band 2 instead of the rat's band (`go_right` leaves X at the new
   column, `facts.md`, "The port"): for that frame band 2 takes the rat's
-  shape and the bands between move twice or not at all. Found by the
-  port and held in its lockstep; not seen on the screen.
+  shape and the bands between move twice or not at all. On the page's
+  stage the rat was in band 2 itself, where the slip changes nothing; with
+  the view a band lower, band 2 is empty. Only with the view a band
+  higher would the bat of the jungle floor take the rat's shape, for the
+  two frames before the screen changes, and no such moment was found.
 
 - Lemon64 lists a 9/10 from Computer and Video Games and a 3/5 from
   Your 64. Neither was found in the scans searched on 21 December 2026
@@ -54,5 +50,3 @@ section.
 - A start at any cross for the Play tab: a picker that runs a game from
   F1 faster than real time, sets the cross as touching it would, and
   lets the game's own float carry Harry there.
-- A stepper for Harry's jump and fall over a piece of the map, showing
-  the arc table and the 100-point landing.

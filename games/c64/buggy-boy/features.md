@@ -51,7 +51,11 @@ says only "© Taito Corporation 1987, developed by Tatsumi".
 
 ## Beyond the documentation
 
-Found in the code, not in the manual: the bonus screen adds more than it shows, RUN/STOP pauses, legs 4 and 5 replay legs 2 and 3, and six routines the game never calls (`discoveries.html`).
+Found in the code, not in the manual: a touch below 40 km/h speeds the buggy
+up to 50 and crashes it, a race goes on after TIME 0 while the buggy rolls, a
+buggy in the air passes over walls, the bonus screen adds more than it shows,
+RUN/STOP pauses, a joystick in port 1 can end the race, legs 4 and 5 replay
+legs 2 and 3, and a dozen routines the game never calls (`discoveries.html`).
 
 ## Open questions
 

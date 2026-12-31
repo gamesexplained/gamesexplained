@@ -20,7 +20,8 @@ Tier: **diamond** (30 December 2026): Gold and Platinum both. Coverage
   points (`use_uniform`, `$B3E1`), which would make it a Bug on
   Discoveries and undercut "the hero gives up". The same recording can
   take a key back to its open door.
-- The clipped searchlight (`$AED9`) was met with random keys from a
+- The clipped searchlight (`$AED9`, a lost row, apart from the blue
+  wire on Discoveries) was met with random keys from a
   moment of idle play (`day-05501`, pass 572): draw that frame for a
   Bug section.
 - Settle whether the main gate can ever get the hero home: beyond it he

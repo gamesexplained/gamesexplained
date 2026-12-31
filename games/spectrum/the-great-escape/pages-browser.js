@@ -1,6 +1,7 @@
 'use strict';
-// Drives the three pictures of the camp in Chromium: the hero's day on How it works (#dy-map), the
-// rooms by kind on the Map tab (#rm-pick) and the solution's route (#so-map). Each must draw, move
+// Drives the pictures of the camp that move, in Chromium: the hero's day on How it works (#dy-map), the
+// rooms by kind on the Map tab (#rm-pick) the solution's route (#so-map), and the
+// two moments of play on Discoveries (#ce-cv, #ng-cv). Each must draw, move
 // when run and stop at its end, say what it shows, and fit a phone, and the chosen room must stay
 // on the screen beside the last of its buttons. Run it after kit/scripts/build.py.
 //   node games/spectrum/the-great-escape/pages-browser.js [<site>] [--chromium <path>]
@@ -54,9 +55,20 @@ const { start, watchErrors, pageClock } = require(path.join(__dirname, '../../..
       await parts.nth(0).click();
       assert.strictEqual(await look('#so-map'), whole, 'the whole route does not come back');
       await fits();
+
+      await page.goto(at('discoveries'));
+      for (const [id, end] of [['ce', /the table stops him/], ['ng', /comes out into the camp/]]) {
+        await page.locator(`#${id}-cv`).scrollIntoViewIfNeeded();
+        const first = await look(`#${id}-cv`), go = page.locator(`#${id}-go`);
+        await go.click(); await clock.run(18000);
+        assert.notStrictEqual(await look(`#${id}-cv`), first, `#${id}-cv does not move`);
+        assert.match(await page.locator(`#${id}-out`).textContent(), end);
+        assert.strictEqual(await go.textContent(), 'Play it again');
+      }
+      await fits();
       assert.deepStrictEqual(errors, []);
       await page.close();
     }
-    console.log('the hero\'s day, the rooms and the solution\'s route: ok at 1280 and 390');
+    console.log('the hero\'s day, the rooms, the solution\'s route and the two bugs: ok at 1280 and 390');
   } finally { await stop(); }
 })().catch(e => { console.error(e); process.exit(1); });
