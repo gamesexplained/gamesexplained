@@ -360,7 +360,7 @@
       if(force||ar.top<pr.top+48||ar.bottom>pr.bottom-48) pn.scrollTop+=ar.top-pr.top-pr.height/3;
     }
     function spy(){
-      busy=false;
+      busy=false; reading();
       var line=(tabs?tabs.offsetHeight:0)+Math.min(200,innerHeight*.28), i=-1, k;
       for(k=0;k<secs.length;k++) if(secs[k]&&secs[k].getBoundingClientRect().top<=line) i=k;
       if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)   // at the foot: the last section in sight
@@ -372,6 +372,16 @@
       keep(false);
     }
     function measure(){ if(tabs) root.style.setProperty('--tabs-h',tabs.offsetHeight+'px'); }
+    // On a phone the button lies over the text, so it steps aside while the reader scrolls down and
+    // comes back as they scroll up, or reach the top or the foot (#1393; site.css has the width)
+    var was=scrollY;
+    function reading(){
+      var y=Math.max(0,scrollY), foot=innerHeight+y>=document.documentElement.scrollHeight-2;
+      if(y<innerHeight*.5||foot) root.classList.remove('pagenav-reading');
+      else if(Math.abs(y-was)<6) return;                 // a finger's tremble is no change of direction
+      else root.classList.toggle('pagenav-reading',y>was&&document.activeElement!==btn);
+      was=y;
+    }
     // A game's screen, which its page marks data-nav-clear (PlayControls marks a Play tab's), is never
     // under the Contents button: the button steps aside while a screen is in the corner of the window it
     // sits in (#1063)
