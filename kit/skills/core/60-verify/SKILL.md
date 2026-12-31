@@ -132,6 +132,11 @@ below. An audit, in a run asked for one, gives its ranges to fresh
 checkers one at a time, unless whoever asked for it allowed several at
 once.
 
+Give the checker a path under `work/reports/` for its verdicts, and check
+that it may write there. A checker that may not returns them as JSON in
+its last message (`checker.md`): save that to the path as it stands,
+before you settle any of it.
+
 Any proven model may check (`models.py`), but a checker finds only what
 its model can see: on the weakest model tried, a listing with 10 % of
 its comments wrong would pass the mark three times in four. So use the
