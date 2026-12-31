@@ -161,6 +161,15 @@ def quiet(env):
     return bool(env.get("WSL_DISTRO_NAME")) or "microsoft" in os.uname().release.lower()
 
 
+def monitor_holds(owner, port):
+    """True when the emulator with command line `owner`, which listens on `port`, has its monitor there
+    and not its MCP server. Every emulator the kit starts has both, on two ports, so the MCP server's
+    own port is what tells them apart."""
+    words = (owner or "").split()
+    return "x64sc" in (owner or "") and "-remotemonitoraddress" in words \
+        and ("-mcpserverport", str(port)) not in zip(words, words[1:])
+
+
 def vice(machine="x64sc"):
     exe = os.path.join(VICE_DIR, "bin", machine)
     if not os.path.exists(exe):
@@ -179,9 +188,8 @@ def vice(machine="x64sc"):
         sys.exit(f"something from another folder already listens on :{MONITOR_PORT} (the monitor port):\n{detail}\n"
                  "stop it before starting this clone's emulator")
     owner = port_owner(VICE_PORT)
-    if owner and "x64sc" in owner and "remotemonitoraddress" in owner:
-        # VICE_PORT is held by a monitor (an emulator's -remotemonitoraddress), not an MCP
-        # server: `start` would see the port answering and stop, leaving no usable emulator.
+    if monitor_holds(owner, VICE_PORT):
+        # `start` would see the port answering and stop, leaving no usable emulator.
         sys.exit(f":{VICE_PORT} is a VICE monitor, not an MCP server:\n  {owner}\n"
                  f"pick a KIT_VICE_PORT other than {VICE_PORT} (the monitor takes the port above it)")
     os.makedirs(TOOLS, exist_ok=True)
