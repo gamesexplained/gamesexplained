@@ -87,7 +87,7 @@ If the thing is nowhere on the screen, the run stops with exit status 3 and says
 The lines after an until are timed from the moment it held, so every line after the first until
 is "+N". The trace has a note for each line, where each click landed, and when each until held.
 """
-import hashlib, os, re, shutil, subprocess, sys, tarfile, tempfile, zlib, struct
+import hashlib, http.client, os, re, shutil, subprocess, sys, tarfile, tempfile, time, zlib, struct
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -224,13 +224,24 @@ def available():
     return os.path.isfile(EXE) and os.path.isfile(STAMP) and _read(STAMP).strip() == stamp()
 
 
-def download():
+def download(tries=4, wait=10):
+    """The release's source, its SHA-256 checked. The network can drop out for a moment, so a
+    download that fails is tried again, after a wait that doubles each time."""
     import urllib.request
     os.makedirs(DIR, exist_ok=True)
     path = os.path.join(DIR, os.path.basename(URL))
     print(f"downloading ScummVM {VERSION}'s source (the ScummVM team, GPLv3) from its own site:\n  {URL}")
-    with urllib.request.urlopen(URL, timeout=120) as r, open(path + ".part", "wb") as f:
-        shutil.copyfileobj(r, f, 1 << 20)
+    for left in range(tries - 1, -1, -1):
+        try:
+            with urllib.request.urlopen(URL, timeout=120) as r, open(path + ".part", "wb") as f:
+                shutil.copyfileobj(r, f, 1 << 20)
+            break
+        except (OSError, http.client.HTTPException) as e:
+            if not left:
+                raise
+            print(f"the download stopped ({e}); trying again in {wait} seconds", flush=True)
+            time.sleep(wait)
+            wait *= 2
     got = _sha256(path + ".part")
     if got != SHA256:
         os.remove(path + ".part")

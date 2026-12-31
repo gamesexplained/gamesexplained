@@ -102,14 +102,16 @@ jobs:
         with:
           path: tools/scumm/scummvm-*/
           key: scummvm-build-${{ steps.image.outputs.version }}-${{ hashFiles('kit/scumm/scummvm.py', 'kit/scumm/scummvm_kit*') }}
-      # ScummVM's source is 223 MB: kept between runs, so its site is asked for it once
-      # for each change to the script that names the release.
+      # ScummVM's source is 223 MB: kept between runs, so its site is asked for it once for
+      # each release. A change to the script takes the source an earlier run kept: the script
+      # checks its SHA-256 and downloads only when it is not the release's.
       - name: ScummVM's source tarball, cached
         if: steps.scummvm.outputs.cache-hit != 'true'
         uses: actions/cache@v4
         with:
           path: tools/scumm/scummvm-*.tar.xz
           key: scummvm-source-${{ hashFiles('kit/scumm/scummvm.py') }}
+          restore-keys: scummvm-source-
       - name: ScummVM, the SCUMM decoder's oracle in CI
         run: |
           if python3 -c "import sys; sys.path.insert(0, 'kit/scumm'); import scummvm; sys.exit(not scummvm.available())"; then
