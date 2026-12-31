@@ -40,7 +40,7 @@ Banks 1 and 3 are untouched (`$00` throughout) and never paged in by any `$7FFD`
 
 - **Gameplay IM2:** `I = $9B`, vector table at `$9B00–$9BFF` filled with `$FF`, jumping to `$FFFF` where `JR -13` (`$18` at `$FFFF`, `$F3` at ROM `$0000`) lands at `$FFF4` (`JP $98AB`).
 - **Title screen IM2:** `I = $CB` (in bank 6).
-- **128K bank-call trampoline (`$99EA`):** Disables interrupts, saves registers and the current bank (`$9A28` -> `$9A29`), reads 3 inline bytes after the `CALL $99EA` (16-bit target address + 8-bit bank number, either `4` or `6`), sets bit 4 (48K ROM), writes `$7FFD`, calls the target with return address `$9A10`, restores the previous bank, pops registers, re-enables interrupts, and returns past the 3 inline bytes.
+- **128K bank calls (`$99EA`):** Disables interrupts, saves registers and the current bank (`$9A28` -> `$9A29`), reads 3 inline bytes after the `CALL $99EA` (16-bit target address + 8-bit bank number, either `4` or `6`), sets bit 4 (48K ROM), writes `$7FFD`, calls the target with return address `$9A10`, restores the previous bank, pops registers, re-enables interrupts, and returns past the 3 inline bytes.
 
 ## Parts
 

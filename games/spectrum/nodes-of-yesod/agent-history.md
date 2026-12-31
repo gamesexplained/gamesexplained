@@ -17,3 +17,9 @@
   - Recorded the sound effects again from bank 6's driver. The first recordings had started from leftover values in RAM, so two of them were sounds the game never makes.
   - Four fresh checkers audited every comment (94 of 543 corrected) and `facts.md` (10 claims corrected). A fifth, who had written and audited none of it, sampled 60 with seed 7741 and found 4 wrong; all corrected.
   - The audit showed that the mole's digging noise is cut off by the next interrupt, so that effect was recorded again with four samples to a frame.
+- **2026-12-31 (`claude-opus-5-6`), edits asked for by `air`, and Gold.**
+  - The splat had been drawn as one sprite after another. Traced in the running game, it is two sprites at once, body and backpack, drawn with XOR; both pages now follow the trace.
+  - The mole left the drop explorer for a section of its own. Its bite order was compared with a wall being eaten in the running game: no pixel differed.
+  - Added a section on the gravity stick, traced in room `$64`: the stick stood, a bear sank straight down and burst on the floor.
+  - `air` listened to the eight clips and wrote down the words, which are now on the Sound tab and in `facts.md`.
+  - Renamed `bank_call_trampoline` to `call_in_bank`: "trampoline" was our word, and it needed explaining.

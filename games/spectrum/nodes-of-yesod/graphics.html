@@ -107,7 +107,10 @@ canvas{image-rendering:pixelated;max-width:100%;height:auto;display:block}
     { name: 'Turning round', bank: 'sec', frames: [8, 9, 10, 9], fps: 5 },
     { name: 'Somersault', bank: 'sec', frames: range(0x0B, 0x1A), fps: 12 },
     { name: 'Falling', bank: 'sec', frames: range(0x1B, 0x22), fps: 10 },
-    { name: 'After a long fall', bank: 'sec', frames: range(0x23, 0x28), fps: 4 },
+    // two sprites at once, the body and the backpack: [frame, y] pairs, a tenth of a second each
+    { name: 'After a long fall', bank: 'sec', fps: 10, count: 6, frames: [
+      ...Array(8).fill([[0, 0]]), [[0x24, 3], [0x23, 8]], [[0x24, 6], [0x25, 16]], [[0x26, 9], [0x25, 22]], [[0x26, 12], [0x27, 26]],
+      ...Array(16).fill([[0x28, 15], [0x25, 22]]), [[0x26, 12], [0x23, 15]], [[0x24, 6], [0x23, 15]]] },
   ];
 
   const CREATURE_ANIMS = [
@@ -164,6 +167,16 @@ canvas{image-rendering:pixelated;max-width:100%;height:auto;display:block}
     }
   }
 
+  // Several sprites from one corner, each at its own height, laid over one another with XOR as the game does
+  function compose(list, arr) {
+    const data = new Uint8Array(4 * 32);
+    for (const [idx, dy] of list) {
+      const sp = arr[idx], bytes = b64(sp.data);
+      for (let r = 0; r < sp.h && r + dy < 32; r++) for (let c = 0; c < sp.bw; c++) data[(r + dy) * 4 + c] ^= bytes[r * sp.bw + c];
+    }
+    return { w: 32, h: 32, bw: 4, attr: arr[list[0][0]].attr, data: btoa(String.fromCharCode(...data)) };
+  }
+
   let flipped = false, paused = false;
   const animItems = [];
 
@@ -207,9 +220,9 @@ canvas{image-rendering:pixelated;max-width:100%;height:auto;display:block}
   function renderAnimItem(a) {
     const arr = a.bank === 'sec' ? D.secSprites : D.priSprites;
     const idx = a.frames[a.step % a.frames.length];
-    const sp = arr[idx];
+    const sp = Array.isArray(idx) ? compose(idx, arr) : arr[idx];
     drawSpriteCentered(a.cv, sp, flipped);
-    a.metaEl.textContent = `${a.frames.length} frames`;
+    a.metaEl.textContent = `${a.count || a.frames.length} frames`;
   }
 
   function tick(now) {
