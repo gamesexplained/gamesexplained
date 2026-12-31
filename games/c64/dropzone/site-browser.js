@@ -264,6 +264,7 @@ async function checkGlyphNotes(page, selector) {
     assert.match(overview, /No reception score, medal or review verdict is published here/);
     assert.doesNotMatch(overview, /This run|this run|secondary inspiration|scan-download|Zzap!64 PDF/);
     assert.doesNotMatch(overview, /95% Gold Medal|93%|HTTP 500|CURRENT ZZAPBACK/);
+    assert.equal(await page.locator('#game a[href="sound.html"]').count(), 1);
     for (const image of await page.locator('img').all()) assert.ok(await image.evaluate(el => el.complete && el.naturalWidth > 0), 'Overview image loaded');
     await page.screenshot({ path: path.join(__dirname, 'work/pr-screenshots/after-overview.png') });
     console.log('OK - Overview: exact idle counter, sources and no unsupported reception claim');
@@ -384,8 +385,12 @@ async function checkGlyphNotes(page, selector) {
     await sectionShot(page, '#screen-construction', path.join(__dirname, 'work/pr-screenshots/after-how-construction.png'));
 
     assert.equal(await page.locator('#sound-data .dz-actions,#sound-data select,#sound-data canvas').count(), 0);
-    assert.match(await page.locator('#sound-data').textContent(), /No recording has tied the stored sound data to a named event/);
-    assert.match(await page.locator('#sound-data').textContent(), /does not claim “no music”/);
+    assert.match(await page.locator('#sound-data').textContent(), /Sixteen event channels and life loss are recorded/);
+    assert.match(await page.locator('#sound-data').textContent(), /do not settle the wiki’s “no music” wording/);
+    assert.match(await page.locator('#sound-data').textContent(), /slots 1, 6, 9 and 13 were not reached/);
+    assert.equal(await page.locator('#sound-data a[href="sound.html"]').count(), 1);
+    assert.equal(await page.locator('#sound-data a[href="sound.html#channels"]').count(), 1);
+    assert.equal(await page.locator('#sound-data a[href="sound.html#evidence"]').count(), 1);
     assert.equal(await page.locator('#sound-data a[href="source.html#select_sound_voice"]').count(), 1);
     assert.equal(await page.locator('#sound-data a[href="source.html#main_loop"]').count(), 1);
     assert.equal(await page.locator('#dz-sound-flow,#dz-sound-bytes,#dz-sound-copy,#dz-sound-side,#dz-sound-grid,#dz-sound-out').count(), 0);
@@ -404,7 +409,7 @@ async function checkGlyphNotes(page, selector) {
         return row && Number(row.dataset.a) === address;
       }, { id, address }, { timeout: 30000 });
     }
-    console.log('OK - How it works: full X/carry/reset, real image pairs, raster bands, both HoF setups, five title pages, static X/copy examples, sound limits and states');
+    console.log('OK - How it works: full X/carry/reset, real image pairs, raster bands, both HoF setups, five title pages, static X/copy examples, verified sound summary and states');
     assert.deepEqual(errors, []);
 
     await go('discoveries.html');
@@ -615,7 +620,20 @@ async function checkGlyphNotes(page, selector) {
     assert.match(about, /70 passed, 1 skipped, 0 failed across 71 affected kit tests/);
     assert.match(about, /Zzap!64 browser-print PDF as secondary inspiration/);
     assert.match(about, /earlier scan-download attempt failed on 29 December 2026/);
-    assert.match(about, /independent read-only explore agent for this follow-up; model unknown/);
+    assert.match(about, /independent read-only explore agent for the 31 December 2026 Sound review; model unknown/);
+    assert.match(about, /Node.js v22.22.1 for the 31 December 2026 Sound checks/);
+    assert.match(about, /31 December 2026 Sound pass: sound.html adds sixteen event channels/);
+    assert.match(about, /all 3,384 SID writes with zero mismatches/);
+    assert.match(about, /passed 121 checks/);
+    assert.match(about, /sound-browser.js passed seven Chromium groups/);
+    assert.match(about, /nine initial weaknesses and three follow-up transport findings/);
+    assert.match(about, /nested-click root Stop regression/);
+    assert.match(about, /preserved the initial prompt\/readout view until real activation/);
+    assert.match(about, /The reviewer returned CLOSED on the transport and final visual state/);
+    assert.match(about, /71 passed, 1 skipped, 0 failed across 72 affected kit tests/);
+    assert.match(about, /Tier remains bronze pending the proven-model maintainer check/);
+    assert.match(about, /Which ordinary-play events drive sound slots 1, 6, 9 and 13/);
+    assert.match(about, /complete state-2 transition/);
     assert.equal(await page.locator('a[href="symbols.json"]').count(), 2);
     assert.equal(await page.locator('body').textContent().then(text => text.includes('{{')), false);
     await sectionShot(page, '.wrap', path.join(__dirname, 'work/pr-screenshots/after-about.png'));
@@ -675,7 +693,7 @@ async function checkGlyphNotes(page, selector) {
 
     const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     const small = await phone.newPage(); watchErrors(small, base, errors);
-    for (const name of ['index.html', 'how-it-works.html', 'discoveries.html', 'graphics.html', 'about.html']) {
+    for (const name of ['index.html', 'how-it-works.html', 'discoveries.html', 'graphics.html', 'sound.html', 'about.html']) {
       await small.goto(base + '/c64/dropzone/' + name, { waitUntil: 'domcontentloaded' });
       await small.waitForTimeout(600);
       if (name === 'graphics.html') {
@@ -763,7 +781,7 @@ async function checkGlyphNotes(page, selector) {
     await viewportShot(small, '#people-and-pickup details', path.join(__dirname, 'work/pr-screenshots/after-phone-graphics-people-evidence.png'));
     await viewportShot(small, '#recorded-context details', path.join(__dirname, 'work/pr-screenshots/after-phone-graphics-rescue-evidence.png'));
     await viewportShot(small, '#dz-panel-diff-grid', path.join(__dirname, 'work/pr-screenshots/after-phone-graphics-panel-expanded.png'));
-    console.log('OK - phone: all five pages, touch playback and all 8 Graphics sections plus expanded evidence fit 390px after scrolling');
+    console.log('OK - phone: all six pages, touch playback and all 8 Graphics sections plus expanded evidence fit 390px after scrolling');
     assert.deepEqual(errors, []);
   } finally { await stop(); }
 })().catch(error => { console.error(error); process.exit(1); });

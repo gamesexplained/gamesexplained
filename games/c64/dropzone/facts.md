@@ -306,7 +306,10 @@ from `$3E30-$3E50`; the even-Y reads at `$425C/$4262` could reach later
 bytes outside the observed selector range, so those uses remain unknown.
 The shared voice-1/voice-2 stream at `$3F89/$3F8A` is read on the X=`$05`
 path; the high byte goes to voice 1 unshifted and is shifted left twice
-before the voice-2 write.
+before the voice-2 write. The committed slot-05 recording's first three
+`$D401`→`$D408` high-byte pairs are `$10`→`$40`, `$0F`→`$3C` and
+`$0D`→`$34`; the Sound tab puts this concrete example beside its voice Mute
+controls.
 
 The sound-event busy flag `$B909` has path-dependent set/clear behaviour.
 At `$0D5E`, states other than 0 and 2 set it at `$0D75-$0D77` only when it
@@ -319,9 +322,130 @@ A live selector-bounds probe (`work/sound-bounds-result.json`, 28 December
 2026) observed slot 5 at `$B89A` taking values `$00-$08` and then `$F0`,
 with Y=`$00-$10`; slot 15 at `$B8A4` took values `$00-$27` and then `$F0`,
 with Y=`$00-$4E`. These are observed probe bounds, not a claim that every
-static alias outside them is unreachable in every game state. On 29
-December 2026, identification of all stored tunes and effects was still
-open.
+static alias outside them is unreachable in every game state.
+
+**Verified sound recordings (31 December 2026):** `sound.html` has nineteen
+on-demand recordings in three coordinated players: sixteen event channels,
+life loss, a bounded state-2 excerpt and idle background noise. Every
+recording button replays generated SID writes; the browser does not execute
+the game routine. Starting one recording stops the other two players, and
+Stop all silences the tab. Filter and Mute controls remain per player. `test_sounds.js` regenerates every
+recording from `listing.json` and the game's routines on the kit 6502; it does
+not merely trust the embedded data. The main event driver is
+`sound_driver_state_hook` at `$4092`, with slots at `$B895-$B8A4` and voice
+selection in `select_sound_voice` at `$411A`. The channel map and the live
+probe's writer hits are:
+
+| Slot and public label | Writer or mechanism | Hits in the 90.048-second probe |
+|---|---|---:|
+| 00 Step reset | `$1C72`, `init_step_vars` | 2 |
+| 01 Life/bomb increment | `$3987`, score-carry path | 0 |
+| 02 Counter 6 | `$38DD`, counter equals 6 | 1 |
+| 03 Column pair | `$22A4` / `$26AE` | 3 + 1 |
+| 04 Column flag | `$245A` | 6 |
+| 05 Column motion | `$342F`; shared `$3F89/$3F8A` frequency stream | 10, cap reached |
+| 06 Type-1 removal | `$1B42` | 0 |
+| 07 Counter sweep | `$1E1B` / `$1E25`, externally decremented `$1F-$00` | 10 + 10, both caps reached |
+| 08 Type-9 removal | `$1C47` | 2 |
+| 09 Type-11 removal | `$1C54`, type-11/other path | 0 |
+| 10 Android removal | `$1B5E`, type-5 path | 4 |
+| 11 MAN pickup | `$1DA4` | 2 |
+| 12 MAN delivery | `$9F04` | 1 |
+| 13 Random-pitch column | `$960A` / `$961A`; oscillator reads `$D41A/$D41B` | 0 |
+| 14 Score-award removal | `$1B9F` | 10, cap reached |
+| 15 Sprite-Y update | `$9AEA`, `update_sprite_y`; `$3E96/$3E97` table | 4, cap reached |
+
+The probe logged 72 events with zero unexpected stops; its positive-control
+checkpoint recorded 4,142 hits. Zero means not reached in that run, not absent
+from the game, and a capped count is a lower bound. Forced isolated playback
+makes every channel audible but does not promote a forced setup to an observed
+ordinary-play event. Only Android removal and MAN pickup/delivery have the
+combined event/type evidence described here; type-only labels are not species
+names. Slot 13's button is one deterministic oscillator/paddle run, not a
+fixed melody. Beside the controls, the Sound tab reuses the existing Android
+icon, MAN contact and carried stills, and the recorded `150`→`160` life-loss
+score example. It labels the Android icon as title art and the carried-MAN
+still as context rather than delivery proof; the verified UP|FIRE delivery
+evidence remains the OUT/IN `[5,1]`→`[4,1]` memory transition.
+
+- **Life loss:** `play_sound_effect` at `$9DF0`, reached through `$A99F` and
+  the IRQ state-3 call at `$0D43`, runs sixteen steps across all three voices
+  using `sid_control_values_9dce` and `sid_sustain_release_9de0`. Counter
+  `$B8A6` controls the sequence. Writer `$0B73` had six hits across three
+  observed life-loss sequences.
+- **State 2:** `j_9BA7` at `$9BA7` and counter `$B8A7` produce the recorded
+  pulse. The published button is explicitly a 128-frame excerpt with a
+  180-frame release tail. Init `$09EB` had zero hits in the live probe, and
+  the complete transition through the end write at `$0ACC` remains open.
+- **Idle:** normal no-input idle uses `$B929=$0F`, not zero. Four setup calls
+  through `$4092`, then 256 empty calls, form the recording. At 44,100 Hz the
+  site model measured RMS `0.005345` with the 6581 filter, exactly zero with
+  8580, and `0.016463` with Off (filter bypass, not silence). The player labels
+  that third choice and states all three results beside it. This is a
+  model/register-setup result, not a universal hardware measurement or a claim that every title
+  state is silent. Title/HoF setup at `$802F` and `$8E3D` is separate.
+- **Release and starting state:** finite channel/life recordings have a
+  180-frame release tail; state 2 has the same tail after its 128 calls. The
+  25 starting SID registers come from `work/play-round1.vsf`; isolated
+  playback clears control registers `$D404`, `$D40B` and `$D412`, retaining
+  `$D418=$1F`. They are recorded in `reference/dropzone-sounds.js`, and the
+  reader-facing control notes distinguish this isolated starting state from
+  an ordinary-play mix and from live execution in the browser.
+
+**Listing excerpts needed by the sound recordings:** `listing.json` leaves
+`$3D65-$3D7F` (27 bytes), `$3DF8-$3E6A` (115 bytes) and `$B8FA` (one byte)
+empty. The verified play snapshot supplies those 143 data bytes in
+`reference/dropzone-sounds.js`; read tracing found data reads, not omitted
+instructions. Without them, listing-only generation makes slots 2 and 4
+silent and changes writes in slots 0 and 9. With exactly these excerpts, all
+nineteen recordings match the snapshot-derived writes write-for-write. No
+whole snapshot or program image is embedded.
+
+**Sound verification on 31 December 2026:** direct VICE calls compared store
+order, post-store PC and all 25 SID registers across every one of the sixteen
+slots, plus life, state 2 and idle: all 3,384 writes, zero mismatches. The
+summary is `work/sound-vice-compare-all-result.json`. Slot 13 excluded only
+its oscillator-derived high frequency byte because a snapshot does not
+preserve the internal noise state; store PCs/counts and non-frequency
+registers still compared. `test_sounds.js` passed 121 checks covering exact
+call/write counts, regenerated data, both chip models, idle filter bypass,
+natural ends and Stop. `sound-browser.js` passed seven groups: static content
+and no autoplay; eight selected actual AudioWorklet output/Stop cases;
+reader-started controls with root Stop and Stop all; delayed `addModule()` and
+same-task recording/seek cancellation; recording-failure and no-JavaScript
+fallbacks; and all four sections at 390 px. **Enable sound** initializes the
+three players before the nineteen recording buttons are enabled. These fixed
+recordings hide and disable seek; the shared seek input is detached, and the
+page's capture guard cancels dispatched seek events. Before the first real
+recording, prompt clones preserve the captured initial canvas, filter and
+volume/voice readouts, and prompt Mute buttons are disabled. A valid real start
+restores and reattaches the originals and enables that root's Mute controls;
+cancelled starts activate nothing. `kit/c64/sid_check.js`
+passed all nineteen public buttons for two seconds each and confirmed Stop.
+The independent `75-review` reader, model `unknown` with static/content access
+only, returned **CLOSED** after nine initial weaknesses and three follow-up
+transport findings were settled; the lead also fixed a nested-click root Stop
+regression. The reviewer also returned **CLOSED** on the final prompt/readout
+view. Its reports are in `work/reports/`; the lead's browser and audio runs are
+not represented as independent reviewer execution.
+
+**Measured spectra of the site model's 44,100 Hz renderings:** the committed
+`reference/dropzone-sounds.js` was rendered by `work/sound_page_render.js`
+and measured by `work/sound_spectra.py`; results are in
+`work/sound-spectra-result.json`. The method averages squared Hann-windowed
+rFFT magnitudes over 8,192-sample windows with 4,096-sample hops, normalized
+over 20-10,000 Hz. On that basis, slot 7 had 67.31% of the analysis-band
+energy below 100 Hz and slot 15 had 24.40%; life loss on 6581 had 40.20%;
+idle on 6581 had 15.06% below 100 Hz and 40.92% between 100 and 200 Hz. Slot
+5 had 4.64% and slot 13 had 0.12% below 100 Hz. The Sound tab puts speaker
+warnings beside channels 07/15, life loss and idle and states the
+normalization band and window method. These figures describe the model
+recordings, not every physical SID or speaker.
+
+Whether a separate tuned piece of music exists remains open; the wiki's “no
+music” wording is not a verified negative. The complete state-2 transition,
+ordinary-play reachability of slots 1, 6, 9 and 13, and species names for
+type-only channels also remain open.
 
 ## Live tests
 

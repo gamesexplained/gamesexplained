@@ -587,3 +587,197 @@ sample. Fresh PR captures use a detached `origin/main` worktree at `79421780`
 and section-sized viewport images, not the older `/tmp/dropzone-before`
 captures. Temporary PR images are isolated in `pr-followup/` for immutable
 links and removed in the following commit, so a squash merge leaves them out.
+
+## Sound tab and verified recordings (31 December 2026)
+
+The contributor asked for work closer to Silver and said explicitly that
+Dropzone is not silent and needs a Sound tab. The exact lead model supplied
+for this pass is `Mistral 5 Flash (Preview)`; `models.py is-proven` rejected
+it, the contributor received the untested-model warning, and `tier` remains
+`bronze` pending the maintainer check. No Silver claim is made.
+
+The emulator was restarted through `tools.py` before the live work.
+`check-emulator` passed 57/57 in 58 seconds, with PAL, VIC-II `6569`, SID
+`8580` and CIA `6526A`; the host measured 50 passes/s normally and 252 in
+warp. `orientation.md` records the configuration and result.
+
+A 90.048-second ordinary-play probe (`work/sound_event_probe.py`) logged 72
+events with no unexpected stop and 4,142 hits at its positive-control
+checkpoint. It observed three life-loss sequences, MAN pickup and delivery,
+Android/type-5 paths, and several column, counter and score-award paths.
+Slots 1, 6, 9 and 13 and the state-2 init were not reached. Several
+checkpoints intentionally stopped at ten hits, and slot 15 at four, so the
+page labels those counts as caps rather than totals. This is why the players
+use code-event names and why forced isolated playback is not presented as
+proof of ordinary-play reachability or species identity.
+
+The first simulator renders produced false silence in several short effects:
+the measurement skipped their first 0.25 seconds. Measuring the whole render
+and adding a 180-frame release tail fixed that instrument error. Answering
+every SID read with zero then made slot 13 look silent; its frequency comes
+from `$D41A/$D41B`, so the corrected probe uses the kit SID bus/oscillator
+models, paddle reads of `$FF`, and the recorded voice-3 state. Slot 7 could
+not be treated as a standalone endless tone: its caller decrements the
+counter externally, so the recording follows `$1F` through `$00`, including
+the zero-path silence. Normal no-input idle uses `$B929=$0F`; an earlier
+zero input added an unrelated voice-2 tone and was rejected. A direct-call
+VICE probe also initially used the stack bytes in the wrong order and timed
+out at PC `$000A`; the corrected high/low sentinel layout made the comparison
+run.
+
+The most important generation check compared `listing.json` with
+`work/play-round1.vsf` over the driver, tables and runtime state. Listing-only
+generation made slots 2 and 4 silent and changed writes in slots 0 and 9.
+Read tracing identified three omitted data areas, not missing instructions:
+`$3D65-$3D7F`, `$3DF8-$3E6A` and `$B8FA`. Embedding exactly those 143 bytes
+from the verified play capture made all nineteen listing-based recordings
+match the snapshot-derived writes exactly. The committed test asserts that
+every added byte is a listing gap, regenerates all calls and checks their
+counts, so a future listing or excerpt change cannot pass by merely trusting
+`reference/dropzone-sounds.js`.
+
+Direct VICE comparison then covered every player, not only a sample.
+`work/sound_vice_compare_all.py` used the listing-plus-excerpts recordings
+and compared store order, post-store PC and all 25 SID registers against
+original routine calls in VICE. All **3,384 writes** in the sixteen slots,
+life, state 2 and idle had **zero mismatches**. Slot 13 alone excluded its
+oscillator-derived high frequency byte because the snapshot does not preserve
+the internal noise state; its store PCs/counts and other registers still
+compared. The result is `work/sound-vice-compare-all-result.json`.
+
+`sound.html` now has three players in four sections: sixteen channels, life
+loss plus the explicitly bounded 128-frame state-2 excerpt, and idle background
+noise, followed by evidence and open questions. It uses the unchanged
+`kit/c64/sid_record.js` driver, defaults to the 6581 filter, and never
+autoplays. `test_sounds.js` passed 120 checks covering regeneration, exact
+frame/write counts, both filter models, natural ends and Stop.
+`sound-browser.js` passed six groups: static content and no autoplay, seven
+selected actual AudioWorklet output/Stop cases, reader-started controls and
+filter selection, recording failure, no JavaScript, and all four sections at
+390 px. `kit/c64/sid_check.js` independently passed all nineteen buttons for
+two seconds each and confirmed Stop. The existing nine-group site browser
+suite also passed with the new tab and six phone pages.
+
+The first phone captures exposed clipped canvas instructions that DOM
+overflow checks could not see. The canvas messages were shortened and the
+captures inspected again. Speaker warnings are beside channels 07/15, life
+loss and idle. Their percentages were recomputed from the committed page
+recordings, not copied from an earlier probe: `work/sound_page_render.js`
+renders the reference data at 44,100 Hz and `work/sound_spectra.py` applies
+8,192-sample Hann windows with 4,096-sample hops, normalized over 20-10,000
+Hz. `work/sound-spectra-result.json` reproduces every published figure and
+the exactly flat idle/8580 case.
+
+The old “no tune or effect is identified” copy was corrected in place in
+How it works, facts, features and TODO. A complete state-2 transition, the
+ordinary-play paths for slots 1/6/9/13, species names for type-only channels,
+and whether any separate tuned music exists remain open. The wiki's “no
+music” wording is still not treated as a verified negative.
+
+### Independent Sound review and transport repairs (31 December 2026)
+
+The 120-check/six-group totals above describe the first implementation, not
+the final result. Adding the idle filter-bypass oracle raised `test_sounds.js`
+to **121 checks**, and the completed browser suite reached **seven groups**
+with **eight actual AudioWorklet output/Stop cases**. Direct VICE comparison
+also replaced the earlier sampled totals with the authoritative full scope:
+**3,384 writes across all nineteen recordings, zero mismatches**. The obsolete
+1,598 and 1,651 figures are not used in the published evidence.
+
+A fresh independent `75-review` reader, model `unknown`, wrote none of the
+pages and had static/content access only. Its nine initial findings covered
+stale built links and warnings, conflicting comparison counts, unclear replay
+and starting-register wording, missing event context, the slot-05 rule,
+transport coordination, filter-bypass meaning, link destinations and three
+outcomes missing from the lead register. Repairs rebuilt the pages from their
+authored sources, published the full comparison and spectral method, added the
+verified Android/MAN and `150 → 160` context beside the controls, and split
+the How it works links between `#channels` and `#evidence`. The original
+report is `work/reports/reader-review-sound.md`; every outcome is recorded in
+`work/reports/reader-review-sound-settlement.md` and the Sound section of
+`work/minisite-plan.md`.
+
+The first follow-up found a real asynchronous start race: the aria-gated
+handler could not stop a recording whose `addModule()` was still pending.
+The replacement added **Enable sound**, which initializes three silent shared
+audio promises while all nineteen real buttons remain disabled, plus request
+generations that invalidate deferred starts when a newer recording or Stop
+arrives. The second follow-up then found that the shared seek `change` handler
+calls `start()` directly, bypassing that click generation, and that Stop left
+the silent initialization selection available through seek. The final
+page-local repair detaches the listener-bearing seek input and leaves only a
+disabled hidden clone, cancels dispatched `input`/`change` in capture phase,
+clears pressed/seek state and removes each silent button after use. Shared
+`site/lib/sid.js` was not changed. The reports are preserved as
+`reader-review-sound-followup-1.md` and `reader-review-sound-followup-2.md` in
+`work/reports/`.
+
+The new tests exposed one further lead error: re-clicking the same root Stop
+button from its capture handler was suppressed by Chromium as a nested click.
+Root Stop now increments the generation but lets the original event reach
+mount; Stop all continues to use guarded clicks on the different root buttons.
+The suite now covers a real root Stop, delayed module loads, same-task A→B,
+A→Stop all and A→root Stop, cross-player seek restart, seek→root Stop and
+seek→Stop all. `check_docs.py` also caught custom colours and borders on the
+new Enable/Stop class; the rule now keeps only size and placement so the site
+control tokens supply its look.
+
+The same reviewer returned **CLOSED** on the final authored control flow. It
+confirmed that the detached seek and removed silent button have no public DOM
+or accessibility-tree path and that only the nineteen real recordings are
+exposed. Its closure is `work/reports/reader-review-sound-followup-3-closure.md`.
+This was static/content review, not independent Chromium, touch or audio
+execution; the lead's runs supply those checks. Final lead results were 121
+recording checks, seven Sound browser groups, nine site browser groups,
+35,894 mechanics assertions, all nineteen SID-check buttons for two seconds
+each, and 201 games built with zero Dropzone address warnings. The required
+checks passed: no game binaries, documentation knowledge checks, all 871
+listing/symbol matches, and **71 passed, 1 skipped, 0 failed** across 72
+affected kit tests with 1,298 left to CI. The skip was Spectrum media because
+SkoolKit is not installed. Sound checks used system Node.js v22.22.1,
+Playwright Core 1.66.1 and Chromium 159.0.8154.112 snap; no tool was downloaded.
+
+Canonical `listing.json` and `symbols.json` were not regenerated and retain
+SHA-256 `8c02f901bc415f4dceead70a5a6fed359b4b31d1541477a0375ab8ea78ef9845`
+and `09b94d7ab1e954dcc6dad1c01ee6041b8f629a2ad5f141ecc1095623c841a5ca`.
+No listing comment changed and no new sample was drawn. Tier remains `bronze`
+because `Mistral 5 Flash (Preview)` is unproven and the maintainer check in
+`kit/CHECKING.md` is still required. The complete state-2 transition,
+ordinary-play reachability of slots 1/6/9/13, type-only species names and
+whether a separate tune exists remain explicit open questions.
+
+### Enabled-view visual follow-up (31 December 2026)
+
+The transport closure did not include an enabled visual capture. The first such
+390 px capture showed the silent tune's filter note and a blank roll instead of
+the initial prompt. Detaching the shared canvas and leaving a bitmap-identical
+prompt clone fixed that view, and the first valid real start swapped the shared
+canvas back. The reviewer then inspected the new capture and returned **NOT
+CLOSED** on a remaining residue: silent frames had also replaced the initial
+`Volume -` and `Frequency -` readouts with artificial zero measurements. Its
+report is `work/reports/reader-review-sound-followup-4-visual.md`.
+
+Restoring text alone would have been fragile because queued silent frames could
+arrive afterwards. The final repair therefore detaches the shared stat and
+voice containers as well as the canvas. Public clones preserve the actual
+mount-time volume text and bar classes, every voice row and envelope
+class/width. `restoreReadouts()` restores those captured values after silent
+Stop, at readiness and on failure, and `activatePlayerView()` restores them
+again immediately before a valid real start reattaches the originals. Cancelled
+starts activate nothing. Prompt Mute buttons are disabled and their events are
+rejected; the first real activation enables only that root's original Mute
+buttons, avoiding a clone/muted-state mismatch. Filter restoration and all
+seek/root-Stop generation repairs remain unchanged, and `site/lib/sid.js` was
+not edited.
+
+`playerView()` now compares canvas data URLs, volume text and bars, every voice
+row, envelope class/width and Mute state before and after Enable, including the
+delayed-module case. Real checks wait for canvas and frequency changes and
+operate the original Mute button on and off. The updated capture
+`work/pr-screenshots/after-phone-sound-enabled-ready.png` shows `Volume -`,
+`Frequency -`, unlit bars, disabled prompt Mute buttons, `Choose a channel.`
+and the restored filter controls. The seven Sound browser groups passed with
+these assertions. The reviewer returned **CLOSED** on the final visual state in
+`work/reports/reader-review-sound-followup-5-visual-closure.md`, explicitly
+leaving the settled transport repairs intact. This was static/content/image
+review; the lead's browser operation and captures remain the interaction proof.

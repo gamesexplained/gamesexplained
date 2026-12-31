@@ -54,13 +54,15 @@ Current tier and what is missing for the next one. Coverage gaps from
 
 ## What Silver still needs
 
-- The full Overview, How it works, Discoveries and Graphics minisite is
-  built, with generated Source and About. No Levels tab is published because
-  verified play is one continuously scrolling arena and no separately
+- The full Overview, How it works, Discoveries, Graphics and Sound minisite
+  is built, with generated Source and About. No Levels tab is published
+  because verified play is one continuously scrolling arena and no separately
   drawable wave maps have been established; this does not settle whether
-  waves are identical. The bounded sound-data explanation stays on How it
-  works; no `sound.html` is published for this `bronze` record, and the game
-  is not claimed to be silent.
+  waves are identical. `sound.html` has nineteen regenerated players and a
+  per-channel evidence ledger. Its independent `75-review` reader returned
+  **CLOSED** after the repairs and follow-ups recorded below; the game is not
+  claimed to be silent or to have a verified complete tune. Tier remains
+  `bronze` pending the proven-model maintainer check.
 - On 30 December 2026, the earlier Graphics quality pass and its independent
   reader review were settled. `test_mechanics.js` passed 35,861 assertions.
   Chromium passed ten browser groups, including exact title-opening pixel
@@ -117,11 +119,35 @@ Current tier and what is missing for the next one. Coverage gaps from
   `kit/CHECKING.md`** (or apply the known-contributor path) before this
   unproven-model run can be Silver. The 2/60 fresh sample estimates the
   listing's error rate; it does not prove that the checker found every error.
-- **Sound-tab work under kit 0.0.423:** current `main` requires `sound.html`
-  with verified players at every tier above Bronze. This run is explicitly
-  `bronze`, so that clause does not require a tab now, but Silver needs the
-  tab and its verified tune/effect players or a maintainer's decision. No
-  unrecorded effect or unidentified tune has been given a fabricated button.
+- **Sound-tab work and independent review under kit 0.0.423 (31 December
+  2026):** `sound.html` has sixteen event channels, life loss, a bounded
+  state-2 excerpt and chip-dependent idle noise. `test_sounds.js` passed
+  **121 checks** regenerating every recording from `listing.json` plus three
+  verified data excerpts totalling 143 bytes. `sound-browser.js` passed
+  **seven groups**, including eight actual AudioWorklet output/Stop cases,
+  delayed `addModule()`, coordinated root Stop/Stop all and seek cancellation
+  on desktop and at 390 px. `kit/c64/sid_check.js` passed all nineteen public
+  buttons for two seconds each. Direct VICE comparisons checked all **3,384
+  writes** across the nineteen players with zero mismatches. The independent
+  reader, model `unknown` with static/content access only, returned **CLOSED**
+  after nine initial weaknesses and three follow-up transport findings were
+  settled; the lead also fixed a nested-click root Stop regression. A final
+  visual follow-up preserved the initial prompt canvas, filter and volume/voice
+  readouts until real activation and received **CLOSED** confirmation. Reports
+  and the item-by-item settlement are in `work/reports/`.
+  The lead's browser runs, not the static review, supply the interaction and
+  audio checks. Slots 1, 6, 9 and 13 were not reached in ordinary play, the
+  complete state-2 transition is open, type-only species names remain unknown,
+  and no unrecorded tune has been given a fabricated button.
+- Final checks for the Sound pass on 31 December 2026: `check_binaries.py`,
+  `check_docs.py` and `check_listing.py` passed, the last matching all **871
+  listings**. `test_kit.py --changed` reported **71 passed, 1 skipped, 0
+  failed** across **72 affected tests**, with **1,298 left to CI**; the skip
+  was Spectrum media because SkoolKit is not installed locally. `build.py`
+  built **201 games**, the address audit reported zero Dropzone warnings,
+  `test_mechanics.js` passed **35,894 assertions**, `site-browser.js` passed
+  **nine groups**, and `sound-browser.js` passed **seven groups**. These
+  checks do not constitute a new listing sample.
 - **Shortcut checks added under kit 0.0.423:** every route into the ending
   and simultaneous left+right / up+down behavior remain unmeasured. The new
   checklist reached this run after the contributor's 15:00 Europe/Helsinki
@@ -181,8 +207,11 @@ Current tier and what is missing for the next one. Coverage gaps from
   what bounds? The verified 31-call/1,240-store pattern belongs to the
   `$828B` caller and must not be generalised to `$8E50`.
 - Which stored tunes and sound effects actually play, and in which states?
-  The wiki's “no music” claim is unverified; four data-copy paths and the
-  `$B909` state paths do not identify a tune or effect.
+  The wiki's “no music” claim is unverified. Nineteen isolated recordings are
+  tested on `sound.html`, but slots 1, 6, 9 and 13 were not reached in the
+  90.048-second live probe, several other probe counts hit caps, and state 2
+  is only a 128-frame excerpt. Forced playback does not settle ordinary-play
+  reachability or the existence of a complete tune.
 - What differs between this 2010 crack and a clean original, who wrote the
   `HALL OF 2010` / `SUPPLIED BY 2010` banners, and who entered the nine ADM
   defaults? Wikipedia corroborates Archer Donald Maclean's name and initials,
