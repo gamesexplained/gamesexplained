@@ -211,6 +211,13 @@ Once it is there, every scripted check launches it when given no other
 the hosted containers), `tools.py browser` starts it before any Firefox,
 and `tools.py status` names it. Deleting `tools/playwright/` removes it.
 
+A Chromium installed as a snap (`/snap/bin/chromium`, Ubuntu's own
+package) writes outside the clone whatever profile it is given: its
+settings, font cache and crash-report settings go under
+`~/snap/chromium/`. Tell the contributor so and wait for their yes before
+starting it, whether for a scripted check (`--chromium`) or through
+`tools.py browser`, or offer `get-chromium`, which keeps to `tools/`.
+
 The shared launcher works for every game platform; neither `browser` nor
 `stop browser` needs `--platform`. It uses `kit/scripts/browser.py`.
 
