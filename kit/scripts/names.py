@@ -7,6 +7,8 @@ label at that address and the sentence is about what the code does there, not ab
 usage: names.py [--write] [--report] [game dir ...]     default: every game
 
 Without --write it changes nothing, lists what it would change and exits 1 when there is any.
+After words that say it is code, the "at" goes with the address: "the routine at $1CAD" becomes
+"the routine choose_way".
 A chip stays an address when the sentence is about memory: a range, a layout, "at", "from",
 a list of addresses, arithmetic, a chip register, a value, a figure caption that starts with
 one. A label changes only if it reads as a name (two or more words, snake_case or camelCase,
@@ -36,6 +38,10 @@ VALUE = re.compile(r'(?i)\b(?:up|down|moved?|moves|shift(?:s|ed)?|offset|grows?|
 BLOCK = re.compile(r'(?i)</?(?:td|th|tr|li|p|div|br|figcaption|h\d|section|table|ul|ol|dd|dt)\b[^>]*>')
 LIST_LATER = re.compile(r'^(?:(?:[^.;:<>$|]|\$[0-9A-Fa-f]{1,2}\b){0,40}?(?:,\s*(?:and\s+|or\s+|then\s+)?|\s+and\s+|\s+or\s+)|\s+)\$[0-9A-Fa-f]{4}\b')
 LIST_EARLIER = re.compile(r'\$[0-9A-Fa-f]{4}\b(?:(?:[^.;:<>$|]|\$[0-9A-Fa-f]{1,2}\b){0,40}?(?:,\s*(?:and\s+|or\s+|then\s+)?|\s+and\s+|\s+or\s+)|\s+)$')
+# "the routine at $94BF": the words before the address say it is code, so the sentence is about what the
+# code does, and "at" goes with the address
+CODE_AT = re.compile(r"(?i)\b(?P<art>the|an?|its|their|this|that|[\w-]+(?:'|’)s)\s+(?P<mid>(?:(?!(?:the|an?|its|by|loads?|loaded|arrives?|matches|from|into|to|of|for|with|puts?)\b)[\w'’-]+\s+){0,4}?)"
+                     r'(?P<noun>routine|subroutine|code|loop|check|handler|interrupt|driver|player)(?P<at>\s+at\s+)$')
 CELL_HEAD = re.compile(r'(?i)where|routine|code|source|handler|function|caller|called|\bby\b')
 
 
@@ -48,6 +54,24 @@ def allowed(pre, pre_raw, header):
         tail = pre[-120:]
         return tail.rfind('(') > tail.rfind(')')
     return False
+
+
+def code_at(pre_raw):
+    """For an address after "the routine at": (how many characters of pre_raw the name replaces, the
+    text before the name, the text after it), or None. "The routine at $A reads" becomes "The routine
+    name reads", "the code at $A reads" becomes "name reads", and the rest goes "the raster handler
+    (name) selects"."""
+    m = CODE_AT.search(re.sub(r'<[^>]+>', lambda t: '\0' * len(t.group(0)), pre_raw))
+    if not m:
+        return None
+    space = '\n' if '\n' in m['at'] else ' '
+    noun, article = m['noun'].lower(), m['art'].lower() in ('a', 'an')
+    if noun == 'code' and not m['mid'] and m['art'].lower() == 'the':
+        return len(pre_raw) - m.start(), '', ''
+    text = pre_raw[:m.start('at')]
+    if noun == 'routine' and not article or text.rfind('(') > text.rfind(')'):   # or in brackets already
+        return len(m['at']), space, ''
+    return len(m['at']), space + '(', ')'
 
 
 class Chips(html.parser.HTMLParser):
@@ -283,6 +307,10 @@ def convert(gdir, write=False):
             if nbs:
                 needs[c['start']] = nbs
             nospan = lambda h: re.sub(r'</?span\b[^>]*>', '', h)   # "<span data-part=..><code>$A912</code></span>, <span ..>"
+            at = code_at(pre_raw)
+            if at and not (AFTER.match(post_raw) or re.match(r'\s+and beyond\b', post_raw) or AFTER_LIST.match(nospan(page[c['end']:c['end'] + 120]))):
+                edits.append((c['start'] - at[0], c['end'], f'{at[1]}<code>{word}</code>{at[2]}', 'chip', word, pre[-60:]))
+                continue
             if BEFORE.search(pre) or AFTER.match(post_raw) or AFTER_LIST.match(nospan(page[c['end']:c['end'] + 120])) or NEIGHBOUR.search(nospan(pre_raw)):
                 continue
             if not allowed(pre, pre_raw, c['header']):

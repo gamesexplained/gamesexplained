@@ -84,7 +84,7 @@ table.d td.n,table.d th.n{text-align:right;font-variant-numeric:tabular-nums}
 <section id="screen">
   <p class="fig">01 · The screen</p>
   <h2 class="t">One frame, rebuilt from memory</h2>
-  <p class="lede">The play screen is three screens stacked. An interrupt at <code>$2653</code> changes the video chip's mode twice on the way down every frame: coloured text for the view and the messages, the same text on an orange ground for the menu, and a multicolour bitmap in another memory bank for the pictures along the bottom.</p>
+  <p class="lede">The play screen is three screens stacked. An interrupt (<code>play_irq</code>) changes the video chip's mode twice on the way down every frame: coloured text for the view and the messages, the same text on an orange ground for the menu, and a multicolour bitmap in another memory bank for the pictures along the bottom.</p>
   <div class="plate"><div data-w="screen"></div>
   <p class="cap">Drawn by this page from a snapshot of the game in play: the screen at <code>$0400</code> and its colour memory, the character set at <code>$3000</code>, the bitmap rows at <code>$B400</code> with their colours at <code>$AA80</code>, and the sprite positions the interrupt copies from <code>$3A00</code> and <code>$3A20</code>. The yellow dot in the middle of the view window is you.</p></div>
   <p>The view window in the top left is an 11 × 11 opening onto the dungeon map, with your cell in the middle. The status line holds the mind (M) and body (B) bars and a clock. Messages scroll up the yellow window. The menu across the middle lists only what you can do where you stand. Along the bottom are pictures of everything you can see.</p>
@@ -120,7 +120,7 @@ table.d td.n,table.d th.n{text-align:right;font-variant-numeric:tabular-nums}
   <div class="plate"><div data-w="menu"></div>
   <p class="cap">The menu builder's rules, in its own order, drawn with the game's characters. Each option costs a fixed number of world passes (table <code>$4C27</code>), shown beside it.</p></div>
   <p>What happens between choices is measured in passes of <code>run_world</code>: each pass casts six rays, gives every creature six ticks of its clock and advances the game clock by an eighth of a second. The menu waits for you with no passes at all, which is why the clock stands still there. A choice then buys a fixed number of passes, whether or not the action did anything: INVENTORY costs 12, CAST 20, SWAP 3. RUN runs passes until you press fire, and moves you about 1.2 cells a second.</p>
-  <p>There are 18 verbs in the table and the menu can only ever show 17. WALK, which moves you at half the speed of RUN, has a string and a handler at <code>$08B0</code>, and the builder never adds it.</p>
+  <p>There are 18 verbs in the table and the menu can only ever show 17. WALK, which moves you at half the speed of RUN, has a string and a handler (<code>verb_walk</code>), and the builder never adds it.</p>
 </section>
 
 <section id="cast">
