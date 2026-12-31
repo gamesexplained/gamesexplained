@@ -124,6 +124,8 @@ class Ledger(unittest.TestCase):
         run('answer', self.g, 'track *', 'unused', '--why', 'the game loads every file by name')
         self.assertEqual(M.problems(str(self.g), self.game), [])
         self.assertNotEqual(run('answer', self.g, 'NOTHING*', 'data', ok=False).returncode, 0)
+        part = run('answer', self.g, 'LEVEL', 'data', ok=False)            # part of a label (#1437)
+        self.assertIn("'*LEVEL*' matches 'LEVEL01'", part.stderr)
         self.assertNotEqual(run('answer', self.g, 'BOOT', 'part', '--part', 'x', ok=False).returncode, 0)
 
         before = (self.g / 'media.json').read_text()
