@@ -1,5 +1,5 @@
 'use strict';
-// Holds the Maps tab's room decoder (the zk-room block of levels.html) against the game's own
+// Holds the room decoder the pages draw with (site/lib/scumm.js) against the game's own
 // decoder, decode_start ($0104) and decode_byte ($0122), run in the kit's 6502 simulator on the
 // listing's memory: every byte of every stream the page carries, each room's character set, its
 // characters, colours, mask and mask characters, and every object's picture. Then draws room 1
@@ -8,10 +8,8 @@
 const path = require('path');
 const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_check.js'));
 const g = game(__dirname);
-g.sameBlock('zk-room');
-const { zkDecoder, zkBytes, zkRoomCells } = g.run('levels.html', 'zk-room', 'zkDecoder', 'zkBytes', 'zkRoomCells');
-g.lib('cpu6502');
-const C64Cpu = globalThis.C64Cpu;
+g.lib('scumm', 'cpu6502');
+const { Scumm, C64Cpu } = globalThis;
 const L = g.listing('parts/main/listing.json');
 const page = g.read('levels.html');
 const m = /<script type="application\/json" id="zk-rooms">([\s\S]*?)<\/script>/.exec(page);
@@ -22,13 +20,13 @@ if (ROOMS.length !== 58) throw new Error(`levels.html carries ${ROOMS.length} ro
 const AT = 0x8000;                       // where the stream is put: RAM, clear of the decoder's page and zero page
 let streams = 0, bytes = 0;
 function check(what, s, n, from) {
-  const b = zkBytes(s), mem = L.ram.slice();
+  const b = Scumm.bytes(s), mem = L.ram.slice();
   mem.set(b, AT);
   const cpu = new C64Cpu.CPU(mem, { port: 0x35, io: { read(a) { throw new Error(`read $${a.toString(16)}`); }, write(a) { throw new Error(`write $${a.toString(16)}`); } } });
   const at = AT + (from || 0);
   mem[0x26] = at & 255; mem[0x27] = at >> 8;
   cpu.call(0x0104, {}, { maxSteps: 100 });
-  const d = zkDecoder(b, from || 0);
+  const d = Scumm.decoder(b, from || 0);
   for (let i = 0; i < n; i++) {
     cpu.call(0x0122, { y: i & 255 }, { maxSteps: 200 });
     const want = cpu.a, got = d();
@@ -48,7 +46,7 @@ for (const R of ROOMS) {
   check(`room ${R.n} mask characters`, R.mch, R.mn, 2);
   for (const o of R.objs) if (o[4] && o[5]) check(`room ${R.n} object ${o[0]}`, o[9], 3 * o[4] * o[5]);
 }
-console.log(`zk-room: ${streams} streams, ${bytes.toLocaleString('en')} bytes, decoded as decode_byte decodes them`);
+console.log(`rooms: ${streams} streams, ${bytes.toLocaleString('en')} bytes, decoded as decode_byte decodes them`);
 
 // The bedroom as the emulator showed it: the frame graphics.html draws
 const gp = g.read('graphics.html');
@@ -56,11 +54,11 @@ const f = /<script type="application\/json" id="zk-frame-data">([\s\S]*?)<\/scri
 if (!f) throw new Error('graphics.html has no zk-frame-data');
 const F = JSON.parse(f[1]);
 const ram = new Uint8Array(65536);
-for (const r of F.ram) ram.set(zkBytes(r.b), r.a);
-const colour = zkBytes(F.colour);         // colour RAM, $D800-$DBFF, a byte a cell
+for (const r of F.ram) ram.set(Scumm.bytes(r.b), r.a);
+const colour = Scumm.bytes(F.colour);         // colour RAM, $D800-$DBFF, a byte a cell
 const R = ROOMS[0];
 const drawn = R.objs.map((o) => F.drawn.includes(o[0]));
-const c = zkRoomCells(R, drawn);
+const c = Scumm.roomCells(R, drawn);
 const SCREEN = 0xC800, ROW = 2;          // the room's 16 rows start on the screen's third row ($C850)
 let cells = 0;
 for (let y = 0; y < 16; y++) for (let x = 0; x < 40; x++) {
@@ -70,4 +68,4 @@ for (let y = 0; y < 16; y++) for (let x = 0; x < 40; x++) {
   for (let r = 0; r < 8; r++) if (ram[0xD800 + ch * 8 + r] !== c.cs[ch * 8 + r]) throw new Error(`bedroom: character ${ch} row ${r} differs from the screen's character set`);
   cells++;
 }
-console.log(`zk-room: the bedroom's ${cells} cells, their colours and their characters' shapes match the frame the emulator recorded, with objects ${F.drawn.join(', ')} drawn`);
+console.log(`the bedroom's ${cells} cells, their colours and their characters' shapes match the frame the emulator recorded, with objects ${F.drawn.join(', ')} drawn`);

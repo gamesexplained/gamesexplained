@@ -125,95 +125,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <script src="../../lib/c64.js"></script>
 <script src="../../lib/sid.js"></script>
 <script src="../../lib/cpu6502.js"></script>
-<script>
-/* zk-room */
-// A room as the game builds it on the screen, ported from the game's own code and checked against
-// it by test_rooms.js.
-//
-// zkBytes(s): the bytes of a base64 string, as a Uint8Array.
-// zkDecoder(b, p): decode_start ($0104) and decode_byte ($0122) on the bytes b from index p. The
-//   stream's first four bytes are its commonest; the function returned gives the next byte each
-//   call. A code byte below $40 is followed by that many bytes plus one, copied; $40 to $7F repeat
-//   the byte after it (code & $3F) + 1 times; $80 and over repeat common byte (code >> 5) & 3,
-//   (code & $1F) + 1 times.
-// zkRoomCells(room, drawn): the room's screen. room is one entry of the page's zk-rooms list (its
-//   streams in base64, as they lie in its resource); drawn[i] says whether object i (0 to count - 1)
-//   has bit 7 of its state set. Returns { w, h, cs, chr, col, mask, mch, shown }: the character set
-//   (2,048 bytes, as setup_room_graphics, $2D17, decodes it), the character, colour and mask
-//   character of each cell row by row (w * h each; the streams hold them a column at a time), the
-//   mask characters (after the stream's two-byte size), and shown[i], true for each object whose
-//   picture was drawn. Objects are drawn as draw_room_objects ($31CA) draws them: from the last to
-//   the first, each one whose state has bit 7 set and whose parent, and the parent's parent, are in
-//   the states they need (bit 7 of byte 8 of the object's record); each picture is decoded a row at
-//   a time, its characters, then its colours, then its mask (draw_object, $32A8), and every cell it
-//   covers is replaced.
-// zkRoomPixels(c, room): the picture, 8 pixels to a column and a row: { w, h, px } with a colour
-//   number from 0 to 15 for each pixel. Multicolour text mode, as the game sets the chip: a cell
-//   whose colour has bit 3 set is four double-wide pixels to a byte, 00 the background ($D021),
-//   01 and 10 the room's two shared colours ($D022, $D023) and 11 the cell's colour less 8; any
-//   other cell is eight pixels, 1 in the cell's colour and 0 the background.
-function zkBytes(s) {
-  const t = atob(s), b = new Uint8Array(t.length);
-  for (let i = 0; i < t.length; i++) b[i] = t.charCodeAt(i);
-  return b;
-}
-function zkDecoder(b, p) {
-  const common = [b[p], b[p + 1], b[p + 2], b[p + 3]];
-  let at = p + 4, left = 0, repeat = false, value = 0;
-  return function next() {
-    if (left) left--;
-    else {
-      const c = b[at++];
-      if (c < 0x40) { left = c; repeat = false; }
-      else if (c < 0x80) { left = c & 0x3F; value = b[at++]; repeat = true; }
-      else { left = c & 0x1F; value = common[(c >> 5) & 3]; repeat = true; }
-    }
-    return repeat ? value : b[at++];
-  };
-}
-function zkRoomCells(room, drawn) {
-  const w = room.w, h = room.h, n = w * h;
-  const take = (s, len, from) => { const d = zkDecoder(zkBytes(s), from || 0), o = new Uint8Array(len); for (let i = 0; i < len; i++) o[i] = d(); return o; };
-  const byColumn = (s) => { const c = take(s, n), o = new Uint8Array(n); for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) o[y * w + x] = c[x * h + y]; return o; };
-  const cs = take(room.cs, 2048), chr = byColumn(room.pic), col = byColumn(room.col), mask = byColumn(room.mask);
-  const mch = take(room.mch, room.mn, 2), shown = room.objs.map(() => false);
-  for (let i = room.objs.length - 1; i >= 0; i--) {
-    if (!drawn[i]) continue;
-    let k = i, ok = true;
-    while (room.objs[k][6]) {
-      const parent = room.objs[k][6] - 1;
-      if (!!drawn[parent] !== !!room.objs[k][7]) { ok = false; break; }
-      k = parent;
-    }
-    if (!ok) continue;
-    const [, , ox, oy, ow, oh] = room.objs[i];
-    if (!ow || !oh) continue;
-    const d = zkDecoder(zkBytes(room.objs[i][9]), 0);
-    for (const layer of [chr, col, mask])
-      for (let y = 0; y < oh; y++) for (let x = 0; x < ow; x++) {
-        const v = d();
-        if (ox + x < w && oy + y < h) layer[(oy + y) * w + ox + x] = v;
-      }
-    shown[i] = true;
-  }
-  return { w, h, cs, chr, col, mask, mch, shown };
-}
-function zkRoomPixels(c, room) {
-  const W = c.w * 8, H = c.h * 8, px = new Uint8Array(W * H);
-  for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) {
-    const ch = c.chr[y * c.w + x], co = c.col[y * c.w + x] & 15;
-    for (let r = 0; r < 8; r++) {
-      const b = c.cs[ch * 8 + r], o = (y * 8 + r) * W + x * 8;
-      if (co & 8) {
-        const pal = [room.bg & 15, room.c1 & 15, room.c2 & 15, co & 7];
-        for (let p = 0; p < 4; p++) px[o + 2 * p] = px[o + 2 * p + 1] = pal[(b >> (6 - 2 * p)) & 3];
-      } else for (let p = 0; p < 8; p++) px[o + p] = (b >> (7 - p)) & 1 ? co & 7 : room.bg & 15;
-    }
-  }
-  return { w: W, h: H, px };
-}
-// end of zk-room
-</script>
+<script src="../../lib/scumm.js"></script>
 <script>
 (function () {
   'use strict';
@@ -280,7 +192,7 @@ function zkRoomPixels(c, room) {
 
   // ---- 03 the street
   function street() {
-    const R = STREET, cells = zkRoomCells(R, R.objs.map((o) => !!o[8])), p = zkRoomPixels(cells, R);
+    const R = STREET, cells = Scumm.roomCells(R, R.objs.map((o) => !!o[8])), p = Scumm.roomPixels(cells, R);
     const view = $('zk-street'), mini = $('zk-mini'), cam = $('zk-cam'), say = $('zk-cam-say');
     cam.min = 20; cam.max = R.w - 20;
     let centre = 20, fresh = [], timer = 0;

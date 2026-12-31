@@ -23,6 +23,7 @@ are never committed.
 | `kit/scumm/strace.py` | reads ScummVM's trace: shows it with the instructions' text, checks the decoder against it, sums it up script by script |
 | `kit/scumm/world.py` | what every script holds, for a reader: the verbs, the actors, the rooms and the ways between them, each object's verbs and what they do, every line of text, the sounds, and where a variable or an object is used |
 | `kit/scumm/testgame.py` | a small game the kit writes itself, and an assembler for its scripts: the test runs ScummVM on it without anyone's disks |
+| `site/lib/scumm.js` | a C64 game's rooms and costumes drawn on a page from the packed bytes of its resources, versions 0 and 1: load it and the rooms are on the screen, with no decoder to write; its head says what a page's data must hold |
 | [reference.md](reference.md) | the disk layout, the resources' headers, the parameters, and what the interpreter does without being asked |
 | [explore.md](explore.md) | how to explore a game for its page: its characters, places, puzzles, the solution played from the start, its secrets, names for its numbers, and what came in its box |
 

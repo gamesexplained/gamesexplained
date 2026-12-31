@@ -27,7 +27,7 @@ JavaScript file's header is its manual.
 | `frame` | `10-orient`, step 3; `70-minisite`, "One frame, rebuilt from memory" | `python3 kit/c64/frame.py capture`, `compare` and `trim` ("The frame", below) |
 | `sound` | `70-minisite`, "The sound" | the SID, `site/lib/sid.js`, playing the game's own driver run on the kit's 6502 or ported, or for a game with no driver a recording of its writes played by `kit/c64/sid_record.js` ("The sound", below); a Play tab hands it its game's writes with `C64Sid.host({ live: true })` and `push` |
 | `fixes` | `60-verify`, the checker's corrections | `python3 kit/c64/r2000.py --apply fixes.json` sends them to the disassembler, keeps each comment's kind, and refuses a label given to two addresses before anything is sent |
-| `page` | `70-minisite`, "Building it" | `site/lib/c64.js` (`C64.load`, the glyph, screen and sprite drawing, `C64.renderFrame`, `C64.drawFrame`, `C64.videoMemory`), `site/lib/sid.js`, `site/lib/collide.js`, `lib/cpu6502.js` as `C64Cpu`, `lib/c64-machine.js` as `C64Machine` and `lib/c64-screen.js` as `C64Screen` ("The machine") |
+| `page` | `70-minisite`, "Building it" | `site/lib/c64.js` (`C64.load`, the glyph, screen and sprite drawing, `C64.renderFrame`, `C64.drawFrame`, `C64.videoMemory`), `site/lib/sid.js`, `site/lib/collide.js`, `site/lib/scumm.js` for a SCUMM game's rooms and costumes, `lib/cpu6502.js` as `C64Cpu`, `lib/c64-machine.js` as `C64Machine` and `lib/c64-screen.js` as `C64Screen` ("The machine") |
 
 ## The simulator
 
