@@ -61,7 +61,12 @@ it needs a pseudo-terminal even headless. A second clone's disassembler
 goes on a port of its own with `KIT_R2000_PORT`, through the stdio server
 and a loopback bridge (`kit/c64/INSTALL.md`, "Another program on port
 3000"); the client, the exporter and the launcher find it through
-`tools/r2000-port`. Addresses in arguments are decimal integers.
+`tools/r2000-port`.
+
+An address in an argument is a decimal integer or a string in hex,
+`57399` or `"$E037"`. Pass the hex as it is: a slip in converting it by
+hand disassembles from a wrong address, and nothing says so. Keep the
+JSON in single quotes, or the shell takes the `$` for a variable.
 
 A game of several parts (`core/15-parts`) can have a disassembler
 running for each part at once. Start each on a file in its part's
@@ -98,21 +103,28 @@ session before sending any again, and on a busy machine pass a smaller
 
 ## Tools that matter
 
-| Tool | Use |
+The first table changes the session. To read code or data, use only the
+second: `r2000_disassemble` is a write, and a script that calls it to
+look at instructions turns data into code wherever an address is off.
+
+| Writes | Use |
 |---|---|
 | `r2000_disassemble` `{address}` | mark and decode code from an address |
-| `r2000_read_region` `{start_address, end_address}` | show a region; **disassembles as a side effect**, which the log does not capture unless you also log a disassemble |
 | `r2000_set_label_name` `{address, name}` | name a routine, variable or table; an empty `name` clears a user name (check automatic symbols afterward) |
 | `r2000_set_comment` `{address, type: "line"|"side", comment}` | a line comment on the entry is the description that coverage counts |
 | `r2000_set_data_type` `{start_address, end_address, data_type}` | type a data block. The values are **lower case**: `code`, `byte`, `word`, `address`, `petscii`, `screencode`, `lo_hi_address`, `hi_lo_address`, `lo_hi_word`, `hi_lo_word`, `external_file`, `undefined` |
-| `r2000_get_cross_references` `{address}` | who reads, writes, calls or jumps to an address; the fastest way to attribute a table |
-| `r2000_get_address_details` `{address}` | semantics, xrefs, labels and comments at one address; not on a snapshot (Traps) |
-| `r2000_search_memory`, `r2000_search_disassembly` | bytes or text in memory; a substring, or a regex with `use_regex: true`, over each field of the listing. The disassembly search in regenerator2000 0.9.20 returned at most 50 results without saying it had stopped (13 October 2026), so a register census comes from `kit/cpu/census.py` instead |
-| `r2000_get_blocks`, `r2000_get_symbols`, `r2000_get_comments` | state; what the coverage and export scripts read |
 | `r2000_undo` | undo the last operation; note that the log does not record undos |
 | `r2000_unpack_binary` | **destructive**: wipes all annotations. Do not use on an annotated session |
 | `r2000_batch_execute` `{calls: [{name, arguments}, ...]}` | many calls in one round trip; each entry names its tool as `name`, not `tool` |
 | `r2000_save_project` | saves into the project the session started on, which the next start on the snapshot rebuilds from `symbols.json`; use `symbols_export.py` instead |
+
+| Reads | Use |
+|---|---|
+| `r2000_read_region` `{start_address, end_address, view}` | show a region as the session has it, instructions where it is typed code and bytes elsewhere; `view: "hexdump"` gives its bytes alone |
+| `r2000_get_cross_references` `{address}` | who reads, writes, calls or jumps to an address; the fastest way to attribute a table |
+| `r2000_get_address_details` `{address}` | semantics, xrefs, labels and comments at one address; not on a snapshot (Traps) |
+| `r2000_search_memory`, `r2000_search_disassembly` | bytes or text in memory; a substring, or a regex with `use_regex: true`, over each field of the listing. The disassembly search in regenerator2000 0.9.20 returned at most 50 results without saying it had stopped (13 October 2026), so a register census comes from `kit/cpu/census.py` instead |
+| `r2000_get_blocks`, `r2000_get_symbols`, `r2000_get_comments` | state; what the coverage and export scripts read |
 
 ## Traps
 

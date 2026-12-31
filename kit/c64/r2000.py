@@ -7,7 +7,7 @@ from --game, the GAME_DIR environment variable, or the current directory
 (when it holds a game.json).
 
 Usage:
-  r2000.py <tool> '<json arguments>'          call one tool
+  r2000.py <tool> '<json arguments>'          call one tool; an address is 49152 or "$C000"
   r2000.py --list                             list tools
   r2000.py --replay <annotations.jsonl>       replay a log into a fresh session
   r2000.py --apply <file> [--batch <n>]       apply a file of annotations, one per line:
