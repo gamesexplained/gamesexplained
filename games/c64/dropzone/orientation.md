@@ -28,10 +28,12 @@ Emulator: vice-mcp **release v4.0.0, v4.0.0-linux-x86_64-gui.zip** on
 Ubuntu 26.04.1 x86_64, with `libFLAC.so.12` and `libportaudio.so.2` from
 Ubuntu 24.04 unpacked in `tools/vice-libs/`. `check-emulator`: **57 of 57
 passed, none failed** when first checked on 28 December 2026, again on
-30 December 2026, and after restarting a paused session later that day.
-The restart cleared the paused monitor state described in
-`tool-vice-mcp/workarounds.md`; the completed checklist reported no failed
-checks.
+30 December 2026, and after restarting the emulator for the Sound probes on
+31 December 2026. The 31 December run took 58 seconds and measured 50 passes
+per second in normal mode and 252 in warp on this host. The machine configuration
+was PAL, VIC-II `6569`, SID `8580`, CIA `6526A`. The restart cleared the paused
+monitor state described in `tool-vice-mcp/workarounds.md`; the completed
+checklist reported no failed checks.
 
 ## From power-on to play
 

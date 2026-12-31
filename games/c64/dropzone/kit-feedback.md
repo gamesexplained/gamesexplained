@@ -255,3 +255,160 @@ required checks also passed: no game binaries, documentation knowledge
 checks, all 871 listing/symbol matches, and 70 passed, 1 skipped, 0 failed
 across 71 affected kit tests with 1,298 left to CI. The skip was Spectrum
 media because SkoolKit is not installed locally.
+
+## Sound tab retrospective (31 December 2026)
+
+Run: verified Sound recordings, players and independent review on Dropzone
+(C64), local branch `game/c64/dropzone-sound` from `d47ff177`. Lead model:
+`Mistral 5 Flash (Preview)`, unproven; tier remains `bronze`. Independent
+reader model: `unknown`, static/content access only. The contributor authorized
+a fork push, a stacked Draft pull request and this maintainer issue. Earlier
+retrospectives and asks remain untouched.
+
+### Skill text that changed what I did
+
+- `75-review`: "repeat the browser and routine checks a repair touches": the
+  reader's pending-start and seek findings added delayed-`addModule()`,
+  same-task Stop, cross-player seek and seek/Stop cases, followed by fresh
+  Sound, site, mechanics, SID and repository runs.
+- `70-minisite`: "The game's own music drives the site's model of the sound
+  chip": all nineteen recordings were regenerated from `listing.json` through
+  the kit 6502 with exactly 143 identified data bytes, then compared with
+  direct VICE calls; no whole snapshot or program image was embedded.
+- `70-minisite`: "Leave the tab out only when the game is silent": the
+  contributor explicitly said Dropzone is not silent, so the full minisite
+  gained a Sound tab rather than repeating the wiki's unverified “no music”
+  wording.
+- `70-minisite`: "Say beside a sound below about 100 Hz": committed-page
+  recordings were rendered at 44,100 Hz and measured with Hann windows before
+  the channel, life and idle speaker warnings were published.
+
+### What was changed in the kit
+
+None. `site/lib/sid.js`, shared scripts, skills, `kit/VERSION` and older
+lessons were not changed. The pending-start and seek repairs are local to
+`games/c64/dropzone/sound.html` and its browser check because this branch is
+scoped to one game. The general shared-player issue is the maintainer ask
+below, not a silent shared-site edit.
+
+### Maintainer asks
+
+- **Cancel pending SID starts when Stop or a newer tune arrives.** On 31
+  December 2026, independent static review of `games/c64/dropzone/sound.html`
+  and `site/lib/sid.js` found that `start()` awaits `audio()` while Stop does
+  not invalidate that continuation, and seek `change` calls `start()` directly.
+  We expected Stop and cross-player coordination to prevent every later start.
+  A same-task seek→Stop could restart a recording, and a stopped player's seek
+  could start it behind another player. The lead reproduced the related
+  same-button nested-click failure with
+  `node games/c64/dropzone/sound-browser.js --chromium /snap/bin/chromium` and
+  added delayed-module and seek cases; the page now passes seven groups after
+  local generation, detached-seek and original-root-Stop repairs. The shared
+  file remains unchanged because this branch is scoped to one game. Allocate a
+  request generation synchronously in `site/lib/sid.js` `start()`, invalidate
+  it on Stop and every newer start, recheck it after `await`, and add shared
+  seek/Stop browser coverage; maintainers should decide whether seek also
+  needs a shared cross-player coordinator. Run: Dropzone (C64), 31 December
+  2026, branch `game/c64/dropzone-sound`. Evidence:
+  https://github.com/gamesexplained/gamesexplained/blob/main/games/c64/dropzone/kit-feedback.md
+  <!-- kit-ask -->
+
+Searches of open and closed issues for `SID start Stop`, `pending audio` and
+`Cancel pending SID starts` found no duplicate (only unrelated #912 and #42).
+Filed on 31 December 2026 as [kit#1487](https://github.com/gamesexplained/gamesexplained/issues/1487);
+the body carries the `<!-- kit-ask -->` marker for the repository's labelling
+workflow.
+
+### What cost the most time
+
+The shared player's asynchronous start and seek paths cost the most time. An
+aria-based Stop guard and then a click-only generation both looked complete
+while leaving a pending path open; independent static review caught what the
+lead's initial green browser suite did not assert. A shared request-generation
+fix with seek/Stop regression tests would have saved the most and would protect
+other games, but it needs the maintainer's shared-site review.
+
+### Tools and footprint for this pass
+
+No tool was installed or downloaded. Sound checks used system Node.js
+v22.22.1, Playwright Core 1.66.1 from `tools/npm`, and the existing
+`/snap/bin/chromium` 159.0.8154.112 snap; `tools/node` also provides v26.15.1
+but was not the default used for these runs. VICE remained release v4.0.0 and
+regenerator2000 remained 0.9.20. The emulator checklist passed 57/57 in 58
+seconds on 31 December. The snap browser's previously disclosed footprint is
+covered by kit#1454; no user state was deleted. Canonical `listing.json` and
+`symbols.json` were not regenerated. Final evidence was 121 recording checks,
+3,384 direct-comparison writes with zero mismatches, seven Sound browser
+groups, nine site browser groups, 35,894 mechanics assertions, 201 games built
+with zero Dropzone address warnings, and 71 passed, 1 skipped, 0 failed across
+72 affected kit tests with 1,298 left to CI. The skip was Spectrum media
+because SkoolKit is not installed locally.
+
+### Final visual follow-up
+
+Enabled desktop/phone inspection caught what the green transport assertions did
+not: silent initialization had replaced the prompt roll/filter and then left
+artificial zero volume/voice readouts. The first canvas/filter repair passed,
+but the independent reviewer's `reader-review-sound-followup-4-visual.md` held
+the remaining readout finding. The final page detaches the canvas, stat and
+voice containers behind captured initial prompts, restores the actual captured
+values before real activation, and keeps prompt Mute controls disabled until
+then. `playerView()` compares all of those values before and after Enable and
+operates the real frequency/Mute controls afterwards. The updated phone capture
+shows the initial dashes, unlit bars, prompt and filter switch. The reviewer
+returned **CLOSED** in `reader-review-sound-followup-5-visual-closure.md`.
+No shared kit or site file changed; this was a page-local initialization-view
+repair, not another maintainer ask.
+
+## Sound player-first follow-up retrospective (31 December 2026)
+
+Run: contributor feedback on Draft PR `temetavis/gamesexplained#1`, branch
+`game/c64/dropzone-sound`. Lead model: `Mistral 5 Flash (Preview)`, unproven;
+tier remains `bronze` and copy `agent-draft`. Independent reader model:
+`unknown`, static/content/image access only.
+
+### Skill text that changed what I did
+
+- `70-minisite`: "The caption says what the reader hears": moved regeneration,
+  register and probe detail out of the player captions into collapsed technical
+  disclosures, and rewrote the confirmed effects around the player's situation.
+- `75-review`: "Fix each weakness that holds": the independent reader caught the
+  dropped UP|FIRE delivery limit; I restored it in player language, added a
+  regression assertion, repeated the browser run and obtained CLOSED.
+
+### What was changed in the kit
+
+None. The change is confined to Dropzone's page, browser checks and notes.
+`site/lib/sid.js`, shared scripts, skills, `kit/VERSION` and lessons are
+unchanged, so this follow-up needs no `[kit-bump]`.
+
+### Candidates
+
+None. The disabled gate showed itself in a fresh browser run, and the copy
+regression showed itself in independent review. No silent general lesson or a
+second game with the same shape was established.
+
+### Maintainer asks
+
+None new. [kit#1487](https://github.com/gamesexplained/gamesexplained/issues/1487)
+already covers the shared pending-start/seek cancellation question. The
+page-local per-root initialization preserves Dropzone's coordination without
+another shared-site edit.
+
+### What cost the most time
+
+Removing the Enable gate without reopening the pending-start races cost the
+most time. A shared request-generation fix with seek/Stop coverage in
+`site/lib/sid.js`, already proposed in kit#1487, would give the next game a
+simpler direct-click player and is the maintainer's decision rather than a new
+ask here.
+
+### Tools and review limits for this pass
+
+No tool was installed or downloaded. Checks used system Node.js v22.22.1,
+Playwright Core 1.66.1 and the existing Chromium 159.0.8154.112 snap. The
+independent reader returned NOT CLOSED on the delivery-input limit and then
+CLOSED after its repair; it did not run Chromium, operate controls or hear
+audio. The lead's seven revised Sound groups, nine site groups, 121 recording
+checks, 35,894 mechanics assertions and 19 shared SID-check buttons supply the
+interaction evidence separately.
