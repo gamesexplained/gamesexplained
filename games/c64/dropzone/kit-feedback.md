@@ -261,9 +261,9 @@ media because SkoolKit is not installed locally.
 Run: verified Sound recordings, players and independent review on Dropzone
 (C64), local branch `game/c64/dropzone-sound` from `d47ff177`. Lead model:
 `Mistral 5 Flash (Preview)`, unproven; tier remains `bronze`. Independent
-reader model: `unknown`, static/content access only. No push, pull request or
-new issue was made in this pass; publication handling is left for the
-contributor's decision. Earlier retrospectives and asks remain untouched.
+reader model: `unknown`, static/content access only. The contributor authorized
+a fork push, a stacked Draft pull request and this maintainer issue. Earlier
+retrospectives and asks remain untouched.
 
 ### Skill text that changed what I did
 
@@ -313,10 +313,11 @@ below, not a silent shared-site edit.
   https://github.com/gamesexplained/gamesexplained/blob/main/games/c64/dropzone/kit-feedback.md
   <!-- kit-ask -->
 
-Searches of open and closed `kit-ask` issues for `SID start Stop` and `pending
-audio` found no duplicate (only unrelated #912 and #42). The ask is kept in
-full here because issue filing was not authorized in this pass; the repository
-can file it on merge.
+Searches of open and closed issues for `SID start Stop`, `pending audio` and
+`Cancel pending SID starts` found no duplicate (only unrelated #912 and #42).
+Filed on 31 December 2026 as [kit#1487](https://github.com/gamesexplained/gamesexplained/issues/1487);
+the body carries the `<!-- kit-ask -->` marker for the repository's labelling
+workflow.
 
 ### What cost the most time
 
