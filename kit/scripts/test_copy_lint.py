@@ -165,6 +165,14 @@ class Exit(unittest.TestCase):
         self.assertIn("index.html:1  hype  It's elegant.", out)
         self.assertIn("hype 1; 1 in all", out)
 
+    def test_one_rule_alone(self):
+        page = "<p>It's elegant.</p><p>A star pays 500.</p>"
+        code, out = self.run_on(page, "--rule", "pay", "--strict")
+        self.assertEqual(code, 1)
+        self.assertIn("pay 1; 1 in all", out)
+        self.assertNotIn("hype", out)
+        self.assertEqual(self.run_on("<p>It's elegant.</p>", "--rule", "pay", "--strict")[0], 0)
+
     def test_clean_page(self):
         code, out = self.run_on("<p>The gauge reads high.</p>", "--strict")
         self.assertEqual(code, 0)
