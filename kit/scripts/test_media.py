@@ -145,6 +145,50 @@ class Ledger(unittest.TestCase):
         self.assertIn("not one of", found)
         self.assertIn("keep the file's name only", found)
 
+    def test_files_no_directory_names(self):
+        """A fast loader's own files: chains of sectors no directory entry names, plain and EORed
+        with $FF (#1384), and a directory's file whose bytes and links are EORed with $FF (#1395)."""
+        def chain(blob, at, key=0):
+            parts = [blob[p:p + 254] for p in range(0, len(blob), 254)]
+            out = []
+            for i, c in enumerate(parts):
+                link = (0, len(c) + 1) if i == len(parts) - 1 else at[i + 1]
+                out.append((*at[i], bytes(b ^ key for b in bytes(link) + c).ljust(256, b"\x33")))
+            return out
+        tune = bytes(random.Random(5).choices(range(256), k=1000))
+        hidden = b"\x00\x50" + bytes((i * 59 + 3) & 255 for i in range(700))
+        stray = (chain(b"\x00\x10" + ENGINE, [(21, 3), (21, 9), (22, 1)])
+                 + chain(b"\x00\x60" + tune, [(24, 2), (24, 12), (24, 5), (25, 0)], 0xFF)
+                 + chain(hidden + bytes(200), [(17, 0), (30, 4), (30, 9), (31, 1)], 0xFF)
+                 + [(20, 5, STRAY)])
+        # START is one sector under the same constant, which SPRITES' four sectors establish
+        stray += chain(b"\x00\xc0" + BOOT, [(16, 0)], 0xFF)
+        write_d64(self.d64, [(b"SPRITES", 0x5000, b""), (b"START", 0xC000, b"")], stray)
+        run('scan', self.g, f'side1={self.d64}')
+        it = self.items()
+        self.assertEqual(sorted(it), ["SPRITES", "START", "chain from track 21, sector 3", "chain from track 24, sector 2",
+                                      "track 20, sector 5"])
+        self.assertEqual((it["SPRITES"]["load"], it["SPRITES"]["bytes"], it["SPRITES"]["place"]["key"]), ("$5000", 900, "$FF"))
+        self.assertEqual((it["START"]["load"], it["START"]["bytes"]), ("$C000", len(BOOT)))
+        self.assertNotIn("problem", it["SPRITES"])
+        plain, keyed = it["chain from track 21, sector 3"], it["chain from track 24, sector 2"]
+        self.assertEqual((plain["answer"], plain["at"], plain["matched"], plain["load"]), ("part", "$1000", len(ENGINE), "$1000"))
+        self.assertEqual((keyed["load"], keyed["bytes"], keyed["place"]["key"]), ("$6000", len(tune), "$FF"))
+        self.assertEqual(M.summary(str(self.g))["files"], 4)
+        run('answer', self.g, 'chain*', 'data', '--why', 'the fast loader reads it by its first sector')
+        before = (self.g / 'media.json').read_text()
+        run('scan', self.g, f'side1={self.d64}')
+        self.assertEqual((self.g / 'media.json').read_text(), before)
+
+    def test_noise_makes_no_chain(self):
+        rnd = random.Random(1384)
+        noise = [(t, s, bytes(rnd.choices(range(256), k=256))) for t in range(1, 36) if t != 18 for s in range(disk.SPT[t])]
+        filler = [(t, s, b"\x4b" + b"\x01" * 255) for t, s, _ in noise]
+        for stray in (noise, filler):
+            write_d64(self.d64, [], stray)
+            d = disk.Disk(str(self.d64))
+            self.assertEqual([c for c in d.chains(d.unowned()) if len(c[1]) > 2 or c[0]], [])
+
     def test_silver_needs_a_ledger(self):
         self.assertTrue(M.problems(str(self.g), self.game))
         self.assertEqual(M.problems(str(self.g), dict(self.game, tier="bronze")), [])
