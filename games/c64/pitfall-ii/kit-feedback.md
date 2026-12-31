@@ -28,6 +28,8 @@ time, operating system and tool versions.
 
 - **Which of the game's instructions the lockstep's sessions reach.** The lockstep runs the game's processor through `cpu.run` with maps of its own (a Proxy for `executed` with nest), so a test cannot pass an `executed` map to see which instructions its sessions reached; this run wrapped `CPU.prototype.run` to chain one (`games/c64/pitfall-ii/port/test/coverage.js`), and found eleven of Harry's states that 5,000 passes of random play never reached. An `executed` option on `Lockstep` would do it for every port. No other game folder could be named for it.
 
+- **A demonstration that runs the port finds what the lockstep cannot.** The lockstep said the port was right; the pages' sentences about it were still wrong in five places (`agent-history.md`, 31 December 2026), and each showed at once when a scene had to act the sentence out and a test had to hold it to a number. `games/c64/gauntlet` corrected two claims the same way. The guidance already asks for the test, so nothing was changed.
+
 ## Maintainer asks
 
 None.

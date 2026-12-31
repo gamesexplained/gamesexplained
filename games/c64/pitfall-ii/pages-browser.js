@@ -1,89 +1,138 @@
 'use strict';
-// Drives the seven Pitfall II pages in Chromium and checks what each widget shows.
+// Drives the pages beside Play in Chromium: every demonstration opens and moves, and the ones a reader
+// steers or sets do what the page says, wide and on a phone's screen with touch. The scenes run on the page's
+// own clock (pageClock), held from the start, so a slow machine sees the same frames.
 const assert = require('assert');
-const {start, watchErrors} = require('../../../kit/scripts/play_browser.js');
-
-const pixels = async (page, sel) => {
-  await page.locator(sel).scrollIntoViewIfNeeded(); await page.waitForTimeout(300);
-  return page.locator(sel).evaluate((cv) => Array.from(cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data));
-};
-const lit = (px) => { let n = 0; for (let i = 0; i < px.length; i += 4) if (px[i] + px[i + 1] + px[i + 2] > 120) n++; return n; };
-const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+const { start, pageClock, watchErrors } = require('../../../kit/scripts/play_browser.js');
 
 (async () => {
-  const {browser, base, stop} = await start(process.argv.slice(2));
+  const { browser, base, stop } = await start(process.argv.slice(2));
   try {
-    for (const width of [1100, 380]) {
-      const page = await browser.newPage({viewport: {width, height: 900}});
-      const errors = [];
-      watchErrors(page, base, errors);
-      const go = async (p) => { await page.goto(`${base}/c64/pitfall-ii/${p}`, {waitUntil: 'load'}); await page.waitForTimeout(1500); };
+    for (const phone of [false, true]) {
+      const context = await browser.newContext(phone ? { viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true } : { viewport: { width: 1100, height: 1000 } });
+      const at = phone ? ' on a phone' : '';
+      const until = async (clock, f, ms, what) => assert(await clock.until(f, ms), what + at);
+      const visit = async name => {
+        const page = await context.newPage(), clock = await pageClock(page), errors = watchErrors(page, base);
+        await page.goto(`${base}/c64/pitfall-ii/${name}.html`, { waitUntil: 'load' });
+        await clock.hold();
+        const hash = sel => page.locator(sel).evaluate(c => { const d = new Uint32Array(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.buffer); let h = 0; for (let i = 0; i < d.length; i++) h = Math.imul(h, 31) + d[i] | 0; return h; });
+        const moves = async (sel, what) => { await page.locator(sel).scrollIntoViewIfNeeded(); const seen = new Set(); await until(clock, async () => seen.add(await hash(sel)).size > 3, 9000, what + ' moves'); };
+        const scene = async name => {
+          const el = page.locator(`[data-scene="${name}"]`);
+          await el.scrollIntoViewIfNeeded();
+          await until(clock, async () => { await page.waitForTimeout(20); return await el.getAttribute('data-ready') !== null; }, 60000, name + ' opens');
+          await el.locator('canvas').scrollIntoViewIfNeeded();
+          return { el, said: () => el.locator('.pv-say').innerText(), press: t => el.getByRole('button', { name: t, exact: true }).click(), st: f => page.evaluate(([s, src]) => (0, eval)('(' + src + ')')(PFScenes[s].view.st), [name, f.toString()]) };
+        };
+        const done = async () => {
+          const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+          assert(wide <= 0, name + ' is wider than the screen by ' + wide + at);
+          assert.deepStrictEqual(errors, [], name + at);
+          await page.close();
+        };
+        return { page, clock, scene, moves, hash, done };
+      };
+      // a tap or a click at a part of a picture
+      const tap = async (page, sel, fx, fy) => { const l = page.locator(sel); await l.scrollIntoViewIfNeeded(); const b = await l.boundingBox(); await l.click({ position: { x: b.width * fx, y: b.height * fy } }); };
 
-      // Overview: the three sections and the screenshots
-      await go('index.html');
-      for (const id of ['game', 'claims', 'people', 'reception']) assert(await page.locator('#' + id).count(), 'the Overview has #' + id);
-      assert(await page.locator('#game img').first().evaluate((im) => im.complete && im.naturalWidth > 0), 'the screenshots load');
-
-      await go('how-it-works.html');
-      // the rebuilt frame, and its band lines
-      const fr = await pixels(page, '#pf-frame');
-      assert(lit(fr) > 20000, 'the frame drew');
-      await page.locator('#pf-frame-bar button', {hasText: 'Show where'}).click();
-      assert(!same(await pixels(page, '#pf-frame'), fr), 'the band lines show on the frame');
-      // the band picker: Quickclaw in column 0 of map row 1, the surface in row 0
-      assert.match(await page.locator('#pf-band-info').textContent(), /^Template 10\. .*Quickclaw here\./);
-      const b1 = await pixels(page, '#pf-band');
-      assert(lit(b1) > 2000, 'the band drew');
-      await page.locator('#pf-row').selectOption('3');
-      assert.match(await page.locator('#pf-band-info').textContent(), /a checkpoint cross/, 'map row 0, column 0 holds the starting cross');
-      assert(!same(await pixels(page, '#pf-band'), b1), 'another band draws another picture');
-      // Harry's states: picking state 18 shows the balloon's text
-      await page.locator('#pf-states tr', {hasText: 'riding a balloon, facing right'}).click();
-      assert.match(await page.locator('#pf-state-info').textContent(), /^State 18: Rises every frame/);
-      assert(lit(await pixels(page, '#pf-harry')) > 100, 'Harry is drawn');
-      // the score: a click hits Harry there; after 128 still frames he floats back, 7 points a frame
-      await page.locator('#pf-float').scrollIntoViewIfNeeded();
-      await page.locator('#pf-float').click({position: {x: 40, y: 40}}); await page.waitForTimeout(200);
-      assert.match(await page.locator('#pf-cost').textContent(), /^Hit: still and flashing/);
-      await page.waitForFunction(() => /^Back at the cross/.test(document.getElementById('pf-cost').textContent), null, {timeout: 20000});
-      const back = (await page.locator('#pf-cost').textContent()).match(/after (\d+) frames .*: ([\d,]+) points lost\. Score ([\d,]+)\./);
-      assert(back && 7 * +back[1] === +back[2].replace(/,/g, '') && 4000 - 7 * +back[1] === +back[3].replace(/,/g, ''), 'the float costs 7 points a frame');
-      assert(lit(await pixels(page, '#pf-float')) > 1000, 'the screen is drawn');
-      // Sound: tune 1 sets a voice going
-      await go('sound.html');
-      await page.locator('#pf-sid button', {hasText: 'Tune 1: the tune that repeats'}).click();
-      await page.waitForTimeout(900);
-      assert.match(await page.locator('#pf-sid').innerText(), /Frequency\s*\$(?!0000)[0-9A-F]{4}/, 'a voice plays a note');
-
-      await page.locator('#pf-sfx button', {hasText: 'Sound 1: a jump'}).click();
-      await page.waitForTimeout(300);
-      assert.match(await page.locator('#pf-sfx').innerText(), /Frequency\s*\$(?!0000)[0-9A-F]{4}/, 'the jump sounds');
-
-      // Controls: the joystick and key tables
-      await go('controls.html');
-      assert.match(await page.locator('#joystick').innerText(), /port 1/);
-      assert.match(await page.locator('#keys').innerText(), /RUN\/STOP/);
-
-      // Map: the whole cavern
-      await go('levels.html');
-      const map = await pixels(page, '#pf-map');
-      assert(lit(map) > 50000, 'the map drew');
-      await page.locator('#pf-grid').check();
-      assert(!same(await pixels(page, '#pf-map'), map), 'the grid shows');
-      assert.match(await page.locator('#pf-count').innerText(), /gold bar\s+28/);
-
-      // Graphics: the shapes
-      await go('graphics.html');
-      assert(lit(await pixels(page, '#pf-sheet')) > 5000, 'the shapes drew');
-      assert(lit(await pixels(page, '#pf-chars')) > 5000, 'the characters drew');
-
-      // Discoveries: the four unused templates
-      await go('discoveries.html');
-      assert(lit(await pixels(page, '#pf-cut')) > 3000, 'the unused templates drew');
-
-      assert.deepStrictEqual(errors, [], 'no errors on the pages');
-      await page.close();
+      { // the Overview
+        const { page, done } = await visit('index');
+        for (const id of ['game', 'claims', 'people', 'reception']) assert(await page.locator('#' + id).count(), 'the Overview has #' + id);
+        await done();
+      }
+      { // How it works
+        const { page, clock, scene, moves, done } = await visit('how-it-works');
+        const h = await scene('home');
+        await until(clock, async () => (await h.said()).startsWith('Back at the cross after 241 frames: 1,687'), 12000, 'the trip shown first ends as counted');
+        await tap(page, '#pf-homemap', 0.09, 0.28);
+        assert.deepStrictEqual(await h.st(st => [st.harry().col, st.harry().state]), [0, 24], 'a click on the map hits Harry there' + at);
+        await tap(page, '#pf-homemap', (320 * 7 + 84) / 2560, (48 * 7 + 28) / 1536);
+        assert.deepStrictEqual(await h.st(st => [st.M[0x4F], st.M[0x1B] - 3]), [7, 4], 'a click on a cross makes it the last one touched' + at);
+        const s = await scene('states');
+        await page.locator('.pf-state').nth(18).click();
+        await s.el.locator('canvas').scrollIntoViewIfNeeded();
+        await until(clock, async () => (await s.said()).startsWith('18, riding a balloon'), 2000, 'a state picked is shown');
+        const c = await scene('creatures');
+        await c.press('Frog');
+        assert.match(await c.said(), /^Leaps over the ladder/);
+        for (const n of ['shaft', 'jump', 'scroll']) { await scene(n); await moves(`[data-scene="${n}"] canvas`, n); }
+        const j = await scene('jump'), right = j.el.locator('.pv-pad button').nth(1), x = await j.st(st => st.harry().x);
+        await right.scrollIntoViewIfNeeded();
+        { const b = await right.boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); }
+        await until(clock, () => j.st(st => st.harry().x).then(n => n > x + 20), 3000, 'the reader walks him right');
+        await page.mouse.up();
+        assert.strictEqual(await page.evaluate(() => PFScenes.jump.view.held), 0, 'and lets go' + at);
+        await page.locator('#pf-bandmap').scrollIntoViewIfNeeded();
+        await until(clock, async () => { await page.waitForTimeout(20); return (await page.locator('#pf-band-info').innerText()).includes('Holds Rhonda'); }, 20000, 'the band shown first is Rhonda\'s');
+        await page.getByRole('button', { name: 'Band below' }).click();
+        assert.match(await page.locator('#pf-band-info').innerText(), /^Screen 4, band 6\..*a scorpion/);
+        await scene('beam');
+        await page.locator('#pf-line').fill('70');
+        await clock.run(200);
+        assert.strictEqual(await page.evaluate(() => PFScenes.beam.line), 70, 'the slider holds the beam' + at);
+        await done();
+      }
+      { // Discoveries
+        const { page, clock, scene, done } = await visit('discoveries');
+        const r = await scene('thrown');
+        await until(clock, async () => (await r.said()).startsWith('He never moved'), 9000, 'the rat throws him');
+        const c = await scene('caught');
+        await until(clock, async () => (await c.said()).includes('%00000010'), 20000, 'the rat is caught');
+        const i = await scene('idle');
+        await i.press('Forward to 87:00');
+        await until(clock, async () => (await i.said()).includes('dark'), 20000, 'the screen goes dark');
+        const d = await scene('restore');
+        await d.press('RESTORE');
+        await until(clock, async () => (await d.said()).includes('from its first instruction'), 4000, 'RESTORE starts the program');
+        const t = await scene('tall');
+        await until(clock, async () => (await t.said()).includes('33'), 6000, 'the tall jump');
+        await t.press('One screen to the left');
+        await until(clock, async () => (await t.said()).includes('11'), 6000, 'and the ordinary one');
+        for (const n of ['won', 'broke', 'fall', 'waterfall']) await scene(n);
+        assert.strictEqual(await page.locator('#pf-cuts canvas').count(), 4, 'the four unused pictures' + at);
+        await done();
+      }
+      { // Controls
+        const { page, clock, scene, done } = await visit('controls');
+        const c = await scene('controls');
+        await c.press('In the river');
+        await until(clock, async () => (await page.locator('#pf-does').innerText()).includes('swim left'), 3000, 'the table is the river\'s');
+        const k = await scene('keys');
+        await k.press('RUN/STOP');
+        await until(clock, async () => (await k.said()).startsWith('Paused'), 3000, 'RUN/STOP pauses');
+        await done();
+      }
+      { // Map
+        const { page, clock, scene, moves, done } = await visit('levels');
+        const v = await scene('visit');
+        await page.locator('#pf-map').scrollIntoViewIfNeeded();
+        await until(clock, async () => { await page.waitForTimeout(20); return await page.locator('#pf-map').getAttribute('data-ready') !== null; }, 30000, 'the map draws');
+        await moves('#pf-map', 'the cavern');
+        await tap(page, '#pf-map', (320 * 5 + 200) / 2560, (48 * 9 - 12) / 1536);
+        assert.deepStrictEqual(await v.st(st => [st.harry().col, st.harry().row]), [5, 6], 'a click puts Harry on the floor below it' + at);
+        assert.strictEqual(await page.locator('#pf-sum').innerText(), '195,000');
+        await done();
+      }
+      { // Graphics
+        const { page, clock, scene, moves, done } = await visit('graphics');
+        await until(clock, async () => { await page.waitForTimeout(20); return await page.locator('#pf-unused canvas').count() === 27; }, 30000, 'the 27 unseen shapes');
+        assert.strictEqual(await page.locator('#pf-homes canvas').count(), 6);
+        await moves('#pf-homes figure:first-child canvas', 'the bat'); await moves('#pf-river', 'the river');
+        await scene('credits'); await moves('[data-scene="credits"] canvas', 'the credits');
+        await done();
+      }
+      { // Sound: a button plays its tune or effect, and the picture follows
+        const { page, clock, scene, done } = await visit('sound');
+        for (const [box, button, name, said] of [['#pf-sid', 'Harry floating home', 'moment', 'Harry floating home.'], ['#pf-sfx', 'A balloon bursts', 'event', 'The balloon reaches the top']]) {
+          const s = await scene(name);
+          await page.locator(box + ' button', { hasText: button }).click();
+          await until(clock, async () => { await page.waitForTimeout(20); return (await s.said()).startsWith(said); }, 15000, button + ' shows its moment');
+        }
+        await done();
+      }
+      await context.close();
     }
-    console.log('pitfall-ii pages: every widget drew and answered');
+    console.log('pitfall-ii pages: every demonstration opened, moved and answered, wide and on a phone');
   } finally { await stop(); }
-})().catch((e) => { console.log('FAIL:', e.message); process.exit(1); });
+})().catch(e => { console.error('FAIL:', e); process.exit(1); });
