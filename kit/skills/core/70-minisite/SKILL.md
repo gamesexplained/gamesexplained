@@ -567,10 +567,7 @@ tab: a shooter's stages, a platformer's rooms, an adventure's map, a
 puzzle game's boards, the bonus stages between levels. Draw every one
 of them as a picture from the extracted bytes, with the per-level
 parameter tables beside them, and reuse the How it works page's
-renderers. When the game's rooms or screens form a connected world map,
-render the overview map from the rooms' actual pixels rather than
-abstract coloured rectangles, keeping flags, items, or routes as
-toggleable overlays. A scrolling level is drawn whole, or scrolled at the game's
+renderers. A scrolling level is drawn whole, or scrolled at the game's
 speed. A level drawn whole sits in a box that scrolls (`overflow: auto`,
 with a `max-height` for a tall one), and `site/lib/site.js` puts an arrow
 at each edge of it with more to see, because phones and Macs hide the
@@ -644,11 +641,9 @@ already has a tab of its own under another name, such as `music.html`,
 keeps it, because links to it are passed around. Leave the tab out only
 when the game is silent, and say so in `agent-history.md`.
 
-- **Give every tune, sound effect, and digitized speech or voice sample
-  the game stores a button**, unused ones too — never stop at one
-  representative sample when the game's tables hold more. A run that
-  names a music, SFX, or speech driver and leaves the player or
-  remaining samples to `TODO.md` has not built the page.
+- **Give every tune the game stores a button**, unused ones too, and
+  every sound effect and speech sample. A run that names the music driver and leaves the player to `TODO.md` has not
+  built the page.
 - **A tune the loader plays** while the game loads gets its button here
   too, played from the bytes `media.json` found on the tape or disk
   (`12-media`), with its driver and data embedded in the page, since no
