@@ -38,7 +38,7 @@ Sources:
 | Joystick port 2 drives the white spy, port 1 the black (the options screen's own text) | confirmed | `read_controls` `$94A1` |
 | Simulvision: split screen, white spy above, black below (manual) | confirmed | two raster interrupts, `irq_handler` `$8FA6`; `reference/play.png` |
 | Simulplay: both spies move at once; in one-player games the computer plays black (manual) | confirmed | `next_spy` `$674E` alternates the spies; `computer_player` `$9A67` |
-| Embassy: a maze of rooms, "selectable, yet randomly generated" (manual) | differs | each level's room layout is fixed (`$29BC`-`$2DAB`, `$BCE1`-`$BEC3`); the exit room (one of four), colours, door places, furniture and item places are random (`build_embassy` `$7EF8`) |
+| Embassy: a maze of rooms, "selectable, yet randomly generated" (manual) | differs | each level's room layout is fixed (`$29BC`-`$2DAB`, `$BCE1`-`$BEC3`); the exit room (one of four), colours, door places, furniture and item places are random (`build_embassy` `$7EF8`), but the items always lie in the order of the rooms, the briefcase first (`facts.md`) |
 | Rooms in 3D; up moves to the back, down to the front (manual) | live | `spy_move` `$6BEA`; depth `$57` grew to 21 holding down (`t2b.py`) |
 | Doors on four walls; fire opens a closed door (manual) | confirmed | `search_door` `$725A`, `toggle_door` `$72BE`; doors start closed (`build_embassy`) |
 | A room is drawn as a dashed outline first, then filled in | live | `monitor_off` `$7D6A` wipes the monitor in steps; `work/shots/menu1.png` |
@@ -58,7 +58,7 @@ Sources:
 | Hand-to-hand combat in a shared room: one monitor goes blank (manual) | live | `enter_shared_room` `$75C5`, `monitor_off` `$7D6A`; `reference/combat.png` |
 | In combat: no searching, no trapulator; doors work (manual) | confirmed | `spy_walk` `$6B3D` sends fire to a swing when `$F8` is set |
 | Club: up-down hits the head, left-right jabs; about 7 blows kill (manual) | differs | `spy_move` `$6BEA`: a hit is counted in `$020E`, and ten knock a spy out (`spy_walk` `$6B66`) |
-| Items carried into a shared room are dropped (manual) | traced | `drop_object` `$99C0` is called on entering; items hidden in the room, traps and remedies lost |
+| Items carried into a shared room are dropped (manual) | confirmed | `drop_object` `$99C0` is called on entering; items hidden in the room, traps and remedies lost |
 | Both spies start in the same room (manual) | live | room 0 (`place_spies` `$9705`); `reference/combat.png` |
 | Exit: one marked door; the airport guard stops a spy without all four items (manual) | confirmed | `door_or_ladder` `$6F40`, guard cause 4 |
 | Airport: the spy who leaves with everything reaches the plane; a ranking is shown | live | `escape_to_airport` `$86BB`, `airport_scene` `$8722`; `reference/airport-ranking.png` |
@@ -72,7 +72,7 @@ Sources:
 | S turns the music off and on (manual) | live | `read_controls`, `music_off` `$0263` (`t1.py`) |
 | Music by Nick Scarim (wiki) | confirmed | two-voice driver `play_music` `$954E`, tunes `$245A`, `$24D2`; the name is not in the image |
 | Spy sounds and the laugh when a trap goes off (manual) | traced | 19 one-note effects at `$2127`, every one's trigger traced (`music.html`); no effect is more than one note, and the only run is effect 11, three times in the water bucket's ending. The laugh is drawn: `flinch_frame`, on the spy the trap did not catch |
-| Computer IQ levels (manual) | confirmed | `cpu_check_route` `$9D01`, `cpu_flee` `$A30F`, `iq_swing_rate` `$1B1E` |
+| Computer IQ levels (manual) | confirmed | `cpu_check_route` `$9D01`, `cpu_flee` `$A30F`, `iq_swing_rate` `$1B1E`; it sets traps from IQ 3 up only (`cpu_maybe_trap`, 1,200 games on the port, `facts.md`) |
 | Difficulty levels change rooms, traps and minutes | confirmed | `level_rooms` `$BC91`, `level_minutes` `$1B0E` |
 | Copy protection: read errors 21 and 23 expected, the disk formatted on failure | traced | `S0` at `$6114` (`orientation.md`); not annotated, by policy |
 
@@ -84,7 +84,8 @@ Found in the code, not in the manual.
 - An attract demo plays recorded moves at level 5 when the options screen
   is left alone (`options_loop` `$A00B`, `$C000`-`$CFF4`, *live*).
 - A build switch at `$6603` would turn on a recording mode that writes both
-  joysticks into the demo tables (`$67B0`).
+  joysticks into the demo tables (`$67B0`). It works: moves recorded with it
+  on play back turn for turn (`test_stage.js`).
 - The computer player knows where every item and trap is, and plans routes
   with a breadth-first search over the rooms (`facts.md`).
 - Leftovers of the original assembler's symbol table name the computer's
@@ -92,6 +93,12 @@ Found in the code, not in the manual.
 - A spy whose clock runs out sees OUT OF TIME..ITS ALL OVER (`spy_falling`).
 - Ten ranks, from A KNEE HIGH SPY to GRAND MASTER SPY, by the thousands
   digit of the score.
+
+- The computer walks into a trap on purpose when the way round is as short as
+  the way through (`$9DDE`, an unsigned subtraction, `facts.md`), and hides the
+  briefcase before it hunts for the last item.
+- The end of the bass line is on the disk again in an older, four-byte note
+  format (`$24B6`).
 
 ## Open questions
 

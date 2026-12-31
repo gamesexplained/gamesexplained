@@ -284,3 +284,57 @@ round, where play had turned ten (`facts.md`, "The start"). Both sides of the
 lockstep shared it, so no comparison showed it. The start is now held to the
 checksums of the disk's files. The Graphics tab had taken the same ten shapes
 as unturned, and drew the black spy's side views backwards; that is fixed too.
+
+## 31 December 2026: the tabs rebuilt round the port
+
+The contributor asked for every tab but the Overview and Play to be brought up
+to the kit's guidance of the day (kit 0.0.426), animations above all. The Play
+tab's port made it possible to show the game itself: `port/page/stage.js`
+starts the port in a scene of the page's own, `scenes.js` lays the scenes out in
+the game's records and moves the sticks, and `show.js` draws a crop of the
+screen with the page's marks over it. The six pages carry the port through
+`port_pages.py`.
+
+What the scenes found that reading had not:
+
+- **A page was wrong.** Levels said the computer, with three items packed and the
+  white spy holding the fourth, goes to the middle of its room for ever. Staged,
+  it put the briefcase in a television and came for the white spy. The table's
+  entry had been read as a place to go, and its flag, which makes it press fire
+  until its hands are empty, had been passed over. The "stalemate" asked for as
+  a Discoveries section in the review of 23 December does not exist.
+- **A detour that costs nothing.** A scene built to show the computer going round
+  a trap showed it walking in. The way round was as short as the way through,
+  which the unsigned subtraction at `$9DDE` makes 254. With one two rooms longer
+  it goes round.
+- **Traps it set itself.** Played 1,200 times against a white spy who stands
+  still, the computer at IQ 1 and 2 set no traps at all, and on level 8 at IQ 3
+  and up was caught by eight of its own a game.
+- **The recorder works.** Moves recorded with `record_switch` on play back turn
+  for turn.
+- **The 33 bytes between the tunes** were no tune. The pitches `37 40 19 29 34 39`
+  stood four bytes apart, and the bass ends on them, three bytes apart.
+
+Wrong turns: three of the Controls lessons did nothing at first, because the
+rooms were laid out after the spies had been put in them and the map of what
+stands where was the old one; only the test of what each lesson leaves behind
+showed it. The rooms on a plan were first drawn by the scene's own port, whose
+clock ran on as they were drawn; a port of its own on a copy of the memory draws
+them now. A first line on the clock page, that the clock stands still while a
+penalty is paid, was wrong and never published (`tick_clock` counts on between
+the seconds it takes).
+
+No emulator ran. `test_stage.js` holds every scene to what its page says, and
+`pages-browser.js` drives the pages, wide and on a phone.
+
+A reader that wrote none of the pages (claude-opus-5-6) then read the six tabs.
+Its best find was one the notes had missed: the items are dealt out room by room,
+so the briefcase is always in the lowest-numbered room of the five, and on level 1
+usually in the room the spies start in. It is the first section of Discoveries
+now. It also found, each checked against the port and fixed: the stun is seven
+seconds, not eight; the penalty is paid before it, not during it; a remedy is
+fetched from up to three doors away, not two rooms; a way round one door longer
+fails as the equal one does; the order the computer fetches in is shuffled more
+than once a game; and when the computer breaks off a fight. Its other findings,
+on wording, tables on a phone and what packing means, were fixed too.
+

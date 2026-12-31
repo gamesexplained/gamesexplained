@@ -65,6 +65,22 @@ Linux 6.18 x86_64 in a cloud container without a display (Ubuntu 24.04 base); VI
 - `kit/c64/c64run.js` and `site/lib/collide.js` still know the PAL frame only, so an NTSC game that loads as it plays, or that reads the sprite collisions, has no machine.
 - A `Machine` made from a listing starts with the video chip's registers at 0. The KERNAL's text screen (`$D011` = `$1B`, `$D016` = `$C8`) is what a loader leaves, and a game that sets bits in them, as this one does, shows nothing and runs fast. A default of those values, or a warning when the display never comes on with `dma`, would have saved an hour.
 
+## The other tabs (31 December 2026)
+
+### Skill text that changed what I did
+
+- `70-minisite`, "Show the thing the widget is about" and `75-review/reader.md`'s table of weak treatments: every widget here had been a table or a line drawing, and each became the game playing.
+- `kit/lessons/2026-12-26-gauntlet-pages.md`, "Run a finished port on a level of the page's own", and `2026-12-26-way-of-the-exploding-fist-pages.md`, "play it by the thousand": the two together found the best things on Discoveries.
+- `kit/scripts/port_pages.py`: six pages with one copy of the port each and nothing kept in step by hand.
+
+### What was changed in the kit
+
+- `kit/lessons/2026-12-31-spy-vs-spy-pages.md`.
+
+### Candidates
+
+- A browser check that presses a button which scrolls the page smoothly to a scene can fail once in many runs, with the scene standing still. CI's ten slowed runs failed once this way, at "RUN/STOP pauses". More than 400 slowed passes of that step at desktop width here did not repeat it, so the cause is inferred: stopping the scroll by hand gives the same failure, because a scene off the screen does not run. `page.emulateMedia({ reducedMotion: 'reduce' })` makes the page jump, and the step then passes even with that interruption. A line about it in `kit/scripts/play_browser.js`'s notes would save the next game the search.
+
 ### Operating system and tools
 
 Ubuntu 24.04 in a cloud container, x86_64, two cores, node 22.24.0, Python 3.13.18 and the container's Chromium through Playwright. No emulator.
