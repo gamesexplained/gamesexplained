@@ -54,6 +54,16 @@ const text = (page, sel) => page.locator(sel).innerText();
       assert.match(period, /^Period 2: lesson/);
       assert.doesNotMatch(period, /column \$|signal \$/, 'columns and signals are in decimal');
       await fits('how-it-works.html');
+      if (width < 760) {   // on a phone the Contents button is off the text while the reader scrolls down (#1393)
+        const shown = async (by, want) => {
+          await page.evaluate(n => scrollBy({ top: n, behavior: 'instant' }), by);
+          await page.waitForFunction(v => getComputedStyle(document.querySelector('.pagenav-btn')).visibility === v, want, { timeout: 5000 });
+        };
+        await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+        await shown(0, 'visible');
+        await shown(1200, 'hidden');
+        await shown(-200, 'visible');
+      }
 
       // Sound
       await go('sound.html', () => document.querySelectorAll('#sd-fx button').length >= 8);
