@@ -180,11 +180,11 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="owed">
-  <p class="fig">02 · Points owed</p>
-  <h2 class="t">Bug: take a flag right after a gate and the gate stops paying</h2>
-  <div class="plate"><div data-scene="owed"></div><p class="cap">A 500 gate with a flag behind it. Move the flag back until the gate has time to pay in full.</p></div>
-  <p>A gate does not add its points at once. It puts 50 tens in a counter, <code>score_tens_to_add</code>, and the score takes one a frame. A flag should add its 3 tens to what is still there. It writes 3 over it (<code>update_flag</code>), and whatever the gate still owed is gone. A second gate does the same (<code>update_gate</code>).</p>
-  <p>Every course has flags a few steps behind its big gates, so it is easy to meet. Straight down the middle of Offroad's third leg at 200 km/h, a 500 gate pays 340. On East's second leg a 250 gate pays 130.</p>
+  <p class="fig">02 · Points lost</p>
+  <h2 class="t">Bug: take a flag right after a gate and you lose some of the gate's points</h2>
+  <div class="plate"><div data-scene="owed"></div><p class="cap">A 500 gate with a flag behind it. Move the flag back until the gate has time to add all 500.</p></div>
+  <p>A gate does not add its points at once. It puts 50 tens in a counter, <code>score_tens_to_add</code>, and the score takes one a frame. A flag should add its 3 tens to what is still there. It writes 3 over it (<code>update_flag</code>), and whatever the gate had still to add is gone. A second gate does the same (<code>update_gate</code>).</p>
+  <p>Every course has flags a few steps behind its big gates, so it is easy to meet. Straight down the middle of Offroad's third leg at 200 km/h, a 500 gate scores only 340. On East's second leg a 250 gate scores 130.</p>
 </section>
 
 <section id="coast">
@@ -212,9 +212,9 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 
 <section id="bonus">
   <p class="fig">06 · The bonus screen</p>
-  <h2 class="t">Secret: the bonus screen pays 510 for every 500 it counts off, and 260 for every unit of time</h2>
+  <h2 class="t">Secret: the bonus screen adds 510 to the score for every 500 it counts off, and 260 for every 250</h2>
   <div class="plate"><div data-scene="bonus"></div></div>
-  <p>The screen pays in tens, and <code>add_bonus_hundreds</code> adds one more ten than it is asked for: 51 for a step of 500 and 26 for the 250 of a unit of time. A course finished with 10 units left and three TIME gates on its last leg earns 30,650 where the screen adds up to 30,000. Offroad shows smaller bonuses, 2,000 for each leg and 5,000 for the finish, and overpays them in the same way.</p>
+  <p>The screen adds points in tens, and <code>add_bonus_hundreds</code> adds one more ten than it is asked for: 51 for a step of 500 and 26 for the 250 of a unit of time. A course finished with 10 units left and three TIME gates on its last leg earns 30,650 where the screen adds up to 30,000. Offroad shows smaller bonuses, 2,000 for each leg and 5,000 for the finish, and adds the same extra points to them.</p>
 </section>
 
 <section id="pause">
@@ -234,9 +234,9 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 
 <section id="flags">
   <p class="fig">09 · The flags</p>
-  <h2 class="t">A flag out of turn still pays its 30 points, and after a full set any flag counts for three seconds</h2>
+  <h2 class="t">A flag out of turn still scores its 30 points, and after a full set any flag counts for three seconds</h2>
   <div class="plate"><div data-scene="flags"></div><p class="cap">Put a flag in front of the buggy and watch the boxes at the top right.</p></div>
-  <p>The panel shows the order (<code>flag_order</code>). A flag that is next fills a box, and the fifth pays 2,000 and starts <code>rotate_flag_order</code>, which turns the order round one place every six frames for 160 frames. While it turns, the order is not checked. The same holds for five seconds after a point that makes the flags on the road change colour (<code>start_flag_change</code>). There is one on the third leg of every course but South, and on Offroad's second.</p>
+  <p>The panel shows the order (<code>flag_order</code>). A flag that is next fills a box, and the fifth scores 2,000 and starts <code>rotate_flag_order</code>, which turns the order round one place every six frames for 160 frames. While it turns, the order is not checked. The same holds for five seconds after a point that makes the flags on the road change colour (<code>start_flag_change</code>). There is one on the third leg of every course but South, and on Offroad's second.</p>
 </section>
 
 <section id="unused">
@@ -5246,8 +5246,8 @@ S.owed = {
   after(st, v) {
     const { M } = st;
     if (M[N.score_tens_to_add] > 3 && !this.gate) { this.gate = st.frames; this.first = st.score - 500 + 10 * M[N.score_tens_to_add]; }
-    v.say(this.lost !== null ? 'The flag came with <b>' + this.lost + '</b> points still to pay. ' + (this.lost ? 'They are gone: gate and flag together paid <b>' + (530 - this.lost) + '</b> and not 530.' : 'The gate had paid in full: <b>530</b> with the flag.')
-      : this.gate ? 'The gate owes <b>' + 10 * M[N.score_tens_to_add] + '</b>, and pays ten a frame.' : 'A gate worth 500, and a flag worth 30.');
+    v.say(this.lost !== null ? 'The flag came with <b>' + this.lost + '</b> of the 500 still to add. ' + (this.lost ? 'They are gone: gate and flag together scored <b>' + (530 - this.lost) + '</b> and not 530.' : 'The gate had added all 500: <b>530</b> with the flag.')
+      : this.gate ? 'The gate has <b>' + 10 * M[N.score_tens_to_add] + '</b> points still to add, ten a frame.' : 'A gate worth 500, and a flag worth 30.');
   },
   over(st) { return this.lost !== null && !st.M[N.score_tens_to_add]; }, wait: 130,
 };

@@ -40,7 +40,7 @@ No scan of the Commodore 64 manual was found.
 | 10 points an obstacle, 15 a rolling or falling stone (C64-Wiki) | confirmed | `score_obstacle`; in the valley everything is worth 15 |
 | Times 2, 3 and 4 at speeds 30, 50 and 70 (C64-Wiki) | confirmed | `score_obstacle` |
 | 200 points for a river or the lava (C64-Wiki) | live | `hop_turtle`, `check_lava` |
-| 100 points for the cliff jump (C64-Wiki) | differs | `leap_gorge` pays 25 on each of 8 passes, 200 in all; seen in play |
+| 100 points for the cliff jump (C64-Wiki) | differs | `leap_gorge` scores 25 on each of 8 passes, 200 in all; seen in play |
 | Four attempts (ZZAP!64) | differs | `begin_game` gives five wheels and `switch_player` takes the first at once: the panel says 04 with one in use, so there are five tries |
 | Later rounds change only the speed (Antic, ZZAP!64, Electronic Fun) | differs | speed, turtles, obstacle rate and the bird's range all go by level |
 | Two players in turn | confirmed | `switch_player`, `save_game`, `load_game` |
