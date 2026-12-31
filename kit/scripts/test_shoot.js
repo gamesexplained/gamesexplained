@@ -25,9 +25,10 @@ function fakePage({ sections, buttons = [], selects = [], report = null, shown =
     url: () => url,
     async goto(u) { calls.push(['goto', u]); url = u; onLoad(page); return status === null ? null : { status: () => status }; },
     async waitForTimeout(ms) { calls.push(['wait', ms]); },
-    async evaluate(fn) {
+    async evaluate(fn, arg) {
       const src = String(fn);
       if (src.includes('main > section')) return sections;
+      if (src.includes('kit-uncovered')) { calls.push([arg[0] ? 'hide' : 'show']); return undefined; }
       if (src.includes('[hidden]')) return shown;
       if (src.includes('requestAnimationFrame')) { calls.push(['frames']); return undefined; }
       if (src.includes('ListingReads')) { calls.push(['report']); return report; }
@@ -87,8 +88,8 @@ const quiet = lines => s => lines.push(s);
       } });
     const r = await shoot(page, { url: 'http://x/c64/g/index.html', prefix: path.join(dir, 'g'), wait: 300 }, quiet(lines));
     const seq = page.calls.filter(c => c[0] !== 'goto').map(c => c.join(' '));
-    check('each section is scrolled to, given two frames and the wait, then taken',
-      seq.join(', ') === 'scroll 0, frames, wait 300, shot 0 g-01-frame.png, scroll 1, frames, wait 300, shot 1 g-02-the-map.png', seq.join(', '));
+    check('each section is scrolled to, given two frames and the wait, then taken with the floating controls hidden',
+      seq.join(', ') === 'scroll 0, frames, wait 300, hide, shot 0 g-01-frame.png, show, scroll 1, frames, wait 300, hide, shot 1 g-02-the-map.png, show', seq.join(', '));
     check('three errors are counted: the console\'s two from the site and the page\'s', r.errors === 3 && r.files.length === 2, JSON.stringify(r));
     check('an error about another site\'s file is printed and not counted (#1021)',
       lines.some(l => l.includes('fonts.googleapis.com') && l.endsWith('(another site\'s file: not counted)')), lines.join('\n'));
