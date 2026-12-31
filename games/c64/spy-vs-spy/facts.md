@@ -191,6 +191,16 @@ record was cleared.
 
 ## Mechanics
 
+- **The five items are dealt in order.** `build_embassy` goes through the rooms
+  from 0 up and gives each empty piece of furniture the next item, by the
+  level's chance, one to a room, and starts again when it runs out of rooms. So
+  the briefcase is always in the lowest-numbered of the five rooms, then
+  passport, money, key and plans. In 1,000 embassies a level built by the port,
+  that held in all, and the briefcase was in room 0, where both spies start,
+  in 83 % on level 1, 48 % on level 2, 28 % on level 3 and 15 to 18 % on the rest.
+- Every door of level 8 (35) is the only way between its two rooms' sides, as are
+  30 of level 7's 34; on level 4, 2 of 34.
+
 ### The embassy
 
 - Eight levels (`option_max` `$16FF`), each a fixed layout of rooms with
@@ -332,6 +342,43 @@ seconds, and nothing reads the map. *Live*, on the kit's NTSC model: 18 of
 map. The attract demo does not use the computer player: both
 demo spies replay recorded moves (`$C000`-`$CFF4`).
 
+- **Hiding the briefcase.** Goal 3 of the table is a trip to the middle of
+  its own room with the task's flag set (`cpu_goal_here` `$A90A`), and a
+  task of that kind presses fire until its hands are empty, which puts an
+  item into a piece of the room's furniture (`drop_object`). So with three
+  items packed and the white spy holding the fourth, it hides the briefcase,
+  and the next choice, with empty hands, is to chase. *Live* on the port, at
+  every IQ, three seeds each: it hides the briefcase, beats a white spy who
+  stands still, fetches it and escapes.
+- **A trap in its way.** `cpu_check_route` gives three weights, added into
+  `cpu_trap_choice`. The items' weight (0 or 9) changes nothing, because the
+  table's two halves are the same. The way round: 0 when there is none, 3
+  when `$02A1` less the waypoints left is under 8, else 6. The remedy: 0
+  none, 1 when the search for it took fewer than 3 rounds, 2 further. Any
+  short way round is taken (1); otherwise a near remedy is fetched (3), and
+  otherwise it walks into the trap (2).
+- **The subtraction** (`$9DDA`-`$9DE5`) is unsigned. `$02A1` is the detour's
+  doors less one and the waypoints are the route's doors plus one, so a
+  detour D doors long against a route of d gives D - d - 2: 0 for one two
+  doors longer, which counts as short, and 254 or 255 for one just as long or
+  one door longer, which count as the longest. Such a trap is then walked into when the remedy is
+  far off. *Live*: staged on the port both ways (`test_stage.js`), and met
+  twice in six games on level 4 at IQ 5.
+- **Its own traps.** `cpu_maybe_trap` sets none below IQ 3: the look ahead
+  for traps, skipped three times in four, leaves `$029B` set, which
+  `cpu_maybe_trap` takes for a reason not to. In 1,200 one-player games on
+  the port, 30 at each level and IQ with the white spy left standing (seeds
+  1 to 30), it set none in the 480 at IQ 1 and 2. On level 8 at IQ 3 to 5 it
+  set 16.3 a game and was caught by 8.0, and its clock ran out in 14 of the
+  90. In twelve games looked at trap by trap it was caught 45 times, each by
+  a door's trap it had seen and chosen to walk into. The middle times, in
+  seconds, IQ 1 to 5: level 1 75, 66, 68, 63, 62; 2 90, 83, 89, 84, 82; 3
+  92, 91, 103, 98, 96; 4 137, 134, 265, 271, 262; 5 183, 164, 210, 213,
+  202; 6 97, 91, 122, 119, 118; 7 170, 160, 192, 222, 216; 8 243, 232, 712,
+  738, 684. In lockstep with the game's own code for 25,000 frames of level
+  8, at IQ 3 and at IQ 5 with the white spy moving at random, it set 11 traps
+  and was caught 4 and 3 times.
+
 ### The attract demo
 
 Left alone, the options screen gives way to a demo (`options_loop`
@@ -373,6 +420,11 @@ scoring (`$1D23`), text (`$170D`), sound effects (`$20CB`), music
   interrupt: three bytes per note (pitch and octave, length, instrument),
   16 instruments of eight bytes (`$240A`), slides and vibrato, the two tunes
   looping (`$245A`, `$24D2`). Credited to Nick Scarim.
+- **An older note format.** `$24B1`-`$24D1`, between the two tunes and read
+  by neither, ends in the bass's last six notes (G3 C4 A1 A2 E3 A3) at four
+  bytes a note: pitch, `$11`, 0, 0. The first is at `$24B6` = `$245A` + 23 × 4,
+  so they lie where the bass's 24th to 29th notes would if the whole of it
+  had been stored that way from where it starts.
 - The filter is never used (`$D417` = 0); the volume fades at take-off.
 
 ### Hardware register census
@@ -500,10 +552,24 @@ NTSC game on an NTSC machine: the kit's C64 has an `ntsc` option for it
 
 ## Open questions
 
-- The bytes `$1BBF`-`$1BCE`, `$1430`-`$148A`, `$24B1`-`$24D1` and
-  `$FBC4`-`$FBFF` are read by nothing found.
+- The bytes `$1BBF`-`$1BCE`, `$1430`-`$148A` and `$FBC4`-`$FBFF` are read
+  by nothing found.
 
 ## Checks behind the pages
+
+The demonstrations on How it works, Discoveries, Controls, Levels, Graphics
+and Music play on the port (`port/page/stage.js`, `scenes.js`, `show.js`),
+started in a scene of the page's own: rooms laid out in the game's records,
+spies put in them, and the sticks moved. `test_stage.js` plays every scene in
+node and holds what the page says happens in it; `pages-browser.js` drives
+the pages in Chromium. The stage's fast picture is the same as the site's
+model of the video chip in every pixel of 96 frames.
+
+- The recorder (`record_switch` at 1): the two spies' sticks moved at random
+  for 40 seconds in each of four games and played back by the demonstration
+  gave the same stick, place, room and hands on every one of 5,400 turns.
+- The club's reach is `club_reach` by depth and swing: 12, 12, 10, 10, 9, 8, 8
+  at the head and 9, 9, 7, 7, 6, 6, 6 for a jab, from the back wall forwards.
 
 How the pages' widgets, pictures and sounds were checked against the game, and which emulator showed what the pages describe. The pages themselves say only what the reader is looking at.
 
@@ -513,9 +579,8 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### mechanics.html
 
-- One frame of a two-player game, rebuilt from memory by the site's renderer from the video chip's registers, the bitmap at `$4000` and the screen matrix at `$6000`, recorded in the emulator (NTSC).
-- 94,840 of its 94,848 pixels match the emulator's picture.
-- Checked against both routines in a 6502 simulator over 600,000 random events and 3,000 escapes, including scores below zero and above 9,900.
+- The site's model of the video chip, which the stage's picture is held to, drew a frame of a two-player game recorded in the emulator (NTSC) with 94,840 of its 94,848 pixels the same.
+- The scoring: checked against both routines in a 6502 simulator over 600,000 random events and 3,000 escapes, including scores below zero and above 9,900.
 - Measured in the emulator: in 600 frames the interrupt ran 600 × 2 times and a spy's clock lost 6 seconds.
 
 ### discoveries.html
