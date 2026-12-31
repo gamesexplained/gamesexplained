@@ -642,8 +642,8 @@ keeps it, because links to it are passed around. Leave the tab out only
 when the game is silent, and say so in `agent-history.md`.
 
 - **Give every tune the game stores a button**, unused ones too, and
-  every sound effect and speech sample. A run that names the music driver and leaves the player to `TODO.md` has not
-  built the page.
+  every sound effect and speech sample. A run that names the music
+  driver and leaves the player to `TODO.md` has not built the page.
 - **A tune the loader plays** while the game loads gets its button here
   too, played from the bytes `media.json` found on the tape or disk
   (`12-media`), with its driver and data embedded in the page, since no
