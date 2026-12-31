@@ -900,13 +900,13 @@
   },
   {
    "address": 114,
-   "name": "blocked_controls",
+   "name": "forced_controls",
    "type": "ZeroPageAbsoluteAddress",
    "kind": "user"
   },
   {
    "address": 115,
-   "name": "blocked_controls_2",
+   "name": "forced_controls_2",
    "type": "ZeroPageAbsoluteAddress",
    "kind": "user"
   },
@@ -1118,6 +1118,18 @@
    "address": 172,
    "name": "crew_b2_down",
    "type": "ZeroPageField",
+   "kind": "user"
+  },
+  {
+   "address": 174,
+   "name": "crew_b3_across",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 176,
+   "name": "crew_b3_down",
+   "type": "UserDefined",
    "kind": "user"
   },
   {
@@ -3804,7 +3816,7 @@
   },
   {
    "address": 18629,
-   "name": "traffic_wheel_colours",
+   "name": "car_wheel_colours",
    "type": "Branch",
    "kind": "user"
   },
@@ -3822,7 +3834,7 @@
   },
   {
    "address": 18666,
-   "name": "traffic_wheel_turn",
+   "name": "car_wheel_turn",
    "type": "Jump",
    "kind": "user"
   },
@@ -3834,7 +3846,7 @@
   },
   {
    "address": 18720,
-   "name": "traffic_third_sprite",
+   "name": "car_third_sprite",
    "type": "Jump",
    "kind": "user"
   },
@@ -11115,7 +11127,7 @@
   {
    "address": 114,
    "type": "line",
-   "text": "Controls held down or masked for driver 1 in the next frame: a bit at 0 counts as pressed."
+   "text": "Controls the game presses for driver 1 on top of the stick, one bit each as in $392C: a bit at 0 counts as pressed. A verge or another car steers the car away this way."
   },
   {
    "address": 115,
@@ -11295,7 +11307,17 @@
   {
    "address": 172,
    "type": "line",
+   "text": "Crew sprites, second set, second sprite: down."
+  },
+  {
+   "address": 174,
+   "type": "line",
    "text": "Crew sprites, second set, third sprite: across."
+  },
+  {
+   "address": 176,
+   "type": "line",
+   "text": "Crew sprites, second set, third sprite: down."
   },
   {
    "address": 178,
@@ -11635,7 +11657,7 @@
   {
    "address": 931,
    "type": "line",
-   "text": "Seconds of driver 1's finishing time."
+   "text": "Seconds of driver 1's finishing time, or the segment reached when the car went out. The standings swap it with driver 2's when that is better."
   },
   {
    "address": 932,
@@ -11650,7 +11672,7 @@
   {
    "address": 934,
    "type": "line",
-   "text": "Seconds of driver 2's finishing time."
+   "text": "Seconds of driver 2's finishing time, or the segment reached when the car went out. The standings swap it with driver 1's when that is worse."
   },
   {
    "address": 935,
@@ -11691,6 +11713,11 @@
    "address": 2048,
    "type": "line",
    "text": "Table that swaps the four pixels of a multicolour byte left to right, built by $43A0."
+  },
+  {
+   "address": 2049,
+   "type": "line",
+   "text": "BASIC's own bytes, left by the loader's program: the address after the line's end."
   },
   {
    "address": 2304,
@@ -12185,7 +12212,7 @@
   {
    "address": 14479,
    "type": "line",
-   "text": "When both cars have finished or gone out, $61E1 is raised and the main loop ends the race."
+   "text": "When both cars have finished or gone out, $61E1 counts up each frame. After 128 frames the main loop ends the race."
   },
   {
    "address": 14495,
@@ -12275,7 +12302,7 @@
   {
    "address": 14908,
    "type": "line",
-   "text": "On the right verge: put the car back at $77, block the steer-right control for the next frame, wear the front right tyre by the difficulty's step and lose speed."
+   "text": "On the right verge: put the car back at $77, steer it left for the next frame whatever the stick does, wear the front right tyre by the difficulty's step and lose speed."
   },
   {
    "address": 14942,
@@ -12290,7 +12317,7 @@
   {
    "address": 15021,
    "type": "line",
-   "text": "On the left verge: put the car back, block steer-left for the next frame, wear the front left tyre and lose speed."
+   "text": "On the left verge: put the car back, steer it right for the next frame, wear the front left tyre and lose speed."
   },
   {
    "address": 15058,
@@ -12950,7 +12977,7 @@
   {
    "address": 18629,
    "type": "line",
-   "text": "The nearest frames keep the wheel sprites light blue, and further ones make them black."
+   "text": "The two wheel sprites are light blue at the nearest size, the car's own colour at the next four, and the second one (or the only one, at the two farthest sizes) is black beyond that."
   },
   {
    "address": 18666,
@@ -13030,7 +13057,7 @@
   {
    "address": 19248,
    "type": "line",
-   "text": "Side against side: the two are pushed apart, steering towards the other car is blocked for a frame, and the traffic car's shift is changed by 3."
+   "text": "Side against side: the two are pushed apart, the driver's car is steered away for a frame, and the traffic car's shift is changed by 3."
   },
   {
    "address": 19343,
@@ -13230,7 +13257,7 @@
   {
    "address": 19971,
    "type": "line",
-   "text": "Pushes the two cars apart and blocks each one's steering towards the other for a frame."
+   "text": "Pushes the two cars apart and steers each one away from the other for a frame."
   },
   {
    "address": 20042,
@@ -13340,22 +13367,22 @@
   {
    "address": 20650,
    "type": "line",
-   "text": "Added to that width when the other car is turned one way, by row."
+   "text": "Added to the gap between the cars when the driver's own car (against traffic) or the car in front (between the drivers) is turned one way, by row."
   },
   {
    "address": 20686,
    "type": "line",
-   "text": "The same for the other way."
+   "text": "Added to the gap when the driver's own car, or the car in front, is turned the other way."
   },
   {
    "address": 20722,
    "type": "line",
-   "text": "The same for this car."
+   "text": "Added to the gap when the traffic car, or the car behind of the two drivers, is turned one way, by row."
   },
   {
    "address": 20758,
    "type": "line",
-   "text": "The same for this car turned the other way."
+   "text": "Added to the gap when the traffic car, or the car behind, is turned the other way."
   },
   {
    "address": 20794,
@@ -14440,7 +14467,7 @@
   {
    "address": 25057,
    "type": "line",
-   "text": "Raised when both cars have finished or gone out. The saved file has $80."
+   "text": "Counts the frames after both cars have finished or gone out. At $80 the race ends, and the saved file has $80."
   },
   {
    "address": 25058,
@@ -15190,7 +15217,7 @@
   {
    "address": 32177,
    "type": "line",
-   "text": "By half: the line at which the background turns black, the second shared colour (cyan), the character set for the video chip, and what is added to sprite numbers ($00 or $40)."
+   "text": "By half: the line at which the background turns from black to dark grey, the second shared colour (cyan), the character set for the video chip, and what is added to sprite numbers ($00 or $40)."
   },
   {
    "address": 32179,
@@ -15235,7 +15262,7 @@
   {
    "address": 32768,
    "type": "line",
-   "text": "Characters of the pit view: the car, its wheels, the stacks of tyres, the wall, the fuel pump and the lettering. $6DD1 copies the 15 pages from here into the half's own bank."
+   "text": "Characters of the pit view: the car, its wheels, the stacks of tyres, the wall, the fuel hose, the road markings and the lettering. $6DD1 copies the 15 pages from here into the half's own bank."
   },
   {
    "address": 33024,
