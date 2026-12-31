@@ -5,13 +5,12 @@ Current tier and what is missing for the next one. Coverage gaps from
 
 ## Tier
 
-Platinum (12 December 2026): 100 % coverage in every part, the listing
+Diamond (30 December 2026): Gold and Platinum both. 100 % coverage in every part, the listing
 sampled (65 comments, 19 wrong in a detail, all corrected), the minisite
 built, and a Play tab that is the whole game, ported and run in lockstep
 with the game's own code (`facts.md`, "Live tests").
 
-Diamond needs Gold as well: a person's pass over every section of the
-copy, which records `steward` and moves `copy` on from `agent-draft`.
+The steward, air, curated the pages: `copy` is `human-edited`.
 
 ## The listing
 
