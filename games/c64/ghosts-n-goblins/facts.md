@@ -8,14 +8,17 @@ from reading the code in the snapshot named in `orientation.md`
 
 ## Build
 
-A cracked release on a G64 image (disk name `SIG`, id `WG`). Its loader
-(`FIRSTFILE`, `1.0`, `2.0`) greets `AAAACK WILFA #0`, and track 1,
+A disk release on a G64 image (disk name `SIG`, id `WG`). `2.0`, part of
+its loader (`FIRSTFILE`, `1.0`, `2.0`), holds the text `AAAACK WILFA #0`.
+Elite's Bomb Jack and 1942 disks hold `WILFA #0` and `KOKOTONI` in their
+start programs, and Elite published Kokotoni Wilf in 1984, so the words
+point to Elite's own loader and are no sign of a crack. Track 1,
 sector 0 holds a Commodore 128 boot sector that switches a C128 to C64
 mode and loads `FIRSTFILE`. The game's own files land in memory as they
 are on the disk: `.5` at `$0850`-`$3FFF` and `.4` at `$4000`-`$D000`
 match the snapshot byte for byte, and `.3` matches `$D000`-`$FFF7` but
 for the 1,024 bytes of the screen at `$F400`. No other release was
-compared, so whether the crackers changed a byte of the game is unknown.
+compared.
 
 ## Memory layout
 

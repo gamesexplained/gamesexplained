@@ -29,7 +29,7 @@ const CHECKPOINTS = [0x0827, 0x0903, 0x0941, 0x0958, 0x0E84, 0x10C0, 0x14E1, 0x2
 const SHARED = `
   road_speed water_rows_to_add tunnel_in_steps tunnel_in_stage tunnel_out_steps tunnel_out_stage buggy_stopped water_kind
   ramp_height wall_stage_timer stop_stage jump_stage water_near_row water_far_row water_row stick_direction
-  bend_pending bend_now log_stage tunnel_lit water_colour_on bridge_rails_on bridges_rows bridges_kind
+  bend_pending bend_now left_wall_stage tunnel_lit water_colour_on bridge_rails_on bridges_rows bridges_kind
   bridges_far_row bridges_near_row bridge_side_move structure_flag crash_count edge_touch sky_colour
 `.trim().split(/\s+/);
 function makePort(M, io) {

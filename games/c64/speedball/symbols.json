@@ -8721,9 +8721,9 @@
   },
   {
    "address": 38430,
-   "name": "j_961E",
+   "name": "text_draw_string",
    "type": "Jump",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 38472,
@@ -9387,9 +9387,9 @@
   },
   {
    "address": 40388,
-   "name": "j_9DC4",
+   "name": "ai_move",
    "type": "Jump",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 40410,
@@ -13589,7 +13589,7 @@
   {
    "address": 2980,
    "type": "line",
-   "text": "One tempo step for voice X: counts its note down, and when it ends clears its flags and reads the pattern: $00-$7F a note (envelope restart, its length), $80-$BF a command (music_command), $C0-$CF an arpeggio, $D0-$DF two bytes of attack-decay and sustain-release, $E0-$FF the length of the notes that follow. Commands and settings are read until a note."
+   "text": "One tempo step for voice X: counts its note down, and when it ends clears its flags and reads the pattern: $00-$7F a note (envelope restart, its length), $80-$BF a command (command_table), $C0-$CF an arpeggio, $D0-$DF two bytes of attack-decay and sustain-release, $E0-$FF the length of the notes that follow. Commands and settings are read until a note."
   },
   {
    "address": 3132,
@@ -14684,12 +14684,12 @@
   {
    "address": 8201,
    "type": "line",
-   "text": "JMP save_game ($BD50): the SAVE GAME entry calls it with the file's digit in A."
+   "text": "JMP game_save ($BD50): the SAVE GAME entry calls it with the file's digit in A."
   },
   {
    "address": 8204,
    "type": "line",
-   "text": "JMP load_game ($BD70): the three LOAD entries call it with the slot number in A."
+   "text": "JMP game_load ($BD70): the three LOAD entries call it with the slot number in A."
   },
   {
    "address": 8207,
@@ -16169,7 +16169,7 @@
   {
    "address": 15446,
    "type": "line",
-   "text": "The team choice (team_select), nothing kept; the sides' attributes set by game type (side_attributes_set, both_attributes_set) and, for a league or a two player game, the league's length (league_length_menu)."
+   "text": "The team choice (team_select), nothing kept; the sides' attributes set by game type (side0_attributes_set, both_attributes_set) and, for a league or a two player game, the league's length (league_length_menu)."
   },
   {
    "address": 15478,
@@ -16179,7 +16179,7 @@
   {
    "address": 15488,
    "type": "line",
-   "text": "ONE PLAYER LEAGUE: the records (league_teams_init), game type $FF, then menu_teams."
+   "text": "ONE PLAYER LEAGUE: the records (knockout_init), game type $FF, then menu_teams."
   },
   {
    "address": 15498,
@@ -16489,7 +16489,7 @@
   {
    "address": 33776,
    "type": "line",
-   "text": "Side 0's team picture (team_panel_draw with X = 0, team $1ED1), its frame (panel_frame, X = 1) and the face area (face_box_draw), then its card (left_card_draw)."
+   "text": "Side 0's team picture (team_panel_draw with X = 0, team $1ED1), its frame (panel_frame, X = 1) and the face area (panel_picture), then its card (left_card_draw)."
   },
   {
    "address": 33796,
@@ -16784,12 +16784,12 @@
   {
    "address": 36483,
    "type": "line",
-   "text": "Pair zpa_18: unless already being pushed ($1D5F), a moving player ($1D55) is pushed for 5 frames ($1D5F) in the direction from $2E33 by his facing and the direction to the other; when it is side 1's controlled player and side 0 holds the ball, a new target (ai_side1_target)."
+   "text": "Pair temp_a: unless already being pushed ($1D5F), a moving player ($1D55) is pushed for 5 frames ($1D5F) in the direction from $2E33 by his facing and the direction to the other; when it is side 1's controlled player and side 0 holds the ball, a new target (ai_side1_target)."
   },
   {
    "address": 36597,
    "type": "line",
-   "text": "Two opponents touch (pair zpa_18; the first player is side 0's, the second side 1's). A player sliding (action 4) brings the other down when a random byte is at least the other side's tackle figure ($1EB9 or $1EBA) and that side does not have the P power-up ($6B): the victim goes down (action 5 with sound 6), loses stamina by the slider's power (stamina_drain) and takes his facing, and if he held the ball the slider takes it; the slider then gets up (action 2). A player who is down (flag $10) does not tackle. Otherwise the two facings, through the table at $B996, decide: 0 no tackle (both pushed apart), 1 the first player wins, $FF the second wins, 2 the one running (action 2) wins, or nobody when neither runs. A human-controlled player wins only while his fire is pressed ($1EC0 for side 0, $1EC1 for side 1 in a two player game). The loser goes down as above, the winner takes action 6 with flag $08, and takes the ball if the loser held it."
+   "text": "Two opponents touch (pair temp_a; the first player is side 0's, the second side 1's). A player sliding (action 4) brings the other down when a random byte is at least the other side's tackle figure ($1EB9 or $1EBA) and that side does not have the P power-up ($6B): the victim goes down (action 5 with sound 6), loses stamina by the slider's power (stamina_drain) and takes his facing, and if he held the ball the slider takes it; the slider then gets up (action 2). A player who is down (flag $10) does not tackle. Otherwise the two facings, through the table at $B996, decide: 0 no tackle (both pushed apart), 1 the first player wins, $FF the second wins, 2 the one running (action 2) wins, or nobody when neither runs. A human-controlled player wins only while his fire is pressed ($1EC0 for side 0, $1EC1 for side 1 in a two player game). The loser goes down as above, the winner takes action 6 with flag $08, and takes the ball if the loser held it."
   },
   {
    "address": 37002,
@@ -17204,7 +17204,7 @@
   {
    "address": 38335,
    "type": "line",
-   "text": "Clears text box X of the bitmap screen: its frame drawn first (box_frame_fill, box_frame), then $2363 rows of $2354 bytes zeroed from the address at $2336/$2345, 320 bytes a row."
+   "text": "Clears text box X of the bitmap screen: its frame drawn first (box_colours, box_frame), then $2363 rows of $2354 bytes zeroed from the address at $2336/$2345, 320 bytes a row."
   },
   {
    "address": 38388,
@@ -17369,7 +17369,7 @@
   {
    "address": 39790,
    "type": "line",
-   "text": "One frame of the players. In a one player game the computer's controlled player (side 1) gets a new aim: every $1EC5 frames, by where he is, toward the ball or the player he passes to (ai_pass_target, $8D96, $A8E6). Each side's controlled player becomes its outfield player (1-4 or 6-9) nearest the ball (ball_distances, nearest_player), swapping roles with the old one (roles_swap). Then side 0's controlled player from port 2 (side0_control), side 1's (side1_control), the others by their roles (players_ai) and the tackles (tackles_check)."
+   "text": "One frame of the players. In a one player game the computer's controlled player (side 1) gets a new aim: every $1EC5 frames, by where he is, toward the ball or the player he passes to (list_min, pass_target_find). Each side's controlled player becomes its outfield player (1-4 or 6-9) nearest the ball (ball_distances, nearest_player), swapping roles with the old one (roles_swap). Then side 0's controlled player from port 2 (side0_control), side 1's (side1_control), the others by their roles (players_ai) and the tackles (tackles_check)."
   },
   {
    "address": 40000,
@@ -17419,7 +17419,7 @@
   {
    "address": 40856,
    "type": "line",
-   "text": "Player X's facing from the stick ($2C10), unless flag $40 keeps it, his animation frame, and his next position in $5A/$5B (x) and $58/$59 (y): his speed ($1D4B, two less under power-up R for his side, one less below 12 stamina) times 8 plus the facing indexes the steps in $BA61 (x) and $BAB1 (y). Then his animation timer (anim_step)."
+   "text": "Player X's facing from the stick ($2C10), unless flag $40 keeps it, his animation frame, and his next position in $5A/$5B (x) and $58/$59 (y): his speed ($1D4B, two less under power-up R for his side, one less below 12 stamina) times 8 plus the facing indexes the steps in $BA61 (x) and $BAB1 (y). Then his animation timer (player_anim_count)."
   },
   {
    "address": 41043,
@@ -17634,12 +17634,12 @@
   {
    "address": 43948,
    "type": "line",
-   "text": "Row zpa_18 of the league table on screen: its address (table_row_addr), then the row's text (league_row_text)."
+   "text": "Row temp_a of the league table on screen: its address (table_row_addr), then the row's text (league_row_text)."
   },
   {
    "address": 43953,
    "type": "line",
-   "text": "The text of team zpa_18's row at $DA69: the name (from $303C through $3020, spaces dropped, $22 added to each character), points (five digits at column $26), goals for and against, matches played, won, lost and drawn, and an arrow at $DA89: up ($2A), down ($2B) or level ($29) against the old rank."
+   "text": "The text of team temp_a's row at $DA69: the name (from $303C through $3020, spaces dropped, $22 added to each character), points (five digits at column $26), goals for and against, matches played, won, lost and drawn, and an arrow at $DA89: up ($2A), down ($2B) or level ($29) against the old rank."
   },
   {
    "address": 44155,

@@ -32,6 +32,26 @@ for (const list of [BB_TUNES, BB_SFX]) list.forEach((c, t) => {
   cpu.call(0xC800, {});
   if (c.sfx) cpu.call(0xC806, { a: c.sfx }); else cpu.call(0xC803, { a: c.tune });
   const drv = isolated({ mem, list }, kit);
+  if (c.engine) {                                  // the same speeds, read from the page's frames, through the game's own code
+    const other = new CPU(L.ram.slice(), { port: 0x35, io: { read: () => 0xFF, write(a, v) { if (a < 0xD419) w.push(a - 0xD400, v); } } });
+    w = []; other.call(0xC800, {}); other.call(0xC80C, {});
+    drv.init(t);
+    if (w.join() !== drv.writes.join()) fail(c.name, 'start');
+    const pitches = []; let f = 0;
+    for (; f < 1300 && drv.playing(); f++) {
+      drv.play();
+      if (!drv.playing()) break;
+      const p = drv.sid[8] << 8 | drv.sid[7]; pitches.push(p);
+      if (drv.sid[15] * 256 + drv.sid[14] !== 2 * p) fail(c.name, 'frame ' + f + ': the second voice is not an octave up');
+    }
+    const top = Math.max(...pitches.slice(0, 390)), after = pitches[402];
+    if (top !== 165 * 16 || after !== 82 * 16 || Math.max(...pitches) !== 165 * 16) fail(c.name, 'pitches', top, after, Math.max(...pitches));
+    // each frame's note is what the game's routine makes of the speed: run it on every speed in both gears
+    for (const high of [0, 1]) for (let v = 0; v <= 226; v++) { w = []; other.m[0x0337] = v; other.m[0x0338] = high; other.call(0xC80F, {}); const h = high ? v >> 1 : v, want = h >> 4 ? h * 16 : 0x50, last = {}; for (let i = 0; i < w.length; i += 2) last[w[i]] = w[i + 1]; if ((last[8] << 8 | last[7]) !== want) fail(c.name, 'speed ' + v); }
+    drv.stop();
+    report.push(c.name.split(':')[0] + ' ' + f + ' frames');
+    return;
+  }
   drv.init(t);
   if (w.join() !== drv.writes.join()) fail(c.name, 'start', w.join(), '|', drv.writes.join());
   let sounded = false, frames = 0;

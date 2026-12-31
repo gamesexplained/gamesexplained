@@ -28,7 +28,7 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
 <header class="hero">
   <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
   <h1>{{title}}</h1>
-  <p class="sub">A flight game with a war behind it. While the player flies one sortie at a time, the game runs a war of 64 bases, forces and factories on an archipelago that it builds new for every game. This tab starts with the tape loading, then follows the game's own code through it all: the code sheet, the islands, the view, the flying, the enemy in the air, the war's turn between sorties and the reports.</p>
+  <p class="sub">A flight game with a war behind it. While the player flies one sortie at a time, the game runs a war of 64 bases, forces and factories on an archipelago that it builds new for every game. This tab starts with the tape loading and the view from the cockpit, then follows the game's own code through the enemy in the air, the war's turn between sorties and the reports. The code sheet, the flying and the islands come last.</p>
 </header>
 <main class="wrap">
 <section id="tape-load" class="tape-load">
@@ -36,99 +36,71 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
   <h2 class="t">Listen to the loader</h2>
   <p class="lede">Press Load and a 48K Spectrum, switched on a moment before, loads ATF from its tape, with the tape's sound. The Spectrum's own loader, in its ROM, reads the BASIC program ATF, which keeps its machine code in its own lines. That code unlocks itself in layers, each keyed on the Z80's refresh register, and starts Digital Integration's own loader. It reads the rest of the tape in two blocks, at a faster speed than the ROM's: a second stage of 1,283 bytes, then one block of 49,139 bytes that begins with the loading picture. The picture's pixels arrive hidden under black, and its colours come in over the last second and a half. The page stops there, 53 seconds in. The rest of that block, the game itself, is not here.</p>
   <div class="plate"><canvas id="tl-cv" width="320" height="256" role="img" aria-label="A Spectrum screen that loads ATF from tape, with striped borders, and ends on the loading picture"></canvas>
-  <div class="bar"><button type="button" id="tl-go">Load</button><button type="button" id="tl-stop">Stop</button><button type="button" id="tl-snd" data-sound aria-pressed="false">🔊 Sound</button><button type="button" id="tl-crt" data-crt aria-pressed="true" title="Draw the picture as a CRT television did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button><span id="tl-stat" aria-live="polite"></span></div>
+  <div class="bar"><button type="button" id="tl-go">Load</button><button type="button" id="tl-stop">Stop</button><button type="button" id="tl-snd" data-sound aria-pressed="true">🔊 Sound</button><button type="button" id="tl-crt" data-crt aria-pressed="true" title="Draw the picture as a CRT television did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button><span id="tl-stat" aria-live="polite"></span></div>
   <p class="cap">The tape plays at its own speed. The stripes are the loaders at work: each turns the border over at every edge of the tape's signal, so each stripe is one pulse. Digital Integration's blocks are written faster than the ROM's own: a 0 bit is 483 T-states long on this tape, where the ROM's loader writes 855.</p></div>
   <p>To play the game itself, open the <a href="play.html">Play</a> tab. The <a href="graphics.html#loading">Graphics</a> tab shows the loading picture whole.</p>
 </section>
 
-<section id="code">
-  <p class="fig">02 · Before the game</p>
-  <h2 class="t">The code sheet is worked out by a 16-bit shift register</h2>
-  <p class="lede">Before the game starts it asks for a security code. It shows a number from 0 to 500, and the player looks up the answer on a sheet that came in the box.</p>
-  <div class="plate">
-    <div class="at-code"><label for="q">SECURITY CODE =</label><input id="q" type="number" min="0" max="500" value="178"><span>answer</span><output id="ans" for="q">221</output></div>
-    <p class="at-work" id="work" aria-live="polite"></p>
-    <p class="cap">The answer the game expects for each question from 0 to 500, worked out the way the check at <code>$E8FC</code> does it, with the game's own shift register.</p>
-  </div>
-  <p>The answers are not stored anywhere. The check works each one out from the question q. A 16-bit start value has q's low byte at the bottom, and q's low byte combined with its high byte at the top (a bit is set where either byte has it set). Then the check steps a shift register (<code>shift_register</code>): at each step its 16 bits move one place to the left, and the new bottom bit is 1 when an odd number of six of the old bits are 1. It takes 255 - (3q mod 256) steps, or 256 when that comes to 0. The answer is the register's low ten bits, a number from 0 to 1,023, with 32 taken off when it comes to more than 999.</p>
-  <p>The question's number comes from the processor's refresh register, which counts up as instructions run. The player has three tries. What happens after the third wrong answer is on the <a href="discoveries.html#wipe">Discoveries</a> tab.</p>
-</section>
-<section id="world">
-  <p class="fig">03 · The world</p>
-  <h2 class="t">Every war is fought on a new archipelago</h2>
-  <p class="lede">At the start of a war the game builds a world of islands from 96 pieces, places the 64 objects on it at random, and gives half of each kind to the enemy.</p>
-  <p>The world is 2,048 units across and 1,024 from top to foot, and it wraps round both ways. It is held as a map of 128 by 64 cells, each sea or one of three kinds of land. The <a href="levels.html">Map</a> tab builds new wars with the game's own routines.</p>
-  <p>The enemy's half is chosen by a routine with a bug. It gives the enemy the bases farthest from the player's first base, and it splits every other kind round that kind's own first object (<a href="discoveries.html#enemy-half">Discoveries</a>).</p>
-</section>
 <section id="view">
-  <p class="fig">04 · The view</p>
+  <p class="fig">02 · The view</p>
   <h2 class="t">The landscape is a grid of 40 points that scrolls towards the player</h2>
   <p class="lede">The 3D view shows the ground as five rows of eight points. As the ATF flies, the rows move down the view towards the player. With the terrain lines on, the points are joined into a grid.</p>
   <div class="plate">
     <div class="at-row"><button type="button" id="lines" aria-pressed="true">Terrain lines</button><button type="button" id="landPause">Pause</button><label>Speed <input type="range" id="landSpeed" min="0" max="31" value="20"></label></div>
     <canvas class="at-land" id="land" width="480" height="240" role="img" aria-label="The ground in the view, five rows of points moving towards the player"></canvas>
-    <p class="cap">The ground drawn by the game's own routines (<code>$C190</code> and <code>$C390</code>) into the view's buffer, over green land, flying straight at the speed set. A point on a hill is raised. Terrain lines is the switch that SYMBOL SHIFT turns on and off in the game. Each game starts with it on (<code>new_game</code>).</p>
+    <p class="cap">The ground drawn by the game's own routines (<code>landscape_grid</code> and <code>draw_landscape</code>) into the view's buffer, over green land, flying straight at the speed set. A point on a hill is raised. Terrain lines is the switch that SYMBOL SHIFT turns on and off in the game. Each game starts with it on (<code>new_game</code>).</p>
   </div>
-  <p>The routine at <code>$C190</code> works out where the 40 points are. The ATF goes from one row of points to the next in 16 steps, and for each step three tables give the screen line of each row (<code>grid_lines</code>), how high a hill raises a point on that row (<code>hill_heights</code>), and how far across the view each point is (<code>grid_columns</code>). Which points are hills comes from a ring of 256 bytes at <code>$5B00</code>, filled from a pattern for each kind of land. Each pass then draws the points as dots (<code>draw_landscape</code>), larger on the nearer rows, or as lines. The colour of the ground is the colour of the map cell under the ATF: blue for sea, and green, yellow or white for land. When it changes, the new colour sweeps in from the horizon (<code>change_terrain</code>).</p>
-  <p>Everything is drawn into a buffer at <code>$E000</code> first. The routine at <code>$BF36</code> then copies 80 lines of 20 bytes to the screen, and for speed it borrows the stack. The processor's stack instructions move two bytes each, so taking ten bytes off the buffer that way and putting them onto the screen takes about two thirds of the time of the usual copy instruction. While the stack points into the picture, an interrupt would write its return address there, so the interrupts stay off for the copy, about half a frame. An interrupt that falls in that time is lost, and with it one frame of the game's clock and of its sound.</p>
-  <p>The flight loop (<code>$805E</code>) does not wait for the frame. A pass calls 23 routines and takes as long as they take, usually 4 or 5 frames in flight.</p>
-</section>
-<section id="flight">
-  <p class="fig">05 · Flying</p>
-  <h2 class="t">A load of fuel takes the ATF the same distance at any speed</h2>
-  <p class="lede">The fuel burns with the speed, and the ATF covers ground with the speed, so flying slowly makes a sortie longer and leaves the fuel's range as it was.</p>
-  <p>Q and A set the thrust, from 0 to 31 (<code>$8E0C</code>). Every fourth pass the speed moves one step towards the thrust, so the ATF takes a while to gather speed. With the undercarriage down, the speed only reaches three quarters of the thrust. Below speed 8 the ATF cannot climb, and it sinks.</p>
-  <p>Each pass takes 8 times the speed off the fuel and moves the ATF across the map by its speed (<code>move_over_map</code>). Both grow with the speed at the same rate, so a load of fuel lasts the same distance at any speed. A slower sortie only takes longer, and a longer sortie lets both sides grow stronger in the war (<a href="#war">below</a>).</p>
-  <p>Touching the ground takes 10 to 13 off one of the ATF's four damage figures, most often power (<code>damage_and_crash</code>). Flying into an enemy aircraft at a height of 20 to 27, of the 38 the ATF can reach, destroys the aircraft and costs 10 of power and 10 of control.</p>
-  <p>The Maverick missile is locked on to a ground target from the database screen (<code>launch_maverick</code>), and it hits harder the closer to its target it is launched (<code>hit_target</code>). A base it hits loses half its strength, or three quarters when the Maverick was launched within 50 units, and seven eighths within 25. Any other target on the ground loses a random amount, more the closer the launch. The ATF's own weapons cannot damage the base it took off from.</p>
+  <p><code>landscape_grid</code> works out where the 40 points are. The ATF goes from one row of points to the next in 16 steps, and for each step three tables give the screen line of each row (<code>grid_lines</code>), how high a hill raises a point on that row (<code>hill_heights</code>), and how far across the view each point is (<code>grid_columns</code>). Which points are hills comes from a ring of 256 bytes at <code>$5B00</code>, filled from a pattern for each kind of land. Each pass then draws the points as dots (<code>draw_landscape</code>), larger on the nearer rows, or as lines. The colour of the ground is the colour of the map cell under the ATF: blue for sea, and green, yellow or white for land. When it changes, the new colour sweeps in from the horizon (<code>change_terrain</code>).</p>
+  <p>Everything is drawn into a buffer at <code>$E000</code> first. <code>copy_view</code> then copies 80 lines of 20 bytes to the screen, and for speed it borrows the stack. The processor's stack instructions move two bytes each, so taking ten bytes off the buffer that way and putting them onto the screen takes about two thirds of the time of the usual copy instruction. While the stack points into the picture, an interrupt would write its return address there, so the interrupts stay off for the copy, about half a frame. An interrupt that falls in that time is lost, and with it one frame of the game's clock and of its sound.</p>
+  <p>The game's main loop in flight (<code>flight_loop</code>) does not wait for the frame. A pass calls 23 routines and takes as long as they take, usually 4 or 5 frames in flight.</p>
 </section>
 <section id="air">
-  <p class="fig">06 · In the air</p>
-  <h2 class="t">Any enemy object within 700 units of the ATF can send an interceptor</h2>
-  <p class="lede">The enemy's aircraft come from the objects the enemy holds, and 700 units reach across most of the world, so the more objects the enemy holds, the more interceptors come.</p>
+  <p class="fig">03 · In the air</p>
+  <h2 class="t">Every enemy base, force and factory within 700 units can send an interceptor after the ATF</h2>
+  <p class="lede">The enemy starts a war with 8 bases, 8 land forces, 8 sea forces, 4 communications bases and 4 factories. Interceptors can come from any of them, a sea force as much as a base, and 700 units reach across most of the world. The more of them the enemy holds, the more interceptors come.</p>
   <div class="plate">
     <div class="at-row"><button type="button" id="reachRoll">New war</button><span class="at-count">Click or tap the map to move the ATF.</span></div>
     <div class="at-scroll"><canvas class="at-map" id="reachMap" width="768" height="384" role="img" aria-label="The world map, with the area within 700 units of the ATF left bright"></canvas></div>
     <p class="at-count" id="reachCount" aria-live="polite"></p>
-    <p class="cap">A war built by the game's own routines. The bright part of the map is within 700 units of the ATF, by the game's own measure of distance (<code>$B976</code>), and each enemy object in it is ringed in yellow. The measure is the longer of the two differences plus a quarter of the shorter, and the world wraps round, so every point is within 512 units up or down: the reach covers the world from top to foot.</p>
+    <p class="cap">A war built by the game's own routines. The bright part of the map is within 700 units of the ATF, by the game's own measure (<code>distance</code>), and each enemy base, force and factory in it is ringed in yellow. The measure is the longer of the two differences plus a quarter of the shorter, and the world wraps round, so every point is within 512 units up or down: the reach covers the world from top to foot.</p>
   </div>
-  <p>On a random half of passes, the routine at <code>$94BF</code> looks at one object of the 64, the next in turn. If it is an enemy object of any kind within 700 units of the ATF, it sends an interceptor with a chance of (pilot rating + 2) in 8. So each enemy object in reach adds to the rate at which interceptors come. Terrain following halves the number of looks. There are four interceptors at most. Each one starts on the edge of a square 96 units across round the ATF, with fuel for 128 to 255 steps.</p>
-  <p>The automatic landing (L, when the landing lamp is lit) is also a way out: starting or stopping it cuts every interceptor's fuel to its last step, so they all leave (<code>$AF0C</code>), and the looks stop while it flies.</p>
-  <p>A surface-to-air missile (<code>$B09A</code>) can be fired only while the view is clear of enemy aircraft. The lower the ATF flies above the ground, the smaller the chance. The SAM lamp flashes while one comes. When its time runs out, it closes in three times in four, and the fourth time it is lost and counts as jammed. If J is pressed before then, the jammer stops it. One that closes in crosses the view in five steps and destroys the ATF.</p>
+  <p>On a random half of passes, <code>scramble_interceptors</code> looks at one of the war's 64 bases, forces and factories, the next in turn. If it is the enemy's and within 700 units of the ATF, it sends an interceptor with a chance of (pilot rating + 2) in 8. So each one the enemy has in reach adds to the rate at which interceptors come. Terrain following halves the number of looks. There are four interceptors at most. Each one starts on the edge of a square 96 units across round the ATF, with fuel for 128 to 255 steps.</p>
+  <p>The automatic landing (L, when the landing lamp is lit) is also a way out: starting or stopping it cuts every interceptor's fuel to its last step, so they all leave (<code>switches</code>), and the looks stop while it flies.</p>
+  <p>A surface-to-air missile (<code>sams</code>) can be fired only while the view is clear of enemy aircraft. The lower the ATF flies above the ground, the smaller the chance. The SAM lamp flashes while one comes. When its time runs out, it closes in three times in four, and the fourth time it is lost and counts as jammed. If J is pressed before then, the jammer stops it. One that closes in crosses the view in five steps and destroys the ATF.</p>
   <p>Damage takes away from four figures that start at 100: power, control, weapons, and defence. When power reaches 0, the ATF crashes. With control at 0, the ATF stops answering the stick and dives.</p>
 </section>
 <section id="war">
-  <p class="fig">07 · Between sorties</p>
+  <p class="fig">04 · Between sorties</p>
   <h2 class="t">The war moves on after every landing, and left alone the player's side loses it</h2>
-  <p class="lede">After each landing or crash, the routine at <code>$CCF6</code> runs one turn of the war. Every object grows stronger, the forces move, every object fights, and the factories build. If the player only took off and landed, the enemy would win within a few turns.</p>
+  <p class="lede">After each landing or crash, <code>war_turn</code> runs one turn of the war. Every base, force and factory on both sides has a strength. In a turn they all grow stronger, the land and sea forces move, they all fight, and the factories build. If the player only took off and landed, the enemy would win within a few turns.</p>
   <div class="plate">
     <div class="at-row">
       <button type="button" id="warRoll">New war</button>
       <button type="button" id="warTurn">Run one turn</button>
       <label>Pilot rating <select id="warRating"></select></label>
     </div>
-    <div class="at-scroll"><canvas class="at-map" id="warMap" width="768" height="384" role="img" aria-label="A war's world after a turn, with the moves, the losses and the new objects marked"></canvas></div>
+    <div class="at-scroll"><canvas class="at-map" id="warMap" width="768" height="384" role="img" aria-label="A war's world after a turn, with the moves, the losses and what the factories built marked"></canvas></div>
     <ul class="at-key" id="warKey"></ul>
     <p class="at-count" id="warCount" aria-live="polite"></p>
     <p class="cap">A war built by the game's own routines, with each turn run by them: the six calls of <code>war_turn</code>, with the ATF on the player's first base after a sortie of two and a half minutes. White marks are the player's side and red the enemy's; the Map tab names each shape.</p>
   </div>
-  <p>Each land force and sea force picks a target among the enemy's objects and moves towards it (<code>move_forces</code>). Then every object attacks the nearest enemy object within its range and spends half its strength doing so (<code>$D28B</code>). Only the land and sea forces can attack bases, communications bases and factories. Every kind can attack a force, at half power. A force left with no strength is destroyed. A base, communications base or factory left with no strength is destroyed half the time, and the other half it changes sides.</p>
-  <p>The base the ATF has landed on, whichever it is, is marked before the turn starts (<code>find_base_under_atf</code>). The forces leave it out when they choose their targets, and the objects leave it out when they attack, so landing on a base keeps it safe for that turn. After a crash the ATF counts as back on the base it took off from.</p>
-  <p>Every object first grows stronger, by an amount for its side (<code>grow_strengths</code>). The amount grows with the side's communications bases and its factories, both counted by their strength, and with the length of the sortie: the longer the player stays in the air, the more both sides grow. The enemy gets an extra amount by the pilot rating. Communications bases matter in two more ways. A side whose communications are weak chooses its forces' targets without weighing their strength (<code>$CF2A</code>), and when the player's communications are strong, the intelligence report names two new enemy targets instead of one (<code>identify_targets</code>).</p>
-  <p>Then the factories build (<code>$7EFE</code>). The player's factories try twice a turn and the enemy's try more often at higher ratings, each try going ahead with a chance set by the side's factories' strength. A new object fills an empty place in the table of 64, and the place decides its kind, so factories rebuild destroyed bases, forces, communications bases and factories alike. Building gets rarer as the war goes on. In the war's first turn the factories try 15 times in 16. The chance falls by one in 16 each turn, and from the 15th turn on they try only one turn in 16.</p>
+  <p>Each land force and sea force picks an enemy base, force or factory as its target and moves towards it (<code>move_forces</code>). Then the fighting starts (<code>battles</code>). Every base, force and factory attacks the nearest enemy one within its range, and spends half its strength doing so. Only the land and sea forces can attack bases, communications bases and factories. Every kind can attack a force, at half power. A force left with no strength is destroyed. A base, communications base or factory left with no strength is destroyed half the time, and the other half it changes sides.</p>
+  <p>The base the ATF has landed on, whichever it is, is marked before the turn starts (<code>find_base_under_atf</code>). The forces leave it out when they choose their targets, and the attacks leave it out too, so landing on a base keeps it safe for that turn. After a crash the ATF counts as back on the base it took off from.</p>
+  <p>Before the forces move, everything on the map grows stronger, by an amount for its side (<code>grow_strengths</code>). The amount grows with the side's communications bases and its factories, both counted by their strength, and with the length of the sortie: the longer the player stays in the air, the more both sides grow. The enemy gets an extra amount by the pilot rating. Communications bases matter in two more ways. A side whose communications are weak chooses its forces' targets without weighing their strength (<code>strength_term</code>), and when the player's communications are strong, the intelligence report names two new enemy targets instead of one (<code>identify_targets</code>).</p>
+  <p>After the fighting, the factories build (<code>build_installations</code>). The player's factories try twice a turn and the enemy's try more often at higher ratings, each try going ahead with a chance set by the side's factories' strength. The game's list has 64 places, each for one kind, and whatever is built fills the place of something destroyed. So the factories replace lost bases, forces, communications bases and factories alike. Building gets rarer as the war goes on. In the war's first turn the factories try 15 times in 16. The chance falls by one in 16 each turn, and from the 15th turn on they try only one turn in 16.</p>
   <p>When the ATF stays on its base and destroys nothing in the air, the routines above decide the war alone. In 200 wars at ROOKIE run that way, the player's side lost its last land and sea forces after 7 turns in the middle case, and the player won 3 of them. At ATF ACE the middle case was 4 turns.</p>
   <table class="at-t">
     <tr><th>Pilot rating</th><th>What it changes</th></tr>
-    <tr><td>ROOKIE (0) to ATF ACE (7)</td><td>The rating r is chosen on the title menu (<code>$FF51</code>).</td></tr>
-    <tr><td>Enemy strength</td><td>Every enemy object starts the war at strength 128 + 16r. The player's start at 128 (<code>hand_half_to_enemy</code>).</td></tr>
-    <tr><td>Enemy growth</td><td>Every turn each enemy object gains an extra 20 at ROOKIE, rising to 74 at ATF ACE, on top of what its side's communications bases and factories give (<code>$CDCA</code>).</td></tr>
+    <tr><td>ROOKIE (0) to ATF ACE (7)</td><td>The rating r is chosen on the title menu (<code>pilot_rating</code>).</td></tr>
+    <tr><td>Enemy strength</td><td>Every enemy base, force and factory starts the war at strength 128 + 16r. The player's start at 128 (<code>hand_half_to_enemy</code>).</td></tr>
+    <tr><td>Enemy growth</td><td>Every turn each enemy base, force and factory gains an extra 20 at ROOKIE, rising to 74 at ATF ACE, on top of what its side's communications bases and factories give (<code>enemy_extra_growth</code>).</td></tr>
     <tr><td>Interceptors</td><td>Each chance to send one is (r + 2) in 8 (<code>scramble_interceptors</code>).</td></tr>
-    <tr><td>Enemy factories</td><td>They try half of r, rounded down, plus 2 times a turn to build (<code>$7EFE</code>).</td></tr>
+    <tr><td>Enemy factories</td><td>They try half of r, rounded down, plus 2 times a turn to build (<code>build_installations</code>).</td></tr>
     <tr><td>Enemy shots</td><td>A hit takes half of r, rounded down, plus 1 from one of the ATF's four figures, most often power (<code>enemy_shots</code>).</td></tr>
   </table>
 </section>
 <section id="reports">
-  <p class="fig">08 · Reports</p>
+  <p class="fig">05 · Reports</p>
   <h2 class="t">The report after a sortie scores the flight by targets and damage together</h2>
   <p class="lede">After each landing or crash the game shows what changed in the war, how the sortie went, and where to find new targets.</p>
   <div class="plate"><div class="at-pics">
@@ -137,7 +109,35 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
   </div></div>
   <p>The war report (<code>mission_report</code>) lists the targets the ATF destroyed, both sides' gains and losses in the war's turn, the interceptors shot down, and the ATF's damage, from NONE down to DESTROYED. Then it rates the sortie's PERFORMANCE: the enemy targets destroyed less any friendly ones, plus a quarter of the interceptors shot down, times half the total of the four damage figures. A score of 512 or more is FAIR, 1,024 MODERATE, 1,536 GOOD and 2,048 EXCELLENT, and less is POOR. The rating adds 100 points to the score for POOR, up to 500 for EXCELLENT. An undamaged ATF has figures of 400 in total, so with no interceptors shot down it needs 11 enemy targets for EXCELLENT, and 5 targets with no hits taken is only FAIR.</p>
   <p>The intelligence report (<code>intelligence_map</code>) picks the nearest enemy target the player does not know of yet, marks it known, and blinks it on the world map. When the player's communications bases are strong, it picks a second one.</p>
-  <p>The player has three aircraft (<code>$FF5E</code>), and each crash costs one. The war ends when one side has lost all of its land and sea forces (<code>war_over</code>), or when the third aircraft crashes. When one side has won, the last screen grades the victory by how far the winner's strength beats the loser's (<code>game_over</code>): MARGINAL by less than 64, STRATEGIC by less than 128, and OVERWHELMING by more. Each side's strength adds up its objects, a little for each one and more for the strong ones.</p>
+  <p>The player has three aircraft (<code>aircraft_left</code>), and each crash costs one. The war ends when one side has lost all of its land and sea forces (<code>war_over</code>), or when the third aircraft crashes. When one side has won, the last screen grades the victory by how far the winner's strength beats the loser's (<code>game_over</code>): MARGINAL by less than 64, STRATEGIC by less than 128, and OVERWHELMING by more. Each side's strength adds up its bases, forces and factories, a little for each one and more for the strong ones.</p>
+</section>
+<section id="code">
+  <p class="fig">06 · Before the game</p>
+  <h2 class="t">The code sheet is worked out by a 16-bit shift register</h2>
+  <p class="lede">Before the game starts it asks for a security code. It shows a number from 0 to 500, and the player looks up the answer on a sheet that came in the box.</p>
+  <div class="plate">
+    <div class="at-code"><label for="q">SECURITY CODE =</label><input id="q" type="number" min="0" max="500" value="178"><span>answer</span><output id="ans" for="q">221</output></div>
+    <p class="at-work" id="work" aria-live="polite"></p>
+    <p class="cap">The answer the game expects for each question from 0 to 500, worked out the way <code>check_code</code> does it, with the game's own shift register.</p>
+  </div>
+  <p>The answers are not stored anywhere. The check works each one out from the question q. A 16-bit start value has q's low byte at the bottom, and q's low byte combined with its high byte at the top (a bit is set where either byte has it set). Then the check steps a shift register (<code>shift_register</code>): at each step its 16 bits move one place to the left, and the new bottom bit is 1 when an odd number of six of the old bits are 1. It takes 255 - (3q mod 256) steps, or 256 when that comes to 0. The answer is the register's low ten bits, a number from 0 to 1,023, with 32 taken off when it comes to more than 999.</p>
+  <p>The question's number comes from the processor's refresh register, which counts up as instructions run. The player has three tries. What happens after the third wrong answer is on the <a href="discoveries.html#wipe">Discoveries</a> tab.</p>
+</section>
+<section id="flight">
+  <p class="fig">07 · Flying</p>
+  <h2 class="t">A load of fuel takes the ATF the same distance at any speed</h2>
+  <p class="lede">The fuel burns with the speed, and the ATF covers ground with the speed, so flying slowly makes a sortie longer and leaves the fuel's range as it was.</p>
+  <p>Q and A set the thrust, from 0 to 31 (<code>fly</code>). Every fourth pass the speed moves one step towards the thrust, so the ATF takes a while to gather speed. With the undercarriage down, the speed only reaches three quarters of the thrust. Below speed 8 the ATF cannot climb, and it sinks.</p>
+  <p>Each pass takes 8 times the speed off the fuel and moves the ATF across the map by its speed (<code>move_over_map</code>). Both grow with the speed at the same rate, so a load of fuel lasts the same distance at any speed. A slower sortie only takes longer, and a longer sortie lets both sides grow stronger in the war (<a href="#war">above</a>).</p>
+  <p>Touching the ground takes 10 to 13 off one of the ATF's four damage figures, most often power (<code>damage_and_crash</code>). Flying into an enemy aircraft at a height of 20 to 27, of the 38 the ATF can reach, destroys the aircraft and costs 10 of power and 10 of control.</p>
+  <p>The Maverick missile is locked on to a ground target from the database screen (<code>launch_maverick</code>), and it hits harder the closer to its target it is launched (<code>hit_target</code>). A base it hits loses half its strength, or three quarters when the Maverick was launched within 50 units, and seven eighths within 25. Any other target on the ground loses a random amount, more the closer the launch. The ATF's own weapons cannot damage the base it took off from.</p>
+</section>
+<section id="world">
+  <p class="fig">08 · The world</p>
+  <h2 class="t">Every war is fought on a new archipelago</h2>
+  <p class="lede">At the start of a war the game builds a world of islands from 96 pieces, puts 16 bases, 16 land forces, 16 sea forces, 8 communications bases and 8 factories on it at random, and gives half of each kind to the enemy.</p>
+  <p>The world is 2,048 units across and 1,024 from top to foot, and it wraps round both ways. It is held as a map of 128 by 64 cells, each sea or one of three kinds of land. The <a href="levels.html">Map</a> tab builds new wars with the game's own routines.</p>
+  <p>The enemy's half is chosen by a routine with a bug. It gives the enemy the bases farthest from the player's first base, and it splits every other kind the same way: the enemy gets the factories farthest from the first factory placed, for example (<a href="discoveries.html#enemy-half">Discoveries</a>).</p>
 </section>
 </main>
 <!-- template-foot -->
@@ -165,7 +165,7 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
 // end of the port's blocks
 (function () {
   const $ = id => document.getElementById(id);
-  if (typeof Spectrum === 'undefined' || typeof SpectrumAY === 'undefined') { $('tuneStat').textContent = 'This page needs the site\'s Spectrum and sound scripts, which did not load.'; return; }
+  if (typeof Spectrum === 'undefined' || typeof SpectrumAY === 'undefined') return;
   const A = ATPages;
   let L = null;
 
@@ -222,7 +222,7 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
     const px = A.mapX(ax, S), py = A.mapY(ay, S);
     A.ring(rctx, px, py, S * 2.6, '#00ffff', 3);
     rctx.fillStyle = '#00ffff'; rctx.font = 'bold 15px sans-serif'; rctx.fillText('ATF', px + S * 3, py - S * 2);
-    $('reachCount').textContent = near.length + ' of the enemy\'s ' + all + ' objects are within 700 units of the ATF. Each look at one of them sends an interceptor with a chance of 2 in 8 at ROOKIE, and every time from COMMANDER on.';
+    $('reachCount').textContent = near.length + ' of the enemy\'s ' + all + ' bases, forces and factories are within 700 units of the ATF. Each look at one of them sends an interceptor with a chance of 2 in 8 at ROOKIE, and every time from COMMANDER on.';
   }
   function reachRoll(seed) {
     reachM = A.machine(L);
@@ -271,8 +271,8 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
     wctx.setLineDash([4, 3]); A.ring(wctx, bx, by, S * 2.8, BASE, 2); wctx.setLineDash([]);
     const mine = list.filter(b => !b.enemy).length, theirs = list.length - mine;
     let t = 'Turn ' + turns + '. ';
-    if (last) t += last.moved.length + ' forces moved, ' + last.destroyed.size + ' objects were destroyed, ' + last.changed.size + ' changed sides and ' + last.built.size + ' were built. ';
-    t += 'The player\'s side holds ' + mine + ' objects and the enemy ' + theirs + '.';
+    if (last) t += last.moved.length + ' forces moved. The fighting destroyed ' + last.destroyed.size + ' of the bases, forces and factories, ' + last.changed.size + ' changed sides, and the factories built ' + last.built.size + '. ';
+    t += 'The player\'s side holds ' + mine + ' in all and the enemy ' + theirs + '.';
     warM.P.count_forces({});
     const over = warM.P.war_over({}).a;
     if (over) t += over === 2 ? ' The player\'s side has lost all of its land and sea forces: the enemy has won.' : ' The enemy has lost all of its land and sea forces: the player has won.';

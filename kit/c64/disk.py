@@ -22,6 +22,7 @@ game allocates and no file holds is data it reads with the drive's block command
   disk.directory()         [{"name", "type", "track", "sector", "blocks"}], the names as bytes
                            decoded as Latin-1 (what C64Run's names compare with)
   disk.read(track, sector) a file's bytes from its first sector: its two-byte address first
+  disk.payload(sectors, key) the bytes a chain's sectors hold after their links, as on the disk
   disk.follow(track, sector) (sectors, problem): the chain as far as it goes, and None or why it
                            stops (a link that loops or leaves the disk: a damaged file, or a
                            decoy, a directory entry whose chain is not a file); chain() and read()
@@ -29,6 +30,12 @@ game allocates and no file holds is data it reads with the drive's block command
   disk.files()             {name: bytes} of every closed PRG, SEQ and USR file whose chain ends
                            (the others are named on stderr and left out)
   disk.unowned()           the sectors the BAM marks used that no file and no directory holds
+  disk.keyed_files()       {(track, sector): key} of the directory's files whose chain breaks as it
+                           stands and holds with every byte EORed with one constant, as a fast
+                           loader may keep them (#1395)
+  disk.chains(loose)       [(key, [(track, sector), ...])]: the files that lie in a set of
+                           sectors no file holds, found by each sector's own link, plain (key 0)
+                           or EORed with a constant (#1384)
   disk.d64()               (bytes, missing): the disk as a 35-track .d64, a sector the image
                            lacks written as zeros and listed in missing
 
@@ -53,6 +60,7 @@ SPT = [0] + [21] * 17 + [19] * 7 + [18] * 6 + [17] * 12          # sectors per t
 D64_SIZES = {174848: (35, False), 175531: (35, True), 196608: (40, False), 197376: (40, True)}
 GCR = {0x0A: 0, 0x0B: 1, 0x12: 2, 0x13: 3, 0x0E: 4, 0x0F: 5, 0x16: 6, 0x17: 7,
        0x09: 8, 0x19: 9, 0x1A: 10, 0x1B: 11, 0x0D: 12, 0x1D: 13, 0x1E: 14, 0x15: 15}
+KEYED_MIN = 4       # sectors in a row whose links hold under a constant before the constant is believed
 TYPES = {1: "SEQ", 2: "PRG", 3: "USR"}
 
 
@@ -142,14 +150,58 @@ class Disk:
             t, s = p[0], p[1]
         return out
 
-    def follow(self, t, s):
+    def follow(self, t, s, key=0):
         out, seen = [], set()
         while t:
             if (t, s) in seen or (t, s) not in self.sectors:
                 return out, f"the chain from ({t}, {s}) loops or leaves the disk"
             seen.add((t, s)); out.append((t, s))
-            t, s = self.sectors[(t, s)][0], self.sectors[(t, s)][1]
+            t, s = self.sectors[(t, s)][0] ^ key, self.sectors[(t, s)][1] ^ key
         return out, None
+
+    def payload(self, chain, key=0):
+        out = bytearray()
+        for ts in chain:
+            p = self.sectors[ts]
+            out += p[2:(p[1] ^ key) + 1] if p[0] == key else p[2:]
+        return bytes(out)
+
+    def keyed_files(self):
+        starts = [(f["track"], f["sector"]) for f in self.directory() if f["type"] & 7 in TYPES]
+        broken = [at for at in starts if at in self.sectors and self.follow(*at)[1]]
+        held = {ts for at in starts if at not in broken for ts in self.follow(*at)[0]}
+        found = {}
+        for at in broken:
+            for key in range(1, 256):
+                chain, problem = self.follow(*at, key)
+                if not problem and not held & set(chain) and all(t != 18 for t, _ in chain):
+                    found.setdefault(key, {})[at] = len(chain)
+        # a link holds under some key by chance, four in a row outside every other file do not
+        good = {k: v for k, v in found.items() if max(v.values()) >= KEYED_MIN}
+        return {at: k for k, v in sorted(good.items(), key=lambda kv: sum(kv[1].values())) for at in v}
+
+    def chains(self, loose):
+        loose, found = set(loose), []
+        for key in range(256):
+            after = {ts: (self.sectors[ts][0] ^ key, self.sectors[ts][1] ^ key) for ts in loose}
+            heads = loose - set(after.values())
+            if not any(a in loose for a in after.values()):
+                continue
+            runs = []
+            for ts in sorted(heads):
+                chain = [ts]
+                while after[chain[-1]] in loose and after[chain[-1]] not in chain:
+                    chain.append(after[chain[-1]])
+                if len(chain) > 1 and after[chain[-1]][0] == 0 and after[chain[-1]][1] > 1:
+                    runs.append(chain)
+            if runs and (key == 0 or max(map(len, runs)) >= KEYED_MIN):
+                found += [(key, c) for c in runs]
+        out, held = [], set()
+        for key, c in sorted(found, key=lambda kc: -len(kc[1])):      # the longest first where two share a sector
+            if not held & set(c):
+                out.append((key, c))
+                held |= set(c)
+        return sorted(out, key=lambda kc: kc[1][0])
 
     def chain(self, t, s):
         out, problem = self.follow(t, s)
@@ -158,11 +210,7 @@ class Disk:
         return out
 
     def read(self, t, s):
-        out = bytearray()
-        for ts in self.chain(t, s):
-            p = self.sectors[ts]
-            out += p[2:p[1] + 1] if p[0] == 0 else p[2:]
-        return bytes(out)
+        return self.payload(self.chain(t, s))
 
     def files(self):
         out = {}

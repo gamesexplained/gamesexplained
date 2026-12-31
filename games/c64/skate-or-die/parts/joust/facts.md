@@ -203,7 +203,7 @@ packed, and only their unpacked output stays in memory. (traced)
 
 - Uncalled: `$0990` (add A to `$12`), `$0B35` (copy from `$FFCF`),
   `$0B4D` (zero fill), `$0B7A` (KERNAL key wait), the hex printer at
-  `$13E3`, `print_vs_row` `$1B93`, `body_friction_x12` `$1953`,
+  `$13E3`, `show_vs_row_unused` `$1B93`, `body_friction_x12` `$1953`,
   `$1F74` (behind an `RTS`), `stop_sound` `$2314`, `pause_sound_slot`
   `$232A`, `resume_sound_slot` `$2332`.
 - `$2F` is set to `$20` and never cleared, so its test at `$0FD5` always

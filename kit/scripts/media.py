@@ -65,7 +65,7 @@ Usage:
   media.py answer <game dir> <pattern> <answer> [--part ID] [--at $ADDR] [--packed]
                   [--page PAGE] [--why TEXT] [--open-only]
                     answer every item whose label (or "image: label") matches the pattern
-                    (shell-style: MON*, side2: *, track 17*)
+                    (shell-style, against the whole label: MON*, side2: *, track 17*)
   media.py <game dir>      what the media hold, by answer, and every open item
   media.py check           every game's media.json against the rules (check_docs.py runs it)
 """
@@ -490,7 +490,11 @@ def answer(gdir, pattern, ans, part=None, at=None, packed=False, page=None, why=
             item["why"] = why
         n += 1
     if not n:
-        sys.exit(f"no item matches {pattern!r}" + (" among the open ones" if open_only else ""))
+        said = f"no item matches {pattern!r}" + (" among the open ones" if open_only else "")
+        has = [i["label"] for i in led["items"] if pattern in i["label"]]
+        sys.exit(said + ". The pattern is matched against the whole label, as a shell matches a file's name: * stands "
+                 "for anything" + (f", so '*{pattern}*' matches {', '.join(map(repr, has[:3]))}"
+                                   + (f" and {len(has) - 3} more" if len(has) > 3 else "") if has else ""))
     save(gdir, led)
     print(f"{n} item(s) answered {ans}")
 

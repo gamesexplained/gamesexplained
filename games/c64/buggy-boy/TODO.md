@@ -19,19 +19,12 @@ splash and wall) and sprite-byte arithmetic.
 
 - The Play tab's sound, by someone who knows the C64's: its writes to the
   chip were compared with the game's, and nobody has listened.
-- Drawing improvements the reader review asked for and still left: the
-  flag panel turning round, the road edge drawn both ways for
-  `build_row_bend_unused`, a per-leg strip on Levels in place of the long
-  tables, each course's own trees on the sprite sheet, the frame's
-  regions marked on How it works 01. The tunnel is shown in emulator
-  frames; a widget that runs `draw_tunnel_entrance` stage by stage on
-  the site's 6502 would show it from the code.
-- Water with one bridge (type $15), the ramp (type $16) and the big wall
-  (type $17) are traced from the code and the C64-Wiki's lap notes; only
-  the wall and the double bridge were watched live.
-- A joystick in port 1 shares the keyboard's lines: down pulls line PB1,
-  which ends the game. Untested.
 - Banked bends (C64-Wiki): none found; a bend moves only the road's far end (`bend_rows_right`).
+
+- The bonus screen with 20 units of TIME or more left (`facts.md`): forced
+  only, since a fair race that fast was never seen.
+- The Overview says the first checkpoint gives 60 units; it gives 70
+  (`facts.md`, "Timing"). Left for a pass over that page.
 
 ## Questions for the contributor
 
@@ -44,5 +37,3 @@ splash and wall) and sprite-byte arithmetic.
 ## Ideas for follow-ups
 
 - A leg picker on the Play tab, to start at any leg of a course.
-- A Levels view that drives along a leg, placing each object at its
-  distance.

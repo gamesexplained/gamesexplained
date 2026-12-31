@@ -54,35 +54,60 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.04em;text-transform:uppe
 .cr-steps .cr-say b{color:var(--ink)}
 .cr-miss{font-size:14px;color:var(--coral);margin:0}
 .cr-clock{font-family:var(--fm);font-size:12.5px;color:var(--ink-soft)}
-@media (max-width:760px){:root{--gx:20px;--pp:16px}}
+.sc-close{display:flex;gap:18px;align-items:center;margin:14px 0 0}
+.sc-close canvas{width:224px;flex:none;image-rendering:pixelated;border-radius:6px}
+.sc-close p{margin:0;font-size:15px}
+#wp-cv{cursor:pointer}
+#wp-grades{display:inline-flex;gap:6px}
+#wp-say{margin:10px 0 14px;font-size:15px;min-height:3.2em}
+.wp-list{display:grid;gap:4px}
+.wp-row{display:grid;grid-template-columns:52px 104px repeat(3,minmax(0,1fr));gap:12px;align-items:center;width:100%;padding:4px 10px 4px 4px;border:1px solid var(--line-soft);border-radius:8px;background:var(--surface);font:inherit;font-size:15px;color:var(--ink);text-align:left}
+[data-own-look] button.wp-row{cursor:pointer}
+[data-own-look] button.wp-row:hover{border-color:var(--ink-mute)}
+[data-own-look] button.wp-row.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.wp-row canvas{display:block;image-rendering:pixelated;max-width:100%}
+.wp-cost{display:flex;flex-wrap:wrap}
+.wp-cost canvas{width:16.6%;min-width:19px}
+.wp-icon{width:48px;border-radius:5px;background:#000}
+.wp-clue{display:block;width:48px;height:42px;line-height:42px;text-align:center;font-weight:900;background:#000;color:#b2b2b2;border-radius:5px}
+@media (max-width:760px){:root{--gx:20px;--pp:16px}.sc-close{flex-direction:column;align-items:flex-start}.wp-row{grid-template-columns:40px 74px repeat(3,minmax(0,1fr));gap:6px;font-size:13px}.wp-icon,.wp-clue{width:38px}}
 </style>
 <!-- tabs -->
 <header class="hero">
   <p class="eyebrow">1990 · Thalamus</p>
   <h1>Creatures</h1>
-  <p class="sub">Two parts of the game run here on their own code: the witch's shop and the ending. The other sections show how a creature moves, what each weapon costs and how the six stages load. The stages and the three torture chambers are drawn on <a href="levels.html">Maps</a>, every creature moves on <a href="graphics.html#creatures">Graphics</a>, and what the game hides is on <a href="discoveries.html">Discoveries</a>.</p>
+  <p class="sub">How Creatures makes a flat screen look deep, what each of Clyde's weapons does, how the witch decides what to say, and the ending, played in full. The stages and the three torture chambers are drawn on <a href="levels.html">Maps</a>, every creature moves on <a href="graphics.html#creatures">Graphics</a>, and what the game hides is on <a href="discoveries.html">Discoveries</a>.</p>
 </header>
 <main class="wrap">
 
 <section data-part="">
-  <p class="fig">01 · The creatures</p>
-  <h2 class="t">Every creature is a few bytes of script</h2>
-  <p>A creature is an object in one of fifteen slots, and the level's spawn records fill the slots as the landscape scrolls in. A record names a type, and the type names an animation script and a speed in the level file's tables. The script is a list of sprite frames with loops among them, and the engine's <a href="source-engine.html#C764"><code>animate_objects</code></a> takes a byte of it on a creature's turn, every other frame, at the creature's own speed; some creatures move only when shot, a turn for each shot. Every creature of the three worlds moves on the <a href="graphics.html#creatures">Graphics</a> tab, with its frames and its script.</p>
+  <p class="fig">01 · Scenery</p>
+  <h2 class="t">The far trees move more slowly, on a machine that can only scroll everything at once</h2>
+  <p class="lede">Walk through the Black Forest and the dark wood behind the trees slides by at half the speed of the path. The C64 can't do that. It scrolls the whole picture together, near and far. Creatures cheats, and here you can catch it at it.</p>
+  <div class="plate">
+    <div class="cr-row" id="sc-where" role="group" aria-label="Where Clyde walks"></div>
+    <div class="cr-room"><canvas id="sc-cv" role="img" aria-label="Clyde walking through a stage of Creatures as its scenery scrolls past"></canvas></div>
+    <div class="cr-row" style="margin:12px 0 0"><button type="button" class="cr-btn on" id="sc-slow" aria-pressed="true">Distance on</button><button type="button" class="cr-btn" id="sc-pick" aria-pressed="false">Pick out what moves slowly</button></div>
+    <div class="sc-close"><canvas id="sc-tile" role="img" aria-label="The scenery's characters, enlarged, sliding to the right"></canvas><p id="sc-say"></p></div>
+    <p class="cap">The landscape and the scenery routine are the game's own, from the level files. The page walks Clyde along by itself and leaves the creatures out.</p>
+  </div>
+  <p>The scenery is built from a few small patterns, repeated like wallpaper. As the screen scrolls left, the game redraws those patterns a little further to the right. The dark wood shifts one pixel back for every two that the screen moves forward, so your eye sees it travel at half speed. Pixels that fall off the right of a pattern come back on its left, so the wallpaper never shows a join. Only 16 characters have to change, however much of the screen the wood covers.</p>
+  <p>Each place has its own mix of speeds. In the meadows the green grass drops back one pixel in four and the dark blades behind it one in two. The graveyard has three speeds behind its wall. In the castle even the rows of a single arch move at different rates. The routines are <a href="source-level-2-1.html#A8C3"><code>$A8C3</code></a> for world 2 and <a href="source-level-3-1.html#A95F"><code>$A95F</code></a> for world 3.</p>
 </section>
 
 <section data-part="">
   <p class="fig">02 · Weapons</p>
-  <h2 class="t">Potion creatures buy the weapons, one grade at a time</h2>
-  <p>Fire held and let go breathes the flame. The manual says to hold fire for a second; the charge counts 36 frames, about three quarters of one, and a released charge turns both of Clyde's shot sprites into the flame for 24 frames (<a href="source-engine.html#31CA"><code>player_fire</code></a>). Down and fire opens the weapons tablet, which offers only what the witch has sold him. While the tablet is open, the engine keeps the flame's eleven sprite shapes aside and puts the tablet's in their blocks (<a href="source-engine.html#2B1E"><code>tablet_swap_step</code></a>).</p>
-  <p>The witch sells each weapon a grade at a time, up to the third, for Magic Potion Creatures of each kind (<a href="source-shop.html#EA61"><code>item_cost_1</code></a> to <code>item_cost_3</code>). A creature on a double-height sprite is worth five. Droopy comes at its first grade, so the shop sells it from the second.</p>
-  <table>
-    <tr><th>Weapon</th><th>Cost of each kind</th><th>Weapon</th><th>Cost of each kind</th></tr>
-    <tr><td>Droopy</td><td>0 / 1 / 1</td><td>Wiggler</td><td>2 / 1 / 2</td></tr>
-    <tr><td>Super Droopy</td><td>2 / 0 / 1</td><td>Curly Wurly</td><td>3 / 2 / 1</td></tr>
-    <tr><td>Fireball</td><td>2 / 1 / 2</td><td>Flamer</td><td>6 / 3 / 4</td></tr>
-    <tr><td>Fall Up</td><td>3 / 1 / 2</td><td>Scatter Ball</td><td>3 / 5 / 5</td></tr>
-    <tr><td>A clue</td><td>6 / 6 / 6</td><td></td><td></td></tr>
-  </table>
+  <h2 class="t">Eight weapons, each with its own way of flying</h2>
+  <p class="lede">Clyde's weapons differ in the path they take through the air, which is what the arrows on their icons show. Pick one from the witch's price list and he throws it.</p>
+  <div class="plate">
+    <div class="cr-room"><canvas id="wp-cv" role="img" aria-label="Clyde throwing the chosen weapon at the creatures of level 1.1"></canvas></div>
+    <div class="cr-row" style="margin:12px 0 0"><span>Grade</span><span id="wp-grades" role="group" aria-label="Grade"></span><button type="button" class="cr-btn" data-walk="-1" aria-label="Move Clyde left">◀</button><button type="button" class="cr-btn" data-walk="1" aria-label="Move Clyde right">▶</button><button type="button" class="cr-btn" id="wp-flame">Breathe fire</button><button type="button" class="cr-btn" id="wp-again">Bring the creatures back</button></div>
+    <p class="cr-say" id="wp-say" aria-live="polite"></p>
+    <div class="wp-list" id="wp-list" data-own-look></div>
+    <p class="cap">Click the picture to stand Clyde somewhere else. The creatures, the shots and the hits run on <b>the game's own code</b>, but here the creatures can't hurt him.</p>
+  </div>
+  <p>The witch takes Magic Potion Creatures as money, and wants the right number of each of the three kinds. The price buys one grade, so a weapon at its best costs that price three times over. A better grade flies the same path and hits harder: a shot does 1 point of damage at grade A, 2 at B and 3 at C. Clyde starts the game with Droopy at grade A. Taking all eight weapons to grade C would cost 157 potion creatures.</p>
+  <p>His breath is free. Hold fire until Clyde flashes, which takes about three quarters of a second, and let go. The flame reaches only a short way in front of him, but it burns for half a second and does damage the whole time. It borrows the two sprites that draw his shots, so he can't breathe fire while a shot is still in the air (<a href="source-engine.html#31CA"><code>player_fire</code></a>).</p>
 </section>
 
 <section id="shop" data-part="shop">
@@ -99,30 +124,8 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.04em;text-transform:uppe
   <p>INFORMATION sells three clues to the next torture chamber, each for six potion creatures of every kind. They are counted at <a href="source-engine.html#CFED"><code>$CFED</code></a>, which goes from 2 to 5 and back to 2 at each chamber, and the third clue is the level's message 5. Message 4 is never read (<a href="discoveries.html#leftovers">Discoveries</a>).</p>
 </section>
 
-<section data-part="">
-  <p class="fig">04 · The levels</p>
-  <h2 class="t">Six stages in three worlds</h2>
-  <table>
-    <tr><th>Stage</th><th>The Get Ready screen calls it</th><th>Timer</th><th>Spawn records</th><th>End creature</th></tr>
-    <tr><td>1.1</td><td>Lilly Lakes leading to the Caves of Slime</td><td>600</td><td>114</td><td>the dragon</td></tr>
-    <tr><td>1.2</td><td>Creepy Caves followed by Watery Falls</td><td>800</td><td>114</td><td>a double frog</td></tr>
-    <tr><td>2.1</td><td>Manic Meadows leading to Piranha Ponds</td><td>750</td><td>96</td><td>a crescent that splatters</td></tr>
-    <tr><td>2.2</td><td>Piranha Ponds leading to the Black Forest of Gateau</td><td>600</td><td>113</td><td>the flipping stones</td></tr>
-    <tr><td>3.1</td><td>Gruesome Graveyard followed by the Creepy Castle</td><td>500</td><td>126</td><td>the patterned blocks</td></tr>
-    <tr><td>3.2</td><td>Dingy Dungeons leading to the Final Conflict</td><td>500</td><td>136</td><td>a waving ghost</td></tr>
-  </table>
-  <p>Side A's <code>MENU</code> is the title. Fire there loads <code>GAME</code>, the engine, which stays in memory to the end and loads everything else from side B with its own fast loader. A file's name is a letter for what it is (L for a level, T for a chamber, C for the ending) and the stage number as a letter: <code>LA</code>, <code>LB</code>, <code>TC</code>, and on to <code>CJ</code>. The attract sequence and the witch's shop take turns in one block of memory at <code>$E000</code>. The shop arrives with level 1.2 over the attract code, so a game over reloads the attract block from a copy of its own on side B, a file called <code>1@</code>.</p>
-  <p>Each world is one file loaded to <code>$5800-$ABFF</code>, with its character set, its sprites, its tunes and its own code at <code>$A300</code>. The second stage is a smaller file loaded over the first from <code>$8700</code>: a new map, new spawn records and new text over the same graphics and code. The engine calls a level's code through five hooks, which is how world 2 adds swimming, with an OXYGEN bar that empties in about 31 seconds, and world 3 a broomstick that flies in four directions for about as long. Each new stage adds a life.</p>
-</section>
-
-<section data-part="">
-  <p class="fig">05 · Scenery</p>
-  <h2 class="t">Distant scenery scrolls by rotating its characters</h2>
-  <p>The backgrounds move more slowly than the landscape, though the machine has one scrolling layer. While the screen scrolls, the level's frame routine rotates the bit patterns of the background's characters a pixel against the scroll, each strip at its own rate: in world 2 the green grass every fourth frame and the woods every other one, in level 3.1 the distant graves at three paces (<a href="source-level-2-1.html#A8C3"><code>$A8C3</code></a>, <a href="source-level-3-1.html#A95F"><code>$A95F</code></a>).</p>
-</section>
-
 <section id="ending" data-part="ending">
-  <p class="fig">06 · The ending</p>
+  <p class="fig">04 · The ending</p>
   <h2 class="t">The ending writes its text as holes and hides the gang behind a sprite</h2>
   <div class="plate">
     <div class="cr-room"><canvas id="end-scr" width="336" height="216" style="width:100%"></canvas></div>
@@ -774,5 +777,443 @@ const PAL = ['#000000', '#ffffff', '#813338', '#75cec8', '#8e3c97', '#56ac4d', '
   }
   start();
   requestAnimationFrame(tick);
+})();
+</script>
+<script>
+/* cr-map */
+// A stage as the engine reads it from its level file. The map is six rows of tile numbers, one
+// byte a column, from the row pointers at $8709; a column whose top byte has bit 7 set is a
+// command and takes no room on the screen (scroll_column, $26ED): with bit 6 it copies the next
+// six band colours of each register from $8B97 (multicolour 1), $8BBB (multicolour 2) and $8BDF
+// (background) (level_colours_next, $269D), and a colour with bit 7 set keeps the band above's.
+// A tile is 4 by 4 characters from $8009; a character's colour comes from $8609, multicolour
+// when bit 3 is set. A spawn record (17 bytes from $9000, object_spawn $1FC6) is read once the
+// landscape has scrolled the distance in byte 16 of the record before. Its creature comes in at
+// sprite x 256 + byte 5 and sprite y byte 6, and with the screen's left edge then at map pixel
+// S - 312, S being the distance scrolled since the stage began, its left edge lands at map x
+// S + byte 5 - 80. crStage(mem) -> { cols, sets, objs, sections, changes, length }
+function crStage(mem) {
+  const rd = (a) => mem[a & 0xFFFF], w16 = (a) => rd(a) | rd(a + 1) << 8;
+  const rows = [0, 1, 2, 3, 4, 5].map((i) => w16(0x8709 + 2 * i)), L = rd(0x8B95);
+  const cols = [], sets = [], changes = [];
+  let k = -1;
+  for (let c = 0; c < L; c++) {
+    const v = rd(rows[0] + c);
+    if (v & 0x80) { if (v & 0x40) { k++; if (cols.length) changes.push(cols.length); } continue; }
+    cols.push(c); sets.push(Math.max(k, 0));
+  }
+  const count = (c) => { let n = 0; for (let x = 0; x <= c && x < L; x++) if (!(rd(rows[0] + x) & 0x80)) n++; return n; };
+  const firstFrame = (t) => rd(w16v(0x8D5A + t, 0x8D92 + t));
+  function w16v(lo, hi) { return rd(lo) | rd(hi) << 8; }
+  const objs = [];
+  let a = 0x9000, S = 0;
+  for (let n = 0; n < 200; n++) {
+    const b = Array.from({ length: 17 }, (_, i) => rd(a + i));
+    const t = b[3] & 0x3F, slot = b[0] & 15;
+    const cyc = (i) => rd(w16v(0x8E02 + i, 0x8E11 + i)) & 15;
+    const o = { n, a, S, b, t, slot, frame: firstFrame(t), colour: b[4] < 0x10 ? b[4] : cyc(b[4] & 15),
+                mc: b[8] & 1, behind: b[8] >> 1 & 1, tall: b[7] >> 6 & 1, group: b[8] >> 4 & 7,
+                x: S + b[5] - 80, y: b[6] - 50, wake: rd(0x8EBF + (b[9] >> 4)) };
+    if (b[12] === 0xFE) {                                     // rides on the object in slot byte 13 (ride_parent, $C6CD)
+      const p = objs.slice().reverse().find((q) => q.slot === b[13]);
+      if (p) {
+        const dx = rd(0x8EFC + (b[14] & 7)), dy = rd(0x8F04 + (b[14] >> 4 & 7));
+        o.rides = p; o.x = p.x + (b[14] & 8 ? -dx : dx); o.y = p.y + (b[14] & 0x80 ? -dy : dy);
+      }
+    }
+    if (t === 55) {                                            // hidden: the blank sprite until its group dies
+      const d = b[11] & 15;
+      o.hidden = { t: d, frame: firstFrame(d), colour: b[11] >> 4 ? cyc(b[11] >> 4) : o.colour };
+    }
+    objs.push(o);
+    if (b[16] >= 0xFE) break;
+    S += b[16]; a += 17;
+  }
+  // Each section Clyde restarts in after a lost life: from scroll position $8C29 (the map column at
+  // the right edge), with the records from $8C6B/$8C71 after the wait at $8C77; its opening run
+  // ends at $8C2F, where he stands at $8C5F/$8C65 (get_ready, stage_main_setup).
+  const sections = [];
+  for (let s = 0; s < 6; s++) {
+    const ss = rd(0x8C29 + s), first = w16v(0x8C6B + s, 0x8C71 + s);
+    if (s && !ss) break;
+    const o = objs.find((q) => q.a === first);
+    const start = s ? (o ? o.S : 0) - rd(0x8C77 + s) : 0;
+    const open = start + 32 * (count(rd(0x8C2F + s)) - (s ? count(ss) : 0)) - 25;
+    sections.push({ x: open - 312 + rd(0x8C5F + s) - 24, y: rd(0x8C65 + s) - 50, col: s ? count(ss) : 0 });
+  }
+  return { rows, cols, sets, objs, sections, changes, length: cols.length * 32, time: rd(0x8CE5) * 100 + rd(0x8CE6) * 10 + rd(0x8CE7) };
+}
+// end of cr-map
+</script>
+<script>
+/* page/scene.js */
+// The scenes on How it works and Discoveries: a piece of a stage's landscape, with Clyde, his
+// shots and the stage's creatures moved over it by the engine's own routines, on the kit's 6502
+// (C64Cpu) in a memory laid out as the game has it: the engine's listing with the level's over it.
+// It needs crStage (levels.html's cr-map block) for the map. test_scenes.js runs it in node.
+//
+// crLand(m, stage) -> { width, pixels(out, W, x0, only) }: draws W by 192 pixels of the landscape
+//   from map pixel x0 into out, a Uint8Array of colour numbers, with the character shapes as they
+//   stand in m. With a Set of characters in only, the pixels of every other one get 16 added,
+//   which crShow draws dimmed. solid(x, y) says whether Clyde can stand on the character there,
+//   and colours(ch, x) gives [background, multicolour 1, multicolour 2, its own] where character
+//   ch first comes in from map pixel x on.
+// crShow(canvas, W) -> { out, paint() }: the picture out, W by 192, and its way onto the canvas.
+// crLoop(el, frame, draw): 50 frames a second while el is on the screen.
+// crLoad(...parts) -> a memory with those parts' listings laid over each other, in order.
+// crPaint(out, W, m, sprites) puts sprites [{ ptr, x, y, colour, mc, wide, tall }] on top, the
+//   first in front; x and y are pixels of the picture.
+// crScenery(m, CPU, hook) -> frame(col): one frame of the level's own scenery routine (hook), as
+//   the main loop calls it while the landscape scrolls a pixel, with the map column at the
+//   screen's right edge in $1273.
+// crWalker(m, CPU) -> step(air): the frame player_animate gives Clyde walking right, or in the air.
+// crPlay(m, CPU, stage, left) -> a stretch of play with the landscape stopped at map pixel left.
+const CR_H = 192;
+
+function crLand(m, stage) {
+  const width = stage.length, bands = [];
+  for (const set of new Set(stage.sets)) {
+    let cur = [0, 0, 0];
+    bands[set] = [0, 1, 2, 3, 4, 5].map((b) => (cur = [0x8B97, 0x8BBB, 0x8BDF].map((t, j) => {
+      const v = m[t + 6 * set + b]; return v & 0x80 ? cur[j] : v & 15;
+    })));
+  }
+  // the character at column cx (0 up) and row cy (0-23) of the whole stage
+  const charAt = (cx, cy) => m[0x8009 + 16 * m[stage.rows[cy >> 2] + stage.cols[cx >> 2]] + 4 * (cy & 3) + (cx & 3)];
+  function pixels(out, W, x0, only) {
+    for (let cx = x0 >> 3; cx * 8 < x0 + W; cx++) for (let cy = 0; cy < 24; cy++) {
+      if (cx < 0 || cx >= width / 8) continue;
+      const ch = charAt(cx, cy), col = m[0x8609 + ch], [mc1, mc2, bg] = bands[stage.sets[cx >> 2]][cy >> 2];
+      const dim = only && !only.has(ch) ? 16 : 0, pal = [bg, mc1, mc2, col & 7];
+      for (let y = 0; y < 8; y++) {
+        const bits = m[0x5800 + 8 * ch + y], row = (cy * 8 + y) * W;
+        for (let x = 0; x < 8; x++) {
+          const X = cx * 8 + x - x0;
+          if (X < 0 || X >= W) continue;
+          out[row + X] = dim | (col & 8 ? pal[bits >> (6 - (x & 6)) & 3] : bits & (0x80 >> x) ? col & 15 : bg);
+        }
+      }
+    }
+  }
+  const solid = (x, y) => y >= 0 && y < CR_H && x >= 0 && x < width && charAt(x >> 3, y >> 3) < m[0x8B96];
+  function colours(ch, x) {
+    for (let cx = x >> 3; cx < width / 8; cx++) for (let cy = 0; cy < 24; cy++)
+      if (charAt(cx, cy) === ch) { const [a, b, bg] = bands[stage.sets[cx >> 2]][cy >> 2]; return [bg, a, b, m[0x8609 + ch] & 7]; }
+    throw new Error('no character ' + ch + ' from ' + x);
+  }
+  return { width, charAt, pixels, solid, colours };
+}
+
+function crPaint(out, W, m, sprites) {
+  const H = out.length / W;
+  for (let i = sprites.length - 1; i >= 0; i--) {
+    const q = sprites[i], d = 0x4000 + 64 * q.ptr, xw = q.wide ? 2 : 1, yh = q.tall ? 2 : 1;
+    for (let r = 0; r < 21 * yh; r++) for (let x = 0; x < 24 * xw; x++) {
+      const px = x / xw | 0, v = m[d + 3 * (r / yh | 0) + (px >> 3)];
+      let c;
+      if (q.mc) { const b = v >> (6 - (px & 6)) & 3; if (!b) continue; c = b === 1 ? 0x0B : b === 2 ? q.colour : 0x07; }
+      else { if (!(v & (0x80 >> (px & 7)))) continue; c = q.colour; }
+      const X = q.x + x, Y = q.y + r;
+      if (X >= 0 && X < W && Y >= 0 && Y < H) out[Y * W + X] = c;
+    }
+  }
+}
+
+function crMachine(m, CPU) {
+  const cpu = new CPU(m, { port: 0x35, io: { read(a, c) {
+    const line = Math.floor(c.cycles / 63) % 312;
+    return a === 0xDC00 ? 0xFF : a === 0xD012 ? line & 255 : a === 0xD011 && line > 255 ? 0x80 : 0;
+  }, write() {} } });
+  return (a, r) => cpu.call(a, r || {}, { maxSteps: 300000 });
+}
+
+function crScenery(m, CPU, hook) {
+  const call = crMachine(m, CPU);
+  m[0x1270] = 0; m[0x1216] = 0; m[0x22FB] = 1;            // scrolling, a pixel a frame
+  return (col) => { m[0x1273] = col; call(0x1CE1); call(hook); };
+}
+
+function crWalker(m, CPU) {
+  const call = crMachine(m, CPU);
+  m[0x1280] = 0x45; m[0x128A] = 10; m[0x1286] = 7; m[0x128D] = 0x0F; m[0x128F] = 0x0F; m[0x122D] = 0;
+  return (air) => {
+    m[0x1227] = 1; m[0x122A] = air ? 1 : 0;
+    call(0x1CE1); call(0x2E82);
+    return { ptr: m[0x1287], colour: 10, mc: 1 };
+  };
+}
+
+function crPlay(m, CPU, stage, left) {
+  const call = crMachine(m, CPU), land = crLand(m, stage);
+  const IDLE = 0x45;                                      // $1280 is zero while fire is down
+  m[0xC056] = 0; m[0xC000] = m[0xC001] = m[0xC002] = 0; m[0xC006] = m[0xC007] = m[0xC008] = 0;
+  m[0x1280] = IDLE; m[0x128A] = 10; m[0x1286] = 7; m[0x128D] = 0x0F; m[0x128F] = 0x0F;
+  m[0x122D] = 0; m[0x1241] = 0; m[0x120F] = 39; m[0x120C] = 0; m[0x22FB] = 0; m[0x1DE5] = 1;
+  call(0xC6C1);                                           // objects_reset
+  // both screens hold the landscape on show, so that shots stop at walls and ground
+  for (let r = 0; r < 24; r++) for (let c = 0; c < 40; c++)
+    m[0x4400 + 40 * r + c] = m[0x4800 + 40 * r + c] = land.charAt((left >> 3) + c, r);
+  // the creatures from spawn record a, read as the last pixels of landscape scroll past
+  function spawn(first, pixels) {
+    m[0x1FC2] = 0xFF; m[0x1FC3] = first & 255; m[0x1FC4] = first >> 8;
+    for (let i = 0; i < pixels; i++) {
+      if (m[0x1FC2] < 0xFE && m[0x1FC2]) m[0x1FC2]--;
+      call(0x1CF3); objects(); call(0x1FC6); call(0x1CE1);
+    }
+  }
+  const objects = () => { call(0xC45F); call(0xC764); call(0xC826); };  // move, animate, colour
+  function arm(weapon, grade) {
+    m[0xB419 + weapon] = grade;
+    call(0x3102, { x: weapon, y: weapon }); call(0xB464, { y: weapon });
+  }
+  function frame(fire) {
+    m[0x1280] = fire ? 0 : IDLE; m[0x1227] = 0;
+    call(0x1CE1); call(0x31CA); call(0x2E82);
+    objects();
+    call(0x3DFC, { x: 0 }); call(0x3DFC, { x: 2 });
+  }
+  const shots = () => (m[0x128D] !== 0x0F ? 1 : 0) + (m[0x128F] !== 0x0F ? 1 : 0);
+  // sprite x 24 and y 50 are the picture's first pixel; Clyde and his shots are in front
+  function sprites() {
+    const hi = m[0x1241] | m[0x1259] | m[0x125B], wide = m[0xC056], out = [];
+    const put = (bit, ptr, x, y, colour) => out.push({ ptr, x: x + (hi & bit ? 256 : 0) - 24, y: y - 50,
+      colour: colour & 15, mc: m[0x1286] & bit, wide: wide & bit, shot: bit > 1 });
+    put(1, m[0x1287], m[0x1281], m[0x1282], m[0x128A]);
+    if (m[0x128D] !== 0x0F) put(2, m[0x128D], m[0x1290], m[0x1291], m[0x1295]);
+    if (m[0x128F] !== 0x0F) put(4, m[0x128F], m[0x1292], m[0x1293], m[0x1297]);
+    for (let i = 0; i < 15; i++) {
+      const band = i / 5 | 0, bit = 8 << i % 5;
+      if (!m[0xC24C + i] || m[0xC16A + i] === 0x0F) continue;
+      out.push({ ptr: m[0xC16A + i], x: m[0xC25F + 2 * i] + (m[0xC25B + band] & bit ? 256 : 0) - 24, y: m[0xC260 + 2 * i] - 50,
+        colour: m[0xC11D + i] & 15, mc: m[0xC000 + band] & bit, tall: m[0xC006 + band] & bit });
+    }
+    return out;
+  }
+  return { m, call, land, spawn, arm, frame, shots, sprites,
+    stand(x, y) { m[0x1281] = x + 24; m[0x1282] = y + 50; } };
+}
+
+const CR_RGB = ['#000000', '#ffffff', '#813338', '#75cec8', '#8e3c97', '#56ac4d', '#2e2c9b', '#edf171',
+  '#8e5029', '#553800', '#c46c71', '#4a4a4a', '#7b7b7b', '#a9ff9f', '#706deb', '#b2b2b2']
+  .map((c) => [1, 3, 5].map((j) => parseInt(c.substr(j, 2), 16)));
+
+function crShow(canvas, W, H = CR_H) {
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d'), img = ctx.createImageData(W, H), out = new Uint8Array(W * H);
+  return { out, ctx, paint() {
+    for (let i = 0; i < out.length; i++) {
+      const c = CR_RGB[out[i] & 15], dim = out[i] & 16, q = 4 * i;
+      for (let j = 0; j < 3; j++) img.data[q + j] = dim ? 30 + c[j] * 0.2 : c[j];
+      img.data[q + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+  } };
+}
+
+function crLoop(el, frame, draw) {
+  let seen = true, last = 0, owed = 0;
+  if ('IntersectionObserver' in window) new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; }).observe(el);
+  const loop = (t) => {
+    const dt = last ? Math.min(t - last, 100) : 0; last = t;
+    if (seen) {
+      owed += dt / 20;
+      let n = 0;
+      while (owed >= 1 && n++ < 5) { frame(); owed -= 1; }
+      if (n) draw();
+    }
+    requestAnimationFrame(loop);
+  };
+  draw();
+  requestAnimationFrame(loop);
+}
+
+async function crLoad(...parts) {
+  const m = new Uint8Array(0x10000);
+  for (const L of await Promise.all(parts.map((p) => C64.load('parts/' + p + '/listing.json'))))
+    for (let a = 0; a < 0x10000; a++) if (L.has[a]) m[a] = L.ram[a];
+  return m;
+}
+</script>
+<script>
+// ---- the scenery
+(async () => {
+  const cv = $('sc-cv'), W = 320;
+  if (!HAS || typeof C64Cpu === 'undefined') return missing(cv.parentNode);
+  let mem;
+  try { mem = { w2: await crLoad('engine', 'level-2-1'), forest: await crLoad('engine', 'level-2-1', 'level-2-2'), w3: await crLoad('engine', 'level-3-1'), castle: await crLoad('engine', 'level-3-1', 'level-3-2') }; }
+  catch (e) { return missing(cv.parentNode, 'The listings did not load, so the scenery cannot be drawn: ' + e.message); }
+  // rows: the characters that stand side by side in the enlarged pattern, one row of it each
+  const PLACES = [
+    { name: 'The Black Forest', m: mem.forest, hook: 0xA8C3, from: 1470, to: 4530, y: 139,
+      rows: [[0xE8, 0xE9, 0xEA, 0xEB], [0xEC, 0xED, 0xEE, 0xEF], [0xF0, 0xF1, 0xF2, 0xF3], [0xF4, 0xF5, 0xF6, 0xF7]],
+      say: 'This is one tile of the dark wood, close up. It slides one pixel to the right for every two that the forest scrolls to the left.' },
+    { name: 'The meadows', m: mem.w2, hook: 0xA8C3, from: 540, to: 1880, y: 122,
+      rows: [[0xE4, 0xE5, 0xE6, 0xE7], [0xE0, 0xE1, 0xE2, 0xE3]],
+      say: 'The dark blades on top slide one pixel for every two of scrolling. The green grass in front of them slides one for every four, so it seems nearer.' },
+    { name: 'The graveyard', m: mem.w3, hook: 0xA95F, from: 1770, to: 2290, y: 75,
+      rows: [[0xEC, 0xEC, 0xEC, 0xEC], [0xE0, 0xE1, 0xE2, 0xE3], [0xE4, 0xE5, 0xE6, 0xE7], [0xE8, 0xE9, 0xEA, 0xEB]],
+      say: 'Three speeds in one tile. The top strip slides three pixels for every four of scrolling and hardly seems to move at all, the strip below it two, and the gravestones one.' },
+    { name: 'The castle', m: mem.castle, hook: 0xA95F, from: 4250, to: 4990, y: 139,
+      rows: [[0x61, 0x62, 0x63, 0x64], [0x65, 0x66, 0x67, 0x6C], [0xA6, 0xA7, 0xDE, 0xF3], [0xF4, 0xF5, 0xF6, 0xF7]],
+      say: 'The small arches along the foot of the wall. The rows near the top of the tile slide slowly and the rows near the bottom quickly.' },
+  ];
+  const show = crShow(cv, W), tile = $('sc-tile'), say = $('sc-say');
+  let P = null, slow = true, pick = false, x = 0, y = 0, up = 0;
+  function start(p) {
+    P = p; x = p.from; up = 0;
+    if (!p.stage) {
+      p.stage = crStage(p.m); p.still = crLand(p.m.slice(), p.stage); p.land = crLand(p.m, p.stage);
+      p.step = crScenery(p.m, C64Cpu.CPU, p.hook); p.walk = crWalker(p.m, C64Cpu.CPU);
+      p.chars = new Set(p.rows.flat()); p.pal = p.rows.map((r) => p.land.colours(r[0], x));
+    }
+    y = p.y; P.clyde = P.walk(false);
+    say.textContent = p.say;
+    tile.width = 256; tile.height = 64 * p.rows.length;
+    document.querySelectorAll('#sc-where button').forEach((b, i) => { b.classList.toggle('on', PLACES[i] === p); b.setAttribute('aria-pressed', PLACES[i] === p); });
+  }
+  const CX = 150;                                         // Clyde's place on the screen
+  // the ground under Clyde: the highest solid character he could step onto from where he stands
+  const ground = (mx) => {
+    for (let r = Math.max(0, (y + 21 - 26) >> 3); r < 24; r++)
+      if ((P.land.solid(mx + 9, 8 * r) || P.land.solid(mx + 15, 8 * r)) && !P.land.solid(mx + 12, 8 * r - 8)) return 8 * r - 21;
+    return 139;
+  };
+  function frame() {
+    if (++x > P.to) start(P);
+    P.step(P.stage.cols[Math.min(P.stage.cols.length - 1, (x + W - 1) >> 5)]);
+    const g = ground(x + CX), ahead = ground(x + CX + 14);
+    if (up > 0) { y -= 3; up--; }
+    else if (ahead < y - 2) { up = Math.ceil((y - ahead) / 3) + 2; }
+    else if (y < g) y = Math.min(g, y + 3);
+    else y = g;
+    P.clyde = P.walk(up > 0 || y < g);
+  }
+  function draw() {
+    (slow ? P.land : P.still).pixels(show.out, W, x, pick ? P.chars : null);
+    crPaint(show.out, W, P.m, [Object.assign({ x: CX, y }, P.clyde)]);
+    show.paint();
+    const ctx = tile.getContext('2d');
+    if (slow) P.rows.forEach((row, r) => row.forEach((ch, c) => {
+      for (let j = 0; j < 8; j++) for (let i = 0; i < 4; i++) {
+        const v = P.m[0x5800 + 8 * ch + j], mc = P.m[0x8609 + ch] & 8;
+        if (mc) { ctx.fillStyle = PAL[P.pal[r][v >> (6 - 2 * i) & 3]]; ctx.fillRect(c * 64 + i * 16, r * 64 + j * 8, 16, 8); }
+        else for (let k = 0; k < 2; k++) { ctx.fillStyle = PAL[v & (0x80 >> (2 * i + k)) ? P.m[0x8609 + ch] & 15 : P.pal[r][0]]; ctx.fillRect(c * 64 + (2 * i + k) * 8, r * 64 + j * 8, 8, 8); }
+      }
+    }));
+  }
+  PLACES.forEach((p) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'cr-btn'; b.textContent = p.name; b.onclick = () => { start(p); draw(); };
+    $('sc-where').appendChild(b);
+  });
+  $('sc-slow').onclick = (e) => { slow = !slow; e.target.classList.toggle('on', slow); e.target.setAttribute('aria-pressed', slow); e.target.textContent = 'Distance ' + (slow ? 'on' : 'off'); };
+  $('sc-pick').onclick = (e) => { pick = !pick; e.target.classList.toggle('on', pick); e.target.setAttribute('aria-pressed', pick); draw(); };
+  start(PLACES[0]);
+  crLoop(cv.closest('.plate'), frame, draw);
+})();
+// ---- the weapons
+// The names and prices are the shop's (item_cost_1 to item_cost_3 in parts/shop), in its order:
+// how many potion creatures of each kind a grade costs. test_scenes.js holds them to the listing.
+const WEAPONS = [
+  { name: 'Droopy', cost: [0, 1, 1], say: 'It flies level for a moment, then drops faster and faster. Clyde starts the game with it.' },
+  { name: 'Super Droopy', cost: [2, 0, 1], say: 'Droopy with more push: it stays level for more than twice as long before it starts to drop.' },
+  { name: 'Fireball', cost: [2, 1, 2], say: 'It leaves at a crawl and speeds up, dead straight, until it is twice as fast as a Droopy.' },
+  { name: 'Fall Up', cost: [3, 1, 2], say: 'Droopy upside down: it falls towards the sky.' },
+  { name: 'Wiggler', cost: [2, 1, 2], say: 'It waves its way right across the screen.' },
+  { name: 'Curly Wurly', cost: [3, 2, 1], say: 'It loops the loop all the way across, so it can come back over a creature it has just missed.' },
+  { name: 'Flamer', cost: [6, 3, 4], say: 'It darts forward, jumps back and darts again, so fast that one shot looks like a jet of fire. It is over in half a second.' },
+  { name: 'Scatter Ball', cost: [3, 5, 5], say: 'It rolls out a short way, stops, and bursts into a ball of shots. That ball is really one shot, jumping to a new place every frame.' },
+  { name: 'A clue', cost: [6, 6, 6] },
+];
+(async () => {
+  const cv = $('wp-cv'), W = 320, LEFT = 696, FIRST = 7;   // map pixel at the left, and the first spawn record
+  if (!HAS || typeof C64Cpu === 'undefined') return missing(cv.parentNode);
+  let base;
+  try { base = await crLoad('engine', 'level-1-1'); }
+  catch (e) { return missing(cv.parentNode, 'The listings did not load, so the weapons cannot be drawn: ' + e.message); }
+  const stage = crStage(base), show = crShow(cv, W), say = $('wp-say');
+  let g, weapon = 5, grade = 0, x = 120, t = 0, flame = 0, trail = [];
+  function scene() {
+    g = crPlay(base.slice(), C64Cpu.CPU, stage, LEFT);
+    const o = stage.objs[FIRST];
+    g.spawn(o.a, LEFT - (o.S - 312));
+    g.stand(x, 139); g.arm(weapon, grade); t = 0; flame = 0; trail = [];
+  }
+  function frame() {
+    let fire;
+    if (flame) { fire = flame-- > 30; if (!flame) t = 0; }
+    else { if (t > 12 && !g.shots()) { t = -14; } fire = t >= 0 && t < 6; if (t === 0) trail = []; t++; }
+    g.frame(fire);
+    if (!flame) for (const q of g.sprites().filter((q) => q.shot)) trail.push([q.x + 12, q.y + 10]);
+  }
+  function draw() {
+    g.land.pixels(show.out, W, LEFT);
+    for (const [a, b] of trail) if (a >= 0 && a < W && b >= 0 && b < CR_H) show.out[b * W + a] = 1;
+    crPaint(show.out, W, g.m, g.sprites());
+    show.paint();
+    prices();
+  }
+  // the price list: each weapon's icon in its grade's colours, and its price as the creatures themselves
+  const icons = [], coins = [];
+  const list = $('wp-list'), KINDS = [[0xB6, 5], [0xB8, 10], [0xBA, 14]];
+  WEAPONS.forEach((w, i) => {
+    const row = document.createElement(w.say ? 'button' : 'div');
+    row.className = 'wp-row';
+    if (w.say) { row.type = 'button'; row.onclick = () => choose(i); }
+    const ic = document.createElement(w.say ? 'canvas' : 'span');
+    if (w.say) { ic.className = 'wp-icon'; ic.width = 24; ic.height = 21; icons.push(ic); } else { ic.className = 'wp-clue'; ic.textContent = 'i'; }
+    const nm = document.createElement('span'); nm.textContent = w.name;
+    row.append(ic, nm);
+    w.cost.forEach((n, k) => {
+      const cell = document.createElement('span');
+      cell.className = 'wp-cost';
+      if (n) { cell.setAttribute('role', 'img'); cell.setAttribute('aria-label', n + ' ' + ['green', 'red', 'blue'][k]); }
+      for (let j = 0; j < n; j++) {
+        const c = document.createElement('canvas'); c.width = 24; c.height = 21;
+        coins.push({ c, k }); cell.appendChild(c);
+      }
+      row.appendChild(cell);
+    });
+    list.appendChild(row);
+  });
+  function sprite(c, ptr, colour, mc, bg) {
+    const out = new Uint8Array(c.width * 21).fill(16);
+    crPaint(out, c.width, base, [{ ptr, x: 0, y: 0, colour, mc }]);
+    const ctx = c.getContext('2d'), img = ctx.createImageData(c.width, 21);
+    out.forEach((v, i) => { if (v === 16 && !bg) return; const q = CR_RGB[v & 15]; img.data.set([q[0], q[1], q[2], 255], 4 * i); });
+    ctx.putImageData(img, 0, 0);
+  }
+  // the tablet's shapes wait at $B100, the weapons' from the fourth on; a grade's icon steps
+  // through six colours (from $B42D), a colour every third frame
+  for (let i = 0; i < 8 * 64; i++) base[0x4000 + 0x57 * 64 + i] = base[0xB100 + 3 * 64 + i];
+  let clock = 0, was = '';
+  function prices() {
+    clock++;
+    const step = 5 - (clock / 3 | 0) % 6, now = step + '/' + grade;
+    if (now === was) return;
+    was = now;
+    icons.forEach((c, i) => sprite(c, 0x57 + i, base[0xB42D + 6 * grade + step], 0, true));
+  }
+  coins.forEach(({ c, k }) => sprite(c, KINDS[k][0], KINDS[k][1], 1));
+  function tell() {
+    say.innerHTML = '<b></b> <span></span>';
+    say.firstChild.textContent = WEAPONS[weapon].name + '.';
+    say.lastChild.textContent = WEAPONS[weapon].say + ` At grade ${'ABC'[grade]} each hit does ${grade + 1} point${grade ? 's' : ''} of damage.`;
+    [...list.children].forEach((r, i) => { if (WEAPONS[i].say) { r.classList.toggle('on', i === weapon); r.setAttribute('aria-pressed', i === weapon); } });
+    [...$('wp-grades').children].forEach((b, i) => { b.classList.toggle('on', i === grade); b.setAttribute('aria-pressed', i === grade); });
+  }
+  function choose(w, k = grade) { weapon = w; grade = k; scene(); tell(); draw(); }
+  function move(to) { x = Math.max(4, Math.min(236, Math.round(to))); g.stand(x, 139); }
+  for (let k = 0; k < 3; k++) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'cr-btn'; b.textContent = 'ABC'[k]; b.onclick = () => choose(weapon, k);
+    $('wp-grades').appendChild(b);
+  }
+  document.querySelectorAll('[data-walk]').forEach((b) => { b.onclick = () => move(x + 24 * b.dataset.walk); });
+  cv.onclick = (e) => { const r = cv.getBoundingClientRect(); move((e.clientX - r.left) * W / r.width - 12); };
+  $('wp-flame').onclick = () => { if (!flame) { flame = 72; trail = []; } };
+  $('wp-again').onclick = () => { scene(); draw(); };
+  choose(weapon);
+  crLoop(cv.closest('.plate'), frame, draw);
 })();
 </script>

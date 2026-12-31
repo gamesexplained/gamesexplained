@@ -6809,9 +6809,9 @@
   },
   {
    "address": 21504,
-   "name": "f_5400",
+   "name": "bomb_pointers",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 21505,
@@ -9631,7 +9631,7 @@
   {
    "address": 2169,
    "type": "line",
-   "text": "Sets up the title's raster interrupt: writes $58/$09 into the raster interrupt set-up's operands ($15F6, $15FB) so the interrupt chain begins with title_irq_scroller at $0958, then calls stop_all_sound and install_raster_irq."
+   "text": "Sets up the title's raster interrupt: writes $58/$09 into the raster interrupt set-up's operands ($15F6, $15FB) so the interrupt chain begins with title_irq_scroller at $0958, then calls select_video_bank and install_raster_irq."
   },
   {
    "address": 2186,
@@ -9946,7 +9946,7 @@
   {
    "address": 3733,
    "type": "line",
-   "text": "Draws the panel (draw_panel), sets two spare lives, zeroes the score, sets the round number to 1 and copies the top high score into the panel's HI SCORE (hi_score_bcd). Falls into start_round."
+   "text": "Draws the panel (draw_panel), sets two spare lives, zeroes the score, sets the round number to 1 and copies the top high score into the panel's HI SCORE (sees high_score_table). Falls into start_round."
   },
   {
    "address": 3763,
@@ -9961,7 +9961,7 @@
   {
    "address": 3948,
    "type": "line",
-   "text": "The main loop, once a frame or so. Prints the score, keeps the high score (update_hi_score), then in order: a cleared round goes to next_round; an ended power period to end_power; a lost life to lose_life; the round-clear dance to round_clear_screen; a dying Jack to the next pass. Otherwise, once the interrupt has moved the sprites (frame_done_flag), it checks Jack against the seven other sprites (check_jack_hits) and acts on what he touched: the P ($08) freezes every enemy for 150 passes; a frozen enemy ($07) scores 100 times its slot number (frozen_scores) and shows 100, 200, 300 and up in the order taken; the B ($0A) raises the multiplier; the E ($09) gives a life; an enemy kills Jack unless the start-of-life grace (extra_timer) is still running."
+   "text": "The main loop, once a frame or so. Prints the score, keeps the high score (update_hi_score), then in order: a cleared round goes to next_round; an ended power period to end_power; a lost life (life_lost_flag) to the next life or the end of the game; the round-clear dance to round_clear_screen; a dying Jack to the next pass. Otherwise, once the interrupt has moved the sprites (frame_done_flag), it checks Jack against the seven other sprites (check_jack_hits) and acts on what he touched: the P ($08) freezes every enemy for 150 passes; a frozen enemy ($07) scores 100 times its slot number (frozen_scores) and shows 100, 200, 300 and up in the order taken; the B ($0A) raises the multiplier; the E ($09) gives a life; an enemy kills Jack unless the start-of-life grace (extra_timer) is still running."
   },
   {
    "address": 4356,
@@ -10111,12 +10111,12 @@
   {
    "address": 4743,
    "type": "line",
-   "text": "If the score is above the top high score, copies it into hi_score_bcd; then prints the high score (print_hi_score)."
+   "text": "If the score is above the top high score, copies it into high_score_table; then prints the high score (print_hi_score)."
   },
   {
    "address": 4795,
    "type": "line",
-   "text": "Prints hi_score_bcd as six digits at $5228 on the panel."
+   "text": "Prints high_score_table as six digits at $5228 on the panel."
   },
   {
    "address": 4824,
@@ -10156,7 +10156,7 @@
   {
    "address": 5037,
    "type": "line",
-   "text": "Builds a box round Jack's position ($3372, $3373) and tests the seven other sprites' positions (sprite_xy) against it, from the last to the first. Sets hit_flag and hit_slot to the first sprite inside the box, or clears hit_flag."
+   "text": "Builds a box round Jack's position ($3372, $3373) and tests the seven other sprites' positions (slot_xy) against it, from the last to the first. Sets hit_flag and hit_slot to the first sprite inside the box, or clears hit_flag."
   },
   {
    "address": 5125,
@@ -10371,7 +10371,7 @@
   {
    "address": 5899,
    "type": "line",
-   "text": "While a bomb is lit (lit_active), colours its 2 x 2 cells in colour RAM with the next colour of lit_bomb_colours."
+   "text": "While a bomb is lit (chain_started), colours its 2 x 2 cells in colour RAM with the next colour of lit_bomb_colours."
   },
   {
    "address": 5964,
@@ -10416,7 +10416,7 @@
   {
    "address": 6721,
    "type": "line",
-   "text": "Works out the screen cell under Jack's feet from his x (and its high bit) and y, through screen_rows, into $FB/$FC, and keeps the row's entry in jack_row."
+   "text": "Works out the screen cell under Jack's feet from his x (and its high bit) and y, through screen_rows, into $FB/$FC, and keeps the row's entry in row_record."
   },
   {
    "address": 6742,
@@ -10726,7 +10726,7 @@
   {
    "address": 8971,
    "type": "line",
-   "text": "Runs every sprite slot from 6 down to 0 by its type (sprite_types): 0 parks the sprite off the top; 1 walk_robot; 2 dive_left_or_right; 3, 4, 5, 7 and 8 type_ball_and_friends; 6 alternate_flight; 9 and $0A move_bonus_letter; $0B chase_jack; $0C appear_enemy; $0D fly_to_lives; $0F show_points. Every handler ends at next_slot."
+   "text": "Runs every sprite slot from 6 down to 0 by its type (slot_types): 0 parks the sprite off the top; 1 walk_robot; 2 dive_left_or_right; 3, 4, 5, 7 and 8 type_ball_and_friends; 6 alternate_flight; 9 and $0A move_bonus_letter; $0B chase_jack; $0C appear_enemy; $0D fly_to_lives; $0F show_points. Every handler ends at next_slot."
   },
   {
    "address": 9106,
@@ -10846,7 +10846,7 @@
   {
    "address": 10903,
    "type": "line",
-   "text": "Gives X twice the slot number (the index into sprite_xy) and keeps the slot in Y."
+   "text": "Gives X twice the slot number (the index into slot_xy) and keeps the slot in Y."
   },
   {
    "address": 10908,
@@ -12346,7 +12346,7 @@
   {
    "address": 29650,
    "type": "line",
-   "text": "Which voices slide (bit per voice); bit 3 makes voice 1 wait (slide_delay) before it slides."
+   "text": "Which voices slide (bit per voice); bit 3 makes voice 1 wait (v1_slide_delay) before it slides."
   },
   {
    "address": 29651,
@@ -12581,7 +12581,7 @@
   {
    "address": 29768,
    "type": "line",
-   "text": "The music player, run twice a frame (by title_irq_scroller, or by game_irq_top and game_irq_bottom). Takes the voice 1 and 2 pattern pointers from music_pointers. When the tempo count (tempo_count) runs out it restarts it from tempo, and for each voice that is playing (voices_on bits 0-2) counts down that voice's note length; at 0 it reads the voice's next event: a byte below $C8 is a note's length followed by its pitch (0 for a rest), $C8-$DA a command (voice1_command and the like), $F6-$FA a drum with a count, 0 the end of the pattern (next_pattern_v1). A new note sets the voice's frequency (pitch_to_frequency) and restarts its gate unless the voice is held (voices_held). Then it writes the SID's volume and filter, and each held-off voice's registers from its shadow bytes, and applies the pulse sweeps, the octave trills and the slides. Saves the pointers back."
+   "text": "The music player, run twice a frame (by title_irq_scroller, or by game_irq_top and game_irq_bottom). Takes the voice 1 and 2 pattern pointers from music_pointers. When the tempo count (tempo_timer) runs out it restarts it from tempo, and for each voice that is playing (music_voices bits 0-2) counts down that voice's note length; at 0 it reads the voice's next event: a byte below $C8 is a note's length followed by its pitch (0 for a rest), $C8-$DA a command (voice1_command and the like), $F6-$FA a drum with a count, 0 the end of the pattern (next_pattern_v1). A new note sets the voice's frequency (pitch_to_frequency) and restarts its gate unless the voice is held. Then it writes the SID's volume and filter, and each held-off voice's registers from its shadow bytes, and applies the pulse sweeps, the octave trills and the slides. Saves the pointers back."
   },
   {
    "address": 30054,
@@ -12606,12 +12606,12 @@
   {
    "address": 30807,
    "type": "line",
-   "text": "Every trill_period passes, doubles or halves the frequency of each voice whose bit is set in trill_on, so the note jumps an octave up and back."
+   "text": "Every trill_period passes, doubles or halves the frequency of each voice whose bit is set in trill_voices, so the note jumps an octave up and back."
   },
   {
    "address": 30950,
    "type": "line",
-   "text": "Voice 1's slide: when its bit in music_effects is set, every slide_period_v1 passes (after a delay when bit 3 asks for one), slides the frequency down by slide_step towards slide_floor_v1, or up towards slide_ceiling_v1 when slide_up says so."
+   "text": "Voice 1's slide: when its bit in slide_voices_on is set, every v1_slide_period passes (after a delay when bit 3 asks for one), slides the frequency down by slide_step towards v1_slide_floor, or up towards v1_slide_ceiling when slide_up says so."
   },
   {
    "address": 31065,
@@ -12636,7 +12636,7 @@
   {
    "address": 31320,
    "type": "line",
-   "text": "Voice 1's pattern has ended: takes the next pattern address from the voice's order list (order_list_v1) at order_index_v1; a high byte of 0 sends it back to the list's start, so the tune loops. Then plays the new pattern's first event at once."
+   "text": "Voice 1's pattern has ended: takes the next pattern address from the voice's order list (order_list_v1) at v1_order_place; a high byte of 0 sends it back to the list's start, so the tune loops. Then plays the new pattern's first event at once."
   },
   {
    "address": 31366,
@@ -12871,7 +12871,7 @@
   {
    "address": 33792,
    "type": "line",
-   "text": "Starts the in-game tune (tune_game): sets the three voices' pattern pointers and order lists, tempo 4, the slide settings and the counters so the first event plays on the next call."
+   "text": "Starts the in-game tune: sets the three voices' pattern pointers and order lists, tempo 4, the slide settings and the counters so the first event plays on the next call."
   },
   {
    "address": 33895,
@@ -12936,7 +12936,7 @@
   {
    "address": 35919,
    "type": "line",
-   "text": "Starts the power tune (tune_power), tempo 3."
+   "text": "Starts the power tune, tempo 3."
   },
   {
    "address": 36004,
@@ -12971,7 +12971,7 @@
   {
    "address": 36185,
    "type": "line",
-   "text": "Starts the round-clear tune (tune_clear), tempo 4."
+   "text": "Starts the round-clear tune, tempo 4."
   },
   {
    "address": 36270,
@@ -13026,7 +13026,7 @@
   {
    "address": 36645,
    "type": "line",
-   "text": "Starts tune_unused, tempo 4. Only the unused wrapper at $091D calls it."
+   "text": "Starts a tune the game never plays, tempo 4. Only the unused wrapper at $091D calls it."
   },
   {
    "address": 36730,
@@ -13061,7 +13061,7 @@
   {
    "address": 36853,
    "type": "line",
-   "text": "Starts the game-over tune (tune_game_over), tempo 4."
+   "text": "Starts the game-over tune, tempo 4."
   },
   {
    "address": 36938,
@@ -13096,7 +13096,7 @@
   {
    "address": 37145,
    "type": "line",
-   "text": "Starts the title tune (tune_title), tempo 6."
+   "text": "Starts the title tune, tempo 6."
   },
   {
    "address": 37230,

@@ -315,6 +315,8 @@ def load_game(gdir):
         out["banks"] = own["banks"]
     if own.get("basic"):
         out["basic"] = own["basic"]
+    if own.get("not_symbols"):
+        out["not_symbols"] = own["not_symbols"]
     out["elsewhere"] = elsewhere(P, me)
     out["names"] = named(me)
     out["replaces"] = replaces(P, me)

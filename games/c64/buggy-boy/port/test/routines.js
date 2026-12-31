@@ -10,7 +10,7 @@ const { CPU } = require(path.join(lib.REPO, 'kit/cpu/cpu6502.js'));
 const { PortChips } = require(path.join(lib.REPO, 'kit/c64/lockstep.js'));
 const { loadPort } = require('./port.js');
 const F = loadPort(), { N, ROUTINES } = lib;
-ROUTINES.start_tree_green = 0x1860;
+ROUTINES.start_fallen_fir = 0x1860;
 const CASES = +(process.argv[2] || 1500), ONLY = process.argv[3];
 
 const moments = [];
@@ -36,7 +36,7 @@ const chips = (s, input) => {
 const stage = () => (r(2) ? 0xFF : r(0x14));
 const lines = M => {                               // four lines in perspective, or any bytes at all
   const any = r(4) === 0;
-  for (const a of [N.road_left_edge_x, N.road_line_2_x, N.road_line_3_x, N.road_right_edge_x]) {
+  for (const a of [N.road_right_kerb_x, N.road_left_kerb_x, N.verge_right_line_x, N.verge_left_line_x]) {
     let x = byte(), d = (r(200) - 100) / 40;
     for (let i = 0; i < 72; i++) { M[a + i] = any ? byte() : x; x += d; }
   }
@@ -62,7 +62,7 @@ const road = M => {
 };
 const structures = M => {
   road(M);
-  M[N.wall_stage_timer] = some([0, 1, 0xF0]); M[N.log_stage] = some([0, 1, 0xF0]); M[N.ramp_stage9_flag] = flag();
+  M[N.wall_stage_timer] = some([0, 1, 0xF0]); M[N.left_wall_stage] = some([0, 1, 0xF0]); M[N.ramp_stage9_flag] = flag();
   if (!r(2)) { M[N.ramp_draw_hi] = 0x74 + r(8); M[N.ramp_draw_lo] = 8 * r(32); }
   M[N.water_colour_on] = some([0, 1, 0xFF]); M[N.bridge_rails_on] = some([0, 1, 0xFF]);
   M[N.tunnel_lit] = flag(); M[N.tunnel_in_steps] = r(3); M[N.tunnel_out_steps] = r(3);
@@ -130,26 +130,26 @@ const TESTS = {};
 const group = (set, args, names) => { for (const n of names.trim().split(/\s+/)) TESTS[n] = { set, args }; };
 group(road, NONE, `draw_road_rows draw_road_if_moving compute_road_lines build_row_bend_unused bend_rows_right bend_rows_left apply_bend colour_kerbs steer_and_edges steer_from_stick
   turn_left_if_moving turn_right_if_moving turn_road_left turn_road_right lower_turn_rate_unused raise_turn_rate_unused turn_and_slow_unused`);
-group(structures, NONE, 'draw_ramp draw_roadside_wall end_wall_structure restore_horizon_row draw_log_structure draw_water_rows draw_bridge_rails');
+group(structures, NONE, 'draw_ramp draw_roadside_wall end_wall_structure restore_horizon_row draw_left_wall draw_water_rows draw_bridge_rails');
 group(M => { structures(M); M[N.ramp_stage] = r(0x13); return {}; }, NONE, 'finish_ramp_stage');
 group(tunnel, NONE, 'draw_tunnel_entrance draw_tunnel_exit prepare_tunnel init_tunnel_tables');
 group(cell, X, `fill_tunnel_rows_1 fill_tunnel_rows_2 fill_tunnel_rows_3 fill_tunnel_rows_4 fill_tunnel_rows_5 fill_tunnel_rows_6 fill_tunnel_rows_7 fill_tunnel_rows_8 fill_tunnel_rows_9 fill_tunnel_rows_all fill_tunnel_column ground_column
   restore_row_15 restore_row_14 restore_row_13 restore_row_12_unused restore_row_11_unused restore_row_10_unused ground_cell_row_16 ground_cell_row_17 ground_cell_row_18 ground_cell_row_19 ground_cell_row_20 ground_cell_row_21 ground_cell_row_22 ground_cell_row_23 ground_cell_row_24`);
-group(slot([1, 9, 0]), Y, 'update_left_object'); group(slot([8, 0x0A, 0x0D, 0x20, 0x21]), Y, 'update_object_grow'); group(slot([2, 3, 4, 5, 6]), Y, 'update_flag');
+group(slot([1, 9, 0]), Y, 'update_lamp'); group(slot([8, 0x0A, 0x0D, 0x20, 0x21]), Y, 'update_object_grow'); group(slot([2, 3, 4, 5, 6]), Y, 'update_flag');
 group(slot([0x0B, 0x0C, 0x0F, 0x1F, 0x22, 0x23]), Y, 'update_obstacle'); group(slot([0x11, 0x12]), Y, 'update_ball'); group(slot([7, 0x18, 0x19, 0x1A]), Y, 'update_gate gate_shapes_10 gate_shapes_20 gate_shapes_30 gate_shapes_50 gate_shapes_60 gate_shapes_70 shift_sprite_left');
 group(slot([0x1A, 2, 0]), NONE, 'cycle_flag_shapes roadside_objects_frame');
 group(vehicle, Y, 'update_type_1B');
-group(record, X, `object_none start_palm_small object_start_17AB start_post_tall start_type_11 start_water_flag_south start_bridge_rails start_football start_tree_white start_tree_wide start_bush start_boulder start_type_0B
-  start_tree_green start_brick_wall start_post start_stones start_palm_tall start_flag_change start_type_08 object_start_1A7B start_flag_blue start_flag_purple start_flag_red start_flag_cyan start_flag_yellow start_gate start_bridge start_water
-  start_kerb_ramp start_wall_ahead start_log_ahead start_type_1B start_checkpoint start_tunnel_lit start_tunnel_entrance start_tunnel_exit start_double_bridge start_double_bridge_end object_end_marker place_new_object place_new_object_wide`);
+group(record, X, `object_none start_lamp_left start_cactus start_lamppost start_barrels start_sea start_bridge_rails start_football start_thorn_bush start_palm start_tree start_boulder start_log
+  start_fallen_fir start_brick_wall start_stump start_stones start_lamp_right start_flag_change start_white_fence start_yellow_fence start_flag_blue start_flag_purple start_flag_red start_flag_cyan start_flag_yellow start_gate start_water end_water
+  start_kerb_ramp start_wall_ahead start_left_wall start_type_1B start_checkpoint start_tunnel_lit start_tunnel_entrance start_tunnel_exit start_double_bridge start_double_bridge_end object_end_marker place_new_object place_new_object_wide`);
 const counts = M => {
-  M[N.moving_frames] = r(4); for (const a of [N.tunnel_in_count, N.tunnel_out_count]) M[a] = 2 * r(0x80); for (const a of [N.kerb_ramp_steps]) M[a] = 2 * r(5); for (const a of [N.wall_steps, N.log_steps]) M[a] = 2 * r(3);
-  for (const a of [N.ramp_height, N.wall_stage_timer, N.log_stage]) M[a] = some([0, 1, 0xF0]); M[N.buggy_stopped] = r(3) ? 0 : 1; M[N.kerb_ride_state] = r(2);
+  M[N.moving_frames] = r(4); for (const a of [N.tunnel_in_count, N.tunnel_out_count]) M[a] = 2 * r(0x80); for (const a of [N.kerb_ramp_steps]) M[a] = 2 * r(5); for (const a of [N.wall_steps, N.left_wall_steps]) M[a] = 2 * r(3);
+  for (const a of [N.ramp_height, N.wall_stage_timer, N.left_wall_stage]) M[a] = some([0, 1, 0xF0]); M[N.buggy_stopped] = r(3) ? 0 : 1; M[N.kerb_ride_state] = r(2);
   M[N.water_count] = some([0x3E, 0x4F, r(0x3E)]); M[N.bridges_count] = some([0x3E, 0x4F, r(0x3E)]); M[N.water_step_index] = r(0x2C); M[N.bridges_step_index] = r(0x2C); if (r(2)) { M[N.water_count] = M[N.water_step_counts + M[N.water_step_index]] - 1; M[N.bridges_count] = M[N.water_step_counts + M[N.bridges_step_index]] - 1; }
   M[N.water_kind] = some([0x55, 0xFF]); M[N.bridges_kind] = some([0x55, 0xFF]);
   return {};
 };
-group(counts, NONE, 'update_tunnel_entrance update_tunnel_exit update_kerb_ramp update_wall_ahead update_log_ahead update_water update_double_bridge');
+group(counts, NONE, 'update_tunnel_entrance update_tunnel_exit update_kerb_ramp update_wall_ahead update_left_wall update_water update_double_bridge');
 const beam = M => {
   lines(M);
   for (const i of [2, 3]) { M[N.slot_progress + i] = 2 * r(0x35); M[N.slot_lane + i] = some([2, 3]); M[N.slot_object_type + i] = 0x1D; }
@@ -177,7 +177,7 @@ TESTS.road_x_to_column = { set: () => { const a = byte(); return { a, n: a >> 7 
 TESTS.print_course_name = { set: M => { M[N.course] = r(5); return { x: byte(), y: 0x44 + r(3) }; }, args: q => [q.x, q.y] };
 TESTS.draw_course_map = { set: M => { const c = M[N.course] = r(5), k = some([N.menu_map_origins, N.course_map_origins, N.end_map_origins]); return { x: M[k + 2 * c], y: M[k + 1 + 2 * c] }; }, args: q => [q.x, q.y] };
 TESTS.swap_graphics_page = { set: () => some([[0, 4], [2, 6], [4, 0], [0x0A, 2], [6, 0], [8, 2]]).reduce((o, v, i) => Object.assign(o, i ? { y: v } : { x: v }), {}), args: q => [q.x, q.y] };
-const LANES = ['lane_left_edge', 'lane_line_2', 'lane_line_3', 'lane_right_edge', 'lane_between_1_2', 'lane_between_2_4', 'lane_between_1_3'];
+const LANES = ['lane_right_kerb', 'lane_left_kerb', 'lane_right_line', 'lane_left_line', 'lane_mid_road', 'lane_left_verge', 'lane_right_verge'];
 TESTS.place_object_sideways = { set: M => { const q = slot([1, 7, 0x1D])(M); q.x = 2 * r(0x3C); return q; }, args: q => [q.y, q.x] };
 
 const hex = v => '$' + v.toString(16).toUpperCase();

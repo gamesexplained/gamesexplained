@@ -76,7 +76,8 @@ program.
   (last_dir), so the marker never moves diagonally.
 - Fire leaves the edge and draws; with fire held the line advances on
   alternate passes (draw_step), so a slow draw moves at half the speed of a
-  fast one; letting go of fire keeps drawing fast. *Live*: 120 frames of
+  fast one; letting go of fire keeps drawing fast. The points do not follow
+  step by step (Scoring). *Live*: 120 frames of
   fire and up drew about 30 pixels; 10 frames of fire then 110 of up drew
   about 58.
 - RUN/STOP pauses (pause_check, from the interrupt): sound off, wait for
@@ -129,7 +130,23 @@ program.
 
 - **Lives**: 3 at the start (`$1567`), at most 5 (`$1566`); an extra life
   each 50,000 points (extra_life_p1/p2, thresholds `$1F90`-`$1F95` raised
-  by 50,000 each time).
+  by 50,000 each time a life is given). At five lives neither happens, so the
+  threshold waits and the life is given after the next death. *Run* on the
+  game's code: five lives and 60,000 points leave 5 after one death and 4 after
+  the next.
+- **The trail after a death**: unwind_line erases the trail and leaves the lines
+  in its tables, and life_lost does not reset the Qix, which goes on from where
+  it was (qix_reset runs at a level's start alone). The next eight steps of
+  each Qix erase lines that are not there, and one that crosses the new line
+  kills. *Run* on the game's code, three deaths: 21 of 24 slots kept their
+  lines, 20 of them off the screen. On the port, 3 million frames of play had
+  4,097 deaths, 128 of them by a line being erased, 123 of those within the
+  first eight steps of a life.
+- **The pattern and the tune**: fill_pattern_pick takes the pattern from the
+  tunes' shuffled list at the place next_tune takes the level's last tune from,
+  so pattern n means tune n. *Run*: 9 of 9 levels on the game's code; on the
+  port 805 of 900, the rest where the list ran out and was shuffled again,
+  every ninth level.
 - **The claim**: when a line reaches the edge, finish_line turns it into
   edge, fill_find_side follows the edge from Qix 1's point to find its
   region, and the fill (fill_column) fills the other side, counting pixels.
@@ -138,7 +155,12 @@ program.
   field's inside is about 25,000. *Live*: with the requirement poked to 1 %,
   a 6 % claim ran claim_check and then level_end.
 - **Scoring** (score_fill): points = pixels / 2, doubled for a slow line.
-  A fast line is one that ends with fire released (draw_step sets `$23`).
+  A fast line is one drawn with fire released at any of its steps: draw_step
+  sets `$23` at every second pixel plotted with fire up, and only
+  fill_vars_reset clears it (the two stores to `$23` in the program). *Run* on
+  the game's code (`test_stage.js`), the same box pays 626 slow, 313 fast and
+  313 slow with fire up for 8 frames; on the port, 6 frames up are always
+  caught and 2 are caught half the time. The marker is red while `$23` is set.
   Each split of the Qix this game ($0291) doubles again, but the doubling
   adds only the low byte to itself: from 256 points on, a split adds less
   than double (a bug, by reading the code). At the level's end, 1,000
@@ -181,8 +203,10 @@ program.
 - **Qix trail**: the last eight lines stay on screen (tables at
   `$021E`-`$026D`, eight of ten slots used, `$156B` = 7). pixel_op tests
   each pixel against the line being drawn (colour 1 in the `$6000` plane)
-  when drawing and when erasing, so the newest line kills as it is drawn
-  and the oldest as it is erased. *Live*: a colour-1 pixel placed under
+  when drawing and when erasing. The marker dies as it moves on to or beside
+  a line of the trail (draw_check), so a line it has drawn lies under an old
+  one only where the old one is not on the map: after a death (The trail
+  after a death). *Live*: a colour-1 pixel placed under
   trail lines of different ages, six times; five kills came from the
   erase. Erasing clears every Qix pixel of the old line, crossings with
   newer lines included; drawing XORs the pattern into the bitmap, so
@@ -210,20 +234,33 @@ program.
   have them.
 - **Sparx timer**: the bar right of the field shortens from both ends
   (timer_bar_tick); each time it runs out it counts (timer_runs) and the
-  edge walkers are released by those counts (lvl_91D5-$91D7). Pair B, from
-  level 3, chases up the line once it reaches the marker's last corner
-  (chaser_b1_step, chaser_b2_step).
+  edge walkers are released by those counts: pair A after lvl_91D5 runs, pair
+  C after `$91D7`. Pair B is on the edge from the start of every level; its
+  count (`$91D6`) is when, from level 3, the alarm sounds, the pair goes back to
+  its starting point and may chase up the line from the marker's last corner
+  (timer_bar_empty, chaser_b1_step, chaser_b2_step). *Run* on the port, PAL: a
+  run of the bar takes 65 s on levels 1-4, 50 s on 5-8 and 34 s from 9.
 - **Sparx** (walker pairs, sprites 2-7) walk the edge pixel by pixel; at a
-  junction they take the branch nearer the Qix (walk_choose). They start
+  fork walker_step_cw takes the branch most to its left and walker_step_ccw the
+  one most to its right; where that turn is closed by claimed ground,
+  walk_choose measures the ways from Qix 1 and mostly takes the nearer. In the
+  port's play (`test_stage.js`, 60 seeds of 8,000 frames), 2,016 of 2,116 forks
+  went by the hand, and 79 of the other 100 towards the Qix. Edges between two
+  claims stay edges, and the Sparx walk them. They start
   halfway round the edge from the marker (sparx_start_point). Touching the
   marker kills (place_enemy_sprite).
 - **The Fuse**: when the marker stops while drawing, after a delay the
-  Fuse runs along the line from its start; it burns the line behind it
-  into the killing colour and kills on reaching the marker (fuse_tick,
-  fuse_advance).
+  Fuse runs along the line from its start, two pixels a pass; it paints the
+  line behind it in colour 2 on the screen alone, and kills on reaching the
+  marker (fuse_tick, fuse_advance). The delay is 16 passes, and 8 once it has
+  burnt on this line (`$5F`). It goes out when the marker moves, up to level
+  10; from level 11 `$8B0B` keeps it burning to the line's end. *Run* on the
+  game's code: 20 passes after the marker moved on, it had burnt 0 pixels on
+  level 10 and 40 on level 11.
 - **Spritz / roamers**: from level 5 (`$BE` bit 7: sprites 2-3, in place of pair C;
   from level 7 bit 6 as well: sprites 6-7, in place of pair A), creatures start at a Qix's
-  middle, wait 32 passes (roamer_delay), and roam the open field diagonally, turning by a table of 28
+  middle, wait 32 passes (roamer_delay) and then their own counts (the first
+  515 passes, the second 772), and roam the open field diagonally, turning by a table of 28
   wall patterns (roam_next_dir); touching the line being drawn kills.
 - **Practice** plays one level and returns to the title (next_level). It has no pair B walkers, and its roamer setting is forced to `$80`, so the first roamer pair always appears (level_params, enemies_step).
 - **Two players**: each keeps a board; switch_player swaps zero page and
@@ -240,7 +277,7 @@ on, levels alternate the settings of 10 and 11 (level_params).
 | Two Qix (`$BB`) | | | yes | yes | | yes | | yes | yes | | yes |
 | Timer may run out (`$91D9`) | 2 | 2 | 3 | 3 | 2 | 2 | 1 | 1 | 1 | 1 | 1 |
 | Pair A after runs | 1 | 1 | 1 | 1 | 1 | 1 | never | never | never | never | never |
-| Pair B after runs | 3 | 3 | 3 | 3 | 2 | 2 | 1 | 1 | 1 | 1 | 1 |
+| Pair B may chase after runs (never on levels 1-2) | 3 | 3 | 3 | 3 | 2 | 2 | 1 | 1 | 1 | 1 | 1 |
 | Pair C after runs | 2 | 2 | 2 | 2 | never | never | never | never | never | never | never |
 | Pair B chases up the line (`$159B`) | | | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 | Roamers (`$BE`) | | | | | one pair | one pair | two pairs | two pairs | two pairs | two pairs | two pairs |
@@ -273,7 +310,7 @@ on, levels alternate the settings of 10 and 11 (level_params).
 ## The disk's files
 
 - The loader's format, read off the image: a file's first two bytes are the
-  address it jumps to; then segments, each an address, a count of the
+  address it jumps to; then segments, each an address, a one-byte count of the
   stream bytes that follow, and those bytes, where `$D7 $01` is the byte
   `$D7` and `$D7 n v` is `n` times `v`. An address of `$0202` ends the file.
 - `ALIEN` decoded so gives 45,389 bytes, all of them the listing's but 24,
@@ -287,7 +324,7 @@ on, levels alternate the settings of 10 and 11 (level_params).
 - **The original's loading screens are on the disk.** `-` unpacks to a
   program at `$5000` and two multicolour pictures, each 8,000 bytes of
   bitmap, 1,000 of screen and 1,000 of colour: at `$6000` an arcade, FUN TIME
-  ARCADE, with cabinets marked OPERATION WOLF, GLADIATOR and MAT MANIA, and at
+  ARCADE, with cabinets marked OPERATION WOLF, GLADIATOR, DOUBLE DRAGON and MAT MANIA, and at
   `$9000` the same arcade behind Taito's sign. The program shows them, clears
   the high score (`$5DF0`-`$5DF2`) and loads the next file. `TITLE1` and
   `TITLE2` each unpack to 10,273 bytes at `$7F00`: a small program that shows
@@ -343,18 +380,24 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 - The Overview rests on the sources each section lists. On 21 December 2026 every review was read off the scanned page: Info 28 page 45 (Mark R. Brown, three stars), Computer Gaming World 64 pages 39-40 (Russell Sipe, $34.95), Compute! 113 pages 14-15 (Neil Randall, $29.95, Taito's address in Bothell, Washington), Compute!'s Gazette 78 pages 72-73 (Joe Poggiali), RUN 72 page 66 and the price list on page 69 (Bob Guerra), and VG&CE December 1989 pages 190 and 192 (Michael Holda, who names Alien Technology Group as the converter). The table where history meets the code was checked against the listing: reload_alien loads $0800-$DFFF; score_fill's doubling (Discoveries, section 03); the high score at $5DF0 is the only one, and no routine calls the KERNAL's SAVE ($FFD8) or SETLFS/SETNAM for a save (the only callers of $FFBA/$FFBD are the three loads); the pull towards the marker is added at every bounce off a wall or a claimed edge (qix1_move_*, the viewer's log). MobyGames' credit of the C64 version to Threshold Research is set against the Game Developer Research Institute's record of that company, the Pfeiffers', dissolved in February 1983; the page says the credit probably belongs to the arcade game.
 
+### The demonstrations
+
+- Those on How it works, Discoveries, Controls, Graphics (sections 03 to 05) and Music (section 02) run the port's routines, one video frame at a time, on a stage without a beam (`port/page/stage.js`). `test_stage.js` holds them and the claims beside them to the game's own code, and `pages-browser.js` plays each to the outcome its page promises.
+- Three on Discoveries are moments of the page's own player, found by searching seeds, and played again from the seed and the stick: level 7 seed 923 (the unseen lines), level 8 seed 484 (the jump back), level 9 seed 44 (the second Qix's slip).
+- The loading pictures are the disk's, unpacked as "The disk's files" says, and packed again in the page; their SHA-256 is in `test_stage.js`.
+
 ### mechanics.html (How it works)
 
-- One frame of level 1 drawn by the site's renderer from the memory and register writes recorded in the emulator.
+- The page's earlier picture, one frame of level 1 drawn by the site's renderer from the memory and register writes recorded in the emulator.
 - 94,822 of its 94,848 pixels match the emulator's own picture; the 26 that differ are on the Qix's newest line, which the game draws while the beam is passing.
 - In 1,600 steps watched in the emulator, nothing read `$0273`.
 - The viewer's port of qix_step: given the random numbers the game drew, it repeats 1,000 steps of one Qix and 400 of two, recorded in the emulator, exactly, in an open field and in fields with claimed corners.
 
 ### controls.html
 
-- The panel runs the game's read_stick (`$83DF`) on the kit's 6502 over the listing. `test_controls.js` runs the page's block and the routine directly on 25 cases (each direction and fire on each port, the same on both ports, two sticks in different directions, diagonals from rest and from a straight direction) and checks the copy's claims: the same direction or fire on both ports gives 0 in `$2E`; a diagonal keeps last_dir (`$840C`), and from rest gives no direction.
-- The same test checks the code the copy names: every read of the joystick ports in the program is `LDA $DC00` then `EOR $DC01` (read_stick, the menu at `$821C`, the pause at `$81EB`, the level's end at `$163F` and `$1657`, the drive-error wait at `$1C66`), apart from read_runstop's keyboard read; the start-up points the NMI at an RTI (`$1180`); draw_advance stores the fire button at `$99BF`, and the line's end reads it at `$9994`.
-- Traced, not tried in play: because the points follow the fire button at the line's last step and the speed follows it step by step, a line drawn fast and finished with fire held should score as slow, double. A first try on the kit's machine model (20 November 2026) drew the wrong line and lost a life; a test in the emulator is in TODO.md.
+- The three scenes run the port on the stage (`port/page/stage.js`), with a stick in each port.
+- The same test checks the code the copy names: every read of the joystick ports in the program is `LDA $DC00` then `EOR $DC01` (read_stick, the menu at `$821C`, the pause at `$81EB`, the level's end at `$163F` and `$1657`, the drive-error wait at `$1C66`), apart from read_runstop's keyboard read; the start-up points the NMI at an RTI (`$1180`); draw_step sets `$23` at `$999F`, and fill_vars_reset clears it at `$B374`.
+- `test_controls.js` runs the port's read_stick beside the game's for all 1,024 ways of holding two sticks and five remembered directions, and finds the two stores to `$23`.
 
 ### music.html
 

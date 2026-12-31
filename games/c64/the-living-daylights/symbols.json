@@ -11902,7 +11902,7 @@
   {
    "address": 4352,
    "type": "line",
-   "text": "The game's entry, where the loader jumps: resets the stack, sets up the machine (init_machine), then loops forever: new game (new_game), title screen (title_screen) until F7, then for each level the intro screen (level_intro), level set-up (level_setup) and the play loop (play_frame_loop). When the play loop ends with Bond dead ($0117 set) a life is lost ($0150) and the same level restarts, or the game ends when none are left; otherwise the level number $012E goes up. Levels 1 to 6 (0-5) pass through Q branch (q_branch_screen, q_branch_choose) first, level 8 (7) through a plain screen (q_screen_blank, show_screen_8), and after level 8 the ending (ending_screen) runs and the game starts again."
+   "text": "The game's entry, where the loader jumps: resets the stack, sets up the machine (init_machine), then loops forever: new game (new_game), title screen (title_screen) until F7, then for each level the intro screen (level_intro), level set-up (level_setup) and the play loop (play_frame_loop). When the play loop ends with Bond dead ($0117 set) a life is lost ($0150) and the same level restarts, or the game ends when none are left; otherwise the level number $012E goes up. Levels 1 to 6 (0-5) pass through Q branch (q_screen_prepare, q_branch_choose) first, level 8 (7) through a plain screen (text_screen, show_screen_8), and after level 8 the ending (ending_screen) runs and the game starts again."
   },
   {
    "address": 4447,
@@ -11937,7 +11937,7 @@
   {
    "address": 4549,
    "type": "line",
-   "text": "Shows the title screen and waits for F7. Turns the raster interrupt off, points the video chip at the title's character set, unpacks screen 9's prelude (show_screen_9 via title_prepare), starts tune 0, draws \"F7 TO START\" in white on both sides, blanks the status line, then reads the keyboard row of F7 (column 0, row 3, $DC01 = $F7). While it waits it flashes the two \"F7 TO START\" labels by flipping their colours every 65536 passes (flash_f7_labels). On F7 it moves the score digits right one place, colours them and stops the music."
+   "text": "Shows the title screen and waits for F7. Turns the raster interrupt off, points the video chip at the title's character set, unpacks screen 9's prelude (title_prepare), starts tune 0, draws \"F7 TO START\" in white on both sides, blanks the status line, then reads the keyboard row of F7 (column 0, row 3, $DC01 = $F7). While it waits it flashes the two \"F7 TO START\" labels by flipping their colours every 65536 passes (flash_f7_labels). On F7 it moves the score digits right one place, colours them and stops the music."
   },
   {
    "address": 4704,
@@ -11952,7 +11952,7 @@
   {
    "address": 4752,
    "type": "line",
-   "text": "Clears the two screens (clear_screens), unpacks screen 9 (the title and ending screen) with its colours (unpack_screen), sets the background to black and the second multicolour to white, then sets the sprites off (sprites_off) and the title charset (set_title_charset)."
+   "text": "Turns the sprites off (sprites_off), unpacks screen 9 (the title and ending screen) with its colours (unpack_screen), sets the background to black and the second multicolour to white, then copies the screen and its colours to where the title shows them (copy_title_screen, copy_title_colours)."
   },
   {
    "address": 4780,
@@ -11982,7 +11982,7 @@
   {
    "address": 5043,
    "type": "line",
-   "text": "Reads the joystick in port 2 ($DC00) once a frame, unless Bond is dying ($6A), firing ($80) or rolling ($85). Centred: drops the crosshair's speed back to its slowest (stick_centred). Otherwise left or right moves the crosshair across (stick_horizontal) and up or down moves it up and down (stick_vertical). Then fire: held, it counts up $8C (to 15) and on release with the crosshair below the play area ($0133 >= $E0) opens the weapon menu (weapon_menu); released elsewhere it sets $7F, the request to shoot."
+   "text": "Reads the joystick in port 2 ($DC00) once a frame, unless Bond is dying ($6A), firing ($80) or rolling ($85). Centred: drops the crosshair's speed back to its slowest (stick_centred). Otherwise left or right moves the crosshair across (stick_horizontal) and up or down moves it up and down (stick_vertical). Then fire: held, it counts up $8C (to 15) and on release with the crosshair below the play area ($0133 >= $E0) opens the weapon menu (weapon_switch); released elsewhere it sets $7F, the request to shoot."
   },
   {
    "address": 5139,
@@ -12022,7 +12022,7 @@
   {
    "address": 5407,
    "type": "line",
-   "text": "Moves the crosshair right by its horizontal speed ($0136/$0137). At the right edge ($0131 = $A4) the crosshair stops and Bond starts running ($6D = 1, via start_running), unless he is dying, rolling or jumping."
+   "text": "Moves the crosshair right by its horizontal speed ($0136/$0137). At the right edge ($0131 = $A4) the crosshair stops and Bond starts running (running = 1), unless he is dying, rolling or jumping."
   },
   {
    "address": 5459,
@@ -12077,7 +12077,7 @@
   {
    "address": 5893,
    "type": "line",
-   "text": "Level 4 (The Mansion): counts down $E1, then brings in the helicopter: three sprites at y $B0, x $32, its speed from helicopter_speed_hi/lo by $E2, colour 1, pointers $F0-$F2, and starts its sound (sound_helicopter_on)."
+   "text": "Level 4 (The Mansion): counts down $E1, then brings in the helicopter: three sprites at y $B0, x $32, its speed from helicopter_speed_hi/lo by $E2, colour 1, pointers $F0-$F2, and starts its sound (helicopter_sound_on)."
   },
   {
    "address": 5973,
@@ -13127,7 +13127,7 @@
   {
    "address": 12927,
    "type": "line",
-   "text": "Bond, once a frame: walking off at the level's end (bond_walk_off); counts down a duck ($83) or lying down ($85) and stands him back up (sets his colour and pose, and halves the fire count $8C); otherwise steps a jump or roll in progress (bond_jump_roll), starts one that was asked for ($7D jump, $7E roll; a running jump only at running frames 0, 3, 5 and 8), lies down after a trip ($82, $84), aims (bond_aim) while standing, and runs (bond_run_anim)."
+   "text": "Bond, once a frame: walking off at the level's end (bond_walk_off); counts down a duck ($83) or lying down ($85) and stands him back up (sets his colour and pose, and halves the fire count $8C); otherwise steps a jump or roll in progress (jump_roll_step), starts one that was asked for ($7D jump, $7E roll; a running jump only at running frames 0, 3, 5 and 8), lies down after a trip ($82, $84), aims (bond_aim) while standing, and runs (bond_run_anim)."
   },
   {
    "address": 13047,
@@ -13367,7 +13367,7 @@
   {
    "address": 14579,
    "type": "line",
-   "text": "The play loop, once a frame (waiting for $90 from the raster interrupt): the scroll's columns (scroll_columns), the joystick (read_joystick), Bond (bond_update), the companion on levels 2-4; unless the level is ending, firing (fire), enemies (enemy_spawn_timer, enemies_update) and the level's own events (level_events); the coarse scroll (scroll_coarse); the level's end ($6B) starts the walk off with tune 2; while Bond runs the fine scroll (scroll_stop_check, scroll_fine); bullet holes (holes_update) and the score. It returns when the level is finished ($6E) or, after a pause, when Bond is dead ($0117), stopping the music and blanking the screen."
+   "text": "The play loop, once a frame (waiting for $90 from the raster interrupt): the scroll's columns (scroll_coarse), the joystick (read_joystick), Bond (bond_update), the companion on levels 2-4; unless the level is ending, firing (fire), enemies (enemy_spawn_timer, enemies_update) and the level's own events (level_events); the coarse scroll (scroll_coarse); the level's end ($6B) starts the walk off with tune 2; while Bond runs the fine scroll (scroll_stop_check, scroll_fine); bullet holes (holes_update) and the score. It returns when the level is finished ($6E) or, after a pause, when Bond is dead ($0117), stopping the music and blanking the screen."
   },
   {
    "address": 14695,
@@ -13417,7 +13417,7 @@
   {
    "address": 15060,
    "type": "line",
-   "text": "Raster interrupt at line $EA (entered at $3AD6, after two NOPs): the status panel, no scroll, blue background and yellow; next irq_top at $FB. Swaps the bottom layer's screen after new columns (colour_bottom), and plays the music (music_play)."
+   "text": "Raster interrupt at line $EA (entered at $3AD6, after two NOPs): the status panel, no scroll, blue background and yellow; next irq_top at $FB. Swaps the bottom layer's screen after new columns (colour_bottom), and plays the music (music_irq)."
   },
   {
    "address": 15129,
@@ -13567,7 +13567,7 @@
   {
    "address": 15909,
    "type": "line",
-   "text": "Sets up a level: clears $0100-$0116 and the zero page from $02, sprite priority, weapon switching on, the level's enemies (enemy_params), obstacles (obstacle_params), doors (level_params), unpacks the level's screen (unpack_screen with $012D = level), draws the layers (layers_init), the weapon's name, the level's name and colours, the crosshair, Bond (bond_init), the starting map (map_init) and the level's own set-up; the companion on levels 2-4 (companion_init); scroll positions; then starts the raster interrupt at line $92 with irq_top as the handler; irq_top leaves without acknowledging until line $F9, so it is taken again and again until then."
+   "text": "Sets up a level: clears $0100-$0116 and the zero page from $02, sprite priority, weapon switching on, the level's enemies (enemy_params), obstacles (obstacle_params), doors (level_params), unpacks the level's screen (unpack_screen with $012D = level), draws the weapon's name, the level's name and colours, the crosshair, Bond (bond_init), the starting map (map_init) and the level's own set-up; the companion on levels 2-4 (companion_init); scroll positions; then starts the raster interrupt at line $92 with irq_top as the handler; irq_top leaves without acknowledging until line $F9, so it is taken again and again until then."
   },
   {
    "address": 16071,

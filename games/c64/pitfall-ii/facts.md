@@ -80,6 +80,16 @@ through `$0314`.
   creature and an item (`map_things`). `map_template` has three more rows
   than the others, at the top: the sky, the canopy and the trunks above
   the surface, so its row N is map row N - 3.
+- A band's floor is the top of its own picture, and what stands in the
+  band (its creature, its item, Harry) is drawn over the bottom of the
+  picture above.
+- Sideways, Harry and the creatures move in steps of `harry_x`, two pixels
+  each: Harry walks a pixel a frame, bats, condors and eels the same, the
+  scorpion half that and the rat twice it.
+- In column 4, with `view_row` 7 or more, a standing jump rises 33 pixels
+  and not 11 (`jump_arc_high`), on every ledge of the shaft. A balloon's
+  lowest line passes between 11 and 33 pixels over his head there, so only
+  this jump reaches it. A running jump always uses `jump_arc`.
 - Flag bit 7 says a band has a floor; its holes come from
   `hole_zones_ladder`. A band without it has only the ledges of
   `hole_zones` at the ends of the screen. A fall that lands on a floor
@@ -154,7 +164,10 @@ All from `work/play.vsf` in VICE v4.0.0 (PAL), 3 December 2026.
   set and a gold bar put in Harry's band; taking it scored 5,000, set
   `won`, and Harry jumped on the spot, turning each time, for about 760
   frames while the opening tune played; when tune 1 took over,
-  `game_mode` became 0 and he stood. *live*
+  `game_mode` became 0 and he stood. The opening tune was already playing
+  in that run, and `check_hits` does not start it again when it is; from
+  its start it is 960 frames (192 steps of 5 on PAL), and so is the
+  celebration, give or take a jump (`test_stages.js`). *live*
 - A creature's touch (`work/live_hit.py`): a scorpion put in Harry's
   band; state 24 for 128 frames without moving, then a pixel a frame
   back to the cross's screen and x $31, the score falling exactly 7 every
@@ -171,6 +184,40 @@ All from `work/play.vsf` in VICE v4.0.0 (PAL), 3 December 2026.
 - The rebuilt frame (`frame.py compare`, `work/frame-play.json`): 104,447
   of 104,448 pixels match the emulator's picture; the one that differs is
   on line 101, where `$D021` changes at cycle 56 of the line. *live*
+
+## The demonstrations
+
+The pages beside Play run the port (`port/page/stage.js`) from a place in
+the cavern, drawn from above (`port/page/draw.js`) or as the game's own
+screen. `test_stages.js` plays each scene in node and holds it to its
+page's numbers; `pages-browser.js` drives them in Chromium. Checked on 31
+December 2026:
+
+- The cavern drawn from above is the game's screen pixel for pixel at ten
+  places (the jungle, the caves, the shaft, both rivers), but for the score
+  box and the logo, which it leaves out, and the eel, black or white by
+  chance. The interrupt changes a row's colours 43 lines before its
+  characters begin, so all but the first few lines of a row have the next
+  row's colours: the trunks are orange and brown, where the Map tab
+  used to draw them light green.
+- The trip home from the river's right corner to the first cross: 1,345
+  frames, 9,415 points; to the cross of map row 26, column 5: 364 and 2,548.
+- The rat throws Harry once its x passes $8D, whenever he is to its right:
+  standing at x $98 he is thrown with the rat's shape 2 pixels short of his
+  body. A player can stand there: `port/test/to-the-rat.json` is a stick
+  route from F1 (the jungle floor, the river, its left bank) found by a random
+  search on the port, and `test_stages.js` replays it.
+- At a score of 0 in a game the score box shows a single 0; it is blank
+  only outside one (`draw_score`).
+- `copy_block` fills the hidden screen twice in eight lines of scroll, a
+  row up for four of them and a row down for the other four, by the fine
+  scroll alone, so the last four are right whichever way the view moves.
+- A straight fall with the stick held: 0 pixels aside down the open shaft of
+  column 2; 14 in 1,000 through the holes of column 7.
+- All the treasure is worth 195,000 points, 199,000 with the 4,000 a game
+  starts with.
+- 27 of the 102 shapes hold a picture and are never shown: mirror images,
+  and the balloon's shape $0A.
 
 ## The port
 

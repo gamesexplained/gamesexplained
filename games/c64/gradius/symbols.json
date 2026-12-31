@@ -2649,7 +2649,7 @@
   },
   {
    "address": 512,
-   "name": "f_0200",
+   "name": "score_store",
    "type": "Field",
    "kind": "user"
   },
@@ -16363,7 +16363,7 @@
   {
    "address": 5768,
    "type": "line",
-   "text": "The game's first instruction, where the second unpacker hands over. Waits about 150 frames (wait_frames), turns the screen on (screen_on), clears the screen and sets up stage 0 (stage_setup), clears it again, sets two colours, turns every sprite off and copies the title's characters in (title_charset). Then the attract loop: draws the PLAYER GAME line and the title text, waits for raster line 255, moves the star field (title_stars) and reads the keys (title_keys). Fire or RETURN starts a game with the chosen number of players; SPACE, held for three passes, steps the count from one to four."
+   "text": "The game's first instruction, where the second unpacker hands over. Waits about 150 frames (wait_frames), turns the screen on (start_screen), clears the screen and sets up stage 0 (stage_setup), clears it again, sets two colours, turns every sprite off and copies the title's characters in (title_charset). Then the attract loop: draws the PLAYER GAME line and the title text, waits for raster line 255, moves the star field (title_stars) and reads the keys (title_keys). Fire or RETURN starts a game with the chosen number of players; SPACE, held for three passes, steps the count from one to four."
   },
   {
    "address": 5843,
@@ -16383,7 +16383,7 @@
   {
    "address": 5862,
    "type": "line",
-   "text": "One whole game. Gives every player three lives and the stage they last reached, then takes the players in turn: copies a player's score into the live score digits at $4000, sets the stage, runs the stage's play (stage_play, from $173A), and on return turns sprites and sound off. A player out of lives gets GAME OVER (game_over_text) and the high-score check; the others keep their score and stage. When nobody has lives left it reads RETURN once: held, a new game starts at once with three lives each; otherwise back to the title."
+   "text": "One whole game. Gives every player three lives and the stage they last reached, then takes the players in turn: copies a player's score into the live score digits at $4000, sets the stage, runs the stage's play (play_loop, from $173A), and on return turns sprites and sound off. A player out of lives gets GAME OVER (game_over_text) and the high-score check; the others keep their score and stage. When nobody has lives left it reads RETURN once: held, a new game starts at once with three lives each; otherwise back to the title."
   },
   {
    "address": 6111,
@@ -17728,7 +17728,7 @@
   {
    "address": 19563,
    "type": "line",
-   "text": "Scrolls the playfield one character left: copies each of the 19 rows from 3 to 21, columns 1 to 39, one place to the left. The new right-hand column is drawn next frame (map_column). Colour RAM is not moved here; recolour_row and recolour_blocks keep it right."
+   "text": "Scrolls the playfield one character left: copies each of the 19 rows from 3 to 21, columns 1 to 39, one place to the left. The new right-hand column is drawn next frame (map_column). Colour RAM is not moved here; recolour_row and recolour_capsules keep it right."
   },
   {
    "address": 19688,
@@ -17798,7 +17798,7 @@
   {
    "address": 20046,
    "type": "line",
-   "text": "Set when the Vic Viper moved this frame; the options then follow (options_follow)."
+   "text": "Set when the Vic Viper moved this frame; the options then follow."
   },
   {
    "address": 20047,
@@ -18423,7 +18423,7 @@
   {
    "address": 23138,
    "type": "line",
-   "text": "An enemy has been destroyed at cell_x, cell_y: scores 100 unless the ship is exploding, and starts an explosion there in a free explosion slot (after clearing the oldest with explosions_reset when none is free). The explosion keeps the four characters it covers that are background (from $27 to $7F) so it can put them back."
+   "text": "An enemy has been destroyed at cell_x, cell_y: scores 100 unless the ship is exploding, and starts an explosion there in a free explosion slot (after clearing the oldest with no_explosion_room when none is free). The explosion keeps the four characters it covers that are background (from $27 to $7F) so it can put them back."
   },
   {
    "address": 23194,
@@ -18608,7 +18608,7 @@
   {
    "address": 24115,
    "type": "line",
-   "text": "Fifth-stage heads (the stage whose routine is $6DC8), six slots: a head that has scrolled past column 38 is freed; one whose mouth timer is running counts it down, and below 60 fires a ring from its mouth (fire_ring). Every 5 to 14 calls a random head whose timer is idle is set to open its mouth (timer 8)."
+   "text": "Fifth-stage heads (the stage whose routine is $6DC8), six slots: a head that has scrolled past column 38 is freed; one whose mouth timer is running counts it down, and below 60 fires a ring from its mouth (fire_bullet). Every 5 to 14 calls a random head whose timer is idle is set to open its mouth (timer 8)."
   },
   {
    "address": 24232,
@@ -18713,7 +18713,7 @@
   {
    "address": 24561,
    "type": "line",
-   "text": "Each stage's scenery_limit, put back by reset_stage_limit."
+   "text": "Each stage's scenery_limit, put back by restore_stage."
   },
   {
    "address": 24569,
@@ -18823,7 +18823,7 @@
   {
    "address": 25299,
    "type": "line",
-   "text": "Picks one of the three objects at random and, if it is there, fires a ring from three columns to its right at its firing row (fire_ring)."
+   "text": "Picks one of the three objects at random and, if it is there, fires a ring from three columns to its right at its firing row (fire_bullet)."
   },
   {
    "address": 25330,

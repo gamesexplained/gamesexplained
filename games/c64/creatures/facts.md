@@ -320,6 +320,8 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### discoveries.html
 
+- `page/scene.js` runs the hidden prizes from spawn records 46 to 49 of level 1.1 on the engine's own routines, on the kit's 6502: `object_spawn`, `objects_scroll`, `move_objects`, `animate_objects`, `object_colours`, `player_fire`, `player_animate` and `shot_collisions`. `test_scenes.js` finds that the stone dies on the 17th hit at grade A, the 9th at B and the 6th at C, or in one flame breathed from close up (from 20 pixels further left a flame leaves it one hit from dead), and that the three hidden creatures then show frames `$BA`, `$B6` and `$B8`.
+- The rescue's count is drawn by the page from `award_kinds` and the step of 40 frames (torture-1 `$9FE0`).
 - A VICE reset in chamber 1 stopped at `$AF6A`.
 
 ### graphics.html
@@ -330,6 +332,8 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### how-it-works.html
 
+- The scenery and the weapons run on `page/scene.js` too. The scenery is the level files' own `level_frame` ($A8C3 in world 2, $A95F in world 3), called once for each pixel the page scrolls; the page draws the map with `levels.html`'s cr-map block. `test_scenes.js` counts how often each strip moves: over 240 frames 120 for the woods, 60 for the green grass, and 180, 120 and 60 for the graveyard's three.
+- The weapons are thrown in level 1.1 from spawn record 7 on, with the landscape stopped at map pixel 696. The page never calls `player_collisions`, so nothing hurts Clyde.
 - The page runs the engine's own sound effect code, its routines and tables from the listing, on the kit's 6502 simulator as the music is, once a frame.
 - The rest of the screen is two frames recorded in the emulator, before and after the weapons tablet opens, drawn line by line.
 - `test_shop.js` holds the page's message box against the emulator's, frame by frame, through the greeting before level 1.2, three clues bought and a fourth refused, and checks every byte against the listings.

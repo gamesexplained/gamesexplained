@@ -92,7 +92,7 @@ A = 0, then `JSR $CA00`). It reads the rest of that record through
   CON as a 16-bit number, or "alot more" while CON is 0 or below
   (`$CADB-$CB15`). Back-arrow returns to the offers (`$CB20`, through the
   `BEQ` at `$CB7E`).
-- Each Y pays byte 4 and adds one CON point (engine heal_one,
+- Each Y pays byte 4 and adds one CON point (engine api_heal_one,
   `$CB2A-$CB34`). When that point leaves CON at exactly 0, a second point
   is added free (`$CB38-$CB3D`), so a patient at −1 does not end on the
   skull.
