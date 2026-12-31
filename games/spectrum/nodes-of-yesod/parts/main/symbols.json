@@ -748,7 +748,7 @@
   },
   {
    "address": 24712,
-   "name": "check_mole_hole",
+   "name": "click_speaker",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -910,7 +910,7 @@
   },
   {
    "address": 33669,
-   "name": "render_room",
+   "name": "set_up_new_game",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -946,7 +946,7 @@
   },
   {
    "address": 34125,
-   "name": "alchiem_and_monolith",
+   "name": "open_room_passages",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -1042,13 +1042,13 @@
   },
   {
    "address": 38804,
-   "name": "input_scratch",
+   "name": "heartbeat_timer",
    "type": "UserDefined",
    "kind": "user"
   },
   {
    "address": 38805,
-   "name": "pause_and_dig_check",
+   "name": "add_one_bcd_sixty",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -1084,7 +1084,7 @@
   },
   {
    "address": 39012,
-   "name": "player_death_audio",
+   "name": "finish_mole_dig",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -1240,13 +1240,13 @@
   },
   {
    "address": 40327,
-   "name": "gstick_active_flag",
+   "name": "stun_and_pause_flags",
    "type": "UserDefined",
    "kind": "user"
   },
   {
    "address": 40328,
-   "name": "check_gstick_count",
+   "name": "any_key_pressed",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -1318,7 +1318,7 @@
   },
   {
    "address": 41696,
-   "name": "teleporter_and_victory",
+   "name": "stun_charlie",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -1529,7 +1529,7 @@
   {
    "address": 24712,
    "type": "line",
-   "text": "Check surface mole-hole trigger. Tests Charlie's position against surface_mole_holes ($603C) to toggle between Charlie and the Lunar Mole."
+   "text": "Click the speaker. Toggles port $FE 100 times with a short delay between, and reads and writes no game state. Called when Charlie catches the mole ($5BBE), when the mole is let out ($5E98) and when it is put away ($A0FF)."
   },
   {
    "address": 24727,
@@ -1629,22 +1629,22 @@
   {
    "address": 33024,
    "type": "line",
-   "text": "Inline bank-call args at $80FD -> bank 4 $C018 (b4_play_random_speech). Three-byte payload for bank_call_trampoline ($99EA) invoked from $80FD."
+   "text": "Inline bank-call bytes for the call at $80FD: bank 4 $C018, speech clip 6 at its fast speed. Played eight times, in turn with clip 7, once the Monolith is destroyed."
   },
   {
    "address": 33027,
    "type": "line",
-   "text": "Resume execution at $8103 after banked call at $80FD to bank 4 b4_play_random_speech ($C018)."
+   "text": "Play speech clip 7 (bank 4 $C000), the second half of the victory loop that repeats eight times."
   },
   {
    "address": 33030,
    "type": "line",
-   "text": "Inline bank-call args at $8103 -> bank 4 $C000 (b4_play_speech_1). Three-byte payload for bank_call_trampoline ($99EA) invoked from $8103."
+   "text": "Inline bank-call bytes for the call at $8103: bank 4 $C000, speech clip 7."
   },
   {
    "address": 33033,
    "type": "line",
-   "text": "Resume execution at $8109 after banked call at $8103 to bank 4 b4_play_speech_1 ($C000)."
+   "text": "End of the victory loop. Repeats the two speech clips until B runs out, then goes to game_over_and_score with A = 2, the \"well done\" ending."
   },
   {
    "address": 33464,
@@ -1664,7 +1664,7 @@
   {
    "address": 33669,
    "type": "line",
-   "text": "Room renderer, alchiem/item placement, and HUD updater. Decodes the current room's tileset and template ($B500/$B600), draws background meta-blocks and extra cavern objects ($DBFF-$E17F), opens floor passages ($8592), and updates the bottom HUD."
+   "text": "Set up a new game. Resets the idle dig handler, clears the room flags at $B600 down to bits 7, 2 and 1, places 32 alchiems (eight of each colour) and then 6 extra lives in the 48 item rooms (bit 7), picks the Monolith's room and the wanted colour from R & $0F ($5B09), draws the menu and runs the bank 6 title screen, reads the control choice, starts Charlie in a random surface room ($5B0D = R & $0F) with 3 lives and no gravity sticks, and clears the clock, the alchiems and the visited-room bits."
   },
   {
    "address": 33875,
@@ -1694,7 +1694,7 @@
   {
    "address": 34125,
    "type": "line",
-   "text": "Alchiem placement, monolith floor-opening, and item collision. Randomly distributes 32 alchiems (8 per color) and 6 extra lives/gravity-stick refills across the 48 item-eligible rooms ($B600 bit 7), handles item pickup, and opens the Monolith entrance floor when 8 matching alchiems are held."
+   "text": "Open the passages of the room being drawn. Flag bit 0 at $B600 (the mole has eaten the wall) clears the right-hand wall, the same bit of the room to the left clears the left-hand wall, and bit 2 clears the floor ($8592). The code after it changes the current room ($85DC), draws the room's extra objects, and opens the Monolith's entrance floor when the eight alchiems held match the wanted colour ($8611-$861F)."
   },
   {
    "address": 34611,
@@ -1774,12 +1774,12 @@
   {
    "address": 38804,
    "type": "line",
-   "text": "Input debounce scratch byte. Single runtime debounce byte for control and pause polling."
+   "text": "Heartbeat timer. Counted down by the routine at $970A, which redraws the heart on the status panel and reloads the timer from Charlie's energy ($837B)."
   },
   {
    "address": 38805,
    "type": "line",
-   "text": "Pause loop and mole-digging trigger. Handles ENTER pause mode (with Charlie's crouching animation) and dispatches mole wall-chewing when the Lunar Mole faces an edible cavern wall."
+   "text": "Add one to a BCD count of sixty. Adds 1 to A in BCD and returns 0 when it reaches $60, for the clock's seconds and minutes. The routine at $979C, inside this span, starts the mole eating a wall: it sets the $C0-step counter at $5B1A and points $98FA at the left or right dig handler."
   },
   {
    "address": 38851,
@@ -1809,7 +1809,7 @@
   {
    "address": 39012,
    "type": "line",
-   "text": "Death/splat handler and speech trigger. Plays bank-6 rumble SFX ($C02A) and bank-4 death speech ($C003) when Charlie dies from a monster or high fall."
+   "text": "Finish the mole's dig. The byte here is the return of the code above; the routine starts at $9865. When the $C0 steps of a dig run out it restores the idle handler, puts the mole back in its flying animation, clears the wall's colour cells, and plays the rumble and speech clip 1."
   },
   {
    "address": 39070,
@@ -1824,17 +1824,17 @@
   {
    "address": 39076,
    "type": "line",
-   "text": "Inline bank-call args at $98A1 -> bank 4 $C003 (b4_play_speech_2). Three-byte payload for bank_call_trampoline ($99EA) invoked from $98A1."
+   "text": "Inline bank-call bytes for the call at $98A1: bank 4 $C003, speech clip 1."
   },
   {
    "address": 39079,
    "type": "line",
-   "text": "Resume execution at $98A7 after banked call at $98A1 to bank 4 b4_play_speech_2 ($C003)."
+   "text": "Return after speech clip 1, played when the mole gets through a wall."
   },
   {
    "address": 39080,
    "type": "line",
-   "text": "Unused 3-byte padding before IM2 ISR. Three dead bytes ($D1 $CD $90) separating player_death_audio's RET ($98A7) from the IM2 interrupt service routine at $98AB."
+   "text": "Unused 3-byte padding before the interrupt routine. Three bytes ($D1 $CD $90) between the return at $98A7 and the IM2 interrupt service routine at $98AB."
   },
   {
    "address": 39083,
@@ -1904,17 +1904,17 @@
   {
    "address": 39979,
    "type": "line",
-   "text": "Main initialization, title-screen hand-off, and new-game setup. Installs IM2 ($9B2A/$FFF4), calls bank-6 title screen ($C045) and bank-4 speech, initializes a new game (seed, 3 lives, 4 gravity sticks, 32 alchiems, 6 extra lives, 10-hour clock), and drops gravity sticks on Fire ($9C7A, $0200 ticks)."
+   "text": "Start the game and run its loop. Installs IM2 ($9B2A, $FFF4), calls set_up_new_game ($8385), then repeats from $9C50: a speech clip when Charlie's energy ($837B) is down to $18 or $17, the end of the game at ten hours ($9C64), a dropped gravity stick's $0200-step life ($9C7A), the monsters, the pause key, and BREAK, which starts again from here."
   },
   {
    "address": 40033,
    "type": "line",
-   "text": "Inline bank-call args at $9C5E -> bank 4 $C006 (b4_play_speech_3). Three-byte payload for bank_call_trampoline ($99EA) invoked from $9C5E."
+   "text": "Inline bank-call bytes for the call at $9C5E: bank 4 $C006, speech clip 2, played when Charlie's energy is low."
   },
   {
    "address": 40036,
    "type": "line",
-   "text": "Resume execution at $9C64 after banked call at $9C5E to bank 4 b4_play_speech_3 ($C006)."
+   "text": "Main loop after the low-energy speech: ends the game when the clock's hours ($5B15) reach $10."
   },
   {
    "address": 40241,
@@ -1939,17 +1939,17 @@
   {
    "address": 40327,
    "type": "line",
-   "text": "Gravity-stick active flag. Non-zero while a dropped gravity stick is freezing monsters in the current room."
+   "text": "Stun and pause flags. Bits 0, 1 and 3 follow the stun at $A2E0, and bit 2 is set while a pause is being entered ($9D26)."
   },
   {
    "address": 40328,
    "type": "line",
-   "text": "Check gravity-stick inventory. Reads the remaining gravity-stick count from gstick_count ($9D8E)."
+   "text": "Any key pressed? Reads port $FE with A as the high byte of the address and returns the five key bits inverted in A, zero when no key is down. The pause loop at $9D57-$9D6C waits on it."
   },
   {
    "address": 40334,
    "type": "line",
-   "text": "Gravity-stick inventory byte (bits 0..2). Stores remaining gravity sticks (0..4, refilled to 4 whenever Charlie collects an extra life)."
+   "text": "Gravity sticks and jump flags. Bits 0..2 count the sticks: a new game starts with none ($850E stores 0), an extra life sets the count to 4 ($A22F), and dropping one takes 1 away ($9CB1). Bit 7 is set while Charlie jumps ($5D5E); bits 3 and 4 are used while he is knocked back ($9EA1-$9F20)."
   },
   {
    "address": 40335,
@@ -2004,7 +2004,7 @@
   {
    "address": 41696,
    "type": "line",
-   "text": "Teleporter room transition and victory handler. Executes room teleportation across the 6 teleporter rooms ($837F) with bank-6/bank-4 audio effects and handles the Monolith completion sequence."
+   "text": "Stun Charlie. Runs while a type 4 monster touches him ($837D = 4): bends him down, puts the mole away, plays sweep 2 and a random speech clip, and holds him for $E0 steps ($A3D5) before he can move again."
   },
   {
    "address": 41799,

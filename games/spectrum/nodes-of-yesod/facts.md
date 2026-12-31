@@ -10,22 +10,24 @@ Every claim below was verified directly against the 128K tape image (`Nodes of Y
 
 ## World, Rooms & Exploration Mechanics
 - **256-room wrapping lunar grid**: Room IDs `$00-$FF` encode `(row << 4) | col` across a 16×16 wrapping map (`$00-$0F` = 16 Lunar Surface screens; `$10-$FF` = 240 Underground Caverns). Room templates live in `room_template_map` (`$B500-$B5FF`) and property flags in `room_flags_map` (`$B600-$B6FF`).
-- **48 item-eligible rooms**: Exactly 48 rooms have bit 7 set in `$B600-$B6FF` (item coordinates at `$AFE9`). On each new game, `alchiem_and_monolith` (`$854D`) randomly distributes 32 alchiems (8 each of Blue, Red, Magenta, Green — sprites `$62-$65`) and 6 extra lives / gravity-stick refills across these 48 rooms.
+- **48 item-eligible rooms**: Exactly 48 rooms have bit 7 set in `$B600-$B6FF` (item coordinates at `$AFE9`). On each new game, `set_up_new_game` (`$8385`) distributes 32 alchiems (8 each of Blue, Red, Magenta, Green — sprites `$62-$65`) and 6 extra lives / gravity-stick refills across these 48 rooms.
 - **39 edible-wall rooms**: Exactly 39 rooms have bit 1 set in `$B600-$B6FF`. In these rooms, the Lunar Mole chews through cavern walls in 192 steps using `mole_dig_table` (`$6097-$6156`) via `mole_dig_coroutines` (`$97C3` / `$9808`).
-- **6 surface mole holes (`surface_mole_holes`, `$603C`)**: Rooms `$02`, `$06`, `$08`, `$09`, `$0C`, and `$0F` connect the Lunar Surface to the underground caverns via Charlie/Mole switching.
+- **6 surface mole holes (`surface_mole_holes`, `$603C`)**: Rooms `$02`, `$06`, `$08`, `$09`, `$0C`, and `$0F` are where the mole pops up on the surface (`$5FD4-$601E`). Charlie catches it by touching it (`$5B85-$5BBE`), and it can be let out only underground (`$5E4D`).
 - **4 candidate Monolith locations (`monolith_entrance_rooms`, `$8733-$8736`)**: Selected at game start from `$5B09` (`R & $0F`): entrance room is one of `$4C`, `$B4`, `$BC`, or `$C7` (stored at `$A6B8`), and the Monolith itself lies directly below in `room + $10` (`$5C`, `$C4`, `$CC`, or `$D7`, stored at `$A6C0`). The winning alchiem color (`0..3`) is stored at `$A6CB`. Collecting 8 alchiems matching `$A6CB` opens the floor (`$8592`) in the entrance room.
 - **Special rooms**:
   - **6 Teleporter rooms (`$837F-$8384`)**: `$F0`, `$F1`, `$F6`, `$F7`, `$6C`, `$6D` (displays `"teleporting"` from `$A2D2`).
   - **Low-gravity shafts**: Rooms `$16` and `$26` halve Charlie's fall step (3 px/step instead of 6 px/step).
-  - **Updraft somersault shaft**: Room `$66` resets the fall counter and triggers Charlie's somersault animation.
+  - **Updraft somersault shaft**: In room `$66` a jump becomes a somersault up the shaft (`$5D65-$5D84`), and landing refills the fall counter (`$A066-$A06F`), so no fall there kills.
   - **Fall-damage threshold**: Falling for `$20` (32) ticks kills Charlie on landing ("splat").
   - **Floor-openable rooms**: Rooms `$43` and `$65` (plus the active Monolith entrance room).
 
 ## Player, Monsters, Scoring & Bugs
-- **Lives & Gravity Sticks**: Charlie starts with 3 lives (`$5B12`, capped at 9 at `$A213`) and 4 gravity sticks (`$9D8E` bits 0..2, refilled to 4 whenever an extra life is collected at `$A22A`). Pressing Fire drops a gravity stick (`$9CA5`, `$0200` ticks) that freezes monsters in the current room.
+- **Lives & Gravity Sticks**: Charlie starts with 3 lives (`$5B12`, capped at 9 at `$A213`) and no gravity sticks (`$850E` stores 0 in `$9D8E`, bits 0..2 of which hold the count; collecting an extra life sets it to 4 at `$A22A`). Pressing Fire drops a gravity stick (`$9CA5`, `$0200` ticks) that freezes monsters in the current room.
 - **Monster hazards**: Type 4 stuns Charlie for `$E0` ticks; Type 6 (the Red Mugger) steals one collected alchiem and relocates it to another cavern room.
 - **10-hour mission clock**: Stored as BCD hours/minutes/seconds at `$5B15-$5B17`; reaching `$10` hours triggers `"out of time"`.
 - **Maximum 99% completion cap (`game_over_and_score`, `$951F-$95AD`)**: Final percentage is computed as `floor(visited_rooms / 4)` (max 256 / 4 = 64%) + `2 * matching_alchiems` (or `26` if the Monolith is completed) + `lives` (`$5B12`, max 9 at `$A213`) = **64 + 26 + 9 = 99% maximum**. Reaching 100% is mathematically impossible without modifying RAM.
+
+- **Monolith's end**: reaching the Monolith's room with its floor open plays the collapse, then speech clips 6 (fast) and 7 in turn, eight times (`$80FB-$8109`), and ends the game with "well done" (`$810B`).
 
 ## 128K Audio, Speech & Hidden Discoveries
 - **3 two-voice AY-3-8912 tunes (`bank-06`)**: Channel A (with hardware envelope) + Channel C tone using a 60-note period table (`$C2F2-$C369`, `$03BC..$0020`):

@@ -67,7 +67,6 @@ canvas{image-rendering:pixelated;max-width:100%;height:auto;display:block}
     <div style="background:#000;color:#0ff;font-family:var(--fm);font-size:18px;padding:16px;border-radius:6px;overflow:hidden;white-space:nowrap;border:2px solid #333" id="mq-box"></div>
     <div class="bar">
       <button type="button" id="mq-toggle" class="on">Pause scroll</button>
-      <button type="button" id="mq-jump">Jump to Loop #255 (12h 48m 29s)</button>
       <span id="mq-stat" style="font-family:var(--fm);font-size:13px;color:var(--ink-mute)"></span>
     </div>
     <p class="cap"><b>Verbatim text at bank 6 <code data-address>$CCA5</code>:</b> <em>"WELL NOW, YOU HAVE BEEN WATCHING THIS SCROLLING MESSAGE FOR A LONG TIME! HERE IS YOUR REWARD . . . . . THE ODIN TEAM ARE . . . . . . . STOO, COL, ROBBY, WONGA, SPONGE-HEAD, KEITH, LAURIE, PHETTY, TOMMY (SP), STEVE (PLONKER), AND MAX COUNT. ASSISTED BY ANDEEEEEEEEEEEEEEEEEEEEEEEEEEEEE (SPEECH + MUSIC); ALSO, LETS NOT FORGET LYNN, CATHY, NEIL, AND OF COURSE, THE BIG BOSS MAN HIMSELF, P. THE B. (PAUL THE BOSS!)"</em></p>
@@ -114,10 +113,10 @@ canvas{image-rendering:pixelated;max-width:100%;height:auto;display:block}
       <thead><tr><th>Effect</th><th>POKE / Key</th><th>Code verified</th></tr></thead>
       <tbody>
         <tr><td><b>Infinite lives</b></td><td><code>POKE 40513, 0</code></td><td>NOPs <code data-nolink>DEC (HL)</code> at <code data-address>$9E41</code> acting on lives counter <code data-address>$5B12</code>.</td></tr>
-        <tr><td><b>Infinite gravity sticks</b></td><td><code>POKE 40113, 0</code></td><td>NOPs <code data-nolink>DEC (HL)</code> at <code data-address>$9CB1</code> acting on <code>gstick_count</code>.</td></tr>
+        <tr><td><b>Infinite gravity sticks</b></td><td><code>POKE 40113, 0</code></td><td>NOPs <code data-nolink>DEC (HL)</code> at <code data-address>$9CB1</code> acting on <code>gstick_count</code>. Charlie starts with no sticks, so collect an extra life first: it brings four.</td></tr>
         <tr><td><b>Freeze 10-hour clock</b></td><td><code>POKE 38583, 0 : POKE 38584, 0 : POKE 38585, 0</code></td><td>NOPs the BCD-seconds increment call at <code data-address>$96B7</code>.</td></tr>
         <tr><td><b>Toggle 128K AY music</b></td><td>Press <b>DELETE</b> (Caps Shift + 0)</td><td>Handled in bank 6 with a 50-frame debounce.</td></tr>
-        <tr><td><b>Crouch-pause</b></td><td>Press <b>ENTER</b></td><td>Handled by <code>pause_and_dig_check</code>; Charlie crouches and bank 6 mutes AY output.</td></tr>
+        <tr><td><b>Crouch-pause</b></td><td>Press <b>ENTER</b></td><td>Charlie crouches, and the music stops until the next key.</td></tr>
       </tbody>
     </table>
   </div>
@@ -139,7 +138,6 @@ canvas{image-rendering:pixelated;max-width:100%;height:auto;display:block}
     $('mq-toggle').textContent = running ? 'Pause scroll' : 'Resume scroll';
     $('mq-toggle').classList.toggle('on', running);
   });
-  $('mq-jump').addEventListener('click', () => { pos = 0; running = true; $('mq-toggle').textContent = 'Pause scroll'; $('mq-toggle').classList.add('on'); drawMq(); });
   drawMq();
 
   function upd99() {

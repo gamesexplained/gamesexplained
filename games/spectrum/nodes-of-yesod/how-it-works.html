@@ -35,10 +35,6 @@ h2.t{font-size:var(--h2);margin-bottom:12px}
 code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 a{color:var(--link)} a:hover{color:var(--link-hover)}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
-button{font-family:var(--fb);font-size:14px;font-weight:700;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer}
-button:hover{background:var(--line-soft)}
-button.on{background:var(--chip);color:var(--chip-ink);border-color:var(--chip)}
-select{font-family:var(--fb);font-size:14px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 table.data{width:100%;border-collapse:collapse;font-size:15px}
 table.data th,table.data td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
 table.data th{font-family:var(--fm);font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-mute)}
@@ -70,7 +66,7 @@ canvas{image-rendering:pixelated;max-width:100%;height:auto;display:block}
 <section id="tape-load" class="tape-load">
   <p class="fig">01 · Loading</p>
   <h2 class="t">Watch the 128K tape loader fill bank 7</h2>
-  <p class="lede">Press <b>Load</b> to boot a Spectrum 128K, select Tape Loader, run the 27-byte BASIC bootstrap (<code>NODES 128</code>), and execute Odin's 72-byte <code>n1</code> loader live at <code data-address>$5000</code> as it streams the 6,912-byte loading screen into bank 7 shadow RAM. The remaining three game blocks (main RAM, bank 6, and bank 4) are omitted; jump straight into the Moon on the <a href="play.html">Play tab</a>.</p>
+  <p class="lede">Press <b>Load</b> to boot a Spectrum 128K, select Tape Loader, run the 27-byte BASIC bootstrap (<code>NODES 128</code>), and execute Odin's 72-byte <code>n1</code> loader live at <code data-address>$5000</code> as it streams the 6,912-byte loading screen into bank 7 shadow RAM. The remaining three game blocks (main RAM, bank 6, and bank 4) are left out.</p>
   <div class="plate">
     <canvas id="tl-cv" width="320" height="256" role="img" aria-label="Spectrum 128K screen loading Nodes of Yesod from tape with border stripes"></canvas>
     <div class="bar">
@@ -87,7 +83,7 @@ canvas{image-rendering:pixelated;max-width:100%;height:auto;display:block}
 <section id="physics">
   <p class="fig">02 · Player &amp; Mole Physics</p>
   <h2 class="t">Gravity zones, updrafts, and the 32-tick splat threshold</h2>
-  <p class="lede"><code>player_update</code> does not measure fall damage by distance — it counts <em>time spent falling</em> against a fixed <code data-nolink>$20</code> (32-tick) fatal threshold. Standard caverns pull Charlie down 6 pixels per step, so a 144-pixel drop takes 24 ticks and lands safely. Paradoxically, the two low-gravity shafts (rooms <code data-nolink>$16</code> and <code data-nolink>$26</code>) halve gravity to 3 pixels per step — doubling hang time so a 96-pixel drop hits 32 ticks and splats! Room <code data-nolink>$66</code>'s updraft resets the counter while flipping Charlie through a somersault, and switching to the Lunar Mole at surface holes lets <code>mole_dig_coroutines</code> chew sideways through edible cavern walls.</p>
+  <p class="lede"><code>player_update</code> does not measure fall damage by distance — it counts <em>time spent falling</em> against a fixed <code data-nolink>$20</code> (32-tick) fatal threshold. Standard caverns pull Charlie down 6 pixels per step, so a 144-pixel drop takes 24 ticks and lands safely. Paradoxically, the two low-gravity shafts (rooms <code data-nolink>$16</code> and <code data-nolink>$26</code>) halve gravity to 3 pixels per step — doubling hang time so a 96-pixel drop hits 32 ticks and splats! In room <code data-nolink>$66</code> a jump turns into a somersault that carries Charlie up the shaft, and a landing there never kills him. The mole, once caught on the surface, can be sent out in the caverns to chew sideways through the soft walls.</p>
   <div class="plate">
     <div class="bar" style="margin-top:0;margin-bottom:14px">
       <button type="button" class="ph-mode on" data-mode="normal">Standard cavern (6 px/step)</button>
@@ -108,14 +104,14 @@ canvas{image-rendering:pixelated;max-width:100%;height:auto;display:block}
         <p class="cap" id="ph-note" style="margin-top:14px"></p>
       </div>
     </div>
-    <p class="cap"><b>Controls &amp; Mole switching:</b> <code>check_mole_hole</code> checks six surface craters in <code>surface_mole_holes</code> (<code data-nolink>$02, $06, $08, $09, $0C, $0F</code>) to swap between Charlie and the Lunar Mole. Underground, <code>mole_dig_coroutines</code> steps through the 192-byte <code>mole_dig_table</code> to chew through edible-wall rooms.</p>
+    <p class="cap"><b>Catching the mole:</b> it pops up at random from the holes in six surface rooms (<code data-nolink>$02, $06, $08, $09, $0C, $0F</code>, listed in <code>surface_mole_holes</code>), and Charlie catches it by touching it. It can only be let out underground. Each wall it eats takes the 192 bites in <code>mole_dig_table</code>.</p>
   </div>
 </section>
 
 <section id="monolith">
   <p class="fig">03 · Procedural Quest Setup</p>
-  <h2 class="t">How each new game randomizes the Moon — 2.88 × 10<sup>31</sup> possible quests</h2>
-  <p class="lede">Every time you press Start, <em>Nodes of Yesod</em> generates a fresh quest layout across its 256-room Moon so you can't memorize where the winning items or the Monolith are hidden. Two routines handle the randomization: first, <code>main_init</code> samples the Z80's free-running memory-refresh register (<code data-nolink>R &amp; $0F</code>) to pick <b>1 of 16</b> objective combinations (4 candidate Monolith shafts × 4 target alchiem colours). Second, <code>alchiem_and_monolith</code> shuffles <b>32 alchiems</b> (8 of each colour) and <b>6 extra lives</b> across <b>48 eligible cavern rooms</b> (leaving 10 empty) — producing 48! / ((8!)<sup>4</sup> · 6! · 10!) ≈ <b>1.80 × 10<sup>30</sup></b> item placements, or <b>2.88 × 10<sup>31</sup></b> distinct quest layouts in total.</p>
+  <h2 class="t">Each new game hides its 38 pickups in different rooms</h2>
+  <p class="lede">Every time you press Start, <em>Nodes of Yesod</em> generates a fresh quest layout across its 256-room Moon so you can't memorize where the winning items or the Monolith are hidden. The routine <code>set_up_new_game</code> does both jobs. It scatters <b>32 alchiems</b> (8 of each colour) and then <b>6 extra lives</b> over <b>48 cavern rooms</b>, which leaves 10 of them empty. It then reads the Z80's memory-refresh register (<code data-nolink>R &amp; $0F</code>), a counter that never stops, to pick one of 16 goals: 4 places for the Monolith and 4 colours of alchiem to collect.</p>
   <div class="plate">
     <div class="bar" style="margin-top:0;margin-bottom:14px">
       <label>Refresh seed (<code>R &amp; $0F</code>): <input type="range" id="mn-seed" min="0" max="15" value="5" style="vertical-align:middle"> <b id="mn-sv">$05</b></label>
@@ -138,7 +134,7 @@ canvas{image-rendering:pixelated;max-width:100%;height:auto;display:block}
         <p class="cap" style="margin-top:14px"><b>How the 48 item rooms work:</b> bit 7 of <code>room_flags_map</code> (<code data-address>$B600</code>–<code data-address>$B6FF</code>) marks the 48 caverns allowed to hold pickups. Every time you click <b>Roll new quest</b>, those exact 48 rooms receive a fresh shuffle of 32 alchiems, 6 extra lives, and 10 empty slots, while the glowing yellow marker jumps between the 4 candidate entrance shafts (<code data-nolink>$4C, $B4, $BC, $C7</code>) and their Monolith chambers directly below (<code data-nolink>+$10</code>).</p>
       </div>
     </div>
-    <p class="cap"><b>Winning condition:</b> once Charlie holds all 8 alchiems of the target colour, <code>render_room</code> opens the floor in the entrance room so he can drop into the Monolith chamber below — unless the Red Mugger (monster type 6) steals an alchiem first and hides it in another cavern.</p>
+    <p class="cap"><b>Winning condition:</b> once Charlie holds all 8 alchiems of the target colour, the game opens the floor in the entrance room so he can drop into the Monolith chamber below — unless the Red Mugger (monster type 6) steals an alchiem first and hides it in another cavern.</p>
   </div>
 </section>
 
@@ -214,7 +210,7 @@ canvas{image-rendering:pixelated;max-width:100%;height:auto;display:block}
     SpectrumTape.player({
       canvas: $('tl-cv'), go: $('tl-go'), stop: $('tl-stop'),
       status: $('tl-stat'), sound: $('tl-snd'), crt: $('tl-crt'),
-      play: 'play.html', data: JSON.parse($('tape-load-data').textContent)
+      data: JSON.parse($('tape-load-data').textContent)
     });
   }
 
@@ -265,10 +261,10 @@ canvas{image-rendering:pixelated;max-width:100%;height:auto;display:block}
     $('ph-hv').textContent = phHeight + ' px';
     if (phMode === 'mole') {
       $('ph-out').innerHTML = `
-        <div class="kpi"><div class="v">6 holes</div><div class="k">Surface swaps</div></div>
+        <div class="kpi"><div class="v">6 holes</div><div class="k">Where it pops up</div></div>
         <div class="kpi"><div class="v">192 B</div><div class="k">mole_dig_table</div></div>
         <div class="kpi"><div class="v" style="color:var(--green)">Edible walls</div><div class="k">Burrow target</div></div>`;
-      $('ph-note').innerHTML = '<b>Lunar Mole mode:</b> Charlie cannot break cavern walls alone. Switching at any of the 6 surface craters lets the Mole chew sideways through soft lunar rock to open hidden shortcuts.';
+      $('ph-note').innerHTML = '<b>Lunar Mole mode:</b> Charlie cannot break cavern walls alone. Once he has caught the mole on the surface, he can send it out underground to chew sideways through soft walls and open shortcuts.';
       return;
     }
     const step = phMode === 'lowgrav' ? 3 : 6;
@@ -285,7 +281,7 @@ canvas{image-rendering:pixelated;max-width:100%;height:auto;display:block}
         ? '<b>Low-gravity trap:</b> falling at half speed (3 px/step) doubles hang time, so even a ' + phHeight + ' px shaft crosses the 32-tick splat counter!'
         : '<b>Low-gravity shaft:</b> Charlie drifts at 3 px/step. Drag the height slider past <b>96 px</b> to watch the 32-tick timer turn lethal.';
     } else if (phMode === 'updraft') {
-      $('ph-note').innerHTML = '<b>Updraft shaft ($66):</b> rising air currents flip Charlie into a somersault and continuously zero the fall counter, making any drop height safe.';
+      $('ph-note').innerHTML = '<b>Updraft shaft ($66):</b> a jump here turns into a somersault up the shaft, and the game refills the fall counter on landing, so no drop is fatal.';
     } else {
       $('ph-note').innerHTML = fatal
         ? '<b>Fatal fall:</b> at 6 px/step, drops of <b>192 px+</b> reach 32 ticks and trigger the splat animation.'
@@ -558,7 +554,7 @@ canvas{image-rendering:pixelated;max-width:100%;height:auto;display:block}
       <div class="kpi"><div class="v">$${er.toString(16).toUpperCase()} → $${mr.toString(16).toUpperCase()}</div><div class="k">Entrance → Monolith</div></div>
       <div class="kpi"><div class="v" style="color:${c[2]}">${c[0]} (${c[1]})</div><div class="k">Target alchiem (×8)</div></div>
       <div class="kpi"><div class="v">16</div><div class="k">Monolith × colour</div></div>
-      <div class="kpi"><div class="v">2.88 × 10<sup>31</sup></div><div class="k">Total quest layouts</div></div>`;
+      <div class="kpi"><div class="v">38 of 48</div><div class="k">Rooms with a pickup</div></div>`;
     renderQuestMap(s);
   }
   shuffleItems(5);
@@ -576,30 +572,30 @@ canvas{image-rendering:pixelated;max-width:100%;height:auto;display:block}
   const calls = [
     ['$7E26',6,'$C02D','Start wobble SFX (monster collision)'],
     ['$7EFA',6,'$C00C','Start noise burst SFX'],
-    ['$8058',6,'$C018','Start sweep 1 SFX'],
+    ['$8058',6,'$C018','Stolen alchiem: sweep 1 SFX'],
     ['$80D1',6,'$C039','Check DELETE music toggle'],
-    ['$80FD',4,'$C018','Play random speech clip'],
-    ['$8103',4,'$C000','Play speech clip 7'],
+    ['$80FD',4,'$C018','Victory: speech clip 6, fast, eight times'],
+    ['$8103',4,'$C000','Victory: speech clip 7, eight times'],
     ['$8450',6,'$C045','Run 128K title screen driver'],
     ['$8487',6,'$C006','Start in-game AY music (tune 3)'],
     ['$94E8',6,'$C003','Start Game Over / Victory AY music (tune 2)'],
     ['$95BD',6,'$C009','Tick AY music (end screen)'],
     ['$97C6',6,'$C027','Lunar Mole dig-left SFX (sweep 6)'],
     ['$980B',6,'$C027','Lunar Mole dig-right SFX (sweep 6)'],
-    ['$989B',6,'$C02A','Start death rumble SFX'],
-    ['$98A1',4,'$C003','Play death speech clip'],
+    ['$989B',6,'$C02A','Mole gets through a wall: rumble SFX'],
+    ['$98A1',4,'$C003','Mole gets through a wall: speech clip 1'],
     ['$98AF',6,'$C03C','IM2 ISR: tick all AY audio'],
     ['$98B5',6,'$C015','IM2 ISR: tick sweep SFX'],
     ['$98BB',6,'$C030','IM2 ISR: tick wobble SFX'],
-    ['$9C5E',4,'$C006','Play new-game speech clip'],
+    ['$9C5E',4,'$C006','Energy running low: speech clip 2'],
     ['$9D2E',6,'$C033','Mute AY (pause)'],
     ['$9D75',6,'$C036','Unmute AY (resume)'],
-    ['$A0EB',4,'$C01B','Play speech alt'],
+    ['$A0EB',4,'$C01B','Fatal fall: random speech clip'],
     ['$A19F',6,'$C018','Start pickup sweep 1 SFX'],
     ['$A247',6,'$C01E','Start extra-life sweep 3 SFX'],
-    ['$A2A1',4,'$C01B','Play alchiem/item speech'],
-    ['$A344',6,'$C01B','Start teleporter sweep 2 SFX'],
-    ['$A34A',4,'$C01B','Play teleporter speech']
+    ['$A2A1',4,'$C01B','Teleport: random speech clip'],
+    ['$A344',6,'$C01B','Charlie stunned: sweep 2 SFX'],
+    ['$A34A',4,'$C01B','Charlie stunned: random speech clip']
   ];
   const tb = $('bk-tbl').querySelector('tbody');
   function renderCalls(filter) {
