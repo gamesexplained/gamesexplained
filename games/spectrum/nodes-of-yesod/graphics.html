@@ -1,0 +1,296 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 24px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+a{color:var(--link)} a:hover{color:var(--link-hover)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+canvas{image-rendering:pixelated;max-width:100%;height:auto;display:block}
+.anim-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px;margin-top:14px}
+.anim-card{background:#14171d;border:1px solid #2a2f3a;border-radius:8px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.anim-card canvas{background:#0b0d12;border-radius:4px;width:96px;height:96px}
+.anim-name{font-size:13px;font-weight:700;color:#eef1f6;text-align:center;line-height:1.25}
+.anim-meta{font-family:var(--fm);font-size:11px;color:#8e96a6;text-align:center}
+.stills-bar{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+.still-card{background:#14171d;border:1px solid #2a2f3a;border-radius:8px;padding:8px 10px;display:flex;align-items:center;gap:10px}
+.still-card canvas{background:#0b0d12;border-radius:4px;width:48px;height:48px}
+.still-card .anim-name{text-align:left;font-size:12.5px}
+.still-card .anim-meta{text-align:left}
+.subhead{font-family:var(--fm);font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-mute);margin:18px 0 0}
+@media(max-width:720px){:root{--gx:20px;--h1:32px;--pp:16px}}
+</style>
+<!-- tabs -->
+
+<header class="hero">
+  <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">Charlie, the mole, the creatures of the caverns and the pieces the rooms are built from, in the game's own drawings.</p>
+</header>
+<main class="wrap">
+<section id="sprites">
+  <p class="fig">01 · The cast</p>
+  <h2 class="t">Every sprite is stored facing one way</h2>
+  <p class="lede">The game stores each picture once and mirrors it when the character turns round. To do that quickly, <code>startup_init</code> makes a table of all 256 bytes with their bits in reverse order. The drawing routines look up each byte of a mirrored picture there. Press the button to turn everyone round.</p>
+  <div class="plate">
+    <div class="bar" style="margin-top:0">
+      <button type="button" id="flip-btn">Mirror: off</button>
+      <button type="button" id="pause-btn" class="on">⏸ Pause</button>
+    </div>
+    <p class="subhead">Charlie Fotheringham-Grunes</p>
+    <div class="anim-grid" id="charlie-grid"></div>
+    <p class="subhead">The mole, the creatures and the Monolith</p>
+    <div class="anim-grid" id="creatures-grid"></div>
+    <p class="subhead">Things to pick up, and the stick</p>
+    <div class="stills-bar" id="stills-bar"></div>
+    <p class="cap">The flames, the hopper, the bear, the cloud, the whirlwind and the red spaceman appear out of thin air and drift about. The rest follow fixed paths. The mole can kill the drifters, but it can only catch the spaceman in the instant he appears.</p>
+  </div>
+</section>
+
+<section id="tilesets">
+  <p class="fig">02 · Room pieces</p>
+  <h2 class="t">The surface and three kinds of rock</h2>
+  <p class="lede">The rooms are built from four sets of 8×8 squares, each with its own colours. A fifth set has the letters, the digits and the frame of the panel at the bottom of the screen. Its squares have no colour of their own, because the game chooses the colour when it prints them.</p>
+  <div class="plate">
+    <div class="bar" id="ts-bar" style="margin-top:0;margin-bottom:12px"></div>
+    <canvas id="ts-cv" width="768" height="392" style="background:#000;border-radius:6px"></canvas>
+    <p class="cap" id="ts-cap"></p>
+  </div>
+</section>
+</main>
+<script type="application/json" id="gfx-data">{"priSprites":[{"idx":0,"addr":51168,"w":9,"h":8,"bw":2,"attr":66,"data":"gACAAFAAeABwAOAA4ABAAA=="},{"idx":1,"addr":51187,"w":9,"h":13,"bw":2,"attr":66,"data":"IAAgACAAHQASgBEACwAPgMuAcYD4AGgAEAA="},{"idx":2,"addr":51216,"w":12,"h":21,"bw":2,"attr":67,"data":"EAAQABAACAAIABgAJAAkAB8ACIAKYB8QJwAvgBfATAD8AH4AbADEAIAA"},{"idx":3,"addr":51261,"w":15,"h":23,"bw":2,"attr":69,"data":"CAAIAAgABAAEAAwAEgASAA+ABEAFMA+IE4gXxEvu9A58Dv4G/wT3AGcATgAEAA=="},{"idx":4,"addr":51310,"w":16,"h":23,"bw":2,"attr":70,"data":"CAAIABgAJAAkACoAEgASEA+gBEAFMA+IE4gXxEvu9B98H/4f/x73DGcETgAEAA=="},{"idx":5,"addr":51359,"w":16,"h":23,"bw":2,"attr":71,"data":"CAAIABgAJAgkHCocUghSEI+gZED1MG+IE4gXxEvu9B98H/4f/x73DGcETgAEAA=="},{"idx":6,"addr":51408,"w":16,"h":23,"bw":2,"attr":68,"data":"CAIIHhgfJD8kPyoeUghSEI+kZHj1MO+I04iXxEvu9h99H/4f/x73DGcETgAEAA=="},{"idx":7,"addr":51457,"w":16,"h":24,"bw":2,"attr":68,"data":"CAIIHxgfJD8kPioeUghSEI+uZFH1Me+K04iXxEvu9h99H/6f/173TGdkTvAEcAAw"},{"idx":8,"addr":51508,"w":18,"h":21,"bw":3,"attr":4,"data":"A/gABH4AGf+AI//AR8eAT4MAX5tAn8/Av/7Av/7Av/+An/6AXv+APv8AH34AD0AABxwABhzADg/AD4cAB8AA"},{"idx":9,"addr":51574,"w":18,"h":21,"bw":3,"attr":4,"data":"AfgABj4ACP+AEf/AE/HAJ+DAT+bAT/PAX/+AX/+AT/+AT/8AL9+AHe8ADu4AAOAAAOgAAcgAAfAAAHgAAIYA"},{"idx":10,"addr":51640,"w":18,"h":21,"bw":3,"attr":4,"data":"AfgABh4ACH+ACf+AE/4AJ/wAJ/zAR/5AT//AT//AT/+AJ/+AJ5+AE+8AD/YAAPAABzgAA7gADhmADx+AA44A"},{"idx":11,"addr":51706,"w":18,"h":21,"bw":3,"attr":4,"data":"AfgAAj4ADP+AEf/AE/HAJ+DAT+bAT/PAX/+AX/+AT/+AT/8AL++AHvcAB3YAAXgAAbgAAbgAA7gAAb4AAB8A"},{"idx":12,"addr":51772,"w":24,"h":21,"bw":3,"attr":71,"data":"ggAAwwQA4QIAcyMAU2eAWsLATMpgbOogJuKgJnPwMlFwM9EwEdtgGZ5gHYzAHQTADwTADy2AB7+AA/8AAPwA"},{"idx":13,"addr":51838,"w":24,"h":21,"bw":3,"attr":70,"data":"AgAABiAADiCAHLDAFLhgOZogKZswbTpwTXiwxtFgxqFg46NAYzZAcxzAdx2ANg8APi8AH24AH/4AD/wAA/AA"},{"idx":14,"addr":51904,"w":24,"h":21,"bw":3,"attr":66,"data":"IAAAQgIAYiZA4yTA8zGA07OAWZvATbVgZSywJkiQI1mQMdEwEZsgEY5gGwfAG0eAD2+AD+8AB/8AA/4AAPgA"},{"idx":15,"addr":51970,"w":24,"h":21,"bw":3,"attr":67,"data":"AAQAAAQAAAiQAEGwAGBgAWFgArLQCu7QCV9QHNUwdvMww6Jgw7ZgwzzAZh/AZx+ANp+APp8AHz8AD/4AA/gA"},{"idx":16,"addr":52036,"w":24,"h":30,"bw":3,"attr":69,"data":"AADAAAMgAATQAABQAAGgAAPAAA/wAB/QAB/8AD//AM39A/HjD/74HD58O/gYN/vQN/lAN/5AG//Ae/+Ax/+AD/+AD/8AM/4AdB+M/wee7AGe8AH8+AHwfADA"},{"idx":17,"addr":52129,"w":24,"h":30,"bw":3,"attr":69,"data":"AADAAAMgAATQAABQAAGgAAPAAA/wAB/QAB/8AD//AU39BvHjDf74E758DvgYLfAQNvwAOX4AHr8AHr+ADH+AB/+AAf+ANn8Ac5wA/zgA7HMA8OeA8PeAYO8A"},{"idx":18,"addr":52222,"w":22,"h":31,"bw":3,"attr":69,"data":"AAYAABkAACaAAAKAAA0AAB4AAH+AAP6AAP/gAf/4Am/sD6/4P/fwd/BgbvAgbeAA28AA7PAA83gAfLwAfr4APb4APn4AP/4AH/0AD+MAA94AAaAAA5gAB/gAB/AA"},{"idx":19,"addr":52318,"w":20,"h":31,"bw":3,"attr":69,"data":"ABgAAGQAAJoAAAoAADQAAHgAAf4AA/oAA/+AB//gCb+wDrxgGd8AFs+APsGAPeEAdeAAdvAAd3gA+7gA/LgA/1gA/1gA/jGAf8PAODPAeHuAcxsA554A34QA/wAA"},{"idx":20,"addr":52414,"w":24,"h":30,"bw":3,"attr":69,"data":"AADAAAMgAATQAABQAAGgAAPAAA/wAB/QAB/8AD//AM39AfHjA/74A958A9gYB1MIB2+AB3yAD7KAD84AD/+AD/+AD/8AN/wAdwOM/wee7AGe8AH8+AHwfADA"},{"idx":21,"addr":52507,"w":24,"h":30,"bw":3,"attr":69,"data":"AADAAAMgAATQAABQAAGgAAPAAA/wAB/QAB/8AD//AE39A/HjBf74C/58CvgYGvAQGxwAHOYAHxsAH+uAD9eAB++AB/+AM/8Ac4AA/zgA7HMA8OeA8PeAYO8A"},{"idx":22,"addr":52600,"w":22,"h":31,"bw":3,"attr":69,"data":"AAYAABkAACaAAAKAAA0AAB4AAH+AAP6AAP/gAf/4Am/sD6/4P/fwd/BgbvAgbeAA28AA7PAA83gAfLwAfr4APb4APngAP/cAH8+ADz8AAv4AAWAAA5wAB/4AB98A"},{"idx":23,"addr":52696,"w":21,"h":31,"bw":3,"attr":69,"data":"AAwAADIAAE0AAAUAABoAADwAAP8AAf0AAf/AA//wBN/YB14wD++APGfAO2DAc8CAb9wAb8oAL/IAN/wA9/wAD/wAf/wAf/jAP/HgAHngPD3AOY2Ac88Ab8IAf4AA"},{"idx":24,"addr":52792,"w":21,"h":31,"bw":3,"attr":69,"data":"AAwAADIAAE0AAAUAABoAADwAAP8AAf0AAf/AA//wBN/YB14wD++APGfAO2DAc8CAb+AAb/AAL/gAN/wA9/wAD/wAf/wAf/gAP/AAH4AAD2wAFx4AF/4AO/4AN/wA"},{"idx":25,"addr":52888,"w":17,"h":30,"bw":3,"attr":69,"data":"AGwAAJIAABIAABoAAD8AAP8AAfaAAf+AA/+ABN+AB1qAD++APGcAO2IAc8IAb+AAb/AAL/gAN/wA9/wAD/wAf/wAf/gAP/AAH4AAD2wAFx4AF/4AO/4AN/wA"},{"idx":26,"addr":52981,"w":16,"h":31,"bw":2,"attr":69,"data":"MMBJIAggCyAPwB/gG6Af4B/gD+AC2B3oPhw3fHd07/jMeGvwN/gX/BfcN/wP+B/wH4gcMBgwCC4cHz7/Pr4="},{"idx":27,"addr":53046,"w":20,"h":31,"bw":3,"attr":69,"data":"AZgAAmQAAgQAAmQAAfgAA/wAAvQAA/wAA/wADfsAH/+APWvAPvfgOw7gc55wY/4wYmYwY/owR/4gb94Ab/8gb/4w7f0QTvsgDvcABgYAAwYAcwXAfAPgf5/gPpfA"},{"idx":28,"addr":53142,"w":32,"h":11,"bw":4,"attr":70,"data":"AAGcOAAN3v4A3d77At3e9Qbd3vsa3u9/O273vztvd/7NsZ8M7A5i8HPxnAA="},{"idx":29,"addr":53189,"w":30,"h":13,"bw":4,"attr":70,"data":"AADwAAAHfAAAD348AG+/fgB33v8Ae977A3vvdQe993sb3ve/Pe97/h7jvBwMHGXgAAO4AA=="},{"idx":30,"addr":53244,"w":29,"h":14,"bw":4,"attr":70,"data":"AANgAAAPeAAAH7wAAC++eABvvv4A977/AXfd9wO73esFvc33Bt3a/xr99f8bw7Q+DFzL3AAjsCA="},{"idx":31,"addr":53303,"w":32,"h":13,"bw":4,"attr":70,"data":"AAG4AAADvAAAC754AB2+/gCd3f4B3d/7Bd3d9Q7u3vs27t//O3dv/t27tBzqFkvgceOwAA=="},{"idx":32,"addr":53358,"w":27,"h":14,"bw":4,"attr":70,"data":"AAA8AAAB7gAADtMAAB+/gAA/f8AAd3egALvrQAO7d6Ad3b/gPt7/4Gdu2MB7u/+A3ez+AGczuAA="},{"idx":33,"addr":53417,"w":20,"h":14,"bw":3,"attr":70,"data":"ADQAAE+AALHAAG+gAt/ABV/gBbewCatQOrewPb/w0dug7Jxg3s/Aa3eA"},{"idx":34,"addr":53462,"w":24,"h":21,"bw":3,"attr":67,"data":"ABAAACoAAFMAAC2AABAAAA+AADjgAGfYAN+kcb+qP39r3P/zP//+3//8cX/xAI/+AHHoAA8YAAAwAA9gAB4A"},{"idx":35,"addr":53462,"w":24,"h":21,"bw":3,"attr":67,"data":"ABAAACoAAFMAAC2AABAAAA+AADjgAGfYAN+kcb+qP39r3P/zP//+3//8cX/xAI/+AHHoAA8YAAAwAA9gAB4A"},{"idx":36,"addr":53462,"w":24,"h":21,"bw":3,"attr":67,"data":"ABAAACoAAFMAAC2AABAAAA+AADjgAGfYAN+kcb+qP39r3P/zP//+3//8cX/xAI/+AHHoAA8YAAAwAA9gAB4A"},{"idx":37,"addr":53528,"w":24,"h":21,"bw":3,"attr":67,"data":"ABAAACoAAFMAAC2AABAAAA+AADjgAGfYAN+kcb+qP39r3P/zP//+3//8cX/xAI/+AHHoAA8YAABgADzAAHgA"},{"idx":38,"addr":53594,"w":24,"h":21,"bw":3,"attr":67,"data":"ABAAACoAAFMAAC2AABAAAA+AADjgAGfYAN+kcb+qP39r3P/zP//+3//8cX/xAI/+AHHoAA8YAAAwAB5gADwA"},{"idx":39,"addr":53660,"w":24,"h":21,"bw":3,"attr":67,"data":"ABQAACoAAFUAACrAABAAAB/gADjwAGfYCN+kEb+iG39rFP/zG//+FP/9G3/yEI/8CHnoAAcYAAAQAB4wADwA"},{"idx":40,"addr":53726,"w":1,"h":1,"bw":1,"attr":1,"data":"AQ=="},{"idx":41,"addr":53729,"w":1,"h":1,"bw":1,"attr":1,"data":"GA=="},{"idx":42,"addr":53732,"w":24,"h":24,"bw":3,"attr":66,"data":"AAAAAAAAAADwAAP/AAf+Bw/+C5/8H9/4P7/4B/fwC6/wF9/gF//gF3/AF3+AC3+ABJ+AA3/AAIfAAHn4AHAeACAAACAAA9AA"},{"idx":43,"addr":53807,"w":24,"h":24,"bw":3,"attr":66,"data":"AHEAADrAAHdgAG9wDl+4F1+4P5/Yf7/gB//gC1/AF6/AF//AF3+AF38AC3wABJ+AA3/cAI/eAHC+AEAAAJAAASAAHoAAAAAA"},{"idx":44,"addr":53882,"w":24,"h":24,"bw":3,"attr":66,"data":"AAAAAOAAA/4AA+8AHd8ALj+Afz+A/v/AH//AC1/AF6+AF/+AF34AF30AC32ABJ+AA3/cMI/eCHC+BwAACAAAAAAAAAAAAAAA"},{"idx":45,"addr":53957,"w":24,"h":24,"bw":3,"attr":66,"data":"AHEAADrAAHdgAG9wDl+4Gx+4P5/Y/7/gB//gC1/AF6/AF//AF3+AF38AC3wABJ+AA3/cAI/eAHC+AEAAAJAAASAAHoAAAAAA"},{"idx":46,"addr":54032,"w":24,"h":12,"bw":3,"attr":6,"data":"AAAAABYAA27AH22wH229vS29uUGjD7wesEfw4NgIAYmMAQjG"},{"idx":47,"addr":54071,"w":24,"h":12,"bw":3,"attr":6,"data":"ABYAAHbAA27QH2263y26vUGGObw4D0fgEMgIc4jMAgxEAAQG"},{"idx":48,"addr":54110,"w":24,"h":12,"bw":3,"attr":6,"data":"ABsAAXbgB27QD27Ybw24XWW2WbgMCk/4WNAEcJjMAYiIAQCA"},{"idx":49,"addr":54149,"w":24,"h":12,"bw":3,"attr":6,"data":"ABYAAHbAA27QH2263y26vUGGObw4D0fgEEgIcEjMAGhEACBk"},{"idx":50,"addr":54188,"w":15,"h":16,"bw":2,"attr":71,"data":"AYAD4AfwB7AH+Bn4MPwyAB+gDagRTD5EP7B2cHHgYAA="},{"idx":51,"addr":54223,"w":15,"h":16,"bw":2,"attr":71,"data":"AMAB8APYBfwa/Bl+HoAfoADoH0g/ADuAdnBh8AHgAAA="},{"idx":52,"addr":54258,"w":15,"h":16,"bw":2,"attr":71,"data":"AYAD4AfwB7AH+Bn4GPwfgB/gADAf0D7ANsAsgCsAHwA="},{"idx":53,"addr":54293,"w":15,"h":16,"bw":2,"attr":71,"data":"AYAD4AfwB7AH+Bn4MPwyAB+gDagRTD5EH7BncHHgYAA="},{"idx":54,"addr":54328,"w":15,"h":16,"bw":2,"attr":71,"data":"B4AM9x/sH7ofcA7oAdwD/Af4H/B/wHGAOLAc+Az4AAA="},{"idx":55,"addr":54363,"w":15,"h":16,"bw":2,"attr":71,"data":"AfwHeA/gB8AZ4Bj4H4Af4AAwH9A+wDbALIArAB8AAAA="},{"idx":56,"addr":54398,"w":15,"h":16,"bw":2,"attr":71,"data":"AYAD4AfwB7AH+Bn4GPwfgB/gADAf0D7ANsAsgGsAHwA="},{"idx":57,"addr":54433,"w":15,"h":16,"bw":2,"attr":71,"data":"BwAPgA3AD/AP4AcADeAb8AvgG8AbgBYAKYAfwB/AAAA="},{"idx":58,"addr":54468,"w":15,"h":16,"bw":2,"attr":71,"data":"AeAD8ANwA/gB+Ab4DUgb4BvwG+A3gDwAL2AfsB9gAAA="},{"idx":59,"addr":54503,"w":15,"h":16,"bw":2,"attr":71,"data":"B+AP8A2wD/AH4AvQFagWaC/0P/w37DPMFagMMB54AAA="},{"idx":60,"addr":54538,"w":15,"h":16,"bw":2,"attr":71,"data":"APAB+AN4B/gH8A/MCDQA9gH2AfYA8wZ7Aw0AOgB8AAA="},{"idx":61,"addr":54573,"w":24,"h":32,"bw":3,"attr":66,"data":"AA8AADvAAGXgAP8QAIz4AXv4AWv8BVv8BSX8DpX8Kvn4L0Z4azuQL33gbv3AbvwAbf4ANt+INy/cF/fcG/nYHP4kHQ/YHfAALPwAMPQAHfQAQ+gAI9AAS+gAMfQAkGgA"},{"idx":62,"addr":54573,"w":24,"h":32,"bw":3,"attr":66,"data":"AA8AADvAAGXgAP8QAIz4AXv4AWv8BVv8BSX8DpX8Kvn4L0Z4azuQL33gbv3AbvwAbf4ANt+INy/cF/fcG/nYHP4kHQ/YHfAALPwAMPQAHfQAQ+gAI9AAS+gAMfQAkGgA"},{"idx":63,"addr":54573,"w":24,"h":32,"bw":3,"attr":66,"data":"AA8AADvAAGXgAP8QAIz4AXv4AWv8BVv8BSX8DpX8Kvn4L0Z4azuQL33gbv3AbvwAbf4ANt+INy/cF/fcG/nYHP4kHQ/YHfAALPwAMPQAHfQAQ+gAI9AAS+gAMfQAkGgA"},{"idx":64,"addr":54573,"w":24,"h":32,"bw":3,"attr":66,"data":"AA8AADvAAGXgAP8QAIz4AXv4AWv8BVv8BSX8DpX8Kvn4L0Z4azuQL33gbv3AbvwAbf4ANt+INy/cF/fcG/nYHP4kHQ/YHfAALPwAMPQAHfQAQ+gAI9AAS+gAMfQAkGgA"},{"idx":65,"addr":54573,"w":24,"h":32,"bw":3,"attr":66,"data":"AA8AADvAAGXgAP8QAIz4AXv4AWv8BVv8BSX8DpX8Kvn4L0Z4azuQL33gbv3AbvwAbf4ANt+INy/cF/fcG/nYHP4kHQ/YHfAALPwAMPQAHfQAQ+gAI9AAS+gAMfQAkGgA"},{"idx":66,"addr":54573,"w":24,"h":32,"bw":3,"attr":66,"data":"AA8AADvAAGXgAP8QAIz4AXv4AWv8BVv8BSX8DpX8Kvn4L0Z4azuQL33gbv3AbvwAbf4ANt+INy/cF/fcG/nYHP4kHQ/YHfAALPwAMPQAHfQAQ+gAI9AAS+gAMfQAkGgA"},{"idx":67,"addr":54573,"w":24,"h":32,"bw":3,"attr":66,"data":"AA8AADvAAGXgAP8QAIz4AXv4AWv8BVv8BSX8DpX8Kvn4L0Z4azuQL33gbv3AbvwAbf4ANt+INy/cF/fcG/nYHP4kHQ/YHfAALPwAMPQAHfQAQ+gAI9AAS+gAMfQAkGgA"},{"idx":68,"addr":54573,"w":24,"h":32,"bw":3,"attr":66,"data":"AA8AADvAAGXgAP8QAIz4AXv4AWv8BVv8BSX8DpX8Kvn4L0Z4azuQL33gbv3AbvwAbf4ANt+INy/cF/fcG/nYHP4kHQ/YHfAALPwAMPQAHfQAQ+gAI9AAS+gAMfQAkGgA"},{"idx":69,"addr":54573,"w":24,"h":32,"bw":3,"attr":66,"data":"AA8AADvAAGXgAP8QAIz4AXv4AWv8BVv8BSX8DpX8Kvn4L0Z4azuQL33gbv3AbvwAbf4ANt+INy/cF/fcG/nYHP4kHQ/YHfAALPwAMPQAHfQAQ+gAI9AAS+gAMfQAkGgA"},{"idx":70,"addr":54573,"w":24,"h":32,"bw":3,"attr":66,"data":"AA8AADvAAGXgAP8QAIz4AXv4AWv8BVv8BSX8DpX8Kvn4L0Z4azuQL33gbv3AbvwAbf4ANt+INy/cF/fcG/nYHP4kHQ/YHfAALPwAMPQAHfQAQ+gAI9AAS+gAMfQAkGgA"},{"idx":71,"addr":54573,"w":24,"h":32,"bw":3,"attr":66,"data":"AA8AADvAAGXgAP8QAIz4AXv4AWv8BVv8BSX8DpX8Kvn4L0Z4azuQL33gbv3AbvwAbf4ANt+INy/cF/fcG/nYHP4kHQ/YHfAALPwAMPQAHfQAQ+gAI9AAS+gAMfQAkGgA"},{"idx":72,"addr":54573,"w":24,"h":32,"bw":3,"attr":66,"data":"AA8AADvAAGXgAP8QAIz4AXv4AWv8BVv8BSX8DpX8Kvn4L0Z4azuQL33gbv3AbvwAbf4ANt+INy/cF/fcG/nYHP4kHQ/YHfAALPwAMPQAHfQAQ+gAI9AAS+gAMfQAkGgA"},{"idx":73,"addr":54573,"w":24,"h":32,"bw":3,"attr":66,"data":"AA8AADvAAGXgAP8QAIz4AXv4AWv8BVv8BSX8DpX8Kvn4L0Z4azuQL33gbv3AbvwAbf4ANt+INy/cF/fcG/nYHP4kHQ/YHfAALPwAMPQAHfQAQ+gAI9AAS+gAMfQAkGgA"},{"idx":74,"addr":54672,"w":24,"h":32,"bw":3,"attr":66,"data":"AA+AADfgAGvwAH4AAJn4ALf8AKf8AJf8AIv8A1P8A3v8AZz4A28AAufwAvHgAvgQAv0aAXubATebAceLAfAgAH2rAJ2rAMAgAK2gALHAAD3AAnuAAHuAAXMAAH3AAh7g"},{"idx":75,"addr":54771,"w":16,"h":21,"bw":2,"attr":71,"data":"hbciagmelWgCuElwArAVMAJwALgCWAAsAJwALAEcALgBYATAA4AFAAMA"},{"idx":76,"addr":54816,"w":16,"h":21,"bw":2,"attr":70,"data":"RP0RekT9EfIF7CHwC+gB0AnAAtAA0ALoANAB6AHQAqAFwANABQADgAGA"},{"idx":77,"addr":54861,"w":16,"h":21,"bw":2,"attr":69,"data":"j+on6gvSJ6QL1APoF5gB8BPQAbAFwAGgAqABgAOgAUAFQAFAA4ABAAGA"},{"idx":78,"addr":54906,"w":16,"h":21,"bw":2,"attr":70,"data":"+KVyQXioPUIeqB8EHqAPEA6ADkAeAB0AHIAPAA6AB0ADgAFAAaAAwADA"},{"idx":79,"addr":54951,"w":24,"h":20,"bw":3,"attr":68,"data":"AQAAAABAIBAAAAAAAgIAAAAgECAAAAAAAgEAgAAEAAgAAIAgEAAAAAAAABEIQAAAAgAAAARAAEAAAAAA"},{"idx":80,"addr":55014,"w":24,"h":20,"bw":3,"attr":70,"data":"AIAAAcAgEIhwOBwgEAgAAQEAAAAQCBAAAQCAQ4HC4QSHQA4CAEQQCAAAAACAIAnEcQCAI4IAAQcgACIA"},{"idx":81,"addr":55077,"w":24,"h":20,"bw":3,"attr":71,"data":"AQAAAABAIBAAAgIABwcgEiJwOHAgECAAAgEAgAAEAIggEcBwOIAgEBAIADkcQBAIAgBAAETgAOBAAEAA"},{"idx":82,"addr":55140,"w":16,"h":20,"bw":2,"attr":71,"data":"RACCAP4AvgC+AL4AXAAoACgAEAAQABAAEAAQABAAEAAQABAAEAAQAA=="},{"idx":83,"addr":55183,"w":24,"h":24,"bw":3,"attr":66,"data":"gCgACGAABeo8Bcv82CvMegEYMUAzO0VIHOoeDBzHDD8eHdw4ez6wPA04HqjMhpQSEiqMAQnRAqn4AuN4IOsYBMoIAIIgAAAB"},{"idx":84,"addr":55258,"w":24,"h":24,"bw":3,"attr":68,"data":"ACAAIHAAAf48A8/83wPMfiEYMAQwOIB4HBQeDChHDB0eHDg4eV0wPAg4HxFcBwAOA0KcIwHYB734Af94AOcaAMYIAIIAAAAA"},{"idx":85,"addr":55333,"w":24,"h":24,"bw":3,"attr":70,"data":"AAAAAAAABCAAADAAADBAAGwAB8YAAxEABaSAATDgCZxAAZiAAxqAAcjAAFFAAMMAAP4AAEAABEEAAAAAAAAAAAAAAAAAAAAA"},{"idx":86,"addr":55408,"w":15,"h":18,"bw":2,"attr":5,"data":"AAAe8HEczua++j74dFxynH78cRyLovu+99513BTQY4z4Pvx+"},{"idx":87,"addr":55408,"w":15,"h":18,"bw":2,"attr":5,"data":"AAAe8HEczua++j74dFxynH78cRyLovu+99513BTQY4z4Pvx+"},{"idx":88,"addr":55408,"w":15,"h":18,"bw":2,"attr":5,"data":"AAAe8HEczua++j74dFxynH78cRyLovu+99513BTQY4z4Pvx+"},{"idx":89,"addr":55408,"w":15,"h":18,"bw":2,"attr":5,"data":"AAAe8HEczua++j74dFxynH78cRyLovu+99513BTQY4z4Pvx+"},{"idx":90,"addr":55447,"w":15,"h":18,"bw":2,"attr":5,"data":"AAAe8PEeDuA++D74bGxmzH78cRyLovveld5k7Prg/cwAPgB+"},{"idx":91,"addr":55486,"w":15,"h":18,"bw":2,"attr":5,"data":"4A4++AEADuA++C7oZEx+/H78cRyLovu+99513BTQY4z4Pvx+"},{"idx":92,"addr":55525,"w":15,"h":18,"bw":2,"attr":5,"data":"AAAe8PEeDuA++DbYcBx+/H78cRyLove+97JrjAm+Z374APwA"},{"idx":93,"addr":55564,"w":24,"h":24,"bw":3,"attr":6,"data":"AMMAAL0AAP8AAP8AANsAAP8AAGYAAX6AB73gH8P4L37kKH4UEIAIAHoAAB8AAMAAAHoAAB8AAMAAAHoAAB8AAMAAAHoAAB8A"},{"idx":94,"addr":55639,"w":24,"h":24,"bw":3,"attr":6,"data":"AAAAAAAAAAAAAMMAAL0AAP8AAP8AANsAAP8AAGYAH374L730J+PkOH4cAH4AAAAAAMAAAHoAAB8AAMAAAHoAAB8AAMAAAHgA"},{"idx":95,"addr":55714,"w":24,"h":24,"bw":3,"attr":6,"data":"AAAAAAAAAAAAAAAAAAAAAMMAAL0AAP8AAP8AANsAAP8AOGYcJn5kN73sD8PwA//AAP8AAAAAAHoAAB8AAMAAAHoAAB8AAMAA"},{"idx":96,"addr":55789,"w":24,"h":24,"bw":3,"attr":6,"data":"AMMAAL0AAP8AAP8AANsAAP8AOGYcJn5kN73sD8PwA//AAP8AAAAAAHoAAB8AAMAAAHoAAB8AAMAAAHoAAB8AAMAAAHoAAB8A"},{"idx":97,"addr":55864,"w":24,"h":15,"bw":3,"attr":66,"data":"/+AAAAAAeAAAfAAAAAAAP/H0gAQCg/W1v/X2P/H0AAAAfAAAeAAAAAAA/+AA"},{"idx":98,"addr":45725,"w":16,"h":16,"bw":2,"attr":65,"data":"AAABEAJUAjgE/gQ4CFQKEBIAFhAmCCQITARMBIAC//4="},{"idx":99,"addr":45760,"w":16,"h":16,"bw":2,"attr":66,"data":"AAgAKv8cgH+IHIQqggiBAKCEkESIJIQUggSBBIAE//w="},{"idx":100,"addr":45795,"w":16,"h":16,"bw":2,"attr":67,"data":"AAgAKgOcDH8SHCYqLAhAAkACQAJAAiAEIAQQCAwwA8A="},{"idx":101,"addr":45830,"w":16,"h":16,"bw":2,"attr":68,"data":"ABABVAI4BP4KOBJUJhBEBIACQAQgCBAQCCAEQAKAAQA="},{"idx":102,"addr":45690,"w":16,"h":16,"bw":2,"attr":71,"data":"AAAHgB/gO3B6+H/E/wTiAuoC4gJ+An4EPwQfyBVwD+A="},{"idx":103,"addr":55912,"w":24,"h":32,"bw":3,"attr":70,"data":"f//+////4AAH3//73//72f/73P873gB73//73f973F473x6739K735b73Db73//72e572f8b2geb2//73++73/+727+724M72/t72Hh734f73//73//74AAH////f//+"},{"idx":104,"addr":56011,"w":24,"h":22,"bw":3,"attr":70,"data":"B//gDAAwCf+QCn7QCwDQEr7IEiRIF61oFn3oJ+/kJPzkLQZ0L+40bcOyTHgyT4f6X//64AAHf//+gAAB////f//+"},{"idx":105,"addr":56080,"w":24,"h":12,"bw":3,"attr":70,"data":"B//gCn6QEwBIFrVoJEEkLT+UQAACP//8gAAB////////f//+"},{"idx":106,"addr":56119,"w":24,"h":5,"bw":3,"attr":70,"data":"P//8AAAA////////////"},{"idx":107,"addr":56137,"w":24,"h":5,"bw":3,"attr":70,"data":"H//4AAAAH//4H//4H//4"},{"idx":108,"addr":56155,"w":24,"h":5,"bw":3,"attr":70,"data":"Af+AAAAAAf+AAf+AAf+A"},{"idx":109,"addr":56173,"w":24,"h":5,"bw":3,"attr":70,"data":"AH4AAAAAAH4AAH4AAH4A"},{"idx":110,"addr":56191,"w":24,"h":5,"bw":3,"attr":70,"data":"ADwAAAAAADwAADwAADwA"},{"idx":111,"addr":56209,"w":16,"h":1,"bw":2,"attr":71,"data":"AAA="}],"secSprites":[{"idx":0,"addr":46932,"w":22,"h":32,"bw":3,"attr":71,"data":"AA8ABD/ABHbgBPXwBP+IBf5oBcXkBdXEBcX0Dv3kLv3IK0YILzuQL33gLv3ALv4ALv5AIf5AHbyAHbyAG7yAA9oAAMuAATeAAfMAAPQAAPQAAPQAAOwAAAAAAfcAAfuA"},{"idx":1,"addr":47031,"w":22,"h":32,"bw":3,"attr":71,"data":"AA8ABD/ABHbgBPXwBP+IBf5oBcXkBdXEBcX0Dv3kLv3IK0YILzuQL33gLv3ALv4ALv5AIf9AHe+AHfewG/u4A/G4DMQwDT0AAfkAAPuAAPOAAPeAAOI4AAD4AfnwAf3A"},{"idx":2,"addr":47130,"w":22,"h":32,"bw":3,"attr":71,"data":"CA8ACD/ACHbgCPXwCP+ICf5oCcXkCdXEHcX0XP3kVv3IXgYIXnuQXP3gXf4AXf/YQf/cO+/cO/fYs/nAx/kAZ+IAAYwAAnoAAfcAAfcAA++ABcZ4DoH4DwHwB8HAA8AA"},{"idx":3,"addr":47229,"w":23,"h":32,"bw":3,"attr":71,"data":"BAeABB/gBDtwBHr4BH/EBP80BOLyBOriDuL6Ln7yK37kLwcELzvILn3wLv3gLv4AIP5AHf+AHe+AGfewA/u4A/G4DMYwDDwAAPsAAPsAA3eAA6eAA8MAAeDwAOPwAAPA"},{"idx":4,"addr":47328,"w":22,"h":32,"bw":3,"attr":71,"data":"AA8ABD/ABHbgBPXwBP+IBf5oBcXkBdXEBcX0Dv3kLv3IK0YILzuQL33gLv3ALv4ALv5AIf5AHbyAHbyAG7yAA9oAAMuAATeAAXMAALwAALwAALwAALgAAAAAAX8AAX+A"},{"idx":5,"addr":47427,"w":22,"h":32,"bw":3,"attr":71,"data":"AA8ABD/ABHbgBPXwBP+IBf5oBcXkBdXEBcX0Dv3kLv3IK0YILzuQLv3gLf3AK/wAJ95AJ75AF35AF3xQEPy4BvG4D0YwDz4AAN8AAO8AAPeAAPYAAOL4AAH4AfngAfwA"},{"idx":6,"addr":47526,"w":23,"h":32,"bw":3,"attr":71,"data":"BAeABB/gBDtwBHr4BH/EBP80BOLyBOriDuL6Ln7yK37kLwcELnvILf3wK/7gJ/4AL59MD38uNv5OcfxOe/yAM/EAAMwAAT4AAN8AAO+AAfeAAuPAB0E8B4D8A8D4AODg"},{"idx":7,"addr":47625,"w":23,"h":32,"bw":3,"attr":71,"data":"BAeABB/gBDtwBHr4BH/EBP80BOLyBOriDuL6Ln7yK37kLwcELzvILv3wLf3gK/wAJ95AF75AF35AF3xQAPy4BvG4D0YwDz4AAN8AAO8AA3eAA6eAAcMAAOB4AGH4AAHg"},{"idx":8,"addr":47724,"w":21,"h":32,"bw":3,"attr":71,"data":"AD4AAP+AAbfAAa/gA/wQA/OQAy/IA62IAy9IDe/IDe9QBnOQDbwgC9/AC+egC/hgB/7wB75wB75wA97wA86gAaxAALDgAHrgALbAAMcAAPcAAHcAAGYAAAAAAPcAAPuA"},{"idx":9,"addr":47823,"w":21,"h":32,"bw":3,"attr":71,"data":"ADwAAP8AAb2AA37AA4HABn5gBP8gDNswBPcgBP8gAnZAAzzABcOgDv9wDzzwH8P4H/f4Hfe4Hfe4Hvd4DPcwC2bQB4HgA73AAG4AAe+AAeeAAeeAAOcAAAAAAeeAA+fA"},{"idx":10,"addr":47922,"w":24,"h":30,"bw":3,"attr":71,"data":"AgPAAg/wAh24Aj18Aj/iAn+aAnF5AnVxB3F9Fz95Fb9yF4OCF53kF374Fv4AFf4gE+8gC98gC78gC74gAH5AA3iAB6MAB50AAH6AAD0AAHoAAAAAAPsAAP2A"},{"idx":11,"addr":48015,"w":30,"h":29,"bw":4,"attr":71,"data":"AAQAAAAEAAAACD4AAAj/gAAR98AAE+7gAWP54AL3H/ACt1gQBfcXkAXg75AL524QC98vkAS/ryAPf7QgDv+wwAj3vwAB95wAAffAAAD7wAADA4AAA/sgAAP8cAAD/vAAAf9gAADPEAAABvAAAAHgAAADwAA="},{"idx":12,"addr":48134,"w":30,"h":29,"bw":4,"attr":71,"data":"AAAgAAAAQAAAAIAAAAEAAAAqHwAAXH/AAL7+4AFt/fAC/ccwBfnX+AbAxPgPH3s4D3+3yAD/r8gB/64QA/9vEAPvYCAL73DAHG8/AB+PAAAf7gAAD/SAAAfxgAAAc4AAAHuAAAA0AAAADwAAAD4AAAAcAAA="},{"idx":13,"addr":48253,"w":30,"h":26,"bw":4,"attr":71,"data":"AAAMAAAAMAAADMAAADMAAADPgAABPZ8AAP9/wAN+/+AHgP8wAH5j8AP/qzgH/6PYC/+8+Bvfc3g932+4Pr7v0D8+3hA/vN8gH7zAIAewYMADjB8AA7wAAAA8AAADyAAAA/AAAAHgAAA="},{"idx":14,"addr":48360,"w":30,"h":21,"bw":4,"attr":71,"data":"AA/wAABwAAAAd/gAADff8ADH+AAG+OAAHf8PAD3/v8A+/9/gPu/R8B9f1fAPP7GYD35/+B75wbge877YDAO+8DHjP3A94RtgHsCIQA4AYYAAAB4A"},{"idx":15,"addr":48447,"w":30,"h":24,"bw":4,"attr":71,"data":"AA7AAAAHMAAHhswAD7LyAB99/AAffvYAD39+AA9/nYAfR4BgPj/cGL3/3wDZ/9+A5P8jwO5ga8BvD+PgNh4e4AAZ72AAG/XgAAn14AAJtsAABLfAAAQHgAADBwAAAPwA"},{"idx":16,"addr":48546,"w":30,"h":26,"bw":4,"attr":71,"data":"AOAAAAHwwAAD4PAAA9zoAAPe1AAD3zoAD7+9AF+/noDfB9sA6P/fgPH/zwBs/8KALn/cQA8DviAAHH8QAD/HCAAw14AAJ0eAACe/gAAn24AAJd2AABG3AAARtwAACH4AAAZ8AAAB8AA="},{"idx":17,"addr":48653,"w":30,"h":27,"bw":4,"attr":71,"data":"ADwAAAB+AAAAfwAAAPyQABv72AA799oAO+/VADgH7QA2+e6AFv/ugA9/70AHf+9AAB/tgAAHx4AAedtAAP48QACP/CABMx4gAT0eEAE9HhABPv4AAS7+AACNrAAAi6wAAGd4AAAf8AAAB8AA"},{"idx":18,"addr":48764,"w":30,"h":27,"bw":4,"attr":71,"data":"AYHAAAOz4AAHf+AAB3/wAAY/kAABjmAAA7H4AAO7+wABvfcAAD73AAAf8IAAD+6AAO/ugAH37oACd96ABBuegATsWoAJ786AC+juAAjq5AAJ6OQABZ/kAAR/xAAD68QAAduEAAD/BAAAPAAA"},{"idx":19,"addr":48875,"w":30,"h":29,"bw":4,"attr":71,"data":"AA8AAAAeAAAAPYAAACPMAAAb/gAAPf8AADj/AAATfwAABwMAAA98AAAPvgAA574AA/e8QAw3/cAQt/vAE9f0gCfT70Ah259AJ9wegCejvoAga7UAP+O9AB5/GgAd3yAAD74gAAf8QAAB8EAAAACAAAAAgAA="},{"idx":20,"addr":48994,"w":30,"h":29,"bw":4,"attr":71,"data":"AADgAAAB8AAAA8AAAACwAAAHeAAABzgAAAY/gAAEv8AAAd/gAAPH4APz2OAMO99AEBvfACPb/wAh1/4AT9f8AE+3+8Bze+PAfIwNgH+ufoAzjv0APv7aAB399AAP+OgAA+FQAAACAAAABAAAAAgAAAAQAAA="},{"idx":21,"addr":49113,"w":30,"h":26,"bw":4,"attr":71,"data":"AAAeAAAAPwAAAE8AAADwAAAA9wAD4McADBg3gBAM9+AT7PfwIe3z8C/d9fB32+7wezvvYHz3/0BvF/+Ac1f/AD8Z+AAz/AeAH/37AA/7/AAD5vIAAAfMAAADMAAADMAAADAAAADAAAA="},{"idx":22,"addr":49220,"w":30,"h":25,"bw":4,"attr":71,"data":"AAAAAAAAAAAAAAAAAAAAAAHgAAAGGAHACEQN4BtiHvA78x4wPfcAwG33PeB2Dn3gf/n7wGY388A+r+vgPi/d4B/v/fAP9/7wA8P+4AAcfYAAf4wAP++wAAB/uAAAADgAAD/AAA=="},{"idx":23,"addr":49323,"w":30,"h":24,"bw":4,"attr":71,"data":"APwAAAODAAAHgIAAD7SAAA22QAAevkAAHr9gABveYAAd4eGwHx/D2A9YGdwPE/ycB+/+bAPv/vRg7/HwGAeL4Abn+8AB+/vAAb374AD+++ABPTfAAM2HgAAzgAAADcAA"},{"idx":24,"addr":49422,"w":30,"h":27,"bw":4,"attr":71,"data":"AAAAAAA+AAAA+YAAAfhAAAO2IAADtiAABu6QAAdvkAAH95AAB4uQAAesMABDj/AAI/jgABH3A8AI7/nQBQ/82APP/jwH7/xcA2+D7AXn9+gC9/fAAXPvAACt7wAAXO8AADwfAAAMPgAAABwA"},{"idx":25,"addr":49533,"w":30,"h":27,"bw":4,"attr":71,"data":"AAfAAAAf8AAAPcwAAGuiAABrYgAA/ukAAP75ABDxeQAQ9XkACPGZAAh/4gAEeP4ABbc8AAPHwAADb/AABe/9wAXv/eAC7/7QAu8+2AFvwDgBV++4ALffuAA3v7AAEn4AAAH8AAAA/AAAAHgA"},{"idx":26,"addr":49644,"w":30,"h":27,"bw":4,"attr":71,"data":"AADwAACD/AAAh24AAI9fAACP+IAAn+aAAJxeQACdXEAB3F9ABc/eQAVo3IAF52CABe+5AAXfvgAF39wABd/AAAQ/4AADvfAAA772AAN/dwAAfjcAABnGAAAn8YAAP/uAAB/7gAAfNwAADgYA"},{"idx":27,"addr":49755,"w":22,"h":32,"bw":3,"attr":71,"data":"ADwAEP8AEduAE9fAE/4gF/mgFxeQF1cQFxfQO/eQO/cgrRggvO5AvfeAu/cAu/gAu/kAh/kAdvIAdvIAbvIAD2gAAy4ABN4AA+0AAPMAAHcAAPYAAOHwAQPgAeMAAHgA"},{"idx":28,"addr":49854,"w":22,"h":32,"bw":3,"attr":71,"data":"ADwAEP8AEduAE9fAE/4gF/mgFxeQF1cQFxfQO/eQO/cgrRggvO5Au/eAt/cAr/AAn3kAnvkAXfkAXfEAQ/IAG8QAPTAAPPoAA/oAAPsAAHcAAPYAAOHwAQPgAeMAAHgA"},{"idx":29,"addr":49953,"w":22,"h":32,"bw":3,"attr":71,"data":"CA8ACD/ACHbgCPXwCP+ICf5oCcXkCdXEHcX0XP3kVv3IXg4IXPeQW/vgV/3AT/wAXz6AHv5AbfyA4/iA9/kAZ+IAAZgAAn0AAf0AAH2AADuAAHsAAHB4AIHwAPGAADwA"},{"idx":30,"addr":50052,"w":22,"h":32,"bw":3,"attr":71,"data":"EB4AEH+AEO3AEevgEf8QE/zQDYvIHauIHYvoofvInvuQnxwQr+8gr/fAt/eAufgAgvkAd/kAd/IAb/IAD+QAD8gAAzAABPoAA/oAAPsAAHcAAPYAAODwAQPgAeMAAHgA"},{"idx":31,"addr":50151,"w":22,"h":32,"bw":3,"attr":71,"data":"EB4AEH+AEO3AEevgEfAQE+7QE47IE5KIO53oub7IrX2QvPwQvfoguffAu+eAu9gAg/kAd/kAd/IAZ/IAD+QAD8gAAzAABPoAA/oAAPsAAHcAAPYAAODwAQPgAeMAAHgA"},{"idx":32,"addr":50250,"w":22,"h":32,"bw":3,"attr":71,"data":"EB4AEH+AEO3AEevgEf8QE/zQE4vIE6uIO4sIufjorfLgvA9gvP9guf8Au/4Au/AAg/kAd/kAd/EAZ/EAD+IAD8QAAzAABPoAA/oAAPsAAHcAAPYAAODwAQPgAeMAAHgA"},{"idx":33,"addr":50349,"w":22,"h":32,"bw":3,"attr":71,"data":"ADwAEP8AEduAE9fAE/4gF/mgFxeQF1cQFxfQO/eQu/cgrQggvPZAvfuAu/wAu/+wu/+4h9+4d++wd/OAb/IAD8QAAzAABPoAA/oAAPsAAHcAAPYAAODwAQPgAeMAAHgA"},{"idx":34,"addr":50448,"w":22,"h":32,"bw":3,"attr":71,"data":"ADwAEP8AEduAE9fAE/4gF/mgFxeQF1cQFxfQO/eQu/cgrRggvO5AvfeAu/cAu/gAu/kAh/0Ad74Ad97Ab+7gD8bgAzDABPoAA/oAAPsAAHcAAPYAAODwAQPgAeMAAHgA"},{"idx":35,"addr":50547,"w":9,"h":17,"bw":2,"attr":71,"data":"gACAAEAAQAAgACwAHgAbAC8ALwAXABcACwAKgAWAAYAAgA=="},{"idx":36,"addr":50584,"w":20,"h":26,"bw":3,"attr":71,"data":"B4AAH+AAO3AAevgAf8QA/yQA4sIA6vIA4uIAfsIAfgQAPwTAH8ngFXHgD+DAEAYAP4cAP4YAPwAAcPAAb3gAL34AA45wAAHwAHfAAHcA"},{"idx":37,"addr":50665,"w":17,"h":10,"bw":3,"attr":71,"data":"wAAAMAAADcAAA/AAA3gAAfwAAnoAAZsAAGcAABuA"},{"idx":38,"addr":50698,"w":23,"h":20,"bw":3,"attr":71,"data":"A8AAD/AAHbgAPXwAP+IAf4IAcUEAdXEAcWEAP0EAPwIwH4I4D+R6CrgyB/AGAAAGHwAGeAB29wHwL4HA"},{"idx":39,"addr":50761,"w":20,"h":6,"bw":3,"attr":71,"data":"ADgAAP8A/99gAP9wAABwAH+A"},{"idx":40,"addr":50782,"w":25,"h":15,"bw":4,"attr":71,"data":"B4AAAB/gAAA7cAAAevgAAH/EAAD/BAAA4mIAAOpCAADiAgAAfgIAAH4EAAA/BAAAH8gAABVwvwAP4L+A"}],"tilesets":[{"id":0,"metaPtr":28208,"tilePtr":28054,"tiles":["RQAAAAAAAAAA","AAAADg8QERIT","FBUWRQAXGAAA","GRoAGxwdHh8g","ISIjJCUmRQAA","AAAnAAAAKCkq","KywtLi8wMTIz","RTQ1NgA3ODk6","Ozw9Pj9AQUJD","REVGg3FxcXFx","cXFxS0xNTk9Q","UVJTVFVWV1hZ","WoNbXF1ecV9g","cWFiY2RlZmdo","aWprbG1ub3BB","R0hJSkEKCwwN","MwECAwQFBgcI","CQAAAAAAAAAA","AAADDx8/P39+","QQAAAQcPCSM3","TADA8Pj8/P7+","RIDAwOBgIGDw","TAcHBwMAAAAA","TP6YDAQIAIP+","TH5/Pz8fDwMA","RAAAAICAwMDA","TP5+PDw4cEAA","RAABAQIMMeMP","T5i9eTlz4+Dx","TzN735+Ox+H5","TwCAgMBwnM/g","TwAAAAAAGCQs","xQBgkLw+P39/","xQADDBEnr8/v","xQCDZPT4+fHB","xc4ff///////","xT8/Pz8fHx8P","ze/z8PD4+Pjw","zcOHBwMAAAAA","zePPn54eDAAA","zQAAAAAAAQEB","xQBgkJCYODg4","xQEBAgICAgI0","xTg4fHx8fGzX","xQAOFxc3d3p6","xVxcXFxcXFxc","xdf39///59uf","xYCAwMDY1OTk","xXpaWla1tba2","xbm5ublycubk","xZ8/Pz9/f37+","xczPz56fP39/","xTAhAQAAAAAA","zeTk4MAAAAAA","zfz4cAAAAAAA","zT8BAAAAAAAA","zQAAAAAAAAAc","xSYuTk5OTo+P","xQAYJC1fXlxZ","xQAAgEBAQMDA","xQAAAAAAAAD5","xY8PHx8fHx8f","xZm5ubGzs9PT","xcPEyevr9/fx","xQ19////9+XO","xT8/Pz8fHwAA","zcPDwcDAgAAA","zfDw4AAAAAAA","zQ4eHAAAAAAA","zQAAAAAAAQEC","xQAAAOabEzc3","xQAAAAAAAAID","xQICAgICAjRM","xTe3v7+/Pz9/","xQUFCXyeHj8/","xQCAgMDA4ODg","xV5cXJyenp4/","xX9/f39/f355","xT8/P/uZOX39","xeDg8OjIxJyc","xT8/Pz8/Pz8/","xXlzc3Ozs7Oy","xf////78/Dn5","xbw+fn5/////","xR8AAAAAAAAA","zQIGBgQAAAAA","zXh4cDAAAAAA","zX4+AAAAAAAA","zQADDRUSDAMA","T3O5vd3eH+Af","T//+/f3/8A/w","TwDw+PTkCPAA","TwAAAPz/////","zgAAAAAAAD8/","zgAAAAAAAAAH","zgAAAAAAAACE","zgAAAAAAACAz","zgAAAAAAAw+O","zgEHDz//Mx09","zoDg7O/v9/f3","zv7+/Pz9/f8A","zn9///////8P","zufnz8+fn5+f","zoz9vb1+fn4A","zh+f3+/v7+f4","zsbn8/fn9/8A","znl5eXl5+fkB","zvf39///////","zgAAAAAAAAAB","zgAAAAAAMF/f","zgAAAAIDJ8fP","zgAAAAAAAICA","zgAAAAADB+dz","zgAAAADA4MDA"]},{"id":1,"metaPtr":25096,"tilePtr":24939,"tiles":["RAECAwQFBgcI","AAkKAAALDABC","DQ4PEBESExRC","FRYXGAAAABlE","GhscHR4fICEi","IyQlJicoACMp","KissLS4jLzAx","MjM0I6qprKuu","rSOwr7KxtLNC","NTY3ODk6OzxC","PT4/QEFCQ0RC","AEVGRwBISUpC","S0xNAE5PUABC","UVJTVFVWV1gz","WVpbXF1eX2AA","QmFiY2RlZmVm","Q2doZ2hnaGdo","Z2hnaAAAAAAA","AAAAADC2tbVW","Wlp6g+DmcnK5","ubm5g35+f38/","Pz+fgwB/P5+e","z8/Mg3p6dzcX","Fw4Ag1xcXFxc","XFxcg5/b5///","9/fXg+Tk1NjA","wICAgzQCAgIC","AgEBg9fQfHx8","fDg4gwEBAQEA","AAAAgzg4ODiY","kJBggx4fHx8f","H4+PgxOTs7Ox","ubmZg4H39+vr","ycTDg87l9///","/nwMg49PTk5O","LiYcg1lcXl8t","JBgAg8DAQEBA","gAAAg/gAAAAA","AAAAgx9/Pz68","kGAAgw/PrycR","DAMAg8Px+fj0","ZIMAg8P/////","fx/OgywkGAAA","AAAAgwc/Pz8/","Pz8/gwKzs7Nz","c3N5g/g5/Pz+","////gwD4/39+","fj68gz6enp6c","XFxeg3l+f39/","f39/g/19OZn7","Pz8/g5ycxMjo","8ODgg0w0AgIC","AgICg38/P7+/","v7c3gz8/Hp58","CQUFg+Dg4MDA","gIAAgwIBAQAA","AAAAgzc3E5vm","AAAAgwMCAAAA","AAAAg/n5+fn5","+f39hpi8vPx8","fn58hv39/f/v","7+/vhnh4eHBw","8PDwhu/u7v7+","/u7uhuDg4ODo","6NjYhu7u7u7u","7+/vhtjY+PDw","8PD4ht/f39/f","39/fhvy8vLy8","vLy8ht+fn5+f","n5/fhrw6Oj4e","nJychgDA39/P","z8/PhAA/n5/f","39/fhP//////","/v7+hID/vz8/","f39/hM/P7+/v","7+8PhO/v7+/v","7//4hP7+/v7/","//8AhP////9/","f39/hA//7+/v","z8/fhIC/v9/f","39//hAfn5+f3","9/f3hODPz5+f","v7//hN/f7+/v","z8/AhP+/v9/f","398fhPf37+/3","9/fwhN/f35+f","v4AAhE9+Pz8f","DwcHhOA+np/f","39/fhP///39/","fnZ2hAMDAQEA","AAAAhO/v7+/t","7X15hHZ29ubn","x8/PhODPz5+f","v7//hADA39/P","z83NhAA8vLj4","8ODAhN/f35+b","u7t5hM3P7+/+","3tychICAAAAA","AAAAhDC2tbVW","Wlp6hODmcnK5","ubm5hH5+f38/","Pz+fhABvP5+f","z05OhHo6NxcX","DgAAhFxcfFza","WloxhJ7a5Pjw"]},{"id":2,"metaPtr":26197,"tilePtr":26041,"tiles":["RAECAwQFBgcI","CQoLDAANDgBE","DxAREhMUFRYX","GBkaGxwdHkIf","ICEiIyQlJkIn","KCkqKywtLiOw","r7KxtLMjtrW4","t7q4Iy8wMTIz","NCM1Njc4OTpC","Ozw9Pj9AQUJC","Q0RFRkdISUpC","zs3My9LR0M9C","S0xNTk9QUVJC","U1RVVldYWVpC","W1xdXl9gYWJC","Y2RlZmdoZ2hD","aWppamlqaWpp","amlqAAAAAAAA","AAAA3r8+fX17","+fDBP1//////","v//B/JfHv39/","b2/Bfv///v7/","///B9uZPn9/f","bzfB399vX1+v","s9/Bt9vc78if","vz7B/HLsmCDg","wIDBFgMBAQAA","AADB87x/3+93","NwvB/fv39uzs","6NjBgAAAAAAA","AADBCwsNBAYG","AwPBsHBgQECA","gADBdndv7/f3","Yx3B99vt5d35","45/Bw+duZ3h3","/9/B//9/nu4+","nODB/v9/f7+/","3//Bf///////","/f/B7/H+////","///B/P4+xPre","7sTB/39/Ph8/","Hw/B99+7598f","37/B////////","///B/My4uNiw","sGDBDwcBAAAA","AADB/9/v93k8","DwPB/v798+9O","PODBwMCAAAAA","AADB//9fJx5l","e//Bj9/fv0+y","zvHBj7uNdnv8","//3B/v//POIe","/v7B//+/v9/m","eQ/B//+6V268","8MDB86zfr283","GAfB3Og23ubu","3IjBu318/v7/","v7/B/3+/v79f","X1/Bf/9/b7+v","b1/B7uvt8tze","/9PBv19cKzUV","BwPBbj3Cf16m","nADB2bXNep/s","cw/B96/v3r58","+MDB729vNxdn","+/uE/vjw8ODu","29eEc42tt7vc","Z3+E3768sG7T","3+6EeCcfOH9/","//+E7DDM9jrM","9v6Efwd5fuXR","7pmE/PDoHPT2","erqEd89+HWP3","7++EvT3d7662","+O6E318vM3xP","sd+E8/39/36M","8PyEATN69vTr","69fD4Dx//f7/","///DAAAA+A/3","9+/DABxi/L/f","7+/D19vD7d5f","Hw7D/////3+/","Xz/D9//+/f3z","/MDD71/fvr58","+HDDBzFLX1n8","/v/D4Mz9+/fv","L9/DP///////","///D8Pz++v39","/f3D/38/T/f3","717D39/f7+/P","GyXD///////+","/fvD/fn79j7E","+PzDAQ4RJigp","0fPD43cnb3//","///D////////","///DAMDw/Prm","1+fD////Z3k+","DwDD9/f7//8H","/P/D////////","/z/D8/v+/v78","+IDDHX72jnmH","7vfC459///f3","+z/C+/fv7vH/","///CvN7fH+/3","9/bC93s9DQAA","AADC37/f53gf","AADC//3vPvDA"]},{"id":3,"metaPtr":27298,"tilePtr":27160,"tiles":["QwECAwQFBgcI","AAAJAEIKCwwN","DgAPEEMREhMU","FRYXGBkaGxxE","HR4fICEiIyQl","JicoKQAqKyMs","LS4vMDEjMjM0","NTY3I62sr66x","sCOzsrW0t7ZC","ODk6Ozw9Pj9C","QEFCQ0RFRkdC","ADg5SgA8PUtC","SEJDAElGRwBC","TE1OT1BRUFFD","UlNSU1JTUlNS","U1JTAAAAAAAA","AAAAAH9/f39B","XRzHAP7+/v7+","/gDHPz8/A/v7","+PjFAH9/f39/","f//HHBwcHBwc","HBzHf39/f39/","AADFgL6+vr6+","Pj7F/////wAA","AADHPj4+PgAA","AADFAX19fX19","fH/F/////v7+","AADHv7+/Du7u","7uDFv7+/Af39","/f3Ff38AAAAA","AADF4ODg4OAA","AADE/f0BPz8/","AADFfH19fX19","fQCFAPz9/f39","/X3FAAD+/v7+","/gCF////////","/wHFf39/f39/","fwDHfXB3d3d3","d3fFfz+/v7+/","v7/E/f38/Pz8","wN/EAwMAAAAA","AADF9/cHBwcH","BwfFgL6+gICA","gICFHx8fHx8f","HwDEAAB/f39/","f3/Ff39/f39/","f3/HAH98fX19","fX3EAOAA////","///Ff3x9fX19","fH/FfwP7+/v7","A3/HfX19fX1w","d3fE//////8/","v7/FfwF9fX18","fHzEfn5+fgAA","AADHB+fn5+fn","5+fEgICAgICA","gIDEfHx8fHwA","AADE5+fn5+Dg","4ADEgICAgAAA","AADE9/d7e3t7","Oz2Evt7eXXt7","ezvEHS93d//9","7e2EPz8enr68","uLzEdXFzc3Pz","8+eE/JycnM7O","zt7E5+fzc3F5","eXuE3s/P3t7e","vLjEe3t7u9/f","3f2E+Pj49PTs","7OzE+Xl8ODp6","9/eE/Pzc3P7+","fn7EAAEjd+8f","P3/FABGDx+/3","+/3Hgsfu3bt3","r5/FEACETq/S","5PbH/38/Hw8H","AwHB/vz59O7f","hgTFvx8PBwMB","AADB+/bs2JAA","AgDFAAoXL1/h","cTnFBA4dutfv","36HHEDh9+3ev","37/FAAAQuNzu","9PjHHQgAAAAA"]},{"id":4,"metaPtr":29329,"tilePtr":29234,"tiles":["MwECAwQFBgc=","CAkzAAoLDA0=","Dg8QEaMbEhM=","FBUWFxgZHB0=","GhoaGhoaGho=","IR4fHx8fHx8=","Hx8gUxsjJCU=","HB0AAAAhHh8=","Hx8gkxsiIiY=","JygiIhwdKik=","KiopKiohHh8=","Hx8fHx8fIAA=","AAAAAAAAAAA=","AAAABAQEBAA=","AAAADz929QA=","AAAAAMDg8AQ=","BQUFBQ4uK/8=","/sXVxf39Vog=","aOTE9OTICC8=","Ly4uAAAAADs=","ff3+AAAAAJA=","4MAAAAAAAAA=","AAAAAz5l/QA=","AAAAMMCggAA=","AAAAAAAGB/s=","924dP3///gA=","AACAwMCAwA0=","DQ4HAAAAAPE=","/z/cAAAAAMA=","gAAAAAAAAAA=","AAAA/v4AAAA=","APmJ+YmJAAA=","AAcEBATnAAA=","AJERHxGRAAA=","ADkRERE5AAA=","AOcFxQXlAAA=","AM9IT0FPAAA=","AAAAf38AAAA=","f39/f39/AAA=","AAAABw8ODAA=","AAAA8Pg4GAw=","DAwMDAwMDAw=","Dg8HAAAAAAA=","AP//AAAAABg=","OPjwAAAAABg=","GBgYGBgYGAA=","AAAA//8AAAA=","AEFAQEB5AAA=","AM+Ij4jIAAA=","AJ4QHBAeAAA=","APkgICAhAAA=","AM+KiorKAAA=","AJ6QnJCeAAA=","AAAQAAAQAAA=","/ISEjIyM/AA=","EBAQMDAwMAA=","/IQE/MDE/AA=","+IgIPAyM/AA=","/ISEhP4MDAA=","/ICA/AyM/AA=","/ISA/IyM/AA=","+AgIGBgYGAA=","eEhI/IyM/AA=","/ISE/AwMDAA=","eEhI/MTExAA=","+MjI/MTE/AA=","/ISAwMDE/AA=","+ISExMTE+AA=","/ICA+MDA/AA=","/ICA+MDAwAA=","/ISAzMTE/AA=","hISE/MTExAA=","ICAgMDAwMAA=","CAgIDAyM/AA=","iIiI/MTExAA=","gICAwMDA/AA=","/JSU1NTU1AA=","/ISExMTExAA=","/IyMhISE/AA=","/ISE/MDAwAA="]}]}</script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const D = JSON.parse($('gfx-data').textContent);
+  const ZX = ['#000','#00c','#c00','#c0c','#0c0','#0cc','#cc0','#ccc','#000','#00f','#f00','#f0f','#0f0','#0ff','#ff0','#fff'];
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const BITREV = new Uint8Array(256);
+  for (let i = 0; i < 256; i++) {
+    let v = i, r = 0;
+    for (let b = 0; b < 8; b++) { r = (r << 1) | (v & 1); v >>= 1; }
+    BITREV[i] = r;
+  }
+
+  const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+  const CHARLIE_ANIMS = [
+    { name: 'Walking', bank: 'sec', frames: range(0, 7), fps: 10 },
+    { name: 'Turning round', bank: 'sec', frames: [8, 9, 10, 9], fps: 5 },
+    { name: 'Somersault', bank: 'sec', frames: range(0x0B, 0x1A), fps: 12 },
+    { name: 'Falling', bank: 'sec', frames: range(0x1B, 0x22), fps: 10 },
+    // two sprites at once, the body and the backpack: [frame, y] pairs, a tenth of a second each
+    { name: 'After a long fall', bank: 'sec', fps: 10, count: 6, frames: [
+      ...Array(8).fill([[0, 0]]), [[0x24, 3], [0x23, 8]], [[0x24, 6], [0x25, 16]], [[0x26, 9], [0x25, 22]], [[0x26, 12], [0x27, 26]],
+      ...Array(16).fill([[0x28, 15], [0x25, 22]]), [[0x26, 12], [0x23, 15]], [[0x24, 6], [0x23, 15]]] },
+  ];
+
+  const CREATURE_ANIMS = [
+    { name: 'Mole running', bank: 'pri', frames: range(0x32, 0x35), fps: 10 },
+    { name: 'Mole chewing', bank: 'pri', frames: range(0x36, 0x38), fps: 8 },
+    { name: 'Mole on the surface', bank: 'pri', frames: range(0x39, 0x3C), fps: 4 },
+    { name: 'Red spaceman', bank: 'pri', frames: [...range(0x3D, 0x48), 0x4A], fps: 10 },
+    { name: 'Flames', bank: 'pri', frames: range(0x0C, 0x0F), fps: 10 },
+    { name: 'Hopper', bank: 'pri', frames: range(0x56, 0x5C), fps: 8 },
+    { name: 'Bear on a spring', bank: 'pri', frames: range(0x5D, 0x60), fps: 8 },
+    { name: 'Cloud that stuns', bank: 'pri', frames: range(0x4F, 0x51), fps: 8 },
+    { name: 'Whirlwind', bank: 'pri', frames: range(0x4B, 0x4E), fps: 10 },
+    { name: 'Horned demon', bank: 'pri', frames: range(0x10, 0x1B), fps: 10 },
+    { name: 'Caterpillar', bank: 'pri', frames: range(0x1C, 0x21), fps: 8 },
+    { name: 'Fish', bank: 'pri', frames: range(0x22, 0x27), fps: 8 },
+    { name: 'Bird', bank: 'pri', frames: range(0x2A, 0x2D), fps: 8 },
+    { name: 'Cockroach', bank: 'pri', frames: range(0x2E, 0x31), fps: 10 },
+    { name: 'Round bug', bank: 'pri', frames: range(0x08, 0x0B), fps: 8 },
+    { name: 'Plant growing', bank: 'pri', frames: range(0, 7), fps: 6 },
+    { name: 'Burst', bank: 'pri', frames: range(0x53, 0x55), fps: 6 },
+    { name: 'Monolith folding up', bank: 'pri', frames: range(0x67, 0x6F), fps: 5 },
+  ];
+
+  const STILLS = [
+    { name: 'Blue alchiem', idx: 0x62 },
+    { name: 'Red alchiem', idx: 0x63 },
+    { name: 'Magenta alchiem', idx: 0x64 },
+    { name: 'Green alchiem', idx: 0x65 },
+    { name: 'Extra life', idx: 0x66 },
+    { name: 'Gravity stick', idx: 0x52 },
+    { name: 'Rocket on the surface', idx: 0x61 },
+  ];
+
+  function drawSpriteCentered(cv, sp, flipX) {
+    const ctx = cv.getContext('2d');
+    const W = cv.width, H = cv.height;
+    ctx.fillStyle = '#0b0d12'; ctx.fillRect(0, 0, W, H);
+    if (!sp) return;
+    const bytes = b64(sp.data);
+    const scale = Math.max(1, Math.min(Math.floor((W - 8) / (sp.bw * 8)), Math.floor((H - 8) / sp.h)));
+    const ox = Math.floor((W - sp.bw * 8 * scale) / 2);
+    const oy = Math.floor((H - sp.h * scale) / 2);
+    const br = (sp.attr & 0x40) ? 8 : 0;
+    ctx.fillStyle = ZX[(sp.attr & 7) + br] || '#fff';
+    for (let r = 0; r < sp.h; r++) {
+      for (let bx = 0; bx < sp.bw; bx++) {
+        const srcBx = flipX ? (sp.bw - 1 - bx) : bx;
+        let v = bytes[r * sp.bw + srcBx] || 0;
+        if (flipX) v = BITREV[v];
+        for (let b = 0; b < 8; b++) {
+          if (v & (0x80 >> b)) ctx.fillRect(ox + (bx * 8 + b) * scale, oy + r * scale, scale, scale);
+        }
+      }
+    }
+  }
+
+  // Several sprites from one corner, each at its own height, laid over one another with XOR as the game does
+  function compose(list, arr) {
+    const data = new Uint8Array(4 * 32);
+    for (const [idx, dy] of list) {
+      const sp = arr[idx], bytes = b64(sp.data);
+      for (let r = 0; r < sp.h && r + dy < 32; r++) for (let c = 0; c < sp.bw; c++) data[(r + dy) * 4 + c] ^= bytes[r * sp.bw + c];
+    }
+    return { w: 32, h: 32, bw: 4, attr: arr[list[0][0]].attr, data: btoa(String.fromCharCode(...data)) };
+  }
+
+  let flipped = false, paused = false;
+  const animItems = [];
+
+  function mountGroup(list, container) {
+    list.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'anim-card';
+      const cv = document.createElement('canvas');
+      cv.width = 96; cv.height = 96;
+      const nameEl = document.createElement('div');
+      nameEl.className = 'anim-name';
+      nameEl.textContent = item.name;
+      const metaEl = document.createElement('div');
+      metaEl.className = 'anim-meta';
+      card.append(cv, nameEl, metaEl);
+      container.appendChild(card);
+      animItems.push({ ...item, cv, metaEl, step: 0, lastT: 0 });
+    });
+  }
+  mountGroup(CHARLIE_ANIMS, $('charlie-grid'));
+  mountGroup(CREATURE_ANIMS, $('creatures-grid'));
+
+  const stillItems = [];
+  STILLS.forEach(s => {
+    const card = document.createElement('div');
+    card.className = 'still-card';
+    const cv = document.createElement('canvas');
+    cv.width = 48; cv.height = 48;
+    const sp = D.priSprites[s.idx];
+    const info = document.createElement('div');
+    info.innerHTML = `<div class="anim-name">${s.name}</div><div class="anim-meta">${sp.w}×${sp.h}</div>`;
+    card.append(cv, info);
+    $('stills-bar').appendChild(card);
+    stillItems.push({ cv, sp });
+  });
+
+  function renderStills() {
+    stillItems.forEach(s => drawSpriteCentered(s.cv, s.sp, flipped));
+  }
+
+  function renderAnimItem(a) {
+    const arr = a.bank === 'sec' ? D.secSprites : D.priSprites;
+    const idx = a.frames[a.step % a.frames.length];
+    const sp = Array.isArray(idx) ? compose(idx, arr) : arr[idx];
+    drawSpriteCentered(a.cv, sp, flipped);
+    a.metaEl.textContent = `${a.count || a.frames.length} frames`;
+  }
+
+  function tick(now) {
+    if (!paused) {
+      for (const a of animItems) {
+        const interval = 1000 / a.fps;
+        if (now - a.lastT >= interval) {
+          a.lastT = now;
+          a.step = (a.step + 1) % a.frames.length;
+          renderAnimItem(a);
+        }
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  $('flip-btn').addEventListener('click', e => {
+    flipped = !flipped;
+    e.target.classList.toggle('on', flipped);
+    e.target.textContent = `Mirror: ${flipped ? 'on' : 'off'}`;
+    animItems.forEach(renderAnimItem);
+    renderStills();
+  });
+  $('pause-btn').addEventListener('click', e => {
+    paused = !paused;
+    e.target.classList.toggle('on', !paused);
+    e.target.textContent = paused ? '▶ Resume' : '⏸ Pause';
+  });
+
+  animItems.forEach(renderAnimItem);
+  renderStills();
+  requestAnimationFrame(tick);
+
+  // 02: Tilesets
+  const TS_NAMES = ['Surface', 'Cavern 1', 'Cavern 2', 'Cavern 3', 'Panel and letters'];
+  function drawTileset(id) {
+    const ts = D.tilesets[id];
+    const cv = $('ts-cv'), ctx = cv.getContext('2d');
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
+    const cols = 16, scale = 4, cell = 48;
+    cv.height = Math.ceil(ts.tiles.length / cols) * cell + 8;
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
+    ts.tiles.forEach((b64s, i) => {
+      const bytes = b64(b64s);
+      const cx = (i % cols) * cell + 8, cy = Math.floor(i / cols) * cell + 8;
+      const attr = bytes[8] || 7;
+      const br = (attr & 0x40) ? 8 : 0;
+      const ink = ZX[(attr & 7) + br], pap = ZX[((attr >> 3) & 7) + br];
+      ctx.fillStyle = pap; ctx.fillRect(cx, cy, 8 * scale, 8 * scale);
+      ctx.fillStyle = ink;
+      for (let r = 0; r < 8; r++) {
+        const v = bytes[r];
+        for (let b = 0; b < 8; b++) if (v & (0x80 >> b)) ctx.fillRect(cx + b * scale, cy + r * scale, scale, scale);
+      }
+    });
+    $('ts-cap').textContent = `${TS_NAMES[id]}: ${ts.tiles.length} squares.`;
+  }
+  TS_NAMES.forEach((name, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = name;
+    if (i === 0) b.classList.add('on');
+    b.addEventListener('click', () => {
+      document.querySelectorAll('#ts-bar button').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+      drawTileset(i);
+    });
+    $('ts-bar').appendChild(b);
+  });
+  drawTileset(0);
+})();
+</script>

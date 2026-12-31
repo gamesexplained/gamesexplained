@@ -1,0 +1,390 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 24px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+a{color:var(--link)} a:hover{color:var(--link-hover)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+canvas{image-rendering:pixelated;max-width:100%;height:auto;display:block}
+.map-wrap{position:relative;background:#080a0e;border-radius:6px;overflow:hidden;border:1px solid var(--line);cursor:crosshair}
+.map-wrap canvas{width:100%;height:auto}
+.inspector{display:grid;grid-template-columns:minmax(260px,1.3fr) minmax(240px,1fr);gap:18px;align-items:start;margin-top:16px;padding-top:16px;border-top:1px solid var(--line-soft)}
+.room-preview{background:#000;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.room-preview canvas{width:100%;height:auto}
+.meta-list{margin:10px 0 0;padding:0;list-style:none;font-size:14px;display:grid;gap:6px}
+.meta-list li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line-soft);padding-bottom:5px}
+.meta-list .k{color:var(--ink-mute);font-family:var(--fm);font-size:12px;text-transform:uppercase}
+.meta-list .v{font-family:var(--fm);font-weight:600;color:var(--ink)}
+.tag-pill{display:inline-block;font-family:var(--fm);font-size:11px;padding:2px 7px;border-radius:4px;background:var(--surface-2);border:1px solid var(--line);margin:2px 4px 2px 0}
+table.data{width:100%;border-collapse:collapse;font-size:15px}
+table.data th,table.data td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+table.data th{font-family:var(--fm);font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-mute)}
+@media(max-width:720px){:root{--gx:20px;--h1:32px;--pp:16px}.inspector{grid-template-columns:1fr}}
+</style>
+<!-- tabs -->
+
+<header class="hero">
+  <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">All 256 rooms of the Moon (<code data-nolink>$00</code>–<code data-nolink>$FF</code>) decoded live from the game's tilesets, meta-block templates, and cavern extra-object lists.</p>
+</header>
+<main class="wrap">
+<section id="moon-map">
+  <p class="fig">01 · Interactive 256-Room Moon Map</p>
+  <h2 class="t">Explore every crater, cavern, mole wall, and Monolith candidate</h2>
+  <p class="lede">Every room on the 16×16 wrapping grid is rendered directly from the game's own data: <code>room_layouts</code>, the pieces of each set of rock, and <code>room_extras</code>. Row 0 (<code data-nolink>$00</code>–<code data-nolink>$0F</code>) is the lunar surface with craters, skyline, and Earth in the sky; rows 1–15 (<code data-nolink>$10</code>–<code data-nolink>$FF</code>) form the 240 underground caverns. Click any room to inspect its full-size ZX Spectrum pixels.</p>
+  <div class="plate">
+    <div class="bar" id="map-filters" style="margin-top:0;margin-bottom:12px">
+      <button type="button" class="on" data-f="all">All 256</button>
+      <button type="button" data-f="surface">Surface (16)</button>
+      <button type="button" data-f="mole-hole">Mole Holes (6)</button>
+      <button type="button" data-f="item">Item-Eligible (48)</button>
+      <button type="button" data-f="edible">Edible Walls (39)</button>
+      <button type="button" data-f="mono-entrance">Monolith Entrances (4)</button>
+      <button type="button" data-f="monolith">Monolith Shafts (4)</button>
+      <button type="button" data-f="teleporter">Whirlwind rooms (6)</button>
+      <button type="button" data-f="grav">Low-Grav / Updraft (3)</button>
+    </div>
+    <div class="map-wrap">
+      <canvas id="moon-atlas" width="1024" height="672" role="img" aria-label="256-room pixel map of the Moon in Nodes of Yesod"></canvas>
+    </div>
+    <div class="inspector">
+      <div class="room-preview">
+        <canvas id="room-zoom" width="256" height="168" role="img" aria-label="Selected room full-resolution ZX Spectrum pixels"></canvas>
+      </div>
+      <div id="room-info"></div>
+    </div>
+    <p class="cap"><b>How each room is built:</b> <code data-nolink>$B500[room]</code> selects one of four tilesets (bits 7–6; tileset 0 is the surface, 1–3 are cavern rock styles) and a base wall/floor template (bits 5–0), then <code data-nolink>$DBFF</code> layers extra cavern platforms and scenery on top.</p>
+  </div>
+</section>
+
+</main>
+<script type="application/json" id="noy-rooms">[{"id":0,"row":0,"col":0,"tmpl":0,"flags":0,"tags":["surface"],"ents":0},{"id":1,"row":0,"col":1,"tmpl":1,"flags":0,"tags":["surface"],"ents":0},{"id":2,"row":0,"col":2,"tmpl":2,"flags":0,"tags":["surface","mole-hole"],"ents":0},{"id":3,"row":0,"col":3,"tmpl":3,"flags":0,"tags":["surface"],"ents":0},{"id":4,"row":0,"col":4,"tmpl":4,"flags":0,"tags":["surface"],"ents":0},{"id":5,"row":0,"col":5,"tmpl":5,"flags":0,"tags":["surface"],"ents":0},{"id":6,"row":0,"col":6,"tmpl":6,"flags":0,"tags":["surface","mole-hole"],"ents":0},{"id":7,"row":0,"col":7,"tmpl":7,"flags":0,"tags":["surface"],"ents":0},{"id":8,"row":0,"col":8,"tmpl":8,"flags":0,"tags":["surface","mole-hole"],"ents":0},{"id":9,"row":0,"col":9,"tmpl":9,"flags":0,"tags":["surface","mole-hole"],"ents":0},{"id":10,"row":0,"col":10,"tmpl":10,"flags":0,"tags":["surface"],"ents":0},{"id":11,"row":0,"col":11,"tmpl":11,"flags":0,"tags":["surface"],"ents":0},{"id":12,"row":0,"col":12,"tmpl":12,"flags":0,"tags":["surface","mole-hole"],"ents":0},{"id":13,"row":0,"col":13,"tmpl":13,"flags":0,"tags":["surface"],"ents":0},{"id":14,"row":0,"col":14,"tmpl":14,"flags":0,"tags":["surface"],"ents":0},{"id":15,"row":0,"col":15,"tmpl":15,"flags":0,"tags":["surface","mole-hole"],"ents":0},{"id":16,"row":1,"col":0,"tmpl":64,"flags":0,"tags":[],"ents":0},{"id":17,"row":1,"col":1,"tmpl":66,"flags":0,"tags":[],"ents":0},{"id":18,"row":1,"col":2,"tmpl":67,"flags":0,"tags":[],"ents":0},{"id":19,"row":1,"col":3,"tmpl":70,"flags":0,"tags":[],"ents":0},{"id":20,"row":1,"col":4,"tmpl":72,"flags":3,"tags":["edible"],"ents":0},{"id":21,"row":1,"col":5,"tmpl":73,"flags":128,"tags":["item"],"ents":0},{"id":22,"row":1,"col":6,"tmpl":76,"flags":3,"tags":["edible","low-grav"],"ents":0},{"id":23,"row":1,"col":7,"tmpl":77,"flags":0,"tags":[],"ents":0},{"id":24,"row":1,"col":8,"tmpl":80,"flags":0,"tags":[],"ents":0},{"id":25,"row":1,"col":9,"tmpl":81,"flags":0,"tags":[],"ents":0},{"id":26,"row":1,"col":10,"tmpl":68,"flags":0,"tags":[],"ents":0},{"id":27,"row":1,"col":11,"tmpl":69,"flags":0,"tags":[],"ents":0},{"id":28,"row":1,"col":12,"tmpl":65,"flags":3,"tags":["edible"],"ents":0},{"id":29,"row":1,"col":13,"tmpl":82,"flags":0,"tags":[],"ents":0},{"id":30,"row":1,"col":14,"tmpl":83,"flags":0,"tags":[],"ents":0},{"id":31,"row":1,"col":15,"tmpl":80,"flags":0,"tags":[],"ents":0},{"id":32,"row":2,"col":0,"tmpl":71,"flags":0,"tags":[],"ents":0},{"id":33,"row":2,"col":1,"tmpl":85,"flags":128,"tags":["item"],"ents":0},{"id":34,"row":2,"col":2,"tmpl":86,"flags":0,"tags":[],"ents":0},{"id":35,"row":2,"col":3,"tmpl":86,"flags":0,"tags":[],"ents":0},{"id":36,"row":2,"col":4,"tmpl":87,"flags":0,"tags":[],"ents":0},{"id":37,"row":2,"col":5,"tmpl":88,"flags":3,"tags":["edible"],"ents":0},{"id":38,"row":2,"col":6,"tmpl":68,"flags":0,"tags":["low-grav"],"ents":0},{"id":39,"row":2,"col":7,"tmpl":69,"flags":0,"tags":[],"ents":0},{"id":40,"row":2,"col":8,"tmpl":80,"flags":0,"tags":[],"ents":0},{"id":41,"row":2,"col":9,"tmpl":89,"flags":3,"tags":["edible"],"ents":20},{"id":42,"row":2,"col":10,"tmpl":67,"flags":3,"tags":["edible"],"ents":0},{"id":43,"row":2,"col":11,"tmpl":77,"flags":0,"tags":[],"ents":0},{"id":44,"row":2,"col":12,"tmpl":90,"flags":0,"tags":[],"ents":0},{"id":45,"row":2,"col":13,"tmpl":78,"flags":0,"tags":[],"ents":0},{"id":46,"row":2,"col":14,"tmpl":92,"flags":0,"tags":[],"ents":0},{"id":47,"row":2,"col":15,"tmpl":70,"flags":0,"tags":[],"ents":0},{"id":48,"row":3,"col":0,"tmpl":148,"flags":0,"tags":[],"ents":0},{"id":49,"row":3,"col":1,"tmpl":154,"flags":3,"tags":["edible"],"ents":0},{"id":50,"row":3,"col":2,"tmpl":138,"flags":128,"tags":["item"],"ents":0},{"id":51,"row":3,"col":3,"tmpl":140,"flags":0,"tags":[],"ents":0},{"id":52,"row":3,"col":4,"tmpl":93,"flags":0,"tags":[],"ents":0},{"id":53,"row":3,"col":5,"tmpl":93,"flags":0,"tags":[],"ents":0},{"id":54,"row":3,"col":6,"tmpl":68,"flags":0,"tags":[],"ents":0},{"id":55,"row":3,"col":7,"tmpl":94,"flags":128,"tags":["item"],"ents":0},{"id":56,"row":3,"col":8,"tmpl":203,"flags":0,"tags":[],"ents":0},{"id":57,"row":3,"col":9,"tmpl":94,"flags":0,"tags":[],"ents":0},{"id":58,"row":3,"col":10,"tmpl":67,"flags":0,"tags":[],"ents":0},{"id":59,"row":3,"col":11,"tmpl":74,"flags":131,"tags":["item","edible"],"ents":0},{"id":60,"row":3,"col":12,"tmpl":95,"flags":0,"tags":[],"ents":0},{"id":61,"row":3,"col":13,"tmpl":84,"flags":0,"tags":[],"ents":0},{"id":62,"row":3,"col":14,"tmpl":96,"flags":0,"tags":[],"ents":0},{"id":63,"row":3,"col":15,"tmpl":95,"flags":128,"tags":["item"],"ents":0},{"id":64,"row":4,"col":0,"tmpl":75,"flags":0,"tags":[],"ents":0},{"id":65,"row":4,"col":1,"tmpl":161,"flags":0,"tags":[],"ents":0},{"id":66,"row":4,"col":2,"tmpl":144,"flags":0,"tags":[],"ents":0},{"id":67,"row":4,"col":3,"tmpl":135,"flags":7,"tags":["edible","floor-open"],"ents":0},{"id":68,"row":4,"col":4,"tmpl":79,"flags":0,"tags":[],"ents":0},{"id":69,"row":4,"col":5,"tmpl":98,"flags":0,"tags":[],"ents":0},{"id":70,"row":4,"col":6,"tmpl":68,"flags":0,"tags":[],"ents":0},{"id":71,"row":4,"col":7,"tmpl":75,"flags":131,"tags":["item","edible"],"ents":0},{"id":72,"row":4,"col":8,"tmpl":195,"flags":0,"tags":[],"ents":0},{"id":73,"row":4,"col":9,"tmpl":73,"flags":131,"tags":["item","edible"],"ents":0},{"id":74,"row":4,"col":10,"tmpl":94,"flags":0,"tags":[],"ents":0},{"id":75,"row":4,"col":11,"tmpl":163,"flags":3,"tags":["edible"],"ents":0},{"id":76,"row":4,"col":12,"tmpl":149,"flags":0,"tags":["mono-entrance"],"ents":0},{"id":77,"row":4,"col":13,"tmpl":154,"flags":0,"tags":[],"ents":0},{"id":78,"row":4,"col":14,"tmpl":78,"flags":0,"tags":[],"ents":0},{"id":79,"row":4,"col":15,"tmpl":66,"flags":131,"tags":["item","edible"],"ents":0},{"id":80,"row":5,"col":0,"tmpl":94,"flags":128,"tags":["item"],"ents":0},{"id":81,"row":5,"col":1,"tmpl":164,"flags":0,"tags":[],"ents":0},{"id":82,"row":5,"col":2,"tmpl":84,"flags":128,"tags":["item"],"ents":0},{"id":83,"row":5,"col":3,"tmpl":101,"flags":0,"tags":[],"ents":0},{"id":84,"row":5,"col":4,"tmpl":65,"flags":0,"tags":[],"ents":0},{"id":85,"row":5,"col":5,"tmpl":102,"flags":128,"tags":["item"],"ents":0},{"id":86,"row":5,"col":6,"tmpl":67,"flags":0,"tags":[],"ents":0},{"id":87,"row":5,"col":7,"tmpl":68,"flags":0,"tags":[],"ents":0},{"id":88,"row":5,"col":8,"tmpl":205,"flags":0,"tags":[],"ents":0},{"id":89,"row":5,"col":9,"tmpl":209,"flags":0,"tags":[],"ents":0},{"id":90,"row":5,"col":10,"tmpl":149,"flags":128,"tags":["item"],"ents":0},{"id":91,"row":5,"col":11,"tmpl":168,"flags":0,"tags":[],"ents":0},{"id":92,"row":5,"col":12,"tmpl":138,"flags":0,"tags":["monolith"],"ents":0},{"id":93,"row":5,"col":13,"tmpl":132,"flags":0,"tags":[],"ents":0},{"id":94,"row":5,"col":14,"tmpl":169,"flags":0,"tags":[],"ents":0},{"id":95,"row":5,"col":15,"tmpl":130,"flags":128,"tags":["item"],"ents":0},{"id":96,"row":6,"col":0,"tmpl":133,"flags":0,"tags":[],"ents":0},{"id":97,"row":6,"col":1,"tmpl":150,"flags":0,"tags":[],"ents":0},{"id":98,"row":6,"col":2,"tmpl":154,"flags":3,"tags":["edible"],"ents":0},{"id":99,"row":6,"col":3,"tmpl":106,"flags":0,"tags":[],"ents":0},{"id":100,"row":6,"col":4,"tmpl":91,"flags":131,"tags":["item","edible"],"ents":0},{"id":101,"row":6,"col":5,"tmpl":74,"flags":132,"tags":["item","floor-open"],"ents":0},{"id":102,"row":6,"col":6,"tmpl":79,"flags":0,"tags":["updraft"],"ents":0},{"id":103,"row":6,"col":7,"tmpl":72,"flags":0,"tags":[],"ents":0},{"id":104,"row":6,"col":8,"tmpl":212,"flags":0,"tags":[],"ents":5},{"id":105,"row":6,"col":9,"tmpl":217,"flags":0,"tags":[],"ents":0},{"id":106,"row":6,"col":10,"tmpl":235,"flags":0,"tags":[],"ents":0},{"id":107,"row":6,"col":11,"tmpl":236,"flags":0,"tags":[],"ents":0},{"id":108,"row":6,"col":12,"tmpl":218,"flags":0,"tags":["teleporter"],"ents":0},{"id":109,"row":6,"col":13,"tmpl":143,"flags":0,"tags":["teleporter"],"ents":5},{"id":110,"row":6,"col":14,"tmpl":173,"flags":0,"tags":[],"ents":0},{"id":111,"row":6,"col":15,"tmpl":145,"flags":0,"tags":[],"ents":0},{"id":112,"row":7,"col":0,"tmpl":136,"flags":0,"tags":[],"ents":0},{"id":113,"row":7,"col":1,"tmpl":174,"flags":0,"tags":[],"ents":0},{"id":114,"row":7,"col":2,"tmpl":135,"flags":128,"tags":["item"],"ents":0},{"id":115,"row":7,"col":3,"tmpl":78,"flags":0,"tags":[],"ents":0},{"id":116,"row":7,"col":4,"tmpl":71,"flags":128,"tags":["item"],"ents":0},{"id":117,"row":7,"col":5,"tmpl":76,"flags":0,"tags":[],"ents":0},{"id":118,"row":7,"col":6,"tmpl":202,"flags":131,"tags":["item","edible"],"ents":0},{"id":119,"row":7,"col":7,"tmpl":212,"flags":0,"tags":[],"ents":0},{"id":120,"row":7,"col":8,"tmpl":239,"flags":0,"tags":[],"ents":0},{"id":121,"row":7,"col":9,"tmpl":196,"flags":3,"tags":["edible"],"ents":0},{"id":122,"row":7,"col":10,"tmpl":240,"flags":128,"tags":["item"],"ents":0},{"id":123,"row":7,"col":11,"tmpl":241,"flags":0,"tags":[],"ents":0},{"id":124,"row":7,"col":12,"tmpl":223,"flags":128,"tags":["item"],"ents":0},{"id":125,"row":7,"col":13,"tmpl":140,"flags":0,"tags":[],"ents":0},{"id":126,"row":7,"col":14,"tmpl":140,"flags":3,"tags":["edible"],"ents":0},{"id":127,"row":7,"col":15,"tmpl":178,"flags":0,"tags":[],"ents":0},{"id":128,"row":8,"col":0,"tmpl":219,"flags":0,"tags":[],"ents":0},{"id":129,"row":8,"col":1,"tmpl":179,"flags":0,"tags":[],"ents":0},{"id":130,"row":8,"col":2,"tmpl":212,"flags":128,"tags":["item"],"ents":0},{"id":131,"row":8,"col":3,"tmpl":218,"flags":0,"tags":[],"ents":4},{"id":132,"row":8,"col":4,"tmpl":76,"flags":128,"tags":["item"],"ents":0},{"id":133,"row":8,"col":5,"tmpl":68,"flags":0,"tags":[],"ents":0},{"id":134,"row":8,"col":6,"tmpl":198,"flags":0,"tags":[],"ents":0},{"id":135,"row":8,"col":7,"tmpl":192,"flags":0,"tags":[],"ents":0},{"id":136,"row":8,"col":8,"tmpl":244,"flags":0,"tags":[],"ents":0},{"id":137,"row":8,"col":9,"tmpl":199,"flags":0,"tags":[],"ents":0},{"id":138,"row":8,"col":10,"tmpl":204,"flags":128,"tags":["item"],"ents":0},{"id":139,"row":8,"col":11,"tmpl":245,"flags":0,"tags":[],"ents":0},{"id":140,"row":8,"col":12,"tmpl":182,"flags":0,"tags":[],"ents":0},{"id":141,"row":8,"col":13,"tmpl":160,"flags":0,"tags":[],"ents":0},{"id":142,"row":8,"col":14,"tmpl":131,"flags":3,"tags":["edible"],"ents":0},{"id":143,"row":8,"col":15,"tmpl":198,"flags":0,"tags":[],"ents":0},{"id":144,"row":9,"col":0,"tmpl":195,"flags":0,"tags":[],"ents":0},{"id":145,"row":9,"col":1,"tmpl":142,"flags":0,"tags":[],"ents":0},{"id":146,"row":9,"col":2,"tmpl":130,"flags":128,"tags":["item"],"ents":20},{"id":147,"row":9,"col":3,"tmpl":247,"flags":3,"tags":["edible"],"ents":0},{"id":148,"row":9,"col":4,"tmpl":79,"flags":0,"tags":[],"ents":0},{"id":149,"row":9,"col":5,"tmpl":72,"flags":3,"tags":["edible"],"ents":0},{"id":150,"row":9,"col":6,"tmpl":207,"flags":128,"tags":["item"],"ents":0},{"id":151,"row":9,"col":7,"tmpl":200,"flags":0,"tags":[],"ents":0},{"id":152,"row":9,"col":8,"tmpl":139,"flags":128,"tags":["item"],"ents":0},{"id":153,"row":9,"col":9,"tmpl":140,"flags":128,"tags":["item"],"ents":0},{"id":154,"row":9,"col":10,"tmpl":206,"flags":0,"tags":[],"ents":0},{"id":155,"row":9,"col":11,"tmpl":199,"flags":0,"tags":[],"ents":0},{"id":156,"row":9,"col":12,"tmpl":164,"flags":128,"tags":["item"],"ents":0},{"id":157,"row":9,"col":13,"tmpl":143,"flags":0,"tags":[],"ents":0},{"id":158,"row":9,"col":14,"tmpl":162,"flags":0,"tags":[],"ents":0},{"id":159,"row":9,"col":15,"tmpl":196,"flags":0,"tags":[],"ents":0},{"id":160,"row":10,"col":0,"tmpl":206,"flags":0,"tags":[],"ents":0},{"id":161,"row":10,"col":1,"tmpl":208,"flags":0,"tags":[],"ents":12},{"id":162,"row":10,"col":2,"tmpl":215,"flags":0,"tags":[],"ents":0},{"id":163,"row":10,"col":3,"tmpl":248,"flags":0,"tags":[],"ents":0},{"id":164,"row":10,"col":4,"tmpl":208,"flags":0,"tags":[],"ents":0},{"id":165,"row":10,"col":5,"tmpl":194,"flags":128,"tags":["item"],"ents":0},{"id":166,"row":10,"col":6,"tmpl":197,"flags":0,"tags":[],"ents":0},{"id":167,"row":10,"col":7,"tmpl":219,"flags":3,"tags":["edible"],"ents":0},{"id":168,"row":10,"col":8,"tmpl":158,"flags":3,"tags":["edible"],"ents":0},{"id":169,"row":10,"col":9,"tmpl":141,"flags":0,"tags":[],"ents":0},{"id":170,"row":10,"col":10,"tmpl":144,"flags":0,"tags":[],"ents":0},{"id":171,"row":10,"col":11,"tmpl":144,"flags":0,"tags":[],"ents":0},{"id":172,"row":10,"col":12,"tmpl":136,"flags":128,"tags":["item"],"ents":0},{"id":173,"row":10,"col":13,"tmpl":148,"flags":0,"tags":[],"ents":0},{"id":174,"row":10,"col":14,"tmpl":185,"flags":3,"tags":["edible"],"ents":0},{"id":175,"row":10,"col":15,"tmpl":196,"flags":0,"tags":[],"ents":0},{"id":176,"row":11,"col":0,"tmpl":203,"flags":128,"tags":["item"],"ents":0},{"id":177,"row":11,"col":1,"tmpl":213,"flags":128,"tags":["item"],"ents":0},{"id":178,"row":11,"col":2,"tmpl":250,"flags":0,"tags":[],"ents":0},{"id":179,"row":11,"col":3,"tmpl":195,"flags":3,"tags":["edible"],"ents":0},{"id":180,"row":11,"col":4,"tmpl":85,"flags":0,"tags":["mono-entrance"],"ents":0},{"id":181,"row":11,"col":5,"tmpl":91,"flags":3,"tags":["edible"],"ents":0},{"id":182,"row":11,"col":6,"tmpl":222,"flags":128,"tags":["item"],"ents":0},{"id":183,"row":11,"col":7,"tmpl":251,"flags":3,"tags":["edible"],"ents":0},{"id":184,"row":11,"col":8,"tmpl":149,"flags":0,"tags":[],"ents":0},{"id":185,"row":11,"col":9,"tmpl":128,"flags":0,"tags":[],"ents":0},{"id":186,"row":11,"col":10,"tmpl":154,"flags":3,"tags":["edible"],"ents":0},{"id":187,"row":11,"col":11,"tmpl":203,"flags":3,"tags":["edible"],"ents":0},{"id":188,"row":11,"col":12,"tmpl":137,"flags":3,"tags":["edible","mono-entrance"],"ents":0},{"id":189,"row":11,"col":13,"tmpl":138,"flags":3,"tags":["edible"],"ents":0},{"id":190,"row":11,"col":14,"tmpl":139,"flags":0,"tags":[],"ents":15},{"id":191,"row":11,"col":15,"tmpl":196,"flags":0,"tags":[],"ents":0},{"id":192,"row":12,"col":0,"tmpl":200,"flags":0,"tags":[],"ents":0},{"id":193,"row":12,"col":1,"tmpl":197,"flags":0,"tags":[],"ents":0},{"id":194,"row":12,"col":2,"tmpl":208,"flags":0,"tags":[],"ents":0},{"id":195,"row":12,"col":3,"tmpl":252,"flags":0,"tags":[],"ents":0},{"id":196,"row":12,"col":4,"tmpl":74,"flags":0,"tags":["monolith"],"ents":0},{"id":197,"row":12,"col":5,"tmpl":67,"flags":0,"tags":[],"ents":0},{"id":198,"row":12,"col":6,"tmpl":212,"flags":0,"tags":[],"ents":1},{"id":199,"row":12,"col":7,"tmpl":244,"flags":0,"tags":["mono-entrance"],"ents":0},{"id":200,"row":12,"col":8,"tmpl":219,"flags":0,"tags":[],"ents":0},{"id":201,"row":12,"col":9,"tmpl":141,"flags":128,"tags":["item"],"ents":0},{"id":202,"row":12,"col":10,"tmpl":135,"flags":0,"tags":[],"ents":0},{"id":203,"row":12,"col":11,"tmpl":253,"flags":0,"tags":[],"ents":1},{"id":204,"row":12,"col":12,"tmpl":137,"flags":0,"tags":["monolith"],"ents":0},{"id":205,"row":12,"col":13,"tmpl":149,"flags":0,"tags":[],"ents":0},{"id":206,"row":12,"col":14,"tmpl":190,"flags":0,"tags":[],"ents":0},{"id":207,"row":12,"col":15,"tmpl":206,"flags":0,"tags":[],"ents":1},{"id":208,"row":13,"col":0,"tmpl":213,"flags":128,"tags":["item"],"ents":0},{"id":209,"row":13,"col":1,"tmpl":199,"flags":0,"tags":[],"ents":0},{"id":210,"row":13,"col":2,"tmpl":140,"flags":128,"tags":["item"],"ents":0},{"id":211,"row":13,"col":3,"tmpl":255,"flags":3,"tags":["edible"],"ents":0},{"id":212,"row":13,"col":4,"tmpl":75,"flags":0,"tags":[],"ents":0},{"id":213,"row":13,"col":5,"tmpl":95,"flags":3,"tags":["edible"],"ents":0},{"id":214,"row":13,"col":6,"tmpl":73,"flags":128,"tags":["item"],"ents":0},{"id":215,"row":13,"col":7,"tmpl":201,"flags":0,"tags":["monolith"],"ents":0},{"id":216,"row":13,"col":8,"tmpl":196,"flags":0,"tags":[],"ents":0},{"id":217,"row":13,"col":9,"tmpl":203,"flags":3,"tags":["edible"],"ents":0},{"id":218,"row":13,"col":10,"tmpl":201,"flags":128,"tags":["item"],"ents":0},{"id":219,"row":13,"col":11,"tmpl":228,"flags":3,"tags":["edible"],"ents":0},{"id":220,"row":13,"col":12,"tmpl":148,"flags":0,"tags":[],"ents":0},{"id":221,"row":13,"col":13,"tmpl":144,"flags":0,"tags":[],"ents":0},{"id":222,"row":13,"col":14,"tmpl":173,"flags":0,"tags":[],"ents":0},{"id":223,"row":13,"col":15,"tmpl":154,"flags":0,"tags":[],"ents":0},{"id":224,"row":14,"col":0,"tmpl":144,"flags":128,"tags":["item"],"ents":0},{"id":225,"row":14,"col":1,"tmpl":128,"flags":0,"tags":[],"ents":0},{"id":226,"row":14,"col":2,"tmpl":150,"flags":0,"tags":[],"ents":0},{"id":227,"row":14,"col":3,"tmpl":129,"flags":0,"tags":[],"ents":0},{"id":228,"row":14,"col":4,"tmpl":82,"flags":0,"tags":[],"ents":0},{"id":229,"row":14,"col":5,"tmpl":80,"flags":0,"tags":[],"ents":10},{"id":230,"row":14,"col":6,"tmpl":90,"flags":0,"tags":[],"ents":0},{"id":231,"row":14,"col":7,"tmpl":198,"flags":0,"tags":[],"ents":0},{"id":232,"row":14,"col":8,"tmpl":200,"flags":0,"tags":[],"ents":0},{"id":233,"row":14,"col":9,"tmpl":205,"flags":128,"tags":["item"],"ents":0},{"id":234,"row":14,"col":10,"tmpl":192,"flags":0,"tags":[],"ents":0},{"id":235,"row":14,"col":11,"tmpl":199,"flags":0,"tags":[],"ents":0},{"id":236,"row":14,"col":12,"tmpl":212,"flags":128,"tags":["item"],"ents":0},{"id":237,"row":14,"col":13,"tmpl":215,"flags":0,"tags":[],"ents":0},{"id":238,"row":14,"col":14,"tmpl":218,"flags":0,"tags":[],"ents":0},{"id":239,"row":14,"col":15,"tmpl":141,"flags":0,"tags":[],"ents":0},{"id":240,"row":15,"col":0,"tmpl":193,"flags":0,"tags":["teleporter"],"ents":0},{"id":241,"row":15,"col":1,"tmpl":142,"flags":0,"tags":["teleporter"],"ents":0},{"id":242,"row":15,"col":2,"tmpl":129,"flags":131,"tags":["item","edible"],"ents":0},{"id":243,"row":15,"col":3,"tmpl":85,"flags":0,"tags":[],"ents":0},{"id":244,"row":15,"col":4,"tmpl":86,"flags":0,"tags":[],"ents":0},{"id":245,"row":15,"col":5,"tmpl":65,"flags":128,"tags":["item"],"ents":0},{"id":246,"row":15,"col":6,"tmpl":95,"flags":128,"tags":["item","teleporter"],"ents":0},{"id":247,"row":15,"col":7,"tmpl":207,"flags":0,"tags":["teleporter"],"ents":0},{"id":248,"row":15,"col":8,"tmpl":194,"flags":128,"tags":["item"],"ents":0},{"id":249,"row":15,"col":9,"tmpl":202,"flags":131,"tags":["item","edible"],"ents":0},{"id":250,"row":15,"col":10,"tmpl":223,"flags":3,"tags":["edible"],"ents":0},{"id":251,"row":15,"col":11,"tmpl":201,"flags":131,"tags":["item","edible"],"ents":0},{"id":252,"row":15,"col":12,"tmpl":212,"flags":0,"tags":[],"ents":0},{"id":253,"row":15,"col":13,"tmpl":250,"flags":0,"tags":[],"ents":0},{"id":254,"row":15,"col":14,"tmpl":207,"flags":0,"tags":[],"ents":0},{"id":255,"row":15,"col":15,"tmpl":208,"flags":0,"tags":[],"ents":0}]</script>
+<script type="application/json" id="noy-room-gfx">{"tilesetPtrs":"MG6WbQhia2FVZrllomoYapFyMnI=","tilesetData":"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f/3+////wwAAAPgP9/fvwwAcYvy/3+/vw9fbw+3eXx8Ow/////9/v18/w/f//v398/zAw+9f376+fPhwwwcxS19Z/P7/w+DM/fv37y/fwz//////////w/D8/vr9/f39w/9/P0/39+9ew9/f3+/vzxslw////////v37w/35+/Y+xPj8wwEOESYoKdHzw+N3J29/////w///////////wwDA8Pz65tfnw////2d5Pg8Aw/f3+///B/z/w/////////8/w/P7/v7+/PiAwx1+9o55h+73wuOff//39/s/wvv37+7x////wrze3x/v9/f2wvd7PQ0AAAAAwt+/3+d4HwAAwv/97z7wwAAAwm7u3jxsNBgAwh5//89zHgEPwnn3b2x3+f73wv3+//8f7jjEwuL7fX198w7ewg0HBgcDAQAAwvf7/3+P8/8fwv7+/vz8+MCAwmw4AAAAAAAAwvPz8/MAeXl5xv////8A////xv////8A////hv////8A/v7+hgALCwUFBQUFxQDg4MDAwMDAhQUFBQUFBQUFxcDAwMDAwMDAhUMBAgMEBQYHCAAACQBCCgsMDQ4ADxBDERITFBUWFxgZGhscRB0eHyAhIiMkJSYnKCkAKisjLC0uLzAxIzIzNDU2NyOtrK+usbAjs7K1tLe2Qjg5Ojs8PT4/QkBBQkNERUZHQgA4OUoAPD1LQkhCQwBJRkcAQkxNTk9QUVBRQ1JTUlNSU1JTUlNSUwAAAAAAAAAAAAB/f39/QV0cxwD+/v7+/v4Axz8/PwP7+/j4xQB/f39/f3//xxwcHBwcHBwcx39/f39/fwAAxYC+vr6+vj4+xf////8AAAAAxz4+Pj4AAAAAxQF9fX19fXx/xf////7+/gAAx7+/vw7u7u7gxb+/vwH9/f39xX9/AAAAAAAAxeDg4ODgAAAAxP39AT8/PwAAxXx9fX19fX0AhQD8/f39/f19xQAA/v7+/v4Ahf////////8BxX9/f39/f38Ax31wd3d3d3d3xX8/v7+/v7+/xP39/Pz8/MDfxAMDAAAAAAAAxff3BwcHBwcHxYC+voCAgICAhR8fHx8fHx8AxAAAf39/f39/xX9/f39/f39/xwB/fH19fX19xADgAP//////xX98fX19fXx/xX8D+/v7+wN/x319fX19cHd3xP//////P7+/xX8BfX19fHx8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","ceilMasks":"AAH/+T85Eccf","floorMasks":"AADAAMACAALCwMLCCVUJcFVwwlXCcFwlCXI=","cavTemplates":"ACHiYbgN4uYsOHUNIk7kKCoGpKIGTFwzAjSTFjMC5JMqDSAAAEotDSAAACotDwK0jGhKVg8CG5BoOKwHAhPmSjgHAmNImugLAQAAKjoLAQADZMULAQACnC0JYg6fdo0icbhukDMBAACauSEAAoELAgrdcOoLAu0bQCoJ4QAA0lGiG+xFIhvCYhWjxoCaFWIy0HQVopsIbBXnQAgsBwYDAGykDrSw1Q4ualoVYAAA2msBAAOkDo3gAAC0aL8COVywSEQHBA5AqmqZYrh0Bg8DuQBkWFmdIpuENAoNZ0AkSrnLAi6RchAzCAuScgMCL1tGMeKT5wklCIF1uwJjhyhCveJLJGpCClo+jGqwCwOdgXKZBweAGEhaCeeQDVUHAzSAaKJrAjbISg5+WmoIISUCgw0jGwCUag3mAwCUub5sdkKdIAAAVAZuVnQNrSAAAGoADwgBvFhkdA==","surfTemplates":"AQXD6TVjFDInJYb9h8wXVUS7BIPmtwesI2Wk2YlzJWaMV6XEtfhsZtn4Z5PF1GyIxXa6gnzMNfaKqRNVkzWfjzWVln1ifDeztQaEfMxWClc1h8U=","surfStars":"Q6gNT3gpO7BkLBW0oIuVhw==","tmplMap":"AAECAwQFBgcICQoLDA0OD0BCQ0ZISUxNUFFERUFSU1BHVVZWV1hERVBZQ01aTlxGlJqKjF1dRF7LXkNKX1RgX0uhkIdPYkRLw0leo5WaTkJepFRlQWZDRM3RlaiKhKmChZaaaltKT0jU2evs2o+tkYiuh05HTMrU78Tw8d+MjLLbs9TaTETGwPTHzPW2oIPGw46C909Iz8iLjM7HpI+ixM7Q1/jQwsXbno2QkIiUucTL1frDVVve+5WAmsuJiovEyMXQ/EpD1PTbjYf9iZW+ztXHjP9LX0nJxMvJ5JSQrZqQgJaBUlBaxsjNwMfU19qNwY6BVVZBX8/Cyt/J1PrP0A==","flagsMap":"AAAAAAAAAAAAAAAAAAAAAAAAAAADgAMAAAAAAAMAAAAAgAAAAAMAAAADAwAAAAAAAAOAAAAAAIAAAACDAAAAgAAAAAcAAACDAIMAAwAAAIOAAIAAAIAAAAAAgAAAAACAAAADAIOEAAAAAAAAAAAAAAAAgACAAIMAAAOAAIAAAwAAAIAAgAAAAAAAgAAAAAMAAACAAwADgACAgAAAgAAAAAAAAAAAgAADAwAAAIAAAwCAgAADAAOAAwAAAwMDAwAAAAAAAAAAAAAAgAAAAAAAAIAAgAMAA4AAAAOAAwAAAACAAAAAAAAAAACAAACAAAAAAACDAACAgACAgwODAAAAAA==","cavExtras":"wMCK3ob8DnwZHZDslCwJfgmfCc+KbBOdwACMDBZ+Fp8Wz8DAwMCNDBd9D+yS7YuuC8+NXBDtjXwXPcDAiB0TPAuuC8+ZnAN+A58Dzw7ejzwEjRmuGc+RzxGfEX4F3gcMhnyWfcDAiM2Znhm/Gc8O3ptNF/wPfAWdhA0LfBT8hwwOfYOMDu2aHAx8AgyKzBN9Cx2S3YnPCa8JjhJclP0JjInYDdkOuA6aDnsR2A5dlu0MjZYsEJwK7Yb8Er0IXAINGj3AAJIMCH4InwjPkvgIq40MFX4VnxXPiSwSfQLtBOwMjBPsGg2KjRNcAt6XLRCuEM+UrhTPkQwbfRL8CL2IHA+OD68Pz4n8ks8SrgksGQ2MzwyuFXyDjgOvA88NLIIMDH4MnwzPF96DjgOvA88OTg5vDp8OzxqMwACI7Yf4E6sKOYJMFJ0JvBBMiYwODYx8lp2V7Q5siwwCfgKfAs8XrhfPg62VHQ1+DZ8Nz5J9CewGXAINmo4PrgR+BJ8Ezw/PGq8az49cBl0ZrhnPhW0QnhC/EM+aDBV9wMCR/BmNEQwGjI8oBowGrQbNGc0ZvI6cDr0OzYrPCq4VXImNESzAwIsMEo0a7MDAiY0UPInsEm2JnBEditwSXYpdFYwN7ZG9k64TzwldwMCSfQccwMCaWRXZCriZ2A35hOgLaRS4k/iWHAzPDJ8Mfol8AAwaTRPPE66FrgXPEN6FbBEdmJyUDRqMEN4EzwSugiwKfgqfCs8VrhXPg44DrwPPDSwZDYuMD40E7Ia5D2gZSpXNFayZzRmsD4mQKwqYFfmZzRmdGYwDG4RpDxuJGRHNEZ0RjIjck9yaTBTPFK6X+A2pA4uMTBHNmc0ZrA7cjckEe4j8E42WHQ0MBo0C/Iy4k6sK2ZBYGpkJCpoID0kFzQWsjdkZmJpYFNkJ65DPEJ8Qfhrei4wRDYb8EY0IDZO4CPmN6AN5DzuHDA7PDp8OfhnehJwOXRg8g4gLKRYIiI4IrwjPESyNDRdsDs8OvpFcEc0RnRF9BokZzRm8CAuFmBF8EZ0RzQgJkLyO3BltmM0YrAzNDJ0MfAUIkCgMrAzNiu0GbIUMDn4Onw7PGJyDnA5NGQ2PKQuoFfmIeBMpkInAAIVZD7gWiRsbwMCN3JL5CIiKyIvPC64UXAkNit4RXRgMl88XroTeDY0XrIPPA64MTBUNmJwMzwy+mgwVfQzeA88Dro9JBWsZiBP5jugFiZjNGKyTWAqZAysaCpoICQsReQr4ms8aroaNDdwZ/JasFs0NOJUIC2kC3JmcwMCZ/AuNh/kOeIl8FZ2LjguvC88VzxWulO0KfIgJEHsZ6IbcEM0QnRB8GRiSyQjomZgO3IM4DXwNnQ3NFhnAwJQsEJ0G7ZaYCs0KrQqMjFkHzQfMi6gW64UsEg0Ong7PDr+EjQ8skggNzQ2tDYzAwJneEM8QjhCviQwQzxCfEH4FfZEICM0InQh8itwWzRaslhsNiYLtDZwZbYkoEZwRvRHNi/yMLBXPFa8VjonPCa4RbRUswMCOOQWoFOgaeZHoCHmWrBbNDFiGaBDpl88Xzg18l94MfAPPA66aXBTeCs8Knwp+A52LjBXtht4RfhrPEZ8Rzxq+hmwRzYfPB74SzxKfEn4LDYrPCp8KfhTPFL6WDQ58A+yGfBKuEs+LvBdtG+2RqQboiggSfBKdEs2Z3BFoBwkYCY/oBZmXCA5pBM0ErIiIEnkam5iJiYkS64w9Es8SroOsA80PiIkdDnwZ3oR8D88PrpqNEN6NDBhNEs8SvpOuE88HfJQsDI4MrwzPAx2MGBd8F50XzQasBs2DzQOsDdwWeJN5CkgCzQKsmSgQzRCdEHyKiRRYl4iDeQkYiggVaQ7cjIgYmcA="}</script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const ROOMS = JSON.parse($('noy-rooms').textContent);
+  const RG = JSON.parse($('noy-room-gfx').textContent);
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const ZX_RGB = [
+    [0,0,0],[0,0,205],[205,0,0],[205,0,205],[0,205,0],[0,205,205],[205,205,0],[205,205,205],
+    [0,0,0],[0,0,255],[255,0,0],[255,0,255],[0,255,0],[0,255,255],[255,255,0],[255,255,255]
+  ];
+  const BITREV = new Uint8Array(256);
+  for (let i = 0; i < 256; i++) {
+    let v = i, r = 0;
+    for (let b = 0; b < 8; b++) { r = (r << 1) | (v & 1); v >>= 1; }
+    BITREV[i] = r;
+  }
+
+  const tilesetPtrs = b64(RG.tilesetPtrs);
+  const tilesetData = b64(RG.tilesetData);
+  const ceilMasks = b64(RG.ceilMasks);
+  const floorMasks = b64(RG.floorMasks);
+  const cavTemplates = b64(RG.cavTemplates);
+  const surfTemplates = b64(RG.surfTemplates);
+  const surfStars = b64(RG.surfStars);
+  const tmplMap = b64(RG.tmplMap);
+  const cavExtras = b64(RG.cavExtras);
+
+  function renderRoom(roomId) {
+    const pix = new Uint8Array(21 * 256);
+    const attr = new Uint8Array(21 * 32);
+    const tbyte = tmplMap[roomId];
+    const ts = (tbyte >> 6) & 3;
+    const pOff = ts * 4;
+    const tileBase = (tilesetPtrs[pOff] | (tilesetPtrs[pOff + 1] << 8)) - 0x616B;
+    const metaBase = (tilesetPtrs[pOff + 2] | (tilesetPtrs[pOff + 3] << 8)) - 0x616B;
+
+    function drawTile(col, row, tid) {
+      if (col < 0 || col >= 32 || row < 0 || row >= 21) return;
+      const flip = (tid & 0x80) !== 0;
+      const p = tileBase + (tid & 0x7F) * 9;
+      const off = row * 256 + col;
+      for (let s = 0; s < 8; s++) {
+        let b = tilesetData[p + s] || 0;
+        if (flip) b = BITREV[b];
+        pix[off + s * 32] = b;
+      }
+      attr[row * 32 + col] = tilesetData[p + 8] || 7;
+    }
+    function drawMeta(col, row, mid) {
+      let p = metaBase;
+      for (let i = 0; i < mid; i++) {
+        const wh = tilesetData[p];
+        p += 1 + (wh & 15) * ((wh >> 4) & 15);
+      }
+      const wh = tilesetData[p++], h = wh & 15, w = (wh >> 4) & 15;
+      for (let r = 0; r < h; r++)
+        for (let c = 0; c < w; c++)
+          drawTile(col + c, row + r, tilesetData[p++]);
+    }
+    function parseCavern(hl, dry) {
+      const d = cavTemplates[hl++];
+      if (d & 1) {
+        const a = cavTemplates[hl++], bB = cavTemplates[hl++], cB = cavTemplates[hl++];
+        if (!dry) {
+          let mh = ceilMasks[a & 15], x = 2;
+          for (const bv of [bB, cB]) {
+            let v = bv;
+            for (let k = 0; k < 4; k++) {
+              v = ((v << 2) | (v >> 6)) & 255;
+              const bit = (mh >> 7) & 1; mh = (mh << 1) & 255;
+              if (bit) drawMeta(x, 0, v & 3);
+              x += 4;
+            }
+          }
+        }
+      }
+      if (d & 2) {
+        let cb = cavTemplates[hl++];
+        if (!dry) {
+          for (let y = 0; y < 21; y += 3) {
+            const bit = (cb >> 7) & 1; cb = (cb << 1) & 255;
+            drawMeta(0, y, 4 | bit);
+          }
+        }
+      }
+      if (d & 4) {
+        let cb = cavTemplates[hl++];
+        if (!dry) {
+          for (let y = 0; y < 21; y += 3) {
+            const bit = (cb >> 7) & 1; cb = (cb << 1) & 255;
+            drawMeta(30, y, 6 | bit);
+          }
+        }
+      }
+      let cFloor = 0;
+      if (d & 8) {
+        cFloor = cavTemplates[hl++];
+        if (!dry && (d & 0xF0) === 0) {
+          let ct = cFloor;
+          for (let x = 0; x < 32; x += 4) {
+            const bit = (ct >> 7) & 1; ct = (ct << 1) & 255;
+            drawMeta(x, 19, 8 | bit);
+          }
+        }
+      }
+      if (!dry) {
+        const idx = (d >> 3) & 0x1E;
+        let x = 0, ct = cFloor;
+        for (let k = 0; k < 2; k++) {
+          let v = floorMasks[idx + k];
+          for (let j = 0; j < 4; j++) {
+            v = ((v << 2) | (v >> 6)) & 255;
+            const code = v & 3;
+            if (code === 1) {
+              const bit = (ct >> 7) & 1; ct = (ct << 1) & 255;
+              drawMeta(x, 19, 8 | bit);
+            } else if (code === 2) drawMeta(x, 19, 10);
+            else if (code === 3) drawMeta(x, 19, 11);
+            else ct = (ct << 1) & 255;
+            x += 4;
+          }
+        }
+      }
+      return hl;
+    }
+
+    if (ts === 0) {
+      let hl = 0;
+      for (let i = 0; i < tbyte + 1; i++) hl += (surfTemplates[hl] & 15);
+      attr.fill(0x49);
+      for (let i = 0; i < 0xC0; i++) attr[i] = 0x40;
+      const cHdr = surfTemplates[hl++];
+      let ct = cHdr;
+      for (let i = 0; i < 4; i++) {
+        const bit = (ct >> 7) & 1; ct = (ct << 1) & 255;
+        drawMeta(i * 8, 18, 4 | bit);
+      }
+      let x = 0;
+      for (let k = 0; k < 2; k++) {
+        let v = surfTemplates[hl++];
+        for (let j = 0; j < 4; j++) {
+          v = ((v << 2) | (v >> 6)) & 255;
+          drawMeta(x, 6, v & 3); x += 4;
+        }
+      }
+      const nProps = Math.max(0, (cHdr & 15) - 3);
+      for (let i = 0; i < nProps; i++) {
+        const pb = surfTemplates[hl++];
+        drawMeta((pb >> 3) & 0x1E, ((pb >> 1) & 7) + 11, 6 | (pb & 1));
+      }
+      drawMeta(25, 2, 8);
+      for (let i = 0; i < 16; i++) {
+        const sb = surfStars[i];
+        pix[((sb >> 5) & 7) * 256 + (sb & 31)] |= 0x08;
+      }
+    } else {
+      let hl = 0;
+      const bTmpl = tbyte & 0x3F;
+      for (let i = 0; i < bTmpl + 1; i++) hl = parseCavern(hl, true);
+      attr.fill(0x07);
+      parseCavern(hl, false);
+      if (roomId >= 0x10) {
+        let p = -2;
+        const cnt = roomId - 0x0F;
+        for (let i = 0; i < cnt; i++) {
+          do { p += 2; } while (p < cavExtras.length && !(cavExtras[p] & 0x80));
+        }
+        if (p >= 0 && p < cavExtras.length && !(cavExtras[p] & 0x40)) {
+          while (p + 1 < cavExtras.length) {
+            const b0 = cavExtras[p++], b1 = cavExtras[p++];
+            drawMeta(b0 & 31, ((b1 >> 4) & 15) + 4, b1 & 15);
+            if (p >= cavExtras.length || (cavExtras[p] & 0x80)) break;
+          }
+        }
+      }
+    }
+
+    const img = new ImageData(256, 168);
+    const out = img.data;
+    for (let y = 0; y < 21; y++) {
+      for (let x = 0; x < 32; x++) {
+        const a = attr[y * 32 + x];
+        const br = (a & 0x40) ? 8 : 0;
+        const ink = ZX_RGB[(a & 7) + br];
+        const pap = ZX_RGB[((a >> 3) & 7) + br];
+        for (let s = 0; s < 8; s++) {
+          const byte = pix[y * 256 + s * 32 + x];
+          const py = y * 8 + s;
+          for (let b = 0; b < 8; b++) {
+            const col = (byte & (0x80 >> b)) ? ink : pap;
+            const o = (py * 256 + x * 8 + b) * 4;
+            out[o] = col[0]; out[o + 1] = col[1]; out[o + 2] = col[2]; out[o + 3] = 255;
+          }
+        }
+      }
+    }
+    return img;
+  }
+
+  // Pre-render the 16x16 pixel atlas onto an offscreen canvas (1024x672: 64x42 per room)
+  const atlasBase = document.createElement('canvas');
+  atlasBase.width = 1024; atlasBase.height = 672;
+  const abCtx = atlasBase.getContext('2d');
+  abCtx.imageSmoothingEnabled = false;
+  const tmp = document.createElement('canvas');
+  tmp.width = 256; tmp.height = 168;
+  const tCtx = tmp.getContext('2d');
+  const roomImgs = new Array(256);
+
+  for (let id = 0; id < 256; id++) {
+    const img = renderRoom(id);
+    roomImgs[id] = img;
+    tCtx.putImageData(img, 0, 0);
+    const col = id & 15, row = id >> 4;
+    abCtx.drawImage(tmp, 0, 0, 256, 168, col * 64, row * 42, 64, 42);
+  }
+
+  const atlas = $('moon-atlas'), aCtx = atlas.getContext('2d');
+  const zoom = $('room-zoom'), zCtx = zoom.getContext('2d');
+  let activeFilter = 'all', selectedId = 0x02;
+
+  function matchesFilter(r, f) {
+    if (f === 'all') return true;
+    if (f === 'grav') return r.tags.includes('low-grav') || r.tags.includes('updraft');
+    return r.tags.includes(f);
+  }
+
+  function drawAtlas() {
+    aCtx.drawImage(atlasBase, 0, 0);
+    // Subtle room gridlines
+    aCtx.strokeStyle = 'rgba(255,255,255,0.12)';
+    aCtx.lineWidth = 1;
+    for (let i = 1; i < 16; i++) {
+      aCtx.beginPath(); aCtx.moveTo(i * 64 + 0.5, 0); aCtx.lineTo(i * 64 + 0.5, 672); aCtx.stroke();
+      aCtx.beginPath(); aCtx.moveTo(0, i * 42 + 0.5); aCtx.lineTo(1024, i * 42 + 0.5); aCtx.stroke();
+    }
+    if (activeFilter !== 'all') {
+      for (const r of ROOMS) {
+        const x = r.col * 64, y = r.row * 42;
+        if (!matchesFilter(r, activeFilter)) {
+          aCtx.fillStyle = 'rgba(6,8,14,0.72)';
+          aCtx.fillRect(x, y, 64, 42);
+        } else {
+          aCtx.strokeStyle = '#fbbf24';
+          aCtx.lineWidth = 2;
+          aCtx.strokeRect(x + 1, y + 1, 62, 40);
+        }
+      }
+    }
+    // Highlight selected room
+    const sr = ROOMS[selectedId];
+    aCtx.strokeStyle = '#38bdf8';
+    aCtx.lineWidth = 3;
+    aCtx.strokeRect(sr.col * 64 + 1.5, sr.row * 42 + 1.5, 61, 39);
+  }
+
+  function selectRoom(id) {
+    selectedId = id;
+    const r = ROOMS[id];
+    const hex = '$' + id.toString(16).toUpperCase().padStart(2, '0');
+    const ts = (r.tmpl >> 6) & 3;
+    const baseTmpl = r.tmpl & 0x3F;
+    zCtx.putImageData(roomImgs[id], 0, 0);
+    const tagHtml = r.tags.length
+      ? r.tags.map(t => `<span class="tag-pill">${t}</span>`).join('')
+      : '<span class="tag-pill">standard cavern</span>';
+    $('room-info').innerHTML = `
+      <h3 style="margin-bottom:6px">Room ${hex} <span style="font-weight:400;color:var(--ink-mute);font-size:15px">(Row ${r.row}, Col ${r.col})</span></h3>
+      <div>${tagHtml}</div>
+      <ul class="meta-list">
+        <li><span class="k">Tileset</span><span class="v">${ts === 0 ? '0 (Lunar Surface)' : ts + ' (Cavern Rock ' + ts + ')'}</span></li>
+        <li><span class="k">Template Byte ($B500)</span><span class="v">$${r.tmpl.toString(16).toUpperCase().padStart(2, '0')} (base #${baseTmpl})</span></li>
+        <li><span class="k">Flags Byte ($B600)</span><span class="v">$${r.flags.toString(16).toUpperCase().padStart(2, '0')}</span></li>
+        <li><span class="k">Zone</span><span class="v">${r.row === 0 ? 'Lunar Surface' : 'Underground Cavern'}</span></li>
+      </ul>`;
+    drawAtlas();
+  }
+
+  atlas.addEventListener('click', e => {
+    const rect = atlas.getBoundingClientRect();
+    const col = Math.min(15, Math.max(0, Math.floor(((e.clientX - rect.left) / rect.width) * 16)));
+    const row = Math.min(15, Math.max(0, Math.floor(((e.clientY - rect.top) / rect.height) * 16)));
+    selectRoom((row << 4) | col);
+  });
+
+  document.querySelectorAll('#map-filters button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#map-filters button').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+      activeFilter = btn.dataset.f;
+      drawAtlas();
+    });
+  });
+
+  selectRoom(0x02);
+})();
+</script>
