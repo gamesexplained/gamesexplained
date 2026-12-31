@@ -998,6 +998,7 @@ registerProcessor('c64-sid', C64SidProcessor);`;
     const FONT_M = getComputedStyle(root).getPropertyValue('--fm').trim() || "'IBM Plex Mono', monospace";
     const FONT_B = getComputedStyle(root).getPropertyValue('--fb').trim() || "'Lato', sans-serif";
     let ctx = null, send = () => {}, starting = null, raf = 0, playing = -1, quietSince = 0, runs = 0;
+    let tags = null;                                         // bounce.js's, once it has loaded
     let queue = [], hist = [], tune = -1, dragging = false;
     // The bouncing ball: drawn every animation frame from the last frame heard, moved on by the
     // time since, so that it flies smoothly between the player's frames. The piano roll shows
@@ -1219,7 +1220,7 @@ registerProcessor('c64-sid', C64SidProcessor);`;
         g.fillText(MESSAGE, 40, H / 2);
         return;
       }
-      const x0 = W - hist.length * px, starts = noteStarts(mark);
+      const x0 = W - 20 - hist.length * px, starts = noteStarts(mark), at = [];   // 20: the voices' numbers
       for (let i = 0; i < hist.length; i++) {
         const s = hist[i], p = hist[i - 1];
         for (let x = 0; x < 3; x++) {
@@ -1231,9 +1232,11 @@ registerProcessor('c64-sid', C64SidProcessor);`;
           g.fillStyle = COLORS[x];
           const xa = Math.round(x0 + i * px), xb = Math.round(x0 + (i + 1) * px);
           g.fillRect(xa, y(n) - (start ? 3 : 1.5), xb - xa, start ? 6 : 3);
+          at[x] = { name: String(x + 1), color: COLORS[x], y: y(n) };
         }
       }
       g.globalAlpha = 1;
+      if (tags) tags(g, W, H, W - 20, at.filter((v, x) => v && !muted[x]));
     }
 
     // the ball at the frame last heard, and between frames as far on as the time since says
@@ -1249,7 +1252,9 @@ registerProcessor('c64-sid', C64SidProcessor);`;
 
     draw();
     window.addEventListener('resize', draw);
-    if (BOUNCE) noteBounce().then((NB) => {                  // where it cannot load, the piano roll stays
+    noteBounce().then((NB) => {                              // where it cannot load, the piano roll stays
+      tags = NB.tags; draw();
+      if (!BOUNCE) return;
       ball = NB.stage(box, { colors: COLORS, font: FONT_B, message: MESSAGE });
       if (tune >= 0) ball.score(scores[tune]);
       view = 'ball';

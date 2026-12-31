@@ -10,10 +10,13 @@
 // on a second canvas, shrunk in steps and added back enlarged. No dependencies. Exposes
 // NoteBounce (window.NoteBounce on a page; globalThis.NoteBounce in node, for tests).
 //
-//   const view = NoteBounce.create(canvas, { colors, message })
+//   const view = NoteBounce.create(canvas, { colors, names, message })
 //     canvas  the canvas to draw on; its CSS size decides the shape, and the view follows it
 //     colors  optional: one CSS hex colour a voice ('#1f5fa8'), as the page's other displays
 //             colour them
+//     names   optional: what the page calls each voice, a character or two, painted on the sheet
+//             at the start of its staff so that colour is not all that tells the voices apart;
+//             by default '1', '2', '3'
 //     message optional: the text on the empty sheet before a tune is chosen, by default
 //             'Choose a tune to start.'
 //   view.score({ rate, voices, loop })   the tune: rate ticks a second, and per voice { notes,
@@ -42,7 +45,7 @@
 // Everything drawn is a function of t alone, so a page can seek, pause or loop without telling
 // the view anything but the tick.
 // For a music player, which loads this file from beside its own when it first needs it:
-//   const view = NoteBounce.stage(box, { colors, font, message })
+//   const view = NoteBounce.stage(box, { colors, names, font, message })
 //             the view in box, an element of the player's: the canvas sized for the screen and a
 //             Full screen button, drawn again when the box changes size; view.box is box
 //   NoteBounce.voice({ hz, level, start })   one voice of a score, from what a chip with no gate
@@ -50,6 +53,12 @@
 //             level its loudness, 0 to 1, and start, optional, true at a tick where the chip
 //             restarts the voice. Gives { notes, line, level }, a note where the voice comes on,
 //             gets louder by a fifth of its full loudness or more in a tick, or restarts
+//   NoteBounce.tags(g, W, H, x, voices)   each voice's name beside a piano roll's newest or playing
+//             column x, on a canvas W by H, at the height of its note: voices { name, color, y },
+//             moved apart where they would cover each other
+//   NoteBounce.tagsAt(g, W, H, x, t, notes, names, colors, y)   the same for a roll of a whole tune
+//             at t seconds: notes are { ch, t, hz } in order of t, and a voice is named beside the
+//             note it plays or played last, or its first; y(hz) gives a height
 // Camera sliders, for choosing new angles for CAMS below, are in site/lib/bounce-tune.js. They are
 // off: a page whose address ends in ?camera loads them from beside this file, over every view.
 (function (root) {
@@ -121,6 +130,7 @@
       const c = rgb(h);
       return { base: c, light: mix(c, [255, 255, 255], 0.45), core: mix(c, [255, 255, 255], 0.82) };
     });
+    const NAMES = o.names || COLORS.map((c, i) => String(i + 1));
     // g is the context being drawn on: the canvas's, or base's while the parts that do not move
     // (the sheet, its light, the staves, the grain) are drawn there once for every frame to copy
     const main = canvas.getContext('2d');
@@ -591,6 +601,7 @@
 
       if (!lanes.length) for (let k = -1; k <= 1; k++) staff(k * (LANE + GAP), 0.6, null);
       lanes.forEach((l) => staff(l.cx, muted[l.x] ? 0.35 : 1, l));
+      lanes.forEach((l) => name(l, muted[l.x] ? 0.25 : 0.65));
       grainAndVignette();
     }
 
@@ -617,6 +628,32 @@
       if (l && !portrait) {                          // a short bar at the lane's start, like a staff's opening line
         const a = proj(cam, cx - 0.42, 0, z0 + 0.02), b = proj(cam, cx + 0.42, 0, z0 + 0.02);
         if (a && b) { g.strokeStyle = `rgba(8,8,9,${0.7 * alpha})`; g.lineWidth = 2 * dpr; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
+      }
+    }
+
+    // A voice's name, painted flat on its staff as near its start as the canvas shows whole,
+    // reading along time.
+    function name(l, alpha) {
+      const text = NAMES[l.x];
+      if (!text) return;
+      const m = 0.02 * W, size = 0.62;               // size: the letters' height, world units
+      for (let z = NEAR() + 0.35; z < 2; z += 0.05) {
+        const c = proj(cam, l.cx, 0, z), a = proj(cam, l.cx - 0.1, 0, z), b = proj(cam, l.cx, 0, z + 0.1);
+        const all = [[-0.3, -0.25], [0.3, -0.25], [-0.3, 0.25], [0.3, 0.25]].every(([dx, dz]) => {
+          const p = proj(cam, l.cx + dx, 0, z + dz);
+          return p && p[0] >= m && p[0] <= W - m && p[1] <= H - m;
+        });
+        if (!c || !a || !b || !all) continue;
+        const k = size * 10 / 100;                   // the letters are drawn 100 units high
+        const X = [(a[0] - c[0]) * k, (a[1] - c[1]) * k], Z = [(b[0] - c[0]) * k, (b[1] - c[1]) * k];
+        g.save();
+        g.setTransform(Z[0], Z[1], X[0], X[1], c[0], c[1]);
+        g.font = `900 100px ${o.font || 'Lato, system-ui, sans-serif'}`;
+        g.textAlign = 'center';
+        g.fillStyle = css(l.color.light, alpha);
+        g.fillText(text, 0, 36);
+        g.restore();
+        return;
       }
     }
 
@@ -877,5 +914,31 @@
     return view;
   }
 
-  root.NoteBounce = { create, stage, voice };
+  function tags(g, W, H, x, voices) {
+    const R = 7, list = voices.map((v) => Object.assign({}, v, { y: clamp(v.y, R, H - R) })).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < list.length; i++) list[i].y = Math.max(list[i].y, list[i - 1].y + 2 * R + 1);
+    for (let i = list.length - 1, most = H - R; i >= 0; i--, most -= 2 * R + 1) list[i].y = Math.min(list[i].y, most);
+    const at = x + 2 * R + 5 <= W ? x + R + 4 : x - R - 3;
+    g.save();
+    g.globalAlpha = 1;
+    g.font = '700 10px system-ui, sans-serif';
+    g.textAlign = 'center';
+    for (const v of list) {
+      const c = rgb(v.color);
+      g.fillStyle = v.color;
+      g.beginPath(); g.arc(at, v.y, R, 0, 7); g.fill();
+      g.fillStyle = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11 > 130 ? '#111' : '#fff';
+      g.fillText(v.name, at, v.y + 3.5);
+    }
+    g.restore();
+  }
+
+  function tagsAt(g, W, H, x, t, notes, names, colors, y) {
+    tags(g, W, H, x, names.flatMap((name, ch) => {
+      const its = notes.filter((n) => n.ch === ch), n = its.filter((v) => v.t <= t).pop() || its[0];
+      return n ? [{ name, color: colors[ch], y: y(n.hz) }] : [];
+    }));
+  }
+
+  root.NoteBounce = { create, stage, voice, tags, tagsAt };
 })(typeof window !== 'undefined' ? window : globalThis);

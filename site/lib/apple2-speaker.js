@@ -303,7 +303,7 @@
       if (view === 'roll' && playing < 0) draw(shown, null);
     });
     if (BOUNCE) noteBounce().then((NB) => {                  // where it cannot load, the drawing stays
-      ball = NB.stage(box, { message: opts.message, colors: ['#e8a33d'], font: getComputedStyle(el).getPropertyValue('--fb').trim() || undefined });
+      ball = NB.stage(box, { message: opts.message, colors: ['#e8a33d'], names: [''], font: getComputedStyle(el).getPropertyValue('--fb').trim() || undefined });
       if (playing >= 0) ball.score(scoreOf(playing));
       view = 'ball';
       box.hidden = false; canvas.hidden = true; views.hidden = false;

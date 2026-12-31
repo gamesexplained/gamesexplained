@@ -27,6 +27,9 @@
 // - the camera follows the ball through a tune, and holds still over a short sound of one note
 //   a voice (a sound effect's slide), which would otherwise hold the ball in one place on the
 //   screen, with no next note to hop to.
+// - each voice's name is painted once on the sheet, whole on the canvas, at a phone's shape and a
+//   desktop's: a reader who cannot tell the colours apart has nothing else to go by;
+// - tags on a piano roll keep clear of each other and stay on the canvas.
 //   node kit/scripts/test_bounce.js
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -237,6 +240,40 @@ check(s50 === s100 && s50 === '0.10:40 0.40:45 0.60:40 0.84:40',
   check(held(jump, [0, 10, 30, 50]) && held(splash, [0, 60, 129]) && follows(tune, [0, 10, 30]) &&
     follows(long, [0, 100, 190]) && follows(loop, [0, 30, 300]),
     `the camera holds still over a short sound of one note a voice (at tick ${jump.eyeAt(0).toFixed(1)} for a one-second slide), and follows the ball otherwise`);
+}
+
+// The voices' names, on the sheet and on a piano roll
+{
+  const recorder = () => {
+    const log = [], o = { log, measureText: () => ({ width: 1 }), getImageData: (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+      createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }) };
+    let at = [0, 0];
+    o.setTransform = (a, b, c, d, e, f) => { at = [e, f]; };
+    o.fillText = (text, x, y) => log.push([text, at[0] || x, at[1] || y]);
+    return new Proxy(o, { get: (q, k) => k in q ? q[k] : () => ctx, set: (q, k, v) => { q[k] = v; return true; } });
+  };
+  const voice = { notes: [{ t: 1, n: 40 }, { t: 20, n: 45 }] };
+  globalThis.window = { devicePixelRatio: 1 };
+  let ok = true;
+  for (const [w, h] of [[390, 500], [1000, 540]]) for (const names of [undefined, ['A', 'B', 'C']]) {
+    const made = [];
+    const canvas = () => { const g = recorder(); made.push(g); return { width: w, height: h, clientWidth: w, clientHeight: h, getContext: () => g }; };
+    document.createElement = canvas;
+    const v = NoteBounce.create(canvas(), { names });
+    v.score({ rate: 50, voices: [voice, voice, voice] });
+    v.draw(5, {}); v.draw(6, {});
+    const got = made.flatMap((g) => g.log);
+    ok = ok && got.map((q) => q[0]).join('') === (names || ['1', '2', '3']).join('') &&
+      got.every(([, x, y]) => x > 0 && x < w && y > 0 && y < h);
+    if (!ok) { console.log('  ', w, h, JSON.stringify(got)); break; }
+  }
+  document.createElement = stub;
+  check(ok, "each voice's name is painted once on the sheet, 1 2 3 or the page's own, on the canvas at a phone's shape and a desktop's");
+  const g = recorder();
+  NoteBounce.tags(g, 300, 100, 290, [50, 52, 99].map((y, i) => ({ name: String(i + 1), color: '#1f5fa8', y })));
+  const ys = g.log.map((q) => q[2]);
+  check(g.log.length === 3 && ys.every((y, i) => y < 100 && (!i || y - ys[i - 1] >= 14)) && g.log.every((q) => q[1] < 290),
+    'tags on a piano roll keep clear of each other and stay on the canvas');
 }
 
 if (fails) { console.log(`${fails} failed`); process.exit(1); }

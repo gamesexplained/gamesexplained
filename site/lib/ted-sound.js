@@ -223,6 +223,7 @@ function tedSoundModel() {
   const MODEL = tedSoundModel(), { CLOCK, FRAME, RATE, VOLUME, reload, hz, chip, output, live } = MODEL;
   const NAMES = ['voice 1', 'voice 2', 'voice 2, noise'];
   const COLOURS = ['#4fc3f7', '#ffb74d', '#bdbdbd'];
+  const LABELS = ['1', '2'];                    // the tone voices' names on the ball's sheet and the piano roll
 
   function pack(log) {
     const w = [];
@@ -407,6 +408,7 @@ registerProcessor('ted-sound', TEDSoundProcessor);`;
     bar.appendChild(stopB);
     // the bouncing ball, in place of the piano roll once it has loaded, and the switch between them
     const BOUNCE = opts.bounce !== false;
+    let tagsAt = null;                                       // bounce.js's, once it has loaded
     const views = document.createElement('span');
     views.className = 'tedsnd-view'; views.hidden = true;
     views.innerHTML = 'View <button type="button" data-view="ball" class="on">Ball</button><button type="button" data-view="roll">Piano roll</button>';
@@ -467,6 +469,7 @@ registerProcessor('ted-sound', TEDSoundProcessor);`;
         if (v) g.fillRect(X(e.t), H - 2 - v * 3.5, Math.max(1, X(t1) - X(e.t)), v * 3.5);
       }
       if (t != null) { g.fillStyle = '#fff'; g.fillRect(X(t), 0, 2, H); }
+      if (tagsAt) tagsAt(g, W, H, t == null ? 0 : X(t), t || 0, ns, LABELS, COLOURS, Y);
       time(i, t);
     }
     function stop() {
@@ -510,8 +513,10 @@ registerProcessor('ted-sound', TEDSoundProcessor);`;
       box.hidden = view !== 'ball'; canvas.hidden = view !== 'roll';
       if (view === 'roll' && playing < 0) draw(shown, null);
     });
-    if (BOUNCE) noteBounce().then((NB) => {                  // where it cannot load, the piano roll stays
-      ball = NB.stage(box, { message: opts.message, colors: COLOURS.slice(0, 2), font: getComputedStyle(el).getPropertyValue('--fb').trim() || undefined });
+    noteBounce().then((NB) => {                              // where it cannot load, the piano roll stays
+      tagsAt = NB.tagsAt;
+      if (!BOUNCE) { if (playing < 0) draw(shown, null); return; }
+      ball = NB.stage(box, { message: opts.message, colors: COLOURS.slice(0, 2), names: LABELS, font: getComputedStyle(el).getPropertyValue('--fb').trim() || undefined });
       if (playing >= 0) ball.score(scoreOf(playing));
       view = 'ball';
       box.hidden = false; canvas.hidden = true; views.hidden = false;

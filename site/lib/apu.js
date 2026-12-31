@@ -65,6 +65,7 @@ globalThis.NESApu = (function () {
   const TRI = []; for (let i = 15; i >= 0; i--) TRI.push(i); for (let i = 0; i < 16; i++) TRI.push(i);
   const NAMES = ['pulse 1 ($4000)', 'pulse 2 ($4004)', 'triangle ($4008)', 'noise ($400C)'];
   const COLOURS = ['#4fc3f7', '#ffb74d', '#e57373', '#9e9e9e'];
+  const LABELS = ['1', '2', 'T'];               // the tone voices' names on the ball's sheet and the piano roll
 
   function pack(log) {
     const w = [];
@@ -322,6 +323,7 @@ globalThis.NESApu = (function () {
     canvas.style.cssText = 'width:100%;height:auto;background:#1b1d22;border-radius:6px;display:block';
     // the bouncing ball, in place of the piano roll once it has loaded, and the switch between them
     const BOUNCE = opts.bounce !== false;
+    let tagsAt = null;                                       // bounce.js's, once it has loaded
     const box = document.createElement('div');
     box.hidden = true;
     const views = document.createElement('span');
@@ -378,6 +380,7 @@ globalThis.NESApu = (function () {
         }
       }
       ctx.globalAlpha = 1;
+      if (tagsAt) tagsAt(ctx, W, H, t == null ? 44 : toX(t), t || 0, c.notes, LABELS, COLOURS, (hz) => toY(12 * Math.log2(hz / 440) + 69));
       if (t != null) { ctx.fillStyle = '#ffffff'; ctx.fillRect(toX(t), top - 4, 2, H - top - 4); }
       ctx.fillStyle = '#c9ccd3'; ctx.font = '12px ui-monospace, Menlo, monospace';
       ctx.fillText(tunes[i].name + '  ' + span.toFixed(1) + ' s', 44, 12);
@@ -430,8 +433,10 @@ globalThis.NESApu = (function () {
       box.hidden = view !== 'ball'; canvas.style.display = view === 'roll' ? 'block' : 'none';
       if (view === 'roll' && playing < 0 && tunes.length) draw(shown, null);
     });
-    if (BOUNCE) noteBounce().then((NB) => {                  // where it cannot load, the piano roll stays
-      ball = NB.stage(box, { message: opts.message, colors: COLOURS.slice(0, 3), font: getComputedStyle(root).getPropertyValue('--fb').trim() || undefined });
+    noteBounce().then((NB) => {                              // where it cannot load, the piano roll stays
+      tagsAt = NB.tagsAt;
+      if (!BOUNCE) { if (playing < 0) draw(shown, null); return; }
+      ball = NB.stage(box, { message: opts.message, colors: COLOURS.slice(0, 3), names: LABELS, font: getComputedStyle(root).getPropertyValue('--fb').trim() || undefined });
       if (playing >= 0) ball.score(scoreOf(playing));
       view = 'ball';
       box.hidden = false; canvas.style.display = 'none'; views.hidden = false;
