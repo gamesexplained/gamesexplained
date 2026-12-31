@@ -69,7 +69,7 @@ import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 def load(gdir, live, session=None):
-    from symbols_export import drop_strays, read_live, regions, platform_of
+    from symbols_export import drop_named, drop_strays, read_live, regions, platform_of
     from parts import load_game
     if not live and not os.path.isfile(os.path.join(gdir, "symbols.json")):     # a part that is only named
         sys.exit(f"{gdir} has no symbols.json: nothing is analysed there (symbols_export.py writes one)")
@@ -77,6 +77,7 @@ def load(gdir, live, session=None):
     reg = regions(game)
     if live:
         blocks, syms, comments = read_live(platform_of(game), session or gdir)
+        syms, _ = drop_named(syms, game)
         if reg.get("elsewhere"):
             syms, _ = drop_strays(platform_of(game), session or gdir, syms, game)
     else:

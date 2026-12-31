@@ -1,0 +1,288 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LED Storm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.led-stage{background:#15171c;border-radius:var(--r);padding:14px;color:#d9dbe0}
+.led-stage canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:4px}
+.led-row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:14px 0 0}
+.led-row label{display:flex;align-items:center;gap:8px;font-size:15px}
+.led-row input[type=range]{width:190px}
+.led-out{font-family:var(--fm);font-size:14px;line-height:1.5}
+.led-two{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.led-say{font-weight:700;font-size:18px;line-height:1.4;margin:14px 0 0;min-height:2.8em}
+.led-table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45}
+.led-table th,.led-table td{text-align:left;vertical-align:middle;padding:8px 10px 8px 0;border-bottom:1px solid var(--line-soft)}
+.led-table canvas{display:block;image-rendering:pixelated}
+.led-shot{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:6px}
+.led-scroll{overflow-x:auto}
+a{color:var(--link)}
+@media(max-width:760px){:root{--gx:20px;--pp:14px}.led-two{grid-template-columns:1fr}}
+.led-deep{position:relative;height:0;padding-bottom:62%;perspective:1100px;overflow:hidden;--v:.7}
+.led-deep canvas{position:absolute;left:9%;top:4%;width:82%;transform-origin:50% 50%;transform:rotateX(calc(var(--v)*56deg)) rotateZ(calc(var(--v)*-26deg)) translateZ(calc(var(--v)*var(--z)))}
+.led-deep canvas:nth-child(1){--z:-130px;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.led-deep canvas:nth-child(2){--z:10px;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+.led-deep canvas:nth-child(3){--z:120px;box-shadow:0 0 0 1px rgba(255,255,255,.2)}
+[data-own-look] .led-key{width:52px;height:46px;border-radius:7px;border:1px solid #1c1a17;background:#4b3f33;color:#f4efe4;font:700 19px var(--fb);cursor:pointer;box-shadow:0 4px 0 #1c1a17}
+[data-own-look] .led-key[aria-pressed=true]{transform:translateY(3px);box-shadow:0 1px 0 #1c1a17;background:#7a5a30}
+[data-own-look] .led-key[data-ghost=true]{background:#d9a62e;color:#241c08;box-shadow:0 0 14px #ffcf4d}
+.led-lv{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;align-items:start;margin-top:14px}
+.led-nine{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.led-nine figure{margin:0}
+.led-nine canvas{width:100%;height:auto;display:block;image-rendering:pixelated;border-radius:6px}
+.led-nine .cap{margin-top:6px}
+@media(max-width:760px){.led-lv{grid-template-columns:1fr}.led-nine{grid-template-columns:repeat(2,1fr);gap:10px}}
+.led-cast{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 16px}
+.led-cast figure{margin:0}
+.led-cast canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:6px}
+.led-cast figcaption{font-size:14px;line-height:1.4;margin-top:7px;color:var(--ink-soft)}
+.led-cast b{color:var(--ink)}
+@media(max-width:760px){.led-cast{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){#tr-tab{font-size:13px}#tr-tab th,#tr-tab td{padding:6px 3px;text-align:center}#tr-tab canvas{width:40px;height:auto}#tr-tab td:nth-child(2){text-align:left;line-height:1.2}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1989 · GO!</p>
+  <h1>LED Storm</h1>
+  <p class="sub">A race over nine floating roads against a falling fuel gauge. Ste Ruddy brought Capcom's arcade game to the C64, and Tim Follin gave it the soundtrack it is remembered for.</p>
+</header>
+<main class="wrap">
+<section id="game">
+  <p class="fig">01 · The game</p>
+  <h2 class="t">You race for Sky City on a road with holes in it</h2>
+  <p class="lede">You drive a red car up the screen, over nine <a href="levels.html">stages</a>, from the streets of the Capital to a road above the clouds. Zzap!64 explained the title: LED stands for Laser Enhanced Destruction.</p>
+  <div class="plate"><div class="led-two"><figure style="margin:0"><img class="led-shot" src="reference/title.png" alt="The title page: LED STORM in tall letters with bands of colour, and the names of the makers" width="384" height="272"><figcaption class="cap">The title page.</figcaption></figure><figure style="margin:0"><div class="led-stage"><canvas id="ov-cv" width="320" height="176"></canvas></div><figcaption class="cap">A drive through the first stage. Yours is the red car, and the rival's is blue. <span class="load-late">The picture has not loaded.</span></figcaption></figure></div></div>
+  <p>The car can jump, and jumping is both the escape and the attack. It carries you over the gaps in the road, and a car that comes down on another vehicle destroys it. <a href="how-it-works.html#frogs">Frogs</a> climb onto the bonnet and slow you down until you shake them off with the joystick. A <a href="how-it-works.html#rival">blue rival</a> in a car like yours tries to push you off the road.</p>
+  <p>Lives are unlimited. Whenever you crash, a carrier flies in with a new car. What ends the game is <a href="how-it-works.html#fuel">fuel</a>, or the Q key, which gives up. The Commodore key pauses. The tank empties all the time, and cans, energy pods and flying saucers give a little back. Reach the check point with something left and MAX, the computer with a face, shows how far you have come on his map. The last stage is a race, and <a href="discoveries.html#ending">where the blue car is in its last second</a> decides whether you win.</p>
+  <p class="cap">Sources: the <a href="https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0011326/Platinum(MULTI-LANG)_2.pdf">instructions</a> in the Platinum compilation; <a href="https://archive.org/details/ZZap64Issue0471989Mar/page/n13/mode/2up">Zzap!64 issue 47</a>, March 1989, page 14.</p>
+</section>
+<section id="makers">
+  <p class="fig">02 · The people who made it</p>
+  <h2 class="t">Ste Ruddy converted arcade games by playing them to death</h2>
+  <p>Stephen Ruddy, from Wigan, was the first employee of Software Creations in Manchester. When Retro Gamer visited him in 2007, the magazine named four C64 games that had made him the “Commodore Conversion King”: Bubble Bobble, Bionic Commando, LED Storm and Ghouls 'n' Ghosts. The site takes the first two apart as well: <a href="../bubble-bobble/index.html">Bubble Bobble</a> and <a href="../bionic-commando/index.html">Bionic Commando</a>.</p>
+  <p>The arcade makers sent little help. “All we usually got was the arcade machine,” Ruddy said. “The board arrived, we were told how much money and how long we had to do it and that was pretty much it.” The programmers of the different home versions stood round the cabinet together and took notes. He thought of the result as “a re-interpretation rather than a conversion”: “You have to figure out what you see as the essence of the game and get that across as well as you can.”</p>
+  <p>He was also “invariably the sole programmer” of each game. For Bubble Bobble he had turned down the usual trick for showing more than eight sprites, because that game crowds them into one place. On LED Storm's long road the trick works, and <a href="graphics.html#twenty">a picture has room for twenty</a>.</p>
+  <p>Andrew Threlfall and Mark Wilson drew the graphics. The <a href="sound.html">music</a> is by Tim Follin, who also wrote the soundtracks of Bionic Commando and Ghouls 'n' Ghosts. Asked why he had not converted the sequel to Bubble Bobble, Ruddy said that he “was working on the Software Creations music driver”, the program that plays such tunes.</p>
+  <p class="cap">Sources: Paul Drury, “Desert Island Disks: Ste Ruddy”, Retro Gamer 37, 2007, <a href="https://archive.org/details/retro-gamer-raspberry-pi-buenos-aires/Retro%20Gamer%20037/page/n82">page 85</a>, <a href="https://archive.org/details/retro-gamer-raspberry-pi-buenos-aires/Retro%20Gamer%20037/page/n83">page 86</a> and the readers' questions on <a href="https://archive.org/details/retro-gamer-raspberry-pi-buenos-aires/Retro%20Gamer%20037/page/n85">page 88</a>; the names on the game's title page.</p>
+</section>
+<section id="arcade">
+  <p class="fig">03 · The arcade game</p>
+  <h2 class="t">The C64 game copies an arcade machine that few people saw</h2>
+  <p class="lede">Capcom changed LED Storm thoroughly before it went on sale, and the home computers got the version from before the change.</p>
+  <div class="plate"><div class="led-two"><img class="led-shot" src="reference/map.png" alt="The map between stages, with the face of MAX and the names of the places" width="384" height="272"><div><p style="margin-top:0"><b>MAX and his map.</b> In the early arcade machine a computer shows the route between the stages, and it talks. In the machine that went on sale it only shows a map. On the C64 it still <a href="sound.html#effects">talks</a>, in blips, while its words appear letter by letter.</p></div></div></div>
+  <p>The early machine was called LED Storm Rally 2011 and was tried out in public. The one that followed dropped the subtitle, was easier, and in some countries was named Mad Gear. The arcade collector behind the System 11 blog owns boards of both and compared them side by side. He found that the trial version is the one on which all the 8-bit and 16-bit home versions are based.</p>
+  <p class="cap">Source: <a href="https://blog.system11.org/?p=1306">LED Storm Rally 2011</a>, System 11 blog, 2014, updated in 2018.</p>
+</section>
+<section id="claims">
+  <p class="fig">04 · Words and code</p>
+  <h2 class="t">What the instructions and the magazine promised, and what the game does</h2>
+  <div class="plate led-scroll"><table class="led-table">
+    <tr><th>The claim</th><th>The game</th></tr>
+    <tr><td>“Dodge the mines and overtake him or jump on him.” <br>The instructions, on the mine dropper</td><td>The car that jumps on the mine dropper is <a href="discoveries.html#dropper">destroyed</a>.</td></tr>
+    <tr><td>The B capsule from the flying saucer is a barrier that protects the car.<br>The instructions</td><td>It protects you from the smaller traffic. A stone, though, <a href="discoveries.html#barrier">destroys the protected car</a> and only spins the bare one.</td></tr>
+    <tr><td>“Change to motor bike.”<br>The instructions, for the C64 and Amstrad only</td><td>The motorbike drives, jumps and crashes <a href="discoveries.html#bike">exactly like the car</a>.</td></tr>
+    <tr><td>“Full screen and parallax scrolling on the 64.”<br>Zzap!64</td><td>True on six stages. The other three <a href="how-it-works.html#layers">stop the landscape</a> and spend the time on more traffic.</td></tr>
+  </table></div>
+  <p class="cap">Sources: the <a href="https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0011326/Platinum(MULTI-LANG)_2.pdf">instructions</a> in the Platinum compilation; <a href="https://archive.org/details/ZZap64Issue0471989Mar/page/n14/mode/2up">Zzap!64 issue 47</a>, page 15.</p>
+</section>
+<section id="reception">
+  <p class="fig">05 · Reception</p>
+  <h2 class="t">Zzap!64 gave it 94 % in 1989 and had second thoughts in 1991</h2>
+  <p>“Easily one of the most playable racing games ever,” the magazine wrote in March 1989, and gave the C64 version 94 % and the Amiga version 92 %. It cost £9.99 on cassette and £14.99 on disk. Gordo admitted that the Amiga game was “slightly more faithful to the coin-op but I've got a real soft spot for the 64”. Maff was “glued to my chair for a couple of hours”.</p>
+  <p>In July 1991 the game came back for £3.99 on the budget label Kixx. This time it got 83 %, and the earlier rating was “perhaps a tad high for such a simplistic, somewhat repetitive game”. Even then there was praise for Follin, whose soundtrack was “merely good by his standard but still brilliant for almost anyone else”.</p>
+  <p class="cap">Sources: Zzap!64 issue 47, March 1989, <a href="https://archive.org/details/ZZap64Issue0471989Mar/page/n13/mode/2up">pages 14</a> and <a href="https://archive.org/details/ZZap64Issue0471989Mar/page/n14/mode/2up">15</a>; <a href="https://archive.org/details/ZZap64Issue0751991Jul">Zzap!64 issue 75</a>, July 1991.</p>
+</section>
+<section id="versions">
+  <p class="fig">06 · All the versions compared</p>
+  <h2 class="t">A Finnish blog played every LED Storm and put the C64 first at home</h2>
+  <p>The Finnish Retro Game Comparison Blog set the arcade machines beside the Spectrum, Amstrad, Atari ST, Amiga and C64 versions in 2015, with pictures and notes on how each one plays. The C64 game came second only to the arcade, and first for its sound: “Follin certainly knew the best what he was doing on the SID chip.” It also found that all the home versions jump like the early arcade machine. The article is worth an evening if you grew up with one of the others.</p>
+  <p class="cap">Source: <a href="http://frgcb.blogspot.com/2015/03/led-storm-capcom-1988.html">LED Storm</a>, Finnish Retro Game Comparison Blog, March 2015.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script>
+/* led-core */
+// The road, the background and the sprites of LED Storm, drawn from the listing's bytes. m is the
+// game's 64 KB (C64.load). A stage is 512 rows of 20 tiles; a tile is 4 by 4 characters of the
+// stage's set, a character 4 by 8 double-width pixels, and characters 0 to 15 are the 32 by 32
+// pixels of the background that moves by itself.
+function Led(m, PAL) {
+  const w = (a) => m[a] | m[a + 1] << 8;
+  const RGB = PAL.map((h) => [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16)));
+  const NAMES = ['Capital', 'Netwood Forest', 'Coral Sea', 'Big Cave Tunnel', 'Ruins Desert', 'Million Valley', 'Thunder Road', 'Marine Snowy Pipe', 'Sky City 009'];
+  // unpack_road: the road program of a stage gives 512 strips, each with its place across the road
+  function road(st) {
+    let pc = m[0x53AB + st] | m[0x53B4 + st] << 8, x = 0; const loops = [], rows = [];
+    while (rows.length < 512) {
+      const op = m[pc], v = m[pc + 1];
+      if (op === 0) { x = v; pc += 2; } else if (op === 2) { rows.push([v, x]); pc += 2; }
+      else if (op === 4) { const to = w(pc + 2); loops.push({ back: pc + 4, n: v, to }); pc = to; }
+      else if (op === 6) { const l = loops[loops.length - 1]; if (--l.n) pc = l.to; else { loops.pop(); pc = l.back; } }
+      else if (op === 8) { x = (x + v) % 20; pc += 2; } else if (op === 10) { x = (x + 20 - v) % 20; pc += 2; }
+      else throw new Error('road command ' + op);
+    }
+    return rows;
+  }
+  function tiles(st) {
+    const strips = m[0x53BD + st] | m[0x53C6 + st] << 8, under = m[0x1B7A + st];
+    return road(st).map(([s, x]) => {
+      const t = new Uint8Array(20).fill(under);
+      if (s < 128) { const q = w(strips + 2 * s); for (let k = 0; k < m[q]; k++) t[(x + k) % 20] = m[q + 1 + k]; }
+      return t;
+    });
+  }
+  const chr = (id, ry, cx) => m[0xB000 + ry * 0x400 + cx * 0x100 + id];
+  // One stage: px holds 320 double-width pixels a line, 16,384 lines, each 0 to 3 for one of the
+  // stage's four colours, or 4 + (across + 16 * down) for a pixel of the moving background.
+  const cache = new Map();
+  function stage(st) {
+    if (cache.has(st)) return cache.get(st);
+    const set = m[0x1B5F + st] === 0x10 ? 0xA000 : 0xA800, grid = tiles(st), moves = m[0x1B7A + st] === 0;
+    const px = new Uint16Array(320 * 16384);
+    for (let r = 0; r < 512; r++) for (let t = 0; t < 20; t++) for (let cy = 0; cy < 4; cy++) for (let cx = 0; cx < 4; cx++) {
+      const c = chr(grid[r][t], cy, cx);
+      for (let y = 0; y < 8; y++) {
+        const o = (r * 32 + cy * 8 + y) * 320 + t * 16 + cx * 4, b = m[set + c * 8 + y];
+        for (let k = 0; k < 4; k++) px[o + k] = moves && c < 16 ? 4 + (c >> 2) * 4 + k + 16 * ((c & 3) * 8 + y) : b >> (6 - 2 * k) & 3;
+      }
+    }
+    const pat = new Uint8Array(512), at = moves ? w(0x0C76 + m[0x1B8C + st]) : 0;
+    if (moves) for (let c = 0; c < 4; c++) for (let y = 0; y < 32; y++) for (let k = 0; k < 4; k++) pat[c * 4 + k + 16 * y] = m[at + c * 32 + y] >> (6 - 2 * k) & 3;
+    const s = { st, name: NAMES[st], grid, px, pat, moves, cols: [0, m[0x1B29 + st], m[0x1B32 + st], m[0x1B3B + st] & 7] };
+    if (cache.size > 3) cache.delete(cache.keys().next().value);
+    cache.set(st, s);
+    return s;
+  }
+  // The colour number of the pixel at (x, y) of a stage, x in double-width pixels, with the
+  // background moved by (bx, by).
+  function pixel(s, x, y, bx, by) {
+    const v = s.px[(y & 16383) * 320 + ((x % 320) + 320) % 320];
+    if (v < 4) return s.cols[v];
+    const q = v - 4;
+    return s.cols[s.pat[((q & 15) + bx & 15) + 16 * ((q >> 4) + by & 31)]];
+  }
+  // Part of a stage into an ImageData of double-width pixels. what: 'all', 'road' (the moving
+  // background left clear) or 'under' (the background alone, everywhere).
+  function view(img, s, x0, y0, bx, by, what) {
+    const d = img.data, W = img.width, H = img.height;
+    for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i += 4) {
+      const X = (((x0 + x) % 320) + 320) % 320, v = s.px[((y0 + y) & 16383) * 320 + X];
+      let c = v < 4 ? v : -1;
+      if (what === 'under') c = s.pat[((X & 15) + bx & 15) + 16 * ((y0 + y & 31) + by & 31)];
+      else if (c < 0) { if (what === 'road') { d[i + 3] = 0; continue; } const q = v - 4; c = s.pat[((q & 15) + bx & 15) + 16 * ((q >> 4) + by & 31)]; }
+      const p = RGB[s.cols[c]]; d[i] = p[0]; d[i + 1] = p[1]; d[i + 2] = p[2]; d[i + 3] = 255;
+    }
+    return img;
+  }
+  // The pieces of picture i of the game's 106: sprite number, right and down in pixels.
+  function shape(i) {
+    const p = m[0x0F82 + i] | m[0x0FEC + i] << 8, out = [], sg = (v) => v > 127 ? v - 256 : v;
+    for (let k = 0; k < m[p]; k++) out.push([m[p + 1 + 3 * k], sg(m[p + 2 + 3 * k]) * 2, sg(m[p + 3 + 3 * k])]);
+    return out;
+  }
+  const spriteCache = new Map();
+  function sprite(q, colour) {                       // a 24 by 21 canvas of sprite q in a colour
+    const key = q * 16 + (colour & 15);
+    if (spriteCache.has(key)) return spriteCache.get(key);
+    const c = document.createElement('canvas'); c.width = 24; c.height = 21;
+    C64.drawSpriteMC(c.getContext('2d'), m.subarray(0xC000 + q * 64, 0xC000 + q * 64 + 64), 0, 0, 1, PAL[colour & 15], PAL[7], PAL[0]);
+    spriteCache.set(key, c);
+    return c;
+  }
+  // list: [x, y, sprite, colour] with x and y in pixels, the first in front
+  function sprites(ctx, list, dx, dy) { for (let i = list.length - 1; i >= 0; i--) ctx.drawImage(sprite(list[i][2], list[i][3]), list[i][0] + dx, list[i][1] + dy); }
+  function picture(ctx, i, x, y, colour) { sprites(ctx, shape(i).map(([q, a, b]) => [x + a, y + b, q, colour]), 0, 0); }
+  // unzip: bytes from base64 of a raw deflate stream
+  async function unzip(b64) {
+    const z = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    return new Uint8Array(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+  }
+  // A recorded drive: the number of steps, then ten bytes a step (the row and the column of the
+  // road, the background's place, the speed and how many sprites the car has, the fuel, the joystick, the number of sprites) and
+  // four a sprite, each kept in a column of its own as the difference from the step before.
+  function rides(b) {
+    const N = b[0] | b[1] << 8, out = [], h = new Uint8Array(10), last = [[], [], [], []];
+    let total = 0, c = 0;
+    for (let i = 0; i < N; i++) total += c = c + b[2 + 9 * N + i] & 255;
+    for (let i = 0, q = 0; i < N; i++) {
+      for (let k = 0; k < 10; k++) h[k] += b[2 + k * N + i];
+      const s = { fine: h[2], col: h[3], fc: h[4] & 7, bx: h[4] >> 4, by: h[5], v: h[6] & 15, own: h[6] >> 4, fuel: h[7], joy: h[8], sp: [] };
+      for (let j = 0; j < h[9]; j++, q++) {
+        for (let f = 0; f < 4; f++) last[f][j] = (last[f][j] || 0) + b[2 + 10 * N + f * total + q] & 255;
+        s.sp.push([last[0][j] * 2, last[1][j], last[2][j], last[3][j]]);
+      }
+      // the place on the stage of the top left corner of the 320 by 200 screen, in double pixels and lines
+      s.x0 = (s.col * 8 - s.fc) / 2; s.y0 = ((h[0] | h[1] << 8) * 4 + 4 + (s.fine & 3)) * 8 - 21 - [4, 6, 0, 2][s.fine >> 2];
+      out.push(s);
+    }
+    return out;
+  }
+  return { m, RGB, NAMES, road, tiles, stage, pixel, view, shape, sprite, sprites, picture, unzip, rides };
+}
+// end of led-core
+</script>
+<script>
+/* led-draw */
+// A road picture of LED Storm in a canvas: the stage from led-core, then the sprites. The road
+// starts 24 lines down the screen, under the panel, and the pictures here leave the panel out.
+const ledTmp = {};
+function ledRoad(L, s, w, h, x0, y0, bx, by, what) {
+  const key = w + 'x' + h + (what || 'all'), T = ledTmp[key] = ledTmp[key] || (() => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); return { c, g, img: g.createImageData(w, h) }; })();
+  L.view(T.img, s, x0, y0, bx, by, what || 'all'); T.g.putImageData(T.img, 0, 0);
+  return T.c;
+}
+// a step of a recorded drive, into a 320 by 176 context
+function ledStep(g, L, s, st) {
+  g.imageSmoothingEnabled = false;
+  g.drawImage(ledRoad(L, s, 160, 176, st.x0, st.y0 + 24, st.bx, st.by), 0, 0, 320, 176);
+  L.sprites(g, st.sp, -24, -74);
+}
+// runs fn at the game's 25 steps a second while el is on the screen; fn gets the step number
+function ledClock(el, fn) {
+  let seen = false, last = 0, n = 0; const c = { on: true, speed: 1 };
+  new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; }).observe(el);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches; if (still) c.on = false;
+  fn(n);
+  const tick = (t) => { requestAnimationFrame(tick); if (!seen || !c.on) { last = t; return; } if (t - last > 400) last = t - 40; while (t - last >= 40) { last += 40; for (let i = 0; i < c.speed; i++) fn(++n); } };
+  requestAnimationFrame(tick);
+  return c;
+}
+const $ = (id) => document.getElementById(id);
+// end of led-draw
+</script>
+<script>
+const RIDE = '7X0JnBTF1fir6t7enpneZRcWWI5dV0DuW0QQRBAERDTGoGg+ryQGg/8YjGt+OT5jjMnn8SWYEBMxatT4GSOKZ1ABQQggIOeCyyGsHLvLsbuz98zsbE931/+rqu6enpme2dllwZiP3p2q915VV7169ar61as++kqtYB0EYo94/GwehP0I8P/2xmdwahpFn8XS3WuL/p/dKhMr7ER+XE6Nxd2TzlRiZ6HTOrOg83Hy7jsLYvuSOe/kupLicWM6duYmMQBJNcOTOBjB+eP8cf5olxlz/jh//B84vGKzKLJfixlH8XNRvyi2yJGIQARBzVQzQ75QZjtjIbPdp6QZN5FMofNLTRULIUHIbBIyhaZMgcJC6OxVKQjO2jqTH7O0+FMFGvhCgioQgUQUIjQJPkoktPdDZyQxIlD1Cfl4ZWejU85Yl4RzqkhfidjSjzbydLia9DtNaDfnZ0XTksSWhieORiFOPJRGiEJaYqZxUWyWW5SIEIkokYjcIqeY8S1YbiEKIb3/lS20FDYacvylQ3ctvc3yO+FIgx3GSuo8yRraHv5Rir8YmcckJORxOe1dt9Jc2DUXqs5zUaqlazv6CKWRP/2SY3gmHV8rpNbSM+GNF5CYNW12XVg4o6a2c0Qnk4xjLKD2DsKEc5M2K/2cyfKfdVklUwsS9/d/8shT8pS8ZIn+QPQvHXrioaRRfie0wsFQyoYqqfMkpqbOD4n8O0WT8OdkJUaGiXkSJexemku/KIzsPJfV0Al9xOPU+dMvOYbntMtsr5aeCW+8CK45ibqUDm+J+pP+uWc+opOOU8dYCLR3EMafm1ye6edMwtVZl1WSWcKMHH9nsUqU4jgXTUaoHAuCKGZknJTocTI2aBvPyEg7azvxE6Jd9tmpwKUtGRkZJxxhxtmr0qzArK0z+TFLO5FwtkgTMqQToijSLj+RIUkZ4gnxzHqflk4LoBRe09nolDPWpYxzp0VfFdxSizaE3+Ea0p8Y2ts5lk6fG0FZGh47mKzx68xPCZWiIOD4mZzNsdQthTEuRymP4zTAbE5GX/K2W4cWj7FMnq1rGCHoHG/VExfxnJu6UCfyQywHT0ICNTcIIoTnoX+EomfU+1aNyMbQWRAUOuNCzt/0kUy72piCOiw4gjo/Z/qcd66ckusPSshJgBB376jLbUypZuWir4gCnc+Qekv/vBzOSQbxvBw6O4NgifW8oP61M5zzI9nlMK+BhloCPYfRZQcl7ICT0RNL4NqoJdD54WFhSwIdkuRPRslvSMWPkxMeyg2p2htOQkk8eL3hJJwkHmGHzEWHpuQm8J+fkgIJfPIjk4U6CwUWtqbUinT6SHb0kceRU0uj1xJLTjzkhDLTP5Jpaeq+S+QtWSvyG9zbm1piqTVK7FBL2+Ewd/CcbJw6NRDSGMuQ8lw5SbvSz5ksv3aWZZU4Z2ck6U0tISdmoZEwx5J2z8lCiilaOAct11MnY3B7JoNwuhFtCwLANEJx2Q22wsKJzTNw7GJSiKlRZy4l55IWYYrp5mMmKJZD5OwJgs0wehcBLxOZLMd7PjBFDGe/MGYMc4WI7BIMZ9M4BQFmLDGMNpMY5l0UgtlGxhtz5vBVJRUfcq46jcSVMuKIYTFk1WU/t4aZRA0SFQfC8Rpp84lNphBxcRFY9yk5REpLRZYnJwMMi52YthNWO6YiQY6uNMzVtxEjpeiJlqFq9bKBrT83zg2kY4KBpevYwFpCbiGqO4RgA7cKBjKIIejYEJjaUd5FAwg2EuoiAi3fwAbh1IhgYFoGb6yBDRPXsaWyHLe4ITZdx5jwVjraS3vZ2jMkOOpycE4hMc3GptYhS/VSTB0oqVmH3c7E7Ec7jIFEt0c+HyQiThz1Rlv2rQGJOgyGEMVNh3lSzUTx2o8paiSW6RwFUpvzbIJciDunMXmk2NmJ/SUtFNvzQ/v9Ye04blqwwIXaAAs6v6pq6fYFC+D8cf746h091HNTD8bxP91TUd/Vm9S00iO5FtzvCERBSU21GkrazN4APaoBqnvonorPDXYTjMEmqbzTUdgwdH1QBseiP0k1DASGOWU19CizZjQefL0JAC751LSSdE9wTc3s7Jt5Iy4pMAEdQQyQv6VxSBFLM3pEIpUFN/HqIxFDN9oAy22I0zIzT5oQJXGzJ9NvQoyUFNL1qLiTQboeCnml0+XRFBqrNqrrcrmk6rpEwc9aWlgCIgNi8jOLqKN4YWMNt6gGddlfx21AJyvp4N/RPX0LlaP9uKUpcKMLY5yA63q3yi5VkwCgf3Pvzdg0OeMukQRilNAlHQC+6M8XhoNyuuaeqBmYsMXxRX9kP9DdcGi8Y3kQd41ug6p7IsHjgwp6NG8JLbgvLr/L4+J2Sn3j+zldrmEyatjepcs13TQVwBi+3zCqqXJ0r9INU01YbOygEKV9LqkVFVO9h+oRx806glnMjDSNNRY5MM1ELRy74WDiPL7gwnUkU+ipe/TB0w6uyxIK/WCbqnype0H/DzF3rMDxsqukiDXV6Bm6LhxcM/BqgOOHr0VWgQCt1FAhktV7JNHrmD6ke/redOB/RJeVK8d6jv57hq5HDq4c4u7ddCoRgWR5oscduidjcN2BW1KuR3WhvmoIQH7RBXUHYlKOg8UGq7Vr3HrS4DOdW6h76iOXKNsD0Xzusa5nbGgAMC494OISktTtTVFs1gG+fIn9RxNMuzLlT/e05F+uR90IVniRieh6dzpXsbWBAY5AUqu60xnbANOQz2rE3c0LUzQkPNQ9EW++0cXLOyAPCcRxGYsHdL1Xlt+vRA3s+La3dXHifec51awoYVOcrpGuZyFbuE3R8uU2Cq7JyqtzXuRiL3ieUwBqj9OWLTs1J48VLVXHX2mrLV+Xpt7URmPC4bCmXm6W2eOVm6pSGM+3vp64iCh86YbXAQa+dFlM1kN3vnbnWzY28IWblgNI3qauJ2dqXEyW0nKgvN8HA/J0Ty+PXBZqMtriuHLAyikhXT/aAlMrvSkyls0uA9ggqTBg5YC+SUs1Ds08VGlyU5lPnWALjGOTDxmQx0SvywGaNnyvbsgB3bPRs2DlxIhk9oimJQce26XrY1qemnIV+SFV5Ue/9sPLqe/RgEhE08MYwLgi894Za0RmDbA5hscIlMzjbD6JRAxYfwWP6biIRF68g8eqobFYe/ZOHmtGTHz3NG47JIYEdP3wRVGLIS6MBuyCkBjonv79Tx7gtgkNr6zfaBo0ZqTrOf9Y/RMAEokQFhosjPzvFPmwpFJfBV2KI407CwgUW29LoXYToZOYevxQ8Ba+njVcI10n3QqpE/WYo1OLjgH0hWOSqhvWmKEB7Q/itBFnZ9+se5rfN1aM+w49bbCxQv+dPWgTAV0fVn9o+nSq9FOib3XhQeyoo4Vr0Yp6DH5f92ypmXro7dTzxAjPGna1NoO6fK6J1JJlpqyRwgdglpPMeUGvfI31YzMaHFeoAflj9/wx/pq1SdcvHlT2evRaEhq9jbXCbAxlp9oYqI0OMY5gh8EsMD6v7op1H0jVxjyLZwSmYWIQ3hoSxWIjhwO0zUjn5xFiGH+q4z5HrrDGxPWcHrly3jGWYBqVl0z5dB3MBkC6jrnDjxquTmCoZysnUKv/DAGSCDTxQeVnkWkw0+iLRuTxmYMvCA5DnUSjXM8x2pEAOQG/0waz4zlTMvWWCeHKBvO6SDA3j6+54t21GRHQ6ApqueeqqOXx/jWIyNX5vL6V6nWM/D+e60yLky4R3qfmZrgHy7G65XpkTxAI2XY/9+0WdD16QnkL3cAKGZy9v852+eq66RakRv6ZUBExqboHsoI9xoz60S8nT7YNfkd+cCA8ZXM0gWkDbmpat+7p65mmi9dENlH108GYZ12LAGpOZ2XUh0+HJVXMyD6SJbLlpG4Nw672qkFtrRvwBaPVnuqKqxP3bxCx9N8cVLm9qw74DLcFiAvNHGFskHW/sPpgV8yX4ljWBvJ1kInjIhNl8lNPi0mXOWz4x6WmgHWP2FDU5VSqhZMpWa3bF/XJSrHnyCQ11e4d1JNmkTIHvzMxsSZT1Bv71/c6IaeWme7p2RPj+t0jCx4zrDWic71oryFx90tLNwyOoet6MDjjUP3OaQCK9cCQlrej93R6pZNPX3LiOEA4f3fPItogpXLs6WOqFOi7N+9CiuccG1VzVJUaivbl9qN4XtnwuiOq5B9wMLs/xfMPDmn8QpVODz7sG0CA3Y1tMLnpOjbQvyZl5Yxg7bB9+ZRmGKCxi3NT05z3pJwSgOzs9+aoP39zLkBg7Nc/KQVQduljRv7ntQCB8R9c//A8AGUbFsdf/C5kqE1N85bLGOOIlJ39evb1b14+brmRoYZCt4dW3Ly5JCJ5va9mz1s59hJBlNRw+E780jW7d6qSLL9k3LVqxDgqvnC4a13o48GUWNd1zdBLfnSTpGaXK4Gr9m1XpaZCJfu5MeNpPvk0rhytSuH8sBxu2ka7SQnItJvCsqaxblICIu2msAwa6yYlALSbwrKosW5SAhrtprAsa6ZYsGGKBRtnQBkM6l0r7n+dEanSWfQj6oBX7rQzs5Rod5j0Qm/ZXc/k5XUdrnyfJrGEhtMD/nA/Sz3dMODZe1j2mBPt3rTRpKkvPXxrHcCM5cozD996UGLImnnhux46OPfhWwd8QKe72a8p1+MdZQ+/UjYHYOXN4eUrHhlA0+gm9tw5ctHgTwFWfKCNG3rJw7fWSur1qjL3Z2WzVOkdKbzi4Ve6V0nqPHXj3IdvVaXlUqM4TVKluT5VUlcERa1cUiUkq5JKwu/qkirpoiqpQl4kEpbUwq6nCVGl8rr8XhDZT/k3DGN+pIqrpBHRNJMW0TSLdmfkc4vooEaoDZgjBoZe9+GzOkCDNqBuc48Lvjb/ldwPAAb3LZdHh6XX3q0GOFjZO1B/Me0dSR2Qj7M/332AGKpUdlqtKxh00cBG8Elqvx6Gt+LAF2VZqnSkGod69scDQpLaL1uELR9dqEpHmrTgFVOOHOknqXl54Pvnhn6q5PfXR6ZMOUIvrD2wJwM+wapUbWhVwUmTM8oltYdm9CyFrapULeKKgSBMFCW1RyhccASQKlV75S/67h63azxtV2Wmh+7X0HZRs7pkpEGpfHVgU8FIQgUYv9cDoA/8X5Nh28i5dV8IDYFD4wcDjN/xVv4FSFQGAmwbd0P5YUE7EgBJHb/5tX7du+eo0rbLGiun1pf3UCR1x467izblFqjSuHFPHZrcfAoMSd28+d4BuzWPKl122eL9YwRJXb++eIQqTZ362E7a5NWrf3qxKs2c+cstFFux4hcTVWnu3P/8J8XGq9I2+K8rJHV8gypty6GkpqGbVSl7f2jiZkltGuxVpeyDIXNUIMzUdgd/noXB2Alz+xszPw+H5JBXUqUmrEpqNvMrVB8Je1WpRz9/eUihWF4hx3gaQ8rBaw40c7imwgCqjxQC0LNiYEk9dAQKVWlgv4bycoblmBi0iY2kSInRV1L3HxquSkMHBvyapIaqKeLt0S+wK2Q+0LOLNxsTEwcTh3icPhFctps+6jpgDFu7l3wGUDbAsy8sqSANHSb49pgOEs3hMVEPlNnw8QvZzmp5EcDBVqFS93zt4j2qT4lxzSbEGaKur/380mxIcN0ADD6IMTUNmJuP8jRu8KZYH8axcYNpeGyc35fuTSZm1FX3DOq2HorafIRX14WdRXTd6Lp82j8FjksqONy5kzZZ+6As2DbeMkaY9dFPr+xm2CvZhIgYun4wkAfQvdZvGK5rG6mDGzy6p9sF3eobPX1tkyYFoOuttY3du1G38oBaqwRvblk35mnOtbk4kRtbSW7nbTDdZu7K27/bEt0PzzR+vRaSuikSw2s9r7Qne5phf+FYPVs7EIvKF2+IXOhYrDm3QNLAzL0Re+uDr6vSxt6+YtZFm0pwzBZQdBvForw57cZRKz84HbNBhPH8dW/N8E2z7N4ZFLBXEstn3vzxx1NknsioumfangcPH/v0wa1rBje4md4zfj0hyUJmzYO/fnCrrvc6BTXbH9xKLz9bx/NVu247GUyA6KM3M2+HgehgsT3asfBm09uxs1vs/kq49uip3h/w59nVuv3DrSfbif2MO8CZ0QR20HUEhzCOp7W09DYhJAhY9/TtS0iWr7JuRQMf+YTohBgWbDjgeLquHzlCyOnmIq8zbzRnIk1SLRpyzcfaw1fRtD02lIxG0szXNm1HcKoJgSlKliuBdllWMOu0Q+A2QNjREaCFR9AJEeb3ibkGiCpAXJCte/oMmWAk9+Hn7ozdtA4bkkrveXuz9i/HBx/l4n+rLuAmkKSA7pkzh6pfdfXJqMbiNkFd37qVAj3SqUNS28FQeoDNUdsAH1SEGIXM4T++2Uf/Qvz+JHYYyWBdz917gEKqMz0VJKkWhEAzuSWJ0wTd5sgKZgWzTqVQWt0zYABNyu59MnomtsAWC7ApWNfLyxFSU+klH/Muae0NvNa+3GXxt3sMmqqlVuG/1/yt6osD42uthhqGBYVsCMzZiULIpG0z2tPtNoCg07XvSwHGU30JdvGCqzqdPehAVqGtoFF92ecrjCqQDX3mK7L1dysHQp03oaJ26qgvbbPyuP94+fEDX2YXd4XoZS3H9JVnJ+HW5UHafsTl3it+E7RuuBv+hmfIyOTLGypAmQ1w+i+pmAA+/8x53G7yf79oYBz/v7D2TYPGnfp76Td3rt93XuLnj6/gcXuxYdC7C5w/VY3+LFrs/Zid8quZf6W8Npk1oiiP/aUbgEJxSaQnKMyS8wU8hqGwHLFBBPj9oWYQ96t5jzpDADIJ1Nz/Q7WCVcI2ngpejN66KoOirJvCMdm8H0aCgEc0H+2i+LPvPgYgU8gMttOQPSUjU69XzY0Zr37INytlteywCaj81hob+GdDZFUtS2v+ZyTyViPPJkcikvmQpxPUNCco2BCnCRoyIV2XJfP2O8GEdF1OgAwjPYgQCinKsmUTb5k6ll3qFZFf8hXGBOGeuG/0DHjM63nxAw+Yl05IHmOcOhYE9xiZ/i6EkCimjjMyYuPvQs3kSfA494tZb8JzixXlt9swegCgeRugJ5mgeXJsHPC40x1xJmbx+uVvNMPSl19gSSxR5iBNN0FKbAcoSTFgzbRpck01HN68/aipRXamVAgWhEz6lilQlPKK7KysqTfOp87KoCyXNvL398iyIkWhiAVBi5KJR0q982m/iKKsGQYrVKYx2xRnEZVnNBLM2EgV87FqxQ1wEoyqFqgpUGpPHg5U1WWB+V4hg3UrkFqoMurZUgt3x326WukG8SnKMbV3j6EAfXDXbrwKGuYzNiDgQUihkMJrQ0gAy7uRflATaN5d0xvseyfioh9C6QhFeaLrH0bQ6YGpRFwY8LjTASSXsAhqLihfdnw486vzKhIiRSn3XdQH4LnH1n5+inU4UbhSzlLymW4qXHUFhkBaYc2wHm+uaDYVCCWNFcUzfhrAoaOtw+nMwJYkdhjw/EdG9KEv92diZ0SiE2/Mz4j51Uza/VQjmPRo6OGRoSjBi65lUFwQ8Ih080iTaCBqAA+c1jCAV9NEl7DmG8JDD60t6UlLbTy69dROJmHJy28DjAUU5c9v3TS/iGIqvVpJxOsMqcBnURkpNKA/Hwfigpou6kfNV4BFcokU5cLxF1lnOC5PMyCJ5PivZtaGX+U4L3KxF7zaKQDBj24zp/NXHn75M7qjpFw+IuBRFIXBPPTQgPqA1/zud5ysJItKS9es2V40leOfKwd8HCJ2nih0i5LLgQxHIceV3Qzl2YhJ76XMUHrZuY4opQjghfvue+XoUT658dw20CDLqzxQ84u7A/J3vs9uY1RkU5gUMGKAElGWfxtUlCc+na3I9/HJmlocLrGiGD8PeORWWYSyKg+ATBjNiIGGyH1zlG4sP5Z9BGD51j1qoIr662WZGMyakYls0Lmsprho+SG1is1ksmTe/OcAIAo01ivK2vKbZSRSJSKaGtF0jUKtrQYQSuvTmiFl9WKmhgFGwCOpqkZHnBWrqqTR5ycjEUmjAyAS0aS4WKcOGk3TNDEmHj2IhiK7wzsxlOg+rYGlhND9llPztnEzqLnllnt+EJ08P0fPgz0Z0khR/vxm3ycBZGYAxISPBr0SvQAZAHRU899vaKA5gpqLTrx97FfsoU4+chMiRWkVhgCc0mqyAIjmpfeXaiQToHtu96ZMp6Xp8guuq4WaPl2qmg6zifKFKr35qDkhcY2LBRTlr83fnDmTjr/xBQCyQqcFerGVFSngYROF9aMGXnQ0P74RQc0vyDXb5dTzxLtj/uQ0Utf/licEPOzibxoQroEgRLPEBcy4okFN0cFl3IgQuV36hzveLczh86FJkSRRUJTf/vX+lxjMKJXbZ1nzIo+C3v2NxzdWATUjxK/11HVJkrzMAJUzKOecfwkEofxQ/avcgpUYh6II9IWWGLNznZFpIbLIMBjRjth5diSbFfAyWRa+CfS5eUYrx1upBQpgtDaVUHXG0NrK9VrTDIgYhqiqIqZuAFFVsUgBSVVF2mY9IooSfYiY2vJMCIkAte3jAVEUYwBddwXMGPGGgh3tNR5vIFzVaKJMCKXGRhJBtCNvucW4pzju6T0eH6o/ubD4scefsq7viFmuirLk1SKfT8EDfwMgiyjDsmcRovYsevteNi4plV1NJCyacMCDMTN5x0w0LX12QeTGfQK4SUCA/M2rWNHU7JfNWqjB6QryvowF6Qtd0wBrJk0CVFlduu6LJmsdIDPLOBliOfXlzExqPm/fgUdO6TtmMqNVa5k+BhBlpBnTvd23oP4fL9dAwOP9BkbfuR3AixDyAkJe7mj08g02bxmgpYDQrl0nKuGZN4HKg68obChiGF6vl+bHmub1SplYpBOwoiA6TdoAcpAcEDvRS0egmIElyWs6rL0zC3hs4R4ecUw5bMaKe4ysNVQaYU1uDvxjRRrrsGAIX52sFGrAp6rpV4/ABroeVX6B0RQAhVNjo9JHVq3avKXStELMpESoZv780tKTJ2D7fm442DniYSkTm1piSVtRGhuHDCnoO4Y3SlEgGMzJKSs7fBh8vhMnBg4cGQz26VNSUoqB5B0+PHbscOS/6KJNm/ZTfO/eKVOGIv/IkatXH6T4tm2zZw9G/vHj33nnEMU3brzhhoHIf/nlr71WhvkOsW7uvjKA792YFAa4UwgxKQxwpzj2dZNSzB1ia1fNlbJ37xNP1OdciJh46BwAPt/zzw8e/JOf5ASDd93V0PBb1JTj861Y+/jjvwoG507//e8DONvne3Cjcj9SgsFfX776j6+EQkDyfv/7Gb29tHT/ffeVrK774INwGEjeK69M+ObAuXNl5L/11rLV5R9/rFJBrV49YlqvGTMk5J85s+ZA43vvaVy8F1zwzeu/QQXc2vrqqwYWSV5ZGcCtt2LkHzBAVZ9/Hng+TfsuzRUOP0Xr2LIFoXuRf+LEYHCxCiRv7dqMjGLknz69sfExiq9Y4fX+FPnnzq2r+5UGJG/58uzsnyP/vHnV1b/QzG4ixOwmc8smkWIY5sBigDulunrz4ZsefBC4NBW7szIzFVG0e5CpqNllChV6hNKbmkrLyzXtkV89wvbxmD1N1/gS36rEiteLMaXyflQURRAoyvvSRpOmXqIoV/p8Tz899UpFyZ+iKOODwXvu2bQB+6C0VCkvB5/v2WdnzO6RpcyYoRQGgwsWrF/T2KSUlipqPvh8L564555BNwWD3+rzfFllWX7+ZSTvb8evnTxOKUL+/7hg1QZFCReSvOVHH71JUZB/3oXX/yxE8h5dsRz5fzb3LlnLJHlPD3wT+e859J3v55K8V/v9Gfm/eWTef58Kk7yHnhp2Xzfkf+Tekp//5lQm5V+W5eYqpquyLLcaBqdJrXSAUJrUWlkVNInUH8qpCgV9vo8/G1ageYu6BYNXjvjLG0cq9q5bu/dQvc/36HPXz+kpCoNH9gkGf/bd9ZsjrS2GYpC8Py67arRHGZrrRf7vz99SVltdtu9QeADJe/nD0X1yhxdeNBn5b7/6WPDUDqN5H8l7b0O+PO7qHsh/3ZRwy6b1JzOzSN5HH8m9Jkwei/xXXRU6Xlq6TcsneQ+9r+f36Uabdc2e8p2Vlad2k7wn3xk6dHKffOS///qTe9c3VmVqJO+F5T0um9ynG/J/e566YX1NvYRpuwQiGpIhcXWRjQwi8UlApoaSRTUkieuQTTVBn++RV2Gc3G1Qn2DwoW9W7tha9enazR7B5/vD3wtGX9at+2Vzg8Ef3NK8d2tV1SefKiTv5WVdhk+77GvIf/t8tP+fmz8aM5qOEXnoFTdcS0eJdmjPW//Il0neO+/kjR14oYL811/fsLe6heS9/37RTOS/5pqT63PyqRiG3kxlUPYWxTZsGHcP8k+ZUvoCxTDyGzDjxySv6+XIX7cxB0jeQ0X9kf+RY1dXTSd5Tw7/EPnvL72Fq6/MVV7OYAiHwQn7fLsuDwbHbswBn+/I5cFgv42+N4HkHQvdivxF3pfzaelPjZpEdeont3/hIXlP/s9LLyP//bfd9wOa9sI//o783752YY6P6xAv1awiCebzHWm+Oxjsl7WMVlonzA8Gu+qrWDu0PmOR/xHxR58cApL3pLx0EvLfH/7pHoXWlPfUKOT/tv/nX1DsraLf9Uf+G479sopiHw9/DPmvLH1CwSRv14QfI//YrTe8AiTvkaVfuxv5H1q4/NvLTB7kiDkUTFyyhoERj/t8Gw58845gcMqQD95VNJ9vf9GdAK9t0K7uH/DI5KPNVdJMZm0qRqYZ0xXvxdNG0YUN98mwNTBz5pW8Qh19P532s6UB/lEgiS953WJF2V0x5yqL5gxlL3XzSAp180nUNnkwRCNZUngI4H+kkjqK/L8+MYotzUVINxKg5upplU/8rbfpSIVksaJUnMobMAmAsGWdHUm0tdC/t3JRwCMZzDhmIcaCveuR8FqfmsbGPXtS7t8oSpfcUQD3/WoPZ5StqJ0RdT/xlXI7o5oheeu3V9RiiCa4AZKEMSiKkD+yf3cApTtzE7G0LeEwe36PYgEPwT6A+R7rXU7mi886byNru/nCSPqjd7qq79JAtQL2HOvfIs/RiYvBZsjW/y4hu7HS0DP5zokdGoZ7SCcMt9BaTkmO8DcP1PMlAtu3ccYZ9n0GGCeP6DopIbL3RswtENfI3A5xif75z8rKN94wjVdmxyYCpaW1tSUlm3YLlumbmcmSvV5ByLyEZ1ToqocD7Ay/v6rq/fdtY5lSa374w1IfwqWVO4+x+5QYmXvsGIIVTxSxXH8M6a/MULooyoEDStZEZRLl3QfmGoTbME5g0HS6SuArmGRhhuXOvzX2rWSv33D33St8AM3Nzc2bF70ucPef5RPvDIjfqJsK4i4MG6q5+OLa2vpa8tHHADE52oYV5fPPe/bs0tNzuWvJLlDAE/vKsHgovVLOBmTtAbYFSbgn7maJFDoFQPYgO+OovQGCmg0bp/Nh4BIqytopHLN+dIlMXUBv3xC4+2XEFXnnIlsD0wNqbryRnvfii5eDMzkGjD5+aYGK8umnPXv27HltOpKlXqHO66F2AzXdutXW1tYeHswa8Htci2sxf/ZXcTTMDVaUt1tvos0scKanggKe6CstWu1U4gINwT1xT5yVkvHGRsq4rhe4dAJyPq4DJrt9+vTsmZNKL3lXdIqymscVKEYpa+7YsCiFCldNAXhm+qqb7/35h8hSMcVWtuM2RJgXmx6EWR/0uN0CID3A8Uq0L1H7Og140lbc9FSxsyAZSzYrig15cIbNnmJDXvb8nn2J+9In1HSPK6bOm7fwHtd50sMO5lSlB72nlR2mtWPvcJ4h4HHsi0rmFmyyNytHEDIc/xpCGn1q1uDvj4n/UUvX5VcTObmRve6P743FhopCrT6D3WNO/9m0xma2zDae5UPx/4IQ/bceL2n74K9zcP4nlpz4f/aORH4MA2bPvtpNBOTqzq9f06bPvvqrdMfhV+zT2OfZPXuHuZvZYc1Ptxa3d6HK1s1LrmdMa7ESP4wOrpWzQyH3E2akrHXCAwATtwJsnYBxZglMiGaasCX2lDEt8cXQGtkj8NwvNHFLbGvYW+AKKuxW7f4H3DRhtvkGt4mz3bntWkHMNEJfBJEsm9uxJQ73oYRvPSuouRMV5LrrJuTWvx+7CnUyUbaUSuhpCl46YXznq+hxYj7QUX608MK0VCvheB3jPXvQhKNptHb6SGRsAyB5BCdvSzIldBx+/onpBqG+K5qgX+PYXDXfztMN7K3WOvoq3piGuH8qmhCX97LjHTuJKKC6mjlPzU7rDPMRFkMThQzW5FEjRCGjS84nAHBzBKFCesr8ZY7ujmFmZSi0jEhkxJ/56gaxcYHx0oWppPFM+7ttPgrDAoIw/tnem1t3TSbfW2UnPfddO8d3n2PgMrLj7ues5GcXiOKjI1/bvpPRHbzzFfNtafRe23xivOezkmF3JT0Ro93fFcUxI/XR6StRKqGMwXj33r0lY1Iz++gdxmiANRXzUUlMyjI02hzArFY9/a7A+OOPu1WWpCGoO0YWAAwaU9I30boPhZY5nOqjSwCWJhQwaUt6V43dPpx4MmyNTuDBzW7nhkKfXgrmPUksfdanMCl5o9dlzs4RnucvJMazyLaULb/ySrJuA7sI3ebezYfT0aePPy6vvA3aqKjQQgqi5de3JbG/7ilI0W13AAyCUWanlYYH8r47TEIh+3YQPmPY9k04knyJgdiGA2Ch9XY+SmEYao198ZiuO/Rvn7VqiS5edDQctWYCDCexj3TRm00zzdlIFIcRirx96NCA1lZwmzqvA3gnE+OHdl6H9pXFzUQJ8+Lb1xEy6RlRHDMWv/u1T1xyRGfk4QCbQyH4Btp35L9J7JtGzJlSFOFtGL6UfySXLL3nx0/QVt0wxSA/vsfk4ns0vPENgD/fjfHu/4TIFH1pGtPR/D+K4pj/+iQj/x46P8PNvV7bH5132RS8Fb0x9ZN74ucYjAtQuZ3xkxjF//RS05iz7grffJlr3ZOuSLEAg4zImcyl772XXxjFK0hh/Jljri18DezbVa16AeC1UAhE0zzTRJF//2m5kzM+BjwT8OttzF8tW+lIuDv6VnvWTfej74VC9A0aFpU3AzsZufrpcozldeSDq9kTEBPJh6Q8ZV1j0N45c+i16AqUOF2g5ALbU4jx7pI9dQWpmzJm9KikV5zoHNjh3tpdErsjmtt1T30CR6PodOUk3wij4tmpJ2sHIs5RGXEuJozYCqGeVET7Mi4tlV+gI0ddnH0dtKzqihh6QVaFZWXn1icaODQHKj+bS7f33dcDdPTUzzG774Mk5zLW6LArKJzomiEQKJh/acnFdYlXIEU5fpygbfErD2rv3vg9k5lao3vcQoSqHjN5D3NJUZM3uU+o4tgFF2A/OZ7c7G+PwrorR/TV5XtKCD5WrihzrmmX4K1aR40io4oKA2xChkFdLZmjZdFMXi96feeTCyEUIkFkjLvfaToD/Cl6kfFZqw6vF03YmWT42RsLrJ+ILzuF+seMAecIC4WIx36NFzHWxZ673jm80JWp5bGuPdYkXYcF0ujLUaPI1o4uv6jwWLOCbC3nyh7yeZRL2+QE4y1b6H14aIK/jZzRjrDkLooTJ7YEvN5tACL3Fi9cOHpMVpeWACxd+llJc+PWhQtHjM7JmQCwePFnJQ0NW4uLTXzJkr17Ghq2Llo0clSXXBNvrHfie/YyfNTI7K4TAJ566il+m/i99957LwMohX2jK4aSmEdAbechnZQnomZ1mRD82KYBLF26Y4coMEmMG6fpWXj8tqVLt+9tCXy0cOElI3O8EwyGh8PGNkqAHO+E8fCb3+zYkdlKFfNHPxo3TkUZHsWkSiTSEthqUrO6MMHu2pUhkebGrcXFY8fqGpji3rUrAzfVrabEiJGTM8HYtnjx3j0YsU4YOQpDF352yW7Aq4qLR48xjFl4K+0mJKyi3YSNmQiWLPmsxMCrFy1iOO8mnaym3YTxVTrDDeMjE7cEJaA2hamTNvMUFPZFM3Nmg0OajH6ygvQpcGa2O4je3Kozet9e+qlThX3uvGrxbLvw8hNCnz4stfKU0KuX80QdIYEGMWU6GYNY9qA3gheXLi3ZjXphNKwXghep4huVJ4buQwi+9S2gaXhW7/2IEDNt1bAT9O7ZbwEbGgWFBz6kY+PkkIrvAHl+8eLPehj7+sBfiotHVONhAN/5y+LFe3t8sA+guHhk9aSTf1m8eNOeT4qLJ4+aBPDC4sWbHt9cXDz5J5d9iJYs2fT45kWLJv9k7iQCS5bs21f3CVq0aNiw3GsvIy+Y/N9MUJT1aJss2i0EORrKqSO58u7bN8PX0PXvaOHCYcPWBJsrfj//ZvkvL1A6+LKmr32t69M0BYLk074iiIsX79unKBNyn0OouHjYsEBga/1vFzwD95r0rg88u9Ck18GCZxYv3ncsC15//XvFxcOKmn3z5zz9zPcWLz5+HILLPvh/xcUXXKAoc+b8ieropmOoGX0oFBdPLipXlNmz0TNLlmw6Vhh4A61ctIjSbiTkarBoyKR9OGsl63zTSLFau2oWJLQ2vrNjBvCmY+jvoM9CCxdOLiq/uVCYUbBy1jFKLlx+KTpUPpvR531KBq4qYLwWLl9+9xrKK7lx/J9X3V1O21TxxrbvzaJtKrhx/DOraJuOH694e5ckMdrXx97BCDkMazCTLQwxLJdh9UwcxcWToSJ38eJNTcXFk7PpqNy0cdSiRZMv37NnVBS2W8RaM4ojvGVOeOnSTU0LF9JiLOhGWkmvpkPFxaeyB1J4377DQDvueAVmKlZUQDXsWAUwrJAi5WA4a4utOx6j+lNIFac8Fl68eFMpKigunjy8rryCYV0LOQZtYqMosgcKlizZVErbP7ying+HUWw0VOyx+9dk4uk4PD6dcVb/IWUt92oQly5t2rgSYO/ISz/cFgrBoBsXkAWquTJ+znHtPfzAs9HF1UJ7jZVzKXkG43Uls8a3ZbNjLIrTRq9y9cc05HDTwHTzAeCG8ltjbpsiAn/Zorj3u46FPXGaBTHL/qgTYCTGO3ahz0pjHH4kzktLfQSi+OjYEWgoq9E8GUc9A28jNCQUclaBQU+x0tq2/cCBNgyl8ZcMAVCyDrTHVkrDVKb+KCXrwIG70jO9r7wy0DwEoKDZ/sQSDBoKjKn9wzgXBsA7Q2LPG9J5q6H6BG1wWVaQhnbVeHYWcPruvUm4GNnxQo8dLbrwDHgaPvTY0fqGeFd//GbCiGHHjtbXFlAPnfkFP6pI+0uHDkc5VqYcxwkCDBu+v1TVYvXqb69BKQxDQ9SefRP9hwDDIJkq70cGSKI4cgTcNIw9QglDkw+OAyLXuVQOAvtGpDGx0870bnnd90n8DalXdd8tdf6ma9t5PiIzY6S2ZIlhTCer8/p0oLZFizBei2b60z0jOmekkl471tpGZ0luLZmRVr7pCKGazu00f+cVVddOzWjA+K9LymtT7JXfHr8Zzjet/d3Gdh9Yw7+TUte9fR4SrnKGkde9pv3ahrG/fYp2DkdWYgs5upc9dNU9zXqm/WBU2s2MH1MzEsaFk+9q9hBfTYe7xp+sU+o61BV17eyCBqs55fVxW2ovt6XCI3NHd8vD5S6NmpFydjqU7n0o8WKEf4ujPYrbmcdI5PZg1Gi024U6FkW9mYXncEJNrqPpHTnQFfK+1N71u7QzBf9/jsOfSHbxZe/LcN0v9nqX/lfygUpHzW2OwUifhz6HIymR5Y4N/rPBj80JltxsRg2kzq9flrMlCc4f54+v3hEOf3l1a1qqyiV7VBvRqc1IOstlpLYzWvnHwej5muq8gwEbyapN4jqIP4FNOGp0/Ouga9hEVZxkXkCCnUY/8InbMX0YCVNa4nQMYqd2lC/hhmqniyLIKmOBJp/NO68VIaB38ApBdwd1WUgjqwQKu+tZ4s8OdviwNEICVZcBJ01neVqEM6lJpR81lXQsS+3iT5dUs1qBQezlvTp/bjx6y4Wb/gUFAdQ4FRO1tjqgvUqn63xsBUFWBQyaEV8Xy8FLDgpIE53JPgjT134FBeRiA3QGe3Skayk0RGKft5VA76ShiGjHYA21NVJpv7SKvjiLLBjbxHbxRN8EqqU/VbhnDYptqQoR05W6kFLBBDGJjOI+4oRRqsdEVI2+kcLePUgtdsl6OWVGEjkF09E2VW3zMiBJRrLLAKRsi5F6bPrswRWETC2hw+LZTsvctzP5QEvRtbZmirFaRLmKk1swJpePIRFJykzCDv0mvEgv9wa0fX2lX8jBbCoUcBu+UpULPwOkFGKIRCdIru6CnoGjkw+nyWEOqUFBx2kNSioWyWcIKheppooOJlihQRCxoblxLSWxohJsqiRG1tldYaqq8xqsJl6WVTH9K4voNgbaFDB9wX7s/EUl2prG5IdFidmVpuQwGG2sMyXRYOLU0pCpGGd86ippa/QLUsyEJeid3Fc6jinRQDjxEy6IeSqcFrqWkAdDq08Dl/lGjDe6z+WyJHHIudFVzV4qJBkwOgjngF0jcajobVqu9mygJhGtKKqaphAXuqaBIqgofplBxWT3sGw+OBi7EGGSNPtZbkl1SRWAvbpDPEOzP6UZ4egbPeARhI77sCiD1h0EPncdDuhIMC+sSovemny2slcdaS5XOi6d2BPFVBOolvYElcaRfsM67poI6OZ7fJUUahbQNVlIuzzSoY5QBAhEOaAfewvoisC+XawIYY7L0Cm4XQNX6X9JCu170aZZVLMlTPkRb5poNq2F4bQbWQ7WD3bhVulOql0WOAXjSlUsVqL1OFiJ5jNzaRCOw6FjeOeJl7713iFNh2QgHbqmYUmPeRIs5qy4E9uXKlqJdEK0upw5FTSNn2ha9zwt6LMmGn5ekJOZNUaLkmlmSgvTAjVGEoOszjCmOQTdEAT2yn6KIIoQLIINA3s9P0KYfqGRfg8T2yxqTtYTlCum3yyqyrMiROd0kZUYkUSRrkREWr9gqFpmq0g51qlzL6jxD3ILquqj0yUlSxJda4mgWfRWUbPorIWCrtLLLW2WpGpYFDXGhyQaGuVCVTF9m4yugw4SGPwVIpRIG0Y/RSCCwWkau8XNpJn5NAMb7MvyppFitdbAia2N7+wYKui0QZgXq+mQoRpUq+hL2X0QlDCnB8FnqJwHUdQilAgaEQ2NKaAgIo197F6nNF4XW8abNNZwgWMmK8kx9p56gcoACQJdwdNkRFMxnV0EKhWdq0P0m/fm8Octi4XpZ491EoUyqP7KeqsghIVMrgVUW+kb5WmvIaQBx3gaQ6LjwZRdasw+Kw4WmEh09uUIptnpYyYShTHTRyYMHXC0163ObRuPns1SBfrVF5Uvnn0ZWtRocJoHwVYx3g3EIrY4Y8qbjotWSuduJv5pGs3dWMEdsLJVNb0lsI9+8jipWyAxSUy5Km6zSuYTMozOXyHR1yWlveanm9IGW8/a7fOZ+yySarczYrSxdum0VZur0SqB1q4a1bOxWww6SeaOOwNxsIF4Bjzp6SyAWK4ELlnVors2JylXAB181DHn6kEOQnIvKr+AyWaFyXcpXPyXKRYuKHF3SxAtmIjwJRwkjikqReqx7ggzdG1K4N/h27jptuLf7jvAWkpPYfymtbUZ3gqG/VKH1g7U2SFWRfErJNUYZ2R7DvY51g4eqe9VaD0bXfMldAp2ccGnVmGDXVvwWZHYv/HxZd1Da7jW3DbVgPPHV2ZWdJ1JtDP2Av97H/8f';
+C64.load('listing.json').then(async (g) => { const L = Led(g.ram, C64.PAL), ride = L.rides(await L.unzip(RIDE)), s = L.stage(0), c = $('ov-cv').getContext('2d'); ledClock($('ov-cv'), (n) => ledStep(c, L, s, ride[n % ride.length])); });
+</script>

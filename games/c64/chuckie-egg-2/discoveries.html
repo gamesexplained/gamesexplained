@@ -71,7 +71,7 @@ table.t td,table.t th{border-bottom:1px solid var(--line-soft);padding:4px 10px;
 <section id="port">
   <p class="fig">02 · The instructions</p>
   <h2 class="t">The joystick goes in port 2</h2>
-  <p>The instructions say: "YOU MAY USE A JOYSTICK (USE IN CONTROL PORT 1)". The routine at <code>$8750</code> reads <code>$DC00</code>, which is control port 2.</p>
+  <p>The instructions say: "YOU MAY USE A JOYSTICK (USE IN CONTROL PORT 1)". The routine <code>read_input</code> reads <code>$DC00</code>, which is control port 2.</p>
   <p>A joystick in port 1 does worse than nothing. The C64's keyboard shares its wires with port 1, so the stick presses keys. Pushing it right presses F7, which is the save key, and the game stops to ask for a tape. Pressing fire presses F1, the abort key, and the game goes back to the title screen.</p>
   <p>The instructions also say a game can be saved "AT ANY TIME, PROVIDED YOU ARE ON A PLATFORM, LADDER OR CHAIN". The main loop allows the save key only when Harry is walking on a platform or is on a ladder (<code>main_loop</code>). On a chain the key does nothing.</p>
 </section>
@@ -79,7 +79,7 @@ table.t td,table.t th{border-bottom:1px solid var(--line-soft);padding:4px 10px;
 <section id="vats">
   <p class="fig">03 · A loose check</p>
   <h2 class="t">Vats take the ingredients before their own</h2>
-  <p>Each thing Harry can carry has a number, and the numbers come in blocks of eight: toy parts 0 to 7, milk 8 to 15, cocoa 16 to 23 and sugar 24 to 31. When Harry drops something over a vat, the check at <code>$746B</code> asks only whether the number is below the end of the vat's own block:</p>
+  <p>Each thing Harry can carry has a number, and the numbers come in blocks of eight: toy parts 0 to 7, milk 8 to 15, cocoa 16 to 23 and sugar 24 to 31. When Harry drops something over a vat, the check (<code>drop_vat_check</code>) asks only whether the number is below the end of the vat's own block:</p>
   <table class="t"><tr><th>Vat</th><th>Takes numbers below</th><th>So it also takes</th></tr>
   <tr><td>toy maker (room 95)</td><td>8</td><td>only toy parts</td></tr>
   <tr><td>milk (room 33)</td><td>16</td><td>toy parts</td></tr>
@@ -114,7 +114,7 @@ table.t td,table.t th{border-bottom:1px solid var(--line-soft);padding:4px 10px;
     <img src="reference/room-118-ladder-hole.png" alt="Room 118 after the ladder is taken back: a gap in the floor where its foot was" style="width:46%;min-width:260px;image-rendering:pixelated">
     <p class="cap">Room 118 in VICE, from a save of our contributor's. The ladder dropped from the block lands with its foot in the floor; taken back, it leaves a hole in the floor, and the block is gone too.</p>
   </div>
-  <p>To put an item down, the drop routine (<code>drop_item</code>) needs the item's height, so it reads the item's shape number from a table at <code>$8500</code> (<code>drop_size</code>). It reads it through a pointer whose high byte it sets to <code>$85</code>, but it never clears the low byte. That byte is <code>work1</code>, which the authors use as a scratch pointer everywhere. Once the factory's power is on, other routines often leave it at <code>$27</code>, <code>$28</code> or <code>$29</code>. The drop then reads the shape of another item further along the table.</p>
+  <p>To put an item down, the drop routine (<code>drop_item</code>) needs the item's height, so it reads the item's shape number from the table <code>obj_shapes</code> (<code>drop_size</code>). It reads it through a pointer whose high byte it sets to <code>$85</code>, but it never clears the low byte. That byte is <code>work1</code>, which the authors use as a scratch pointer everywhere. Once the factory's power is on, other routines often leave it at <code>$27</code>, <code>$28</code> or <code>$29</code>. The drop then reads the shape of another item further along the table.</p>
   <p>For the ladder, with <code>work1</code> at <code>$27</code>, the table gives a picture two rows high instead of five. The ladder is placed as if it were two rows tall, so its foot lands three rows lower, over the block and the floor. Its cells overwrite theirs in the map of what each cell is, so the block and that bit of floor stop being solid. Taking the ladder back clears all five cells, the right size this time, and leaves a hole for Harry to fall through.</p>
   <p>Most other items are misjudged too, by less. In VICE, with <code>work1</code> at <code>$27</code>, a bag of milk sank one row into the floor, and a toy part could not be put down at all, because the game took it for a taller item with no room above it. Only the ladder's three rows decide whether the game can be finished.</p>
   <p>The take routine reads the same table correctly, because it sets <code>work1</code> to 0 first (<code>$707D</code>). Whenever <code>work1</code> happens to be 0, a drop works, which is why the bug comes and goes.</p>

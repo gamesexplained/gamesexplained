@@ -3,15 +3,17 @@
 Current tier and what is missing for the next one. Coverage gaps from
 `coverage.py`. Article ideas.
 
-Tier: Silver. Coverage is 100 % over all fifteen parts, and the sample of
-80 comments found 11 wrong (13.8 %), all rewritten.
+Tier: Gold (31 December 2026). The steward, air, curated the pages: `copy`
+is `human-edited`. Coverage is 100 % over all fifteen parts, and the sample
+of 80 comments found 11 wrong (13.8 %), all rewritten.
 
-## For Gold
+## For Diamond
 
-- A human pass over each tab, section by section: rewrite or cut the
-  agent's copy, expand what is interesting, add what it missed. Set
-  `tier` to `silver-claimed` and `steward` to your GitHub login when the
-  pass begins.
+- A Play tab with the whole game ported and held in lockstep
+  (`kit/skills/core/70-minisite/play.md`).
+
+## Worth doing
+
 - An audit of the listing on a proven model (`kit/CHECKING.md`), since
   the sample's rate is a lower bound.
 
@@ -22,7 +24,6 @@ Tier: Silver. Coverage is 100 % over all fifteen parts, and the sample of
 - Clyde's own animations (walking, jumping, swimming, the broom) beside
   the creature gallery.
 - The weapons tablet in the shop widget: the page runs the shop's
-  messages but not the tablet, so the weapons, their grades and prices
-  are a table.
+  messages but not the tablet.
 - The ending's sound from its own driver calls, with the fade at the
   end: the widget plays the music player's port of the tune instead.

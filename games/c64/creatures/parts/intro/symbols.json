@@ -3202,7 +3202,7 @@
   {
    "address": 1,
    "type": "line",
-   "text": "The 6510's port, choosing the memory map: intro_start writes $36 (BASIC ROM out), title_clear and title_2_start $35 (I/O, no ROMs), so the interrupt vectors come from RAM at $FFFA-$FFFF."
+   "text": "The 6510's port, choosing the memory map: the boot code at $2AED writes $36 (BASIC ROM out), title_clear and title_2_start $35 (I/O, no ROMs), so the interrupt vectors come from RAM at $FFFA-$FFFF."
   },
   {
    "address": 22,
@@ -3247,7 +3247,7 @@
   {
    "address": 1024,
    "type": "line",
-   "text": "Music-on flag: music_frame runs the player only while it is set; music_init sets it and music_stop clears it. The player from here to $0B33 is the engine's (music_on is at $0334 there) assembled $CC bytes higher: the same bytes apart from the addresses. intro_start moves it here from $2300-$2AFF in the file."
+   "text": "Music-on flag: music_frame runs the player only while it is set; music_init sets it and music_stop clears it. The player from here to $0B33 is the engine's (music_on is at $0334 there) assembled $CC bytes higher: the same bytes apart from the addresses. The boot code moves it here from $2300-$2AFF in the file."
   },
   {
    "address": 1025,
@@ -3297,7 +3297,7 @@
   {
    "address": 1314,
    "type": "line",
-   "text": "Operand of the CPX at $0521: where music_update's voice loop stops (after the DEX, the loop ends once X minus this is negative). 0 plays all three voices. The file holds $FF here; intro_start writes the 0."
+   "text": "Operand of the CPX at $0521: where music_update's voice loop stops (after the DEX, the loop ends once X minus this is negative). 0 plays all three voices. The file holds $FF here; the boot code writes the 0."
   },
   {
    "address": 1320,
@@ -3527,7 +3527,7 @@
   {
    "address": 2387,
    "type": "line",
-   "text": "Operand of the CPY at $0952: the shadow register below which copying stops. 0 copies down to $D400, all voices. The file holds $FF, which would stop after the first register written, $D418; intro_start writes the 0."
+   "text": "Operand of the CPY at $0952: the shadow register below which copying stops. 0 copies down to $D400, all voices. The file holds $FF, which would stop after the first register written, $D418; the boot code writes the 0."
   },
   {
    "address": 2401,
@@ -3927,12 +3927,12 @@
   {
    "address": 2868,
    "type": "line",
-   "text": "185 bytes of $FF to $0BEC: the file's own filler at $2A34-$2AEC, between the player's tables and intro_start, moved here with them."
+   "text": "185 bytes of $FF to $0BEC: the file's own filler at $2A34-$2AEC, between the player's tables and the boot code at $2AED, moved here with them."
   },
   {
    "address": 3053,
    "type": "line",
-   "text": "A copy of the first 19 bytes of intro_start ($2AED-$2AFF in the file: SEI, LDA #$36, STA $01, CLI, LDA #$00, STA $D015, STA $D01C, STA $D020, and STA $D021's opcode and low byte), carried here when intro_start moves $2300-$2AFF to $0400-$0BFF. Nothing runs it here; the high byte of that last store is at $2B00."
+   "text": "A copy of the first 19 bytes of the boot code ($2AED-$2AFF in the file: SEI, LDA #$36, STA $01, CLI, LDA #$00, STA $D015, STA $D01C, STA $D020, and STA $D021's opcode and low byte), carried here when the boot code moves $2300-$2AFF to $0400-$0BFF. Nothing runs it here; the high byte of that last store is at $2B00."
   },
   {
    "address": 3072,
@@ -3942,12 +3942,12 @@
   {
    "address": 11008,
    "type": "line",
-   "text": "The high byte ($D0) of STA $D021, the last instruction of intro_start's first 20 bytes. The boot program starts intro_start at $2AED in the file: interrupts off and on around the memory map $36 (BASIC ROM out), then sprites off, sprite multicolour off and a black border and background. intro_setup goes on to move $2300-$2AFF to $0400-$0BFF and fill those pages with $FF, so in the running title only this byte of that start is left; the moved copy of the rest is at $0BED."
+   "text": "The high byte ($D0) of STA $D021, the last instruction of the boot code's first 20 bytes. The boot program starts it at $2AED in the file: interrupts off and on around the memory map $36 (BASIC ROM out), then sprites off, sprite multicolour off and a black border and background. intro_setup goes on to move $2300-$2AFF to $0400-$0BFF and fill those pages with $FF, so in the running title only this byte of that start is left; the moved copy of the rest is at $0BED."
   },
   {
    "address": 11009,
    "type": "line",
-   "text": "The rest of intro_start. Blanks the screen, initialises the drive (drive_init sends \"I\"), points the VIC at bank 1 ($DD00 bits 0-1 = 2, $4000-$7FFF) with the screen at $4400 and characters at $4800 ($D018 = $12), switches the display back on with 40 columns, and sets colour RAM $D800-$DBE8 to black. Then it copies the fast loader at $2C00-$2FFF to $C000-$C3FF and moves the music player and its tables, $2300-$2AFF, to $0400-$0BFF."
+   "text": "The rest of the boot code that starts at $2AED. Blanks the screen, initialises the drive (drive_init sends \"I\"), points the VIC at bank 1 ($DD00 bits 0-1 = 2, $4000-$7FFF) with the screen at $4400 and characters at $4800 ($D018 = $12), switches the display back on with 40 columns, and sets colour RAM $D800-$DBE8 to black. Then it copies the fast loader at $2C00-$2FFF to $C000-$C3FF and moves the music player and its tables, $2300-$2AFF, to $0400-$0BFF."
   },
   {
    "address": 11020,

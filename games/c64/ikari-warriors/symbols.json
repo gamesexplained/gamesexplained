@@ -7450,9 +7450,9 @@
   },
   {
    "address": 31973,
-   "name": "f_7CE5",
+   "name": "tile_bases",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 31976,
@@ -12982,9 +12982,9 @@
   },
   {
    "address": 58881,
-   "name": "a_E601",
+   "name": "step_count",
    "type": "AbsoluteAddress",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 58882,
@@ -13595,7 +13595,7 @@
   {
    "address": 9018,
    "type": "line",
-   "text": "Reads each living player's fire button every second frame and works out shooting and throwing. Fire held in zpa_10+x bit 4 clear is pressed. On the press itself (counter zpa_3E+x at 0) the player fires a bullet at once: out of a tank, one bullet from the 99 (BCD, zpa_6D+x), into a free slot of 0-2 (player 1, who may also use 3-5 in a one-player game) or 3-5 (player 2), through player_shot; in a tank, a shell through throw_grenade with $80. Holding fire counts on; at the ninth count, while no grenade is already flying and no tank is being boarded, the player in a tank climbs out ($2A64), and a player on foot next to an empty tank (within 16 pixels across and 32 down of one of the four in $020E-$0211) starts boarding it; otherwise a grenade is thrown (throw_grenade with 0) and zpa_5D+x is set to 24. Releasing fire resets the counter."
+   "text": "Reads each living player's fire button every second frame and works out shooting and throwing. Fire held in zpf_10+x bit 4 clear is pressed. On the press itself (counter zpa_3E+x at 0) the player fires a bullet at once: out of a tank, one bullet from the 99 (BCD, zpa_6D+x), into a free slot of 0-2 (player 1, who may also use 3-5 in a one-player game) or 3-5 (player 2), through player_shot; in a tank, a shell through throw_grenade with $80. Holding fire counts on; at the ninth count, while no grenade is already flying and no tank is being boarded, the player in a tank climbs out ($2A64), and a player on foot next to an empty tank (within 16 pixels across and 32 down of one of the four in $020E-$0211) starts boarding it; otherwise a grenade is thrown (throw_grenade with 0) and zpa_5D+x is set to 24. Releasing fire resets the counter."
   },
   {
    "address": 9250,
@@ -13815,7 +13815,7 @@
   {
    "address": 11327,
    "type": "line",
-   "text": "Every second frame (not during a coarse scroll or while zpa_2A is set), moves the soldiers; while zpa_AC is set it runs the ending's figures at $2F15 instead. Each soldier steps through its movement script: the step in $035D+x indexes enemy_moves ($B448) for its state $036D+x and enemy_times ($B4C2) for how long it lasts; a duration of $FF loops the script back. A dying soldier shows enemy_death_frames. A walking one moves one to four pixels a step in the direction of its state's low three bits, and is dropped when it leaves the play area. Its frame comes from tank_frames for a soldier in a vehicle ($03BD+x bit 7), from $6F in colour 11 when in water, or from soldier_walk_frames. Also animates the thing in zpa_B4 (a sprite at $7B4A that falls to line $F8 cycling frames $76-$7A, or that plays through heli_frames)."
+   "text": "Every second frame (not during a coarse scroll or while zpa_2A is set), moves the soldiers; while zpa_AC is set it runs the ending's figures at $2F15 instead. Each soldier steps through its movement script: the step in $035D+x indexes enemy_moves ($B448) for its state $036D+x and enemy_times ($B4C2) for how long it lasts; a duration of $FF loops the script back. A dying soldier shows enemy_death_frames. A walking one moves one to four pixels a step in the direction of its state's low three bits, and is dropped when it leaves the play area. Its frame comes from tank_frames for a soldier in a vehicle ($03BD+x bit 7), from $6F in colour 11 when in water, or from soldier_walk_frames. Also animates the thing in zpa_B4 (a sprite at $7B4A that falls to line $F8 cycling frames $76-$7A, or that plays through heli_down_frames_a)."
   },
   {
    "address": 11735,
@@ -13880,7 +13880,7 @@
   {
    "address": 12133,
    "type": "line",
-   "text": "Raster interrupt at line 0, the top of the frame and the first of a chain of five. Puts the eight sprites of the top panel in place (Y $1A, X from $30 to $120, frames $10-$17, which spell PLAYER-1, HIGH and PLAYER-2, multicolour, colours 15 and 13 with shared colours 11 and 12), sets the next interrupt for line $30 at irq_panel ($3085), and writes $D011 with the fine scroll zpa_4A and both the bitmap and extended-colour bits set: an invalid mode that shows black, so the top border area shows only the sprites. It patches the value irq_play_on will write and the two delay counts (from scroll_delays) that keep its split on the same cycle whatever the fine scroll, copies the new fine scroll zpa_4B into zpa_4A, then runs prepare_sprites ($38D3), $3C1D, $3474 and $BD9C before returning."
+   "text": "Raster interrupt at line 0, the top of the frame and the first of a chain of five. Puts the eight sprites of the top panel in place (Y $1A, X from $30 to $120, frames $10-$17, which spell PLAYER-1, HIGH and PLAYER-2, multicolour, colours 15 and 13 with shared colours 11 and 12), sets the next interrupt for line $30 at irq_panel ($3085), and writes $D011 with the fine scroll zpa_4A and both the bitmap and extended-colour bits set: an invalid mode that shows black, so the top border area shows only the sprites. It patches the value irq_play_on will write and the two delay counts (from scroll_delays) that keep its split on the same cycle whatever the fine scroll, copies the new fine scroll zpa_4B into zpa_4A, then runs scroll_objects ($38D3), $3C1D, $3474 and $BD9C before returning."
   },
   {
    "address": 12369,
@@ -14090,7 +14090,7 @@
   {
    "address": 15080,
    "type": "line",
-   "text": "Draws the tank's fuel bar for player X into the panel sprite: from the value zpa_4F (0-63), writes full ($55), partial (fuel_bar_parts) and empty cells, with the bar's ends from fuel_bar_ends, into four rows of the sprite at fuel_bar_rows."
+   "text": "Draws the tank's fuel bar for player X into the panel sprite: from the value zpa_4F (0-63), writes full ($55), partial (fuel_bar_parts) and empty cells, with the bar's ends from fuel_bar_left, into four rows of the sprite at fuel_bar_rows."
   },
   {
    "address": 15264,
@@ -14180,7 +14180,7 @@
   {
    "address": 15684,
    "type": "line",
-   "text": "The rest of irq_lower_panel, and the place where the players move. Reads keyboard rows 7, 6 and 5 into zpa_3A-zpa_3C and the joysticks: port 2 into zpa_11 (player 2) and port 1 into zpa_10 (player 1), or both ANDed into zpa_10 in a one-player game, so either stick works. Sets the panel's sprite frames $18-$1F and the next interrupt for line $30 at irq_top. In attract mode it plays the demo's inputs ($B7A3); while paused it does nothing more. For each living player: a newly started player walks itself up from the bottom (zpa_A5 counts the time); boarding a tank runs $C70C; otherwise the stick's direction (dir_from_stick) gives the walking direction zpa_13 and, unless the aim lock zpa_2B is on, the facing zpa_31; the player is moved ($C485) unless throwing, and the walking frame advances at the pace in tbl_2B97. A dead player is handled by $C456. Then the players' sprites are placed, and the screen scrolls: forward one pixel (zpa_0C/zpa_0D up by one) when both players are above line $BC, back one pixel when one is at the bottom and the other below line $68, but never more than ten rows back from the furthest point reached (zpa_1D)."
+   "text": "The rest of irq_lower_panel, and the place where the players move. Reads keyboard rows 7, 6 and 5 into zpa_3A-zpa_3C and the joysticks: port 2 into zpa_11 (player 2) and port 1 into zpf_10 (player 1), or both ANDed into zpf_10 in a one-player game, so either stick works. Sets the panel's sprite frames $18-$1F and the next interrupt for line $30 at irq_top. In attract mode it plays the demo's inputs ($B7A3); while paused it does nothing more. For each living player: a newly started player walks itself up from the bottom (zpa_A5 counts the time); boarding a tank runs $C70C; otherwise the stick's direction (dir_from_stick) gives the walking direction zpa_13 and, unless the aim lock zpa_2B is on, the facing zpa_31; the player is moved ($C485) unless throwing, and the walking frame advances at the pace in tbl_2B97. A dead player is handled by $C456. Then the players' sprites are placed, and the screen scrolls: forward one pixel (zpa_0C/zpa_0D up by one) when both players are above line $BC, back one pixel when one is at the bottom and the other below line $68, but never more than ten rows back from the furthest point reached (zpa_1D)."
   },
   {
    "address": 17408,

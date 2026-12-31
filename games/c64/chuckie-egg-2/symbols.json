@@ -1569,15 +1569,15 @@
   },
   {
    "address": 20,
-   "name": "zpa_14",
+   "name": "bg_room",
    "type": "ZeroPageAbsoluteAddress",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 21,
-   "name": "zpa_15",
+   "name": "bg_status",
    "type": "ZeroPageAbsoluteAddress",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 30,
@@ -1641,9 +1641,9 @@
   },
   {
    "address": 113,
-   "name": "zpa_71",
+   "name": "egg_no",
    "type": "ZeroPageAbsoluteAddress",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 114,
@@ -1665,9 +1665,9 @@
   },
   {
    "address": 117,
-   "name": "zpa_75",
+   "name": "restart_pending",
    "type": "ZeroPageAbsoluteAddress",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 119,
@@ -1905,21 +1905,21 @@
   },
   {
    "address": 198,
-   "name": "zpa_C6",
+   "name": "room_no",
    "type": "ZeroPageAbsoluteAddress",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 199,
-   "name": "zpa_C7",
+   "name": "draw_colour",
    "type": "ZeroPageAbsoluteAddress",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 200,
-   "name": "zpa_C8",
+   "name": "draw_attr",
    "type": "ZeroPageAbsoluteAddress",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 204,
@@ -10346,7 +10346,7 @@
   {
    "address": 3072,
    "type": "line",
-   "text": "The second half of the character set (characters $80-$FF): the letters and digits drawn with bit 7 set, by room_cmd_text, status_labels, add_score and the item names."
+   "text": "The second half of the character set (characters $80-$FF): the letters and digits drawn with bit 7 set, by room_cmd_text, status_labels, the score and the item names."
   },
   {
    "address": 4352,
@@ -10726,7 +10726,7 @@
   {
    "address": 18435,
    "type": "line",
-   "text": "If the room's flag in rooms_visited ($1B10 + room, bit 7) is clear, set it and add score_bonus_digits times the egg number (egg_no, $71) to the score: the digit in the room's entry of rooms_visited, added at the thousands digit (X=6) once for each egg completed plus one. A room scores only the first time it is entered in a game."
+   "text": "If the room's flag in rooms_visited ($1B10 + room, bit 7) is clear, set it and add the room's bonus times the egg number (egg_no, $71) to the score: the digit in the room's entry of rooms_visited, added at the thousands digit (X=6) once for each egg completed plus one. A room scores only the first time it is entered in a game."
   },
   {
    "address": 18557,
@@ -10851,7 +10851,7 @@
   {
    "address": 18890,
    "type": "line",
-   "text": "Reset everything a game changes: the carried-thing pointer $AE/$AF to $4A32, $B0, $E2, restart_pending, $07-$0A, $B7 to 0; room_no 1; the four ingredient counts $0F-$12 to 8 (eight each of milk, cocoa, sugar and toy parts still to deliver); carried to $FF (nothing); bit 7 cleared in rooms_visited ($1B10, 121 rooms) and in the 256 bytes at $8200; then the object table at $8200-$84xx refilled from its master copy at $F000 (pickups_reset), and the egg maker's state $7C00/$7C01 to $82/$02."
+   "text": "Reset everything a game changes: the carried-thing pointer $AE/$AF to $4A32, $B0, $E2, restart_pending, $07-$0A, $B7 to 0; room_no 1; the four ingredient counts $0F-$12 to 8 (eight each of milk, cocoa, sugar and toy parts still to deliver); carried to $FF (nothing); bit 7 cleared in rooms_visited ($1B10, 121 rooms) and in the 256 bytes at $8200; then the object table at $8200-$84xx refilled from its master copy at $F000 (objects_master), and the egg maker's state $7C00/$7C01 to $82/$02."
   },
   {
    "address": 19011,
@@ -11916,7 +11916,7 @@
   {
    "address": 28598,
    "type": "line",
-   "text": "VICE's power-on fill after power_belt_room, which nothing reads."
+   "text": "VICE's power-on fill after train_next_room, which nothing reads."
   },
   {
    "address": 28672,
@@ -12046,7 +12046,7 @@
   {
    "address": 30284,
    "type": "line",
-   "text": "The item has fallen in: $D3 cleared, the cells below wiped, nothing carried, its entry marked gone (bit 7). A basket ($20-$23) empties its counts into the totals (basket_empty). In the toy maker ($5F) a toy part is shown among the parts in the maker (entry $29 + part loses bit 7) and the toy part count $0F goes down; when the count reaches 0 with the power on (toy_made) the parts are hidden, the screen cells of the maker cleared, the toy ($27) made live, a life given and 2 added at digit 5. In the other vats the count of the item's kind (its number / 8: 1 milk, 2 cocoa, 3 sugar) goes down by one (ingredient_in)."
+   "text": "The item has fallen in: $D3 cleared, the cells below wiped, nothing carried, its entry marked gone (bit 7). A basket ($20-$23) empties its counts into the totals. In the toy maker ($5F) a toy part is shown among the parts in the maker (entry $29 + part loses bit 7) and the toy part count $0F goes down; when the count reaches 0 with the power on (toy_made) the parts are hidden, the screen cells of the maker cleared, the toy ($27) made live, a life given and 2 added at digit 5. In the other vats the count of the item's kind (its number / 8: 1 milk, 2 cocoa, 3 sugar) goes down by one (ingredient_in)."
   },
   {
    "address": 30400,
@@ -12076,7 +12076,7 @@
   {
    "address": 30576,
    "type": "line",
-   "text": "A basket has fallen into a vat: its count ($07 + basket - $20) is taken off the vat's total ($0F + basket - $20) and cleared; when the total reaches 0 the vat's sign appears (and for basket $20, the toy parts: every part in the maker is shown, basket_parts_shown, then toy_made). carb is the authors' own name for it, from the source fragment at $8F00."
+   "text": "A basket has fallen into a vat: its count ($07 + basket - $20) is taken off the vat's total ($0F + basket - $20) and cleared; when the total reaches 0 the vat's sign appears (and for basket $20, the toy parts: every part in the maker is shown, then toy_made). carb is the authors' own name for it, from the source fragment at $8F00."
   },
   {
    "address": 30582,

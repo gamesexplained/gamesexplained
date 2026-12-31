@@ -61,6 +61,13 @@
 //     second apart differed in 43 pixels, the Slimer coming back down past where it had gone up).
 //     It looks on the page's own timers, so on a page whose clock pageClock holds it never ends:
 //     count pictures on a page that has no pageClock.
+//
+//   await uncovered(page, () => locator.screenshot({ path }));
+//     takes a picture with the page's floating controls (the tab bar, the search box, the Contents
+//     button and its panel) out of sight, and puts them back: an element taller than the screen is
+//     pictured with them painted across it. To judge how a page fits a phone, scroll to the place
+//     and take page.screenshot(): a picture of an element taller than a phone's screen has been
+//     seen with text cut off at its right that the screen itself showed whole (#1455).
 const fs = require('fs'), http = require('http'), path = require('path');
 const { playwright, launchOptions, NO_CLIENT, NO_BROWSER } = require('./chromium.js');
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -191,5 +198,17 @@ function look(c, { ms, rows }) {
 }
 function pictures(locator, ms = 1000, rows = null) { return locator.evaluate(look, { ms, rows }); }
 
+const FLOATING = '.gametabs, .sitesearch, .pagenav, .pagenav-btn, .pagenav-scrim';
+async function uncovered(page, take) {
+  const hide = (on) => page.evaluate(([on, css]) => {
+    let s = document.getElementById('kit-uncovered');
+    if (!on) { if (s) s.remove(); return; }
+    if (!s) { s = document.createElement('style'); s.id = 'kit-uncovered'; document.head.append(s); }
+    s.textContent = css;
+  }, [on, `${FLOATING} { visibility: hidden !important; transition: none !important; }`]);
+  await hide(true);
+  try { return await take(); } finally { await hide(false); }
+}
+
 // prepare is start()'s, exported for kit/scripts/test_page_clock.js
-module.exports = { start, watchErrors, elsewhere, pictures, pageClock, prepare };
+module.exports = { start, watchErrors, elsewhere, pictures, pageClock, uncovered, prepare };

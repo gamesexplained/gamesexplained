@@ -33,148 +33,2703 @@ h2.t{font-size:var(--h2);margin-bottom:12px}
 .cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
 .cap b{color:var(--ink);font-weight:700}
 code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.pf-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.pf-two img{width:100%;image-rendering:pixelated;display:block}
 .pf-cv{max-width:100%;image-rendering:pixelated;display:block}
-.pf-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
-.pf-tab{border-collapse:collapse;width:100%;font-size:14px}
-.pf-tab td,.pf-tab th{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:middle}
-.pf-tab tr.pf-sel{background:var(--hl)}
-.pf-out{font-family:var(--fm);font-size:14px;margin-top:10px}
-.pf-cast{display:flex;flex-wrap:wrap;gap:14px}
-.pf-cast figure{margin:0;text-align:center;font-size:13px;width:96px}
-@media (max-width:700px){.pf-two{grid-template-columns:1fr}:root{--gx:18px}}
+.pf-tab{border-collapse:collapse;width:100%;font-size:15px}
+.pf-tab td,.pf-tab th{border-bottom:1px solid var(--line-soft);padding:7px 9px;text-align:left;vertical-align:middle}
+.pf-tab th{font-size:13px;color:var(--ink-mute);text-transform:uppercase;letter-spacing:.05em}
+.pf-wrap{overflow-x:auto}
+@media (max-width:700px){:root{--gx:18px}}
+/* the demonstrations (port/page/view.js) */
+.pv{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.pv-bar,.pv-pad{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.pv-bar:empty,.pv-pad:empty{display:none}
+.pv-pad{margin:12px 0 0}
+.pv-last{display:flex;gap:8px;margin-left:auto}
+.pv button{font-size:14px;padding:7px 12px}
+.pv-pad button{min-width:46px;min-height:42px;touch-action:none;user-select:none;-webkit-user-select:none}
+.pv-hint{font-size:13px;color:var(--ink-mute);flex:1 1 220px;line-height:1.4}
+.pv-pic{position:relative;background:#000;border-radius:6px;overflow:hidden;line-height:0}
+.pv-pic canvas{display:block;width:100%;height:auto;image-rendering:pixelated;outline:none}
+.pv-pic:focus-within{box-shadow:0 0 0 3px var(--accent)}
+.pv-wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;margin:0;color:#ddd;font-size:14px;line-height:1.4;background:rgba(0,0,0,.5)}
+.pv-wait[hidden]{display:none}
+.pv-say{min-height:1.6em;margin:12px 0 0;font-size:15px;color:var(--ink-soft)}
+.pv-say b{color:var(--ink)}
+.pv + .cap,.pv-map + .cap{margin-bottom:22px}
+.pv + p:not(.cap),.pf-map + p{margin-top:18px}
+.pv-pick{cursor:crosshair}
+.pf-map{display:block;width:100%;height:auto;border-radius:6px;background:#000}
+.pf-ic{width:48px;height:auto;image-rendering:pixelated;display:block;background:#000;border-radius:4px}
+section > p{max-width:74ch}
+@media (max-width:700px){.pv,.plate{padding:12px}.pv-last{margin-left:0}:root{--pp:14px;--h1:36px;--sy:36px}}
+.pf-cast{display:flex;flex-wrap:wrap;gap:16px}
+.pf-cast figure{margin:0;text-align:center;font-size:13px;line-height:1.3;width:92px;color:var(--ink-soft)}
+.pf-cast canvas{width:92px;height:auto;image-rendering:pixelated;display:block;margin:0 0 6px;border-radius:4px}
+.pf-homes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:0 0 20px}
+.pf-homes figure{margin:0;font-size:14px;color:var(--ink-soft)}
+.pf-homes canvas,.pf-pane{width:100%;height:auto;image-rendering:pixelated;display:block;border-radius:6px;background:#000}
+.pf-homes b{color:var(--ink)}
 </style>
 <!-- tabs -->
 <header class="hero">
-  <p class="eyebrow">1984 · Activision</p>
-  <h1>Pitfall II: Lost Caverns</h1>
-  <p class="sub">Every shape the game stores for the things that move, drawn from the cartridge's packed sprites, which the game stores facing right and mirrors at start.</p>
+  <p class="eyebrow">{{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">Harry, the creatures and the treasures, drawn from the cartridge's own shapes and moving as the game moves them.</p>
 </header>
 <main class="wrap">
-<section>
+<section id="harry">
   <p class="fig">01 · Harry</p>
-  <h2 class="t">Harry's poses, as his states play them</h2>
-  <div class="plate"><div class="pf-cast" id="pf-harry"></div>
-  <p class="cap">Each group plays at the game's pace: the run changes pose every 4 frames (<code>st_walk_r</code>), the swim every 8 (<code>st_swim_r</code>), the climb every 8 frames as he moves (<code>st_ladder</code>). Shapes $38 to $51, the odd ones the left-facing mirror images the start-up made.</p></div>
+  <h2 class="t">Harry, in every pose he has</h2>
+  <div class="plate"><div class="pf-cast" id="pf-harry"><span class="load-late">These figures have not loaded: they are drawn by the site's shared scripts.</span></div></div>
+  <p class="cap">Each plays at the game's pace: the run changes every 4 frames (<code>st_walk_r</code>), the swim every 8 (<code>st_swim_r</code>), and the climb every 8 as he moves (<code>st_ladder</code>).</p>
+  <p>The climb is a single drawing. The other half of it is the same shape in a mirror, which is all a climber seen from behind needs.</p>
 </section>
-<section>
+
+<section id="the-cast">
   <p class="fig">02 · The cast</p>
-  <h2 class="t">The creatures and the treasures</h2>
-  <div class="plate"><div class="pf-cast" id="pf-cast"></div>
-  <p class="cap">Each in its game colour, flipping between its two frames on the bit of the creatures' clock the game uses (<code>creature_flap</code>, <code>item_flap</code>). The frog's two poses come from its jump (<code>fly_heights</code>); the eel's colour is random each frame, as the game takes it from the SID's third oscillator.</p></div>
-  <p>The waterfall in the upper river is an item, type 7, drawn with the sprite stretched to twice its height (<code>band_sprites</code>). Harry cannot pick it up: <code>check_hits</code> ignores an item of type 7. The floor slab, shape $36, is the piece sprite 3 lays over a floor.</p>
+  <h2 class="t">The creatures and the treasures, at home</h2>
+  <p>Each one below lives in a real stretch of the cavern, moved by the game's own routines (<code>fly_heights</code>, <code>move_creatures</code>).</p>
+  <div class="pf-homes" id="pf-homes"></div>
+  <p>The treasures stay where they are and move in place. Most have two drawings, swapped by one bit of the shared clock (<code>item_flap</code>).</p>
+  <div class="plate"><div class="pf-cast" id="pf-items"></div></div>
+  <p class="cap">The eel is drawn in black or white, chosen afresh in every band it is drawn in from the sound chip's noise (<code>band_sprites</code>). The balloon is the bat's next shape: the game turns one into the other by adding 1 to the creature's number.</p>
 </section>
-<section>
-  <p class="fig">03 · Every shape</p>
-  <h2 class="t">All 102 sprite shapes in the video bank</h2>
-  <div class="plate"><canvas id="pf-sheet" class="pf-cv"></canvas>
-  <p class="cap">Shapes $00 to $65 as <code>unpack_sprites</code> leaves them at <code>$4000</code>, from 51 packed records at <code>$ABCB</code>: each record's shape and, after it, its mirror image. Shapes $52 to $65 are the credits and the Activision logo, hi-res sprites, here drawn in multicolour like the rest, and their mirror images are never shown. Shapes $00, $01, $24, $25, $2C, $2D, $30 and $31 are blank.</p></div>
+
+<section id="the-river">
+  <p class="fig">03 · The rivers</p>
+  <h2 class="t">Only one line of characters makes the water move</h2>
+  <canvas id="pf-river" class="pf-pane" role="img" aria-label="The upper river and its waterfall, moving"></canvas>
+  <p class="cap">The upper river, where it falls from one level to the next.</p>
+  <p>The surface is a strip of 40 characters, copied again every frame from a pattern a little longer than the screen is wide. The game starts the copy from a different place every eighth frame, so the waves appear to roll (<code>animate_water</code>). The water below is a flat blue. The fall itself is a sprite, listed in the map as a <a href="discoveries.html#the-waterfall">treasure</a>.</p>
 </section>
-<section>
-  <p class="fig">04 · The credits</p>
-  <h2 class="t">The attract screen's credits are sprites</h2>
-  <div class="plate"><canvas id="pf-credits" class="pf-cv"></canvas>
-  <p class="cap">The two bottom sprites as the attract screen shows them, hi-res and twice as wide, copied from the five credit sources a byte at a time by <code>roll_credits</code>. In play the same two sprites show the Activision logo (shapes $54 and $52).</p></div>
+
+<section id="every-shape">
+  <p class="fig">04 · Mirrors</p>
+  <h2 class="t">Half of the shapes are made in a mirror, and many of those are never seen</h2>
+  <p>The cartridge stores 51 shapes, facing right. When the game starts it unpacks each one and builds its mirror image beside it (<code>unpack_sprites</code>), 102 in all. It does this for every shape, whether or not anything will ever face left.</p>
+  <div class="plate"><div class="pf-cast" id="pf-unused"></div></div>
+  <p class="cap">The shapes that are made and never shown: a bat, an eel, a rat and a balloon that face the other way, treasures reversed, and the credits and the maker's name in mirror writing.</p>
+  <p>The bat only ever flies to the right, and so do the eel and the rat, so their left-facing shapes wait for a turn that never comes. The scorpion and the condor use both of theirs, and Harry uses all of his.</p>
 </section>
-<section>
-  <p class="fig">05 · The screen</p>
-  <h2 class="t">One character set draws the jungle, the caves and the river</h2>
-  <div class="plate"><canvas id="pf-chars" class="pf-cv"></canvas>
-  <p class="cap">The 256 characters at <code>$B3C1</code>, copied to <code>$7000</code> at start, in the cavern's colours: orange, brown, blue, and black from colour RAM. The score's ten digits at <code>$BF7E</code> are below them, one byte wide and 13 lines tall, which <code>draw_score</code> copies into a column of the score's two sprites.</p></div>
-  <p>The screen is multicolour text, with its colours changed per band by the raster interrupt (<a href="how-it-works.html#frame">How it works</a>). Every band of the cavern is built from 40-character rows of this set (<a href="levels.html">Map</a>).</p>
+
+<section id="the-credits">
+  <p class="fig">05 · The credits</p>
+  <h2 class="t">The credits write over one another, a strip at a time</h2>
+  <div id="pf-credits" data-scene="credits"><span class="load-late">This demonstration has not loaded: it runs on the site's shared scripts.</span></div>
+  <p class="cap">The foot of the attract screen. Two sprites, twice as wide as they are drawn, take their next line of credits one byte a frame.</p>
+  <p>There are five lines of credits and one pair of sprites to show them. Instead of switching from one to the next, <code>roll_credits</code> copies the new line over the old, a byte in each sprite every frame, so each name grows down through the last. In a game the same two sprites show the Activision logo.</p>
+</section>
+
+<section id="the-screen">
+  <p class="fig">06 · The screen</p>
+  <h2 class="t">One set of 256 characters draws the jungle, the caves and the rivers</h2>
+  <div class="plate"><canvas id="pf-chars" class="pf-pane" role="img" aria-label="The game's 256 characters, and under them the ten digits of the score"></canvas></div>
+  <p class="cap">All 256 characters (<code>charset</code>) in the cavern's colours, and under them the ten digits of the score.</p>
+  <p>Everything that stands still is made from these, eight pixels square, in four colours. Two of the four change between the jungle and the cavern (<a href="how-it-works.html#frame">How it works</a>), so a leaf and a rock can share a shape and look like neither. The score is not text: <code>draw_score</code> copies its digits, each 13 lines tall, into a pair of sprites.</p>
 </section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c64.js"></script>
 <script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/collide.js"></script>
+<script src="../../lib/sound.js"></script>
 <script>
-/* pf-build */
-// The game's own start-up code run on the kit's 6502 (C64Cpu) over a copy of the listing's memory:
-// $80AC-$822D of cold_start copies the character set from $B3C1 to $7000, unpacks the sprite shapes
-// into $4000-$597F (unpack_sprites) and builds the base rows and the 64 row strips at $1000-$1AEF
-// (build_rows). None of those is in the listing, which holds the cartridge as the loader hands it over.
-function pfBuild(ram, C64Cpu) {
-  const m = ram.slice();
-  const stop = (a) => { throw new Error('chip $' + a.toString(16)); };
-  const cpu = new C64Cpu.CPU(m, { port: 0x06, io: { read: stop, write: stop } });
-  cpu.pc = 0x80AC;
-  cpu.run({ until: 0x822E, maxSteps: 3000000 });
+/* port/src/core.js */
+// Pitfall II's port: P, the game's routines on the game's memory. Each group of routines is a file
+// of its own that adds its functions to P (PFGroups); this makes P and installs them.
+//
+// The conventions every routine keeps:
+// - P.M is the game's 64 KB, read and written at the game's addresses. The game runs with the
+//   processor port at $06 from its first instruction on: RAM at $8000-$BFFF, the chips at $D000
+//   and the KERNAL ROM at $E000, so the port writes the video chip, the SID, colour RAM and the
+//   CIAs through P.io (kit/c64/lockstep.js lists its functions) and reads them through it too.
+//   P.rd and P.wr take an address and go to the chips at $D000-$DFFF and to M elsewhere, for the
+//   game's stores through a pointer.
+// - A routine is P.<its listing label>. Its registers in and out are arguments and return values
+//   where a caller uses them (buffer_of returns Y, floor_zones returns A, first_frame returns the
+//   carry); the zero-page bytes a routine uses as scratch are written as it writes them, since the
+//   lockstep compares them.
+// - A routine that lets time pass (a raster poll, the wait for the interrupt's bands) is a
+//   generator, called with yield*: a bare yield for each turn of a loop that polls, { cp: a } at a
+//   checkpoint. P.CHECKPOINTS lists the places the main program yields.
+// - The game keeps the KERNAL banked in and takes its one interrupt through the KERNAL's entry,
+//   which saves the registers and jumps through $0314: irq_band ($9DBC, src/g-irq.js), a plain
+//   function run whole. It sets I itself and clears it only as it returns.
+(function (root) {
+'use strict';
+const G = root.PFGroups = root.PFGroups || {};
+// The bytes an interrupt writes that the main program reads in a stretch. irq_band clears
+// band_busy ($07) after the frame's last band, which wait_frame polls; and latch_hits keeps the
+// first band's collisions at $93, which is also taken_bits for map row 28 (the main program reads
+// and writes the taken bits by the row of the band Harry is in, check_hits).
+const IRQ_BYTES = [0x07, 0x93];
+const IRQ_SET = new Set(IRQ_BYTES);
+// bytes the main program writes that the interrupt may have left with the same value: none
+const STORE_BYTES = new Set([]);
+
+// The 6502's decimal-mode add and subtract (the game's score: lose_100, lose_7, add_points), on
+// the valid BCD bytes the score holds. Each returns [result, carry].
+function adcBCD(a, b, c) {
+  let lo = (a & 15) + (b & 15) + (c ? 1 : 0);
+  if (lo > 9) lo += 6;
+  let hi = (a >> 4) + (b >> 4) + (lo > 15 ? 1 : 0);
+  if (hi > 9) hi += 6;
+  return [((hi << 4) | (lo & 15)) & 255, hi > 15];
+}
+function sbcBCD(a, b, c) {
+  const bin = a - b - (c ? 0 : 1);
+  let lo = (a & 15) - (b & 15) - (c ? 0 : 1), hi = (a >> 4) - (b >> 4);
+  if (lo < 0) { lo -= 6; hi--; }
+  if (hi < 0) hi -= 6;
+  return [((hi << 4) | (lo & 15)) & 255, bin >= 0];
+}
+
+function makePort(M, io, opts = {}) {
+  const P = { M, CHECKPOINTS: [], opts: Object.assign({}, opts.game || {}) };
+  P.N = {};
+  const IO = Object.assign({}, io);
+  Object.defineProperty(P, 'io', { enumerable: true, get: () => IO,
+    set: v => { for (const k of Object.keys(IO)) delete IO[k]; Object.assign(IO, v); } });
+  P.irqByte = a => (IO.irqByte && IRQ_SET.has(a) ? IO.irqByte(a) : M[a]);
+  P.store = (a, v) => { v &= 255; if (IO.store && STORE_BYTES.has(a)) IO.store(a, v); else M[a] = v; };
+  P.sei = () => { if (IO.sei) IO.sei(); };
+  P.cli = () => { if (IO.cli) IO.cli(); };
+  P.count = (k, n = 1) => { P.N[k] = (P.N[k] || 0) + n; };
+  // the chips at $D000-$DFFF and RAM everywhere else, as the processor port shows them ($06)
+  P.rd = a => (a >= 0xD000 && a < 0xE000 ? IO.read(a) : M[a]);
+  P.wr = (a, v) => { a &= 0xFFFF; if (a >= 0xD000 && a < 0xE000) IO.write(a, v & 255); else M[a] = v & 255; };
+  // a zero-page byte at a + x, wrapping in the zero page as the 6502's zp,X does
+  P.zp = (a, x) => M[(a + x) & 255];
+  P.zpw = (a, x, v) => { M[(a + x) & 255] = v & 255; };
+  P.adcBCD = adcBCD; P.sbcBCD = sbcBCD;
+  const only = opts.only || null;
+  for (const name of Object.keys(G)) if (!only || only.includes(name)) G[name](P);
+  if (opts.standIn) opts.standIn(P);
+  return P;
+}
+
+root.PFPort = { makePort, IRQ_BYTES, STORE_BYTES: [...STORE_BYTES], adcBCD, sbcBCD };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-harry.js */
+// Harry: harry_update ($88FD) and the 30 state handlers it jumps to through state_lo and state_hi,
+// with the helpers they call: set_state ($93D6), set_harry_frame ($88C8), first_frame ($9C6D),
+// move_up ($9C77), floor_zones ($9C2A), on_floor ($9C46) and check_won ($88CF).
+// stick ($0A) is inverted by harry_update before a handler runs: a bit set is a direction held
+// (1 up, 2 down, 4 left, 8 right, 16 fire). A state stored with bit 7 set is on its first frame.
+(function (root) {
+'use strict';
+const G = root.PFGroups = root.PFGroups || {};
+G.harry = function (P) {
+  const M = P.M;
+  const STICK = 0x0A, X = 0x19, Y = 0x1A, BAND = 0x1C, FRAME = 0x44, H = 0x99, FLAGS = 0x9A, ZONES = 0xA0,
+    STATE = 0xA1, STEP = 0xA4, WAIT = 0xA5, TEMP = 0x0D;
+  const flags = d => P.zp(FLAGS, M[BAND] + d);     // band_flags of Harry's band + d (zp,X wraps)
+  const set = a => { M[STATE] = a & 255; };        // set_state ($93D6)
+  const frame = a => { M[0x7BFC] = a; M[0x7FFC] = a; };   // set_harry_frame ($88C8)
+
+  P.set_state = set;
+  P.set_harry_frame = frame;
+  // first_frame ($9C6D): clears bit 7 of harry_state; returns the carry, set when it was set
+  P.first_frame = function () {
+    const s = M[STATE];
+    M[STATE] = (s + 0x80) & 0x7F;
+    return s >= 0x80;
+  };
+  // move_up ($9C77): Harry up by a pixels (down when a is negative): harry_y less a, harry_h plus
+  // a, wrapping at 48 into the band above or below
+  P.move_up = function (a) {
+    a &= 255;
+    M[TEMP] = a;
+    M[Y] = (M[Y] - a) & 255;
+    let h = (a + M[H]) & 255;
+    if (h & 0x80) { h = (h + 0x30) & 255; M[BAND] = (M[BAND] + 1) & 255; }
+    else if (h >= 0x30) { h -= 0x30; M[BAND] = (M[BAND] - 1) & 255; }
+    M[H] = h;
+  };
+  // floor_zones ($9C2A): harry_x as the zone bits; returns them (A)
+  P.floor_zones = function () {
+    const x = M[X];
+    let f = M[ZONES];
+    for (let i = 6; i >= 0; i--) {
+      if (x >= M[0xA3C1 + i]) f >>= 1;
+      else f = (f >> 1) | (x >= M[0xA3C8 + i] ? 0x80 : 0);
+    }
+    M[ZONES] = f;
+    return f;
+  };
+  // on_floor ($9C46): non-zero when Harry stands on floor where he is (A)
+  P.on_floor = function () {
+    const f = M[FLAGS + M[BAND] & 255];
+    const y = (f >> 2) & 3;
+    if (f & 0x80) return (M[0xA3D3 + y] & M[ZONES]) ? 0 : 0xFF;
+    return M[0xA3CF + y] & M[ZONES];
+  };
+  // check_won ($88CF): the three treasures taken ends the game
+  P.check_won = function () {
+    if (!(M[0x78] & 0x01) || !(M[0x7C] & 0x08) || !(M[0x85] & 0x02)) return;
+    M[STICK] = 0x1F;
+    let a = (M[STATE] & 1) | 2;
+    if (M[STEP] & 0x80) a |= 0x80;
+    M[STATE] = a;
+    M[0x4C] = (M[0x4C] - 1) & 255;
+  };
+  const standing = () => !M[H] && (P.floor_zones(), P.on_floor());
+  // a frame of a jump's arc: step_wait counts down, and each second frame Harry moves by the arc's
+  // step; returns true when the arc has ended (jump_step past 0)
+  function arc(table) {
+    M[WAIT] = (M[WAIT] - 1) & 255;
+    if (!(M[WAIT] & 0x80)) return false;
+    P.move_up(M[table + M[STEP]]);
+    M[WAIT] = 1;
+    M[STEP] = (M[STEP] - 1) & 255;
+    return (M[STEP] & 0x80) !== 0;
+  }
+
+  // st_stand_r ($891D) and st_stand_l ($898D)
+  function stand(right) {
+    if (!standing()) return set(0x8E);
+    frame(right ? 0x42 : 0x43);
+    const s = M[STICK];
+    let a = M[ZONES] & 0x38;
+    if (a) {
+      a &= right ? 0x20 : 0x08;
+      M[TEMP] = a;
+      if (s & 3) {
+        if (s & 1) { if (flags(-1) & 0x40) return set(right ? 0x8D : 0x8C); }
+        else if (flags(0) & 0x40) return set(right ? (M[TEMP] ? 0x8B : 0x8A) : (M[TEMP] ? 0x8A : 0x8B));
+      }
+    }
+    if (s & 0x10) { P.play_sfx(1); return set(right ? 0x82 : 0x83); }
+    if (s & 0x0C) {
+      if (right) return set(s & 0x08 ? 0x84 : 0x81);
+      return set(s & 0x08 ? 0x80 : 0x85);
+    }
+  }
+  // st_jump_r ($89FD) and st_jump_l ($8A6F)
+  function jump(right) {
+    const high = M[0x1D] >= 7 && M[0x4E] === 4 ? 1 : 0;
+    frame(right ? 0x38 : 0x39);
+    if (P.first_frame()) { M[STEP] = M[0xA3FF + high]; M[WAIT] = 0; }
+    if (arc(high ? 0xA3E7 : 0xA3D7)) {
+      if (M[0x4C] & 0x80) {
+        if (!M[0x70]) return set(right ? 0x83 : 0x82);
+        M[0x02] = 0;
+      }
+      return set(right ? 0x80 : 0x81);
+    }
+    if (!high && M[STEP] >= 0x0E) {
+      const a = M[STICK] & 0x0C;
+      if (a) return set(a >= 6 ? 6 : 7);
+    }
+  }
+  // st_walk_r ($8AE1) and st_walk_l ($8B6C)
+  function walk(right) {
+    frame((((M[FRAME] ^ 0xFF) & 0x0C) >> 1) + (right ? 0x3A : 0x3B));
+    const s0 = M[STICK];
+    if ((M[ZONES] & (right ? 0x30 : 0x18)) && (s0 & 3)) {
+      if (s0 & 1) { if (flags(-1) & 0x40) return set(right ? 0x8D : 0x8C); }
+      else if (flags(0) & 0x40) return set(right ? 0x8B : 0x8A);
+    }
+    const s = M[STICK];
+    if (!(s & 0x0C)) return set(right ? 0x80 : 0x81);
+    if (!(s & (right ? 0x08 : 0x04))) return set(right ? 0x81 : 0x80);
+    if (!(M[FRAME] & 1)) {
+      M[X] = (M[X] + (right ? 1 : -1)) & 255;
+      P.floor_zones();
+      if (!P.on_floor()) return set(right ? 0x8E : 0x8F);
+      if (right ? M[X] > 0x9A : M[X] <= 0x12) {
+        if (flags(0) & (right ? 1 : 2)) M[X] = right ? 0x9A : 0x12;
+        else if (right) P.go_right(); else P.go_left();
+      }
+    }
+    if (M[STICK] & 0x10) { P.play_sfx(1); return set(right ? 0x86 : 0x87); }
+  }
+  // the end of a running jump, state 6's (right) or state 7's: on with the arc, and at its end land
+  // walking, or fall
+  function runArc(right) {
+    if (!arc(0xA3D7)) return;
+    P.floor_zones();
+    if (!P.on_floor()) return set(flags(0) & 0x80 ? (right ? 0x8E : 0x8F) : (right ? 0x90 : 0x91));
+    return set(right ? 0x84 : 0x85);
+  }
+  // st_runjump_r ($8BF7)
+  function runjumpR() {
+    frame(0x38);
+    if (P.first_frame()) { M[STEP] = 0x0F; M[WAIT] = 0; }
+    if (!(M[FRAME] & 1)) {
+      M[X] = (M[X] + 1) & 255;
+      if (M[X] > 0x9A) {
+        if (flags(0) & 1) { M[STATE] = 7; return runArc(false); }
+        P.go_right();
+      }
+    }
+    return runArc(true);
+  }
+  // st_runjump_l ($8C5F)
+  function runjumpL() {
+    frame(0x39);
+    if (P.first_frame()) { M[STEP] = 0x0F; M[WAIT] = 0; }
+    if (!(M[FRAME] & 1)) {
+      M[X] = (M[X] - 1) & 255;
+      if (M[X] <= 0x12) {
+        if (flags(0) & 2) { M[STATE] = 6; return runArc(true); }
+        P.go_left();
+      }
+    }
+    return runArc(false);
+  }
+  // st_swim_r ($8CC7) and st_swim_l ($8D9C)
+  function swim(right) {
+    if (right && !(flags(0) & 0x20)) return set(0x8E);
+    frame(((M[FRAME] & 0x18) >> 2) + (right ? 0x48 : 0x49));
+    const s = M[STICK];
+    if (s & 0x0C) {
+      if (!(s & (right ? 0x08 : 0x04))) return set(right ? 0x89 : 0x88);
+      if (!(M[FRAME] & 3)) {
+        M[X] = (M[X] + (right ? 1 : -1)) & 255;
+        if (M[X] === (right ? 0x81 : 0x2B) && (flags(-1) & (right ? 0x84 : 0x88)) === (right ? 0x04 : 0x08) && M[H] >= 0x22)
+          return set(right ? 0x96 : 0x97);
+        if (right) {
+          if (M[X] > 0x9A) {
+            if ((flags(0) & 1) || M[H] < 3) M[X] = 0x9A;
+            else P.go_right();
+          }
+        } else if (M[X] <= 0x12) {
+          if (flags(0) & 2) M[X] = 0x12;
+          else P.go_left();
+        }
+      }
+    }
+    if (M[FRAME] & 3) return;
+    const bob = () => {
+      if (M[0xA7]) { M[0xA7] = (M[0xA7] - 1) & 255; return P.move_up(0xFF); }
+      if (M[H] < 0x27) return P.move_up(1);
+      M[0xA7] = 3;
+      return P.move_up(0xFF);
+    };
+    if (M[STICK] & 2) {
+      M[0xA7] = 0;
+      if (M[H] < 4) { P.floor_zones(); if (P.on_floor()) return; }
+      return P.move_up(0xFF);
+    }
+    if (M[H] < 0x22) return P.move_up(1);
+    if (flags(-1) & 0x20) return P.move_up(1);
+    if (!(M[STICK] & 1)) return bob();
+    if (!(flags(-2) & 0x40)) return bob();
+    if (!(P.floor_zones() & 0x10)) return bob();
+    return set(right ? 0x94 : 0x95);
+  }
+  // st_ladder_down_r ($8E5E) and st_ladder_down_l ($8E90)
+  function ladderDown(right) {
+    frame(right ? 0x44 : 0x45);
+    if (P.first_frame()) { M[X] = 0x56; P.move_up(0xF9); M[WAIT] = 7; }
+    M[WAIT] = (M[WAIT] - 1) & 255;
+    if (!(M[WAIT] & 0x80)) return;
+    if (!(flags(-2) & 0x40)) return set(right ? 0x9C : 0x9D);
+    return set(0x99);
+  }
+  // st_ladder_up_r ($8EC2), st_ladder_up_l ($8ED5)
+  function ladderUp() { frame(0x46); P.move_up(5); M[X] = 0x56; set(0x99); }
+  // st_fall_r ($8EE8) and st_fall_l ($8F5E)
+  function fall(right) {
+    const t = flags(0) & 0x80;
+    M[TEMP] = t;
+    frame(right ? 0x38 : 0x39);
+    if (M[TEMP]) frame(right ? 0x42 : 0x43);
+    M[Y] = (M[Y] + 1) & 255;
+    M[H] = (M[H] - 1) & 255;
+    if (M[H] & 0x80) {
+      P.floor_zones();
+      if (P.on_floor()) {
+        M[Y] = (M[Y] - 1) & 255;
+        M[H] = (M[H] + 1) & 255;
+        if (M[TEMP]) { M[0xA6] = 0x10; P.play_sfx(4); P.lose_100(); }
+        return set(right ? 0x80 : 0x81);
+      }
+      M[H] = 0x2F;
+      M[BAND] = (M[BAND] + 1) & 255;
+    } else if ((flags(0) & 0x20) && M[H] <= 0x25) return set(0x88);
+    if (M[TEMP] && !(M[FRAME] & 0x7F) && (M[STICK] & 0x0C)) {
+      if (right) {
+        if (M[STICK] & 0x04) { M[X] = (M[X] - 1) & 255; return set(0x8F); }
+        M[X] = (M[X] + 1) & 255;
+      } else {
+        if (M[STICK] & 0x08) { M[X] = (M[X] + 1) & 255; return set(0x8E); }
+        M[X] = (M[X] - 1) & 255;
+      }
+    }
+  }
+  // st_drop_r ($8FD4) and st_drop_l ($901D)
+  function drop(right) {
+    frame(right ? 0x38 : 0x39);
+    if (!M[H]) { P.floor_zones(); if (P.on_floor()) return set(right ? 0x80 : 0x81); }
+    P.move_up(0xFF);
+    if (flags(0) & 0x80) return set(right ? 0x8E : 0x8F);
+    if (M[FRAME] & 1) return;
+    M[X] = (M[X] + (right ? 1 : -1)) & 255;
+    if (right ? M[X] > 0x9A : M[X] <= 0x12) {
+      if (flags(0) & (right ? 1 : 2)) return set(right ? 0x91 : 0x90);
+      if (right) P.go_right(); else P.go_left();
+    }
+  }
+  // st_balloon_r ($9066) and st_balloon_l ($90D7)
+  function balloon(right) {
+    P.first_frame();
+    frame(right ? 0x50 : 0x51);
+    M[0x7BFD] = M[0x7FFD] = right ? 0x0C : 0x0D;
+    M[TEMP] = 7;
+    const s = M[STICK] & 3;
+    if (!s) M[TEMP] >>= 2;
+    else if (s & 1) M[TEMP] >>= 3;
+    else M[TEMP] >>= 1;
+    if (!(M[FRAME] & M[TEMP])) {
+      P.move_up(1);
+      if (M[H] > 0x0C && !(flags(-1) & 0x10)) {
+        M[0x70] = 1;
+        P.start_tune();
+        P.play_sfx(3);
+        return set(right ? 0x8E : 0x8F);
+      }
+    }
+    if ((M[FRAME] & 1) || !(M[STICK] & 0x0C)) return;
+    if (right) {
+      if (!(M[STICK] & 0x08)) return set(0x13);
+      M[X] = (M[X] + 1) & 255;
+      if (M[X] > 0x9A) M[X] = 0x9A;
+    } else {
+      if (!(M[STICK] & 0x04)) return set(0x12);
+      M[X] = (M[X] - 1) & 255;
+      if (M[X] <= 0x12) M[X] = 0x12;
+    }
+  }
+  // st_water_ladder_r ($9148), _l ($915E)
+  function waterLadder() { frame(0x46); P.move_up((0x29 - M[H]) & 255); M[X] = 0x56; set(0x99); }
+  // st_bank_r ($9174) and st_bank_l ($9186)
+  function bank(right) { frame(right ? 0x38 : 0x39); P.move_up((0x30 - M[H]) & 255); set(right ? 0x86 : 0x87); }
+  // st_hit ($9198)
+  function hit() {
+    if (P.first_frame()) {
+      M[STEP] = M[0x7BFC];
+      M[WAIT] = 0x80;
+      M[0x70] = 4;
+      P.start_tune();
+    }
+    M[ZONES] = 0;
+    let carried = true;
+    if (M[WAIT]) {
+      M[ZONES] = (M[ZONES] + 1) & 255;
+      M[WAIT] = (M[WAIT] - 1) & 255;
+      if (M[WAIT]) carried = false;
+      else { M[STEP] = 0x42; M[0x70] = 2; P.start_tune(); }
+    }
+    if (carried) {
+      P.lose_7();
+      const left = () => {
+        M[STEP] = 0x43;
+        M[X] = (M[X] - 1) & 255;
+        if (M[X] <= 0x12) P.go_left();
+        M[ZONES] = (M[ZONES] + 1) & 255;
+      };
+      const right = () => {
+        M[STEP] = 0x42;
+        M[X] = (M[X] + 1) & 255;
+        if (M[X] > 0x9A) P.go_right();
+        M[ZONES] = (M[ZONES] + 1) & 255;
+      };
+      const cc = M[0x4F], col = M[0x4E];
+      if (cc !== col) { if (cc > col) right(); else left(); }
+      else if (M[X] !== 0x31) { if (M[X] > 0x31) left(); else right(); }
+      const row = (M[0x1D] + M[BAND] + (M[0x1E] >= 2 ? 1 : 0)) & 255;
+      const up = () => { P.move_up(0xFF); M[ZONES] = (M[ZONES] + 1) & 255; };
+      if (row === M[0x1B]) { if (M[H]) up(); }
+      else if (row > M[0x1B]) { P.move_up(1); M[ZONES] = (M[ZONES] + 1) & 255; }
+      else up();
+    }
+    frame(M[FRAME] & 8 ? M[STEP] : 0);
+    if (M[ZONES]) return;
+    const a = M[STEP];
+    M[STEP] = 0xFF;
+    set(a & 1);
+  }
+  // st_ladder ($9241)
+  function ladder() {
+    if (P.first_frame()) frame(0x46);
+    if (M[FRAME] & 7) return;
+    const h = M[H];
+    const off = () => {
+      const a = M[STICK] & 0x0C;
+      if (!a) return null;
+      return set(a & 0x08 ? 0x9A : 0x9B), true;
+    };
+    if (h >= 0x28) { if (!(M[STICK] & 2) && off()) return; }
+    else if (h < 9 && !(M[STICK] & 1) && off()) return;
+    const s = M[STICK] & 3;
+    if (!s) return;
+    const flip = () => frame(M[0x7BFC] ^ 1);
+    if (!(s & 2)) {
+      P.move_up(4);
+      if (M[H] >= 0x29 && !(flags(-2) & 0x40)) { frame(0x43); return set(0x9D); }
+      return flip();
+    }
+    P.move_up(0xFC);
+    const g = M[H];
+    if (g < 0x28 && g >= 0x23) {
+      if (flags(-1) & 0x40) return flip();
+      return set(0x8E);
+    }
+    if (g >= 4) return flip();
+    if (flags(0) & 0x40) return flip();
+    P.floor_zones();
+    if (!P.on_floor()) return flip();
+    P.move_up((-M[H]) & 255);
+    return set(0x80);
+  }
+  // st_off_ladder_r ($92F8) and st_off_ladder_l ($9330)
+  function offLadder(right) {
+    if (P.first_frame()) { P.move_up(4); frame(right ? 0x38 : 0x39); }
+    const h = M[H];
+    if (!h) { if (P.floor_zones() & (right ? 0x08 : 0x20)) return set(right ? 0x84 : 0x85); }
+    else P.move_up(h < 0x18 ? 0xFF : 1);
+    if (!(M[FRAME] & 1)) M[X] = (M[X] + (right ? 1 : -1)) & 255;
+  }
+  // st_ladder_top_r ($9368) and st_ladder_top_l ($939F)
+  function ladderTop(right) {
+    frame(right ? 0x42 : 0x43);
+    const s = M[STICK] & 0x0E;
+    if (!s) return;
+    if (!(s & 2)) {
+      if (M[STICK] & 0x08) return set(right ? 0x9A : 0x9C);
+      return set(right ? 0x9D : 0x9B);
+    }
+    if (M[FRAME] & 7) return;
+    P.move_up(0xFC);
+    frame(0x46);
+    set(0x99);
+  }
+
+  // the handlers, by the address state_lo and state_hi give
+  const HANDLERS = {
+    0x891D: () => stand(true), 0x898D: () => stand(false), 0x89FD: () => jump(true), 0x8A6F: () => jump(false),
+    0x8AE1: () => walk(true), 0x8B6C: () => walk(false), 0x8BF7: runjumpR, 0x8C5F: runjumpL,
+    0x8CC7: () => swim(true), 0x8D9C: () => swim(false), 0x8E5E: () => ladderDown(true), 0x8E90: () => ladderDown(false),
+    0x8EC2: ladderUp, 0x8ED5: ladderUp, 0x8EE8: () => fall(true), 0x8F5E: () => fall(false),
+    0x8FD4: () => drop(true), 0x901D: () => drop(false), 0x9066: () => balloon(true), 0x90D7: () => balloon(false),
+    0x9148: waterLadder, 0x915E: waterLadder, 0x9174: () => bank(true), 0x9186: () => bank(false),
+    0x9198: hit, 0x9241: ladder, 0x92F8: () => offLadder(true), 0x9330: () => offLadder(false),
+    0x9368: () => ladderTop(true), 0x939F: () => ladderTop(false),
+  };
+  // harry_update ($88FD): the stick as the handlers read it, then the state's handler
+  P.harry_update = function () {
+    let a = M[0x0B];
+    if (!M[0x51]) { a = M[STICK]; M[0x0B] = a; }
+    M[STICK] = a ^ 0xFF;
+    const x = M[STATE] & 0x7F;
+    M[0xA2] = M[0xA401 + x];
+    M[0xA3] = M[0xA41F + x];
+    const at = M[0xA2] | M[0xA3] << 8;
+    const h = HANDLERS[at];
+    if (!h) throw new Error('harry_update: no handler at $' + at.toString(16) + ' (state ' + x + ')');
+    // the page's pacing prices each state's handler apart (scripts/fit-cost.js)
+    P.count('st' + x);
+    h();
+  };
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-irq.js */
+// The raster interrupt, irq_band ($9DBC), through the KERNAL's IRQ vector: five bands of 48 lines
+// that follow the scroll. At the first it sets the scroll and the screen buffer; at every band the
+// band's colours and sprites (band_sprites), the collisions of the band just drawn (latch_hits)
+// and the next interrupt's line (next_band_line); after the last it clears band_busy.
+(function (root) {
+'use strict';
+const G = root.PFGroups = root.PFGroups || {};
+G.irq = function (P) {
+  const M = P.M;
+  const io = P.io;
+  const vic = r => io.vicRead(r);
+  const vicW = (r, v) => io.vicWrite(r, v & 255);
+  const BAND_LINE = 0x08, BAND_COUNT = 0x09, FINE = 0x1E, VIEW = 0x1D;
+
+  // first_band_line ($97C7)
+  P.first_band_line = function () {
+    let a = (0x3D - M[FINE] - 1) & 255;
+    if (a >= 0x3B) a = (a - 0x30) & 255;
+    M[BAND_LINE] = a;
+    M[BAND_COUNT] = 0;
+  };
+  // band_sprites ($97D9): the sprites and colours of band x (band_count)
+  P.band_sprites = function () {
+    let x = M[BAND_COUNT];
+    if (x) {
+      const y = (P.zp(0x9A, x - 1) & 0x84) === 0x84 ? 0x36 : 0;
+      M[0x7BFB] = y; M[0x7FFB] = y;
+    }
+    const row = (M[VIEW] + M[BAND_COUNT] + (M[FINE] >= 2 ? 1 : 0)) & 255;
+    vicW(0x23, row >= 4 ? 6 : 5);
+    vicW(0x21, row >= 3 ? 8 : 0x0D);
+    if (!x) {
+      vicW(0x01, 0x3E); vicW(0x03, 0x3E); vicW(0x05, 0x3E);
+      M[0x7BF8] = M[0x7FF8] = 0x80;
+      M[0x7BF9] = M[0x7FF9] = 0x81;
+      vicW(0x1C, vic(0x1C) | 3);
+    } else if (x === 2) {
+      vicW(0x1C, vic(0x1C) & 0xFC);
+      vicW(0x01, 0xDF); vicW(0x03, 0xDF);
+      const play = M[0x02] === 0x80;
+      M[0x7BF8] = M[0x7FF8] = play ? 0x54 : 0x6E;
+      M[0x7BF9] = M[0x7FF9] = play ? 0x52 : 0x6A;
+    }
+    const things = P.zp(0x33, x);
+    const kind = things & 0x0F;
+    vicW(0x0D, (M[BAND_LINE] + M[0x1F + kind]) & 255);
+    const cx = P.zp(0x29, x) << 1;
+    vicW(0x0C, cx & 255);
+    vicW(0x10, cx > 255 ? vic(0x10) | 0x40 : vic(0x10) & 0xBF);
+    vicW(0x2D, kind === 7 ? io.sidRead(0x1B) & 1 : M[0xA387 + kind]);
+    const f = P.zp(0x38, x);
+    M[0x7BFE] = f; M[0x7FFE] = f;
+    const taken = M[0x74 + row] & M[0xA3B7 + M[0x4E]];
+    const item = (taken ? 0 : things) & 0xF0;
+    vicW(0x17, item === 0x70 ? 0x80 : 0);
+    const k = item >> 4;
+    const ix = M[0xA3A7 + k] << 1;
+    vicW(0x0E, ix & 255);
+    vicW(0x10, ix > 255 ? vic(0x10) | 0x80 : vic(0x10) & 0x7F);
+    vicW(0x0F, (M[BAND_LINE] + M[0xA3AF + k]) & 255);
+    vicW(0x2E, M[0xA397 + k]);
+    const fi = P.zp(0x3F, x);
+    M[0x7BFF] = fi; M[0x7FFF] = fi;
+    vicW(0x07, (0x31 + M[BAND_LINE]) & 255);
+    return x;
+  };
+  // irq_band ($9DBC)
+  P.irq_band = function () {
+    if (!M[BAND_COUNT]) {
+      P.first_band_line();
+      vicW(0x18, M[0x9E42 + P.buffer_d018(M[0x4E])]);
+      let a = (M[FINE] & 7) ^ 0x17;
+      if (M[0x49] & 0x80) a &= 0xEF;
+      vicW(0x11, a);
+      vicW(0x15, 0xFF);
+    }
+    const x = P.band_sprites();
+    // latch_hits ($9915): the collisions of the band just drawn
+    P.zpw(0x93, x, vic(0x1E));
+    // next_band_line ($990C)
+    const n = M[BAND_LINE] + 0x30;
+    M[BAND_COUNT] = (x + 1) & 255;
+    if (n <= 255 && n < 0xF6) {
+      M[BAND_LINE] = n;
+      vicW(0x12, n);
+      M[0x07] = (M[0x07] + 1) & 255;
+    } else {
+      M[0x07] = 0;
+      M[BAND_COUNT] = 0;
+      vicW(0x12, (0x30 + M[BAND_LINE]) & 255);
+    }
+    vicW(0x19, 0x81);
+  };
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-main.js */
+// The main program: cold_start ($8009) and what it falls through to (unpack_sprites, build_rows,
+// setup_sprites_and_irq), then main_loop ($8478), one pass a frame, and the routines it calls to
+// draw and scroll the screen, read the stick and keys, and keep the score.
+(function (root) {
+'use strict';
+const G = root.PFGroups = root.PFGroups || {};
+G.main = function (P) {
+  const M = P.M;
+  const io = P.io;
+  const vic = r => io.vicRead(r);
+  const vicW = (r, v) => io.vicWrite(r, v & 255);
+  const sid = (r, v) => io.sidWrite(r, v & 255);
+  const PHASE = 0x51, FINE = 0x1E, VIEW = 0x1D, COL = 0x4E, NEXT = 0x4D, MODE = 0x02, PAUSE = 0x4B;
+
+  // the checkpoints: the main loop's start, before and after its raster wait, around the wait for
+  // the interrupt's bands and in a new game's start, and main_body's write of Harry's sprite; and
+  // in the start, each part of cold_start, so that every loop that polls has a stretch of its own
+  P.CHECKPOINTS.push(0x8478, 0x85FF, 0x8606, 0x860C, 0x860F, 0x85BD, 0x85C0, 0x8663,
+    0x8046, 0x805E, 0x80CE, 0x8170, 0x83E9, 0x843B);
+
+  // ---- the screen: rows drawn from the map's templates, and blocks copied between the buffers
+
+  // buffer_of ($953A): for the column a, Y: which buffer (0 or 2) that column and the fine scroll show
+  P.buffer_of = a => ((((a << 3) & 255) ^ M[FINE]) >> 2) & 2;
+  // buffer_d018 ($9534): Y as an index into screen_d018 (0 or 1)
+  P.buffer_d018 = a => P.buffer_of(a) >> 1;
+  // draw_row ($941D): screen row x, at row_ptr, from the template its band's map cell names
+  P.draw_row = function (x) {
+    let part = M[0x9E21 + x];
+    M[0x0D] = part;
+    let a = (part & 0xF8) + M[FINE];
+    if (a >= 0x30) { M[0x0D] = (part + 1) & 255; a -= 0x30; }
+    const half = ((a & 255) >> 2) | 1;
+    M[0x0E] = half;
+    // the cell: (band + view_row) * 8 + next_col, as 8-bit arithmetic with the carries the code has
+    let r = ((M[0x0D] & 7) + M[VIEW]) & 255;
+    r = (r << 3) & 0x7F8;
+    let cell = (r & 255) + M[NEXT] + ((r >> 8) & 1);   // the carry out of the third ASL goes into the ADC
+    cell &= 255;
+    M[0x15] = cell;
+    const tpl = M[0xA9E3 + cell] & 0x3F;
+    // the template's address: tpl * 12 + $A7BB
+    let lo = (tpl << 2) & 255;
+    M[0x0F] = lo;
+    let hi = 0;
+    let t = lo << 1; hi = (t >> 8) & 1; t &= 255;     // ASL A, ROL zpa_10
+    let s = t + lo;                                   // ADC zpa_0F (carry clear: ASL of tpl*4 < $100)
+    if (s > 255) { hi++; s &= 255; }
+    let s2 = s + 0xBB;
+    const c2 = s2 > 255 ? 1 : 0;
+    s2 &= 255;
+    M[0x10] = hi;
+    M[0x11] = s2;
+    M[0x12] = (hi + 0xA7 + c2) & 255;
+    const tp = M[0x11] | M[0x12] << 8;
+    M[0x55] = M[(tp + half) & 0xFFFF];
+    M[0x54] = M[(tp + half - 1) & 0xFFFF];
+    const src = M[0x54] | M[0x55] << 8, dst = M[0x56] | M[0x57] << 8;
+    for (let y = 0x27; y >= 0; y--) P.wr(dst + y, M[(src + y) & 0xFFFF]);
+    
+    if (M[0x54] & 1) {
+      M[0x28] = x;
+      M[0x58] = 7;
+      M[0x59] = 2;
+      let k = (cell - 0x20) & 255;            // SEC, SBC #$20; CMP #$C0; BCC; SBC #$C0
+      if (k >= 0xC0) k -= 0xC0;
+      M[0x5A] = k;
+    }
+  };
+  // draw_top_row ($93DD) and draw_bottom_row ($93ED): row 0 or 24 of the buffer y
+  P.draw_top_row = function (y) { M[0x56] = M[0x9E3A + y]; M[0x57] = M[0x9E3B + y]; P.draw_row(0); return 0; };
+  P.draw_bottom_row = function (y) { M[0x56] = M[0x9E3E + y]; M[0x57] = M[0x9E3F + y]; P.draw_row(0x18); return 0x18; };
+  // draw_next_row ($93FD): the row pointer down 40 bytes, and row x + 1 drawn; returns x + 1
+  P.draw_next_row = function (x) {
+    const p = (M[0x56] + 0x28);
+    M[0x56] = p & 255;
+    if (p > 255) M[0x57] = (M[0x57] + 1) & 255;
+    x = (x + 1) & 255;
+    P.draw_row(x);
+    return x;
+  };
+  // draw_screen ($940D): all 25 rows of next_col into its buffer
+  P.draw_screen = function () {
+    let x = P.draw_top_row(P.buffer_of(M[NEXT]));
+    do x = P.draw_next_row(x); while (x < 0x18);
+  };
+  // copy_block ($9545): one block of six rows from one buffer into the other, a row up or down
+  P.copy_block = function () {
+    const t = ((M[NEXT] << 3) ^ M[0x53]) & 0x0F;
+    M[0x0D] = t;
+    let x = (t << 1) & 255;
+    M[0x56] = M[0x9E48 + x]; M[0x57] = M[0x9E49 + x];
+    x ^= 0x18;
+    M[0x54] = M[0x9E48 + x]; M[0x55] = M[0x9E49 + x];
+    const src = M[0x54] | M[0x55] << 8, dst = M[0x56] | M[0x57] << 8;
+    for (let y = 0xF0; y > 0; y--) P.wr(dst + y, M[(src + y) & 0xFFFF]);
+  };
+  // scroll_up ($9496): the view a line down the cavern
+  P.scroll_up = function () {
+    if (M[PHASE] || M[VIEW] > 0x1B) return;
+    M[0x1A] = (M[0x1A] - 1) & 255;
+    const y = (M[FINE] + 1) & 255;
+    if (y & 7) {
+      M[FINE] = y;
+      if (y === 2) P.shift_bands_up();
+      return;
+    }
+    M[0x28] = (M[0x28] - 1) & 255;
+    if (M[0x28] & 0x80) M[0x28] = 0xC0;
+    let a = y;
+    if (y >= 0x30) { a = 0; M[VIEW] = (M[VIEW] + 1) & 255; }
+    M[FINE] = a;
+    P.draw_bottom_row(P.buffer_of(M[COL]));
+  };
+  // scroll_down ($94D0): the view a line up the cavern
+  P.scroll_down = function () {
+    if (M[PHASE]) return;
+    M[0x1A] = (M[0x1A] + 1) & 255;
+    const y = (M[FINE] - 1) & 255;
+    if ((y ^ 7) & 7) {
+      M[FINE] = y;
+      if (y === 1) P.shift_bands_down();
+      return;
+    }
+    M[0x28] = (M[0x28] + 1) & 255;
+    if (M[0x28] >= 0x19) M[0x28] = 0xC0;
+    let a = y;
+    if (y >= 0x30) { a = 0x2F; M[VIEW] = (M[VIEW] - 1) & 255; }
+    M[FINE] = a;
+    P.draw_top_row(P.buffer_of(M[COL]));
+  };
+  // go_right ($950C) and go_left ($9520): a change of screen begun
+  P.go_right = function () {
+    if (M[PHASE]) return;
+    M[PHASE] = (M[PHASE] + 1) & 255;
+    M[NEXT] = (M[COL] + 1) & 255;
+    M[0x52] = 1;
+    M[0x28] = 0xC0;
+  };
+  P.go_left = function () {
+    if (M[PHASE]) return;
+    M[PHASE] = (M[PHASE] + 1) & 255;
+    M[NEXT] = (M[COL] - 1) & 255;
+    M[0x52] = 0;
+    M[0x28] = 0xC0;
+  };
+  // camera ($9BCA): the view scrolled to keep Harry on screen, or shaken
+  P.camera = function () {
+    if (M[0xA6]) {
+      if (M[0xA6] & 2) P.scroll_up(); else P.scroll_down();
+      M[0xA6] = (M[0xA6] - 1) & 255;
+      return;
+    }
+    const go = a => {
+      M[0x9F] = a;
+      if (a & 0x80) P.scroll_up(); else P.scroll_down();
+      if ((M[0xA1] & 0x7F) !== 0x19) { M[0x9F] = 0; return; }
+      M[0x9F] = (M[0x9F] - 1) & 255;
+      const v = (M[0x9F] << 1) & 255;
+      if (!v) M[0x9F] = 0;
+    };
+    if (M[0x9F]) return go(M[0x9F]);
+    if (M[0x1A] < 0x68) return go(0x30);
+    if ((P.zp(0x9A, M[0x1C]) & 0x10) && M[0x1A] < 0x88) return go(0x30);
+    if (M[0x1A] >= 0xB3) return go(0xB0);
+  };
+  // animate_water ($87F5): the river's surface row, a phase of its pattern a frame
+  P.animate_water = function () {
+    if (M[PHASE] || (M[0x28] & 0x80)) return;
+    M[0x59] = (M[0x59] + 1) & 255;
+    const y = ((((M[COL] << 3) & 255) ^ M[FINE]) >> 3) & 1;
+    const x = M[0x28];
+    M[0x5E] = (M[0x8862 + x] + M[0x8860 + y]) & 255;
+    M[0x5D] = M[0x887B + x];
+    const k = (M[0x59] & 0x38) >> 3;
+    const pg = M[0x8858 + k];
+    M[0x5B] = M[0x8894 + pg];
+    M[0x5C] = M[0x8896 + pg];
+    const s = M[0x8850 + k] + M[0x5B];
+    M[0x5B] = s & 255;
+    if (s > 255) M[0x5C] = (M[0x5C] + 1) & 255;
+    const kind = M[0x5A];
+    let yy = M[0x8898 + kind], n = M[0x88B0 + kind];
+    const src = M[0x5B] | M[0x5C] << 8, dst = M[0x5D] | M[0x5E] << 8;
+    do {
+      P.wr(dst + yy, M[(src + yy) & 0xFFFF]);
+      yy = (yy - 1) & 255;
+      n = (n - 1) & 255;
+    } while (!(n & 0x80));
+  };
+
+  // ---- the score
+  // draw_score ($9C9A): the six digits into the score sprites
+  P.draw_score = function () {
+    if (M[PHASE]) return;
+    M[0x11] = 0xFF;
+    M[0x10] = 0x60;
+    M[0x0E] = 0xBF;
+    M[0x12] = 5;
+    while (!(M[0x12] & 0x80)) {
+      const x = M[0x12];
+      M[0x0F] = M[0x9D03 + x];
+      const nib = M[0x9D13 + x];
+      let a = M[0x45 + (x >> 1)] & nib;
+      if (a || (M[MODE] === 0x80 && !M[0x12])) M[0x11] = (M[0x11] + 1) & 255;
+      if (nib & 0x80) a >>= 4;
+      M[0x0D] = M[0x9D09 + a];
+      for (let y = 0x24; y >= 0; y -= 3) {
+        let v = M[M[0x0D] | M[0x0E] << 8];
+        if (M[0x11] & 0x80) v = 0;
+        M[(M[0x0F] | M[0x10] << 8) + y] = v;
+        M[0x0D] = (M[0x0D] - 1) & 255;
+      }
+      M[0x12] = (M[0x12] - 1) & 255;
+    }
+    const s = M[0x11] & 0x80 ? 0 : 0x66;
+    M[0x7BFA] = s; M[0x7FFA] = s;
+  };
+  // lose_100 ($9D19) and lose_7 ($9D23): the score less 100 or 7, not below 0, in a game
+  function borrow() {
+    let r = P.sbcBCD(M[0x46], 1, true);
+    M[0x46] = r[0];
+    if (r[1]) return;
+    r = P.sbcBCD(M[0x47], 1, true);
+    M[0x47] = r[0];
+    if (r[1]) return;
+    M[0x45] = M[0x46] = M[0x47] = 0;
+  }
+  P.lose_100 = function () { if (M[MODE] === 0x80) borrow(); };
+  P.lose_7 = function () {
+    if (M[MODE] !== 0x80) return;
+    const r = P.sbcBCD(M[0x45], 7, true);
+    M[0x45] = r[0];
+    if (!r[1]) borrow();
+  };
+  // add_points ($9D4F): the high nibble of a as thousands, the low as ten-thousands
+  P.add_points = function (a) {
+    const m = M[MODE];
+    if (!(m & 0x80) || (m & 0x40)) return;
+    M[0x0D] = a;
+    let r = P.adcBCD(a & 0xF0, M[0x46], false);
+    M[0x46] = r[0];
+    r = P.adcBCD(M[0x0D] & 0x0F, M[0x47], r[1]);
+    M[0x47] = r[0];
+  };
+
+  // ---- a new game, or the attract screen
+  // init_vars ($9D6B): x + 1 start values from $19 on, $48-$A7 cleared, the screen drawn, the
+  // bands loaded and the music started
+  P.init_vars = function (x) {
+    for (; x !== 0xFF; x = (x - 1) & 255) M[(0x19 + x) & 255] = M[0x9D8D + x];
+    for (x = 0x5F; x !== 0xFF; x = (x - 1) & 255) M[0x48 + x] = 0;
+    P.silence();
+    P.draw_screen();
+    P.load_bands();
+    P.start_tune();
+  };
+
+  // wait_frame ($88F6): until the interrupt has done the frame's bands, then band_busy set again.
+  // The game polls band_busy, which the interrupt clears: each turn here is a line
+  P.wait_frame = function* () {
+    while (M[0x07]) yield;
+    M[0x07] = (M[0x07] + 1) & 255;
+  };
+
+  // read_stick ($8521) to the end of the keys: the stick, F1, the idle counters and RUN/STOP.
+  // Returns true when F1 or the attract screen's start has run init_vars (the pass goes on at
+  // main_body), false to go on to frame_tail
+  P.read_stick = function* () {
+    io.ciaWrite(2, 0xFF);
+    io.ciaWrite(0, 0xFF);
+    io.ciaWrite(3, 0);
+    let s = io.ciaRead(1) & 0x1F;
+    M[0x0A] = s;
+    if (s & 0x10) M[0x48] = 0;
+    else if (M[0x48]) M[0x0A] = s | 0x10;
+    else M[0x48] = 1;
+    if (M[0x0A] !== 0x1F) { M[0x49] = 0; M[0x4A] = 0; M[PAUSE] = 0; }
+    const mode = M[MODE];
+    if ((M[0x4C] & 0x80) || mode !== 0x80) {
+      let x = 0x1F;
+      if (mode === 0xC0) {
+        if (M[PHASE] === 3) M[0x27] = 3;
+        x = M[0x79] & 0x08 ? 0x17 : 0x15;
+      }
+      M[0x0A] = x;
+    }
+    io.ciaWrite(3, 0xFF);
+    io.ciaWrite(2, 0xFE);
+    io.ciaWrite(1, 0xEF);
+    if (io.ciaRead(0) === 0xFE) {
+      M[MODE] = 0x80;
+      M[0x03] = M[0x04] = M[0x05] = 0;
+      yield { cp: 0x85BD };
+      yield* P.wait_frame();
+      yield { cp: 0x85C0 };
+      P.init_vars(0x2E);
+      return true;
+    }
+    if (!M[0x44]) {
+      if (!(M[MODE] & 0x80)) {
+        M[0x03] = (M[0x03] + 1) & 7;
+        if (!M[0x03]) {
+          M[MODE] = 0xC0;
+          yield { cp: 0x85BD };
+          yield* P.wait_frame();
+          yield { cp: 0x85C0 };
+          P.init_vars(0x0F);
+          return true;
+        }
+      }
+      M[0x4A] = (M[0x4A] + 1) & 255;
+      if (!M[0x4A]) {
+        M[0x49] = (M[0x49] + 1) & 255;
+        if (M[0x49] >= 4) M[0x49] = 0x80;
+      }
+    }
+    if (M[PHASE]) return false;
+    io.ciaWrite(1, 0x7F);
+    const k = io.ciaRead(0);
+    if (k !== 0x7F && k !== 0x7D) { M[PAUSE] &= 0xBF; return false; }
+    if (!(M[PAUSE] & 0x40)) M[PAUSE] = (M[PAUSE] ^ 0x80) | 0x40;
+    return false;
+  };
+  // roll_credits ($84D5): a byte a pass of the credit lines into the bottom sprites
+  P.roll_credits = function () {
+    if (M[MODE] === 0x81) {
+      // hide_credits ($8519): A is 0 here (game_mode less $81)
+      const x = M[0x44];
+      M[0x5A80 + x] = 0; M[0x5B80 + x] = 0;
+      return;
+    }
+    const x = M[0x05];
+    M[0x0D] = 0x80; M[0x0E] = M[0x850F + x];
+    M[0x0F] = 0; M[0x10] = M[0x8514 + x];
+    const y = M[0x04];
+    M[0x5A80 + y] = M[(M[0x0D] | M[0x0E] << 8) + y];
+    M[0x5B80 + y] = M[(M[0x0F] | M[0x10] << 8) + y];
+    M[0x04] = (y + 1) & 255;
+    if (!M[0x04]) {
+      let n = M[0x05] + 1;
+      if (n >= 5) n = 0;
+      M[0x05] = n;
+    }
+  };
+  // main_body ($8614) to the end of the pass. It yields at $8663, before Harry's sprite position
+  // is written: the read of $D010 there takes what the interrupts in the stretch before wrote (a
+  // new game's set-up runs for two frames, its bands' interrupts with it)
+  P.main_body = function* () {
+    if (!M[0xA6] && !(M[PAUSE] & 0x80)) P.harry_update();
+    P.camera();
+    vicW(0x09, M[0x1A]);
+    if (M[PHASE] === 3) {
+      const d = M[0x52];
+      let y = M[0xA3BF + d];
+      if (d && M[0x33 + M[0x1C] & 255] === 0x04) y = 0x1A;
+      M[0x19] = y;
+      M[COL] = M[NEXT];
+      P.load_bands();
+    }
+    if (!(M[PAUSE] & 0x80)) {
+      M[0x27] = (M[0x27] + 1) & 255;
+      if ((M[0xA1] & 0x7F) !== 0x18 || !M[0xA5]) { P.fly_heights(); P.move_creatures(); }
+      P.animate_water();
+    }
+    yield { cp: 0x8663 };
+    const x2 = (M[0x19] << 1);
+    vicW(0x08, x2 & 255);
+    let msb = vic(0x10);
+    msb = x2 > 255 ? msb | 0x10 : msb & 0xEF;
+    vicW(0x10, msb);
+    if ((M[0xA1] >> 1) !== 9) {
+      M[0x7BFD] = 0; M[0x7FFD] = 0;
+      return;
+    }
+    vicW(0x0B, (vic(0x09) - 0x15) & 255);
+    vicW(0x0A, vic(0x08));
+    const m = vic(0x10);
+    vicW(0x10, m & 0x10 ? m | 0x20 : m & 0xDF);
+  };
+
+  // ---- the start: cold_start ($8009) and what it falls through to
+  P.cold_start = function* () {
+    P.sei();
+    M[0x0318] = 0xE2; M[0x0319] = 0xFC;
+    // the processor port: $06, then its direction $2F (the port keeps $00 and $01 as the game wrote them)
+    M[0x01] = 0x06; M[0x00] = 0x2F;
+    for (let x = 0; x < 256; x++) { io.write(0xD000 + x, 0); io.write(0xD400 + x, 0); io.write(0xDC00 + x, 0); }
+    io.cia2Write(2, 0x3F);
+    vicW(0x11, 0x3F & 7);
+    io.cia2Write(0, 0x02);
+    for (let x = 0xFE; x >= 1; x--) M[0x01 + x] = 0;
+    yield { cp: 0x8046 };
+    // PAL or NTSC: past line 255, back to 0, and then lines past 280 seen before 0 again
+    while (vic(0x11) & 0x80) yield;
+    while (!(vic(0x11) & 0x80)) yield;
+    for (;;) {
+      if (!(vic(0x11) & 0x80)) break;
+      if (vic(0x12) >= 0x18) { M[0x0C] = (M[0x0C] + 1) & 255; break; }
+      yield;
+    }
+    yield { cp: 0x805E };
+    P.silence();
+    vicW(0x16, 0x18);
+    // colour RAM: 8 in $D7FF-$DBE7, from a pointer at $D7FF (so the first byte reaches the SID's
+    // last mirrored register), a page and then $E9 bytes at a time
+    M[0x0D] = 0xFF; M[0x0E] = 0xD7;
+    for (let page = 3; page >= 0; page--) {
+      const base = (M[0x0D] | M[0x0E] << 8);
+      for (let y = page ? 0xFF : 0xE8; y >= 0; y--) P.wr(base + y, 8);
+      M[0x0E] = (M[0x0E] + 1) & 255;
+    }
+    vicW(0x21, 0x08); vicW(0x22, 0x09); vicW(0x23, 0x06);
+    for (let a = 0x4000; a < 0x7000; a++) M[a] = 0;
+    M[0x0D] = 0; M[0x0E] = 0x70;
+    for (let i = 0; i < 0x800; i++) M[0x7000 + i] = M[0xB3C1 + i];
+    M[0x0E] = 0x78; M[0x0F] = 0xC1; M[0x10] = 0xBB;
+    yield { cp: 0x80CE };
+    P.unpack_sprites();
+    yield { cp: 0x8170 };
+    P.build_rows();
+    yield { cp: 0x83E9 };
+    yield* P.setup_sprites_and_irq();
+  };
+  // unpack_sprites ($80CE): the packed shapes into the video bank, each followed by its mirror
+  P.unpack_sprites = function () {
+    let slot = 0x4000, rec = 0xABCB, src = 0, last = 0;
+    for (;;) {
+      if (M[rec] === 0xFF) break;
+      const off = M[rec], cnt = M[rec + 1];
+      for (let i = 0; i < cnt; i++) M[slot + ((off + i) & 255)] = M[rec + 2 + i];
+      P.count('unpackByte', cnt);
+      rec += cnt + 2;
+      src = slot;
+      slot += 0x40;
+      for (let y = 0; y < 0x3F; y += 3) {
+        const out = [];
+        for (let k = 0; k < 3; k++) {
+          let v = M[src + y + k], r = 0;
+          for (let j = 0; j < 4; j++) { r = (r << 2) | (v & 3); v >>= 2; }
+          out.push(r);
+        }
+        M[slot + y] = out[2]; M[slot + y + 1] = out[1]; M[slot + y + 2] = out[0];
+        last = out[2];
+      }
+      slot += 0x40;
+      P.count('mirror');
+    }
+    // the scratch bytes as the code leaves them: the next slot and the end of the records, the
+    // last shape's slot, the two counters run out, the byte shifted away and the last mirrored
+    M[0x0D] = slot & 255; M[0x0E] = slot >> 8;
+    M[0x0F] = rec & 255; M[0x10] = rec >> 8;
+    M[0x11] = src & 255; M[0x12] = src >> 8;
+    M[0x13] = 0xFF; M[0x14] = 0xFF; M[0x16] = 0; M[0x17] = last;
+  };
+  // build_rows ($8170): the score box, the base rows and the 64 row strips
+  P.build_rows = function () {
+    for (let x = 0x26; x >= 0; x--) M[0x5980 + x] = 0xFF;
+    const fill = (a, v) => { for (let x = 0; x < 40; x++) M[a + x] = v; };
+    fill(0x1000, 0); fill(0x1028, 2); fill(0x1050, 3); fill(0x1078, 1); fill(0x10A0, 1);
+    M[0x10B3] = M[0x10B4] = 5;
+    fill(0x10C8, 0);
+    M[0x10DB] = 6; M[0x10DC] = 7;
+    let c = 1;   // the carry: unpack_sprites ends on CMP #$FF, equal
+    for (let x = 0; x < 0x40; x++) {
+      M[0x0D] = M[0x82B1 + x]; M[0x0E] = M[0x82F1 + x];
+      M[0x0F] = M[0x8231 + x]; M[0x10] = M[0x8271 + x];
+      const src = M[0x0D] | M[0x0E] << 8, dst = M[0x0F] | M[0x10] << 8;
+      for (let y = 0x27; y >= 0; y--) M[(dst + y) & 0xFFFF] = M[(src + y) & 0xFFFF];
+      let e = M[0x8331 + x];
+      if (e & 0x80) {
+        M[0x11] = x;
+        let k = (e & 0x3F) << 2;
+        M[0x12] = 3;
+        for (let y = 0; y < 4; y++, k++) M[(dst + y) & 0xFFFF] = M[0x8371 + k];
+        M[0x12] = 0xFF;
+        c = 0;
+      }
+      e = M[0x8331 + x];
+      const s = (e & 0x7F) + 0x40 + c;
+      if (s & 0x80) {
+        M[0x11] = x;
+        let k = (s & 0x3F) << 2;
+        M[0x12] = 3;
+        for (let y = 0x24; y < 0x28; y++, k++) M[(dst + y) & 0xFFFF] = M[0x83AD + k];
+        M[0x12] = 0xFF;
+      }
+      c = 0;
+    }
+  };
+  // setup_sprites_and_irq ($83E9): the sprites that stay put, the attract screen's start, the
+  // voices' envelopes, the interrupt on, and the wait for line $F6 before the main loop
+  P.setup_sprites_and_irq = function* () {
+    vicW(0x02, 0x30); vicW(0x00, 0x60); vicW(0x04, 0x64);
+    vicW(0x27, 1); vicW(0x28, 1); vicW(0x1D, 7);
+    M[0x7BF8] = M[0x7FF8] = 0x80; M[0x7BF9] = M[0x7FF9] = 0x81;
+    vicW(0x26, 9); vicW(0x25, 8); vicW(0x1C, 0xFC);
+    vicW(0x2B, 5); vicW(0x2C, 6); vicW(0x06, 0xAC); vicW(0x2A, 0);
+    P.init_vars(0x0F);
+    yield { cp: 0x843B };
+    sid(0x05, 0x28); sid(0x0C, 0x28); sid(0x13, 0x28);
+    sid(0x06, 0x88); sid(0x0D, 0x88); sid(0x14, 0x88);
+    sid(0x18, 0x0F);
+    M[0x0314] = 0xBC; M[0x0315] = 0x9D;
+    vicW(0x12, 0xF6);
+    vicW(0x1A, 1);
+    vic(0x19);
+    vicW(0x19, 1);
+    P.cli();
+    while (0xF6 >= vic(0x12)) yield;
+  };
+
+  // ---- the pass
+  // main_loop ($8478) to the end of main_body: one pass
+  P.main_loop = function* () {
+    yield { cp: 0x8478 };
+    const ph = M[PHASE];
+    if (!ph) { M[0x53] = M[FINE]; P.copy_block(); }
+    else if (ph === 1) {
+      let x = P.draw_top_row(P.buffer_of(M[NEXT]));
+      do x = P.draw_next_row(x); while (x !== 0x0C);
+      M[PHASE]++;
+    } else if (ph === 2) {
+      let x = 0x0C;
+      do x = P.draw_next_row(x); while (x < 0x18);
+      M[PHASE]++;
+    } else if (ph === 3) {
+      M[0x53] = M[FINE] & 0xFC;
+      P.copy_block();
+      M[0x53] = (M[0x53] + 1) & 255;
+      P.copy_block();
+      M[PHASE]++;
+    } else {
+      M[0x53] = (M[0x53] + 1) & 255;
+      P.copy_block();
+      M[0x53] = (M[0x53] + 1) & 255;
+      P.copy_block();
+      M[PHASE] = 0;
+    }
+    P.roll_credits();
+    if (yield* P.read_stick()) { yield* P.main_body(); return; }
+    // frame_tail ($85FF): the wait for line $50, the score, the music, the bands, the hits
+    yield { cp: 0x85FF };
+    while (0x50 >= vic(0x12)) yield;
+    yield { cp: 0x8606 };
+    P.draw_score();
+    P.music_tick();
+    yield { cp: 0x860C };
+    yield* P.wait_frame();
+    yield { cp: 0x860F };
+    P.check_hits();
+    M[0x44] = (M[0x44] + 1) & 255;
+    yield* P.main_body();
+  };
+  // the whole program, from the game's first instruction
+  P.main = function* () {
+    yield* P.cold_start();
+    for (;;) yield* P.main_loop();
+  };
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-sound.js */
+// The sound: silence ($9579), the tunes (start_tune $958E, restart_tune $9585, music_tick $95D2,
+// sfx_owns_v3 $9688) and the effects on voice 3 (play_sfx $9697, sfx_tick $96D3).
+(function (root) {
+'use strict';
+const G = root.PFGroups = root.PFGroups || {};
+G.sound = function (P) {
+  const M = P.M;
+  const io = P.io;
+  const sid = (r, v) => io.sidWrite(r, v & 255);
+  const TUNE = 0x70, SFX = 0x71;
+
+  P.silence = function () { sid(0x04, 0x10); sid(0x0B, 0x10); sid(0x12, 0x10); };
+  // the tune in tune_no from its start: tempo, voice pointers, notes cleared
+  function load() {
+    const x = M[TUNE];
+    M[0x6E] = (M[0x9E85 + x] - M[0x0C]) & 255;
+    M[0x0D] = (x << 1) & 255;
+    const b = (x * 6) & 255;
+    for (let y = 0; y < 6; y++) M[0x68 + y] = M[0x9E6D + b + y];
+    for (let k = 5; k >= 0; k--) M[0x5F + k] = 0;
+  }
+  P.restart_tune = function () { load(); };
+  P.start_tune = function () {
+    sid(0x13, 0x28); sid(0x14, 0x88); sid(0x12, 0);
+    M[SFX] = 0;
+    M[0x6F] = 0;
+    load();
+  };
+  const owns = y => M[SFX] !== 0 && y === 2;
+  P.sfx_owns_v3 = owns;
+  // music_tick ($95D2)
+  P.music_tick = function () {
+    if ((M[0x4A] & 0x80) || M[0x49] || M[TUNE] >= 4 || (M[0x4B] & 0x80) || M[0x02] !== 0x80) { P.silence(); return; }
+    M[0x6F] = (M[0x6F] - 1) & 255;
+    if (!(M[0x6F] & 0x80)) return P.sfx_tick();
+    M[0x6F] = M[0x6E];
+    voices: for (;;) {
+      for (let y = 0; y < 3; y++) {
+        M[0x62 + y] = (M[0x62 + y] - 1) & 255;
+        if (!(M[0x62 + y] & 0x80)) continue;
+        M[0x0F] = y;
+        M[0x0D] = y << 1;
+        const v = y * 7;
+        M[0x0E] = v;
+        if (!(M[0x5F + y] & 0x20) && !owns(y)) sid(v + 4, 0x10);
+        const x = M[0x0D];
+        const ptr = () => M[(0x68 + x) & 255] | M[(0x69 + x) & 255] << 8;
+        const step = () => {
+          M[0x68 + x] = (M[0x68 + x] + 1) & 255;
+          if (!M[0x68 + x]) M[0x69 + x] = (M[0x69 + x] + 1) & 255;
+        };
+        let a = M[ptr()];
+        if (a & 0x80) {
+          M[TUNE] = a & 7;
+          if (M[0x4C] & 0x80) return P.sfx_tick();
+          P.restart_tune();
+          continue voices;
+        }
+        M[0x5F + y] = a;
+        M[0x62 + y] = a & 0x1F;
+        step();
+        a = M[ptr()];
+        M[0x65 + y] = a;
+        step();
+        M[0x10] = a >> 2;
+        if (!owns(y)) { sid(v, (a & 3) << 6); sid(v + 1, M[0x10]); }
+        if (!owns(y)) sid(v + 4, M[0x5F + y] & 0x40 ? 0x10 : 0x11);
+      }
+      break;
+    }
+    P.sfx_tick();
+  };
+  // play_sfx ($9697): effect a on voice 3; the jump (1) only when none plays
+  P.play_sfx = function (a) {
+    if (a === 1) {
+      M[0x15] = a;
+      if (M[SFX]) return;
+    }
+    M[SFX] = a;
+    const x = a;
+    sid(0x0E, M[0x9705 + x]); sid(0x0F, M[0x970B + x]);
+    sid(0x13, M[0x9711 + x]); sid(0x14, M[0x9717 + x]);
+    sid(0x12, 0x10);
+    M[0x72] = M[0x9723 + x];
+    M[0x73] = M[0x9729 + x];
+  };
+  // sfx_tick ($96D3)
+  P.sfx_tick = function () {
+    const x = M[SFX];
+    if (!x) return;
+    sid(0x12, M[0x971D + x]);
+    M[0x72] = (M[0x72] - 1) & 255;
+    if (!(M[0x72] & 0x80)) return;
+    M[0x73] = (M[0x73] - 1) & 255;
+    if (!(M[0x73] & 0x80)) {
+      sid(0x0F, M[0x972F + M[0x73]]);
+      M[0x72] = 3;
+      return;
+    }
+    M[SFX] = 0;
+    sid(0x12, 0);
+    sid(0x13, 0x28); sid(0x14, 0x88);
+  };
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-things.js */
+// The five bands' creatures and items: load_band ($977A), load_bands ($9AAE), the shifts as the
+// view scrolls a band (shift_bands_down $9732, shift_bands_up $9755), the flying creatures'
+// heights (fly_heights $991B), their moves (move_creatures $999A) and what Harry touched
+// (check_hits $9AB7).
+(function (root) {
+'use strict';
+const G = root.PFGroups = root.PFGroups || {};
+G.things = function (P) {
+  const M = P.M;
+  const CX = 0x29, DIR = 0x2E, THINGS = 0x33, CFRAME = 0x38, IFRAME = 0x3F, FLAGS = 0x9A, HITS = 0x94,
+    CLOCK = 0x27, STATE = 0xA1, HX = 0x19, BAND = 0x1C;
+  const zp = P.zp, zpw = P.zpw;
+
+  // load_band ($977A): band x from the map
+  P.load_band = function (x) {
+    M[0x0D] = x;
+    const s = M[0x1D] + x + (M[0x1E] >= 2 ? 1 : 0);
+    const row = ((s & 255) - 2 - (s > 255 ? 0 : 1)) & 255;
+    let y;
+    if (row >= 0x1D) {
+      zpw(FLAGS, x, 0);
+      zpw(THINGS, x, 0);
+      y = 0;
+    } else {
+      const r3 = row << 3;
+      const cell = ((r3 & 255) + M[0x4E] + ((r3 >> 8) & 1)) & 255;
+      zpw(FLAGS, x, M[0xAAE3 + cell]);
+      let a = M[0xA27F + cell];
+      for (;;) {
+        zpw(THINGS, x, a);
+        a &= 0x0F;
+        if (a !== 4) { y = a; break; }
+        if (M[0x77] & 2) { a = zp(THINGS, x) & 0xF0; continue; }
+        y = zp(THINGS, x);
+        break;
+      }
+    }
+    zpw(CX, x, M[0xA377 + y]);
+    zpw(DIR, x, M[0xA37F + y]);
+    zpw(HITS, x, 0);
+  };
+  // load_bands ($9AAE)
+  P.load_bands = function () { for (let x = 4; x >= 0; x--) P.load_band(x); };
+  // shift_bands_down ($9732) and shift_bands_up ($9755)
+  const TABLES = [CX, THINGS, CFRAME, DIR, IFRAME, FLAGS];
+  P.shift_bands_down = function () {
+    for (let x = 4; x >= 1; x--) for (const t of TABLES) M[t + x] = M[t + x - 1];
+    P.load_band(0);
+    M[BAND] = (M[BAND] + 1) & 255;
+  };
+  P.shift_bands_up = function () {
+    for (let x = 0; x < 4; x++) for (const t of TABLES) M[t + x] = M[t + x + 1];
+    P.load_band(4);
+    M[BAND] = (M[BAND] - 1) & 255;
+  };
+  // fly_heights ($991B)
+  P.fly_heights = function () {
+    const c = M[CLOCK];
+    if (!(c & 3)) {
+      let a = c & 0x3C;
+      if (a >= 0x20) a ^= 0x3C;
+      a = (a >> 2) + 0x0A;
+      M[0x26] = a;
+      a += 7; M[0x21] = a;
+      a += 6; M[0x22] = a;
+      let b = c & 0x7C;
+      if (b >= 0x40) b ^= 0x7C;
+      M[0x24] = (b >> 2) + 0x0E;
+    }
+    const x = c >> 5;
+    M[0x3D] = M[0x9972 + x];
+    const v = (c & M[0x997A + x]) ^ M[0x9982 + x];
+    M[0x3E] = ((v >> 2) + 0x4D + ((v >> 1) & 1)) & 255;
+    const w = (c & M[0x998A + x]) ^ M[0x9992 + x];
+    M[0x25] = ((w >> 1) + 0x0A + (w & 1)) & 255;
+  };
+  // move_creatures ($999A)
+  P.move_creatures = function () {
+    for (let x = 4; x >= 0; x--) {
+      let y = zp(THINGS, x) & 0x0F;
+      let frameDone = false;
+      P.count('cr' + y);
+      if (y === 4) {
+        // the rat
+        if (!(M[0x77] & 2)) {
+          const still = () => { zpw(CFRAME, x, 0x0E); frameDone = true; };
+          if (x !== M[BAND]) still();
+          else if (M[STATE] === 0x18 || zp(CX, x) >= M[HX]) {
+            zpw(CX, x, zp(CX, x) + 1);
+            if (zp(CX, x) > 0x8D) { zpw(CX, x, 0x8D); still(); }
+          } else {
+            const a = (zp(CX, x) + 6) & 255;
+            if (a >= M[HX]) {
+              M[HX] = (a - 1) & 255;
+              M[STATE] &= 0xFE;
+            }
+            zpw(CX, x, zp(CX, x) + 1);
+            if (zp(CX, x) > 0x8D) {
+              M[STATE] = 0x86;
+              // go_right loads X with harry_col and leaves it at the new column when it starts the
+              // change: the loop goes on from that index, not from the rat's band
+              const started = !M[0x51];
+              P.go_right();
+              if (started) x = M[0x4D];
+            }
+          }
+        }
+      } else if (y === 6) {
+        // the frog, placed by fly_heights
+        zpw(CX, x, M[0x3E]);
+        zpw(CFRAME, x, M[0x3D] + M[0xA367 + y]);
+        frameDone = true;
+      } else if (y && !(M[CLOCK] & 1)) {
+        let turn = true;
+        if (y === 1) {
+          if (M[CLOCK] & 3) turn = null;
+          else if (x !== M[BAND] || (M[STATE] & 0x7E) === 6 || M[0x99] >= 0x18) turn = false;
+          else if (M[STATE] === 0x19 && (M[CLOCK] & 0x1F)) turn = false;
+          if (turn) zpw(DIR, x, ((zp(CX, x) - 2) & 255) >= M[HX] ? 1 : 0);
+        }
+        if (turn !== null) {
+          if (zp(DIR, x)) {
+            zpw(CX, x, zp(CX, x) - 1);
+            if (!zp(CX, x)) zpw(DIR, x, 0);
+          } else {
+            zpw(CX, x, zp(CX, x) + 1);
+            if (zp(CX, x) > 0xAC) {
+              if (y === 2 && (zp(FLAGS, x) & 0x10) && ((x + 1) & 255) === M[BAND] && (M[STATE] & 0x7E) !== 0x12)
+                zpw(THINGS, x, zp(THINGS, x) + 1);
+              zpw(CX, x, 0);
+              zpw(DIR, x, 0);
+            }
+          }
+        }
+      }
+      if (!frameDone) {
+        const flap = (M[0xA36F + y] & M[CLOCK]) ? 2 : 0;
+        zpw(CFRAME, x, flap + zp(DIR, x) + M[0xA367 + y]);
+      }
+      // the band's item
+      const k = (zp(THINGS, x) & 0xF0) >> 4;
+      zpw(IFRAME, x, ((M[0xA39F + k] & M[CLOCK]) ? 2 : 0) + M[0xA38F + k]);
+    }
+  };
+  // the taken bits of row index v (map row + 3), as the main program reads them: $93 is also where
+  // the interrupt keeps the first band's collisions
+  const taken = v => P.irqByte((0x74 + v) & 0xFFFF);
+  // check_hits ($9AB7)
+  P.check_hits = function () {
+    if (M[STATE] === 0x18) return;
+    for (let x = 4; x >= 0; x--) {
+      const hits = () => zp(HITS, x);
+      if (hits() & 7) continue;
+      if ((hits() & 0x90) === 0x90) {
+        const item = zp(THINGS, x) & 0xF0;
+        if (item === 0x60) {
+          // a checkpoint cross
+          const col = M[0x4E], same = col === M[0x4F];
+          M[0x4F] = col;
+          if (!same) P.play_sfx(5);
+          const row = (M[0x1D] + M[BAND] + (M[0x1E] >= 2 ? 1 : 0)) & 255;
+          const sameRow = row === M[0x1B];
+          M[0x1B] = row;
+          if (!sameRow) P.play_sfx(5);
+        } else if (item && item < 0x60) {
+          P.add_points(M[0x9E1B + (item >> 4)]);
+          const v = (x + M[0x1D] + (M[0x1E] >= 2 ? 1 : 0)) & 255;
+          M[0x0D] = v;
+          const t = taken(v) | M[0xA3B7 + M[0x4E]];
+          M[(0x74 + v) & 0xFFFF] = t;
+          if (M[0x70]) { M[0x70] = 0; P.start_tune(); }
+          P.check_won();
+          P.play_sfx(2);
+        }
+      }
+      let burst = false;
+      if ((hits() & 0x50) === 0x50) {
+        const c = zp(THINGS, x) & 0x0F;
+        if (c === 4) {
+          // the rat, caught when Harry came onto its screen from the left
+          if (M[0x51] || !M[0x52]) continue;
+          M[0x77] |= 2;
+          zpw(THINGS, x, zp(THINGS, x) & 0xF0);
+          zpw(CX, x, 0);
+          P.add_points(0x51);
+          if (M[0x70]) { M[0x70] = 0; P.start_tune(); }
+          P.play_sfx(2);
+          continue;
+        }
+        if (c === 3) {
+          // a balloon grabbed
+          zpw(THINGS, x, zp(THINGS, x) & 0xF0);
+          zpw(CFRAME, x, 0);
+          M[STATE] = 0x12 | (M[STATE] & 1);
+          M[0x70] = 3;
+          P.start_tune();
+          continue;
+        }
+        if ((M[STATE] & 0x7E) === 0x12) burst = true;
+        else M[STATE] = 0x98;
+      }
+      if (!burst && (hits() & 0x60) === 0x60) burst = true;
+      if (burst) {
+        M[STATE] = (M[STATE] & 1) | 0x8E;
+        M[0x70] = 1;
+        P.start_tune();
+        P.play_sfx(3);
+      }
+    }
+  };
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/page/runtime.js */
+// The Play page's machine: the port (src/) run as the C64 would run the game, on chips of its own.
+// It runs in the browser and in node (../test_play.js), and refers to nothing but PFPort, the
+// port's groups, site/lib/c64.js (the frames), site/lib/collide.js (the sprite collisions) and
+// site/lib/sid.js (voice 3's oscillator, which the eel's flicker reads). Adapted from
+// games/c64/potty-pigeon/port/page/runtime.js.
+//
+//   const rt = PFPage.create({ data, cost })
+//     data     the game's data as the page carries it (scripts/pack-data.js): the cartridge image
+//              $8000-$BFFF with every byte of an instruction a zero, which is all the memory the
+//              game reads before it writes (test/lib.js); the rest of memory starts at 0
+//     cost     the pacing, fitted on the game (scripts/fit-cost.js, cost.json): { seg: { 'from>to':
+//              cycles }, call: { routine: cycles }, irq: { 'irq_band:band': { own, writes } } }
+//   rt.runFrame()      one frame of time: the program runs until the clock reaches the frame's end;
+//                      returns the frame that ends there, for C64.renderFrame
+//   rt.shown           that frame's number: the clock can be ahead of it
+//   rt.input           { keys: Set of key names (kit/c64/machine.js's), joy: the joystick in port 1,
+//                      active low; and as the game reads them, joyReads: its reads of port B, and
+//                      keyReads: its reads of port A (the keys, scanned by driving port B) }
+//   rt.onSid(f)        f(register, value, cycle) for every write to the SID
+//   rt.restore(state, entry, from)   memory and chips from a state (rt.save(), or a machine saved
+//                      by the tests, kit/c64/machine.js's save()), and the program started at
+//                      entry(P), a generator, after the checkpoint at from
+//
+// The clock. A PAL machine: 312 lines of 63 cycles. Each stretch of the main program moves the
+// clock on by its cost, and the raster's interrupts run on their lines when they fall due, their
+// own time added; a turn of a polling loop (the raster waits, the wait for the bands, the start's
+// test for PAL) moves the clock to the next line. A stretch costs what it cost the game: its own
+// cycles (seg, by the checkpoints it runs between) and each routine the port called in it at its
+// own cycles. The clock moves as the routines are called, not once at a stretch's end, so that the
+// interrupts in the stretch see the memory as they would.
+//
+// The video chip's own cycles. Those are the processor's cycles; the clock gives the video chip
+// the cycles it takes from the processor on top, as the beam passes the lines it takes them on,
+// by kit/c64/machine.js's rule (dma): cycles 12-54 of a bad line, and five cycles from 55 + 2n on
+// each of the 21 lines (42 Y-expanded) sprite n is fetched on. The game's cycles were timed with
+// the same rule, and these taken out (scripts/time-stretches.js).
+//
+// The interrupt. irq_band, five a frame, one at each band's first line: each runs whole when it
+// comes; its writes to the chips land on the cycles of their line the C64's did, measured on the
+// game by band (cost.irq), so that the band's colours and sprites change where the game changes
+// them; its length is the mean of the game's for that band. The game holds it off (SEI) while it
+// starts; the port says where (P.sei, P.cli), and the flag changes once the stretch before is paid.
+(function (root) {
+'use strict';
+const LINE = 63, LINES = 312, FRAME = LINE * LINES;
+// the keys by the KERNAL's numbers (row x 8 + column), as kit/c64/machine.js names them
+const KEY = {
+  DEL: 0x00, RETURN: 0x01, RIGHT: 0x02, F7: 0x03, F1: 0x04, F3: 0x05, F5: 0x06, DOWN: 0x07,
+  '3': 0x08, W: 0x09, A: 0x0A, '4': 0x0B, Z: 0x0C, S: 0x0D, E: 0x0E, LSHIFT: 0x0F,
+  '5': 0x10, R: 0x11, D: 0x12, '6': 0x13, C: 0x14, F: 0x15, T: 0x16, X: 0x17,
+  '7': 0x18, Y: 0x19, G: 0x1A, '8': 0x1B, B: 0x1C, H: 0x1D, U: 0x1E, V: 0x1F,
+  '9': 0x20, I: 0x21, J: 0x22, '0': 0x23, M: 0x24, K: 0x25, O: 0x26, N: 0x27,
+  '+': 0x28, P: 0x29, L: 0x2A, '-': 0x2B, '.': 0x2C, ':': 0x2D, '@': 0x2E, ',': 0x2F,
+  '£': 0x30, '*': 0x31, ';': 0x32, HOME: 0x33, RSHIFT: 0x34, '=': 0x35, UP: 0x36, '/': 0x37,
+  '1': 0x38, LEFT: 0x39, CTRL: 0x3A, '2': 0x3B, SPACE: 0x3C, CBM: 0x3D, Q: 0x3E, STOP: 0x3F,
+};
+// the raster's handler, by the address $0314 holds, and the byte that names its band
+const IRQS = { 0x9DBC: 'irq_band' };
+const BAND = { irq_band: 0x09 };
+// the frames kept ahead of the one shown
+const AHEAD = 12;
+// the least a stretch between two checkpoints costs
+const MIN_STRETCH = 6;
+// a handler with no measured length (cost.irq): about the shortest band's
+const IRQ_DEFAULT = 400;
+const ENTRY = 0x8009;
+
+function create(o) {
+  const PF = root.PFPort;
+  const M = new Uint8Array(new ArrayBuffer(0x10000));
+  const colour = new Uint8Array(new ArrayBuffer(0x400));
+  const vic = new Uint8Array(0x40), sidw = new Uint8Array(0x20), sidListeners = [];
+  let cmp = 0, latch = 0, enable = 0;
+  let pra = 0xFF, prb = 0xFF, ddra = 0, ddrb = 0, pra2 = 0x3F, ddra2 = 0x3F;
+  const input = { keys: new Set(), joy: 0x1F, joyReads: 0, keyReads: 0 };
+  const osc = root.C64Sid ? root.C64Sid.engine().createOsc('8580') : null;
+
+  // ---- the clock, and the frames as the beam draws them
+  let t = 0, lastLine = -1, irqsOn = false;
+  let dma = { at: -1, holds: [], bad: false, rows: [0, 0, 0, 0, 0, 0, 0, 0] };
+  const lineNow = () => Math.floor(t / LINE);
+  const bank = () => 3 - ((pra2 | ~ddra2) & 3);
+  // the byte the video chip reads at a in its bank: the character ROM, at $1000-$1FFF of banks 0
+  // and 2, is never shown by this game (bank 1), and collides with nothing here
+  const vmem = a => (!(bank() & 1) && a >= 0x1000 && a < 0x2000 ? 0 : M[bank() << 14 | a]);
+  const collide = root.C64Collide ? root.C64Collide.create(vic, vmem, i => colour[i]) : null;
+  const keep = {};
+  const vm = root.C64 ? root.C64.videoMemory(M, colour, { keep, frames: AHEAD + 2 }) : null;
+  let frameIdx = 0, cur = null;
+  const done = [];
+  function begin() {
+    const f = vm ? vm.begin() : { mem: M.slice(), colour: colour.slice() };
+    cur = { frame: frameIdx, vic: Array.from(vic.subarray(0, 47)), cia2: [pra2, ddra2], writes: [], mem: f.mem, colourMem: f.colour, keep };
+  }
+  function roll() {
+    const ln = lineNow();
+    while (lastLine < ln) { lastLine++; if (lastLine % LINES === cmp) latch |= 1; }
+    if (collide) latch |= collide.irq(t);
+    if (vm) vm.at(t, cur.writes, bank());
+    while (t >= (frameIdx + 1) * FRAME) {
+      done.push(cur); if (done.length > AHEAD) done.shift();
+      frameIdx++;
+      begin();
+    }
+  }
+
+  // The video chip's next look at its registers or the start of its next hold, as a cycle
+  function dmaNext() {
+    const d = dma;
+    if (d.at < 0) {
+      const off = t % LINE;
+      d.at = t - off + (off <= 11 ? 11 : off <= 54 ? 54 : LINE + 11);
+      d.bad = (vic[0x11] & 0x10) !== 0;
+    }
+    return d.holds.length ? Math.min(d.at, d.holds[0][0]) : d.at;
+  }
+  // the hold or the look due by now: a hold moves the clock on by its length
+  function dmaEvent() {
+    const d = dma;
+    if (d.holds.length && d.holds[0][0] === dmaNext()) {
+      const [first, last] = d.holds.shift();
+      t += last - first + 1;
+      return;
+    }
+    const ls = d.at - d.at % LINE, ln = (ls / LINE) % LINES;
+    if (d.at % LINE === 11) {
+      if (ln === 0) d.bad = false;
+      if (ln === 48 && (vic[0x11] & 0x10)) d.bad = true;
+      if (d.bad && ln >= 48 && ln <= 247 && (ln & 7) === (vic[0x11] & 7)) d.holds.push([ls + 11, ls + 53]);
+      d.at = ls + 54;
+    } else {
+      let hold = null;
+      for (let n = 0; n < 8; n++) {
+        if (!d.rows[n] && (vic[0x15] >> n & 1) && vic[1 + 2 * n] === (ln & 255)) d.rows[n] = vic[0x17] >> n & 1 ? 42 : 21;
+        if (!d.rows[n]) continue;
+        d.rows[n]--;
+        const first = ls + 54 + 2 * n, last = first + 4;
+        if (hold && first <= hold[1]) hold[1] = last;
+        else { if (hold) d.holds.push(hold); hold = [first, last]; }
+      }
+      if (hold) d.holds.push(hold);
+      d.at = ls + LINE + 11;
+    }
+  }
+  // The processor's own cycles, at most own of them, until the clock reaches limit: the video
+  // chip's holds on the way are added. Returns the own cycles left.
+  function spend(own, limit) {
+    for (;;) {
+      const e = dmaNext();
+      if (e <= t) { dmaEvent(); continue; }
+      if (own <= 0 || t >= limit) return own;
+      const s = Math.min(own, e - t, limit - t);
+      t += s; own -= s;
+    }
+  }
+
+  // ---- the chips
+  // CIA 1's two ports, as the machine wires them: a key joins its row (port A) and its column (port
+  // B), so a line driven low on one side pulls the other low; the joystick in port 1 pulls port B
+  function portA() {
+    let v = (pra | ~ddra) & 0xFF;
+    const cols = (prb | ~ddrb) & 0xFF;
+    for (const name of input.keys) {
+      const k = KEY[name];
+      if (k !== undefined && !(cols & (1 << (k & 7)))) v &= ~(1 << (k >> 3));
+    }
+    return v;
+  }
+  function portB() {
+    let v = (prb | ~ddrb) & 0xFF;
+    const rows = (pra | ~ddra) & 0xFF;
+    for (const name of input.keys) {
+      const k = KEY[name];
+      if (k !== undefined && !(rows & (1 << (k >> 3)))) v &= ~(1 << (k & 7));
+    }
+    return v & (0xE0 | input.joy);
+  }
+  function ioRead(a) {
+    if (a >= 0xD000 && a < 0xD400) {
+      const r = a & 0x3F, ln = lineNow() % LINES;
+      if (collide && (r === 0x1E || r === 0x1F)) return collide.read(r, t);
+      if (r === 0x12) return ln & 255;
+      if (r === 0x11) return (vic[0x11] & 0x7F) | ((ln >> 8) << 7);
+      if (r === 0x19) { roll(); return latch | 0x70 | ((latch & enable) ? 0x80 : 0); }
+      if (r === 0x1A) return enable | 0xF0;
+      return vic[r];
+    }
+    if (a >= 0xD400 && a < 0xD800) {
+      const r = a & 0x1F;
+      if (r === 0x19 || r === 0x1A) return 0xFF;            // no paddles, as kit/c64/machine.js has it
+      if (r === 0x1B) return osc ? osc.read(t) & 255 : (t * 7919 >> 3) & 255;
+      return 0;
+    }
+    if (a >= 0xD800 && a < 0xDC00) return colour[a - 0xD800] | 0xF0;
+    if (a >= 0xDC00 && a < 0xDD00) {
+      const r = a & 15;
+      if (r === 0) { input.keyReads++; return portA(); }
+      if (r === 1) { input.joyReads++; return portB(); }
+      if (r === 2) return ddra;
+      if (r === 3) return ddrb;
+      return 0;
+    }
+    if (a >= 0xDD00 && a < 0xDE00) {
+      const r = a & 15;
+      if (r === 0) return (pra2 | ~ddra2) & 0xFF;
+      if (r === 2) return ddra2;
+      return 0;
+    }
+    return 0;
+  }
+  function ioWrite(a, v) {
+    v &= 255;
+    if (irqBase >= 0 && a >= 0xD000 && a < 0xDC00) irqWrite(a);
+    if (collide && ((a >= 0xD000 && a < 0xD400) || a === 0xDD00 || a === 0xDD02)) collide.to(t + 1);
+    if (a >= 0xD000 && a < 0xD400) {
+      const r = a & 0x3F;
+      if (r < 47 && r !== 0x19 && r !== 0x1A) cur.writes.push([lineNow() % LINES, t % LINE + 1, 0xD000 + r, v]);
+      if (r === 0x12) cmp = (cmp & 0x100) | v;
+      else if (r === 0x11) {
+        cmp = (cmp & 0xFF) | ((v & 0x80) << 1); vic[r] = v;
+        if ((v & 0x10) && lineNow() % LINES === 48) dma.bad = true;
+      }
+      else if (r === 0x19) { roll(); latch &= ~v & 0x0F; }
+      else if (r === 0x1A) enable = v & 0x0F;
+      else vic[r] = v;
+      return;
+    }
+    if (a >= 0xD400 && a < 0xD800) {
+      sidw[a & 0x1F] = v;
+      if (osc) osc.write(a & 0x1F, v, t);
+      for (const f of sidListeners) f(a & 0x1F, v, t);
+      return;
+    }
+    if (a >= 0xD800 && a < 0xDC00) { colour[a - 0xD800] = v & 15; return; }
+    if (a >= 0xDC00 && a < 0xDD00) {
+      const r = a & 15;
+      if (r === 0) pra = v; else if (r === 1) prb = v; else if (r === 2) ddra = v; else if (r === 3) ddrb = v;
+      return;
+    }
+    if (a >= 0xDD00 && a < 0xDE00) {
+      const r = a & 15;
+      if (r === 0 || r === 2) {
+        if (r === 0) pra2 = v; else ddra2 = v;
+        cur.writes.push([lineNow() % LINES, t % LINE + 1, a & 0xFFFF, v]);
+      }
+    }
+  }
+  const io = {
+    read: ioRead, write: ioWrite,
+    vicRead: r => ioRead(0xD000 | (r & 0x3F)), vicWrite: (r, v) => ioWrite(0xD000 | (r & 0x3F), v),
+    sidRead: r => ioRead(0xD400 | (r & 0x1F)), sidWrite: (r, v) => ioWrite(0xD400 | (r & 0x1F), v),
+    colourRead: i => colour[i & 0x3FF], colourWrite: (i, v) => ioWrite(0xD800 | (i & 0x3FF), v),
+    ciaRead: r => ioRead(0xDC00 | (r & 0x0F)), ciaWrite: (r, v) => ioWrite(0xDC00 | (r & 0x0F), v),
+    cia2Read: r => ioRead(0xDD00 | (r & 0x0F)), cia2Write: (r, v) => ioWrite(0xDD00 | (r & 0x0F), v),
+    irqByte: a => irqByte(a),
+    sei: () => flag(false), cli: () => flag(true),
+  };
+
+  // ---- the program, and what its stretches cost
+  const P = PF.makePort(M, io);
+  const model = o.cost || { seg: {}, call: {}, irq: {} };
+  let calls = Object.create(null), counting = true, owed = 0;
+  const GENERATOR = Object.getPrototypeOf(function* () {}).constructor;
+  for (const name of Object.keys(model.call)) {
+    const f = P[name];
+    if (typeof f !== 'function' || name[0] === '#') continue;
+    const c = model.call[name];
+    P[name] = f instanceof GENERATOR
+      ? function* (...a) { if (counting) called(name, c); return yield* f.apply(this, a); }
+      : function (...a) { if (counting) called(name, c); return f.apply(this, a); };
+  }
+  // a routine called: what was called before it is paid for, once it comes to a line's time, so
+  // that a long stretch (a new game's set-up, two frames) lets the interrupts in where they fall
+  function called(name, c) {
+    calls[name] = (calls[name] || 0) + 1;
+    if (owed >= LINE) { const d = whole(callsCost()); if (d >= 1) advance(d); }
+    owed += c;
+  }
+  // cycles as whole ones, the fractions the costs leave carried on to the next
+  let frac = 0;
+  function whole(c) { const v = c + frac, n = Math.floor(v); frac = v - n; return n; }
+  function callsCost() {
+    let c = owed;
+    owed = 0;
+    calls = Object.create(null);
+    for (const k in P.N) { if (P.N[k]) c += (model.call['#' + k] || 0) * P.N[k]; P.N[k] = 0; }
+    return c;
+  }
+  function cost(from, to) {
+    return whole((model.seg[from.toString(16) + '>' + to.toString(16)] || 0) + callsCost());
+  }
+  // A byte the interrupt writes, read in the middle of a stretch: the clock first moves on by what
+  // the stretch has cost so far, so that the interrupts due in that time have run
+  function irqByte(a) {
+    if (counting) { const c = whole(callsCost()); if (c >= 1) advance(c); }
+    return M[a];
+  }
+  // the interrupt flag, changed once what the stretch has cost so far is paid
+  function flag(on) {
+    if (counting) { const c = whole(callsCost()); if (c >= 1) advance(c); }
+    irqsOn = on;
+  }
+
+  // ---- the interrupt: the raster's, while the latch and enable bits are set and the flag lets it
+  const pending = () => (latch & enable & 0x0F) !== 0;
+  // a handler under way: the cycle it began on, its own cycles spent so far, its band's measured
+  // writes and the next of them to match
+  let irqBase = -1, irqSpent = 0, irqPlan = null, irqNext = 0;
+  // a write to the chips by the handler: the clock moves to the cycle of the band's write to the
+  // same register, the next in order, or four cycles on from the last write
+  function irqWrite(a) {
+    let n = irqSpent + 4;
+    if (irqPlan) {
+      const w = irqPlan.writes;
+      for (let j = irqNext; j < w.length; j++) if (w[j][0] === a) { n = w[j][1]; irqNext = j + 1; break; }
+    }
+    if (n <= irqSpent) return;
+    spend(n - irqSpent, Infinity); irqSpent = n;
+    roll();
+  }
+  function runIrq() {
+    const name = IRQS[M[0x0314] | M[0x0315] << 8];
+    irqsOn = false;                        // the processor sets I as it takes the interrupt
+    irqPlan = name ? model.irq[name + ':' + M[BAND[name]]] || null : null;
+    counting = false; irqBase = t; irqSpent = 0; irqNext = 0;
+    try {
+      if (name) P[name]();
+      else ioWrite(0xD019, 0x0F);          // no handler of the game's: the latch acknowledged
+    } finally { counting = true; }
+    const total = irqPlan ? irqPlan.own : IRQ_DEFAULT;
+    if (total > irqSpent) spend(total - irqSpent, Infinity);
+    irqBase = -1; irqPlan = null;
+    irqsOn = true;                         // its CLI and RTI
+    roll();
+  }
+  // the clock at which the beam next reaches the compare's line, or Infinity
+  function nextIrq() {
+    if (!(enable & 1) || cmp >= LINES) return Infinity;
+    let L = Math.floor((lastLine + 1) / LINES) * LINES + cmp;
+    if (L <= lastLine) L += LINES;
+    return L * LINE;
+  }
+  // dt of the processor's cycles: the interrupts that fall due and the video chip's holds take
+  // their time on top; but for a wait (to), dt on the clock, which ends there whatever runs on the
+  // way. No further than the clock's limit: what is left of dt
+  function advance(dt, to, limit = Infinity) {
+    let own = to ? Infinity : dt;
+    const end = Math.min(to ? t + dt : Infinity, limit);
+    for (;;) {
+      if (irqsOn && pending()) { runIrq(); continue; }
+      own = spend(own, Math.min(nextIrq(), end));
+      roll();
+      if (own <= 0 || t >= end) return own;
+    }
+  }
+
+  let it = null, lastCp = null;
+  // What the program owes the clock at its last yield: the work's cycles (debt; -1, none to pay),
+  // then the next line ({ next }). The clock pays them up to the end of the frame it runs to and
+  // goes on with the rest in the next, before the program goes on.
+  let debt = -1, wait = null;
+  function pay(limit) {
+    if (debt >= 0) { debt = advance(debt, false, limit); if (debt > 0) return false; debt = -1; }
+    if (!wait) return true;
+    if (wait.next) wait = { clock: (lineNow() + 1) * LINE };
+    if (wait.clock > limit) { if (limit > t) advance(limit - t, true); return false; }
+    if (wait.clock > t) advance(wait.clock - t, true);
+    wait = null;
+    return true;
+  }
+  function step(limit) {
+    if (!pay(limit)) return;
+    const r = it.next();
+    if (r.done) throw new Error('the program ended');
+    const y = r.value;
+    if (y && y.cp !== undefined) {
+      // a checkpoint
+      debt = (lastCp === null ? whole(callsCost()) : Math.max(MIN_STRETCH, cost(lastCp, y.cp))) + (y.cycles || 0);
+      lastCp = y.cp;
+    } else if (y && y.cycles !== undefined) {
+      debt = Math.max(1, whole(callsCost()) + y.cycles);
+    } else {
+      // a turn of a polling loop: what the stretch has cost so far, then on to the next line
+      const c = whole(callsCost());
+      debt = c >= 1 ? c : -1;
+      wait = { next: true };
+    }
+    pay(limit);
+  }
+  let target = null;
+  function runUntil(until) {
+    let guard = 0;
+    while (t < until) {
+      step(until);
+      if (++guard > 2e6) throw new Error('runUntil: no progress');
+    }
+  }
+  function frameAt(n) {
+    if (!done.length) return undefined;
+    const i = n - done[0].frame;
+    return done[Math.max(0, Math.min(done.length - 1, i))];
+  }
+  function runFrame() {
+    if (target === null) target = t;
+    target += FRAME;
+    if (t < target) runUntil(target);
+    return frameAt(Math.floor(target / FRAME) - 1);
+  }
+
+  const b64 = s => typeof Buffer !== 'undefined' ? new Uint8Array(Buffer.from(s, 'base64')) : Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const toB64 = a => typeof Buffer !== 'undefined' ? Buffer.from(a).toString('base64') : btoa(Array.from(a, c => String.fromCharCode(c)).join(''));
+  // the machine's state, for a level picker's start (memory, colour RAM, the chips and the clock)
+  function save() {
+    return { ram: toB64(M), colour: toB64(colour), vic: Array.from(vic), sidw: Array.from(sidw), cmp, latch, enable,
+      pra, prb, ddra, ddrb, pra2, ddra2, t, lastLine, irqsOn, dma: JSON.parse(JSON.stringify(dma)),
+      collide: collide && collide.save ? collide.save() : null };
+  }
+  function restore(s, entry, from) {
+    M.set(b64(s.ram)); colour.set(b64(s.colour).subarray(0, 0x400));
+    for (let r = 0; r < 0x40; r++) vic[r] = s.vic[r] || 0;
+    for (let r = 0; r < 0x20; r++) sidw[r] = s.sidw ? s.sidw[r] : 0;
+    cmp = s.cmp; latch = s.latch; enable = s.enable;
+    pra = s.pra; prb = s.prb; ddra = s.ddra; ddrb = s.ddrb;
+    if (s.pra2 !== undefined) { pra2 = s.pra2; ddra2 = s.ddra2; }
+    if (s.cpu) { M[0] = s.cpu.pdir; M[1] = s.cpu.pdata; }
+    t = s.t !== undefined ? s.t : s.cpu.cycles; lastLine = s.lastLine; target = null;
+    dma = s.dma ? JSON.parse(JSON.stringify(s.dma)) : { at: -1, holds: [], bad: false, rows: [0, 0, 0, 0, 0, 0, 0, 0] };
+    if (collide) { if (s.collide && collide.load) collide.load(s.collide); else collide.at(t); }
+    irqsOn = s.irqsOn !== undefined ? !!s.irqsOn : !(s.cpu.p & 4);
+    irqBase = -1; irqPlan = null; counting = true; frac = 0;
+    frameIdx = Math.floor(t / FRAME);
+    if (vm) vm.at(-1, [], 0);
+    done.length = 0; begin();
+    it = entry(P); lastCp = from === undefined ? null : from; calls = Object.create(null); owed = 0; debt = -1; wait = null;
+    for (const k in P.N) P.N[k] = 0;
+  }
+  // the start: the cartridge image at $8000, every other byte 0, the chips as at power-on but the
+  // processor port, and the program at cold_start
+  function start() {
+    const ram = new Uint8Array(0x10000);
+    ram.set(b64(o.data.image), o.data.at);
+    ram[0] = 0x2F; ram[1] = 0x36;
+    restore({ ram: toB64(ram), colour: toB64(new Uint8Array(0x400)), vic: new Array(0x40).fill(0), sidw: null, cmp: 0, latch: 0, enable: 0,
+      pra: 0xFF, prb: 0xFF, ddra: 0, ddrb: 0, pra2: 0x3F, ddra2: 0x3F, t: 0, lastLine: -1, irqsOn: false }, p => p.main(), ENTRY);
+  }
+  start();
+  return {
+    M, colour, vic, sidw, input, KEY, P,
+    get t() { return t; }, get frame() { return frameIdx; }, get target() { return target; },
+    get shown() { return target === null ? frameIdx - 1 : Math.floor(target / FRAME) - 1; },
+    get irqsOn() { return irqsOn; }, get lastCp() { return lastCp; },
+    runFrame, runUntil, restore, save, start,
+    lastFrame: () => (target === null ? done[done.length - 1] : frameAt(Math.floor(target / FRAME) - 1)),
+    frameAt: n => (n === frameIdx ? cur : frameAt(n)),
+    onSid: f => sidListeners.push(f),
+  };
+}
+root.PFPage = { create, LINE, LINES, FRAME, KEY, IRQS };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/page/stage.js */
+// The game on a page beside Play: the whole program as the Play tab runs it (page/runtime.js on the
+// port, src/), begun at a place in the cavern that a demonstration chooses. Every rule in it is the
+// port's; a demonstration only sets the scene, holds the stick and looks at the game's memory. No DOM:
+// page/view.js draws it, and ../../test_stages.js plays the pages' scenes in node.
+//
+//   const stock = PFStage.stock({ ram, cost })     ram the listing's 64 KB, cost port/cost.json
+//   const st = PFStage.create(stock, { col, row, x, h, state, score, cross: [col, row], taken: [[col, row], ...] })
+//     col 0-7, row the map row 0-28; x harry_x (the sprite's x halved); h his height over the band's
+//     floor line; state his state's number (standing, facing right); cross the last one touched
+//     calm: true leaves the creatures out of every band, for a scene that is about something else
+//   st.frame(bits)       a frame of time with the stick held: 1 up, 2 down, 4 left, 8 right, 16 fire
+//   st.harry()           { col, row, x, y, h, state, shape, balloon }: x, y his sprite's top left corner in
+//                        the cavern's own pixels (PFStage.WIDE by TALL, three rows of jungle at the top)
+//   st.things()          the creatures and items of the bands on show, [{ x, y, shape, colour, tall, kind, item, row }]
+//   st.score(), st.lineY(line); st.ran, the state whose handler ran last; st.keys, the names of keys held down
+//   scene.screen         true when the page draws the game's own screen (C64.renderFrame): the site's C64 then
+//                        compares all the memory on every few lines to draw a frame as the beam did, most of a
+//                        frame's work, which a stage drawn from above goes without
+//   PFStage.cavern(stock)   every band's creature and item at once: .tick(clock) moves them all by the port's
+//                        fly_heights and move_creatures, as in bands Harry is not in; .things
+(function (root) {
+'use strict';
+const COL = 0x4E, NEXT = 0x4D, VIEW = 0x1D, FINE = 0x1E, BAND = 0x1C, X = 0x19, Y = 0x1A, H = 0x99, STATE = 0xA1, CLOCK = 0x27,
+  FLAGS = 0x9A, THINGS = 0x33, CX = 0x29, DIR = 0x2E, CFRAME = 0x38, IFRAME = 0x3F;
+const WIDE = 2560, TALL = 1536;
+// a sprite's x at the screen's left edge, and the text's first line at fine scroll 0; a sprite shows a
+// line below the one its register names, which is the + 1 of its y
+const LEFT_EDGE = 24, TOP = 55;
+const UNSEEN = new Uint8Array(0x10000);               // no byte of memory watched
+const pass = function* (P) { for (;;) yield* P.main_loop(); };
+const b64 = a => { let s = ''; for (let i = 0; i < a.length; i += 0x4000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x4000)); return btoa(s); };
+
+// What every stage of a page starts from: the machine a few frames into a new game, made once
+function stock({ ram, cost }) {
+  const rt = root.PFPage.create({ data: { image: b64(ram.subarray(0x8000, 0xC000)), at: 0x8000 }, cost }), M = rt.M;
+  for (let i = 0; i < 40; i++) rt.runFrame();
+  for (let i = 0; i < 20 && M[2] !== 0x80; i++) { rt.input.keys = new Set(['F1']); rt.runFrame(); }
+  rt.input.keys = new Set();
+  for (let i = 0; i < 20 || M[0x51]; i++) rt.runFrame();
+  if (M[2] !== 0x80) throw new Error('the game did not start');
+  return { rt: { image: b64(ram.subarray(0x8000, 0xC000)), at: 0x8000 }, cost, state: rt.save(), mem: M.slice() };
+}
+const index = M => M[VIEW] + (M[FINE] >= 2 ? 1 : 0);  // the template row of band 0
+// the cavern's line that raster line l shows
+const lineY = (M, l) => l - TOP + M[FINE] + 48 * M[VIEW];
+const bandLine = (M, b) => { let a = 0x3C - M[FINE]; if (a >= 0x3B) a -= 0x30; return a + 48 * b; };
+
+function thingsOf(M, out, cells) {                   // the creature and item of band slot x, at the cavern's (left, top)
+  for (const [x, col, top, taken] of cells) {
+    const row = Math.round((top + TOP - 12) / 48) - 3;
+    const t = M[THINGS + x], kind = t & 15, k = taken ? 0 : t >> 4;
+    if (kind) out.push({ kind, col, row, x: 320 * col + 2 * M[CX + x] - LEFT_EDGE, y: top + 1 + M[0x1F + kind], shape: M[CFRAME + x], colour: kind === 7 ? (M[CLOCK] * 7 >> 2 ^ M[CLOCK]) & 1 : M[0xA387 + kind] });
+    if (k) out.push({ item: k, col, row, x: 320 * col + 2 * M[0xA3A7 + k] - LEFT_EDGE, y: top + 1 + M[0xA3AF + k], shape: M[IFRAME + x], colour: M[0xA397 + k], tall: k === 7 });
+  }
+  return out;
+}
+
+function create(stk, scene = {}) {
+  const rt = root.PFPage.create({ data: stk.rt, cost: stk.cost }), M = rt.M, P = rt.P;
+  const st = { rt, M, P, scene, frames: 0 };
+  st.keys = [];
+  const update = P.harry_update; P.harry_update = () => { st.ran = M[STATE] & 0x7F; update(); };
+  const run = () => { const f = rt.runFrame(); if (!scene.screen && f.keep.reads !== UNSEEN) { f.keep.reads = UNSEEN; delete f.keep.S; } return f; };
+  st.lineY = l => lineY(M, l);
+  st.row = () => index(M) + M[BAND] - 3;
+  st.setScore = n => { const d = String(n).padStart(6, '0'); M[0x47] = parseInt(d.slice(0, 2), 16); M[0x46] = parseInt(d.slice(2, 4), 16); M[0x45] = parseInt(d.slice(4), 16); };
+  st.score = () => +[0x47, 0x46, 0x45].map(a => M[a].toString(16).padStart(2, '0')).join('');
+  st.harry = () => ({ col: M[COL], row: st.row(), h: M[H], hx: M[X], state: M[STATE] & 0x7F, shape: M[0x7FFC], x: 320 * M[COL] + 2 * M[X] - LEFT_EDGE, y: lineY(M, M[Y]) + 1,
+    balloon: (M[STATE] & 0x7E) === 18 ? M[0x7FFD] : 0 });
+  st.things = () => thingsOf(M, [], [0, 1, 2, 3, 4].map(x => [x, M[COL], lineY(M, bandLine(M, x)), M[0x74 + index(M) + x] & M[0xA3B7 + M[COL]]]));
+  st.take = (col, row) => { M[0x74 + row + 3] |= M[0xA3B7 + col]; };
+  // Harry put somewhere: the view moved to that place, the screen drawn there and its bands loaded
+  st.place = (o) => {
+    const col = o.col === undefined ? M[COL] : o.col, row = o.row === undefined ? st.row() : o.row;
+    const foot = M[Y] + M[H] - 48 * M[BAND];          // his line in band 0 with his feet on its floor
+    let band = 2, view = row + 3 - band - (M[FINE] >= 2 ? 1 : 0);
+    if (view < 0) { band += view; view = 0; }
+    if (view > 27) { band += view - 27; view = 27; }
+    M[COL] = M[NEXT] = col; M[VIEW] = view; M[BAND] = band; M[0x51] = 0; M[0x9F] = 0; M[0x28] = 0xC0; M[0x52] = 1;
+    M[X] = o.x === undefined ? 0x40 : o.x; M[H] = o.h || 0; M[Y] = foot + 48 * band - M[H];
+    M[STATE] = 0x80 | (o.state || 0); M[0xA6] = 0; M[0xA7] = 0; M[0x4B] = 0x80;
+    P.draw_screen(); P.load_bands();
+    for (let i = 0; i < 14; i++) run();         // held still while the second screen is filled
+    M[0x4B] = 0;
+  };
+  st.frame = bits => { rt.input.joy = 0x1F & ~(bits || 0); rt.input.keys = new Set(st.keys); st.held = bits || 0; st.frames++; return st.last = run(); };
+  st.cold = () => { rt.start(); st.frames = 0; };
+  rt.restore(stk.state, pass);
+  if (scene.calm) { const load = P.load_band; P.load_band = x => { load(x); M[(THINGS + x) & 255] &= 0xF0; }; }
+  if (scene.score !== undefined) st.setScore(scene.score);
+  for (const [c, r] of scene.taken || []) st.take(c, r);
+  if (scene.cross) { M[0x4F] = scene.cross[0]; M[0x1B] = scene.cross[1] + 3; }
+  if (scene.col !== undefined) st.place(scene);
+  if (scene.setup) scene.setup(st);
+  return st;
+}
+
+// ---- every band of the cavern at once
+function cavern(stk) {
+  const M = stk.mem.slice(), none = () => 0;
+  const P = root.PFPort.makePort(M, { read: none, write: none, vicRead: none, vicWrite: none, sidRead: none, sidWrite: none, ciaRead: none, ciaWrite: none, cia2Read: none, cia2Write: none });
+  const cells = [], T = [CX, THINGS, CFRAME, DIR, IFRAME, FLAGS];
+  M[0x77] = 0; M[0x51] = 0;
+  for (let row = 0; row < 29; row++) for (let col = 0; col < 8; col++) {
+    M[COL] = col; M[VIEW] = row + 3; M[FINE] = 0; P.load_band(0);
+    if (M[THINGS]) cells.push({ row, col, keep: T.map(t => M[t]), top: 48 * (row + 3) - TOP + 12 });
+  }
+  const cv = { cells, things: [], M };
+  // where Harry can stand on a band's floor: true for each harry_x the game lets him reach, from 19 on
+  cv.floor = (col, row) => {
+    M[COL] = col; M[VIEW] = row + 3; M[FINE] = 0; M[BAND] = 0; P.load_band(0);
+    return Array.from({ length: 0x9A - 0x13 + 1 }, (_, i) => { M[X] = 0x13 + i; P.floor_zones(); return P.on_floor() !== 0; });
+  };
+  cv.flags = (col, row) => M[0xAAE3 + 8 * row + col];
+  cv.tick = clock => {
+    M[CLOCK] = clock & 255; M[BAND] = 0x80; M[STATE] = 0;
+    P.fly_heights();
+    cv.things = [];
+    for (let i = 0; i < cells.length; i += 5) {
+      const five = cells.slice(i, i + 5);
+      for (let x = 0; x < 5; x++) T.forEach((t, k) => { M[t + x] = five[x] ? five[x].keep[k] : 0; });
+      P.move_creatures();
+      five.forEach((c, x) => { c.keep = T.map(t => M[t + x]); thingsOf(M, cv.things, [[x, c.col, c.top, 0]]); });
+    }
+    return cv.things;
+  };
+  return cv;
+}
+root.PFStage = { stock, create, cavern, WIDE, TALL, lineY, bandLine, UP: 1, DOWN: 2, LEFT: 4, RIGHT: 8, FIRE: 16 };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/page/draw.js */
+// The cavern drawn from above from the game's own rows, characters and shapes, as colour numbers, any
+// part of it: a view the game never shows, since its screen holds one column and four bands. The
+// stage's things and Harry go over it where the game has them. ../../test_stages.js holds it to the
+// picture of the game's own screen, pixel for pixel. No DOM.
+//
+//   PFDraw.cavern(M)            the whole of it, 2560 by 1536, M a stage's memory (or its stock's)
+//   PFDraw.band(px, w, ox, oy, M, row, col)     one band, 320 by 48; row is the template row, 0-31
+//   PFDraw.water(px, w, x0, y0, h, M, phase)    the rivers' surface rows over it, at phase (the game's $59)
+//   PFDraw.sprite(px, w, h, x, y, M, shape, colour, tall)
+//   PFDraw.scene(px, w, h, x0, y0, whole, st, things)   a w by h view from (x0, y0): the cavern, things
+//                               and, with a stage, Harry and its own bands' things
+(function (root) {
+'use strict';
+const WIDE = 2560, TALL = 1536;
+// The interrupt sets a row's two colours 43 lines before its characters begin (band_sprites), so all but
+// the first LEAD lines of a row are in the next one's: the trunks, row 2, are orange and not light green
+const LEAD = 4, SET = [2, 3, 4].map(row => [row >= 3 ? 8 : 13, 9, row >= 4 ? 6 : 5, 0]);
+const colours = (row, line) => SET[Math.max(0, Math.min(2, row - 2 + (line >= LEAD ? 1 : 0)))];
+function glyph(px, w, x, y, M, c, row, line, h = 1e9) {
+  for (let r = 0; r < 8; r++) {
+    if (y + r < 0 || y + r >= h) continue;
+    const cols = colours(row, line + r), b = M[0x7000 + 8 * c + r];
+    let o = (y + r) * w + x;
+    for (let i = 6; i >= 0; i -= 2) { const k = cols[b >> i & 3]; px[o++] = k; px[o++] = k; }
+  }
+}
+const rowAt = (M, row, col, r) => { const t = 0xA7BB + 12 * (M[0xA9E3 + 8 * row + col] & 0x3F) + 2 * r; return M[t] | M[t + 1] << 8; };
+function band(px, w, ox, oy, M, row, col) {
+  for (let r = 0; r < 6; r++) { const a = rowAt(M, row, col, r); for (let c = 0; c < 40; c++) glyph(px, w, ox + 8 * c, oy + 8 * r, M, M[a + c], row, 8 * r); }
+}
+function cavern(M) {
+  const px = new Uint8Array(WIDE * TALL);
+  for (let row = 0; row < 32; row++) for (let col = 0; col < 8; col++) band(px, WIDE, 320 * col, 48 * row, M, row, col);
+  return px;
+}
+// the cells whose template has a river's surface in it, and in which of its six rows
+let surface = null;
+function surfaces(M) {
+  if (!surface) { surface = []; for (let row = 0; row < 32; row++) for (let col = 0; col < 8; col++) for (let r = 0; r < 6; r++) if (rowAt(M, row, col, r) & 1) surface.push([row, col, r]); }
+  return surface;
+}
+function water(px, w, x0, y0, h, M, phase) {
+  const k = (phase & 0x38) >> 3, pg = M[0x8858 + k], src = ((M[0x8894 + pg] | M[0x8896 + pg] << 8) + M[0x8850 + k]) & 0xFFFF;
+  for (const [row, col, r] of surfaces(M)) {
+    const y = 48 * row + 8 * r - y0;
+    if (y <= -8 || y >= h) continue;
+    let kind = (8 * row + col - 0x20) & 255; if (kind >= 0xC0) kind -= 0xC0;
+    const last = M[0x8898 + kind], n = M[0x88B0 + kind];
+    for (let c = last; c >= last - n; c--) { const x = 320 * col + 8 * c - x0; if (x >= 0 && x + 8 <= w) glyph(px, w, x, y, M, M[src + c], row, 8 * r, h); }
+  }
+}
+function sprite(px, w, h, x, y, M, shape, colour, tall) {
+  const at = 0x4000 + 64 * shape, cols = [0, 8, colour, 9];
+  for (let r = 0; r < (tall ? 42 : 21); r++) {
+    const Y = y + r;
+    if (Y < 0 || Y >= h) continue;
+    for (let b = 0; b < 3; b++) for (let i = 6, k = 0; i >= 0; i -= 2, k++) {
+      const c = M[at + 3 * (tall ? r >> 1 : r) + b] >> i & 3;
+      if (!c) continue;
+      for (let d = 0; d < 2; d++) { const X = x + 8 * b + 2 * k + d; if (X >= 0 && X < w) px[Y * w + X] = cols[c]; }
+    }
+  }
+}
+function thing(px, w, h, x0, y0, M, t) { sprite(px, w, h, t.x - x0, t.y - y0, M, t.shape, t.colour, t.tall); }
+function harry(px, w, h, x0, y0, st) {
+  const a = st.harry();
+  if (a.balloon) sprite(px, w, h, a.x - x0, a.y - 21 - y0, st.M, a.balloon, 6);
+  if (a.shape) sprite(px, w, h, a.x - x0, a.y - y0, st.M, a.shape, 5);
+}
+function scene(px, w, h, x0, y0, whole, st, things, mem) {
+  const M = st ? st.M : mem;
+  const l = Math.max(0, -x0), r = Math.min(w, WIDE - x0);
+  for (let y = 0; y < h; y++) {
+    const Y = y + y0;
+    if (Y < 0 || Y >= TALL || l || r < w) px.fill(0, y * w, y * w + w);
+    if (Y >= 0 && Y < TALL && r > l) px.set(whole.subarray(Y * WIDE + x0 + l, Y * WIDE + x0 + r), y * w + l);
+  }
+  water(px, w, x0, y0, h, M, M[0x59]);
+  if (things) for (const t of things) thing(px, w, h, x0, y0, M, t);
+  if (st) { for (const t of st.things()) thing(px, w, h, x0, y0, M, t); harry(px, w, h, x0, y0, st); }
+}
+root.PFDraw = { WIDE, TALL, cavern, band, water, surfaces, sprite, scene, glyph, colours, rowAt };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/page/view.js */
+// A demonstration on a page: the game running from a place in the cavern (page/stage.js) at the C64's
+// speed while it is on the screen, drawn from above (page/draw.js) or as the game's own screen. Harry
+// plays the scene's script until the reader takes him over, with the arrows and Space once the picture
+// has the focus, or the buttons under it.
+//
+//   const v = PFView.mount(element, scene)
+//     scene    the stage's scene (col, row, x, h, state, ...), and
+//       title    what the picture shows, for a reader who hears the page
+//       size     [w, h] in the game's pixels: a part of the cavern, which follows Harry; at [x, y] holds
+//                it to one place, or at(st) gives it
+//       screen   true for the game's own screen in place of that, crop [x, y, w, h] of its 384 by 272
+//       steer    false for a scene the reader does not steer; hint, the line on how to
+//       script   f(st, v): the stick for the next frame while the reader has not taken over
+//       tick     f(st, v) before each frame; draw  f(ctx, st, v, k) over the picture, in the cavern's
+//                pixels (the screen's, for a screen), k the canvas pixels to one of them
+//       picture  f(idx, w, h, st, v), colour numbers, for a picture of the scene's own
+//       begin    f(st, v) when the scene opens and after v.restart(); controls  f(v), its buttons, once
+//       back     f(st): true when the scene should start again by itself, a second and a half later
+//   v.st, v.restart(change), v.button(label, f), v.choice(labels, at, f), v.pop(x, y, text), v.say(html),
+//   v.speed (frames for one), v.slow (its opposite), v.map (the whole cavern), v.world (its creatures), v.run(n) for a test
+//   PFView.map(canvas, o)    the whole cavern, small, its creatures moving: o.stage() a stage whose Harry
+//                it marks, o.pick(col, row, x, h) when the reader chooses a place, o.draw over it
+//   PFView.pane(canvas, { x, y, w, h })   a piece of the cavern, its creatures moving
+//   PFView.icon(canvas, { shapes, colour, every, tall, back })   a figure moving in a table
+(function (root) {
+'use strict';
+const doc = root.document, D = root.PFDraw, S = root.PFStage;
+const RGB = root.C64.PAL.map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)));
+const INK = new Uint32Array(256);                    // a colour number's pixel; 255 is clear
+RGB.forEach(([r, g, b], c) => { INK[c] = (255 << 24 | b << 16 | g << 8 | r) >>> 0; });
+const FRAME_MS = 1000 * 19656 / 985248;
+const still = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let shared = null;
+
+// what the page's scenes share: the stock, the cavern's picture and the creatures of every band
+function load() {
+  if (!shared) shared = root.C64.load('listing.json').then(L => {
+    const stock = S.stock({ ram: L.ram, cost: root.PF_COST });
+    return { ram: L.ram, stock, whole: D.cavern(stock.mem), world: S.cavern(stock), clock: 0 };
+  });
+  return shared;
+}
+const worldAt = (sh, n) => { if (sh.clock !== n) { sh.clock = n; sh.world.tick(n); sh.world.M[0x59] = n & 255; } return sh.world.things; };
+function paint(cv, w, h, idx) {                      // colour numbers on a small canvas
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; cv.img = null; }
+  const ctx = cv.getContext('2d'), img = cv.img || (cv.img = ctx.createImageData(w, h)), px = new Uint32Array(img.data.buffer);
+  for (let i = 0; i < idx.length; i++) px[i] = INK[idx[i]];
+  ctx.putImageData(img, 0, 0);
+}
+
+// ---- a scene's sound: its writes to the SID, a frame's as the frame is shown
+function voice() {
+  let host = null, on = false, writes = [];
+  return {
+    hear(st, now) { st.rt.onSid((r, x) => { if (on && now() === st) writes.push(r, x); }); },
+    async set(want, st) {
+      on = want; writes = [];
+      if (on && !host) {
+        try { host = await root.C64Sid.host({ live: true, gain: 0.5 }); } catch (e) { on = false; }
+        if (host && st()) host.push([Array.from(st().rt.sidw.subarray(0, 25)).flatMap((x, r) => [r, x])]);
+      }
+      if (host) { if (on) host.ctx.resume(); else host.ctx.suspend(); }
+      return on;
+    },
+    frame() { if (on && host) host.push([writes]); writes = []; },
+    skip() { writes = []; },
+    hold(quiet) { if (host && on) { if (quiet) host.ctx.suspend(); else host.ctx.resume(); } },
+    get on() { return on; },
+  };
+}
+
+const KEYS = { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 8, Space: 16 };
+const PAD = [[4, '←', 'Left'], [8, '→', 'Right'], [1, '↑', 'Up'], [2, '↓', 'Down'], [16, 'Jump', 'Jump']];
+const views = [];
+function mount(el, scene) {
+  const steer = scene.steer !== false, [w, h] = scene.screen ? (scene.crop || [32, 39, 320, 192]).slice(2) : scene.size || [320, 144];
+  const K = scene.scale || Math.max(2, Math.round(900 / w));
+  el.classList.add('pv');
+  el.innerHTML = '<div class="pv-bar"></div><div class="pv-pic"><canvas role="img"></canvas><p class="pv-wait">Opening the cavern…</p></div><div class="pv-pad"></div><p class="pv-say" aria-live="polite"></p>';
+  const q = s => el.querySelector(s), bar = q('.pv-bar'), cv = q('canvas'), wait = q('.pv-wait'), pad = q('.pv-pad'), said = q('.pv-say');
+  cv.width = w * K; cv.height = h * K; cv.setAttribute('aria-label', scene.title || 'Harry in the cavern');
+  const small = doc.createElement('canvas'), idx = new Uint8Array(w * h), ctx = cv.getContext('2d');
+  const v = { el, cv, scene, bar, k: K, w, h, st: null, speed: 1, slow: 1, seen: false, touched: false, pops: [], held: 0, x0: 0, y0: 0, still: 0 };
+  const sound = voice();
+
+  v.button = (label, f, pressed) => {
+    const b = doc.createElement('button');
+    b.type = 'button'; b.textContent = label;
+    if (pressed !== undefined) b.setAttribute('aria-pressed', String(pressed));
+    b.onclick = () => { v.moved = true; if (v.st) f(b); };
+    bar.insertBefore(b, bar.querySelector('.pv-last'));
+    return b;
+  };
+  v.choice = (labels, at, f) => {
+    const all = labels.map((label, i) => v.button(label, () => { v.chosen(i); f(i); }, i === at));
+    v.chosen = i => all.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+    return all;
+  };
+  v.say = t => { if (said.innerHTML !== t) said.innerHTML = t; };
+  v.pop = (x, y, text, colour = '#fff') => v.pops.push({ x, y, text, colour, at: v.st.frames });
+  v.restart = change => {
+    if (!v.sh) return;
+    if (change) Object.assign(scene, change);
+    v.st = S.create(v.sh.stock, scene);
+    v.pops = []; v.touched = false; v.held = 0; v.still = 0; v.snap = true;
+    sound.hear(v.st, () => v.st);
+    if (scene.begin) scene.begin(v.st, v);
+    draw();
+  };
+  // Harry somewhere else in the same scene
+  v.place = o => { v.touched = false; v.still = 0; v.st.place(o); v.snap = true; draw(); };
+  const step = quiet => {
+    const st = v.st;
+    if (scene.tick) scene.tick(st, v);
+    const bits = v.touched || v.held ? v.held : scene.script ? scene.script(st, v) || 0 : 0;
+    v.bits = bits;
+    st.frame(bits);
+    if (scene.after) scene.after(st, v);
+    if (quiet) sound.skip(); else sound.frame();
+    if (scene.back && scene.back(st, v)) { if (++v.still > 75) v.restart(); } else v.still = 0;
+  };
+  v.run = (n, until) => { let i = 0; for (; i < n; i++) { step(true); if (until && until(v.st)) break; } draw(); return i; };
+
+  function look(st) {                                // the view's corner: held, or following Harry
+    if (scene.at) return typeof scene.at === 'function' ? scene.at(st, v) : scene.at;
+    const a = st.harry(), want = [Math.max(0, Math.min(S.WIDE - w, a.x + 12 - w / 2)), Math.max(0, Math.min(S.TALL - h, a.y + 12 - h / 2))];
+    if (v.snap) { v.snap = false; return want; }
+    const near = (from, to, slack) => (to > from + slack ? to - slack : to < from - slack ? to + slack : from);
+    return [near(v.x0, want[0], w / 6), near(v.y0, want[1], h / 6)];
+  }
+  function draw() {
+    const st = v.st;
+    if (!st) return;
+    if (scene.picture) scene.picture(idx, w, h, st, v);
+    else if (scene.screen) {
+      const [cx, cy] = scene.crop || [32, 39], F = root.C64.renderFrame((scene.frame || (f => f))(st.last || st.rt.lastFrame(), v));
+      for (let y = 0; y < h; y++) idx.set(F.px.subarray((y + cy) * F.w + cx, (y + cy) * F.w + cx + w), y * w);
+      v.x0 = cx; v.y0 = cy;
+    } else {
+      [v.x0, v.y0] = look(st).map(Math.round);
+      const clock = st.M[0x27], own = st.M[0x4E], first = S.lineY(st.M, S.bandLine(st.M, 0));
+      const rest = scene.world === false ? [] : worldAt(v.sh, clock).filter(t => t.col !== own || t.y < first - 24 || t.y > first + 5 * 48);
+      D.scene(idx, w, h, v.x0, v.y0, v.sh.whole, st, scene.hold ? [] : rest);
+    }
+    paint(small, w, h, idx);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(small, 0, 0, cv.width, cv.height);
+    ctx.setTransform(K, 0, 0, K, -K * v.x0, -K * v.y0);
+    if (scene.draw) scene.draw(ctx, st, v, K);
+    v.pops = v.pops.filter(p => st.frames - p.at < 70);
+    for (const p of v.pops) { const age = (st.frames - p.at) / 70; ctx.globalAlpha = Math.min(1, 2.5 * (1 - age)); label(ctx, p.x, p.y - 14 * age, p.text, p.colour, w / 40); }
+    ctx.globalAlpha = 1;
+  }
+  v.draw = draw;
+
+  // ---- the reader's hand
+  const take = bits => { if (bits) v.touched = true; v.moved = true; v.held = bits; };
+  if (steer) {
+    cv.tabIndex = 0;
+    cv.addEventListener('keydown', e => { if (!v.st || !KEYS[e.code] || e.metaKey || e.ctrlKey || e.altKey) return; e.preventDefault(); take(v.held | KEYS[e.code]); });
+    cv.addEventListener('keyup', e => { if (!KEYS[e.code]) return; e.preventDefault(); v.held &= ~KEYS[e.code]; });
+    cv.addEventListener('blur', () => { v.held = 0; });
+    for (const [bit, text, name] of PAD) {
+      const b = doc.createElement('button'); b.type = 'button'; b.textContent = text; b.setAttribute('aria-label', name); b.dataset.bit = bit;
+      const up = () => { v.held &= ~bit; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); if (!v.st) return; b.setPointerCapture(e.pointerId); take(v.held | bit); });
+      for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, up);
+      b.addEventListener('keydown', e => { if ((e.code === 'Enter' || e.code === 'Space') && v.st) { e.preventDefault(); take(v.held | bit); } });
+      b.addEventListener('keyup', up); b.addEventListener('contextmenu', e => e.preventDefault());
+      pad.appendChild(b);
+    }
+    pad.insertAdjacentHTML('beforeend', '<span class="pv-hint">' + (scene.hint || 'Hold a button, or click the picture and use the arrow keys and Space.') + '</span>');
+  }
+
+  // ---- its place in the page: opened when it comes near, run while it is seen
+  const last = doc.createElement('span'); last.className = 'pv-last'; bar.appendChild(last);
+  if (scene.again !== false) { const b = doc.createElement('button'); b.type = 'button'; b.textContent = 'Start again'; b.dataset.act = 'again'; b.onclick = () => { v.moved = true; v.restart(); }; last.appendChild(b); }
+  if (scene.sound !== false && root.Sound) {
+    const b = doc.createElement('button'); b.type = 'button'; b.setAttribute('data-sound', ''); b.setAttribute('aria-pressed', 'false'); b.textContent = '🔊 Sound'; last.appendChild(b);
+    root.Sound.attach(b, on => sound.set(on, () => v.st), { widget: true });
+  }
+  if (scene.controls) scene.controls(v);
+  let acc = 0, before = 0;
+  // began: when this turn of all the page's scenes began. Once the turn has taken 40 ms the frames still
+  // owed are dropped, so a slow machine sees a slower Harry, not a stuck page
+  v.loop = (now, began) => {
+    if (!v.seen || !v.st || v.broken || (still && !v.moved)) { before = now; return; }
+    acc += Math.min(100, now - (before || now)) / v.slow; before = now;
+    let n = 0;
+    try {
+      while (acc >= FRAME_MS) { acc -= FRAME_MS; for (let k = 0; k < v.speed; k++) step(k > 0); n++; if (acc >= FRAME_MS && performance.now() - began > 40) acc = 0; }
+      if (n) draw();
+    } catch (e) { v.broken = true; wait.hidden = false; wait.textContent = 'The scene stopped: ' + e.message; console.error(e); }
+  };
+  let opened = false;
+  const open = async () => {
+    try { v.sh = await load(); v.whole = v.sh.whole; v.restart(); wait.hidden = true; el.dataset.ready = '1'; if (scene.ready) scene.ready(v); } catch (e) { wait.textContent = 'Nothing to show: ' + e.message + '.'; console.error(e); }
+  };
+  new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting && !opened) { opened = true; open(); } }, { rootMargin: '400px' }).observe(el);
+  new IntersectionObserver(es => { for (const e of es) { v.seen = e.isIntersecting; sound.hold(!v.seen); } }, { threshold: 0.15 }).observe(cv);
+  views.push(v); scene.view = v;
+  return v;
+}
+
+// text with a dark edge, readable over any picture
+function label(ctx, x, y, text, colour = '#fff', size = 9, align = 'center') {
+  ctx.font = '700 ' + size + 'px "IBM Plex Mono",monospace'; ctx.textAlign = align; ctx.lineJoin = 'round';
+  ctx.lineWidth = size / 3; ctx.strokeStyle = '#000'; ctx.strokeText(text, x, y); ctx.fillStyle = colour; ctx.fillText(text, x, y);
+}
+
+// ---- the whole cavern, small
+const maps = [];
+function map(cv, o = {}) {
+  const k = o.scale || 0.5, m = { cv, o, seen: false, n: 0 };
+  cv.width = S.WIDE * k; cv.height = S.TALL * k;
+  const ctx = cv.getContext('2d'), base = doc.createElement('canvas'), cut = new Map();
+  // the cavern stands still under its creatures: drawn once, and each figure and strip of water kept too
+  const piece = (key, w, h, f) => { let c = cut.get(key); if (!c) { const idx = new Uint8Array(w * h).fill(255); f(idx); c = doc.createElement('canvas'); paint(c, w, h, idx); cut.set(key, c); } return c; };
+  m.draw = (n = m.n) => {
+    if (!m.sh) return;
+    m.n = n;
+    const M = m.sh.world.M, things = worldAt(m.sh, n);
+    if (!base.width || base.width !== cv.width) {
+      const full = doc.createElement('canvas'); paint(full, S.WIDE, S.TALL, m.sh.whole);
+      base.width = cv.width; base.height = cv.height; base.getContext('2d').drawImage(full, 0, 0, cv.width, cv.height);
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(base, 0, 0);
+    ctx.setTransform(k, 0, 0, k, 0, 0); ctx.imageSmoothingEnabled = k < 1;
+    for (const [row, col, r] of D.surfaces(M)) ctx.drawImage(piece('w' + [row, col, r, (n & 0x38)], 320, 8, i => { for (let y = 0; y < 8; y++) i.set(m.sh.whole.subarray((48 * row + 8 * r + y) * S.WIDE + 320 * col, (48 * row + 8 * r + y) * S.WIDE + 320 * col + 320), y * 320); D.water(i, 320, 320 * col, 48 * row + 8 * r, 8, M, n); }), 320 * col, 48 * row + 8 * r);
+    if (!o.things || o.things()) for (const t of things) ctx.drawImage(piece([t.shape, t.colour, t.tall], 24, t.tall ? 42 : 21, i => D.sprite(i, 24, t.tall ? 42 : 21, 0, 0, M, t.shape, t.colour, t.tall)), t.x, t.y);
+    if (o.draw) o.draw(ctx, m, k);
+    const st = o.stage && o.stage();
+    if (st) { const a = st.harry(), r = 40 + 6 * Math.sin(n / 6); ctx.lineWidth = 3 / k * 0.8; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.arc(a.x + 12, a.y + 11, r, 0, 7); ctx.stroke(); ctx.fillStyle = '#58ff7a'; ctx.beginPath(); ctx.arc(a.x + 12, a.y + 11, 7, 0, 7); ctx.fill(); }
+  };
+  if (o.pick) {
+    cv.classList.add('pv-pick');
+    const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * S.WIDE, (e.clientY - r.top) / r.height * S.TALL]; };
+    cv.addEventListener('click', e => { const [x, y] = at(e); if (m.sh) o.pick(...m.where(x, y), x, y); });
+  }
+  // a point of the picture as a place: column, the map row whose floor is the next one below, harry_x, and
+  // his height over that floor with the point at his waist
+  m.where = (x, y) => {
+    const col = Math.max(0, Math.min(7, Math.floor(x / 320))), row = Math.max(0, Math.min(28, Math.floor(y / 48) - 2));
+    return [col, row, Math.max(0x13, Math.min(0x9A, Math.round((x - 320 * col + 12) / 2))), Math.max(0, Math.min(0x2F, 48 * (row + 3) - Math.round(y) - 10))];
+  };
+  let opened = false;
+  new IntersectionObserver(es => { for (const e of es) { m.seen = e.isIntersecting; if (e.isIntersecting && !opened) { opened = true; load().then(sh => { m.sh = sh; m.draw(); cv.dataset.ready = '1'; if (o.ready) o.ready(m); }, e => { if (o.fail) o.fail(e); console.error(e); }); } } }, { rootMargin: '200px' }).observe(cv);
+  maps.push(m);
   return m;
 }
-// end of pfBuild
-/* pf-draw */
-// Draws one band of the cavern, 40 x 6 characters, as draw_row does: the template of map_template's
-// row trow and column col ($A9E3), the six strip addresses of the template ($A7BB, 12 bytes each; an
-// odd address is the river surface's, the same strip), each 40 characters of the character set at
-// $7000 in multicolour. The colours are the ones band_sprites sets for that row: $D021 light green
-// ($0D) for template rows 0-2, orange (8) below; $D022 brown (9); $D023 green (5) to row 3, blue (6)
-// below; colour RAM 8 everywhere (black, multicolour).
-function pfBand(ctx, m, trow, col, ox, oy, s) {
-  const P = C64.PAL, t = m[0xA9E3 + trow * 8 + col] & 0x3F;
-  const cols = [P[trow >= 3 ? 8 : 13], P[9], P[trow >= 4 ? 6 : 5], P[0]];
-  const cs = m.subarray(0x7000, 0x7800);
-  for (let r = 0; r < 6; r++) {
-    const a = (m[0xA7BB + t * 12 + r * 2] | m[0xA7BC + t * 12 + r * 2] << 8) & 0xFFFE;
-    for (let x = 0; x < 40; x++) C64.drawGlyphMC(ctx, cs, m[a + x], ox + x * 8 * s, oy + r * 8 * s, s, cols);
-  }
-  return t;
-}
-// end of pfBand
 
+// ---- a piece of the cavern as it lives, w by h from (x, y), with no Harry in it: o { x, y, w, h }
+const panes = [];
+function pane(cv, o) {
+  const p = { cv, o, on: false, idx: new Uint8Array(o.w * o.h) };
+  cv.width = o.w; cv.height = o.h;
+  p.draw = n => { const t = worldAt(p.sh, n); D.scene(p.idx, o.w, o.h, o.x, o.y, p.sh.whole, null, t, p.sh.world.M); paint(cv, o.w, o.h, p.idx); };
+  new IntersectionObserver(es => { for (const e of es) p.on = e.isIntersecting; }, { rootMargin: '50px' }).observe(cv);
+  load().then(sh => { p.sh = sh; p.draw(0); cv.dataset.ready = '1'; }).catch(() => {});
+  panes.push(p);
+  return p;
+}
+
+// ---- small figures
+const icons = [];
+function icon(cv, what) {
+  const i = { cv, what, on: false }; icons.push(i); near.observe(cv);
+  load().then(sh => { icons.mem = sh.stock.mem; drawIcon(i, 0); }).catch(() => {});
+  return cv;
+}
+const near = new IntersectionObserver(es => { for (const e of es) { const i = icons.find(k => k.cv === e.target); if (i) i.on = e.isIntersecting; } }, { rootMargin: '100px' });
+function drawIcon({ cv, what }, n) {
+  const w = 24, h = what.tall ? 42 : 21, idx = new Uint8Array(w * h).fill(what.back || 0), M = icons.mem;
+  const colour = typeof what.colour === 'function' ? what.colour(n) : what.colour === undefined ? 5 : what.colour;
+  const shape = typeof what.shapes === 'function' ? what.shapes(n) : what.shapes[Math.floor(n / (what.every || 8)) % what.shapes.length];
+  D.sprite(idx, w, h, 0, 0, M, shape, colour, what.tall);
+  paint(cv, w, h, idx);
+}
+let frame = -1;
+root.requestAnimationFrame(function loop(now) {
+  root.requestAnimationFrame(loop);
+  const began = performance.now(), f = Math.floor(now / FRAME_MS);
+  for (const v of views) v.loop(now, began);
+  if (still || f === frame) return;
+  for (const p of panes) if (p.on && p.sh) p.draw(f);
+  if (f >> 1 !== frame >> 1) { for (const m of maps) if (m.seen && m.sh) m.draw(f); }
+  frame = f;
+  if (icons.mem) for (const i of icons) if (i.on) drawIcon(i, f);
+});
+root.PFView = { mount, map, pane, icon, load, label, paint, views, maps, INK, RGB };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/page/scenes-more.js */
+// The demonstrations of Controls, Map, Graphics and Sound, each a scene for page/view.js.
+// ../../test_stages.js plays them in node and holds each to what the page says of it.
+(function (root) {
+'use strict';
+const S = root.PFScenes = root.PFScenes || {};
+const LEFT = 4, RIGHT = 8, UP = 1, DOWN = 2, FIRE = 16;
+
+// ---- Controls: what each direction does where Harry is
+S.PLACES = [
+  { name: 'On a floor', at: { col: 0, row: 3, x: 0x50 }, script: n => (n > 30 && n < 90 ? RIGHT : n > 110 && n < 114 ? FIRE : n > 170 && n < 230 ? LEFT : n > 236 && n < 240 ? LEFT | FIRE : 0) },
+  { name: 'At a ladder', at: { col: 3, row: 8, x: 0x56, state: 28, h: 0 }, script: n => (n < 130 ? DOWN : n < 270 ? UP : 0) },
+  { name: 'In the river', at: { col: 3, row: 28, x: 0x40, h: 0x20, state: 8 }, script: n => (n > 20 && n < 100 ? RIGHT : n > 100 && n < 160 ? DOWN : n > 200 && n < 280 ? LEFT : 0) },
+  { name: 'On a balloon', at: { col: 4, row: 22, x: 0x50, h: 0x10, state: 18 }, script: n => (n < 60 ? 0 : n < 120 ? UP : n < 180 ? DOWN : n < 230 ? RIGHT : n < 290 ? LEFT : 0) },
+];
+const DOES = {
+  floor: { 4: 'walk left', 8: 'walk right', 16: 'jump', 1: 'only at a ladder', 2: 'only at a ladder' },
+  ladder: { 1: 'climb', 2: 'climb down', 4: 'at its top or foot, step off', 8: 'at its top or foot, step off', 16: 'nothing' },
+  water: { 4: 'swim left', 8: 'swim right', 2: 'sink', 1: 'under a ladder, climb out', 16: 'nothing' },
+  balloon: { 1: 'rise at full speed', 2: 'rise at a quarter of it', 4: 'drift left', 8: 'drift right', 16: 'nothing' },
+};
+for (const [k, t] of [['air', 'nothing until he lands'], ['hit', 'nothing until he is home']]) DOES[k] = { 1: t, 2: t, 4: t, 8: t, 16: t };
+S.does = s => DOES[s < 2 || s === 4 || s === 5 ? 'floor' : s === 8 || s === 9 ? 'water' : s === 18 || s === 19 ? 'balloon' : s === 25 || s >= 28 ? 'ladder' : s === 24 ? 'hit' : 'air'];
+S.controls = {
+  title: 'Harry doing what the joystick beside him says', size: [320, 144], calm: true, world: false, pick: 0, col: 0, row: 3, x: 0x50, again: false,
+  controls(v) { v.choice(S.PLACES.map(p => p.name), 0, i => { this.pick = i; v.restart(Object.assign({ h: 0, state: 0 }, S.PLACES[i].at)); }); },
+  script(st) { return S.PLACES[this.pick].script(st.frames % 320); },
+  after(st, v) { if (this.onstick) this.onstick(st.held, S.does(st.harry().state)); },
+  back(st) { const s = st.harry().state, p = this.pick; return (p === 3 && s !== 18 && s !== 19) || (p === 2 && s < 2) ? true : false; },
+};
+S.keys = {
+  title: 'The game\'s screen, with the three keys it knows', screen: true, col: 0, row: 5, x: 0x30, again: false, cross: [0, 0],
+  controls(v) {
+    const tap = key => () => { v.st.tap = key; v.st.tapped = 6; };
+    v.button('F1', tap('F1')); v.button('RUN/STOP', tap('STOP')); v.button('RESTORE', () => { v.st.cold(); v.st.pressed = true; });
+  },
+  tick(st) { st.keys = st.tapped ? [st.tap] : []; if (st.tapped) st.tapped--; },
+  script(st) { return 0; },
+  after(st, v) { const M = st.M; v.say(M[2] !== 0x80 ? 'No game is under way. F1 starts one.' : M[0x4B] & 0x80 ? 'Paused. RUN/STOP again, or any push of the stick, goes on.' : 'A game under way.'); },
+};
+
+// ---- Map: a place the reader picked
+S.visit = {
+  title: 'Harry in the part of the cavern picked on the map', size: [480, 176], col: 0, row: 0, x: 0x40, cross: [0, 0], again: false,
+  begin(st, v) { this.where = ''; },
+  after(st, v) {
+    const a = st.harry(), t = 'Screen ' + (a.col + 1) + ', band ' + a.row + '. Score <b>' + S.num(st.score()) + '</b>.';
+    if (t !== this.where) { this.where = t; v.say(t); }
+  },
+};
+
+// ---- Graphics: the credits as they are written
+S.credits = {
+  title: 'The bottom of the attract screen, where the credits are written over one another', screen: true, crop: [48, 203, 112, 28], steer: false, sound: false, again: false, scale: 8,
+  begin(st) { st.cold(); for (let i = 0; i < 60; i++) st.rt.runFrame(); },
+};
+
+// ---- Sound: the event behind each effect
+S.EVENTS = [
+  { say: 'He jumps.', at: { col: 0, row: 3, x: 0x40 }, script: n => (n < 5 ? FIRE : 0) },
+  { say: 'He picks up a gold bar.', at: { col: 0, row: 5, x: 0x18 }, script: n => (n < 90 ? RIGHT : 0) },
+  { say: 'The balloon reaches the top of the shaft and bursts.', at: { col: 4, row: 6, x: 0x50, h: 0, state: 18 }, script: () => UP },
+  { say: 'He falls onto a floor and loses 100 points.', at: { col: 0, row: 3, x: 0x40, h: 0x18, state: 14 }, script: () => 0 },
+  { say: 'He touches a cross he was not using.', at: { col: 3, row: 7, x: 0x18, cross: [0, 0] }, script: n => (n < 90 ? RIGHT : 0) },
+];
+S.event = {
+  title: 'What happens in the game when the effect plays', size: [320, 112], steer: false, sound: false, again: false, calm: true, world: false, pick: 0, col: 0, row: 3, x: 0x40, cross: [0, 0],
+  play(v, i) { this.pick = i; v.moved = true; v.restart(Object.assign({ h: 0, state: 0, cross: [0, 0] }, S.EVENTS[i].at)); v.say(S.EVENTS[i].say); },
+  begin(st) { st.heard = []; const play = st.P.play_sfx; st.P.play_sfx = a => { st.heard.push([a, st.frames]); play(a); }; },
+  script(st) { return S.EVENTS[this.pick].script(st.frames); },
+};
+// and what plays each tune
+S.MOMENTS = [
+  { say: 'A treasure starts the opening tune.', at: { col: 1, row: 14, x: 0x40, cross: [0, 13] }, script: n => (n < 50 ? RIGHT : 0), again: 260 },
+  { say: 'The tune of ordinary play.', at: { col: 0, row: 3, x: 0x40 }, script: n => { const k = n % 300; return k < 110 ? RIGHT | (k > 40 && k < 44 ? FIRE : 0) : k > 150 && k < 260 ? LEFT | (k > 200 && k < 204 ? FIRE : 0) : 0; } },
+  { say: 'Harry floating home.', at: { col: 2, row: 20, x: 0x50, state: 24, cross: [3, 7] }, script: () => 0, again: 760 },
+  { say: 'Harry on the balloon.', at: { col: 4, row: 25, x: 0x50, h: 0x10, state: 18, cross: [3, 7] }, script: n => (n % 200 < 70 ? RIGHT : n % 200 < 140 ? LEFT : 0), again: 900 },
+];
+S.moment = {
+  title: 'What is happening in the game when the tune plays', size: [320, 112], steer: false, sound: false, again: false, calm: true, world: false, pick: 1, col: 0, row: 3, x: 0x40, cross: [0, 0],
+  play(v, i) { this.pick = i; v.moved = true; v.restart(Object.assign({ h: 0, state: 0, cross: [0, 0] }, S.MOMENTS[i].at)); v.say(S.MOMENTS[i].say); },
+  script(st) { return S.MOMENTS[this.pick].script(st.frames); },
+  after(st, v) { const m = S.MOMENTS[this.pick]; if (m.again && st.frames > m.again) this.play(v, this.pick); },
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+window.PF_COST = {"seg":{"8009>8046":7460,"805e>80ce":181159,"8478>85bd":135.5,"8478>85ff":124,"85c0>8663":177.4,"85ff>8606":8,"860c>860f":22,"8663>8478":49,"80ce>8170":0,"8170>83e9":0,"83e9>843b":0,"8606>860c":0,"860f>8663":0},"call":{"#cr0":205.5,"#cr1":216.4,"#cr2":38.5,"#cr5":378.3,"#cr7":541.5,"#st0":262,"#st1":329.3,"#st12":184.3,"#st13":261.1,"#st14":368.7,"#st16":153.8,"#st18":187.8,"#st2":394.6,"#st24":133.6,"#st25":234.4,"#st3":513.2,"#st4":258.1,"#st5":227.1,"#st6":189.1,"#st7":183.5,"#st8":431,"#st9":320,"add_points":56.6,"animate_water":81.5,"buffer_of":18.9,"build_rows":56123,"camera":6.4,"check_hits":133.8,"check_won":5.3,"copy_block":4095.4,"draw_bottom_row":21.8,"draw_next_row":29.3,"draw_row":788.5,"draw_score":2959.7,"draw_screen":45.1,"draw_top_row":2.2,"first_frame":53.4,"floor_zones":142.4,"go_left":66.9,"init_vars":1446.6,"load_band":42.4,"move_up":2.1,"music_tick":38.8,"on_floor":38.2,"play_sfx":80,"restart_tune":1085.9,"roll_credits":71.3,"scroll_down":32.6,"sfx_tick":83.5,"shift_bands_down":122.9,"shift_bands_up":260.1,"silence":47,"start_tune":407.1,"unpack_sprites":703244},"irq":{"irq_band:0":{"own":557.7,"writes":[[53272,132],[53265,152],[53269,158],[53283,195],[53281,207],[53249,217],[53251,221],[53253,225],[53276,255],[53261,279],[53260,289],[53264,304],[53293,323],[53271,379],[53262,399],[53264,414],[53263,427],[53294,435],[53255,458],[53266,521],[53273,535]]},"irq_band:1":{"own":425.2,"writes":[[53283,104],[53281,115],[53261,146],[53260,156],[53264,171],[53293,190],[53271,246],[53262,266],[53264,281],[53263,294],[53294,302],[53255,325],[53266,388],[53273,402]]},"irq_band:2":{"own":474.5,"writes":[[53283,107],[53281,118],[53276,137],[53249,143],[53251,147],[53261,198],[53260,208],[53264,223],[53293,242],[53271,298],[53262,318],[53264,333],[53263,346],[53294,354],[53255,377],[53266,440],[53273,454]]},"irq_band:3":{"own":426.8,"writes":[[53283,105],[53281,116],[53261,147],[53260,157],[53264,172],[53293,191],[53271,247],[53262,267],[53264,282],[53263,295],[53294,303],[53255,326],[53266,389],[53273,403]]},"irq_band:4":{"own":429.5,"writes":[[53283,105],[53281,116],[53261,147],[53260,157],[53264,171],[53293,190],[53271,246],[53262,266],[53264,281],[53263,294],[53294,302],[53255,325],[53266,397],[53273,406]]}}};
+</script>
+<script>
 (function () {
-  const $ = (id) => document.getElementById(id);
-  if (typeof C64Cpu === 'undefined') { $('pf-harry').textContent = 'This page runs on the site\'s shared scripts; it works in the built site.'; return; }
-  C64.load('listing.json').then((L) => {
-    const r = L.ram, m = pfBuild(r, C64Cpu), P = C64.PAL;
-    const shape = (n) => m.subarray(0x4000 + n * 64, 0x4000 + n * 64 + 63);
-    const fig = (box, label) => { const f = document.createElement('figure'), cv = document.createElement('canvas'); cv.className = 'pf-cv'; f.append(cv, Object.assign(document.createElement('div'), { textContent: label })); box.appendChild(f); return C64.canvas(cv, 96, 84); };
-    // Harry: [label, shapes, frames per pose]
-    const H = [['standing', [0x42], 1], ['running', [0x3A, 0x3C, 0x3E, 0x40], 4], ['jumping, falling', [0x38], 1], ['stepping onto a ladder', [0x44], 1], ['climbing', [0x46, 0x47], 8, false], ['swimming', [0x48, 0x4A, 0x4C, 0x4E], 8], ['hanging from the balloon', [0x50], 1]];
-    // the climb alternates shape $46 and its own mirror $47, so it has no left version; one shape on would reach the first swim
-    const hs = H.map((h) => [h, fig($('pf-harry'), h[3] === false ? h[0] : h[0] + ', right'), h[3] === false ? null : fig($('pf-harry'), h[0] + ', left')]);
-    const C = [['scorpion', 1, 0], ['bat', 2, 0], ['balloon', 3, 0], ['rat', 4, 0], ['condor', 5, 0], ['frog', 6, 0], ['eel', 7, 0], ['Quickclaw', 1, 1], ['Rhonda', 2, 1], ['gold bar', 3, 1], ['Raj diamond', 5, 1], ['cross', 6, 1], ['waterfall', 7, 1], ['floor slab', -1, 2]];
-    const cs = C.map((c) => [c, fig($('pf-cast'), c[0])]);
-    let tick = 0;
-    (function anim() {
-      tick = (tick + 1) & 255;
-      for (const [h, a, b] of hs) for (const [ctx, d] of [[a, 0], [b, 1]]) {
-        if (!ctx) continue;
-        ctx.fillStyle = P[0]; ctx.fillRect(0, 0, 96, 84);
-        C64.drawSpriteMC(ctx, shape(h[1][((tick / h[2]) | 0) % h[1].length] + d), 0, 0, 4, P[5], P[8], P[9]);
-      }
-      for (const [c, ctx] of cs) {
-        ctx.fillStyle = c[1] === 7 && c[2] === 0 ? P[6] : P[0]; ctx.fillRect(0, 0, 96, 84);
-        let n, col, ey = 1;
-        if (c[2] === 0) { n = r[0xA367 + c[1]] + ((r[0xA36F + c[1]] & tick) ? 2 : 0); col = c[1] === 7 ? (Math.random() * 2 | 0) : r[0xA387 + c[1]]; if (c[1] === 6) n = r[0xA367 + 6] + ((tick >> 5) & 1) * 2; }
-        else if (c[2] === 1) { n = r[0xA38F + c[1]] + ((r[0xA39F + c[1]] & tick) ? 2 : 0); col = r[0xA397 + c[1]]; if (c[1] === 7) ey = 2; }
-        else { n = 0x36; col = 8; }
-        C64.drawSpriteMC(ctx, shape(n), 0, 0, ey === 2 ? 2 : 4, P[col], P[8], P[9], ey === 2 ? 2 : 1, ey);
-      }
-      setTimeout(() => requestAnimationFrame(anim), 20);
-    })();
-    // every shape
-    const sh = C64.canvas($('pf-sheet'), 16 * 52, 7 * 50);
-    sh.fillStyle = '#000'; sh.fillRect(0, 0, 16 * 52, 7 * 50); sh.font = '10px monospace';
-    for (let n = 0; n < 0x66; n++) {
-      const x = (n % 16) * 52, y = (n / 16 | 0) * 50;
-      C64.drawSpriteMC(sh, shape(n), x + 2, y, 2, P[n >= 0x52 ? 1 : 5], P[8], P[9]);
-      sh.fillStyle = '#ffeb3b'; sh.fillText('$' + n.toString(16).toUpperCase().padStart(2, '0'), x + 2, y + 48);
-    }
-    // the credits: the five sources, as the bottom sprites show them (sprite 1 left, sprite 0 right, x-expanded)
-    const srcL = [0x5600, 0x5800, 0x5900, 0x5700, 0x5500], srcR = [0x5580, 0x5780, 0x5880, 0x5680, 0x5480];
-    const cr = C64.canvas($('pf-credits'), 2 * 96 * 2, 5 * 50);
-    cr.fillStyle = '#000'; cr.fillRect(0, 0, 384, 250);
-    for (let i = 0; i < 5; i++) {
-      C64.drawSprite(cr, m.subarray(srcR[i], srcR[i] + 63), 0, i * 50 + 4, 2, P[1], 2, 1);
-      C64.drawSprite(cr, m.subarray(srcL[i], srcL[i] + 63), 96, i * 50 + 4, 2, P[1], 2, 1);
-    }
-    // characters and digits
-    const ch = C64.canvas($('pf-chars'), 32 * 18, 8 * 18 + 40);
-    ch.fillStyle = P[8]; ch.fillRect(0, 0, 32 * 18, 8 * 18);
-    for (let c = 0; c < 256; c++) C64.drawGlyphMC(ch, r.subarray(0xB3C1, 0xBBC1), c, (c % 32) * 18, (c >> 5) * 18, 2, [P[8], P[9], P[6], P[0]]);
-    ch.fillStyle = '#000'; ch.fillRect(0, 8 * 18, 32 * 18, 40);
-    for (let d = 0; d < 10; d++) for (let y = 0; y < 13; y++) { const b = r[0xBF7E + d * 13 + y]; for (let x = 0; x < 8; x++) if (b & (0x80 >> x)) { ch.fillStyle = P[1]; ch.fillRect(4 + d * 24 + x * 2, 8 * 18 + 6 + y * 2, 2, 2); } }
-  }).catch((e) => console.error(e));
+'use strict';
+if (typeof PFView === 'undefined') return;
+const $ = id => document.getElementById(id), S = PFScenes;
+for (const el of document.querySelectorAll('[data-scene]')) PFView.mount(el, S[el.dataset.scene]);
+
+$('pf-harry').textContent = '';
+const fig = (box, name, what) => { const f = document.createElement('figure'), c = document.createElement('canvas'); f.append(c, name); $(box).appendChild(f); PFView.icon(c, what); };
+for (const [name, shapes, every] of [['standing', [0x42]], ['running', [0x3A, 0x3C, 0x3E, 0x40], 4], ['jumping and falling', [0x38]], ['stepping onto a ladder', [0x44]], ['swimming', [0x48, 0x4A, 0x4C, 0x4E], 8], ['hanging from a balloon', [0x50]]])
+  for (const d of [0, 1]) fig('pf-harry', name + (d ? ', left' : ', right'), { shapes: shapes.map(s => s + d), every });
+fig('pf-harry', 'climbing', { shapes: [0x46, 0x47], every: 8 });
+
+for (const [name, text, col, row] of [
+  ['Bat', 'bobs over 8 lines as it crosses', 0, 9], ['Condor', 'bobs over 16, twice as slowly', 0, 6], ['Scorpion', 'the slowest, at a pixel every second frame', 3, 6],
+  ['Frog', 'leaps over the head of a ladder and back', 3, 8], ['Eel', 'flickers under the surface', 5, 3], ['Rat', 'stands still until Harry comes', 1, 1]]) {
+  const f = document.createElement('figure'), c = document.createElement('canvas'), b = document.createElement('b');
+  c.setAttribute('role', 'img'); c.setAttribute('aria-label', name + ' in the cavern'); b.textContent = name; f.append(c, b, ' ' + text); $('pf-homes').appendChild(f);
+  PFView.pane(c, { x: 320 * col, y: 48 * (row + 3) - 38, w: 320, h: 54 });
+}
+for (const [name, what] of [['Quickclaw', { shapes: [0x1E, 0x20], colour: 9 }], ['Rhonda', { shapes: [0x22], colour: 14 }], ['gold bar', { shapes: [0x26, 0x28], colour: 7, every: 2 }], ['Raj diamond', { shapes: [0x2A], colour: 7 }], ['cross', { shapes: [0x2E], colour: 2 }], ['waterfall', { shapes: [0x32, 0x34], colour: 6, every: 4, tall: true }], ['balloon', { shapes: [0x0B], colour: 6, back: 8 }], ['slab of floor', { shapes: [0x36], colour: 0, back: 8 }]]) fig('pf-items', name, what);
+PFView.pane($('pf-river'), { x: 1120, y: 180, w: 400, h: 150 });
+
+PFView.load().then(({ ram, stock }) => {
+  const M = stock.mem, seen = new Set([...Array(26).keys()].map(i => 0x38 + i));
+  // what the tables can show: each creature's shapes, facing as the map starts it, and the frames of the clock's bit
+  for (const s of [2, 3, 4, 5, 6, 8, 0x0B, 0x0C, 0x0D, 0x0E, 0x10, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x1A, 0x1C, 0x1E, 0x20, 0x22, 0x26, 0x28, 0x2A, 0x2E, 0x32, 0x34, 0x36]) seen.add(s);
+  for (let s = 0x52; s < 0x66; s += 2) seen.add(s);
+  for (let s = 0; s < 0x66; s++) {
+    if (seen.has(s) || !M.subarray(0x4000 + 64 * s, 0x403F + 64 * s).some(b => b)) continue;
+    if (s < 0x52) { fig('pf-unused', 'shape ' + s, { shapes: [s], colour: { 7: 11, 9: 11, 0x0A: 6, 0x0F: 15, 0x11: 15, 0x1B: 1, 0x1D: 1, 0x1F: 9, 0x21: 9, 0x23: 14, 0x2F: 2, 0x33: 6, 0x35: 6, 0x37: 1 }[s] || 7 }); continue; }
+    const f = document.createElement('figure'), c = document.createElement('canvas'), idx = new Uint8Array(24 * 21);
+    for (let y = 0; y < 21; y++) for (let x = 0; x < 24; x++) idx[24 * y + x] = M[0x4000 + 64 * s + 3 * y + (x >> 3)] >> (7 - (x & 7)) & 1;
+    PFView.paint(c, 24, 21, idx); f.append(c, 'shape ' + s); $('pf-unused').appendChild(f);
+  }
+  // the characters, and the digits
+  const w = 32 * 9, h = 8 * 9 + 20, idx = new Uint8Array(w * h);
+  idx.fill(8, 0, w * 72);
+  for (let c = 0; c < 256; c++) PFDraw.glyph(idx, w, (c % 32) * 9, (c >> 5) * 9, M, c, 10, 0);
+  for (let d = 0; d < 10; d++) for (let y = 0; y < 13; y++) for (let x = 0; x < 8; x++) idx[(76 + y) * w + 4 + 14 * d + x] = [0, 8, 1, 9][ram[0xBF7E + 13 * d + y] >> (6 - (x & 6)) & 3];
+  PFView.paint($('pf-chars'), w, h, idx);
+}).catch(() => {});
 })();
 </script>

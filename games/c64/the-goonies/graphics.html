@@ -33,7 +33,7 @@
   <p class="fig">Software sprites</p>
   <h2 class="t">Every Goonie and creature is drawn into the bitmap and rubbed out again</h2>
   <p class="lede">The game uses none of the C64's hardware sprites. Everything that moves is a shape drawn into the back bitmap by <code>draw_shape</code>, and every pass it is rubbed out and drawn again at its new place.</p>
-  <p>A shape is a width in bytes, a height in lines, and then its bytes, line by line. Each byte goes through a mask before it is drawn. <code>build_mask_table</code> builds a 256-byte table at <code>$6400</code> that gives, for every byte value, the bits to clear in the bitmap: both bits of every pixel the shape colours, and none of the black ones. The black pixels of a shape are therefore see-through, and the scenery shows around a Goonie's outline.</p>
+  <p>A shape is a width in bytes, a height in lines, and then its bytes, line by line. Each byte goes through a mask before it is drawn. <code>build_mask_table</code> builds a 256-byte table (<code>mask_table</code>) that gives, for every byte value, the bits to clear in the bitmap: both bits of every pixel the shape colours, and none of the black ones. The black pixels of a shape are therefore see-through, and the scenery shows around a Goonie's outline.</p>
   <p>Before it draws, <code>draw_shape</code> saves the bitmap bytes the shape will cover. Each bitmap has its own save area, from <code>$F900</code> and <code>$FC00</code>, and a list of what was saved (<code>restore_list_0</code>). The next time that bitmap is drawn into, <code>erase_sprites</code> walks its list from the last entry back to the first and puts the saved bytes back, leaving the clean picture to draw the new frame into.</p>
 </section>
 
@@ -48,7 +48,7 @@
   <p class="fig">The shapes</p>
   <h2 class="t">A shape moves eight pixels at a time unless it has copies</h2>
   <p class="lede">A byte of the bitmap holds four double-width pixels, eight screen pixels across, so a shape drawn at a byte boundary can only be placed every eight screen pixels. To move more smoothly, a shape needs copies of itself drawn shifted inside its bytes.</p>
-  <p>The shape table at <code>$70BE</code> gives each of its 58 shapes four pointers, one for each value of the two low bits of an object's x position, which is counted in units of two pixels. <code>draw_object</code> takes the pointer the low bits choose and draws that copy at column x divided by four. How finely a shape moves depends on how many different copies its four pointers name:</p>
+  <p>The shape table <code>scene_shapes</code> gives each of its 58 shapes four pointers, one for each value of the two low bits of an object's x position, which is counted in units of two pixels. <code>draw_object</code> takes the pointer the low bits choose and draws that copy at column x divided by four. How finely a shape moves depends on how many different copies its four pointers name:</p>
   <div class="table-scroll" role="region" aria-label="Graphics reference table" tabindex="0"><table class="t">
     <tr><th class="n">Shapes</th><th>Copies</th><th>Step</th><th>Which</th></tr>
     <tr><td class="n">15</td><td>four, two pixels apart</td><td>2 pixels</td><td>shapes 30 to 42, 48, and 57, among them the bird's six frames</td></tr>

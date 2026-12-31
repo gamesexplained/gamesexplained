@@ -157,3 +157,30 @@ cycles of the game's on 98 % of the stretches.
 The page was checked in Chromium (the first screen, F1, Harry walking and
 jumping, no console errors), and `test_play.js` holds the published page
 beside the game on the kit's C64 and runs its own port in the lockstep.
+
+## 31 December 2026: the tabs beside Play
+
+chunkypixel asked for every tab but Overview and Play to be brought up to
+`70-minisite`'s guidance on demonstrations. The pages had drawn stills, one
+slider's worth of widgets and tables. They now run the Play tab's port from
+a place in the cavern (`port/page/stage.js`, after `games/c64/gauntlet`'s),
+so every rule shown is the game's.
+
+The cavern drawn from above came first and was held to the game's screen,
+which found the Map tab's trunks in the wrong colours. The leads in `TODO.md`
+were then tried on the stage. The rat's throw without a touch and the tall
+jump became sections of Discoveries: a random search on the port found a
+stick route from F1 to the rat's right side, and the balloon turned out to
+pass just out of an ordinary jump's reach. The slip of `move_creatures`
+after the throw stays a lead.
+
+Playing the scenes corrected what the pages said: speeds given in pixels were
+in `harry_x`'s steps of two; the celebration is as long as the opening tune,
+960 frames and not 760; the score box shows 0 and does not go blank; a
+straight fall can be moved seven times on its way down the last column, not
+once or twice; and the 42 pictures are used by the 256 cells with the jungle's,
+35 of them by the map's 232. Seven listing comments had the step of two as
+one pixel and were corrected.
+
+The reader review of `75-review` was made by the agent that wrote the pages,
+since one agent is the default and the contributor did not ask for another.

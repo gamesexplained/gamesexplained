@@ -69,14 +69,14 @@ table.en-tab th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-t
     <p class="cap" id="gx-mode-cap">One frame of play, drawn from its memory. The marks come from the frame's colour RAM.</p>
   </div>
   <p>In multicolour text mode each pair of bits in a character makes one pixel twice as wide, in one of four colours: the background, two colours shared by the whole screen, and the cell's own colour. The cell's colour has a second job. When it is 8 or more the cell is drawn that way, in the colour less 8; below 8 the cell is drawn as an ordinary hires character, one bit a pixel in one colour on the background.</p>
-  <p>The game sets each cell's colour from a table at <code>$8600</code>, one byte for each of its 256 tiles, as it draws the room. The table gives 67 tiles a colour below 8 and 189 one of 8 or more. The walls are colour 3, so they are hires: cyan bricks with every pixel of their detail. The floors, the doors, the furniture and the guards are multicolour, in black, dark grey (<code>$D022</code>), grey (<code>$D023</code>) and a colour of their own.</p>
+  <p>The game sets each cell's colour from a table (<code>tile_colours</code>), one byte for each of its 256 tiles, as it draws the room. The table gives 67 tiles a colour below 8 and 189 one of 8 or more. The walls are colour 3, so they are hires: cyan bricks with every pixel of their detail. The floors, the doors, the furniture and the guards are multicolour, in black, dark grey (<code>$D022</code>), grey (<code>$D023</code>) and a colour of their own.</p>
   <p>The panel's cells are colour 7, so the panel is hires yellow and its letters are black. Below the play area the interrupt turns multicolour off for the whole band (<code>$D016</code> = <code>$C4</code> on line 228). The message line's two rows of cells have colours 8 and 7, which with multicolour off are simply orange and yellow, so every letter on the line has an orange top and a yellow foot.</p>
 </section>
 
 <section>
   <p class="fig">02 · The play set</p>
   <h2 class="t">Every tile, in the mode the screen draws it in</h2>
-  <p class="lede">The character set at <code>$2000</code>, each tile coloured from the table at <code>$8600</code>.</p>
+  <p class="lede">The character set at <code>$2000</code>, each tile coloured from the table <code>tile_colours</code>.</p>
   <div class="plate">
     <div class="en-bar" id="gx-set-bar"><span class="en-key">Draw</span></div>
     <canvas id="gx-set" class="en-cv" width="416" height="416" style="cursor:crosshair"></canvas>
@@ -125,7 +125,7 @@ table.en-tab th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-t
     <p class="cap" id="gx-pose-cap">The shapes from the listing, put together the way the game places the four sprites, on the grey of a floor.</p>
   </div>
   <p>A sprite is a picture 24 pixels wide and 21 high that the video chip draws over the screen wherever the program puts it. The player is sprites 0 to 3, two across and two down, placed round his position in <code>$02DF</code> and <code>$02E0</code>. They are multicolour: yellow is each sprite's own colour, and black and green are shared, from <code>$D025</code> and <code>$D026</code>. Each pose is four shapes in a row in memory, which the game points the four sprites at.</p>
-  <p>The way he faces is a number in <code>player_facing</code>, 1 to 4 for up, down, left and right. While he walks, <code>$4BB8</code> takes the pose from the table at <code>$4BD8</code> and swaps to the second pose, <code>$10</code> shapes on, on every other step. When he fires, <code>$46A5</code> takes the pose from the table at <code>$46A1</code> instead, and he holds it until the fire button is let go.</p>
+  <p>The way he faces is a number in <code>player_facing</code>, 1 to 4 for up, down, left and right. While he walks, <code>$4BB8</code> takes the pose from the table <code>walk_pose_shapes</code> and swaps to the second pose, <code>$10</code> shapes on, on every other step. When he fires, <code>$46A5</code> takes the pose from the table <code>player_shape_base</code> instead, and he holds it until the fire button is let go.</p>
 </section>
 
 <section>
@@ -136,7 +136,7 @@ table.en-tab th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-t
     <canvas id="gx-others" class="en-cv" width="456" height="140"></canvas>
     <p class="cap">The four shapes of the flash, one for each direction, and the panel's castle as sprites 5, 6 and 7 sit, drawn from the listing.</p>
   </div>
-  <p>When the player fires, <code>$46A5</code> gives sprite 4 the flash's shape for the direction and puts it beside him, from the tables at <code>$46F2</code> and <code>$46F6</code>. It is orange for three frames and yellow for one, and then the interrupt moves it to the top corner of the screen, where it cannot be seen. The shot itself is not drawn at all, which the <a href="discoveries.html">Discoveries</a> tab shows. Until the first shot of a mission, sprite 4's shape is whatever <code>$EF</code> points at: the code the screen was cleared with at <code>$41D6</code>, which fills the sprite pointers along with the rest of the screen.</p>
+  <p>When the player fires, <code>$46A5</code> gives sprite 4 the flash's shape for the direction and puts it beside him, from the tables <code>flash_offset_x</code> and <code>flash_offset_y</code>. It is orange for three frames and yellow for one, and then the interrupt moves it to the top corner of the screen, where it cannot be seen. The shot itself is not drawn at all, which the <a href="discoveries.html">Discoveries</a> tab shows. Until the first shot of a mission, sprite 4's shape is whatever <code>$EF</code> points at: the code the screen was cleared with at <code>$41D6</code>, which fills the sprite pointers along with the rest of the screen.</p>
   <p>Sprites 5, 6 and 7 are the castle at the foot of the panel, hires and black, set once at <code>$40D9</code>: the castle itself, and the hill under it in two halves.</p>
 </section>
 

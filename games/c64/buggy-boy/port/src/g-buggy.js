@@ -146,7 +146,7 @@ root.BuggyGroups.buggy = function (P) {
     const v = M[N.road_speed], d = M[N.stick_direction];
     if (M[N.jump_stage] || !v || d === STRAIGHT) return;
     if (d > STRAIGHT && M[N.wall_stage] >= 7 && M[N.wall_stage] < 0x80) {   // the wall holds it
-      const e = 2 * M[N.road_left_edge_low] - 0x40 & 255;
+      const e = 2 * M[N.road_right_kerb_low] - 0x40 & 255;
       if (e >= 0x50 && e < M[XR]) return;
     }
     const all = M[N.table_26C6 + v];
@@ -276,7 +276,7 @@ root.BuggyGroups.buggy = function (P) {
   };
 
   // --- up the ramp at the road's side, and down again
-  const beyond = () => 2 * M[N.road_line_2_low] - 0x40 & 255;
+  const beyond = () => 2 * M[N.road_left_kerb_low] - 0x40 & 255;
   P.update_kerb_ride = () => {
     if (!M[N.kerb_ride_state]) { if (M[N.byte_23DE] >= 0x0A && beyond() >= M[X]) M[N.kerb_ride_state]++; return; }
     if (M[N.kerb_ride_state] !== 2) return;
@@ -306,10 +306,10 @@ root.BuggyGroups.buggy = function (P) {
   P.check_bridge_rail = () => {
     if (M[N.crash_count] || M[N.jump_stage]) { M[N.off_bridge_flag] = 0; return; }
     if (!M[N.bridge_rails_on]) return P.check_bridge_water();
-    wheelsOff((2 * M[N.road_line_2_low] - 0x44 & 255) >= M[X]);
+    wheelsOff((2 * M[N.road_left_kerb_low] - 0x44 & 255) >= M[X]);
   };
   P.check_bridge_water = () => {
-    const e = 2 * M[N.road_left_edge_low] - 0x38 & 255;
+    const e = 2 * M[N.road_right_kerb_low] - 0x38 & 255;
     wheelsOff(M[N.water_colour_on] && e >= 0x50 && e < M[X]);
   };
   const wheelsOff = off => {
@@ -320,9 +320,9 @@ root.BuggyGroups.buggy = function (P) {
     if (!M[N.stop_stage]) return;
     const lane = M[N.buggy_lane], at = (line, less) => 2 * M[line] - less & 255;
     if (!M[N.water_kind]) {
-      const x = lane === 3 ? 0x30 : lane === 0 ? at(N.road_left_edge_low, 0x60) : lane === 1 ? at(N.road_line_2_low, 0x1C) : at(N.road_line_3_low, 0x38);
+      const x = lane === 3 ? 0x30 : lane === 0 ? at(N.road_right_kerb_low, 0x60) : lane === 1 ? at(N.road_left_kerb_low, 0x1C) : at(N.verge_right_line_low, 0x38);
       M[N.buggy_place_x] = Math.min(x, 0xE7);
-    } else M[N.buggy_place_x] = lane ? at(N.road_line_2_low, 0x5E) : Math.min(at(N.road_left_edge_low, 0x22), 0xE7);
+    } else M[N.buggy_place_x] = lane ? at(N.road_left_kerb_low, 0x5E) : Math.min(at(N.road_right_kerb_low, 0x22), 0xE7);
     P.put_buggy_at_place();
   };
   P.steer_in_water = () => {

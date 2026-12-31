@@ -91,7 +91,7 @@ root.BuggyGroups.main = function (P) {
     M[N.turn_rate] = 8;
     M[N.byte_02B2] = M[N.byte_02B3] = M[N.bend_rate] = 1;
     for (const a of [N.road_top_cover, N.road_top_cover_right, N.tunnel_in_steps, N.tunnel_in_stage, N.tunnel_out_steps, N.tunnel_out_stage, N.tunnel_out_count,
-      N.buggy_stopped, N.water_kind, N.ramp_cover_row, N.ramp_first_row, N.ramp_foot_row, N.water_top_row, N.wall_stage_timer, N.log_stage, N.stop_stage,
+      N.buggy_stopped, N.water_kind, N.ramp_cover_row, N.ramp_first_row, N.ramp_foot_row, N.water_top_row, N.wall_stage_timer, N.left_wall_stage, N.stop_stage,
       N.x_to_row_offset, N.water_count, N.bridges_rows, N.bridges_far_row, N.bridge_side_move, N.byte_3506, N.bridges_near_row, N.ramp_draw_lo,
       N.water_near_row, N.water_far_row, N.ramp_height]) M[a] = 0;
     M[N.ramp_draw_hi] = 0x74;
@@ -106,7 +106,7 @@ root.BuggyGroups.main = function (P) {
     for (let x = 0; x < 72; x++) {
       for (const t of [AT_LEFT, AT_TWO, AT_THREE, AT_RIGHT]) keep(t, x, base(x));
       M[0x0448 + x] = M[0x0490 + x] = 0;
-      for (const line of [N.road_left_edge_x, N.road_line_2_x, N.road_line_3_x, N.road_right_edge_x]) M[line + x] = 0;
+      for (const line of [N.road_right_kerb_x, N.road_left_kerb_x, N.verge_right_line_x, N.verge_left_line_x]) M[line + x] = 0;
       M[0x0400 + x] = x + 6;
     }
     M.fill(0xFF, 0x7400, 0x7F40);
@@ -126,7 +126,7 @@ root.BuggyGroups.main = function (P) {
       yield { cp: 0x2879 }; yield* P.draw_tunnel_entrance();
       yield { cp: 0x287C }; yield* P.draw_ramp();
       yield { cp: 0x287F }; yield* P.draw_roadside_wall();
-      yield { cp: 0x2882 }; yield* P.draw_log_structure();
+      yield { cp: 0x2882 }; yield* P.draw_left_wall();
       yield { cp: 0x2885 }; yield* P.draw_water_ahead();
       yield { cp: 0x2888 }; P.draw_water_rows();
       yield { cp: 0x288B }; P.draw_bridge_rails();

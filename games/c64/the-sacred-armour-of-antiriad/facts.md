@@ -238,7 +238,7 @@ except in rooms `$00`-`$09`.
   colours when he puts it on. *Live*: the frame recorded in room `$2B`
   with the suit worn reads `$D025` = 14 and `$D026` = 11.
 - A creature killed or Tal getting into the armour dissolves: its picture
-  is ANDed with nine masks in turn (`dissolve_masks`, `$0800`). Creatures
+  is ANDed with nine masks in turn (`dissolve_mask_0`, `$0800`). Creatures
   appear by the reverse (`materialise_step`).
 - The panel is drawn in dark grey until the suit is first worn, then
   coloured (`colour_panel`) and flickered between hires and multicolour in

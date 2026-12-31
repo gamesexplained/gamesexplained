@@ -66,7 +66,7 @@
     <canvas id="frame" class="scr"></canvas>
     <p class="cap">A reconstruction, not a screenshot: one frame of the game, drawn line by line from every write to the video chip and the line it happened on.</p>
   </div>
-  <p>The picture is two screens in one. An interrupt at <code>$8010</code> runs three times a frame and resets the video chip each time. From line 256 to line 78 of the next frame the chip shows the status bar, from memory bank 0 and screen <code>$0400</code>. From line 78 it switches to bank 1 and whichever of the two play screens is ready. The handler keeps its place in the frame in the offset of a branch at <code>$8017</code>, so each interrupt jumps straight to the next band's code.</p>
+  <p>The picture is two screens in one. An interrupt (<code>irq_raster</code>) runs three times a frame and resets the video chip each time. From line 256 to line 78 of the next frame the chip shows the status bar, from memory bank 0 and screen <code>$0400</code>. From line 78 it switches to bank 1 and whichever of the two play screens is ready. The handler keeps its place in the frame in the offset of a branch at <code>$8017</code>, so each interrupt jumps straight to the next band's code.</p>
 </section>
 <section id="status-bar">
   <p class="fig">The status bar</p>
@@ -78,7 +78,7 @@
     <p class="cap" id="statuscap"></p>
   </div>
   <p>The game writes its own text in a private alphabet in which each letter is its ASCII code plus 155: A is <code>$DC</code>, Z is <code>$F5</code>, the digits are <code>$F6</code>-<code>$FF</code>, and <code>$94</code> is a space. The video chip finds a character's shape at eight times its code from the start of the font. In the status band the font starts at <code>$0000</code>, so the shapes for <code>$94</code>-<code>$FF</code> sit at <code>$04A0</code>-<code>$07FF</code>, in the unused rows of the status bar's own screen.</p>
-  <p>As the game starts, it copies the screen and its own shapes from <code>$4B00</code>, then copies A to Z and 0 to 9 from the Commodore's character ROM into place (<code>startup_build_alphabet_glyphs</code>). One shape does not fit. The shape for <code>$FF</code> would be the last eight bytes of the screen's memory, where the video chip reads the sprite pointers. So the digit 9 is drawn with <code>$F5</code>, the code for Z, and the digit table at <code>$1730</code> sends 9 there. The status bar never needs a Z.</p>
+  <p>As the game starts, it copies the screen and its own shapes from <code>$4B00</code>, then copies A to Z and 0 to 9 from the Commodore's character ROM into place (<code>startup_build_alphabet_glyphs</code>). One shape does not fit. The shape for <code>$FF</code> would be the last eight bytes of the screen's memory, where the video chip reads the sprite pointers. So the digit 9 is drawn with <code>$F5</code>, the code for Z, and the digit table <code>digit_glyphs</code> sends 9 there. The status bar never needs a Z.</p>
 </section>
 <section id="loading">
   <p class="fig">The title screen</p>

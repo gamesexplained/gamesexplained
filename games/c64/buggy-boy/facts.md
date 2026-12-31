@@ -53,9 +53,10 @@ RTI (`$0932`), so RESTORE does nothing. Video bank `$4000` throughout.
   lasts 0.72 to 1.12 seconds, under a second on every leg but North's and
   West's first (52 and 56 frames) and West's second (50). Offroad's is
   48 frames.
-- A leg gives 70 units of TIME for the first, 60 for the second and 50
-  for each after (`$B3E0`, read by `add_leg_time`, `$B37F`), plus two
-  units for each TIME gate taken.
+- A race starts with 70 units of TIME. The checkpoints that end legs 1 to 4
+  add 70, 60, 50 and 50 (`$B3E0`, read by `add_leg_time`, `$B37F`, before
+  the leg number goes up; seen on North), plus two units for each TIME gate
+  taken since the last one.
 - The engine steps the speed every 1, 2 or 4 frames by gear and speed
   (`speed_and_gears`, `$B4A2`).
 
@@ -77,7 +78,9 @@ release resumes.
   end is filled after the move, with the wrong cell, so one column is
   lost for good and the hills go round in 39 columns), and a multicolour bitmap below line 179.
 - The road is drawn by `draw_road_rows` (`$289C`): 72 rows, four lines
-  each (left edge, two lane lines, right edge) whose X on each row comes
+  each (the two kerbs of the road, `$3E48` left and
+  `$3E00` right, and the outer line of the verge on each side, `$3ED8` left
+  and `$3E90` right) whose X on each row comes
   from straight lines in perspective (`compute_road_lines`, `$3508`)
   plus a per-row bend offset (`$0490`). Only the edges are drawn; each
   pass rubs out last pass's strips first.
@@ -139,10 +142,16 @@ release resumes.
   distance, type, slot and lane) and a bend stream (distance and size).
   Legs 4 and 5 replay the streams of legs 2 and 3 on every course
   (`$9F8C`, `$9FBE`); Offroad's five legs use one bend stream.
-- 43 object types (`$16E1`): trees, bushes, boulders, logs, walls,
-  stones, posts, barrels, a football, five coloured flags, four gates
-  (500, 250, 100, TIME), water, bridges, tunnels, ramps, walls and
-  logs across the road, a beam overhead.
+- 43 object types (`$16E1`): lamps on poles, trees, a fallen fir, stumps, palms,
+  thorn bushes, lampposts, cactuses, fences, boulders, logs, brick walls,
+  stones, barrels, a football, five coloured flags, four gates (500, 250,
+  100, TIME), water ($0E starts it, $15 ends it), a double bridge, tunnels,
+  a ramp on the left bank ($16), a big wall over the right of the road ($17)
+  or the left ($24, once, on North's first leg), a beam overhead. No course
+  list holds type $26, which switches South's sea on.
+- A record's lane (`$24FE`): 0 the right kerb, 1 the left kerb, 2 and 3 the
+  outer lines right and left, 4 the road, 5 and 6 the left and right verge.
+  A record comes up when the buggy is about 51 steps short of the thing.
 - Gates add 500, 250 or 100 points when driven between their posts; a
   TIME gate adds to `$9BC1`, shown as a flag in the panel. Flags add 30
   each; five in the order the panel shows add 2,000 and turn the order
@@ -169,7 +178,7 @@ release resumes.
   football and the bonus screen, and from nowhere else: those are the
   only writers of the two counters the score is added from (`$9BF5`,
   `$9BF6`). Time in the air and on two wheels scores nothing.
-- In a structure's first stages the road drawer compares the left edge
+- In a structure's first stages the road drawer compares the right kerb
   with the wrong row when the structure's side is off the screen: the
   branch at `$29E4` skips the `LDX` that fetches the row.
 - The bonus screen (`$F2C1`) shows 2,000, 3,000, 4,000 and 7,000 for legs
@@ -186,6 +195,45 @@ release resumes.
 - Each course keeps eight high scores of four digits and three letters
   (`$C557`); the title shows the top five.
 
+- A crash starts by setting the speedometer to 50 (`$9806`, count 1), and then
+  calls itself off when the road speed is under 8 (under 40 km/h). The 50
+  makes the next frame's road speed 9, so the touch, still there, crashes the
+  buggy. On the game's own code from the start line, input only: thing at
+  Offroad's side met at 9, 20 and 39 km/h, 50 shown one frame later, 96
+  frames of crash each time.
+- TIME at 0 stops the engine and the race ends only when the speedometer is 0
+  too (`$11C5`). It falls by one a frame: from 100, 150, 196 and 226 km/h the
+  buggy rolls 26, 57, 93 and 122 steps. A checkpoint reached on the way adds
+  its units and the race goes on. With input only from North's start line, in
+  the port: TIME 0 at step 2743 at 195 km/h, leg 2 begun at 25 km/h.
+- `test_hit_buggy` (`$EE3B`) lets everything by while the buggy's Y is above
+  line `$D0`, so a jump clears walls: North leg 1, log at 1024, brick walls at
+  1056. Flags and gates have tests of their own, without the height. A log met
+  on two wheels is a crash (`$995F`).
+- The other buggy's place across the road is a signed byte: followed on an
+  empty road it reaches 127 pixels left after about 1,200 frames and goes to
+  the right. The longest stretch a course gives it before water, a wall, a
+  ramp or a tunnel is 256 steps, about 650 frames, so a race never shows it.
+- The column the hills lose as they wrap is a blank one on every course, so
+  a player sees the hills whole.
+- Flags and gates set the counter of tens the score is paid from (`$9BF5`)
+  and never add to it, so what a gate still owed is lost: with a flag 6, 16
+  and 30 steps behind a 500 gate at 200 km/h the two pay 70, 180 and 340,
+  and 60 steps behind, the full 530. Offroad's third leg has such a pair.
+- The TIME gates counted on the bonus screen are those since the last
+  checkpoint, which turns the earlier ones into units and clears them.
+- A gate's post touched at 30 km/h or more takes 10 off the speed; the gate
+  still pays (`$1E40`).
+- **Shortcuts.** The end is reached only through the fifth checkpoint
+  (`$F0B3` counts the legs in the panel's digit), and a checkpoint asks only
+  for the distance: gates, flags and the lane are not tested. With both
+  directions held, right is tested before left (`$B94D`) and up before down
+  (`$B4A2`), so the first wins and the second is ignored; the menu wants one
+  direction alone (`course_menu`). Neither gives a shortcut.
+- A joystick in port 1 pushed down pulls keyboard line PB1 and ends a race,
+  as RETURN does; the other four directions do not (the game's own code on
+  the kit's C64, 31 December 2026).
+
 ## Data tables
 
 - `course_score_tables` (`$C54D`) point at each course's table.
@@ -197,11 +245,12 @@ release resumes.
 
 The driver at `$C800` has six entries: reset, tune, effect, effect
 frame, engine start, engine frame. The engine is voices 2 and 3, a
-sawtooth whose pitch follows the shown speed (halved in HI), voice 3 an
+pulse wave whose pitch follows the shown speed (halved in HI), voice 3 an
 octave up (`$CB69`). Tunes take voice 1 alone (3, 6, 7, 8) or all
 three: 2 a flag change, 3 a set of five flags, 4 the start screen, 5 a new
 high score, 6 a flag, 7 a gate, 8 a time gate, 9 each step of the bonus
-count, 10 the start lights. None of the 13 calls to `play_tune` (`$C803`) is in the title
+count, 10 the start lights. In a race only tune 1 silences the engine: under
+the others the engine writes voices 2 and 3 again every frame. None of the 13 calls to `play_tune` (`$C803`) is in the title
 screen's code; tune 4 comes from `start_screen_flash` (`$F42C`), before a race. `$C80C` starts the engine's voices, not a tune. Effects 1 to 5: the jump's rise, a fall, a thud, a splash, the
 kick.
 
@@ -234,6 +283,15 @@ memory (`port/src`), with none of the game's code on the page.
   within 2 steps of each other.
 - **The picture.** Of 434 frames of the title and the menu on which both
   stood at the same moment, 433 were the same in every pixel.
+
+## The pages' races
+
+How it works, Discoveries, Controls, Levels and Graphics run the port too
+(`port/page/stage.js` begins a race anywhere on a course, `view.js` draws
+it, `scenes-*.js` are the demonstrations). `test_stages.js` holds each to
+what its page says: a race begun at step 700 is at 860 the same as one
+begun at 5 (road lines on four rows, the things on the road, the next
+bend); and `pages-browser.js` drives the pages, wide and on a phone.
 
 ## The listing's error rate
 

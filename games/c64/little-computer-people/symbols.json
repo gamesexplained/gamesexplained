@@ -26521,7 +26521,7 @@
   {
    "address": 11092,
    "type": "line",
-   "text": "Run on every pass through $2A6E. Reads key_new $30 for CTRL keys and clears each one it takes: CTRL F ($06) is dropped when the four food slots are full ($30B4 = $0F), else raises sound request $356B (sound $14) and event $BEF6 (activity 44, food); CTRL D ($04) $356B and event $BEF3 (activity 33, dog food); CTRL B ($02) $356B and $BEF8 (activity 51, book); CTRL R ($12) only while text_band_bottom $0711 is 0 (else the key stays in $30), $356B and $BEF9 (activity 50, record); CTRL A ($01) is ignored while record_playing $801E is set, else copies $3563 to $3567 and, unless alarm_rings_left is already set, sets it to 1, alarm_ring_timer = $FF, alarm_pressed $0BB1 = $FF; CTRL C ($03), unless figure 2 shows the handset (image 4 or 5), raises $BEF5 (activity 25, phone) and starts the ringing; CTRL P ($10) with the person not walking ($03BC = 0) and at place $2B (the easy chair) sets mood $035F = 0 and starts or extends pet_phase, otherwise raises $BEF7 (activity 6); CTRL W ($17) adds one to water_level up to 11 with sound $3560 and redraws the tank. Event flags are set to $FF only when 0. Then it animates the alarm clock, phone, TV, fire, petting, turntable and stove burner."
+   "text": "Run on every pass through $2A6E. Reads key_new $30 for CTRL keys and clears each one it takes: CTRL F ($06) is dropped when the four food slots are full ($30B4 = $0F), else raises sound request $356B (sound $14) and event $BEF6 (activity 44, food); CTRL D ($04) $356B and event $BEF3 (activity 33, dog food); CTRL B ($02) $356B and $BEF8 (activity 51, book); CTRL R ($12) only while text_band_bottom $0711 is 0 (else the key stays in $30), $356B and $BEF9 (activity 50, record); CTRL A ($01) is ignored while music_playing $801E is set, else copies $3563 to $3567 and, unless alarm_rings_left is already set, sets it to 1, alarm_ring_timer = $FF, alarm_pressed $0BB1 = $FF; CTRL C ($03), unless figure 2 shows the handset (image 4 or 5), raises $BEF5 (activity 25, phone) and starts the ringing; CTRL P ($10) with the person not walking ($03BC = 0) and at place $2B (the easy chair) sets mood $035F = 0 and starts or extends pet_phase, otherwise raises $BEF7 (activity 6); CTRL W ($17) adds one to water_level up to 11 with sound $3560 and redraws the tank. Event flags are set to $FF only when 0. Then it animates the alarm clock, phone, TV, fire, petting, turntable and stove burner."
   },
   {
    "address": 11528,
@@ -27846,7 +27846,7 @@
   {
    "address": 16187,
    "type": "line",
-   "text": "Timer A interrupt (from timer_irq): the note clock, one tick per timer period (the tempo x 256 cycles). Stops both timers (timers_stop), then for each voice (rec_cur_voice $7FE7 = 0-2, SID offset from music_sid_offset in rec_cur_sid_ofs, record offset from music_voice_offset in $7FE9) whose flags (byte 12 of its record, $7F52) have bit 7 set: counts its length counter (byte 9, $7F4F) down; at 0 copies the 13-byte state from rec_voice1 + offset into $53-$5F (stack pointer $60/$61 = record + 13), runs music_run_voice ($4022) and copies the state back; otherwise, with flag bit 6 set and the counter at the release point (byte 10, $7F50), clears the gate bit of the voice (sid_shadow_ctrl and $D404 + offset). Restarts the timers at the end ($400F)."
+   "text": "Timer A interrupt (from timer_irq): the note clock, one tick per timer period (the tempo x 256 cycles). Stops both timers (timers_stop), then for each voice (music_cur_voice $7FE7 = 0-2, SID offset from music_sid_offset in music_cur_sid_ofs, record offset from music_voice_offset in $7FE9) whose flags (byte 12 of its record, $7F52) have bit 7 set: counts its length counter (byte 9, $7F4F) down; at 0 copies the 13-byte state from music_voice1 + offset into $53-$5F (stack pointer $60/$61 = record + 13), runs music_run_voice ($4022) and copies the state back; otherwise, with flag bit 6 set and the counter at the release point (byte 10, $7F50), clears the gate bit of the voice (sid_shadow_ctrl and $D404 + offset). Restarts the timers at the end ($400F)."
   },
   {
    "address": 16313,
@@ -27856,7 +27856,7 @@
   {
    "address": 16316,
    "type": "line",
-   "text": "Offset of each voice's 45-byte record from rec_voice1 ($7F46): 0, $2D, $5A (13 bytes of state, 32 of stack); also read by music_voice_init at $44C3."
+   "text": "Offset of each voice's 45-byte record from music_voice1 ($7F46): 0, $2D, $5A (13 bytes of state, 32 of stack); also read by music_voice_init at $44C3."
   },
   {
    "address": 16319,
@@ -27951,7 +27951,7 @@
   {
    "address": 16619,
    "type": "line",
-   "text": "Music command op 1 ($81 ... $F1), by n: 0, 1 and 3 end the voice: clear flag bit 7 and the gate bit of its control register (shadow $7FD1+voice and SID $D404+voice) and return carry clear. 2 returns from a byte-code call (pops the pointer, high byte first). 4 and 5 call machine code at the address in the next two bytes; 6 and 7 call machine code at the pointer (after the operand) plus or minus the next byte. The pointer is committed first, so the machine code can take further inline bytes with music_fetch (sid_list_voice does). The four tunes use n = 4 to call sid_list_voice ($43FE) and, at their end, $39AD (sets record_stop_req, turns the CIA1 interrupts off and stops both timers)."
+   "text": "Music command op 1 ($81 ... $F1), by n: 0, 1 and 3 end the voice: clear flag bit 7 and the gate bit of its control register (shadow $7FD1+voice and SID $D404+voice) and return carry clear. 2 returns from a byte-code call (pops the pointer, high byte first). 4 and 5 call machine code at the address in the next two bytes; 6 and 7 call machine code at the pointer (after the operand) plus or minus the next byte. The pointer is committed first, so the machine code can take further inline bytes with music_fetch (sid_list_voice does). The four tunes use n = 4 to call sid_list_voice ($43FE) and, at their end, $39AD (sets music_stop_req, turns the CIA1 interrupts off and stops both timers)."
   },
   {
    "address": 16735,
@@ -28066,7 +28066,7 @@
   {
    "address": 17444,
    "type": "line",
-   "text": "Starts the record player's music, tune music_tune (0-3), from scratch; reached by JMP from $3956 (rec_drv_start $800F leads to $394E, which first clears $478D and $02ED). Pauses the timers ($3FFC), disables and acknowledges the CIA1 interrupts, clears sound_job_bits, clears zero page $4F-$65, $7F40-$7FF9 and $46C9-$478B (music_clear), programs every SID register (sid_init), builds freq_table, points the vibrato at vibrato_shape with four phases ($7FF0), sets the three hook vectors to $44A8 (an RTS) and the slide rates to 7, sets up the three voices (music_voice_init), sets the tempo to $3B (timer A every $3B00 cycles, about 65 ticks a second on PAL, 68 on NTSC), starts timer A and timer B (every $4295 cycles, the effects, about 58 a second on PAL, 60 on NTSC) and enables their interrupts ($DC0D = $83)."
+   "text": "Starts the record player's music, tune music_tune (0-3), from scratch; reached by JMP from $3956 (music_start_jmp $800F leads to $394E, which first clears $478D and $02ED). Pauses the timers ($3FFC), disables and acknowledges the CIA1 interrupts, clears sound_job_bits, clears zero page $4F-$65, $7F40-$7FF9 and $46C9-$478B (music_clear), programs every SID register (sid_init), builds freq_table, points the vibrato at vibrato_shape with four phases ($7FF0), sets the three hook vectors to $44A8 (an RTS) and the slide rates to 7, sets up the three voices (music_voice_init), sets the tempo to $3B (timer A every $3B00 cycles, about 65 ticks a second on PAL, 68 on NTSC), starts timer A and timer B (every $4295 cycles, the effects, about 58 a second on PAL, 60 on NTSC) and enables their interrupts ($DC0D = $83)."
   },
   {
    "address": 17577,
@@ -28176,7 +28176,7 @@
   {
    "address": 18317,
    "type": "line",
-   "text": "Sound jobs to run: sound_dispatch ($396E, called from the raster IRQ at $0812 while record_playing is set) runs job n of sound_jobs ($399C) for each bit n that is set. Cleared at $3950 and by music_start. Set only by $39C1 (1), $39F4 (3), $39FA (5) and job_filter_start (1), and no caller of any of them was found (no JSR, JMP, table entry or byte-code call); it is 0 in every snapshot, so in this build the eight jobs look unused."
+   "text": "Sound jobs to run: sound_dispatch ($396E, called from the raster IRQ at $0812 while music_playing is set) runs job n of sound_jobs ($399C) for each bit n that is set. Cleared at $3950 and by music_start. Set only by $39C1 (1), $39F4 (3), $39FA (5) and job_filter_start (1), and no caller of any of them was found (no JSR, JMP, table entry or byte-code call); it is 0 in every snapshot, so in this build the eight jobs look unused."
   },
   {
    "address": 18318,
@@ -28806,7 +28806,7 @@
   {
    "address": 23342,
    "type": "line",
-   "text": "Activity 113's switch table (JSR $3F11 at $5B2B), handler addresses minus one: 0 walk_to_place_16, 1 wait_or_request, 2 act113_turn, 3 act113_start, 4 act113_animate, 5 act113_end, 6 script_next."
+   "text": "Activity 113's switch table (JSR $3F11 at $5B2B), handler addresses minus one: 0 walk_to_location_16, 1 wait_or_request, 2 act113_turn, 3 act113_start, 4 act113_animate, 5 act113_end, 6 script_next."
   },
   {
    "address": 23356,

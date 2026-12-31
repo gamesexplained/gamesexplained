@@ -9002,15 +9002,15 @@
   },
   {
    "address": 38034,
-   "name": "f_9492",
+   "name": "magic_path_x",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 38098,
-   "name": "f_94D2",
+   "name": "magic_path_y",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 38162,
@@ -13937,7 +13937,7 @@
   {
    "address": 5500,
    "type": "line",
-   "text": "Runs one frame of play: the frame start ($3B76), the sprites' frame ($8D6B), all sprites on; every second frame of a scroll at phase 2 reads the stick into joy_bits and moves the player ($8DFC), choosing a scroll speed of 1 or 2 pixels (scroll_speed) by whether the player runs; then sets the scroll direction ($3B29, $2EFC, $2DA8), next_scroll_pos and clamp_scroll. Advances scroll_phase; when it wraps, swaps the screens, makes next the current position, moves every object by a character (shift_objects) and asks for a colour update. Then runs the enemies, shots, items, timer and the rest of the frame's jobs ($1CEA to $2413). On a boss stage (boss_stage set) it ends by calling the boss's own routine through boss_call."
+   "text": "Runs one frame of play: the frame start ($3B76), the sprites' frame ($8D6B), all sprites on; every second frame of a scroll at phase 2 reads the stick into joy_bits and moves the player ($8DFC), choosing a scroll speed of 1 or 2 pixels (walk_step) by whether the player runs; then sets the scroll direction ($3B29, $2EFC, $2DA8), next_scroll_pos and clamp_scroll. Advances scroll_phase; when it wraps, swaps the screens, makes next the current position, moves every object by a character (shift_objects) and asks for a colour update. Then runs the enemies, shots, items, timer and the rest of the frame's jobs ($1CEA to $2413). On a boss stage (boss_stage set) it ends by calling the boss's own routine through boss_call."
   },
   {
    "address": 5697,
@@ -13982,7 +13982,7 @@
   {
    "address": 5871,
    "type": "line",
-   "text": "When the screens swap, moves every object's position by eight pixels against the scroll: the 19 x positions (obj_x_lo/obj_x_hi at $0BE3/$0BBD) and the 17 y positions ($0BD0), removing an object ($9CF1) that leaves the top or bottom; and keeps the map position counter $8FAE in step."
+   "text": "When the screens swap, moves every object's position by eight pixels against the scroll: the 19 x positions (obj_x/obj_x_hi at $0BE3/$0BBD) and the 17 y positions ($0BD0), removing an object ($9CF1) that leaves the top or bottom; and keeps the map position counter $8FAE in step."
   },
   {
    "address": 6015,
@@ -14097,12 +14097,12 @@
   {
    "address": 6404,
    "type": "line",
-   "text": "The game's first instruction, where the loader's JMP lands: switches the BASIC and KERNAL ROMs out ($01 = $25), sets mission_number to 1 and loads MISSION1 (load_mission), selects VIC bank 1 ($4000-$7FFF), sets up the raster interrupt (init_irq_tables), stops CIA 1's timer interrupts, waits a moment, resets the stack, clears the play characters (dissolve_chars with 0), builds the sprite mirror table (build_mirror_table) and clears the work page at $0400 ($4C2F), copies the mission number to both players, and runs the title (title_screen); then falls into new_game."
+   "text": "The game's first instruction, where the loader's JMP lands: switches the BASIC and KERNAL ROMs out ($01 = $25), sets mission_number to 1 and loads MISSION1 (load_mission), selects VIC bank 1 ($4000-$7FFF), sets up the raster interrupt (install_irq), stops CIA 1's timer interrupts, waits a moment, resets the stack, clears the play characters (dissolve_chars with 0), builds the sprite mirror table (build_mirror_table) and clears the work page at $0400 ($4C2F), copies the mission number to both players, and runs the title (title); then falls into new_game."
   },
   {
    "address": 6581,
    "type": "line",
-   "text": "Starts a game: unless keep_mission says the mission is already in memory, reloads mission 1 ($2772); sets the interrupt's split (raster table entry 9), installs the interrupt (install_irq), sets up the players ($9012); gives player one five lives ($1F) and player two five if there are two players; clears both scores; both players start on the loaded mission."
+   "text": "Starts a game: unless demo_mode is set, starts the NMI (start_nmi); sets the interrupt's split (raster table entry 9), installs the interrupt (install_irq), sets up the players ($9012); gives player one five lives ($1F) and player two five if there are two players; clears both scores; both players start on the loaded mission."
   },
   {
    "address": 6651,
@@ -14117,7 +14117,7 @@
   {
    "address": 6771,
    "type": "line",
-   "text": "Starts a round: takes the player's stage, sets the boss-stage settings when stage_index is the boss stage ($FCF5, $FCF6/$FCF7, zero page $31 = 5), clears the flags, sets the stage up (set_stage_params, $8EAD), and calls the stage's own start routine, whose address comes from $FCFE/$FCFF (the JSR operand at $1AB4 is rewritten). Then resets all the round's variables, places the scroll at the start (draw_whole_screen), shows the \"PLAYER 1 READY\" message and the stage's opening unless keep_mission is set, dissolves the play characters in, and runs main_loop. After main_loop returns: a death takes a life (LSR of the player's lives bits) and ends the game when the last is gone; a stage won goes on at stage_won."
+   "text": "Starts a round: takes the player's stage, sets the boss-stage settings when stage_index is the boss stage ($FCF5, $FCF6/$FCF7, zero page $31 = 5), clears the flags, sets the stage up (set_stage_params, $8EAD), and calls the stage's own start routine, whose address comes from $FCFE/$FCFF (the JSR operand at $1AB4 is rewritten). Then resets all the round's variables, places the scroll at the start (draw_whole_screen), shows the \"PLAYER 1 READY\" message and the stage's opening unless demo_mode is set, dissolves the play characters in, and runs main_loop. After main_loop returns: a death takes a life (LSR of the player's lives bits) and ends the game when the last is gone; a stage won goes on at stage_won."
   },
   {
    "address": 6835,
@@ -14362,7 +14362,7 @@
   {
    "address": 7929,
    "type": "line",
-   "text": "Split jobs 0-3: positions the two sprites of one object slot (place_sprites_a), waits a few cycles, then sets their pointers and colours (place_sprites_b)."
+   "text": "Split jobs 0-3: positions the two sprites of one object slot (place_sprite5 and place_sprite4 here), waits a few cycles, then sets their pointers and colours."
   },
   {
    "address": 7948,
@@ -14427,7 +14427,7 @@
   {
    "address": 8825,
    "type": "line",
-   "text": "Moves the player's two shurikens: counts down each one's life ($0AEB) and its hit timer ($0AD4, which clears it when done); otherwise moves it 4 pixels a frame (5 with the gun, power_gun), left or right by its direction ($0ACC), and starts the hit timer when it strikes a wall (shot_hits_wall) or leaves the screen."
+   "text": "Moves the player's two shurikens: counts down each one's life ($0AEB) and its hit timer ($0AD4, which clears it when done); otherwise moves it 4 pixels a frame (5 with the gun, gun_power), left or right by its direction ($0ACC), and starts the hit timer when it strikes a wall (shot_hits_wall) or leaves the screen."
   },
   {
    "address": 8956,
@@ -14782,7 +14782,7 @@
   {
    "address": 11136,
    "type": "line",
-   "text": "Frames left of an attack pose (a throw or a slash): while non-zero, set_pose uses attack_pose."
+   "text": "Frames left of an attack pose (a throw or a slash): while non-zero, build_pose uses attack_pose."
   },
   {
    "address": 11137,
@@ -15002,7 +15002,7 @@
   {
    "address": 14685,
    "type": "line",
-   "text": "Fills column_props from the second map for the column the player stands in, starting five blocks above his feet (0 beyond the map's last row, map_rows $0851)."
+   "text": "Fills column_props from the second map for the column the player stands in, starting five blocks above his feet (0 beyond the map's last row, map_height $0851)."
   },
   {
    "address": 14738,
@@ -15392,7 +15392,7 @@
   {
    "address": 35232,
    "type": "line",
-   "text": "Starts an object of type X in slot Y where the map's spawn bits asked for one: x from zero page $CA/$CB into the slot's three x entries (obj_x_lo, +4, +8), y from spawn_row, the flags $0C11, $0C15 and $0C19 set, on the low floor ($0C29 = 1) or, with bit 7 of the property byte ($FD), the high one (2); falling and turning cleared. Sets the type's fixed values (init_object_type), keeps the map address and byte it came from in spawn_lo, spawn_hi, spawn_byte and spawn_col so it can be put back, clears the spawn bits from the map byte, and jumps to the type's own start routine from type_start_lo/hi."
+   "text": "Starts an object of type X in slot Y where the map's spawn bits asked for one: x from zero page $CA/$CB into the slot's three x entries (obj_x, +4, +8), y from spawn_row, the flags $0C11, $0C15 and $0C19 set, on the low floor ($0C29 = 1) or, with bit 7 of the property byte ($FD), the high one (2); falling and turning cleared. Sets the type's fixed values (init_object_type), keeps the map address and byte it came from in spawn_lo, spawn_hi, spawn_byte and spawn_col so it can be put back, clears the spawn bits from the map byte, and jumps to the type's own start routine from type_start_lo/hi."
   },
   {
    "address": 35359,

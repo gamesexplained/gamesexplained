@@ -19,6 +19,17 @@ PAGE = """<!doctype html><html><body><main>
 <p>The game calls <code>draw_room</code>, at <code>$1000</code>, for each room.</p>
 <p>A cab stops one time in four (<code>taxi</code> at <code>$4000</code>).</p>
 <p>The cab's code starts here (<code>$4000</code>).</p>
+<p>The routine at <code>$1000</code> works alone.</p>
+<p>The code at <code>$1000</code> draws it.</p>
+<p>The game's drawing code at <code>$2000</code> copies tiles, and an interrupt at <code>$1000</code> waits.</p>
+<p>The tape loads code at <code>$1000</code>.</p>
+<p>The table at <code>$1000</code> holds tiles, picked by a colour table at <code>$2000</code>.</p>
+<p>The game's tables at <code>$1000</code> and <code>$2000</code> hold sizes.</p>
+<p>Three tables at <code>$1000</code> hold sizes.</p>
+<p>The tables at <code>$1000</code> and <code>$3000</code> hold sizes.</p>
+<p>The table at <code>$1000</code> + 1 is read first.</p>
+<p>The list at <a href="source.html#1000"><code>$1000</code></a> is short.</p>
+<p>The driver at <code>$1000</code>-<code>$1FFF</code> is long.</p>
 <p>The code of <code>taxi</code> at <code>$4000</code>-<code>$40FF</code> is short.</p>
 </main></body></html>
 """
@@ -34,6 +45,17 @@ WANT = """<!doctype html><html><body><main>
 <p>The game calls <code>draw_room</code> for each room.</p>
 <p>A cab stops one time in four (<code>taxi</code>).</p>
 <p>The cab's code starts here (<code>$4000</code>).</p>
+<p>The routine <code>draw_room</code> works alone.</p>
+<p><code>draw_room</code> draws it.</p>
+<p>The game's drawing code (<code>drawTile</code>) copies tiles, and an interrupt (<code>draw_room</code>) waits.</p>
+<p>The tape loads code at <code>$1000</code>.</p>
+<p>The table <code>draw_room</code> holds tiles, picked by a colour table (<code>drawTile</code>).</p>
+<p>The game's tables <code>draw_room</code> and <code>drawTile</code> hold sizes.</p>
+<p>Three tables at <code>$1000</code> hold sizes.</p>
+<p>The tables at <code>$1000</code> and <code>$3000</code> hold sizes.</p>
+<p>The table at <code>$1000</code> + 1 is read first.</p>
+<p>The list <a href="source.html#draw_room" title="$1000"><code>draw_room</code></a> is short.</p>
+<p>The driver at <code>$1000</code>-<code>$1FFF</code> is long.</p>
 <p>The code of <code>taxi</code> at <code>$4000</code>-<code>$40FF</code> is short.</p>
 </main></body></html>
 """
@@ -66,7 +88,7 @@ def main():
             g = game(root, slug, parts)
             got = names.problems(g)
             # a one-word name alone stays an address, but loses one written after it
-            want = 6 if not parts else 5   # in a game of parts start_sound is in a part no plain chip opens
+            want = 14 if not parts else 13   # in a game of parts start_sound is in a part no plain chip opens
             if len(got) != want:
                 fails.append(f"{slug}: {len(got)} chips to change, expected {want}: {got}")
             names.convert(g, write=True)

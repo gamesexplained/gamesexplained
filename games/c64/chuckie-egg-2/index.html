@@ -76,7 +76,7 @@ table.t td,table.t th{border-bottom:1px solid var(--line-soft);padding:4px 10px;
     <div class="legend" id="ce2-legend"></div>
     <p class="cap" id="ce2-cap">Drawn on this page by a port of the game's drawing code, from the room's record in the game's memory. Drag the slider to run the commands one at a time. <code>test_rooms.js</code> holds the port to the game's own code for all 120 rooms.</p>
   </div>
-  <p>A command byte below <code>$20</code> picks one of eleven commands from the table at <code>$4072</code>: the end of the room, a filled block, a line of text, four pipe bends, a framed block, a rising slope, a falling slope and a single character. A byte from <code>$20</code> to <code>$2B</code> draws a pipe with end caps. Any higher byte is a character, and the bytes after it say where to draw a line of it, how long, and which way. Each command carries its own colour.</p>
+  <p>A command byte below <code>$20</code> picks one of eleven commands from the table <code>room_cmd_table</code>: the end of the room, a filled block, a line of text, four pipe bends, a framed block, a rising slope, a falling slope and a single character. A byte from <code>$20</code> to <code>$2B</code> draws a pipe with end caps. Any higher byte is a character, and the bytes after it say where to draw a line of it, how long, and which way. Each command carries its own colour.</p>
   <p>The colours are ZX Spectrum colour numbers: 1 is blue, 2 red, 6 yellow. The C64 numbers its colours in another order, so the drawing code turns every colour through a table of eight entries at <code>$4088</code>. The rooms were almost certainly carried over from the Spectrum version as data. A colour that matches the room's background would vanish, so a command can carry a second colour in the same byte for that case (<code>room_cmd_run</code>).</p>
   <p>The <a href="levels.html">Maps</a> tab draws all 120 rooms side by side.</p>
 </section>
@@ -94,7 +94,7 @@ table.t td,table.t th{border-bottom:1px solid var(--line-soft);padding:4px 10px;
   <tr><td><code>$40</code></td><td>something Harry can pick up</td><td>the pick-ups</td></tr>
   <tr><td><code>$80</code></td><td>deadly</td><td>spikes, flames and the vats' contents</td></tr></table>
   <p>Tick <em>Show what each cell is</em> above to see the map over the room. The instructions hint that some pipes are more slippery than others. This is the reason: the same pipe characters are drawn with bit <code>$20</code> in some rooms, bit <code>$01</code> in others, and no bit at all where they are only decoration. Standing still on a pipe with <code>$20</code> starts a fall (<code>state_pipe</code>). Set the room above to 47 and tick the box to see them: rooms 27 to 29, 37 to 39, 47 to 49 and 104 have slippery pipes, and so do the train rooms.</p>
-  <p>Harry's state, at <code>$B8</code>, picks one of nine routines from a table at <code>$5590</code>: falling, walking, on a slippery pipe, on a ladder, on a chain, on a slope, turning on a slope, jumping and riding a lift.</p>
+  <p>Harry's state, at <code>$B8</code>, picks one of nine routines from a table (<code>player_states</code>): falling, walking, on a slippery pipe, on a ladder, on a chain, on a slope, turning on a slope, jumping and riding a lift.</p>
 </section>
 
 <section id="jump">
@@ -125,7 +125,7 @@ table.t td,table.t th{border-bottom:1px solid var(--line-soft);padding:4px 10px;
   <tr><td>95</td><td>toy maker</td><td>toy parts, and the toy-part basket</td></tr></table>
   <p>Each vat's check is looser than the table above: a vat also takes the ingredients that come before its own in the order toy parts, milk, cocoa, sugar (<code>drop_vat_check</code>). The <a href="discoveries.html#vats">Discoveries</a> tab shows what that does. A full vat shows its sign and gives Harry an extra life. Making the toy gives another (<code>$76F7</code>), and so does delivering the egg (<code>$4A81</code>).</p>
   <p>The factory needs power, as the instructions hint. The switch is in room 115, the generator (<code>power_switch</code>). Facing right at it turns the power on, and facing left turns it off. With the power on, the toy maker makes the toy once all eight parts are in, and the egg appears once the toy and all 24 bags are in. The trains and lifts run only while the power is on. The switch also becomes Harry's restart point.</p>
-  <p>Each egg brings more creatures. The creature list at <code>$7C00</code> holds 256 creatures, each with a room, a place and a type. The game looks only at the first part of the list, and the table at <code>$5D58</code> says how much (<code>creatures_setup</code>):</p>
+  <p>Each egg brings more creatures. The creature list at <code data-address>$7C00</code> holds 256 creatures, each with a room, a place and a type. The game looks only at the first part of the list, and the table <code>creature_counts</code> says how much (<code>creatures_setup</code>):</p>
   <table class="t"><tr><th>Egg</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6 and on</th></tr>
   <tr><td>Creatures in the list</td><td>155</td><td>180</td><td>205</td><td>230</td><td>255</td><td>256</td></tr></table>
   <p>The toy changes too: four sets of pictures at <code>$7BA7</code> give each egg its own toy and toy parts, and the fifth egg repeats the first (<code>pickups_init</code>).</p>
@@ -135,7 +135,7 @@ table.t td,table.t th{border-bottom:1px solid var(--line-soft);padding:4px 10px;
 <section id="controls">
   <p class="fig">06 · Controls and saving</p>
   <h2 class="t">Port 2, eight keys, and a 1 KB save</h2>
-  <p>The routine at <code>$8750</code> reads the joystick in control port 2, and then eight keys from a table at <code>$8890</code>. The default keys are A, Z, comma and full stop for up, down, left and right, SPACE to jump, CTRL to take or drop, F1 to abort and F7 to save. Holding down and fire together on the joystick takes or drops. The instructions say port 1, which is wrong: see <a href="discoveries.html#port">Discoveries</a>.</p>
+  <p>The routine <code>read_input</code> reads the joystick in control port 2, and then eight keys from a table (<code>key_table</code>). The default keys are A, Z, comma and full stop for up, down, left and right, SPACE to jump, CTRL to take or drop, F1 to abort and F7 to save. Holding down and fire together on the joystick takes or drops. The instructions say port 1, which is wrong: see <a href="discoveries.html#port">Discoveries</a>.</p>
   <p>Saving gathers eleven pieces of memory into one 1 KB buffer at <code>$F800</code> and writes it with the game's own fast tape routine (<code>save_table</code>): the variables, the rooms Harry has visited, his position and restart point, where every pick-up lies, the keys and the high-score table. "Save table" writes the same file. Loading it back runs a routine stored with it, <code>$F242</code>, which copies the pieces back and puts Harry where he was.</p>
 </section>
 </main>

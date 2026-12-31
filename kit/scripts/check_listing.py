@@ -20,7 +20,9 @@ symbols_export.PLATFORM_DEFAULTS). A comment that names a label by an automatic 
 no longer has (s_10B4, renamed show_bonus) fails (#641).
 
 A game whose notes leave a use open, or tell how the run checked, note after note, is
-named as a warning too (listing_shape.py), and never fails.
+named as a warning too (listing_shape.py), and never fails. So are a label that ends in
+another address and a word in a comment that looks like a label and is none
+(stale_names.py), for the games named, or, with none named, those the branch changes.
 
 A page that writes an address where the listing has a name for it, in a sentence about
 what the code does rather than about memory, fails: names.py says which chips, and its
@@ -51,6 +53,7 @@ from parts import ID, EMPTY, LEDGER_KEYS, parts, under, ranges, started, load_ga
 from accuracy import SILVER_UP   # noqa: E402
 import listing_shape   # noqa: E402
 import names   # noqa: E402
+import stale_names   # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 LISTING = os.path.join(os.path.dirname(os.path.abspath(__file__)), "listing.py")
@@ -277,6 +280,13 @@ def check_parts(gdir):
     return [f"{gdir}: {e}" for e in errs]
 
 
+def changed_games():
+    """The game folders the branch changes; none where git cannot say."""
+    from test_kit import branch_files
+    _, files = branch_files()
+    return {os.path.join(ROOT, *f.split("/")[:3]) for f in files or [] if f.startswith("games/") and f.count("/") > 2}
+
+
 def main():
     argv = sys.argv[1:]
     if argv and argv[0] in ("-h", "--help"):
@@ -317,6 +327,12 @@ def main():
         for w in shapes[g]:
             print(f"  !  {w}")
             listing_shape.annotate(w)
+    mine = set(games) if argv else changed_games()
+    for g in games:
+        if g in mine and not os.path.isfile(os.path.join(g, "part.json")):
+            for w in stale_names.warnings(g):
+                print(f"  !  {w}")
+                listing_shape.annotate(w)
     for e in errs:
         print("  x ", e)
     if errs:

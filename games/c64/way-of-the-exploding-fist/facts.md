@@ -163,7 +163,7 @@ KERNAL is out and the game owns the vectors: NMI `$2FF2`, RESET `$1990`
   unpacks backdrop `$AF AND 3` when it changes: `bitmap_unpack` (`$17BB`)
   reads the stream from `$1839` backwards (control byte n < `$80` copies n
   bytes, n >= `$80` repeats one byte n AND `$7F` times, 0 ends) and writes
-  downwards from `$F53F`, filling `$E640`-`$F53F`; `colour_unpack`
+  downwards from `$F53F`, filling `$E640`-`$F53F`; `unpack_backdrop_colours`
   (`$1849`) reads a nybble stream from `$1841` in three passes (colour RAM
   low nybbles from `$D8C8`, screen high and low nybbles from `$CCC8`), a
   nybble n giving n AND 7 literal nybbles, or with bit 3 set one nybble
@@ -176,7 +176,7 @@ KERNAL is out and the game owns the vectors: NMI `$2FF2`, RESET `$1990`
   colours set to yellow (`$192F`: screen and colour RAM `$77`; `$D021` = 7
   from the NMI), so the RAM behind them (`$F540`-`$FFDC`) holds the speech
   samples.
-- **The judge:** at a decision `judge_decision` (`$1F93`) puts sprites 6
+- **The judge:** at a decision `show_judge_decision` (`$1F93`) puts sprites 6
   and 7 over the seated judge drawn into each backdrop, with a pointer and
   position per backdrop (`$1FFA`-`$2009`). *Live* at the end of a
   two-player game (`reference/judge-decision.png`).

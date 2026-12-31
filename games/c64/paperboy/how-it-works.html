@@ -1,0 +1,471 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+
+.pb-view{position:relative;max-width:640px;margin:0 auto}
+.pb-view canvas{display:block;width:100%;border-radius:6px;image-rendering:pixelated;background:#000}
+.pb-view .pb-over{position:absolute;inset:0;height:100%;background:none;pointer-events:none}
+.pb-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:14px 0 0}
+.pb-bar button:not(.step),.pb-bar select{padding:7px 13px;font-size:14px}
+.pb-bar>div{margin:0}
+.pb-bar button[aria-pressed="true"]{background:var(--btn-on-bg);color:var(--btn-on-ink);border-color:var(--btn-on-line)}
+.pb-bar label{font-size:14px;display:flex;gap:10px;align-items:center}
+.pb-bar label.pb-wide{flex:1 1 260px;max-width:460px}
+.pb-bar input[type=range]{flex:1;min-width:120px}
+.pb-stat{text-align:center;font-size:15px;min-height:3.2em;margin:12px auto 0;max-width:640px;color:var(--ink)}
+.pb-key{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;font-size:13px;color:var(--ink-soft);margin:12px 0 0;padding:0;list-style:none}
+.pb-key i{display:inline-block;width:12px;height:12px;border:2px solid;margin-right:6px;vertical-align:-1px;background:#333;box-shadow:0 0 0 1px #777}
+.pb-shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.pb-shots figure{margin:0;font-size:14px;color:var(--ink-soft);line-height:1.45}
+.pb-shots img{width:100%;image-rendering:pixelated;display:block;border-radius:6px;margin-bottom:8px}
+.pb-drag{touch-action:none;cursor:grab}
+.pb-weeks{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;font-size:14px;align-items:center}
+.pb-weeks i{display:block;height:18px;border-radius:3px;background:var(--amber)}
+.pb-weeks i b{display:block;height:100%;border-radius:3px 0 0 3px;background:#ecc296}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">One long street, stored standing up straight and leaned over on its way to the screen. Every throw is a search for one particular square in it.</p>
+</header>
+<main class="wrap">
+<section id="throws">
+  <p class="fig">01 · Throwing a paper</p>
+  <h2 class="t">A throw counts when it crosses the right square</h2>
+  <p class="lede">The bike rides past by itself. Throw papers at the house, and watch the marked squares: they are the only parts of it that the game looks for.</p>
+  <div class="plate" id="pb-throw">
+    <div class="pb-view"><canvas width="320" height="256" role="img" aria-label="The bike riding past a house"></canvas><canvas class="pb-over" width="640" height="512" aria-hidden="true"></canvas></div>
+    <div class="pb-bar"><button type="button" id="pb-fire">Throw a paper</button><div class="pick" id="pb-house"><button type="button" class="step" data-step="-1" aria-label="The house before">‹</button><select aria-label="House"></select><button type="button" class="step" data-step="1" aria-label="The next house">›</button></div></div>
+    <div class="pb-bar"><button type="button" data-go="90" aria-pressed="false">Slow</button><button type="button" data-go="200" aria-pressed="false">Medium</button><button type="button" data-go="400" aria-pressed="false">Fast</button><button type="button" id="pb-marks" aria-pressed="true">Show the squares</button><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div>
+    <p class="pb-stat" aria-live="polite">Loading the game…</p>
+    <ul class="pb-key"><li><i style="border-color:#fff"></i>mailbox</li><li><i style="border-color:#5ee6ff"></i>doorstep</li><li><i style="border-color:#ff5a4a"></i>customer's window</li><li><i style="border-color:#ffb000"></i>worth a breakage bonus</li></ul>
+    <p class="cap">The game's own code, with the obstacles taken off the street and the bike held at one speed and one distance from the houses. Your papers are above the picture and the breakage bonus is below it. The squares are a character of the picture each, 8 pixels by 8.</p>
+  </div>
+  <p>A paper in the air does not know what it is flying over. Every other frame <code>check_paper_street</code> picks up the character under it, and the one below that, and compares them with a list. A character of a wall or a roof ends the flight. A character of a doorstep is a delivery. Most of a window is just picture, and one square of it is the glass, which is why a paper can sail through a frame and leave it whole. A few windows have no such square at all, and nothing you throw will break them.</p>
+  <p>The mailboxes are the green ones with <i>sun</i> on them, and the square is at the end where the paper goes in. A customer's window costs you bonus points, and if the house has not had its paper yet, it now refuses it and cancels. At the houses that do not take the paper, breaking things is the point of the visit. Everything marked in orange adds to the bonus, and each point left at the end of the day scores 100.</p>
+</section>
+<section id="flight">
+  <p class="fig">02 · Papers in the air</p>
+  <h2 class="t">Your brakes steer a paper after you have thrown it</h2>
+  <p class="lede">The same throw from the same spot, three times over. After the first the bike rolls on, after the second it pedals, after the third it brakes.</p>
+  <div class="plate" id="pb-flight">
+    <div class="pb-view"><canvas width="320" height="256" role="img" aria-label="A paper in flight"></canvas><canvas class="pb-over" width="640" height="512" aria-hidden="true"></canvas></div>
+    <div class="pb-bar"><button type="button" data-go="0" aria-pressed="false">Roll on</button><button type="button" data-go="1" aria-pressed="false">Pedal</button><button type="button" data-go="2" aria-pressed="false">Brake</button></div>
+    <p class="pb-stat" aria-live="polite">Loading the game…</p>
+    <p class="cap">The game's own code, with the paper's place on the screen marked in every frame. White: rolling. Orange: pedalling. Blue: braking.</p>
+  </div>
+  <p>Leave the stick alone and a paper flies straight to the left of the screen, level with the bike. The street slides past underneath, so over the ground the paper travels up the street at the bike's speed, as it should. The trouble starts when the bike changes speed. A real paper would carry on as it was thrown, and the game keeps its papers by their place on the screen, which slows down with the bike.</p>
+  <p>So <code>brake</code> and <code>pedal</code> push the papers about to make up for it. When you brake, a paper is pushed up the screen by three quarters of the speed that the bike loses, which is nearly right. When you pedal, it is held back by less than half of the speed that the bike gains. So if you throw and then pedal hard, the paper is carried along with you a little.</p>
+  <p>The push is big enough to aim with, and <a href="discoveries.html#brake">two of the five kinds of customer's house</a> need it for their doorsteps. The brakes never quite stop the bike, though. Take your hands off the stick on Monday morning and it creeps on for two minutes and forty seconds before it runs into something.</p>
+</section>
+<section id="slant">
+  <p class="fig">03 · The street</p>
+  <h2 class="t">The street is stored upright and leaned over as it is drawn</h2>
+  <p class="lede">Pull the slider to the left to see the street the way the game keeps it.</p>
+  <div class="plate" id="pb-slant">
+    <div class="pb-view"><canvas width="320" height="208" role="img" aria-label="The street, upright or slanted"></canvas></div>
+    <div class="pb-bar"><label class="pb-wide">Upright <input type="range" id="pb-lean" min="0" max="100" value="100" aria-label="How far the street leans"> As played</label></div>
+    <p class="pb-stat" aria-live="polite">Loading the game…</p>
+    <p class="cap">Drawn from the game's own strips of street, in Monday's colours.</p>
+  </div>
+  <p>A picture that scrolls diagonally is expensive to make, because the whole of it moves in two directions at once. Paperboy's street is a set of flat strips, 65 characters wide. When a new row is needed at the top of the screen, <code>draw_new_edges</code> starts one character farther along the strip than it did for the row before. That single step is the slope of the whole game. The kerb runs straight up and down in memory, and so does the road.</p>
+  <p>There are nineteen strips, ten of them houses, and a list of 43 numbers puts them in order. A cancelled subscription is one number changed in that list: the bright house's number becomes that of a dark one, and the next morning a different house stands there.</p>
+</section>
+<section id="crash">
+  <p class="fig">04 · Crashing</p>
+  <h2 class="t">A crash is decided by a box that you cannot see</h2>
+  <p class="lede">Drag the obstacle around the bike. The picture says whether the two are touching, and the game often disagrees.</p>
+  <div class="plate" id="pb-crash">
+    <div class="pb-view" style="max-width:480px"><canvas class="pb-drag" width="160" height="120" role="img" aria-label="The rider and an obstacle you can drag"></canvas></div>
+    <div class="pb-bar"><div class="pick" id="pb-foe"><button type="button" class="step" data-step="-1" aria-label="The obstacle before">‹</button><select aria-label="Obstacle"></select><button type="button" class="step" data-step="1" aria-label="The next obstacle">›</button></div><button type="button" id="pb-through" aria-pressed="false">Sail through it</button><button type="button" id="pb-nowhere" aria-pressed="false">Die beside it</button></div>
+    <p class="pb-stat" aria-live="polite">Loading the game…</p>
+    <p class="cap">The yellow frame is the game's box. The yellow point is the obstacle's own position, the top left corner of its lowest picture. If the point is in the box, you crash.</p>
+  </div>
+  <p>"Sometimes I could quite happily sail through the hazards and the next time I'd be killed before hitting it," wrote one of Zzap!64's reviewers in February 1987. This is why. The C64 can report which sprites touch each other, down to the pixel, and Paperboy does not ask. <code>check_rider_hit</code> compares one point of each obstacle with a box of 20 by 15 pixels near the rider, whatever the pictures look like. The point is the top left corner of the obstacle's picture, so the box has to stand to the left of the bike. You can ride through a piece of any of these seven. The dog is so small that it can also kill you without touching you.</p>
+  <p>The ground is judged more strictly. Fences, walls, gravestones and the drains in the road cost a life. Zzap!64 told its readers that the kerb does too, and it does not: it only stops you from moving sideways, until you find a drive to turn in at.</p>
+</section>
+<section id="week">
+  <p class="fig">05 · The week</p>
+  <h2 class="t">Monday's obstacles are still there on Sunday</h2>
+  <p class="lede">The street is the same every day. What changes is how much of it is trying to knock you off.</p>
+  <div class="plate"><div class="pb-weeks" id="pb-week"></div><p class="cap">Pieces of obstacle on the street each day, from the game's seven lists. A person is usually two pieces and a car is four. Pale: there already the day before.</p></div>
+  <p>Every obstacle waits on a list for its day. <code>add_day_obstacles</code> switches on what is new, and it never switches anything off, so the week only gets fuller. Speed and distance stay the same. <a href="levels.html#ride">The Levels page</a> has the whole street on each of the seven days.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/c64-machine.js"></script>
+<script src="../../lib/c64-screen.js"></script>
+<script>
+/* pb-game */
+// The game's own code on the bytes of its listing (lib/c64-machine.js). Every scene goes in through
+// new_game with the title screens left out, on the day asked for with all the week's obstacles up to
+// it, and a pass is a frame. Joystick bits: 1 up, 2 down, 4 left, 8 right, 16 fire.
+const pb = {
+  start(ram, day = 0, o = {}) {
+    const m = new C64Machine.Machine({ ram: ram.slice(), pc: 0x0834, port: { dir: 0x2F, data: 0x37 }, cia: true, passAt: 0x314E });
+    if (o.street) o.street.forEach((t, i) => { m.ram[0x3725 + i] = t; });   // first_street: other houses
+    pb.skip(m, 0x09FB);                                        // the title screens
+    m.hooks[0x3033] = () => {                                  // before add_day_obstacles, once
+      delete m.hooks[0x3033]; m.ram[0x107C] = day;
+      for (let d = 0; d < day; d++) for (let a = m.ram[0x109F + d] | m.ram[0x10A6 + d] << 8; m.ram[a] !== 255; a++) m.ram[0x3209 + m.ram[a]] = 1;
+      if (o.empty) pb.skip(m, 0x107D);
+      return false;
+    };
+    m.runUntilPass(() => true, 200);
+    return m;
+  },
+  // a routine left out: it returns at once
+  skip(m, a) { m.hooks[a] = () => { const c = m.cpu; c.sp = (c.sp + 2) & 255; c.pc = ((m.ram[0x100 + c.sp] << 8 | m.ram[0x100 + ((c.sp - 1) & 255)]) + 1) & 0xFFFF; return true; }; },
+  ghost(m) { pb.skip(m, 0x119B); m.ram[0x2378] = 0x60; },       // check_rider_hit and check_rider_tile left out
+  // f before each read of the stick, with the number of reads so far
+  each(m, f) { let n = 0; m.hooks[0x1BE3] = () => { f(m, n++); return false; }; },
+  stick(m, bits) { m.joy = 31 & ~bits; },
+  replay(m, bits, then) { pb.each(m, (k, n) => pb.stick(k, n < bits.length ? bits[n] : then || 0)); },
+  bonus: (m) => (m.ram[0x35B0] >> 4) * 10 + (m.ram[0x35B0] & 15),
+  row: (m) => m.ram[0x35C5] | m.ram[0x35C6] << 8,
+  score: (m) => m.ram[0x2A92] + m.ram[0x2A93] * 256 + m.ram[0x2A94] * 65536,
+};
+// end of pb-game
+/* pb-street */
+// Paperboy's street and the things that move in it, drawn into a buffer of 32-bit pixels from the
+// listing's bytes. The game keeps the street upright, in strips 65 characters wide, and draws each
+// row of the screen one character farther along its strip than the row above (draw_new_edges).
+// Row g counts from the first house toward the far end. A view is given by where row 0, column 0
+// would stand: its pixel is (8c + 8g - xc, yc - 8g), and the game moves xc and yc on together.
+function pbStreet(L) {
+  const ram = L.ram.slice(), S = L.sym, w = (l, h, i) => ram[S(l) + i] | ram[S(h) + i] << 8;
+  const PAL = C64.PAL.map(h => 0xFF000000 | parseInt(h.slice(5, 7), 16) << 16 | parseInt(h.slice(3, 5), 16) << 8 | parseInt(h.slice(1, 3), 16));
+  const base = Array.from({ length: 19 }, (_, i) => w('strip_low', 'strip_high', i));
+  const rows = [], slots = [];
+  const build = (types) => {
+    rows.length = slots.length = 0;
+    for (let s = 0; s < 86; s++) {
+      const n = ram[S('strip_heights') + s] + 1;
+      slots.push({ type: types[s], from: rows.length, n });
+      for (let r = 0; r < n; r++) rows.push({ slot: s, type: types[s], at: base[types[s]] - 65 * r });
+    }
+  };
+  build(ram.subarray(S('current_street'), S('current_street') + 86));
+  const colours = (day) => [ram[S('road_colours') + day], ram[S('shade_colours') + day], ram[S('wall_colours') + day], 5].map(c => PAL[c & 15]);
+  const VOID = PAL[0];
+  // the street behind everything; shear 1 is the game's slant, 0 is how the strips are stored, and row gp
+  // stays where it is as the shear changes
+  function view(buf, W, H, xc, yc, day, shear = 1, gp = 0) {
+    const pal = colours(day);
+    for (let y = 0; y < H; y++) {
+      const g = Math.ceil((yc - y) / 8), fy = y - (yc - 8 * g), row = rows[g], o = y * W;
+      if (!row) { buf.fill(VOID, o, o + W); continue; }
+      const set = row.type >= 13 ? 0xF000 : 0xE800, from = xc - Math.round(8 * gp + 8 * (g - gp) * shear);
+      for (let x = 0; x < W; x++) {
+        const px = x + from, c = px >> 3;
+        if (c < 0 || c > 64) { buf[o + x] = VOID; continue; }
+        buf[o + x] = pal[ram[set + ram[row.at + c] * 8 + fy] >> (6 - (px & 6)) & 3];
+      }
+    }
+  }
+  // a multicolour sprite, its shape number, position and own colour; the two shared colours are the game's
+  function sprite(buf, W, H, n, x, y, col) {
+    const a = 0xC000 + n * 64, c = [0, PAL[6], PAL[col & 15], PAL[0]];
+    for (let j = 0; j < 21; j++) {
+      const Y = y + j; if (Y < 0 || Y >= H) continue;
+      for (let i = 0; i < 24; i++) {
+        const v = ram[a + j * 3 + (i >> 3)] >> (6 - (i & 6)) & 3, X = x + i;
+        if (v && X >= 0 && X < W) buf[Y * W + X] = c[v];
+      }
+    }
+  }
+  // the rider: lean 0 to 4 (2 upright), pedal 0 to 2; his body, the bike and its front
+  function rider(buf, W, H, x, y, lean = 0, pedal = 0) {
+    const a = S('bike_shapes') + ram[S('lean_offset') + lean] + ram[S('pedal_offset') + pedal];
+    sprite(buf, W, H, ram[a + 2], x + 24, y + 10, 9); sprite(buf, W, H, ram[a + 1], x, y + 21, 9); sprite(buf, W, H, ram[a], x, y, 9);
+  }
+  // where an obstacle's place in the street (piece_x, piece_y) stands in a view
+  const place = (px, py, xc, yc) => [px - 355 - xc, py - 65052 + yc];
+  return { ram, PAL, rows, slots, build, view, sprite, rider, place, colours, S };
+}
+// the obstacles, moved by the game's own move_obstacles on the kit's 6502
+function pbCast(L, C64Cpu) {
+  const mem = L.ram.slice(), S = L.sym, cpu = new C64Cpu.CPU(mem, { port: 0x34 });
+  const at = (l, h, i) => mem[S(l) + i] | mem[S(h) + i] << 8;
+  const day = new Array(91).fill(-1);
+  for (let d = 0; d < 7; d++) for (let a = mem[S('day_list_low') + d] | mem[S('day_list_high') + d] << 8; mem[a] !== 255; a++) day[mem[a]] = d;
+  const pieces = Array.from({ length: 91 }, (_, i) => ({ i, day: day[i], actor: mem[S('piece_actor') + i], get shape() { return mem[S('piece_shape') + i]; },
+    get x() { return at('piece_x_low', 'piece_x_high', i); }, get y() { return at('piece_y_low', 'piece_y_high', i); }, col: mem[S('piece_colour') + i] }));
+  return { mem, pieces, start: L.ram,
+    reset() { mem.set(L.ram); },
+    // one pass: the pieces in list move, with the camera at height cam (piece_y's own scale)
+    tick(list, cam) {
+      mem[S('camera_y') + 1] = cam & 255; mem[S('camera_y') + 2] = cam >> 8 & 255;
+      for (let k = 0; k < list.length; k += 14) {
+        const part = list.slice(k, k + 14); mem[S('sprites_listed')] = part.length;
+        part.forEach((p, i) => { mem[S('list_piece_number') + i] = p.i; });
+        cpu.call(S('move_obstacles'), {}, { maxSteps: 40000 });
+      }
+    } };
+}
+// end of pb-street
+/* pb-spots */
+// The characters of the street that do something when a paper lands on them (check_paper_street),
+// and the addresses in it that a throw reaches when they do
+const SPOTS = { 0x10: 'glass', 0x51: 'glass', 0x69: 'pane', 0x9D: 'pane', 0xDC: 'pane', 0x92: 'thing', 0x8F: 'thing', 0x86: 'thing', 0x3A: 'box', 0x3E: 'box', 0xF3: 'door', 0xF4: 'door', 0xF5: 'door', 0xF6: 'door' };
+const SPOT_COLOUR = { glass: '#ff5a4a', pane: '#ffb000', thing: '#ffb000', box: '#ffffff', door: '#5ee6ff' };
+const LANDS = {
+  0x2068: 'On the doorstep: 100 points, and the house has its paper.',
+  0x225A: 'In the mailbox: 250 points, and the house has its paper.',
+  0x20C8: 'Through a customer\'s window. The house will take no paper now.',
+  0x2109: 'Through a customer\'s big window. The house will take no paper now.',
+  0x2154: 'Through a customer\'s big window. The house will take no paper now.',
+  0x21B5: 'A window, and this house is no customer: 1 on the breakage bonus.',
+  0x21CB: 'A window, and this house is no customer: 1 on the breakage bonus.',
+  0x211C: 'A big window, and this house is no customer: 2 on the breakage bonus.',
+  0x227E: 'The bird bath: 3 on the breakage bonus.',
+  0x231E: 'The dustbin: 3 on the breakage bonus.',
+  0x22D3: 'The lamp by the porch: 2 on the breakage bonus.',
+};
+// where every one of them is on a street of these strips, as [row, column, kind]
+function spots(street, ram, rows = street.rows.length) {
+  const out = [];
+  for (let g = 0; g < rows; g++) for (let c = 0; c < 65; c++) { const k = SPOTS[ram[street.rows[g].at + c]]; if (k && street.rows[g].type) out.push([g, c, k]); }
+  return out;
+}
+// end of pb-spots
+/* pb-ui */
+// The listing, fetched once for every widget of the page, and the frame a scene runs in: a canvas
+// for the game's screen, buttons with data-go and a line of text (.pb-stat).
+const $ = (i) => document.getElementById(i);
+const LISTING = globalThis.C64 ? C64.load('listing.json') : Promise.reject(new Error('open the page from the built site'));
+LISTING.catch(() => {});
+function near(el, f) {
+  if (!('IntersectionObserver' in window)) return f();
+  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); f(); } }, { rootMargin: '400px' });
+  io.observe(el);
+}
+const failed = (box) => (e) => { box.querySelector('.pb-stat').textContent = 'The game\'s data did not load: ' + e.message; };
+// the part of the picture a scene shows, with the panels the game puts in the two borders
+const CROP = [32, 8, 320, 256];
+// make(ram, go) builds the machine for a button; tell(machine, frames, go) returns the line of text,
+// or [text, true] to stop there; over(ctx, machine) draws on the second canvas, laid over the first
+function stage(id, o) {
+  const box = $(id), cv = box.querySelector('canvas'), stat = box.querySelector('.pb-stat'), top = box.querySelector('.pb-over');
+  const buttons = [...box.querySelectorAll('[data-go]')], over = top ? top.getContext('2d') : null;
+  const api = { box, view: null, ram: null, go: null, play, swap };
+  let last = '';
+  const run = () => ({ onFrame: (m, n) => {
+    const t = o.tell(m, n, api.go), s = Array.isArray(t) ? t[0] : t;
+    if (s !== last) stat.textContent = last = s;
+    if (over && o.over) { over.clearRect(0, 0, top.width, top.height); o.over(over, m); }
+    return Array.isArray(t) && t[1];
+  } });
+  function play(go) {
+    api.go = go;
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.go === go)));
+    api.view.show(o.make(api.ram, go), run());
+  }
+  function swap(m) { api.view.show(m, run()); }
+  buttons.forEach((b) => b.addEventListener('click', () => { if (api.view) play(b.dataset.go); }));
+  near(box, () => LISTING.then((L) => {
+    api.ram = L.ram; api.L = L;
+    api.view = C64Screen.attach(cv, { crop: o.crop || CROP, sound: box.querySelector('[data-sound]'), filter: 'none', mute: o.mute });
+    if (o.ready) o.ready(api, L);
+    play(o.first);
+  }).catch(failed(box)));
+  return api;
+}
+// a drawing the page makes itself: draw(buffer of 32-bit pixels, frame) fifty times a second while
+// the canvas is on the screen
+function reel(cv, W, H, draw) {
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d'), img = ctx.createImageData(W, H), buf = new Uint32Array(img.data.buffer);
+  let seen = true, raf = 0, last = null, owe = 0, n = 0;
+  const paint = () => { draw(buf, n, ctx); ctx.putImageData(img, 0, 0); if (reel.after.get(cv)) reel.after.get(cv)(ctx, n); };
+  const tick = (t) => {
+    raf = 0; if (!seen) { last = null; return; }
+    if (last !== null) owe = Math.min(owe + (t - last) / 20, 5);
+    last = t; const k = Math.floor(owe); owe -= k; n += k;
+    if (k) paint();
+    raf = requestAnimationFrame(tick);
+  };
+  const go = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  if ('IntersectionObserver' in window) new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; if (seen) go(); }).observe(cv);
+  paint(); go();
+  return { paint, get n() { return n; }, set n(v) { n = v; } };
+}
+reel.after = new Map();
+// a .pick's select and the two buttons that step through it
+function steps(pick, change) {
+  const sel = pick.querySelector('select'), [back, on] = pick.querySelectorAll('button[data-step]');
+  const set = (i) => { sel.selectedIndex = (i + sel.options.length) % sel.options.length; change(+sel.value); };
+  back.addEventListener('click', () => set(sel.selectedIndex - 1));
+  on.addEventListener('click', () => set(sel.selectedIndex + 1));
+  sel.addEventListener('change', () => change(+sel.value));
+  return set;
+}
+// end of pb-ui
+const HOUSES = [[1, 'A customer, with a mailbox on a post'], [2, 'A customer, with a tall white wall'], [3, 'A customer, with a brick chimney'], [4, 'A customer, with a long front'], [5, 'A customer, with a flat roof'],
+  [6, 'No customer, three dormers'], [7, 'No customer, with a bird bath'], [8, 'No customer, four windows'], [9, 'No customer, with a wide garden'], [10, 'No customer, with a garage']];
+/* pb-throwing */
+// The bike passing one design of house at one speed, from a few rows short of it to a few rows past.
+// throwing.make gives the machine there; m.toss set to 2 throws a paper; m.landed is what the last
+// paper did, as an address in LANDS.
+const throwing = {
+  from: 35, to: 66,
+  make(ram, type, speed) {
+    const m = pb.start(ram, 0, { empty: true, street: [type, 0, 2, 0, 11] });
+    pb.ghost(m); m.toss = 0; m.thrown = 0; m.landed = 0;
+    pb.each(m, (k) => {
+      const v = pb.row(k) < this.from ? 480 : speed;
+      k.ram[0x35C1] = v & 255; k.ram[0x35C2] = v >> 8;            // speed_low, speed_high
+      pb.stick(k, k.toss ? 16 : 0);
+      if (k.toss) k.toss--;
+    });
+    m.hooks[0x1E2A] = () => { if (m.ram[0x35AB] < 8) { m.thrown++; m.landed = 0; } return false; };
+    for (const a in LANDS) m.hooks[a] = () => { m.landed = +a; return false; };
+    m.hooks[0x2132] = () => { if (m.ram[0x35B0] && !m.ram[0x371F] && m.landed !== 0x21CB && m.landed !== 0x211C) m.landed = 0x21CB; return false; };
+    for (let i = 0; i < 900 && pb.row(m) < this.from; i++) m.runFrames(1);
+    return m;
+  },
+};
+// end of pb-throwing
+LISTING.then((L) => {
+  const st = pbStreet(L), sel = $('pb-house').querySelector('select');
+  HOUSES.forEach(([t, n]) => sel.add(new Option(n, t)));
+  let type = 1, marks = true, list = [];
+  const S = stage('pb-throw', { first: '90', make: (ram, go) => { st.build([type, 0, 2, 0, 11]); list = spots(st, L.ram, 85); return throwing.make(ram, type, +go); },
+    tell: (m, n, go) => {
+      if (pb.row(m) >= throwing.to) setTimeout(() => { if (S.view.machine === m) S.play(S.go); }, 0);
+      if (m.landed) m.said = LANDS[m.landed];
+      else if (m.thrown && !(m.ram[0x36F4] || m.ram[0x36F5])) m.said = 'Lost: that one did not reach anything.';
+      else if (m.thrown && m.said && m.said.startsWith('Lost')) m.said = '';
+      return m.said || (m.thrown ? 'In the air…' : 'Eight papers in the bag. Throw when the bike is level with what you want to hit.');
+    },
+    over: (c, m) => {
+      if (!marks) return;
+      const cx = m.ram[0x35CB] | m.ram[0x35CC] << 8, cy = m.ram[0x35C8] | m.ram[0x35C9] << 8;
+      c.lineWidth = 2;
+      for (const [g, col, k] of list) {
+        const x = 35 + (col - 32 + g) * 8 - (cx - 584) - CROP[0], y = 36 + (32 - g) * 8 + 0xFCE9 - cy - CROP[1];
+        if (x < 7 || x > 303 || y < 34 || y > 208) continue;
+        c.strokeStyle = SPOT_COLOUR[k]; c.strokeRect(x * 2 + 1, y * 2 + 1, 14, 14);
+      }
+    } });
+  steps($('pb-house'), (t) => { type = t; if (S.view) S.play(S.go); });
+  $('pb-fire').addEventListener('click', () => { if (S.view && S.view.machine) S.view.machine.toss = 2; });
+  $('pb-marks').addEventListener('click', (e) => { marks = !marks; e.currentTarget.setAttribute('aria-pressed', String(marks)); });
+}).catch(failed($('pb-throw')));
+/* pb-paths */
+// One throw at 1.4 pixels a frame, then the stick held one way (0 not at all, 1 pedal, 2 brake).
+// m.trail is the paper's place on the screen in each frame since it left the hand.
+function flight(ram, hold) {
+  const m = pb.start(ram, 0, { empty: true, street: [11, 11, 11] });
+  let n = -1;
+  pb.ghost(m); m.trail = []; m.idle = 0;
+  pb.each(m, (k) => {
+    if (n < 0) { k.ram[0x35C1] = 360 & 255; k.ram[0x35C2] = 1; if (pb.row(k) >= 45) n = 0; }
+    pb.stick(k, n < 0 ? 0 : n < 2 ? 16 : hold);
+    if (n >= 0) n++;
+    if (k.ram[0x36F4]) k.trail.push([k.ram[0x36F7] | k.ram[0x36F8] << 8, k.ram[0x36FD]]); else if (k.trail.length) k.idle++;
+  });
+  for (let i = 0; i < 1500 && !m.trail.length; i++) m.runFrames(1);
+  return m;
+}
+// end of pb-paths
+{
+  const COL = ['#ffffff', '#ffb000', '#5ee6ff'], kept = [], SAY = ['Rolling on: the paper stays level with the bike.', 'Pedalling: the paper falls back down the screen.', 'Braking: the paper runs on ahead, up the screen.'];
+  const S = stage('pb-flight', { first: '0', make: (ram, go) => flight(ram, +go),
+    tell: (m, n, go) => { kept[+go] = m.trail; if (m.idle > 50) setTimeout(() => { if (S.view.machine === m) S.play(String((+go + 1) % 3)); }, 0); return SAY[+go]; },
+    over: (c) => kept.forEach((t, i) => { c.fillStyle = COL[i]; t.forEach(([x, y], k) => { if (k % 3 === 0 && x > 34) c.fillRect((x + 8 + 6 - CROP[0]) * 2, (y - 15 + 8 - CROP[1]) * 2, 4, 4); }); }) });
+}
+near($('pb-slant'), () => LISTING.then((L) => {
+  const st = pbStreet(L), cv = $('pb-slant').querySelector('canvas'), W = 320, H = 208; let lean = 1;
+  const say = () => { $('pb-slant').querySelector('.pb-stat').textContent = lean > 0.99 ? 'As played: each row starts one character farther along than the row above it.' : lean < 0.01 ? 'As stored: the kerb is a vertical line and the houses are flat drawings.' : 'Leaning ' + Math.round(lean * 100) + ' per cent of the way.'; };
+  $('pb-lean').addEventListener('input', (e) => { lean = e.target.value / 100; say(); });
+  reel(cv, W, H, (b, n) => {
+    const d = 100 + n % 4700, yc = 262 + d, gp = (yc - 130) / 8;         // the rider's row stays where it is
+    st.view(b, W, H, 253 + d + 0, yc, 0, lean, gp);
+    st.rider(b, W, H, 220, 115, 2, (n >> 4) % 3);
+  }); say();
+}).catch(failed($('pb-slant'))));
+/* pb-box */
+// check_rider_hit: an obstacle's lowest piece at (dx, dy) from the rider's top picture, in pixels
+const crashes = (dx, dy) => dx >= -11 && dx <= 8 && dy >= 6 && dy <= 20;
+// end of pb-box
+near($('pb-crash'), () => LISTING.then((L) => {
+  const st = pbStreet(L), cv = $('pb-crash').querySelector('canvas'), stat = $('pb-crash').querySelector('.pb-stat'), W = 160, H = 120, RX = 68, RY = 38;
+  // name, [shape, x, y] of each picture from the lowest one, colour, and two places to show
+  const FOES = [['Dog', [[0x42, 0, 0]], 10], ['Man with a drill', [[0x38, 0, 0], [0x3A, 0, -21]], 9], ['Jogger', [[0x48, 0, 0], [0x4A, 0, -21]], 10], ['Woman in heels', [[0x3E, 0, 0], [0x40, 0, -21]], 10],
+    ['Skateboarder', [[0x3C, 0, 0], [0x3D, 0, -21]], 7], ['Man in a hat', [[0x34, 0, 0], [0x36, 0, -21]], 10], ['Rolling tyre', [[0x44, 0, 0]], 14]];
+  const sel = $('pb-foe').querySelector('select'); FOES.forEach((f, i) => sel.add(new Option(f[0], i)));
+  let foe = FOES[0], x = 30, y = -12, grab = null;
+  const A = new Uint32Array(W * H), B = new Uint32Array(W * H);
+  const put = (b, X, Y) => { for (const [n, px, py] of foe[1]) st.sprite(b, W, H, n, X + px, Y + py, foe[2]); };
+  const touch = (dx, dy) => { A.fill(0); B.fill(0); st.rider(A, W, H, RX, RY, 2, 0); put(B, RX + dx, RY + dy); return A.some((v, i) => v && B[i]); };
+  // the places that show each kind of disagreement best: deep in the bike and unhurt, clear of it and dead
+  const find = (want) => { let best = null, far = -1; for (let dy = -30; dy <= 40; dy++) for (let dx = -40; dx <= 40; dx++) if (touch(dx, dy) === want && crashes(dx, dy) !== want) {
+    A.fill(0); B.fill(0); st.rider(A, W, H, RX, RY, 2, 0); put(B, RX + dx, RY + dy);
+    const n = want ? A.reduce((s, v, i) => s + (v && B[i] ? 1 : 0), 0) : 50 - Math.abs(dx + 1) - Math.abs(dy - 13);
+    if (n > far) { far = n; best = [dx, dy]; } } return best; };
+  const say = () => {
+    const t = touch(x, y), c = crashes(x, y);
+    stat.textContent = (t ? 'The pictures touch' : 'The pictures do not touch') + (c ? (t ? ', and the game calls it a crash.' : ', and the game calls it a crash all the same.') : (t ? ', and the game lets you ride through.' : ', and you ride on.'));
+  };
+  const r = reel(cv, W, H, (b, n) => { st.view(b, W, H, 221 + 195, 292 - 107, 0); put(b, RX + x, RY + y); st.rider(b, W, H, RX, RY, 2, (n >> 4) % 3); });
+  reel.after.set(cv, (c) => { c.strokeStyle = '#ffe500'; c.lineWidth = 1; c.strokeRect(RX - 11.5, RY + 5.5, 20, 15); c.fillStyle = '#ffe500'; c.fillRect(RX + x - 1, RY + y - 1, 3, 3); });
+  const at = (e) => { const q = cv.getBoundingClientRect(); return [(e.clientX - q.left) * W / q.width, (e.clientY - q.top) * H / q.height]; };
+  cv.addEventListener('pointerdown', (e) => { const p = at(e); grab = [p[0] - x, p[1] - y]; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', (e) => { if (!grab) return; const p = at(e); x = Math.round(Math.max(-66, Math.min(80, p[0] - grab[0]))); y = Math.round(Math.max(-36, Math.min(70, p[1] - grab[1]))); say(); });
+  cv.addEventListener('pointerup', () => { grab = null; });
+  const go = (want) => { const p = find(want); if (p) { [x, y] = p; say(); } };
+  $('pb-through').addEventListener('click', () => go(true)); $('pb-nowhere').addEventListener('click', () => go(false));
+  const able = () => { $('pb-nowhere').disabled = !find(false); };
+  steps($('pb-foe'), (i) => { foe = FOES[i]; able(); go(true); });
+  able(); go(false);
+  say();
+}).catch(failed($('pb-crash'))));
+LISTING.then((L) => {
+  const r = L.ram; let all = 0;
+  $('pb-week').innerHTML = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((d, i) => {
+    let a = r[L.sym('day_list_low') + i] | r[L.sym('day_list_high') + i] << 8, n = 0; while (r[a + n] !== 255) n++;
+    const was = all; all += n;
+    return `<span>${d}</span><i style="width:${all / 88 * 100}%"><b style="width:${was / all * 100}%"></b></i><b>${all}</b>`;
+  }).join('');
+});
+</script>
