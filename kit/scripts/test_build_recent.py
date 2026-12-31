@@ -101,6 +101,7 @@ class Recent(unittest.TestCase):
                               ("Game/c64/north and south (#666)", ""),
                               ("site/home-page", "")):
             self.assertEqual(build.change_title(subject), what, subject)
+        self.assertEqual(build.change_title("Zak McKracken: Show the maze (#9)", "Zak McKracken"), "Show the maze")
 
 
 if __name__ == "__main__":
