@@ -155,3 +155,39 @@ frames, and in HI below 90 the engine looks at the stick once in four, so
 some taps changed no gear. Up, down and fire are now held five. Before
 that fix one run also ended with a tap of P unseen, whose cause was not
 found; 33 phone runs after it passed, half of them on a loaded machine.
+
+## The other pages (31 December 2026)
+
+chunkypixel asked for the pages other than Overview and Play to be brought
+up to the `70-minisite` guidance, on `claude-opus-5-6`. The sliders,
+numbers and emulator frames became races: the Play tab's port, begun at any
+step of any leg, drawn whole or cropped, with the reader's hand on the
+stick.
+
+**Seeing the things settled what they are.** Drawn from the game's own
+graphics on every course, the listing's "small tree" and "tall tree" were
+lamps on poles, its "tree" a fallen fir, its posts a stump and a lamppost,
+and its "log across the road" a wall over the left side. Drawn over the
+picture, the "left edge" of the road was its right kerb: the four line
+tables and the seven lanes were named the wrong way round. "Water" ($15)
+was the end of water and "bridge" ($0E) its start. 44 labels and 84
+comments were corrected, and the port's names with them, which changes
+`play.html`'s code and not what it does. `test_play.js` passes on it.
+
+**Findings.** The crash at walking pace, the roll past a checkpoint on TIME
+0, the walls a jump clears, and the joystick in port 1 are new on
+Discoveries. The first checkpoint's 70 units, the bends counted
+without their end marker and the engine's pulse wave correct older notes. The other buggy's jump from
+one side to the other needs an empty road, so it is told on Graphics with
+the drift and is no Discoveries section.
+
+**The reader review** (`75-review`, on `claude-opus-5-6`) found six claims the
+code contradicts, among them which tunes silence the engine, which gates
+the bonus screen counts and which routine draws the water; all are fixed.
+It also found the best new bug on the pages, the points a gate loses to a
+flag behind it, which is now a Discoveries section with a widget and a test,
+and the post that costs 10 km/h. Discoveries 09 got its pictures and a sea,
+the Graphics section on the screen went (How it works has it), and the
+clock's table and the keyboard were made to work on a phone. Kept as they
+were: the same race with keys on Controls and Discoveries, since each page
+explains it alone.

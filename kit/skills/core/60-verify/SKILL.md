@@ -88,6 +88,10 @@ checks every comment in a range and corrects the wrong ones.
    against the code yourself, and add to its verdict whether the finding
    held; `sample.py count` counts the ones that are wrong, without the
    false alarms, and refuses a verdict on other text than was drawn.
+   Before the draw, run `python3 kit/scripts/stale_names.py <game>` and
+   correct the names it lists that are out of date: labels carried from
+   another version with their old addresses, and words in comments that
+   no label has. A script finds every one, and a sample a few.
 2. **The mark.** A sample is within the mark when at most 2 of its 60
    are wrong (at most one in 30 in a larger sample). At that mark a
    listing with 3 % of its comments wrong comes within it three times in
@@ -131,6 +135,11 @@ contributor who forbids the checker itself leaves it unchecked, as
 below. An audit, in a run asked for one, gives its ranges to fresh
 checkers one at a time, unless whoever asked for it allowed several at
 once.
+
+Give the checker a path under `work/reports/` for its verdicts, and check
+that it may write there. A checker that may not returns them as JSON in
+its last message (`checker.md`): save that to the path as it stands,
+before you settle any of it.
 
 Any proven model may check (`models.py`), but a checker finds only what
 its model can see: on the weakest model tried, a listing with 10 % of

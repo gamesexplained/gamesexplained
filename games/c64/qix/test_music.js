@@ -69,10 +69,10 @@ for (let t = 0; t <= 10; t++) {
 
 // 3. The effects: the table's names and lengths
 const FRAMES = { 0: 3, 1: 101, 2: 51, 3: 'repeats', 4: 'repeats', 5: 72, 6: 47, 7: 73, 8: 73, 9: 57, 10: 'repeats', 11: 1 };
-const sec = html.slice(html.indexOf('02 · The sound effects'));
+const sec = html.slice(html.indexOf('id="w-fxtab"'));
 for (let t = 0; t < 12; t++) {
-  const row = sec.match(new RegExp('<tr><td><code>\\$' + t.toString(16).toUpperCase().padStart(2, '0') + '</code></td><td>[^<]*</td><td>.*?</td><td>([^<]*)</td></tr>'));
-  const want = FRAMES[t] === 'repeats' ? 'until replaced' : String(FRAMES[t]);
+  const row = sec.match(new RegExp('<tr><td><button type="button" data-fx="' + t + '">[^<]*</button></td>(?:<td[^>]*>(?:<canvas[^>]*></canvas>)?[^<]*</td>){2}<td>([^<]*)</td></tr>'));
+  const want = FRAMES[t] === 'repeats' ? 'repeats' : String(FRAMES[t]);
   if (!row || row[1] !== want) fail('the table gives effect', t, row && row[1], 'want', want);
   const d = createSfxDriver(SFX, C64Cpu), G = machine();
   d.readback(0, 0, 0);

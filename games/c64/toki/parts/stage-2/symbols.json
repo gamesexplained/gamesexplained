@@ -310,7 +310,7 @@
   {
    "address": 8102,
    "type": "line",
-   "text": "The table the pointer at $34 (a copy of $0C16, here $1FA6) points to: script command 22 ($B722) reads it through ($34) at $B72D to find the record of an object it sets up; its first word is $1FA8. In stage 1 the first path data and these records lie together in this area; where this stage's path data ends is not established. $1FC0-$2007 is not record data: it holds the tables of stage2_spawn_projectile_burst ($BD76), four pointers at $1FC0 ($1FC8, $1FD8, $1FE8, $1FF8; stage2_patch points $48/$49 at the first) to four 16-byte sets of x and y velocity words. The timed-step routine's tables follow at $2008."
+   "text": "The table the pointer at $34 (a copy of $0C16, here $1FA6) points to: script command 22 ($B722) reads it through ($34) at $B72D to find the record of an object it sets up; its first word is $1FA8. In stage 1 the first path data and these records lie together in this area; where this stage's path data ends is not established. $1FC0-$2007 is not record data: it holds the tables of stage2_spawn_projectile_burst ($BD76), four pointers at $1FC0 ($1FC8, $1FD8, $1FE8, $1FF8; stage1_patch points $48/$49 at the first) to four 16-byte sets of x and y velocity words. The timed-step routine's tables follow at $2008."
   },
   {
    "address": 8200,
@@ -320,22 +320,22 @@
   {
    "address": 8216,
    "type": "line",
-   "text": "Step counter of the timed-step routine at $BE73, counting 0 to 18 (19 steps). stage2_patch clears it at the start of a round; $BE73 stores the next step here, and at step 7 it sets $378A to 3 and the timer to 4 (the other steps only set the timer and value)."
+   "text": "Step counter of the timed-step routine at $BE73, counting 0 to 18 (19 steps). stage1_patch clears it at the start of a round; $BE73 stores the next step here, and at step 7 it sets $378A to 3 and the timer to 4 (the other steps only set the timer and value)."
   },
   {
    "address": 8217,
    "type": "line",
-   "text": "Frame timer of the timed-step routine at $BE73. stage2_patch loads it from $202E at the start of a round; $BE73 counts it down each time it runs with $378A negative, and on reaching zero moves to the next step and reloads it from stage2_sequence_timer_table."
+   "text": "Frame timer of the timed-step routine at $BE73. stage1_patch loads it from $202E at the start of a round; $BE73 counts it down each time it runs with $378A negative, and on reaching zero moves to the next step and reloads it from stage2_sequence_timer_table."
   },
   {
    "address": 8218,
    "type": "line",
-   "text": "Index (0, 4, 8 or 12) of the current entry of stage2_sequence_positions. stage2_patch clears it; $BE73 adds 4 each time the 19 steps finish, wrapping to 0 at 16."
+   "text": "Index (0, 4, 8 or 12) of the current entry of stage2_sequence_positions. stage1_patch clears it; $BE73 adds 4 each time the 19 steps finish, wrapping to 0 at 16."
   },
   {
    "address": 8219,
    "type": "line",
-   "text": "19 bytes, one for each step of the timed-step routine at $BE73; the entry for the step is copied to $2E87 (stage2_patch loads the first, $42, at the start of a round). $2E87 is not code: in Stage 2 it lies in the last animation data block (the block at $2E78, after the stage's block). What the byte selects there is not established."
+   "text": "19 bytes, one for each step of the timed-step routine at $BE73; the entry for the step is copied to $2E87 (stage1_patch loads the first, $42, at the start of a round). $2E87 is not code: in Stage 2 it lies in the last animation data block (the block at $2E78, after the stage's block). What the byte selects there is not established."
   },
   {
    "address": 8238,
@@ -385,7 +385,7 @@
   {
    "address": 48502,
    "type": "line",
-   "text": "Stage 2 entry for table indexes 6, 10, 20, 21 and 25. It runs only on frames where frame_count & 6 is zero and steps a counter held in obj_off_y,x. While the counter is negative it sets $2D3E, $2D4A and $2D46 (bytes of Stage 2's animation data, probably frame entries) and $377B (obj_off_y of object 51) and counts up; on reaching zero it sets the other values, calls the random number step $A8C9, uses its result & 6 to pick a 2-byte pointer from $1FC0 into $48/$49 and sets the counter to 4. While positive it counts down and, each step, spawns one temp object: velocities are read through ($48) at the index in $2041 into temp_vel_x/y_lo/hi, temp_life is $FF, and the new slot (E2 = counter + temp_first) gets obj_kind $20, obj_state $19, anim and move_bits fields, x = $E7/$E8 + 8, y = $E9/$EA + $15, and zeroed arc_state and obj_hit_* arrays. When the count runs out it stores $F0, which is not an end: the negative branch counts $F0 up to zero (16 steps) and then starts the next burst."
+   "text": "Stage 2 entry for table indexes 6, 10, 20, 21 and 25. It runs only on frames where frame_count & 6 is zero and steps a counter held in obj_off_y,x. While the counter is negative it sets $2D3E, $2D4A and $2D46 (bytes of Stage 2's animation data, probably frame entries) and $377B (obj_off_y of object 51) and counts up; on reaching zero it sets the other values, calls the random number step $A8C9, uses its result & 6 to pick a 2-byte pointer from $1FC0 into $48/$49 and sets the counter to 4. While positive it counts down and, each step, spawns one temp object: velocities are read through ($48) at the index in $2041 into temp_vel_x/y_lo/hi, temp_life is $FF, and the new slot (E2 = counter + temp_first) gets obj_kind $20, obj_state $19, anim and obj_move_bits fields, x = $E7/$E8 + 8, y = $E9/$EA + $15, and zeroed obj_arc_state and obj_hit_* arrays. When the count runs out it stores $F0, which is not an end: the negative branch counts $F0 up to zero (16 steps) and then starts the next burst."
   },
   {
    "address": 48603,

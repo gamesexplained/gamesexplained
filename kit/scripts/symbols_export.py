@@ -31,6 +31,12 @@ A user label "start" at an address the machine names as its own (the C64's
 and the C16's $0000, the processor's port) is written under that name, from
 kit/<platform>/registers.py, and the export says so.
 
+"not_symbols" in game.json (a part's part.json) lists the addresses where the disassembler makes a
+symbol that is none, such as the placeholder operands an instruction holds until the game writes
+over them: "not_symbols": ["$80C8", "$80D3"]. A session mints each one again whenever it reads
+the code, so the export, and coverage.py --live, leave out the automatic symbol there; a label an
+agent gave stays (#1383).
+
 A file read with --ctl or --project that gives one label name to two
 addresses is refused, naming the addresses: a link or a page that names a
 routine by its label would reach one of the two, and nothing would say
@@ -295,6 +301,14 @@ def basic_blocks(blocks, game):
     return blocks
 
 
+def drop_named(syms, game):
+    """(symbols, how many it left out): the symbols without the automatic ones at the addresses
+    "not_symbols" lists, in game.json or a part's part.json."""
+    never = {hexint(a) for a in game.get("not_symbols") or []}
+    kept = [s for s in syms if s.get("kind") != "auto" or s["address"] not in never]
+    return kept, len(syms) - len(kept)
+
+
 def drop_strays(plat, session, syms, game):
     """(symbols, how many it left out): a live session's symbols without the automatic ones that
     only the code of a part beneath refers to, where this part's load replaced its bytes
@@ -515,6 +529,7 @@ def main():
         blocks, syms, comments = read_live(plat, session)
         source = "regenerator2000 live" if plat == "c64" else "live"
     blocks = basic_blocks(blocks, game)
+    syms, false = drop_named(syms, game)
     ported = port_names(plat, syms)
     reg, left, stray = regions(game), [], 0
     if reg.get("elsewhere"):
@@ -572,6 +587,8 @@ def main():
     for a, name in ported:
         print(f"renamed the user label start at ${a:04X} {name}, the name kit/{plat}/registers.py gives the "
               "machine's own byte there; rename it in the session too")
+    if false:
+        print(f"left out {false} automatic symbol(s) at addresses that \"not_symbols\" lists")
     if stray:
         print(f"left out {stray} automatic symbol(s) that only the code of a part beneath refers to, at addresses "
               "this part's load replaced: the session minted them tracing that code")

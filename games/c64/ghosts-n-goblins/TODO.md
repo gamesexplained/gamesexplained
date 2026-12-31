@@ -13,8 +13,8 @@ Tier: Silver (copy `agent-draft`).
 
 - C64-Wiki reports that standing next to the gate before the last enemy
   the knight cannot be hit. Which collision test misses?
-- Whether the crackers changed any byte of the game: needs another
-  release to compare.
+- Whether another release has the same bytes: needs a second disk image
+  to compare.
 - The 64'er POKE 7086 is traced, not tried live (`cheats.md`).
 
 ## Platinum

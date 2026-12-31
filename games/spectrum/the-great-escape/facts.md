@@ -82,7 +82,7 @@ down, and no instruction names it.
 - The menu (`menu_screen`, `$F4B7`) offers `1 KEYBOARD`, `2 KEMPSTON`,
   `3 SINCLAIR`, `4 PROTEK`; `0` selects. Its table of input routines at
   `$F43D` holds `$FE00`, `$FE7E`, `$FECD`, `$FE47`; the chosen one is
-  copied to `$F075`, where `read_input` calls it.
+  copied to `$F075`, where `read_controls` calls it.
 - The keyboard routine (`$FE00`) reads the five keys the player chose,
   stored at `$F06B` as half-row and bit. Protek (`$FE47`) reads 5, 8, 7,
   6 and 0; Sinclair (`$FECD`) 6, 7, 9, 8 and 0; Kempston (`$FE7E`) port
@@ -183,6 +183,31 @@ down, and no instruction names it.
   seven addresses read from the six-entry table at `$6B79`; the seventh
   is `$1A42` (the first two bytes of the room shapes at `$6B85`), in
   the ROM.
+
+### Bugs reached in play
+
+Each was reached from the joystick alone and seen on the game's own code
+(`kit/spectrum/machine.js`), 31 December 2026.
+
+- An item left in the cell (room 24): the commandant (route 36) sees it
+  (`look_around`, `stray_item`), `alarm` sets him chasing the hero (flags
+  1), and he stops at (46, 44) beside the table, the hero at (58, 42). His
+  route's end (`$C84C`), which frees the hero, never comes, so `$A13A`
+  stays set. All 27 captures with the green key left there ended so.
+  Planted by hand, 15 of the 16 items do it; the parcel is passed over.
+- BREAK and Y in the cell: `reset_people` leaves the commandant's record
+  and route. At his route's end the hero is given route 37 (doors 24, 23
+  and 10). With Y 404 passes after the capture the new game's hero goes
+  from room 3 to 22, 21 and out by pass 142; with other timings he is
+  often in solitary again by pass 800 to 950, the controls untouched.
+- The blue wire: `$81BD` (the light on the hero) is never set to `$FF` at
+  the start, and the first `hero_in_light` makes it `$1F`. If the hero has
+  not been indoors since tick 100, `night_lights` takes him as caught and
+  moves the light at `$AE76`, (0, 0) on the first day, towards him without
+  the test that it is in range. `searchlight_plot` trims it rightly only
+  within 16 columns left or 25 right of the window, else it colours cells
+  of the frame. With `$81BD` set to `$FF` at the start of the same play,
+  the frame stays yellow.
 
 ### Corner cases
 

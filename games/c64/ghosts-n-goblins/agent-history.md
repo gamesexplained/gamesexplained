@@ -41,3 +41,11 @@ agent's benefit. This is the only file that narrates; `facts.md` and
   excluded gap at `$35AA`-`$37FF`). Not changed: the three treatment
   ideas (more pictures), left for Gold in `TODO.md`; the title having no
   demo of play is in features.md and too small for a page.
+
+## 2026-12-31: the loader is Elite's (claude-opus-5-6)
+
+- The first run read `AAAACK WILFA #0` in `2.0` as a cracker's greeting.
+  The 1942 and Bomb Jack disks carry the same `WILFA #0`, with `KOKOTONI`,
+  and a start program of this game was left in two sectors of the 1942
+  disk, so the words are Elite's (#1370). Who wrote the C128 boot sector
+  is not known.

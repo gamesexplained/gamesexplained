@@ -73,3 +73,29 @@ above would have saved most of it.
 
 Ubuntu 24.04 in a cloud container, x86_64, node 22, the container's Chromium. No
 emulator was used.
+
+## The pages brought up to date, 31 December 2026
+
+### Skill text that changed what was done
+
+- `70-minisite`, "Show the thing the widget is about" and "Frame it to show the
+  rule": the old Qix viewer showed numbers and a log. Every demonstration now
+  shows the game's own field, with the rule drawn over it.
+- `70-minisite`, "Start with the leads": listing what the port's comments call a
+  slip, and asking of each whether a player would notice, gave the best sections.
+
+### What was changed in the kit
+
+Nothing.
+
+### Candidates
+
+- **When a game gets a port, try the older pages' claims on it.** The pages here
+  were written from reading the code, and six claims in them were wrong. The
+  port was in lockstep for a week before anybody ran them. Counting over many
+  seeds of ordinary play (deaths by cause, branches taken at a fork) found all
+  six. `70-minisite`, "Testing a ported mechanic", could ask for it.
+- **Find a demonstration's moment by searching seeds.** A page's own player on
+  seeded chance, run over a few thousand seeds, finds short natural examples of
+  rare events. The page then needs a seed and a dozen numbers.
+

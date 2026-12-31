@@ -1,0 +1,524 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pitstop II</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.ps2-cv{display:block;width:100%;height:auto;image-rendering:pixelated;background:#000;border-radius:6px}
+.ps2-ctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:14px;font-size:14px}
+.ps2-ctl button{font-size:14px;padding:7px 12px}
+.ps2-ctl label{display:flex;gap:8px;align-items:center}
+.ps2-ctl input[type=range]{width:190px;max-width:46vw}
+.ps2-num{font-family:var(--fm);font-size:13px;min-width:7ch}
+.ps2-two{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:18px;align-items:start}
+@media (max-width:720px){.ps2-two{grid-template-columns:minmax(0,1fr)}}
+.ps2-say{margin:12px 0 0;font-size:15px;min-height:3.1em}
+.ps2-t{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+.ps2-t th,.ps2-t td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+.ps2-t th{font-size:13px;color:var(--ink-soft)}
+.ps2-over{overflow-x:auto}
+.ps2-line{display:block;width:100%;height:auto;margin-top:12px}</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1984 · Epyx</p>
+  <h1>Pitstop II</h1>
+  <p class="sub">Two engines that change gear by themselves, the noises of the pits, and a fanfare of thirteen notes for the standings.</p>
+</header>
+<main class="wrap">
+<section id="music">
+  <p class="fig">01 · Music</p>
+  <h2 class="t">Music: the fanfare for the standings</h2>
+  <p class="lede">The game has one tune. It plays when the scoreboard comes up after a race.</p>
+  <div class="plate">
+    <div id="ps2-tune"></div>
+    <p class="cap">The game's own tune, played by its own routine.</p>
+  </div>
+</section>
+<section id="engines">
+  <p class="fig">02 · The engines</p>
+  <h2 class="t">Sound: your car changes gear twice on the way to 250 mph</h2>
+  <p class="lede">You have a joystick with one button and no gear lever, but the engine sounds as if somebody is changing up. Its note climbs with the speed and drops at 96 mph, and again at 168.</p>
+  <div class="plate">
+    <canvas class="ps2-cv" id="ps2-drive" width="304" height="96" aria-label="The driver's view"></canvas>
+    <canvas class="ps2-line" id="ps2-rev" width="1200" height="330" aria-label="The engine's note at each speed"></canvas>
+    <div class="ps2-ctl"><button type="button" id="ps2-go">Hold to accelerate</button><button type="button" id="ps2-turbo">Hold for turbo</button><button type="button" id="ps2-brake">Hold to brake</button><button type="button" data-sound id="ps2-snd" aria-pressed="false">🔊 Sound</button></div>
+    <p class="ps2-say" id="ps2-gear"></p>
+    <p class="cap">The engine's note at every speed. It is low, so use headphones if a phone or laptop hardly plays it.</p>
+  </div>
+  <p>The gears are only in the sound: the car pulls just as hard on either side of a change. Each driver's engine has a voice of the sound chip to itself, so with two players you hear both cars at once. You can tell from the sound when the other one has gone into the pits.</p>
+</section>
+<section id="effects">
+  <p class="fig">03 · The effects</p>
+  <h2 class="t">Sound: the start, the pits and a burst tyre</h2>
+  <p class="lede">Zzap!64 praised a "good engine roar and tyre screech". The engines roar, but a skid is silent, and so is a knock from another car.</p>
+  <div class="plate">
+    <div id="ps2-sfx"></div>
+    <p class="cap">Every other sound in the game, from the start signal to the three beeps at the finish.</p>
+  </div>
+  <p>The wheel gun is the odd one. It plays a note and a burst of hiss on alternate frames, sixteen times, while the note goes up and comes down again. In the pits you can listen for your own fuel: the pump clicks for every second unit, and the long hiss after a click means the tank has overflowed.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
+<script>
+/* src/pit2.js */
+// Pitstop II's road view, bend lists and cars, drawn from the bytes of the listing (C64.load).
+// Every name in the comments is the listing's label for the table it reads.
+globalThis.Pit2 = (function () {
+  const T = {
+    names: ['Brands Hatch', 'Hockenheim', 'Rouen les Essarts', 'Sebring', 'Vallelunga', 'Watkins Glen'],
+    length: [114, 86, 98, 128, 84, 106],
+    bends: [0x5531, 0x560D, 0x56D1, 0x57BF, 0x5894, 0x5950],
+    path: [0x54F8, 0x55E2, 0x56A0, 0x577F, 0x586A, 0x591B],
+  };
+  const TOP = 60;                                          // view_lines: first raster line of a view
+  const RGB = ['000000', 'ffffff', '813338', '75cec8', '8e3c97', '56ac4d', '2e2c9b', 'edf171',
+               '8e5029', '553800', 'c46c71', '4a4a4a', '7b7b7b', 'a9ff9f', '706deb', 'b2b2b2']
+    .map(h => 0xFF000000 | parseInt(h.slice(4), 16) << 16 | parseInt(h.slice(2, 4), 16) << 8 | parseInt(h.slice(0, 2), 16));
+  const CSS = RGB.map(v => 'rgb(' + (v & 255) + ',' + (v >> 8 & 255) + ',' + (v >> 16 & 255) + ')');
+  const s8 = v => v << 24 >> 24;
+
+  // One lap as a list of eighths of a segment: the bend in each (next_curve_step).
+  function lap(m, t) {
+    const out = [], total = T.length[t] * 8;
+    for (let a = T.bends[t]; out.length < total; a += 3) {
+      let bend = m[a], n = m[a + 2];
+      if (!n || out.length + n > total || m[a + 3] === undefined) n = total - out.length;
+      if (a - T.bends[t] === m[0x5A25 + t] - 3) n = total - out.length;    // the last straight closes the lap
+      for (let i = 0; i < n; i++) { out.push(bend); bend = bend + m[a + 1] & 255; }
+    }
+    return out;
+  }
+  // How far a bend turns the car in an eighth of a segment, in 256ths of a character of the hills.
+  const angle = (m, b) => (b < 0x1F ? m[0x5FDC + b] : -m[0x5FBD + b]) * 8;
+  // The heading at the start of each eighth, in characters of the 168 round the horizon.
+  function headings(m, list) {
+    const h = [0]; for (const b of list) h.push(h[h.length - 1] + angle(m, b) / 256); return h;
+  }
+  // The track map's dot for every segment (build_race_tables).
+  function mapDots(m, t) {
+    let x = m[0x59E3 + t], y = m[0x59E9 + t]; const out = [];
+    for (let i = 0; i < T.length[t]; i++) {
+      out.push([x, y]);
+      const v = m[T.path[t] + (i >> 1)], d = i & 1 ? v & 15 : v >> 4;
+      x += s8(m[0x548E + d]); y += s8(m[0x5497 + d]);
+    }
+    return out;
+  }
+
+  const mirror = v => (v & 3) << 6 | (v & 12) << 2 | (v & 48) >> 2 | v >> 6;
+  // The 9 rows of 40 characters of the road for a bend, and its character set (draw_road_curve).
+  function road(m, bend) {
+    const scr = new Uint8Array(360), left = bend >= 0x1F;
+    const at = b => m[0x60F7 + b] | m[0x6116 + b] << 8;   // a left-hand bend is a right-hand layout read backwards
+    const base = at(left ? bend - 0x1F : bend);
+    if (bend >= 0x14 && !left) {                         // the pit entrance: only the cells on the left change
+      plain(at(0x13), false); let s = 0, a = base;
+      for (let r = 0; r < 9; r++) {
+        s += m[0x5A4F + r]; a += m[0x5A58 + r];
+        for (let i = m[0x5A61 + r]; i >= 0; i--) scr[s + i] = m[a + i];
+      }
+    } else plain(base, left);
+    function plain(a, back) {
+      let s = 0;
+      for (let r = 0; r < 9; r++) {
+        s += m[(back ? 0x5A34 : 0x5A2B) + r]; a += m[0x5A3D + r];
+        const w = m[0x5A46 + r];
+        for (let i = 0; i <= w; i++) scr[s + (back ? w - i : i)] = m[a + i];
+      }
+    }
+    const group = m[0x6152 + bend], page = m[0x6184 + group] << 8;
+    return { scr, chars: page - 8, back: group >= 5, group };
+  }
+
+  function sprite(put, m, shape, x, y, colour, multi, wide) {
+    const a = 0xC000 + (0x30 + shape & 255) * 64;
+    for (let r = 0; r < 21; r++) for (let c = 0; c < 24; c++) {
+      const b = m[a + r * 3 + (c >> 3)];
+      let k;
+      if (multi) { const v = b >> (6 - (c & 6)) & 3; k = v ? [0, 0, colour, 14][v] : -1; }
+      else k = b >> (7 - (c & 7)) & 1 ? colour : -1;
+      if (k >= 0) put(x + c, y + r, k);
+    }
+  }
+  // A car as place_car builds it: row is its height above the driver's own line, across from the middle.
+  // Two or three sprites, the ones with the lower numbers in front. wheels are the two tyres' colours.
+  function car(put, m, { colour, row = 0, across = 0, turned = 0, phase = 0, own = false, traffic = false, wheels, line = 114 }) {
+    const f = row < 0 || row > 0x7F ? 0 : row;
+    const y = (m[0x53A0 + f] || (traffic ? 3 : 0)) + turned;   // the traffic is never drawn at the nearest size
+    const used = m[0x5A76 + y], multi = m[0x5A97 + y], black = m[0x5AB5 + y];
+    const at = line - row, x = across + 0x84;
+    const col = [colour, colour, colour];
+    if (y < 3) col[0] = col[1] = 14; else { if (black & 1) col[0] = 0; if (black & 2) col[1] = 0; }
+    if (wheels && y < 3) { col[0] = wheels[0]; col[1] = wheels[1]; }
+    const A = [0x5AD3, 0x5AF1, 0x5B09], D = [0x5B0C, 0x5B2D, 0x5B4E], S = [phase ? 0x5B6F : 0x5B8D, phase ? 0x5BAB : 0x5BC3, 0x5BDB];
+    for (let i = traffic ? 1 : 2; i >= 0; i--) {
+      if (!(used >> i & 1)) continue;
+      sprite(put, m, m[S[i] + y], x + m[A[i] + y], at + s8(m[D[i] + y]), col[i], multi >> i & 1);
+    }
+  }
+
+  // A view, 304 by 96 pixels, into an ImageData-like {data32, width}: the part of the screen
+  // between the side borders. v: bend, heading (characters, may have a fraction), stripe (0 to 14),
+  // swap (kerb colours swapped), track, lap, dots [[x, y]], cars, speed, time, fuel.
+  const W = 304, H = 96, X0 = 7;
+  const cache = new Map();
+  function render(m, out, v, oy = 0, w = W) {
+    const px = out.data32, cols = 40;
+    const set = (x, y, c) => { x -= X0; if (x >= 0 && x < W && y >= 0 && y < H) px[(y + oy) * w + x] = RGB[c]; };
+    // the hills: 40 of the panorama's 168 characters
+    const head = ((v.heading % 168) + 168) % 168, h = head | 0, fine = 7 - ((head - h) * 8 | 0);
+    for (let y = 0; y < 16; y++) for (let x = 0; x < W; x++) px[(y + oy) * w + x] = RGB[3];
+    for (let r = 0; r < 2; r++) for (let c = 0; c < cols; c++) {
+      const ch = m[(r ? 0x5222 : 0x5152) + h + c], mc = r && ch >= 0x28;
+      for (let j = 0; j < 8; j++) {
+        const b = m[0xC800 + ch * 8 + j];
+        for (let i = 0; i < 8; i++) {
+          let k;
+          if (mc) { const q = b >> (6 - (i & 6)) & 3; k = q ? [0, 9, 11, 1][q] : -1; }
+          else k = b >> (7 - i) & 1 ? 1 : -1;
+          if (k >= 0) set(c * 8 + i + fine, r * 8 + j, k);
+        }
+      }
+    }
+    // the kerb colours of each line of road (top_kerb_interrupt, kerb_stripe_interrupt)
+    const lo = m[0x60AC + v.stripe] | m[0x60BB + v.stripe] << 8, n = m[0x60CA + v.stripe];
+    let a = v.swap ? 11 : 1, b = v.swap ? 1 : 2;
+    const ca = new Uint8Array(H), cb = new Uint8Array(H);
+    let i = n, next = m[lo + i];
+    for (let y = 16; y < 88; y++) {
+      while (y - 9 >= next + 2) { a ^= 10; b ^= 3; next = --i > 0 ? m[lo + i] : 999; }
+      ca[y] = y === 16 ? 9 : a; cb[y] = y === 16 ? 11 : b;   // the first line still has the colours of the hills
+    }
+    const R = road(m, v.bend), map = v.track === undefined ? -1 : 0xA988 + 200 * v.track;
+    for (let r = 0; r < 9; r++) for (let c = 0; c < cols; c++) {
+      const code = R.scr[r * 40 + c], inMap = map >= 0 && c >= 33 && c < 38 && r >= 1 && r < 7;
+      for (let j = 0; j < 8; j++) {
+        const y = 16 + r * 8 + j;
+        let bits;
+        if (inMap) {
+          const k = c - 33;
+          bits = r === 6 ? m[0x54A0 + k * 8 + j] : m[map + (k * 5 + r - 1) * 8 + j];
+          if (r === 6 && k === 4) bits = lapDigit(m, v.lap || 1, j);
+        } else { bits = code ? m[R.chars + code * 8 + j] : 255; if (R.back && code) bits = mirror(bits); }
+        for (let i = 0; i < 8; i++) {
+          const k = inMap ? (bits >> (7 - i) & 1 ? 1 : 11) : [11, ca[y], cb[y], 5][bits >> (6 - (i & 6)) & 3];
+          set(c * 8 + i + 3, y, k);
+        }
+      }
+    }
+    // a driver on the map is a gap of three pixels in the line (write_map_dot)
+    if (map >= 0) for (const [x, y] of v.dots || []) {
+      const gap = ~m[0x54F0 + (x & 7)];
+      for (let j = 0; j < 3; j++) for (let i = 0; i < 8; i++)
+        if (gap >> (7 - i) & 1) set(33 * 8 + 3 + (x & 0xF8) + i, 24 + y + j, 11);
+    }
+    // the cars, on the lines of the screen: line 51 is the view's first
+    const put = (x, y, c) => { if (y - 50 < 88) set(x - 24, y - 50, c); };
+    const order = (v.cars || []).slice().reverse();
+    for (const q of order) car(put, m, q);
+    status(m, set, v);
+  }
+  const lapDigit = (m, n, j) => n < 2 ? m[0x54C0 + j] : m[0x5C2B + n * 8 + j];
+  // The status line (status_row, with the characters at status_letters).
+  function status(m, set, v) {
+    const row = m.slice(0x5F64, 0x5F64 + 40);
+    const digit = (p, n) => { row[p] = 0x69 + n; };
+    const sp = Math.min(999, v.speed | 0), t = Math.max(0, v.time || 0) | 0;
+    digit(7, sp / 100 | 0); digit(8, (sp / 10 | 0) % 10); digit(9, sp % 10);
+    digit(17, (t / 600 | 0) % 10); digit(18, (t / 60 | 0) % 10); digit(20, (t % 60) / 10 | 0); digit(21, t % 10);
+    const f = v.fuel === undefined ? 72 : Math.max(0, v.fuel | 0);
+    for (let i = 0; i < 9; i++) row[29 + i] = i < f >> 3 ? 0x68 : i === f >> 3 ? 0x60 + (f & 7) : 0x80;
+    for (let c = 0; c < 40; c++) for (let j = 0; j < 8; j++) {
+      const code = row[c], bits = code === 0x80 ? 0 : m[0x5BE2 + (code - 0x60) * 8 + j], col = m[0x5E24 + c] & 7;
+      for (let i = 0; i < 8; i++) set(c * 8 + i + 3, 88 + j, bits >> (7 - i) & 1 ? col : 0);
+    }
+  }
+  // The pits, 304 by 96 like a race view. s holds the seven sprites (across, down, shape, colour each),
+  // the masks of those shown, double width, multicolour and behind the picture, the tyre man's step,
+  // whether he faces the other way and whether he carries a tyre, the fuel, the crew member held, and then
+  // the 440 characters and 440 colours of the picture.
+  function pitState(m, player) {
+    const s = new Array(37).fill(0);
+    for (let i = 0; i < 440; i++) { s.push(m[0x9000 + i]); }
+    for (let i = 0; i < 440; i++) { const c = m[0x9200 + i]; s.push(c >= 0x80 ? m[0x7AD1 + player] & 15 : c & 15); }
+    s[35] = 72;
+    return s;
+  }
+  function pitShape(m, n, s, own) {                       // the 63 bytes of a crew sprite
+    const turned = n >= 0xB0 && n <= 0xBB, b = m.slice(0x8000 + ((turned ? n - 12 : n) - 0x80) * 64, 0x8000 + ((turned ? n - 12 : n) - 0x80) * 64 + 63);
+    if (turned) for (let r = 0; r < 63; r += 3) { const a = b[r]; b[r] = mirror(b[r + 2]); b[r + 1] = mirror(b[r + 1]); b[r + 2] = mirror(a); }
+    if (n === 0xA7 + (s[32] & 7) + (s[33] ? 12 : 0)) {    // the top six rows are his arms (show_pit_sprites)
+      const a = 0x7DB9 + (s[32] & 7) * 18 + (s[33] ? 0x90 : 0) + (s[34] ? 0 : 0x120);
+      for (let i = 0; i < 18; i++) b[i] = m[a + i];
+    }
+    return b;
+  }
+  function pit(m, out, s, v = {}, oy = 0, w = W) {
+    const px = out.data32, solid = new Uint8Array(W * H);
+    const set = (x, y, c) => { x -= X0; if (x >= 0 && x < W && y >= 0 && y < H) px[(y + oy) * w + x] = RGB[c]; };
+    for (let i = 0; i < 440; i++) {
+      const code = s[37 + i], col = s[477 + i], c = i % 40, r = i / 40 | 0, mc = col & 8;
+      for (let j = 0; j < 8; j++) {
+        const b = m[0x8000 + code * 8 + j];
+        for (let k = 0; k < 8; k++) {
+          const q = mc ? b >> (6 - (k & 6)) & 3 : b >> (7 - k) & 1 ? 3 : 0, x = c * 8 + k, y = r * 8 + j;
+          set(x, y, mc ? [11, 0, 3, col & 7][q] : q ? col : 11);
+          if (q > 1 && x >= X0 && x < X0 + W) solid[y * W + x - X0] = 1;
+        }
+      }
+    }
+    for (let n = 6; n >= 0; n--) {
+      if (!(s[28] >> n & 1)) continue;
+      const b = pitShape(m, s[n * 4 + 2], s), wide = s[29] >> n & 1 ? 2 : 1, multi = s[30] >> n & 1, behind = s[31] >> n & 1, col = s[n * 4 + 3];
+      for (let y = 0; y < 21; y++) for (let x = 0; x < 24; x++) {
+        const v = b[y * 3 + (x >> 3)], k = multi ? [-1, 0, col, 10][v >> (6 - (x & 6)) & 3] : v >> (7 - (x & 7)) & 1 ? col : -1;
+        if (k < 0) continue;
+        for (let e = 0; e < wide; e++) {
+          const X = s[n * 4] - 24 + x * wide + e, Y = s[n * 4 + 1] - 50 + y;
+          if (Y >= 88 || behind && solid[Y * W + X - X0]) continue;
+          set(X, Y, k);
+        }
+      }
+    }
+    status(m, (x, y, c) => set(x, y, c), { fuel: s[35], ...v });
+  }
+  // One frame of driving (step_controls_ready to apply_drag): the speed, 256 to six miles an hour, after
+  // the frame. c: accelerate, brake, turbo, empty (the tank).
+  function speedStep(s, c) {
+    let hi = s >> 8, lo = s & 255;
+    const push = !c.empty && (c.accelerate || c.turbo || hi >= 0x22);
+    if (push) { lo += 0x12; if (lo > 255) { lo &= 255; if (++hi >= 0x2A) { hi = 0x29; lo = 255; } } }
+    if (c.brake && !c.empty) { lo -= 0x40; if (lo < 0) { lo &= 255; if (--hi < 0) hi = lo = 0; } }
+    if (c.turbo && !c.empty) { lo += 9; if (lo > 255) { lo &= 255; if (++hi >= 0x2A) { hi = 0x29; lo = 255; } } }
+    if (push || c.empty) { const v = hi ^ 255; lo += (v >> 1 | 0x80) + (v & 1); if (lo > 255) lo &= 255; else hi = hi - 1 & 255; }
+    return hi << 8 | lo;
+  }
+  // The engine's note for a speed, as one frame's writes to voice 1 (set_engine_note): two gear changes.
+  function engineNote(s) {
+    if (s < 1) return [4, 0x20];
+    let hi = s >> 8; if (hi >= 0x10) { hi -= 8; if (hi >= 0x14) hi -= 8; }
+    hi += 4; return [5, 0, 6, 0x70, 1, hi >> 1, 0, (s & 255) >> 1 | (hi & 1) << 7, 24, 15, 4, 0x21];
+  }
+  // The fuel one frame takes, 32,768 to a unit of the gauge (burn_fuel). level: 0 Rookie, 1 Semi-Pro, 2 Pro.
+  function fuelStep(s, turbo, level) {
+    const n = (s >> 7) * 2 + (turbo ? 0x48 : 0) + 12, half = level < 2;
+    return 256 - ((half ? n >> 1 : n) ^ 0xFE) - (half ? n & 1 : 1);
+  }
+  // A canvas of w by h game pixels, with render's target attached.
+  function surface(cv, w = W, h = H) {
+    cv.width = w; cv.height = h; cv.style.imageRendering = 'pixelated';
+    const ctx = cv.getContext('2d'), img = ctx.createImageData(w, h);
+    return { ctx, data32: new Uint32Array(img.data.buffer), width: w, height: h, flush() { ctx.putImageData(img, 0, 0); } };
+  }
+  return { T, RGB, CSS, W, H, X0, lap, headings, angle, mapDots, road, render, car, sprite, surface, s8, pit, pitState, speedStep, fuelStep, engineNote };
+})();
+</script>
+<script>
+/* src/ride.js */
+// A car going round one of Pitstop II's tracks among the traffic, a frame at a time, by the rules of
+// advance_car, place_nearest_traffic and place_other_car, and the widgets' loop and sound. Needs Pit2.
+globalThis.Ride = class {
+  constructor(m, track, o = {}) {
+    this.m = m; this.set(track); this.speed = 0; this.side = 0; this.turned = 0; this.traffic = o.traffic !== false; this.fuel = 72;
+    this.own = o.own ?? 14; this.rival = null; this.frame = 0; this.wheels = [0, 0]; this.gap = 0; this.other = null;
+  }
+  set(track) {
+    const P = Pit2, m = this.m; this.track = track; this.length = P.T.length[track] * 256;
+    this.bends = P.lap(m, track); this.head = P.headings(m, this.bends); this.dots = P.mapDots(m, track);
+    this.pos = 0; this.cars = 384; this.shift = 0; this.lap = 1; this.stripe = 0; this.swap = false; this.passed = 0;
+  }
+  bendAt(pos) { return this.bends[(pos >> 5) % this.bends.length]; }
+  heading(pos) { const i = pos >> 5; return this.head[i] + (this.head[i + 1] - this.head[i]) * (pos % 32) / 32; }
+  step(d = this.speed / 2048) {                              // d: how far, in 256ths of a segment
+    this.frame++;
+    const count = this.m[0x60CA + (this.stripe | 0)];
+    this.stripe += d; if (this.stripe >= 15) { this.stripe -= 15; this.swap = !this.swap; }
+    if (this.m[0x60CA + (this.stripe | 0)] !== count) this.swap = !this.swap;
+    const was = this.ahead();
+    this.pos += d; if (this.pos >= this.length) { this.pos -= this.length; this.lap++; }
+    if (this.traffic) {                                      // half the drivers' average plus 48 mph, one car every two segments
+      this.cars += ((this.speed + (this.other ?? this.speed)) / 4 + 0x800) / 2048;
+      if (this.cars >= 512) { this.cars -= 512; this.shift = (this.shift + 1) % (this.length / 512); }
+    }
+  }
+  // the traffic car nearest ahead or alongside: its distance from this car and its number
+  ahead() {
+    const near = Math.round((this.pos - this.cars) / 512) * 512 + this.cars, n = this.length / 512;
+    let k = near; if (k - this.pos < -0x15) k += 512;
+    return { d: k - this.pos, slot: ((Math.round((k - this.cars) / 512) - this.shift) % n + n) % n };
+  }
+  lane(slot) {                                               // where it is across the road, and how it is turned
+    if (slot & 1) { const f = this.frame & 511, a = f & 128 ? 127 : f & 127, up = !(f & 256); return [(up ? a : 127 - a) - 63, f & 128 ? 0 : up ? 1 : 2]; }
+    const y = (slot & 15) >> 1; return [Pit2.s8(this.m[0x5142 + y]), 0];
+  }
+  place(d, side) {
+    const m = this.m, i = Math.floor(d + 0x15); if (i < 0 || i >= 0xAB) return null;
+    const row = Pit2.s8(m[0x53E2 + i]), b = this.bendAt(this.pos), k = m[0x5320 + (72 - row & 255)];
+    const pull = b >= 0x1F ? -(b - 0x1F) * k / 32 : b < 0x13 ? b * k / 32 : 0;
+    return { row, across: Math.floor(side * (72 - row) / 128 + pull) };
+  }
+  view() {
+    const P = Pit2, m = this.m, cars = [], line = 114;
+    if (this.rival) { const q = this.place(this.rival.d, this.rival.side); if (q) cars.push({ colour: this.rival.colour ?? 10, ...q, line, phase: this.pos & 16 }); }
+    cars.push({ colour: this.own, row: 0, own: true, across: Math.floor(this.side * 72 / 128), turned: this.turned, wheels: this.wheels, line, phase: this.pos & 16 });
+    if (this.traffic) {
+      const a = this.ahead(), [side, turned] = this.lane(a.slot), q = this.place(a.d, side);
+      if (q) cars.push({ colour: m[0x513A + (a.slot & 7)], ...q, turned, traffic: true, line, phase: this.cars & 16 });
+    }
+    return { bend: this.bendAt(this.pos), heading: this.heading(this.pos), stripe: this.stripe | 0, swap: this.swap, track: this.track,
+      lap: Math.min(9, this.lap), dots: [this.dots[this.pos >> 8]], cars, speed: (this.speed >> 8) * 6, time: this.frame / 60, fuel: this.fuel };
+  }
+};
+globalThis.Stage = {
+  // tick(frames) while the element is on the screen, 60 frames a second however fast the screen is
+  loop(el, tick) {
+    let seen = false, last = 0, raf = 0, owe = 0;
+    const go = (t) => { raf = 0; if (!seen) return; owe += last ? Math.min(6, (t - last) * 0.06) : 1; last = t; const n = Math.floor(owe); owe -= n; tick(n); raf = requestAnimationFrame(go); };
+    new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; last = 0; if (seen && !raf) raf = requestAnimationFrame(go); }).observe(el);
+  },
+  // a sound switch for a widget; push(writes) hands the chip one frame's writes
+  sound(button) {
+    let host = null, on = false, q = [];
+    if (typeof Sound === 'undefined' || typeof C64Sid === 'undefined') return { push() {} };
+    Sound.attach(button, async (want) => {
+      on = want;
+      if (on && !host) { try { host = await C64Sid.host({ live: true, ntsc: true, gain: 0.45 }); host.push([Array.from({ length: 25 }, (v, r) => [r, r === 24 ? 15 : 0]).flat()]); } catch (e) { host = null; on = false; } }
+      if (host) { if (on) await host.ctx.resume(); else { host.push([[4, 0, 11, 0, 18, 0]]); await host.ctx.suspend(); } }
+      return on;
+    }, { widget: true });
+    return { push(...w) { if (on && host) host.push(w); } };
+  },
+  pick(box, change) {
+    const s = box.querySelector('select'), [a, b] = box.querySelectorAll('.step'), n = () => s.options.length;
+    const go = (d) => { s.selectedIndex = (s.selectedIndex + d + n()) % n(); change(s.selectedIndex); };
+    a.addEventListener('click', () => go(-1)); b.addEventListener('click', () => go(1)); s.addEventListener('change', () => change(s.selectedIndex));
+  },
+  hold(button, down) { const set = (v) => (e) => { e.preventDefault(); down(v); }; button.addEventListener('pointerdown', set(true)); for (const e of ['pointerup', 'pointerleave', 'pointercancel']) button.addEventListener(e, set(false));
+    button.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') down(true); }); button.addEventListener('keyup', () => down(false)); button.addEventListener('blur', () => down(false)); },
+};
+</script>
+<script>
+/* src/sounds.js */
+// Pitstop II's sounds as the site's player calls them, once a frame: createDriver() ported from
+// set_engine_note, play_engine_note, step_finish_signal, check_tyres, the pit routines from
+// play_pump_sound to play_tyre_sound, and the fanfare in show_standings. test_sounds.js holds every
+// write to the game's own code. It names nothing outside itself, because the player runs its text alone.
+function createDriver(data) {
+  const sid = new Uint8Array(25), MOMENT = 44992;          // wait_a_moment, in cycles
+  let q = [], t = -1, last = 0;                            // q: [frame, cycle, register, value]
+  const at = (f, w, c) => { for (let i = 0; i < w.length; i += 2) q.push([f, c || 0, w[i], w[i + 1]]); };
+  const engine = (s) => {                                  // set_engine_note
+    let hi = s >> 8; if (hi >= 0x10) { hi -= 8; if (hi >= 0x14) hi -= 8; }
+    hi += 4; return [5, 0, 6, 0x70, 1, hi >> 1, 0, (s & 255) >> 1 | (hi & 1) << 7, 4, 0x21];
+  };
+  const note = (f, pitch, decay) => at(f, [5, decay, 4, 0x28, 1, pitch, 0, 0, 6, 0, 4, 0x21]);
+  const speed = (s, turbo) => {                            // step_controls_ready and apply_drag, foot down
+    let hi = s >> 8, lo = (s & 255) + 0x12;
+    if (lo > 255) { lo &= 255; if (++hi >= 0x2A) { hi = 0x29; lo = 255; } }
+    if (turbo) { lo += 9; if (lo > 255) { lo &= 255; if (++hi >= 0x2A) { hi = 0x29; lo = 255; } } }
+    const v = hi ^ 255; lo += (v >> 1 | 0x80) + (v & 1); if (lo > 255) lo &= 255; else hi--;
+    return hi << 8 | lo;
+  };
+  const gun = (f0) => {                                    // play_wheel_gun: a note on one frame, noise on the next
+    let k = 15, f = f0; at(f0, [4, 8]);
+    while (k >= 0) { at(++f, [4, 0x81]); const v = k < 8 ? k : 15 - k; k--; at(++f, [1, v << 3, 0, 0, 5, 0, 6, 0xF0, 24, 15, 4, 0x21]); }
+    at(f + 4, [4, 8]);
+  };
+  const pump = (f) => at(f, [4, 8, 5, 9, 6, 0, 1, 0xC8, 0, 0xF3, 3, 8, 24, 15, 4, 0x41]);
+  const TUNES = {
+    grid() { for (let i = 0; i < 3; i++) note(i * 32, 0x40, 9); note(128, 0x80, 10); at(144, [4, 0x28]); last = 170; },
+    engine() { let s = 0; for (let f = 0; f < 1200; f++) { s = speed(s, f >= 900); at(f, engine(s)); } at(1200, [4, 0x28]); last = 1230; },
+    gun() { gun(0); last = 50; },
+    tyre() { at(0, [4, 8, 5, 0x44, 6, 0, 24, 15, 0, 0xC3, 1, 0x10, 4, 0x11]); last = 40; },
+    pump() { for (let i = 0; i < 6; i++) pump(i * 32); last = 200; },
+    overflow() { for (let i = 0; i < 3; i++) pump(i * 32); at(80, [4, 8, 5, 0x4A, 6, 0, 24, 15, 4, 0x81]); last = 190; },
+    burst() { at(0, [18, 0x88, 14, 0x15, 15, 0x15, 19, 0x3D, 20, 0x59, 18, 0x81]); at(6, [18, 0x80]); last = 100; },
+    finish() { for (let i = 0; i < 3; i++) at(i * 16, [18, 0x48, 19, 0x5A, 20, 0, 16, 0, 17, 8, 15, 0x1C, 14, 0x91, 18, 0x41]); last = 90; },
+    fanfare() {
+      const put = (c, w) => { for (let i = 0; i < w.length; i += 2) q.push([c / data.frame | 0, c % data.frame, w[i], w[i + 1]]); };
+      put(0, [4, 8, 11, 8, 18, 8, 5, 0x28, 12, 0x28, 19, 0x28, 6, 0x84, 13, 0x84, 20, 0x84, 24, 15]);
+      let c = 0;
+      for (let x = 12; x >= 0; x--) {                      // the lengths are stored last note first (fanfare_lengths)
+        const chord = x % 6 === 0;
+        put(c, chord ? [1, 0x16, 0, 0x96, 8, 0x1C, 7, 0x31, 15, 0x21, 14, 0x87, 4, 0x21, 11, 0x21, 18, 0x21] : [15, 0x10, 14, 0xC3, 18, 0x21]);
+        c += (data.lengths[x] + 1) * MOMENT;
+        put(c, chord ? [4, 0x20, 11, 0x20, 18, 0x20] : [18, 0x20]);
+        c += MOMENT;
+      }
+      last = (c / data.frame | 0) + 60;
+    },
+  };
+  const d = {
+    sid, writes: [], times: [],
+    init(n) { q = []; t = 0; TUNES[data.order[n]](); q = q.map((w, i) => [w, i]).sort((a, b) => a[0][0] - b[0][0] || a[1] - b[1]).map(w => w[0]);
+      q.unshift(...data.regs.map((v, r) => [0, 0, r, v])); },
+    stop() { t = -1; q = []; for (const r of [4, 11, 18]) q.push([0, 0, r, 0]); },
+    playing() { return t >= 0; },
+    play() {
+      d.writes = []; d.times = [];
+      while (q.length && (t < 0 || q[0][0] <= t)) { const w = q.shift(); sid[w[2]] = w[3]; d.writes.push(w[2], w[3]); d.times.push(w[1]); }
+      if (t >= 0 && ++t > last) { d.stop(); }
+    },
+  };
+  return d;
+}
+</script>
+<script>
+(async () => {
+  const m = (await C64.load('listing.json')).ram, $ = (id) => document.getElementById(id), P = Pit2;
+  const A = (name, n) => { const i = SND[name]; return Array.from(m.slice(i, i + n)); };
+  const SND = { lengths: 0xa168, regs: 0x505f };
+  const data = (order) => ({ frame: 17095, order, lengths: A('lengths', 13), regs: A('regs', 25) });
+  C64Sid.mount($('ps2-tune'), { driver: createDriver, data: data(['fanfare']), tunes: ['Fanfare'], ntsc: true });
+  C64Sid.mount($('ps2-sfx'), { message: 'Choose a sound to start.', driver: createDriver, data: data(['grid', 'gun', 'tyre', 'pump', 'overflow', 'burst', 'finish', 'engine']), ntsc: true, noise: true,
+    tunes: ['Start signal', 'Wheel gun', 'New tyre', 'Fuel pump', 'Overflowing tank', 'Burst tyre', 'Finish', 'Flat out, then turbo'] });
+
+  const out = P.surface($('ps2-drive')), R = new Ride(m, 1, { own: m[0x5BE0] & 15 }), cv = $('ps2-rev'), c = cv.getContext('2d'), snd = Stage.sound($('ps2-snd')), on = { go: false, turbo: false, brake: false };
+  const hz = (s) => { const w = P.engineNote(s); let f = 0; for (let i = 0; i < w.length; i += 2) f += w[i] === 0 ? w[i + 1] : w[i] === 1 ? w[i + 1] * 256 : 0; return f * 1022727 / 16777216; };
+  const X = (s) => 110 + s / 256 * 6 / 252 * 1050, Y = (f) => 270 - f * 0.92, curve = []; for (let s = 16; s < 0x2A00; s += 16) curve.push([s, hz(s)]);
+  R.speed = 0x0C00; for (const k of ['go', 'turbo', 'brake']) Stage.hold($('ps2-' + k), (v) => { on[k] = v; });
+  const paint = () => {
+    P.render(m, out, R.view()); out.flush(); c.clearRect(0, 0, 1200, 330); const px = Math.round(20 * Math.max(1, Math.min(1.8, 700 / (cv.clientWidth || 700)))); c.font = px + 'px IBM Plex Mono, monospace'; c.textAlign = 'center'; const g = R.speed < 0x1000 ? 0 : R.speed < 0x1C00 ? 1 : 2;
+    [[0, 0x1000], [0x1000, 0x1C00], [0x1C00, 0x2A00]].forEach(([a, b], i) => { c.fillStyle = i === g ? '#dfe8f3' : '#f3f2ee'; c.fillRect(X(a) + 2, 20, X(b) - X(a) - 4, 250); c.fillStyle = i === g ? '#1f5fa8' : '#80838a'; c.fillText(['first', 'second', 'third'][i], X(b) - 14 - px * 1.8, 258); });
+    c.fillStyle = '#80838a'; for (const v of px > 24 ? [0, 96, 168, 251] : [0, 48, 96, 168, 210, 251]) c.fillText(v, X(v / 6 * 256), 298); c.fillText('mph', 600, 326); c.textAlign = 'right'; for (const f of [50, 150, 250]) c.fillText(f + (px > 24 ? '' : ' Hz'), 100, Y(f) + 6);
+    c.strokeStyle = '#2e2f35'; c.lineWidth = 4; c.beginPath(); curve.forEach(([s, f], i) => { if (!i || f < curve[i - 1][1] - 8) c.moveTo(X(s), Y(f)); else c.lineTo(X(s), Y(f)); }); c.stroke();
+    c.fillStyle = '#c23b2e'; c.beginPath(); c.arc(X(R.speed), Y(hz(R.speed)), 13, 0, 7); c.fill();
+    $('ps2-gear').textContent = Math.round(hz(R.speed)) + ' Hz at ' + (R.speed >> 8) * 6 + ' mph, in the sound of ' + ['first', 'second', 'third'][g] + ' gear.';
+  };
+  paint();
+  Stage.loop($('ps2-drive'), (n) => { while (n--) { R.speed = P.speedStep(R.speed, { accelerate: on.go || on.turbo, turbo: on.turbo, brake: on.brake }); R.step(); snd.push(P.engineNote(R.speed)); } if (R.lap > 9) R.lap = 1; paint(); });
+})();
+</script>

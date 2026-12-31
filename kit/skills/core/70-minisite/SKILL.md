@@ -193,7 +193,9 @@ points below are what a demonstration needs, not a recipe.
   site's sound switch as a widget's (`site/lib/sound.js`), written
   unpressed: it starts off and only its own button turns it on, because
   a widget that runs as it scrolls into view would otherwise start its
-  sound unasked. Only the Play tab's switch starts on
+  sound unasked. Only two switches start on: the Play tab's, and a tape
+  load's (`site/lib/spectrum-tape.js`), which is there to be heard and
+  is silent until the reader presses Load
   (`kit/scripts/test_sound_switch.js`).
 - **Choose a useful view of a collection.** Show related moving figures
   together when comparison is the point. Use a picker for a large set
@@ -803,7 +805,10 @@ slowed, to show which kind it is.
 A click or a changed button label alone does not establish that a
 demonstration works. Assert the relevant
 visible result: a different rendered state, an object reaching the
-expected place, or the displayed calculation. For sound, check the page's
+expected place, or the displayed calculation. Where a widget can end more
+than one way, or draws on chance, assert every ending it can report, and
+that the case the heading names comes up each time the page promises it,
+since a demonstration can run without a fault and show the opposite. For sound, check the page's
 actual selected input produces non-silent output as well as exercising
 playback in the browser. A switch needs a scene its effect shows on,
 or nothing changes for the check to see. To see a picture move, count

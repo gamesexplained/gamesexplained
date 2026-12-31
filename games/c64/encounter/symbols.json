@@ -8925,7 +8925,7 @@
   {
    "address": 5568,
    "type": "line",
-   "text": "Object X position, fractional byte below obj_pos_x_lo ($82C0). Objects 0-31; cleared at level start ($9E53), advanced by obj_vel_x_lo in advance_object_position ($B65E)."
+   "text": "Object X position, fractional byte below obj_pos_x_lo ($82C0). Objects 0-31; cleared at level start ($9E53), advanced by obj_vel_x_lo in apply_object_velocity ($B65E)."
   },
   {
    "address": 5600,
@@ -8985,7 +8985,7 @@
   {
    "address": 5824,
    "type": "line",
-   "text": "X position high byte before the last move, saved by advance_object_position at $B676; copied back into obj_pos_x_hi at $AC6E when the move ended inside an obelisk cell ($8A00 grid), so obelisks block movement. Objects 0-31."
+   "text": "X position high byte before the last move, saved by apply_object_velocity at $B676; copied back into obj_pos_x_hi at $AC6E when the move ended inside an obelisk cell ($8A00 grid), so obelisks block movement. Objects 0-31."
   },
   {
    "address": 5856,
@@ -11165,7 +11165,7 @@
   {
    "address": 25592,
    "type": "line",
-   "text": "Sprite pointers for screen buffer A: sprite 0 = $90 (the radar blip at $6400, set at $9F2C), sprite 1 = $9C (gun sight at $6700), sprites 2-7 = backdrop frames written by position_backdrop_sprites at $B9F2 from backdrop_sprite_ptrs ($8F40)."
+   "text": "Sprite pointers for screen buffer A: sprite 0 = $90 (the radar blip at $6400, set at $9F2C), sprite 1 = $9C (gun sight at $6700), sprites 2-7 = backdrop frames written by update_scenery_sprites at $B9F2 from backdrop_sprite_ptrs ($8F40)."
   },
   {
    "address": 25594,
@@ -11935,7 +11935,7 @@
   {
    "address": 32784,
    "type": "line",
-   "text": "Level display record for level index 0 ($63=$00, key 8 = level 8): 16 bytes copied to zero page $AB-$BA by load_level_display ($B920, Y = $63|$0F downward). +0 -> $AB, +1 -> $AC -> $BB (sky colour, $D021 in IRQ stage 1), +2 -> $AD (ground colour, $D021 at line 130), +3 -> $AE, +4 -> $AF = $D01D sprite X-expand, +5 -> $B0 = $D017 Y-expand, +6 -> $B1 = $D015 sprite enable, +7 -> $B2 -> $BC, +8 -> $B3 -> $BD, +9 -> $B4 -> $BE (horizon band colours), +10..+15 unused."
+   "text": "Level display record for level index 0 ($63=$00, key 8 = level 8): 16 bytes copied to zero page $AB-$BA by apply_scene ($B920, Y = $63|$0F downward). +0 -> $AB, +1 -> $AC -> $BB (sky colour, $D021 in IRQ stage 1), +2 -> $AD (ground colour, $D021 at line 130), +3 -> $AE, +4 -> $AF = $D01D sprite X-expand, +5 -> $B0 = $D017 Y-expand, +6 -> $B1 = $D015 sprite enable, +7 -> $B2 -> $BC, +8 -> $B3 -> $BD, +9 -> $B4 -> $BE (horizon band colours), +10..+15 unused."
   },
   {
    "address": 32800,
@@ -11975,7 +11975,7 @@
   {
    "address": 32912,
    "type": "line",
-   "text": "Level display record for level index 8 ($63=$80, sign bit set so load_level_display skips the backdrop-sprite load; which phase uses it is unknown) (layout as scene_records)."
+   "text": "Level display record for level index 8 ($63=$80, sign bit set so apply_scene skips the backdrop-sprite load; which phase uses it is unknown) (layout as scene_records)."
   },
   {
    "address": 32928,
@@ -12040,7 +12040,7 @@
   {
    "address": 33376,
    "type": "line",
-   "text": "Object X position, high byte. Objects 0-31 (0 = player, 1/4/5 = the player's shots, 2 = the enemy, saucer or homing missile, 3 = the stargate, 6 = the radar marker, 7 = the warp-in flash, 8-23 = enemy shots and warp spheres, 24-31 = explosion fragments). Cleared at level start ($9E4D), player set to $10 ($9E8C); advanced by advance_object_position ($B67C); read by object_delta ($B6AF/$B6B2) for every range/bearing computation."
+   "text": "Object X position, high byte. Objects 0-31 (0 = player, 1/4/5 = the player's shots, 2 = the enemy, saucer or homing missile, 3 = the stargate, 6 = the radar marker, 7 = the warp-in flash, 8-23 = enemy shots and warp spheres, 24-31 = explosion fragments). Cleared at level start ($9E4D), player set to $10 ($9E8C); advanced by apply_object_velocity ($B67C); read by object_delta ($B6AF/$B6B2) for every range/bearing computation."
   },
   {
    "address": 33378,
@@ -12140,7 +12140,7 @@
   {
    "address": 33760,
    "type": "line",
-   "text": "Per-object state/lifetime, objects 0-31: 0 = slot free, $FF = permanent (player $83E0, saucer $83E3 at $A2A3, missile $83E2 at $A3CE), otherwise a pass count decremented by tick_object_lifetimes ($B59A) - enemy shots start at $30 ($A9D9), spawned slots at $18 ($ACF0). $83F8 (object 24, the explosion) drives the explosion colour ($A14F-$A15D) and the voice-3 crackle. Cleared at $9FC4."
+   "text": "Per-object state/lifetime, objects 0-31: 0 = slot free, $FF = permanent (player $83E0, saucer $83E3 at $A2A3, missile $83E2 at $A3CE), otherwise a pass count decremented by advance_all_objects ($B59A) - enemy shots start at $30 ($A9D9), spawned slots at $18 ($ACF0). $83F8 (object 24, the explosion) drives the explosion colour ($A14F-$A15D) and the voice-3 crackle. Cleared at $9FC4."
   },
   {
    "address": 33762,
@@ -12290,7 +12290,7 @@
   {
    "address": 34560,
    "type": "line",
-   "text": "16x16 hypotenuse table: index = (|dz| high nibble)<<4 | (|dx| high nibble), value = approximate sqrt(dx^2+dz^2) in units of 16 (1 at [0,0] to $17 at [15,15]). Read at $B77B by range_code_from_delta (Y built at $B766-$B774), added to $2B<<4 to make view_range_code. Rows 0-3 (|dz| nibble 0-3) of hypot_tbl."
+   "text": "16x16 hypotenuse table: index = (|dz| high nibble)<<4 | (|dx| high nibble), value = approximate sqrt(dx^2+dz^2) in units of 16 (1 at [0,0] to $17 at [15,15]). Read at $B77B by log_distance_code (Y built at $B766-$B774), added to $2B<<4 to make view_range_code. Rows 0-3 (|dz| nibble 0-3) of hypot_tbl."
   },
   {
    "address": 34624,
@@ -12350,7 +12350,7 @@
   {
    "address": 35328,
    "type": "line",
-   "text": "16x16 map of the playfield, index = X_hi&$F0 | Z_hi>>4 (cell = 16x16 position units): 0 = empty, otherwise the object number ($20-$5F) of the obelisk standing there. 64 obelisks on every other row and column (even/even cells) in a fixed pattern. Read at $AC4F by move_object_with_obstacles: a hit cell names the obelisk whose exact position is compared against tolerance $4F before the move is undone. Rows 0-3 (X high nibble 0-3) of obelisk_grid_map: obelisks $50,$58,$20,$28,$30,$38,$40,$48 on row 0 and $51.. on row 2."
+   "text": "16x16 map of the playfield, index = X_hi&$F0 | Z_hi>>4 (cell = 16x16 position units): 0 = empty, otherwise the object number ($20-$5F) of the obelisk standing there. 64 obelisks on every other row and column (even/even cells) in a fixed pattern. Read at $AC4F by collide_object_with_obelisk: a hit cell names the obelisk whose exact position is compared against tolerance $4F before the move is undone. Rows 0-3 (X high nibble 0-3) of obelisk_grid_map: obelisks $50,$58,$20,$28,$30,$38,$40,$48 on row 0 and $51.. on row 2."
   },
   {
    "address": 35392,
@@ -12520,12 +12520,12 @@
   {
    "address": 36672,
    "type": "line",
-   "text": "24 sprite pointers for the backdrop sprites 2-7, 4 variants each (index = sprite_slot*4 + variant): loaded from the level's backdrop record ($9840 + level_index*$80, bytes $10-$27) by load_level_display at $B966-$B978; position_backdrop_sprites writes $8F40[slot*4+variant] into sprite_ptrs_a/b ($B9E4-$B9F5) whenever the variant changes. Level 1: EC EF (dotted hills) for sprite 2, CA-CD (saucer discs) for 3, E6/CC/B0/9D/9E/CE for 4-7."
+   "text": "24 sprite pointers for the backdrop sprites 2-7, 4 variants each (index = sprite_slot*4 + variant): loaded from the level's backdrop record ($9840 + level_index*$80, bytes $10-$27) by apply_scene at $B966-$B978; update_scenery_sprites writes $8F40[slot*4+variant] into sprite_ptrs_a/b ($B9E4-$B9F5) whenever the variant changes. Level 1: EC EF (dotted hills) for sprite 2, CA-CD (saucer discs) for 3, E6/CC/B0/9D/9E/CE for 4-7."
   },
   {
    "address": 36696,
    "type": "line",
-   "text": "6 pairs (variant, base angle) for backdrop sprites 2-7 at $8F58+slot*2: even byte = current variant 0-3 (set $FF at $B98A, updated at $B9DB from bits 8-9 of the angle difference), odd byte = base angle from the record (bytes $0A-$0F). position_backdrop_sprites: X pos = base*2 - player heading, so the backdrop scrolls with the heading; variant changes every quarter turn. $8F64-$8F67 unused."
+   "text": "6 pairs (variant, base angle) for backdrop sprites 2-7 at $8F58+slot*2: even byte = current variant 0-3 (set $FF at $B98A, updated at $B9DB from bits 8-9 of the angle difference), odd byte = base angle from the record (bytes $0A-$0F). update_scenery_sprites: X pos = base*2 - player heading, so the backdrop scrolls with the heading; variant changes every quarter turn. $8F64-$8F67 unused."
   },
   {
    "address": 36697,
@@ -12750,7 +12750,7 @@
   {
    "address": 38986,
    "type": "line",
-   "text": "Backdrop-sprite record for level index 0 (key 8 = level 8), 54 bytes read by load_level_display through ($F7) = $9800 + level_index*$80 + $40 (bytes $0A-$3F of that 64-byte window): +0..+5 base angles of sprites 2-7 (00 10 40 50 9A A4) -> backdrop_sprite_variant_angle odd bytes, +6..+29 sprite pointers, 4 variants per sprite (EC ED EE EF CA CB CC CD E6 E6 CC B0 E6 9D CD B0 CD CD CC CD CD CD CE CC) -> backdrop_sprite_ptrs, +30..+53 Y positions -> backdrop_sprite_y."
+   "text": "Backdrop-sprite record for level index 0 (key 8 = level 8), 54 bytes read by apply_scene through ($F7) = $9800 + level_index*$80 + $40 (bytes $0A-$3F of that 64-byte window): +0..+5 base angles of sprites 2-7 (00 10 40 50 9A A4) -> backdrop_sprite_variant_angle odd bytes, +6..+29 sprite pointers, 4 variants per sprite (EC ED EE EF CA CB CC CD E6 E6 CC B0 E6 9D CD B0 CD CD CC CD CD CD CE CC) -> backdrop_sprite_ptrs, +30..+53 Y positions -> backdrop_sprite_y."
   },
   {
    "address": 39040,
@@ -12765,7 +12765,7 @@
   {
    "address": 39114,
    "type": "line",
-   "text": "Backdrop-sprite record for level index 1 (level 7), 54 bytes read by load_level_display through ($F7) = $9800 + level_index*$80 + $40 (bytes $0A-$3F of that 64-byte window): +0..+5 base angles of sprites 2-7 (00 2A 55 7F AA D5) -> backdrop_sprite_variant_angle odd bytes, +6..+29 sprite pointers, 4 variants per sprite (B1 B2 B3 B4 B5 B7 B8 B9 BA BB BC BD BE BF C0 C1 C2 C3 C4 C5 C6 C7 C8 C9) -> backdrop_sprite_ptrs, +30..+53 Y positions -> backdrop_sprite_y."
+   "text": "Backdrop-sprite record for level index 1 (level 7), 54 bytes read by apply_scene through ($F7) = $9800 + level_index*$80 + $40 (bytes $0A-$3F of that 64-byte window): +0..+5 base angles of sprites 2-7 (00 2A 55 7F AA D5) -> backdrop_sprite_variant_angle odd bytes, +6..+29 sprite pointers, 4 variants per sprite (B1 B2 B3 B4 B5 B7 B8 B9 BA BB BC BD BE BF C0 C1 C2 C3 C4 C5 C6 C7 C8 C9) -> backdrop_sprite_ptrs, +30..+53 Y positions -> backdrop_sprite_y."
   },
   {
    "address": 39168,
@@ -12780,7 +12780,7 @@
   {
    "address": 39242,
    "type": "line",
-   "text": "Backdrop-sprite record for level index 2 (level 6), 54 bytes read by load_level_display through ($F7) = $9800 + level_index*$80 + $40 (bytes $0A-$3F of that 64-byte window): +0..+5 base angles of sprites 2-7 (00 10 80 90 9A A8) -> backdrop_sprite_variant_angle odd bytes, +6..+29 sprite pointers, 4 variants per sprite (EC ED EE EF CA CB CC CD E6 E6 CC B0 E6 9D CD B0 CD 9E CC B0 CD 9D CE B0) -> backdrop_sprite_ptrs, +30..+53 Y positions -> backdrop_sprite_y."
+   "text": "Backdrop-sprite record for level index 2 (level 6), 54 bytes read by apply_scene through ($F7) = $9800 + level_index*$80 + $40 (bytes $0A-$3F of that 64-byte window): +0..+5 base angles of sprites 2-7 (00 10 80 90 9A A8) -> backdrop_sprite_variant_angle odd bytes, +6..+29 sprite pointers, 4 variants per sprite (EC ED EE EF CA CB CC CD E6 E6 CC B0 E6 9D CD B0 CD 9E CC B0 CD 9D CE B0) -> backdrop_sprite_ptrs, +30..+53 Y positions -> backdrop_sprite_y."
   },
   {
    "address": 39296,
@@ -12795,7 +12795,7 @@
   {
    "address": 39370,
    "type": "line",
-   "text": "Backdrop-sprite record for level index 3 (level 5), 54 bytes read by load_level_display through ($F7) = $9800 + level_index*$80 + $40 (bytes $0A-$3F of that 64-byte window): +0..+5 base angles of sprites 2-7 (00 10 40 50 9A A4) -> backdrop_sprite_variant_angle odd bytes, +6..+29 sprite pointers, 4 variants per sprite (EC ED EE EF CA CB CC CD E6 E6 CC B0 E6 9D CD B0 CD CD CC CD CD CD CE CC) -> backdrop_sprite_ptrs, +30..+53 Y positions -> backdrop_sprite_y."
+   "text": "Backdrop-sprite record for level index 3 (level 5), 54 bytes read by apply_scene through ($F7) = $9800 + level_index*$80 + $40 (bytes $0A-$3F of that 64-byte window): +0..+5 base angles of sprites 2-7 (00 10 40 50 9A A4) -> backdrop_sprite_variant_angle odd bytes, +6..+29 sprite pointers, 4 variants per sprite (EC ED EE EF CA CB CC CD E6 E6 CC B0 E6 9D CD B0 CD CD CC CD CD CD CE CC) -> backdrop_sprite_ptrs, +30..+53 Y positions -> backdrop_sprite_y."
   },
   {
    "address": 39424,
@@ -12810,7 +12810,7 @@
   {
    "address": 39498,
    "type": "line",
-   "text": "Backdrop-sprite record for level index 4 (level 4), 54 bytes read by load_level_display through ($F7) = $9800 + level_index*$80 + $40 (bytes $0A-$3F of that 64-byte window): +0..+5 base angles of sprites 2-7 (00 2A 55 7F AA D5) -> backdrop_sprite_variant_angle odd bytes, +6..+29 sprite pointers, 4 variants per sprite (B1 B2 B3 B4 B5 B7 B8 B9 BA BB BC BD BE BF C0 C1 C2 C3 C4 C5 C6 C7 C8 C9) -> backdrop_sprite_ptrs, +30..+53 Y positions -> backdrop_sprite_y."
+   "text": "Backdrop-sprite record for level index 4 (level 4), 54 bytes read by apply_scene through ($F7) = $9800 + level_index*$80 + $40 (bytes $0A-$3F of that 64-byte window): +0..+5 base angles of sprites 2-7 (00 2A 55 7F AA D5) -> backdrop_sprite_variant_angle odd bytes, +6..+29 sprite pointers, 4 variants per sprite (B1 B2 B3 B4 B5 B7 B8 B9 BA BB BC BD BE BF C0 C1 C2 C3 C4 C5 C6 C7 C8 C9) -> backdrop_sprite_ptrs, +30..+53 Y positions -> backdrop_sprite_y."
   },
   {
    "address": 39552,
@@ -12825,7 +12825,7 @@
   {
    "address": 39626,
    "type": "line",
-   "text": "Backdrop-sprite record for level index 5 (level 3), 54 bytes read by load_level_display through ($F7) = $9800 + level_index*$80 + $40 (bytes $0A-$3F of that 64-byte window): +0..+5 base angles of sprites 2-7 (00 FC 80 88 8D 94) -> backdrop_sprite_variant_angle odd bytes, +6..+29 sprite pointers, 4 variants per sprite (EC ED EE EF CA CB CC CD E6 E6 CC B0 E6 9D CD B0 CD 9E CC B0 CD 9D CE B0) -> backdrop_sprite_ptrs, +30..+53 Y positions -> backdrop_sprite_y."
+   "text": "Backdrop-sprite record for level index 5 (level 3), 54 bytes read by apply_scene through ($F7) = $9800 + level_index*$80 + $40 (bytes $0A-$3F of that 64-byte window): +0..+5 base angles of sprites 2-7 (00 FC 80 88 8D 94) -> backdrop_sprite_variant_angle odd bytes, +6..+29 sprite pointers, 4 variants per sprite (EC ED EE EF CA CB CC CD E6 E6 CC B0 E6 9D CD B0 CD 9E CC B0 CD 9D CE B0) -> backdrop_sprite_ptrs, +30..+53 Y positions -> backdrop_sprite_y."
   },
   {
    "address": 39680,
@@ -12840,7 +12840,7 @@
   {
    "address": 39754,
    "type": "line",
-   "text": "Backdrop-sprite record for level index 6 (level 2), 54 bytes read by load_level_display through ($F7) = $9800 + level_index*$80 + $40 (bytes $0A-$3F of that 64-byte window): +0..+5 base angles of sprites 2-7 (00 2A 55 7F AA D5) -> backdrop_sprite_variant_angle odd bytes, +6..+29 sprite pointers, 4 variants per sprite (B1 B2 B3 B4 B5 B7 B8 B9 BA BB BC BD BE BF C0 C1 C2 C3 C4 C5 C6 C7 C8 C9) -> backdrop_sprite_ptrs, +30..+53 Y positions -> backdrop_sprite_y."
+   "text": "Backdrop-sprite record for level index 6 (level 2), 54 bytes read by apply_scene through ($F7) = $9800 + level_index*$80 + $40 (bytes $0A-$3F of that 64-byte window): +0..+5 base angles of sprites 2-7 (00 2A 55 7F AA D5) -> backdrop_sprite_variant_angle odd bytes, +6..+29 sprite pointers, 4 variants per sprite (B1 B2 B3 B4 B5 B7 B8 B9 BA BB BC BD BE BF C0 C1 C2 C3 C4 C5 C6 C7 C8 C9) -> backdrop_sprite_ptrs, +30..+53 Y positions -> backdrop_sprite_y."
   },
   {
    "address": 39808,
@@ -12855,7 +12855,7 @@
   {
    "address": 39882,
    "type": "line",
-   "text": "Backdrop-sprite record for level index 7 (level 1, the one loaded in the play snapshot), 54 bytes read by load_level_display through ($F7) = $9800 + level_index*$80 + $40 (bytes $0A-$3F of that 64-byte window): +0..+5 base angles of sprites 2-7 (00 10 80 90 9A A8) -> backdrop_sprite_variant_angle odd bytes, +6..+29 sprite pointers, 4 variants per sprite (EC ED EE EF CA CB CC CD E6 E6 CC B0 E6 9D CD B0 CD 9E CC B0 CD 9D CE B0) -> backdrop_sprite_ptrs, +30..+53 Y positions -> backdrop_sprite_y."
+   "text": "Backdrop-sprite record for level index 7 (level 1, the one loaded in the play snapshot), 54 bytes read by apply_scene through ($F7) = $9800 + level_index*$80 + $40 (bytes $0A-$3F of that 64-byte window): +0..+5 base angles of sprites 2-7 (00 10 80 90 9A A8) -> backdrop_sprite_variant_angle odd bytes, +6..+29 sprite pointers, 4 variants per sprite (EC ED EE EF CA CB CC CD E6 E6 CC B0 E6 9D CD B0 CD 9E CC B0 CD 9D CE B0) -> backdrop_sprite_ptrs, +30..+53 Y positions -> backdrop_sprite_y."
   },
   {
    "address": 39936,

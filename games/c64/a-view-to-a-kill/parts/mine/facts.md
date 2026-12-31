@@ -42,10 +42,10 @@ screen's code and the hand behind the jump, never reached.
 - Three raster bands: the panel at line `$FB` (`irq_panel`, `$103E`, which
   also runs the clock, the music, the stick and the scroll), the mine at
   `$8A` (`irq_playfield`, `$107E`) and its colours and the panel's flashing
-  at `$91` (`irq_mid`, `$10B9`).
+  at `$91` (`irq_playfield_set`, `$10B9`).
 - The hazards and the belts are stepped by the main loop, once a pass
   (`hazards_and_belts`, `$2CD6`, called at `$2558`): a JMP at `$10CD`
-  passes over the calls left in `irq_mid`. The main loop waits 10 × 256
+  passes over the calls left in `irq_playfield_set`. The main loop waits 10 × 256
   loops each pass (`$254D`), so it runs about once a frame. *Live*, 8
   October 2026: 494 passes in 503 frames. The hazards step every 8, 9
   and 7 passes, the belts every 2 (`$1B46`, `$1B49`, `$1B4C`, `$1B61`).

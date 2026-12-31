@@ -181,7 +181,6 @@ def status(game):
     had = f"the last sample of {n} comments had {k} wrong"
     rate = f"so between {rng} % of the listing’s comments are likely wrong"
     times = {1: "once", 2: "twice"}.get(a, f"{a} times")
-    one_in = f", about one in {round(n / k)}" if k else ""
     if since:
         return said("Not measured since its audit.",
                     f"{had[0].upper() + had[1:]}, {rate}; every comment was then audited"
@@ -190,16 +189,16 @@ def status(game):
     if a == 0:
         return said("Not audited.", f"No audit has checked every comment, and {had}, {rate}.",
                     f"This listing has not had a full audit: a sample of {n} of its comments found "
-                    f"{k or 'none'} wrong{one_in}.")
+                    f"{k or 'none'} wrong, {rate}.")
     if within_mark(s):
         return said("Audited & low error rate.", f"Every comment was audited {times}, then {had}, {rate}.",
                     f"This listing has been audited, and a later sample of {n} of its comments found "
-                    f"{k or 'none'} wrong{one_in}.", checked=True)
+                    f"{k or 'none'} wrong, {rate}.", checked=True)
     if k * 30 > n:
         return said("Audited & high error rate.",
                     f"Every comment was audited {times}, but {had}, more than one in 30, {rate}.",
                     f"This listing has been audited, but a later sample of {n} of its comments still found "
-                    f"{k} wrong{one_in}.")
+                    f"{k} wrong, {rate}.")
     return said("Audited & sample too small.",
                 f"Every comment was audited {times}, but the sample since then is too small to say: {had}, {rate}.",
                 f"This listing has been audited, but the sample since then, {n} comments, is too small to say "

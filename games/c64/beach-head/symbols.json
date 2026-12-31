@@ -13982,7 +13982,7 @@
   {
    "address": 788,
    "type": "line",
-   "text": "Low byte of the KERNAL's interrupt vector. setup_interrupt ($300F) points it at raster_irq_handler ($30CA), and restore_kernal_interrupt ($3035) puts back $34, the low byte of $EA34 that line 2 of MAIN set."
+   "text": "Low byte of the KERNAL's interrupt vector. setup_game_interrupt ($300F) points it at raster_irq_handler ($30CA), and restore_kernal_interrupt ($3035) puts back $34, the low byte of $EA34 that line 2 of MAIN set."
   },
   {
    "address": 789,
@@ -14022,7 +14022,7 @@
   {
    "address": 2049,
    "type": "line",
-   "text": "Lines 2-7 of MAIN, the BASIC program that runs the menu. Line 2 points the interrupt vector $0314 at $EA34, past the KERNAL's clock and STOP-key update at $EA31, and points the NMI vector $0318 at $EA86, an RTI, so RESTORE does nothing; POKE 65091 puts an RTI at $FE43 in the RAM under the KERNAL for the same reason when the game runs on its RAM copy. POKE 12340 writes 52 into the operand at $3034 (it already holds 52), the low byte restore_irq_vector puts back. Line 3 lowers the top of BASIC memory to $1E00 so strings never overwrite LOCODE. Lines 5-7 load SPRITES, then call sprite_store_move (SYS 16256, $3F80) and load HICODE, then LOCODE; each LOAD restarts the program, and A counts which file is next."
+   "text": "Lines 2-7 of MAIN, the BASIC program that runs the menu. Line 2 points the interrupt vector $0314 at $EA34, past the KERNAL's clock and STOP-key update at $EA31, and points the NMI vector $0318 at $EA86, an RTI, so RESTORE does nothing; POKE 65091 puts an RTI at $FE43 in the RAM under the KERNAL for the same reason when the game runs on its RAM copy. POKE 12340 writes 52 into the operand at $3034 (it already holds 52), the low byte restore_kernal_interrupt puts back. Line 3 lowers the top of BASIC memory to $1E00 so strings never overwrite LOCODE. Lines 5-7 load SPRITES, then call the routine at $3F80 (SYS 16256), which moves them to $E000 and load HICODE, then LOCODE; each LOAD restarts the program, and A counts which file is next."
   },
   {
    "address": 2212,
@@ -14042,7 +14042,7 @@
   {
    "address": 2888,
    "type": "line",
-   "text": "Lines 105-219, one game. Key L sets skill_level $9600 (38400) to 1-4 and player_count $9601 (38401) to 1 or 2, and SYS 13255 ($33C7) plays the game. Afterwards line 215 silences all 21 SID registers and line 216 reads the result code $9608 (38408). After the demo (demo_flag $9657 = 1) line 217 shows the scores and the top ten for about ten seconds; after a real game, line 218 goes to score entry unless the result code is 2."
+   "text": "Lines 105-219, one game. Key L sets skill_level $9600 (38400) to 1-4 and players_in_game $9601 (38401) to 1 or 2, and SYS 13255 ($33C7) plays the game. Afterwards line 215 silences all 21 SID registers and line 216 reads the result code $9608 (38408). After the demo (demo_mode $9657 = 1) line 217 shows the scores and the top ten for about ten seconds; after a real game, line 218 goes to score entry unless the result code is 2."
   },
   {
    "address": 3148,
@@ -14097,12 +14097,12 @@
   {
    "address": 5441,
    "type": "line",
-   "text": "Lines 2000-2280, the hidden F key: change the filter cutoff the game's sounds use. F1 raises and F3 lowers the cutoff high byte, space plays a test sound (SYS 8289 and SYS 8790), and / leaves. The new value C goes into filter_settings $2040 (8256) at bytes 3, 5, and 6, with C+16 at byte 2, C-16 at byte 4, and C-22 at byte 7; the player can then save them to the disk."
+   "text": "Lines 2000-2280, the hidden F key: change the filter cutoff the game's sounds use. F1 raises and F3 lowers the cutoff high byte, space plays a test sound (SYS 8289 and SYS 8790), and / leaves. The new value C goes into filter_cutoffs $2040 (8256) at bytes 3, 5, and 6, with C+16 at byte 2, C-16 at byte 4, and C-22 at byte 7; the player can then save them to the disk."
   },
   {
    "address": 6189,
    "type": "line",
-   "text": "Lines 2300-2340 read the eight filter settings from the sequential file FILTER into filter_settings $2040, unless the drive reports an error."
+   "text": "Lines 2300-2340 read the eight filter settings from the sequential file FILTER into filter_cutoffs $2040, unless the drive reports an error."
   },
   {
    "address": 6297,
@@ -15677,7 +15677,7 @@
   {
    "address": 25984,
    "type": "line",
-   "text": "The first eight bytes of HICODE, before title_sequence at $6588 (SYS 25992). Nothing reads, writes or runs them: $81 $F7 $80 $8D $85 $FB $80 $8D look like the tail of older code (STA ($F7,X) / STA $FB pieces) left in memory when the file was saved."
+   "text": "The first eight bytes of HICODE, before show_title_screens at $6588 (SYS 25992). Nothing reads, writes or runs them: $81 $F7 $80 $8D $85 $FB $80 $8D look like the tail of older code (STA ($F7,X) / STA $FB pieces) left in memory when the file was saved."
   },
   {
    "address": 25992,
@@ -18297,12 +18297,12 @@
   {
    "address": 57088,
    "type": "line",
-   "text": "256 bytes of RAM under the I/O chips that no file loads: sprite_store_move copies the SPRITES file's data from $4000 to $E000 on, so the store starts a page later. They hold the power-on pattern ($FF $FF $00 $00 $00 $00 $FF $FF repeated) and no instruction names them."
+   "text": "256 bytes of RAM under the I/O chips that no file loads: the routine at $3F80 copies the SPRITES file's data from $4000 to $E000 on, so the store starts a page later. They hold the power-on pattern ($FF $FF $00 $00 $00 $00 $FF $FF repeated) and no instruction names them."
   },
   {
    "address": 57344,
    "type": "line",
-   "text": "The first two bytes of the sprite store (moved here from $4000 by sprite_store_move), both 0; nothing reads them. The stage lists follow from $E002: for each of the six stages a list of low bytes and one of high bytes of shape records, read by setup_stage_sprites."
+   "text": "The first two bytes of the sprite store (moved here from $4000 by the routine at $3F80), both 0; nothing reads them. The stage lists follow from $E002: for each of the six stages a list of low bytes and one of high bytes of shape records, read by setup_stage_sprites."
   },
   {
    "address": 57346,

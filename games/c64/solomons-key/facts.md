@@ -1113,14 +1113,14 @@ panel (room index 2 shows "ROUND 3", room index 5 shows "ROUND HI";
 `work/s15-slots.py`, crops in /tmp). The panel-draw sequence at $09C0
 (falling through from `s_09B7`, called from the respawn block at $0845)
 draws, in order: `s_20BF`, `s_20CC`, `s_20F7`, the lives idols
-(`s_1F90`), the fire-stock slots (`s_1FC5`), `s_20B0` and the room name
+(`s_1F90`), the fire-stock slots (`fire_slots_draw`), `s_20B0` and the room name
 (`room_name_draw`).
 
 The fire-stock slots work like this (all read 2026-12-22, rendered live
 by poking state and respawning):
 
 - **$41 = the number of stock icons drawn (1-8; 3 in a fresh game)**.
-  `s_1FC5` $1FC5 selects a bitmap pointer from the table at $1FE3 by
+  `fire_slots_draw` $1FC5 selects a bitmap pointer from the table at $1FE3 by
   $41 — right-aligning the icon row ($7D80 for one icon, $7D60 for
   three, $10 less per extra icon) — draws the slot frame via `s_2150`
   with Y=$0C, then loops X=$41 down to 1 drawing each queue byte as an
@@ -1130,7 +1130,7 @@ by poking state and respawning):
   eight queue bytes 8 — three empty sockets, matching the round-1
   panel). `fireball_start` consumes the head $42 (8 = empty, cannot
   cast; 0 = a 100-frame fireball, 1-7 = a 200-frame one) and
-  `stock_queue_shift` $2293 shifts the queue and tail-calls `s_1FC5` to
+  `stock_queue_shift` $2293 shifts the queue and tail-calls `fire_slots_draw` to
   redraw. Who writes $41 and refills the queue with non-8 values is
   *open* (no disassembled writer found; the collection path lives in
   undisassembled code).

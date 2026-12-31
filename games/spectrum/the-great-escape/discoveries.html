@@ -43,20 +43,68 @@ h3{font-size:19px;margin:22px 0 8px}
 .scr{background:#000;border-radius:6px;line-height:0;overflow:hidden}
 .scr canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
 .pix{image-rendering:pixelated}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.pair figure{margin:0}
+.pair img{display:block;width:100%;height:auto;image-rendering:pixelated;background:#000;border-radius:6px}
+.pair figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;line-height:1.5}
 .out{font-family:var(--fm);font-size:13px;color:var(--ink-soft);min-height:1.4em;margin-top:8px}
-@media (max-width:700px){:root{--gx:16px;--pp:14px;--h1:36px;--sy:36px}}
+@media (max-width:700px){.pair{grid-template-columns:1fr}:root{--gx:16px;--pp:14px;--h1:36px;--sy:36px}}
 </style>
 
 <!-- tabs -->
 <header class="hero">
   <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
   <h1>{{title}}: discoveries</h1>
-  <p class="sub">What the code does that the instructions leave out: a hero who gives up when he is left alone, parcels that come in a fixed order, a table of random numbers that is really a picture, and a write into the ROM every morning.</p>
+  <p class="sub">What the code does that the instructions leave out: a commandant who gets stuck behind a table, a hero who gives up when he is left alone, parcels that come in a fixed order, a table of random numbers that is really a picture, and a write into the ROM every morning.</p>
 </header>
 <main class="wrap">
 
+<section id="cell">
+  <p class="fig">01 · Solitary</p>
+  <h2 class="t">Bug: Leave something in the solitary cell and the commandant never lets you out</h2>
+  <p class="lede">A captured hero waits in the solitary cell until the commandant comes to release him. If the player has already been in that cell and dropped something there, the commandant walks in, sees it, and gets stuck behind the little table. The game carries on, but the player never gets the controls back.</p>
+  <div class="plate">
+    <div class="bar"><button type="button" id="ce-go">Bring in the commandant</button></div>
+    <div class="scr"><canvas id="ce-cv" width="736" height="512" role="img" aria-label="The solitary cell: the hero waits at the back, the green key lies on the floor, and the commandant comes in and stops"></canvas></div>
+    <p class="out" id="ce-out" aria-live="polite"></p>
+    <p class="cap">The green key on the floor is the item the hero dropped earlier. He took the lockpick from room 10, picked the lock of the empty cell, left the key and walked out. When the guards caught him later, this is what followed.</p>
+  </div>
+  <p>Normally the commandant walks into the cell and reaches the end of his route, and that is what sets the hero free. But like any guard, he raises the alarm when he sees an item that belongs in another room (<code>look_around</code>). The alarm makes him drop his route and chase the hero. He heads straight for him, the table is in the way, and he never finds a way round it.</p>
+  <p>So he stands there for good. The clock runs on into the night and the next day, and the only way out is BREAK and a new game. Fifteen of the game's sixteen items do this. The Red Cross parcel is safe, because guards ignore it.</p>
+  <p>A player called zx1 found the bug on <a href="http://www.worldofspectrum.org/forums/showthread.php?t=38349">the World of Spectrum forums</a>, by leaving the radio in the cell "just to see what would happen". <a href="https://dpt.github.io/The-Great-Escape/">David Thomas</a> passed the story on in his disassembly of the game.</p>
+</section>
+
+<section id="next-game">
+  <p class="fig">02 · A new game</p>
+  <h2 class="t">Bug: Give up in the cell, and the commandant comes for you in the next game</h2>
+  <p class="lede">Press BREAK in the solitary cell and start again, and the hero wakes up in his hut as usual. The commandant is still on his way to the cell from the last game. When he gets there, he releases a hero who is no longer in it.</p>
+  <div class="plate">
+    <div class="bar"><button type="button" id="ng-go">Start the new game</button></div>
+    <div class="scr"><canvas id="ng-cv" width="736" height="512" role="img" aria-label="The game's window: the hero gets out of bed, crosses his hut, and comes out in the solitary block, in another building"></canvas></div>
+    <p class="out" id="ng-out" aria-live="polite"></p>
+    <p class="cap">The first seconds of a new game, with the controls left alone. In the game before it, the hero had been in the cell for 404 passes of the main loop, about forty seconds, when the player gave up.</p>
+  </div>
+  <p>A new game puts the hero and ten of the prisoners back where they start (<code>reset_people</code>), but it forgets the commandant. At the end of his route he still gives the hero his marching orders: out of the cell, through two more doors and out into the camp. The orders name the doors by number, and the game never checks that the hero is anywhere near them. As soon as he steps to the right spot on the floor of his own hut, he goes through the door of the cell, in a different building.</p>
+  <p>What happens next depends on when the player gave up. The orders may find the hero outdoors, and march him off across the camp. Often he is caught and back in the cell before breakfast on the first day, without the player touching a key.</p>
+</section>
+
+<section id="blue-wire">
+  <p class="fig">03 · Searchlights</p>
+  <h2 class="t">Bug: A searchlight can turn the barbed wire round the screen blue</h2>
+  <p class="lede">At night a searchlight colours the ground it falls on yellow, and leaves it blue again when it moves on. If the hero is outdoors when the lights go out, the game can draw pieces of a beam that is still far away, and some of them land on the barbed wire that frames the screen.</p>
+  <div class="plate">
+    <div class="pair">
+      <figure><img src="reference/light-first.png" alt="The game at night: a yellow patch of searchlight over a door, and seven pieces of the barbed wire along the top turned from yellow to blue" width="272" height="208"><figcaption>Lights out on the first day. The searchlight is still far off to the left, but a patch of it shows over the door, and part of the wire has turned blue.</figcaption></figure>
+      <figure><img src="reference/light-stays.png" alt="The same place a few seconds later: more than half of the wire along the top is blue" width="272" height="208"><figcaption>A few seconds later. The patch has gone, and the wire stays blue.</figcaption></figure>
+    </div>
+  </div>
+  <p>The game keeps a note of whether a light has found the hero, and a light that has found him flies straight to wherever he is. The game never clears that note when it starts. The first time it draws the hero, on the first morning, it decides he has been caught in a beam.</p>
+  <p>The mistake stays hidden until lights out. Then <code>night_lights</code> thinks it is already following him, and flies the beam in from the far corner of the map. The code that draws the beam (<code>searchlight_plot</code>) can only trim it to the window when the light is close by. While it is still on its way, pieces of it are drawn in the wrong place, and the wire gets painted along with the ground. A hero who has gone indoors that night is safe, because going in clears the note.</p>
+  <p><a href="https://dpt.github.io/The-Great-Escape/">David Thomas</a> spotted the blue wire and listed it among the game's bugs, with the cause still to be found.</p>
+</section>
+
 <section id="giving-up">
-  <p class="fig">01 · Morale</p>
+  <p class="fig">04 · Morale</p>
   <h2 class="t">Secret: Left alone, the hero gives up on the sixth morning</h2>
   <p class="lede">Each new day takes 25 from the hero's morale, and only a step towards escape gives any back. A game left running with nobody at the keys keeps to the timetable for five days. On the sixth morning the game shows MORALE IS ZERO and takes the controls away.</p>
   <div class="plate">
@@ -68,7 +116,7 @@ h3{font-size:19px;margin:22px 0 8px}
 </section>
 
 <section id="parcels">
-  <p class="fig">02 · Red Cross parcels</p>
+  <p class="fig">05 · Red Cross parcels</p>
   <h2 class="t">Secret: The Red Cross parcels come in a fixed order, and the compass comes last</h2>
   <p class="lede">The instructions say that "Red Cross parcels and other goodies will arrive randomly throughout the game". In the code a parcel arrives at tick 12 of the morning, only once the last one has been opened, and the item it holds next is always the same.</p>
   <div class="plate">
@@ -81,7 +129,7 @@ h3{font-size:19px;margin:22px 0 8px}
 </section>
 
 <section id="random">
-  <p class="fig">03 · Wandering</p>
+  <p class="fig">06 · Wandering</p>
   <h2 class="t">Secret: The random numbers are part of a picture, so one place in eight is hardly ever visited</h2>
   <p class="lede">The dogs on their rounds, and the guards and prisoners who keep the timetable, wander between events among groups of eight places. The game picks each next place with a random number, and the numbers are the bytes of the tile pictures at <code>$9000</code>.</p>
   <div class="plate">
@@ -93,7 +141,7 @@ h3{font-size:19px;margin:22px 0 8px}
 </section>
 
 <section id="beds">
-  <p class="fig">04 · Wake-up</p>
+  <p class="fig">07 · Wake-up</p>
   <h2 class="t">Bug: Every morning the game empties a seventh bed, and it is in the ROM</h2>
   <p class="lede">At TIME TO WAKE UP the game empties the beds of the six prisoners in rooms 3 and 5. Its loop runs seven times, and the seventh time it writes to an address in the Spectrum's ROM.</p>
   <div class="plate">
@@ -104,16 +152,16 @@ h3{font-size:19px;margin:22px 0 8px}
 </section>
 
 <section id="fuller">
-  <p class="fig">05 · Controls</p>
+  <p class="fig">08 · Controls</p>
   <h2 class="t">Secret: The game has a routine for a fourth joystick that the menu never offers</h2>
   <p class="lede">The menu offers the keyboard and three joysticks: Kempston, Sinclair and Protek. A routine for a fourth joystick, the Fuller interface, sits among them in memory.</p>
   <table><thead><tr><th>In memory</th><th>Reads</th><th>On the menu</th></tr></thead><tbody id="fu-rows"></tbody></table>
-  <p>The menu's list of routines (<code>control_routines</code>) has four addresses. When the player presses 0 the menu copies the chosen routine to <code>$F075</code>, where the game calls it. The Fuller routine at <code>$FEA3</code> reads its joystick from port <code>$7F</code>. No instruction or table in the game refers to it. <a href="https://dpt.github.io/The-Great-Escape/">David Thomas</a> recorded it first.</p>
+  <p>The menu's list of routines (<code>control_routines</code>) has four addresses. When the player presses 0 the menu copies the chosen routine to <code>$F075</code>, where the game calls it. The Fuller routine <code>input_fuller</code> reads its joystick from port <code>$7F</code>. No instruction or table in the game refers to it. <a href="https://dpt.github.io/The-Great-Escape/">David Thomas</a> recorded it first.</p>
   <p>The choice is made once a load. In play the game builds its window in a buffer at <code>$F290</code> to <code>$FE8F</code>, over the menu, its tune, the key choice and three of the input routines; the chosen routine survives because the menu copied it to <code>$F075</code>. A new game, after BREAK or an escape, starts straight in the hut with the same controls (<code>reset_game</code>).</p>
 </section>
 
 <section id="font">
-  <p class="fig">06 · The font</p>
+  <p class="fig">09 · The font</p>
   <h2 class="t">Secret: The game's font has no letter O</h2>
   <p class="lede">The font at <code>$A69E</code> has 37 characters: the digits, 25 letters, a space and a full stop. Every O in the game's messages is the digit 0.</p>
   <div class="plate">
@@ -126,7 +174,7 @@ h3{font-size:19px;margin:22px 0 8px}
 
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
-<script type="application/json" id="tg-mem">{"9000":"cEAAAAAAAAACQAMPO3xwQAAAAAADDDBAMPCw8PDQ8PADDDDACCAs0/DQ8PDwsPDM/zwDjT/c8MAvz/f/3//v/S/LL++v7e/v76/v4+wvze/A4ODs5+Mvz8AwzPPw8Mw8EAgLBMQ0xMvW1tbW0tDUA8AwzJNU1tbW1tLU1tZWlsbw3M/T1NZWltTW1tLUVpbGAAAAAAEDBQ/LK+3tbS0NM9bW1tbW1sbSHA8DABAAAAJWFsbyPAsEA9bS1INMMsgs1tYWxvI8z9MPDAMPPy88M8sLDQ2N7U0zCw8vzTJMAwQjzzNMU1wvI9PQsLCzt7PM09S2t7e08OxMMsAgBAMMMg==","6b79":"imyNbJBs5mzpbOxsQhpGFj4WOho2HkISPh46IkoSPh44MmQKaAY4MjgyZBpoHDgyODJYChVsR2xtbJ9syWz7bDJu+2wPbTdtcG2UbaZtvm3qbSBuMm5DbnZuoG4gbs9u8m4gbzJvW29bb1tvgm8kcJ5v02+Cb+xvCHC6b+xvCHDTb0FwJHDTb4JvXXC6b7pv02/sb7pvdXDTb0Fw","7dcd":"9X0GfhZ+JX4zfkB+U35efmx+dn6Hfph+qX66fs5+337ufibwOfBL8BYSGxsODSMaABUVIwwKFRX/HBIWDiMcACMfChQOIx0Y/wsaDgoUDwobHCMcEhYO/w4gDhoMEhsOIxwSFg7/HBIWDiMPABojCw4N/xwRDiMNAAAaIxIbIxUADBQODf8SHCMSGyMAGA4X/xIXDAAaGg4MHCMUDiH/GgAVFSMMChUV/xoODSMMGgAbGyMYChoMDhX/GBIMFBIXECMcEQ4jFQAMFP8MHRwcEhcQIxwRDiMfEhoO/yEAHSMAGA4XIxwRDiMLACD/IQAdIwoaDiMSFyMbABUSHAoaIf8fChIcIw8AGiMaDhUOChsO/xYAGgoVDiMSGyMiDhoA/xIcDhYjDRIbDAAeDhoODf8=","a259":"FCwsDID0DgAFD/8=","a69e":"AHz+7u7u/nwAHj5uDg4ODgB8/s4ccP7+APz+DjwO/vwADh4+bv4ODgD8wPx+Dv78ADhg/P7G/nwA/g4OHBw4OAB87u587u58AHz+xv5+DDgAOHx87u7+7gD87u787u78AB5+/vD+fh4A8Pzu7u788AD+/uD+4P7+AP7+4Pzg4OAAHn7w7vJ+HgDu7u7+7u7uADg4ODg4ODgA/jg4ODj48ADu7vz4/O7uAODg4ODg/v4AbP7+1tbGxgDm9v7+7ubmAPzu7u784OAAfP7u7u78fgD87u78+OzuAH7+8Hwe/vwA/v44ODg4OADu7u7u7v58AO7u7u5sfDgAxsbG1v7uxgDG7nw4fO7GAMbufDg4ODgA/v4OOOD+/gAAAAAAAAAAAAAAAAAAMDA=","dd69":"BgUFBwRCBAcDQgYEBQcHBAYFQkICC3/eHd8CDd3dld4CEBHer94CD2He/94CDHPff+ACDavfBeACEIvfH+ACEDPft+ACEFPfX+ACDffdld4CDffdld4CDffdld4CEOXfP+ACEMXfl+ACDEne594CDDHez94AAAACAAUADgAwAMAzAGwA5wD8AAAAAAAAAAAAAAAAAAAYAGQAHABwGcAnADIAGQAHAAAAAYAAwANwDGA4QOAAwAADGAzwMMAjBywIMDgA5gPEAwAAAAfgGBgkJEECQQIkpFiaJ+QYGAfgAAAAAAGAB0ADgAEAAoAFQA2gC+AP4AfAAAAAAAwABwAGwAKwM2xs1Gs22s7W8zXsDdwD0ACAAAAAAAAYADYAYAP7Dm4w4MGABgAYAAAA//3/+P/g/4D/AcwBgAMADwA/AP8Af+B/+P/8P/wP8AfADwMfB78c5zADwAeACIAwgMCDAcwA+BH4O/gf4AfAA4ABAAAAAIABAACAAcAD4Af4H/5/+D/wH/g//D/4P/Af4A/gD+AP8B/4P/P/4P/wP/APyAOAAQABAAAAAAAAAADAAfAD/C//f//n/8H/gPwA8ADAAAABCB8gf8H/5/8AMAAAADAAMA54H7gHOBi4HjgZmBfgGfgGYAeYAfgAYAAAAIAAgAFAAcAAgAFAA+AGMAawBjAG8AbwB/AF0APgAAAACAA8AvwNcB6gHoAWgBaAFgAMAAAAAeAH8A/4D/gf/A/z88w8MA/P8zw88A/P8zw88A/AAwAAAAAAAwAPwD8wTPzz8jzPDzwD8ADAAAAAAAAQABA4EMYQN5DMUPNQzO63OLbGzzY+1g82A9YA9gA1AAADAA5AOfDn5B+fjnyx87jPuze7c7tnu3c7fAtwA0D8//A/wA+AA4AAAAAAAAAAwADwAPwA/wP/z/gP8AfgA+ADwAAAAAAAAAAAAAAAAAAAAAAAAAPAD/A//P/wP8APAAMAAAAAAAAAAAAAAAAAAAAAAAAAAMAD8A//f/4//j/8H/wf/j/8H/gP8AfwB/AH8AfwB/AH8Af4D//3/8P9AfAB4APAD8AfwD/AP8B/4f/z///Hx8cBxwBHAAcABwABAAAAAQAAAAAAAMAA8AD8AP8B/4f/z/+H8YfgA8AD4APAA8ADwAPAB8AD4AfwA/gD/gc=","f43d":"AP5+/s3+R/4="}</script>
+<script type="application/json" id="tg-mem">{"8218":"//////////8AAAAAAAAAAP7+/v7+/v7+/////PDAwADwwAAAAAAAAP/////////8/////PDAAAD///////AAAP////AAAAAA//AAAAAAAAB/Px8PBwMBAP9/Px8PBwcD//9/Pz8fDwcDAwEAAAAAAP////9/Px8fDwcDAQEAAAD///////9/Pz8fP39/f39/f39/f39/f38DwPDw+NgAAMOBAwEDAAAQ///////fDw3AgAAAAwcDAP/fDw0AALDwAACw8PvfDw0ABAcHBwcHA88PA4CQnM/PAACw0AsPAwCQnM/Pzw8PAw4ODgKQnM7OAAAAAw8///8ODg4CsPz+/g8PDwOw/P//AJz///////8AAA0L2PjAAf//////+/Cww4HAgMAAAAgAAw8PHxsAAP/78LAAAA0PAAAND9/78LAAAQAAwODAAPD48cEJOfPzACDg4ODg4MAJOfPz8/DwwAAAAMDw/P//ADn///////95fHBADT9/f3t4cEEJOXNz////Pw8DAADw8MAADT///w8DAAAAAAAAnw8HDw8HD5/58ODw8ODw+cDAwcDAwMAAAwODAwMDAwAAAAAAADj+/w8/f39/f39/AQEBAQEBAQEAAAAAAAEDAwAAAAAAgMDAgICAgICAgIDw/P7+/v7+/gAAAAAAHH//AAAAAAAAAAMAAAAAAAAAwA8///////zwAAAAAwEDBx8fHxwQAAAAAMAAAAAAAAAA///88MAAAAADAAAAAAAAAP//Pw8DAAAA8Pz/////Pw8AAADAgMDg8IDA4ODg4ODg+Pg4CAAAAAD/////////PwAAAQEBAQEBAACAgICAgIA/DwMAAAAAAAAAAAAQHI+PAAAAABAcjIwAAAAAAACAgAwMAAAQHIyMDw8DAADA8PwMDAAAAMDw/PzYCAgAALD4PxsQEAAADR84CAAAEBiIiBwQAAAIGBER//////8/DwP/Pw8DAAAAAP/88MAAAAAA///////88MA/Px8PDwMAAH9/f39/////Hx8fHx8fHx/4+Pj4+Pj4+P7+/v7////////88MAAAw/AAAIOPv7+/gMAQHB8f39///8/DwMAwPD//z8PBw8PD////////z8PBwcHBwcHBwcPAwAQGAgAAP//Px8//39////////zwQH+/v7+/vzwwP////////7+AAAAAAAAAACAgICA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","5b00":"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","6b79":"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","7dcd":"9X0GfhZ+JX4zfkB+U35efmx+dn6Hfph+qX66fs5+337ufibwOfBL8BYSGxsODSMaABUVIwwKFRX/HBIWDiMcACMfChQOIx0Y/wsaDgoUDwobHCMcEhYO/w4gDhoMEhsOIxwSFg7/HBIWDiMPABojCw4N/xwRDiMNAAAaIxIbIxUADBQODf8SHCMSGyMAGA4X/xIXDAAaGg4MHCMUDiH/GgAVFSMMChUV/xoODSMMGgAbGyMYChoMDhX/GBIMFBIXECMcEQ4jFQAMFP8MHRwcEhcQIxwRDiMfEhoO/yEAHSMAGA4XIxwRDiMLACD/IQAdIwoaDiMSFyMbABUSHAoaIf8fChIcIw8AGiMaDhUOChsO/xYAGgoVDiMSGyMiDhoA/xIcDhYjDRIbDAAeDhoODf8=","a259":"FCwsDID0DgAFD/8=","a69e":"AHz+7u7u/nwAHj5uDg4ODgB8/s4ccP7+APz+DjwO/vwADh4+bv4ODgD8wPx+Dv78ADhg/P7G/nwA/g4OHBw4OAB87u587u58AHz+xv5+DDgAOHx87u7+7gD87u787u78AB5+/vD+fh4A8Pzu7u788AD+/uD+4P7+AP7+4Pzg4OAAHn7w7vJ+HgDu7u7+7u7uADg4ODg4ODgA/jg4ODj48ADu7vz4/O7uAODg4ODg/v4AbP7+1tbGxgDm9v7+7ubmAPzu7u784OAAfP7u7u78fgD87u78+OzuAH7+8Hwe/vwA/v44ODg4OADu7u7u7v58AO7u7u5sfDgAxsbG1v7uxgDG7nw4fO7GAMbufDg4ODgA/v4OOOD+/gAAAAAAAAAAAAAAAAAAMDA=","bcee":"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","cdf2":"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","dd69":"BgUFBwRCBAcDQgYEBQcHBAYFQkICC3/eHd8CDd3dld4CEBHer94CD2He/94CDHPff+ACDavfBeACEIvfH+ACEDPft+ACEFPfX+ACDffdld4CDffdld4CDffdld4CEOXfP+ACEMXfl+ACDEne594CDDHez94AAAACAAUADgAwAMAzAGwA5wD8AAAAAAAAAAAAAAAAAAAYAGQAHABwGcAnADIAGQAHAAAAAYAAwANwDGA4QOAAwAADGAzwMMAjBywIMDgA5gPEAwAAAAfgGBgkJEECQQIkpFiaJ+QYGAfgAAAAAAGAB0ADgAEAAoAFQA2gC+AP4AfAAAAAAAwABwAGwAKwM2xs1Gs22s7W8zXsDdwD0ACAAAAAAAAYADYAYAP7Dm4w4MGABgAYAAAA//3/+P/g/4D/AcwBgAMADwA/AP8Af+B/+P/8P/wP8AfADwMfB78c5zADwAeACIAwgMCDAcwA+BH4O/gf4AfAA4ABAAAAAIABAACAAcAD4Af4H/5/+D/wH/g//D/4P/Af4A/gD+AP8B/4P/P/4P/wP/APyAOAAQABAAAAAAAAAADAAfAD/C//f//n/8H/gPwA8ADAAAABCB8gf8H/5/8AMAAAADAAMA54H7gHOBi4HjgZmBfgGfgGYAeYAfgAYAAAAIAAgAFAAcAAgAFAA+AGMAawBjAG8AbwB/AF0APgAAAACAA8AvwNcB6gHoAWgBaAFgAMAAAAAeAH8A/4D/gf/A/z88w8MA/P8zw88A/P8zw88A/AAwAAAAAAAwAPwD8wTPzz8jzPDzwD8ADAAAAAAAAQABA4EMYQN5DMUPNQzO63OLbGzzY+1g82A9YA9gA1AAADAA5AOfDn5B+fjnyx87jPuze7c7tnu3c7fAtwA0D8//A/wA+AA4AAAAAAAAAAwADwAPwA/wP/z/gP8AfgA+ADwAAAAAAAAAAAAAAAAAAAAAAAAAPAD/A//P/wP8APAAMAAAAAAAAAAAAAAAAAAAAAAAAAAMAD8A//f/4//j/8H/wf/j/8H/gP8AfwB/AH8AfwB/AH8Af4D//3/8P9AfAB4APAD8AfwD/AP8B/4f/z///Hx8cBxwBHAAcABwABAAAAAQAAAAAAAMAA8AD8AP8B/4f/z/+H8YfgA8AD4APAA8ADwAPAB8AD4AfwA/gD/gc=","e55f":"KqAABQcICQEKogAFBgSFAQufAAUGBIgBDJwABQYEigENDpkABQYEjQEPEJYABQYEkAERlAAFBgSSARKSAAUGBJQBEpAABQYElgESjgAFBgSYARKMAAUGBJoBEooABQYEnAESiAAFBgSeARiGAAUGBKEBhAAFBgSjAQAABQYEpQEFAwSnAQKpAQKpAQKpAQKpAQKpAQKpAQKpAQKpAQKpARICkQECkQECkQECkQECkQECkQECkQECkQECkQECkQEQExQVjQAWFxgXFYsAGRobFxgXFYkAGRocGhsXGBcVhwAZGhwaHBobFxMUFYUAGRocGhwaHB0WFxgXFYMAGRocGhwaHB0ZGhsXGBcVABkaHBocGhwdGRocGhsXGBcAIBwaHBocHRkaHBocGhsXgwAgHBocHRkaHBocGhwdhQAgHB0ZGhwaHBocHYcAHxkaHBocGhwdiQAgHBocGhwdiwAgHBocHY0AIBwdjwAfGogABUyQAIYABQYEMjBMjgCEAAUGBIQBMjBMjAAAAAUGBIgBMjBMigAABgSMATIwTIgAApABMjBMhgACkgEyMEyEAAKUATIwTAAAApYBMjAAApgBEgKYARICmAESApgBEgKYARICmAESApgBEgKYARICmAESApgBEgKYARICmAESDQKMAQKMAQKMAQKMAQ4CjAESAowBEgKMARICjAESAowBEgKMARICjAESAowBEgKNAQKNAQhbWoYAAQFbWoQAhAFbWgAAhgFbWtgBCYgBEogBEogBEogBEogBEogBEogBEogBEhCNACMkJYsAIyYnJiiJACMmJyYiKSqHACMmJyYiKSspKoUAIyQlJiIpKykrKSqDACMmJyYoLyspKykrKSoAIyYnJiIpKi8rKSspKykqJicmIikrKSovKykrKSspKiYiKSspKykqLyspKykrMS0vKykrKSspKi8rKSsxgwAvKykrKSspKi8rMYUALyspKykrKSouhwAvKykrKSsxLYgALyspKzGLAC8rMY0ALo8ACoMABQYwTIMAAAUGBAEBMjBMADQEhgEyM4MAQAEBP4MAAkZHSElCQUVEEjQBAUZLQ0QBATMAPD5AAQE/NzkAgwA9Ojs4gwAINYYBNpABiAA8hgA5PAACNjUSADk8AAIBARIAOTwAAgEBEgA5PAACAQESADk8AAIBARIAOTwAAgEBEgA5PAACAQESADk8AAIBARIAOQgBT4YAAVABT4QAAQAAUQFPAAABAABTGVABTwEAAFMZAABSAQAAUxkAAFIBVABTGQAAUoMAVRkAAFKFAFQAUgJWV1ZXWFlYWVhZWFlYWVhZBQAAIyQlAgAnJigCACImKAIAKykqAgArKSoCACspKgIAKykqAgArKSoCACsxAAIAgwAEGYMAGRcVABkXGBcZGhsXGRocHRkaHB0ZGhwdGRocHRkaHB0AIBwdAgQyAQEJhgBdXFSEAF1cAQEBAABdXIUBXVyHASuIAQUAAF1cZ11cgwE8hAECXWg8aQqGAF1cRkeEAF1cgwE5AABdXIYBXVyIAUqJAQZdXAFHagBKhAFrAIQBXwQFTAAAYWVmTGESAmBhEgJgYRICYGESAmAEAAAFTAVjZGBhEgJgYRICYGESAmBhEgJgYRJiAAMAbAACAWgCAWkFAV5MAAABATIwAIQBXwJuWm05PDkEXVxGR0oBATkDLEcAAGESAGESAwBFHgJgAAJgAAVFHixHACxHRR4SAGESYRIAYV8AABt7f/HzNigbd3vz9TYYG3yA8fMyKhmDhvL3GCQZgYT0+RgaGYGE8/gcFxmDhvT4FiAYfYD0+RgaGHt+8/giGhh5fPT5IhAYe370+RwXGHl88fYsHhh9gPL3JCIdf4L29xweHYKF8vMjMB2GifLzHDcdhon09RgwHYCD8fIoMByBgvT2HCAcg4T09hwuGn6A9fccIBJ6e/LzOigSenvv8EU1F4CF9PYcJBSAhPP1JigVhIX29xoeFX5/8/QuJhZ8he/zMiIWeYLw9DQaFn2G8vYkGhB2ePX3NgoQenzz9TYKEH6A8fM2ChCChO/xNgoQhojt7zYKEIqM6+02ChFzdevtCjARd3nt7wowEXt97/EKMBF/gfHzCjARg4Xz9QowEYeJ9fcKMBCEhvT3CjARh4nt7wowEXt98/UKChF5e/T2CgoPiIz1+AoKX+X/5R7myuZL51jnf+eW56/nXOij6PDoQOly6S/pZ+pT6l3qmumf6bnpxunL6ebp9ekO6ivqNepD6krqAEdwJz9qUgwAX4gzS15SDAB3oD9XUlIMAZ+wKDE+ajwBn7AyOz5qPAJAT0xbRkYIAlBfVGNGRggCYG9ca0ZGCAJwf2RzRkYIAjA/VGM+PggCQE9caz4+CAJQX2RzPj4IAmBvbHs+PggCcH90gz4+CAIQH2RzSi4IAiAvbHtKLggCMD90g0ouCAMrRDNHZ0USBCs3SEttRQgFN0RIUWdFCAYIDyo8bkYKBhAXLkBuRgoGGB8yRG5GCgYgJzZIbkYKBigvOkxuRgoHCBAfJoJGEgcIECctgkYSCICPZHNGRggIkJ9ca0ZGCAigsFRjRkYICLC/TFtGRggIwM9EU0ZGCAiAj3SDPj4ICJCfbHs+PggIoLBkcz4+CAiwv1xrPj4ICMDPVGM+PggI0N9MWz4+CAhAT3SDTi4ICFBfbHtOLggIEB9YZ2guCAggL1BfaC4ICDA/SFdoLggJGyROVWg3DwocI1FdaDgKCTtEcnlOLQ8KPEN1gU4uCgl7hGJpRkUPCnyDZXFGRgoJq7RKUUZdDwqss01ZRl4KC1hfWmJGRggLSE9iaj4+CAwLD2BnaC4IDQwPYWpOLggOf4B8gz4+CA0sL1FaPj4IDTw/SVJGRgg=","f43d":"AP5+/s3+R/4="}</script>
 <script>
 /* tg-sprites */
 // The game's pictures, read as its plotters read them. tgMem turns the page's stretches of memory
@@ -170,6 +218,249 @@ function tgPixels(M, pic, mask, wb, h, flip) {
 }
 // end of tg-sprites
 </script>
+<script>
+/* tg-map */
+// The game's drawing of the camp and its rooms, written again from the listing. tgMem turns the
+// page's stretches of memory back into 64 KB at the game's addresses. tgWindow(M, x, y) is the
+// window the game's copy_map_view ($A7C9) and redraw_map ($A8A2) draw with its top left tile at
+// column x, row y of the map (rows counted from $BCB8): 24 bytes across, 136 lines, as the window
+// buffer at $F290 holds it. tgRoom(M, room) is the room setup_room ($6A35) builds and
+// draw_room_tiles ($6B42) draws: 24 bytes across, 128 lines. test_maps.js holds both to the game's
+// own routines run on the listing.
+function tgMem(D) {
+  const M = new Uint8Array(0x10000);
+  for (const k in D) M.set(Uint8Array.from(atob(D[k]), c => c.charCodeAt(0)), parseInt(k, 16));
+  return M;
+}
+// the bank of tiles a block takes its tiles from (plot_tile, $A9AD)
+function tgBank(s) { return s < 0x2D ? 0x8590 : s < 0x8B ? 0x8A18 : s >= 0xCC ? 0x8A18 : 0x90F8; }
+// the 8 bytes of the tile at column tx, row ty of the map
+function tgMapTile(M, tx, ty) {
+  const s = M[0xBCB8 + (ty >> 2) * 54 + (tx >> 2)], t = M[0x5B00 + s * 16 + (ty & 3) * 4 + (tx & 3)];
+  const a = tgBank(s) + t * 8;
+  return M.subarray(a, a + 8);
+}
+function tgWindow(M, x, y) {
+  const buf = new Uint8Array(24 * 136);
+  for (let r = 0; r < 17; r++) for (let c = 0; c < 24; c++) {
+    const t = tgMapTile(M, x + c, y + r);
+    for (let i = 0; i < 8; i++) buf[(r * 8 + i) * 24 + c] = t[i];
+  }
+  return buf;
+}
+// a room's description (setup_room): its shape, its furniture boxes, its pieces of scenery and its
+// objects, each object written into the 24-by-17 tile array by expand_object ($6AB5)
+function tgRoomDef(M, room) {
+  const w = a => M[a] | M[a + 1] << 8;
+  let hl = w(0x6BAB + ((room * 2) & 0xFF));
+  const at = hl, shape = M[hl++], boxes = M[hl];
+  hl += boxes ? boxes * 4 + 1 : 1;
+  const pieces = M[hl]; hl += 1 + pieces;
+  const n = M[hl++], objects = [];
+  for (let i = 0; i < n; i++, hl += 3) objects.push([M[hl], M[hl + 1], M[hl + 2]]);
+  return { at, shape, boxes, pieces, objects };
+}
+function tgExpand(M, T, obj, de) {
+  let hl = M[0x7095 + ((obj * 2) & 0xFF)] | M[0x7096 + ((obj * 2) & 0xFF)] << 8;
+  const w = M[hl]; let c = M[hl + 1], b = w;
+  hl += 2;
+  const rowEnd = () => { b = w; de += 24 - w; c = (c - 1) & 0xFF; return c === 0; };
+  for (;;) {
+    let t = M[hl];
+    if (t === 0xFF) {
+      t = M[++hl];
+      if (t !== 0xFF) {
+        const kind = t & 0xF0;
+        if (kind >= 0x80) {                       // $FF $8n t: n of tile t, a tile 0 leaving the one there
+          let n = t & 0x7F; const tile = M[++hl];
+          for (;;) {
+            if (tile) T[de] = tile;
+            de++;
+            if (--b === 0 && rowEnd()) return;
+            n = (n - 1) & 0xFF;
+            if (!n) break;
+          }
+          hl++; continue;
+        }
+        if (kind === 0x40) {                      // $FF $4n t: n tiles counting up from t
+          let n = t & 0x0F, tile = M[++hl];
+          for (;;) {
+            T[de] = tile; de++; tile = (tile + 1) & 0xFF;
+            if (--b === 0 && rowEnd()) return;
+            n = (n - 1) & 0xFF;
+            if (!n) break;
+          }
+          hl++; continue;
+        }
+        t = kind;
+      }
+    }
+    if (t) T[de] = t;
+    hl++; de++;
+    if (--b === 0 && rowEnd()) return;
+  }
+}
+function tgRoom(M, room) {
+  const T = new Uint8Array(24 * 17 + 256), def = tgRoomDef(M, room);
+  for (const [obj, x, y] of def.objects) tgExpand(M, T, obj, y * 24 + x);
+  const buf = new Uint8Array(24 * 128);
+  for (let r = 0; r < 16; r++) for (let x = 0; x < 24; x++) {
+    const a = 0x9768 + T[r * 24 + x] * 8;
+    for (let i = 0; i < 8; i++) buf[(r * 8 + i) * 24 + x] = M[a + i];
+  }
+  return buf;
+}
+// end of tg-map
+/* port/page/walk.js */
+// People drawn on the pages' picture of the camp and its rooms, and moments of play read back from
+// a recording. It uses tgWindow and tgRoom (tg-map) and tgFrame and tgPixels (tg-sprites), and is
+// written again from the listing; test_walk.js holds it to the game's own window, pixel for pixel.
+//
+//   tgPlay(b64)       a recording of play: [{ room, wx, wy, half, lines, people }], one for each
+//                     pass of the game's main loop. room is 0 outdoors; (wx, wy) is the window's
+//                     top left tile ($81BB), half and lines how far into its buffer the screen
+//                     starts ($A7C8, $A7C7); people are the eight slots ($8000), the hero first,
+//                     each null or { set, frame, x, y, h }: his pictures, the one shown, and his
+//                     place. pokes is how many of the recording's poke, the bytes of the
+//                     rooms' descriptions the game changed ([address, value]), are in by then.
+//   tgAt(p)           where a person's picture falls on the camp, in pixels (screen_pos, $B729)
+//   tgScene(M, s, bg) the window of moment s: 184 by 128 bytes, 1 for ink, 0 for paper; bg, if
+//                     given, is the window's buffer without people, from tgBack
+//   tgStamp(M, p, room, put)  person p's picture, masked by the scenery in front of him: put(x, y,
+//                     ink) for each pixel he covers
+const TG_SETS = [0xCE2E, 0xCEA6, 0xCED6, 0xCE76, 0xCE22, 0xCE28];
+function tgAt(p) { return { x: (p.y + 0x200 - p.x) * 2, y: 0x800 - p.x - p.y - p.h }; }
+
+// the scenery's masks ($E55F on), each a width and then cells, a run being a count with bit 7 set
+// and the cell: unrolled once into { w, cells }
+const tgMaskCache = new WeakMap();
+function tgMaskShape(M, n) {
+  let all = tgMaskCache.get(M);
+  if (!all) tgMaskCache.set(M, all = []);
+  if (all[n]) return all[n];
+  let a = M[0xEBC5 + 2 * n] | M[0xEBC6 + 2 * n] << 8;
+  const w = M[a++], cells = [];
+  while (cells.length < w * 32 && a < 0xEA7C) {
+    if (M[a] & 0x80) { for (let k = M[a] & 0x7F; k; k--) cells.push(M[a + 1]); a += 2; } else cells.push(M[a++]);
+  }
+  return all[n] = { w, cells };
+}
+// the pieces of scenery that can hide somebody: outdoors 59 at $EC01, indoors the room's own from
+// the 47 at $EA7C, by the numbers in its description (setup_room, $6A35)
+function tgPieces(M, room) {
+  if (!room) return Array.from({ length: 59 }, (_, k) => M.subarray(0xEC01 + 8 * k, 0xEC09 + 8 * k));
+  let a = M[0x6BAB + 2 * room] | M[0x6BAC + 2 * room] << 8;
+  a += 1; a += M[a] ? 4 * M[a] + 1 : 1;
+  return Array.from({ length: M[a] }, (_, k) => Uint8Array.of(...M.subarray(0xEA7C + 7 * M[a + 1 + k], 0xEA83 + 7 * M[a + 1 + k]), 0x20));
+}
+// mask_sprite ($B916): the pixels of person p that scenery covers. A piece hides him when he
+// stands beyond its three places.
+function tgStamp(M, p, room, put) {
+  const f = tgFrame(M, p.set, p.frame & 0x7F), at = tgAt(p), w = f.wb * 8;
+  const px = tgPixels(M, f.pic, f.mask, f.wb, f.h, !!(p.frame & 0x80));
+  const X = room ? p.x : (p.x + 4) >> 3, Y = room ? p.y : p.y >> 3, H = room ? p.h : p.h >> 3;
+  const cx = at.x >> 3, cy = at.y >> 3, over = [];
+  for (const q of tgPieces(M, room)) {
+    if (cx - 1 >= q[2] || cx + 3 < q[1] || cy - 1 >= q[4] || cy + 4 < q[3]) continue;
+    if (X <= q[5] || Y < q[6] || (H ? H - 1 : 0) >= q[7]) continue;
+    over.push(q);
+  }
+  for (let y = 0; y < f.h; y++) for (let x = 0; x < w; x++) {
+    const v = px[y * w + x];
+    if (!v) continue;
+    const sx = at.x + x, sy = at.y + y, c = sx >> 3, r = sy >> 3;
+    let hidden = false;
+    for (const q of over) {
+      if (c < q[1] || c > q[2] || r < q[3] || r > q[4]) continue;
+      const m = tgMaskShape(M, q[0]), t = m.cells[(r - q[3]) * m.w + c - q[1]];
+      if (t && !((M[0x8218 + 8 * t + (sy & 7)] >> (7 - (sx & 7))) & 1)) { hidden = true; break; }
+    }
+    if (!hidden) put(sx, sy, v === 1 ? 1 : 0);
+  }
+}
+// the order people are drawn in (next_drawable, $B89C): the furthest back first
+function tgOrder(people) {
+  const left = people.filter(Boolean), out = [];
+  while (left.length) {
+    let bx = 0, by = 0, sel = -1;
+    left.forEach((p, i) => { if (p.x + 4 >= bx && p.y + 4 >= by) { sel = i; bx = p.x; by = p.y; } });
+    out.push(left.splice(sel, 1)[0]);
+  }
+  return out;
+}
+function tgBack(M, s) { return s.room ? tgRoom(M, s.room) : tgWindow(M, s.wx, s.wy); }
+function tgScene(M, s, bg) {
+  const b = bg || tgBack(M, s), out = new Uint8Array(184 * 128), ox = s.half ? 4 : 8, oy = s.lines;
+  for (let y = 0; y < 128; y++) for (let x = 0; x < 184; x++) { const X = x + ox; out[y * 184 + x] = (b[(y + oy) * 24 + (X >> 3)] >> (7 - (X & 7))) & 1; }
+  const x0 = s.wx * 8 + ox, y0 = s.wy * 8 + oy;
+  for (const p of tgOrder(s.people)) tgStamp(M, p, s.room, (x, y, v) => {
+    if ((x -= x0) >= 0 && x < 184 && (y -= y0) >= 0 && y < 128) out[y * 184 + x] = v;
+  });
+  return out;
+}
+
+// the whole camp on a canvas of its own, 1,728 by 1,088, rows 1 to 34 of the map, its ink in colour
+// rgb on black
+function tgCampCanvas(M, rgb) {
+  const c = document.createElement('canvas'); c.width = 1728; c.height = 1088;
+  const x = c.getContext('2d'), img = x.createImageData(1728, 1088), d = img.data;
+  for (let ty = 4; ty < 140; ty++) for (let tx = 0; tx < 216; tx++) {
+    const t = tgMapTile(M, tx, ty);
+    for (let i = 0; i < 8; i++) for (let k = 0; k < 8; k++) {
+      const o = (((ty - 4) * 8 + i) * 1728 + tx * 8 + k) * 4, on = (t[i] >> (7 - k)) & 1;
+      for (let j = 0; j < 3; j++) d[o + j] = on ? rgb[j] : 0;
+      d[o + 3] = 255;
+    }
+  }
+  x.putImageData(img, 0, 0);
+  return c;
+}
+
+// A recording is bytes, base64: how many moves the two lists hold, the moves (a person's picture
+// and his steps in x, y and height; the window's steps, its half and its lines), then what changes
+// from pass to pass:
+//   0-223    slot v / 28, rounded down, makes move v % 28
+//   224      the window makes the move the next byte names
+//   225      a slot filled: slot, set, frame, x, y (two bytes each), height
+//   226      a slot emptied: slot
+//   227      the window placed: room, wx, wy, half and lines
+//   228      a byte of the rooms' descriptions: address (two bytes), value
+//   229      the end of a pass, and as many more the same as the next two bytes say
+//   230-255  the end of a pass, and v - 230 more the same
+function tgPlay(b64) {
+  const b = Uint8Array.from(atob(b64), c => c.charCodeAt(0)), s8 = v => (v > 127 ? v - 256 : v);
+  let i = 2;
+  const moves = [], views = [], out = [], poke = [];
+  for (let k = 0; k < b[0]; k++, i += 4) moves.push([b[i], s8(b[i + 1]), s8(b[i + 2]), s8(b[i + 3])]);
+  for (let k = 0; k < b[1]; k++, i += 4) views.push([s8(b[i]), s8(b[i + 1]), b[i + 2], b[i + 3]]);
+  let s = { room: 0, wx: 0, wy: 0, half: 0, lines: 0, people: Array(8).fill(null), pokes: 0 };
+  const people = (k, p) => { s.people = s.people.slice(); s.people[k] = p; };
+  while (i < b.length) {
+    const v = b[i++];
+    if (v < 224) {
+      const k = Math.floor(v / 28), p = s.people[k], m = moves[v % 28];
+      people(k, { set: p.set, frame: m[0], x: p.x + m[1], y: p.y + m[2], h: p.h + m[3] });
+    } else if (v === 224) {
+      const m = views[b[i++]];
+      s.wx += m[0]; s.wy += m[1]; s.half = m[2]; s.lines = m[3];
+    } else if (v === 225) {
+      people(b[i], { set: TG_SETS[b[i + 1]], frame: b[i + 2], x: b[i + 3] | b[i + 4] << 8, y: b[i + 5] | b[i + 6] << 8, h: b[i + 7] }); i += 8;
+    } else if (v === 226) people(b[i++], null);
+    else if (v === 227) { s.room = b[i]; s.wx = b[i + 1]; s.wy = b[i + 2]; s.half = b[i + 3] >> 7; s.lines = b[i + 3] & 0x7F; i += 4; }
+    else if (v === 228) { poke.push([b[i] | b[i + 1] << 8, b[i + 2]]); s.pokes = poke.length; i += 3; }
+    else {
+      let n = v - 230;
+      if (v === 229) { n = b[i] | b[i + 1] << 8; i += 2; }
+      for (; n >= 0; n--) out.push(s);
+      s = Object.assign({}, s);
+    }
+  }
+  out.poke = poke;
+  return out;
+}
+// end of port/page/walk.js
+</script>
+<script type="application/json" id="tg-plays">["CAAEAAAAhAAAAIQA/gCFAP4AhgD+AIcA/gAAAAAAAAIAAOMYdOoA5GFsCeSKbAnkjWwJ5JBsCeTmbAnk6WwJ5OxsCeEAAIQ6ACoAGOUeAOEBAoAsADYAGOYc5x3mHuYf5iDmIeYe5yLmI+VXAA==","EwoAAAAAgAAAAIAAAgCBAAIAggACAAQAAAAE/gAABf4AAAb+AAAH/gAAhAD+AIUA/gCGAP4AhAAAAAACAAABAgAAAgIAAIMAAgCHAP4AAQABBgABAAABAAECAAAABAH/AQYAAAAAAAABAv8AAAQAAAEG/wEAAOMCdOoA4QAAhAAAAAAY4QEEAD4AIwAQ7eRhbAnkimwJ5I1sCeSQbAnk5mwJ5OlsCeTsbAnhAACELgAuABjmAOcB5gLmA+YE5gHmBeYG5gfmCOYJ5uMDdOoA4QAABCQAGgAY4QEBhCIANgAS4QIABC4ANgAS4QMABCoALgAS4QQABCoAIgAS5gcmPlt35gUnP3jmAShAWXnmAuIBQXbmPuY/ceY9cuZFWnPmQlt05lzmAuIDceYD5gTnAeYAQnLmDkPmD+IC5hBw5gB+5gF/5gKA5nDmceZy53XmduYCd+Z45uIE6gLmA+YE5hHmAuYD5gTmAeYA5g7m4xZ06gDhAAAAKgAmABjmAeYC5gPmBOYR5gLmA+YE5uMVdOoA4QAAgCIAHgAY5gPmBOYB5gXmBuYH5uMAQxQE4QAABO4DKAMY5uAAB+bgAQjm4AIJ5uADBubgAAfm4AEI5uACCebgAwbm4AAH5uABCObgAgnm4AMG5uAAB+bgAQjm4AIJ5uADBubgAAfm4AEI5uACCebgAwbm4AAH5uABCObgAgnm4AMG5uAAB+bgAQjm4AIJ5uADBubgAAfm4AEI5uACCebgAwbm4AAH5uABCObgAgnm4AMG5uAAB+bgAQjmBeYB5uAEAubgAwPm4AIE5uAFEebgBALm4AMD5uACBObgBRHm4AQC5uADA+bgAgTm4AUR5gHmBecN5uAGCubgBwvm4AgM5uAJEubgBgrm4AcL5uAIDOYN5gXm4AEG5uACB+bgAwjm4AAJ5uABBubgAgfm4AMI5uAACebgAQbm4AIH5uADCObgAAnm4AEG5uACB+bgAwjm4AAJ5uABBuY="]</script>
 <script src="../../lib/spectrum.js"></script>
 <script>
 (function () {
@@ -237,7 +528,86 @@ function rounded(ctx, x, y, w, h, r) {
   ctx.lineTo(x + w - r, y); ctx.arcTo(x + w, y, x + w, y + r, r); ctx.lineTo(x + w, y + h); ctx.closePath(); ctx.fill();
 }
 
-// --- 01: morale at each new day of a game nobody plays
+
+/* tg-key */
+// --- 01 and 02: two moments of play, read back from recordings (tgPlay) and drawn as the game's
+// window, 184 by 128, four times the size, with the hero and the commandant named. test_discoveries.js
+// plays both from the joystick and holds the recordings to them. FLOOR is what lies on the floor of
+// two of the rooms, by its item number, its place, and where that falls on the screen (its
+// record at $76C8): the red key in room 22, and the green key in the cell, room 24, where the hero dropped it.
+const FLOOR = { 22: { item: 9, x: 60, y: 42, h: 5, sx: 124, sy: 243 }, 24: { item: 11, x: 44, y: 44, h: 5, sx: 128, sy: 244 } };
+function tgKeyScene(M, s) {
+  const key = FLOOR[s.room];
+  if (!key) return tgScene(M, s);
+  // indoors the game draws a thing on the floor before the people, wherever they stand (next_drawable)
+  const px = tgScene(M, { ...s, people: [] });
+  const a = 0xDD7D + 6 * key.item, wb = M[a], h = M[a + 1], ox = s.half ? 4 : 8;
+  const pic = tgPixels(M, M[a + 2] | M[a + 3] << 8, M[a + 4] | M[a + 5] << 8, wb, h, false);
+  const put = (x, y, v) => { if (x >= 0 && x < 184 && y >= 0 && y < 128) px[y * 184 + x] = v; };
+  // the scenery in front of it hides it as it hides people (tgStamp)
+  const over = tgPieces(M, s.room).filter(q => key.x > q[5] && key.y >= q[6] && key.h - 1 < q[7]);
+  const hidden = (sx, sy) => over.some(q => {
+    const c = sx >> 3, r = sy >> 3, m = tgMaskShape(M, q[0]);
+    if (c < q[1] || c > q[2] || r < q[3] || r > q[4]) return false;
+    const t = m.cells[(r - q[3]) * m.w + c - q[1]];
+    return t && !((M[0x8218 + 8 * t + (sy & 7)] >> (7 - (sx & 7))) & 1);
+  });
+  for (let y = 0; y < h; y++) for (let x = 0; x < wb * 8; x++) if (pic[y * wb * 8 + x] && !hidden(key.sx * 8 + x, key.sy * 8 + y))
+    put((key.sx - s.wx) * 8 - ox + x, (key.sy - s.wy) * 8 - s.lines + y, pic[y * wb * 8 + x] === 1 ? 1 : 0);
+  for (const p of tgOrder(s.people)) tgStamp(M, p, s.room, (x, y, v) => put(x - s.wx * 8 - ox, y - s.wy * 8 - s.lines, v));
+  return px;
+}
+// end of tg-key
+
+const PLAYS = JSON.parse($('tg-plays').textContent).map(tgPlay);
+function player(id, play, others, says) {
+  const cv = $(id + '-cv'), out = $(id + '-out'), go = $(id + '-go'), cx = cv.getContext('2d'), S = 4;
+  const small = document.createElement('canvas'); small.width = 184; small.height = 128;
+  const sx = small.getContext('2d'), img = sx.createImageData(184, 128);
+  const tag = (s, p, text, colour) => {
+    const a = tgAt(p), x = (a.x + 9 - s.wx * 8 - (s.half ? 4 : 8)) * S, y = (a.y - s.wy * 8 - s.lines) * S - 12;
+    cx.font = '700 22px Lato, system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    const w = cx.measureText(text).width + 22;
+    cx.fillStyle = colour; cx.beginPath(); cx.roundRect(x - w / 2, y - 32, w, 32, 7); cx.fill();
+    cx.beginPath(); cx.moveTo(x - 7, y - 1); cx.lineTo(x + 7, y - 1); cx.lineTo(x, y + 8); cx.fill();
+    cx.fillStyle = '#1c1e22'; cx.fillText(text, x, y - 15);
+  };
+  // the rooms as the game has changed them by moment i: the beds, made or slept in
+  const rooms = i => { const R = new Uint8Array(M); for (let k = 0; k < play[i].pokes; k++) R[play.poke[k][0]] = play.poke[k][1]; return R; };
+  function draw(i) {
+    const s = play[i], px = tgKeyScene(play.poke.length ? rooms(i) : M, s);
+    for (let k = 0; k < px.length; k++) { img.data[4 * k] = img.data[4 * k + 1] = img.data[4 * k + 2] = px[k] ? 215 : 0; img.data[4 * k + 3] = 255; }
+    sx.putImageData(img, 0, 0);
+    cx.imageSmoothingEnabled = false; cx.drawImage(small, 0, 0, cv.width, cv.height);
+    // the hero is in the first slot; in the cell the only other person is the commandant
+    if (s.people[0]) tag(s, s.people[0], 'hero', '#ffbe3c');
+    if (others) for (const p of s.people.slice(1)) if (p) tag(s, p, others, '#ff8d7d');
+    const line = says(s, i); if (out.textContent !== line) out.textContent = line;
+  }
+  let timer = 0, t0 = 0;
+  const RATE = 10.6;                               // passes of the game's main loop a second
+  const label = go.textContent;
+  function frame(now) {
+    const i = Math.min(play.length - 1, Math.max(0, Math.floor((now - t0) / 1000 * RATE)));
+    draw(i);
+    if (i < play.length - 1) timer = requestAnimationFrame(frame); else { timer = 0; go.textContent = 'Play it again'; }
+  }
+  go.onclick = () => {
+    if (timer) { cancelAnimationFrame(timer); timer = 0; draw(0); go.textContent = label; return; }
+    go.textContent = 'Stop'; t0 = performance.now(); timer = requestAnimationFrame(frame);
+  };
+  draw(0);
+}
+player('ce', PLAYS[0], 'commandant', (s, i) => {
+  if (!s.people.slice(1).some(Boolean)) return 'The hero is in the cell, waiting. The controls are off.';
+  const last = PLAYS[0][PLAYS[0].length - 1].people.slice(1).find(Boolean), p = s.people.slice(1).find(Boolean);
+  return p.x === last.x && p.y === last.y ? 'The commandant has seen the key. He turns on the hero, and the table stops him. The controls are still off.' : 'The commandant comes in.';
+});
+const PLACE = { 2: 'The new game. The hero gets out of bed.', 3: 'He walks through the other room of his hut.', 22: 'He is in the solitary block, just outside the cell, in another building.',
+  21: 'He carries on through the next room.', 0: 'He comes out into the camp. The player has yet to touch the controls.' };
+player('ng', PLAYS[1], null, s => PLACE[s.room]);
+
+// --- 04: morale at each new day of a game nobody plays
 (function givingUp() {
   const c = $('gu-chart'); let bars = [];
   chart(c, 280, (ctx, w, h) => {
@@ -272,7 +642,7 @@ function rounded(ctx, x, y, w, h, r) {
   });
 })();
 
-// --- 02: the parcel's contents, in the order of the list at $A25F, which ends with $FF
+// --- 05: the parcel's contents, in the order of the list at $A25F, which ends with $FF
 const NAMES = ['wire cutters', 'shovel', 'lockpick', 'papers', 'torch', 'bribe', 'uniform', 'food', 'poison', 'red key',
   'yellow key', 'green key', 'Red Cross parcel', 'radio', 'purse', 'compass'];
 (function parcels() {
@@ -297,7 +667,7 @@ const NAMES = ['wire cutters', 'shovel', 'lockpick', 'papers', 'torch', 'bribe',
   });
 })();
 
-// --- 03: the random numbers. A wanderer's next place is the low three bits of the byte at the
+// --- 06: the random numbers. A wanderer's next place is the low three bits of the byte at the
 // pointer ($CB85), which runs round $9000-$90FF.
 (function random() {
   const c = $('rn-chart'), table = tgRandomShare(M), tt = 256, lt = WANDERS.reduce((a, b) => a + b, 0);
@@ -342,7 +712,7 @@ const NAMES = ['wire cutters', 'shovel', 'lockpick', 'papers', 'torch', 'bribe',
   });
 })();
 
-// --- 04: the list of beds at $6B79, read seven times as wake_up ($A2C1) reads it
+// --- 07: the list of beds at $6B79, read seven times as wake_up ($A2C1) reads it
 (function beds() {
   const rooms = []; for (let i = 0; i < 52; i++) rooms.push(word(0x6BAD + 2 * i));
   const room = a => { let best = -1; rooms.forEach((r, i) => { if (r <= a && (best < 0 || r > rooms[best])) best = i; }); return best + 1; };
@@ -355,7 +725,7 @@ const NAMES = ['wire cutters', 'shovel', 'lockpick', 'papers', 'torch', 'bribe',
   }).join('');
 })();
 
-// --- 05: the input routines in memory, and the menu's list of the four it offers ($F43D)
+// --- 08: the input routines in memory, and the menu's list of the four it offers ($F43D)
 const ROUTINES = [
   [0xFE00, 'Keyboard', 'the five keys the player chose'],
   [0xFE47, 'Protek joystick', 'the keys 5, 6, 7, 8 and 0'],
@@ -371,7 +741,7 @@ const ROUTINES = [
   }).join('');
 })();
 
-// --- 06: the font at $A69E, 37 characters of eight bytes; a message from the table at $7DCD
+// --- 09: the font at $A69E, 37 characters of eight bytes; a message from the table at $7DCD
 const GLYPHS = '0123456789ABCDEFGHIJKLMNPQRSTUVWXYZ .';
 const ZERO = [255, 160, 60];
 function glyph(ctx, n, x, y, s, col) {

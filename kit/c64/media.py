@@ -9,11 +9,14 @@ format of the game's own). Each item is a dict:
 
   label    how a person names it: a file's name as the directory shows it, up to its first
            shifted space ($A0), with printable PETSCII as it is and any other byte as {hex}
-           (as kit/c64/loads.py writes the names the game asks for); "track 17, sectors 3-7"
+           (as kit/c64/loads.py writes the names the game asks for); "chain from track 17,
+           sector 1" for a file no directory names; "track 17, sectors 3-7"
            for sectors no file holds; "bank 3" for a cartridge's bank; a tape file's name
            without the spaces that pad it, "NAME (header)" for what its header carries after
            the name, "pulses 52187-60000" for a stretch of tape the kit cannot decode
   place    where it is: {"file": label, "type": "PRG", "track": t, "sector": s},
+           the same with "type": "chain" for a file no directory names, and "key": "$FF" where
+           each of its bytes, links included, is EORed with that constant;
            {"track": 17, "sectors": [3, 7]}, {"bank": 3}, {"file": label, "type": "program",
            "pulse": n} (n the first pulse of a tape file's first byte, counted from the tape's
            start), {"pulses": [first, last]}, or {"file": label, "type": "PRG", "entry": n} (n
@@ -32,11 +35,12 @@ format of the game's own). Each item is a dict:
   sectors(path, track, first, last) -> the bytes of a run of sectors, for a traced item
 
 A .d64 or .g64 (kit/c64/disk.py): every directory entry whose chain starts on the disk,
-scratched ones too, then each run of consecutive sectors on a track that the disk's
-allocation map marks as used and that no file holds (what a game reads with the drive's block
-commands). A side of a SCUMM game the kit knows (kit/scumm/game.py) has
-an item for each room, costume, script and sound its index names as well, side 2 through the side 1
-in the same folder. A sector the 1541's DOS cannot read is in no item: a disk the game reads in a format
+scratched ones too, then the files that the sectors in use outside the directory make when each
+one's link is followed (a fast loader's own, #1384), then each run of the consecutive sectors left
+on a track (what a game reads with the drive's block commands). A chain in or out of the directory
+that holds only with every byte EORed with one constant is read that way (#1395). A side of a SCUMM
+game the kit knows (kit/scumm/game.py) has an item for each room, costume, script and sound its index
+names instead of the chains, side 2 through the side 1 in the same folder. A sector the 1541's DOS cannot read is in no item: a disk the game reads in a format
 of its own needs a log of what the drive reads. A .crt (kit/c64/crt.py): every bank. A .prg,
 or a .p00 (a PRG behind a 26-byte header): the file. A .tap (kit/c64/tap.py): every file in
 the KERNAL's own format, a header that carries more than spaces after its name as an item of its
@@ -100,8 +104,8 @@ def scumm_items(path):
 
 def disk_items(path):
     d = disk_mod.Disk(path)
-    out, seen = [], set()
     scumm = scumm_items(path)
+    out, seen, keyed = [], set(), {} if scumm else d.keyed_files()
     if scumm:
         out, seen = scumm[0], set(scumm[1])
     for e in d.directory() if not scumm or scumm[2] == 1 else []:      # side 2 has no directory
@@ -109,25 +113,26 @@ def disk_items(path):
             continue                                   # a separator: an entry with no sectors
         raw_name = e["name"].encode("latin-1").split(b"\xa0")[0]
         kind = KINDS.get(e["type"] & 7, f"type {e['type']:02X}")
-        sectors, problem = d.follow(e["track"], e["sector"])
-        raw = bytearray()
-        for ts in sectors:
-            p = d.sectors[ts]
-            raw += p[2:p[1] + 1] if p[0] == 0 else p[2:]
+        key = keyed.get((e["track"], e["sector"]), 0)
+        sectors, problem = d.follow(e["track"], e["sector"], key)
+        raw = d.payload(sectors, key)
+        plain = bytes(b ^ key for b in raw)
         item = {"label": petscii(raw_name), "place": {"file": petscii(raw_name), "type": kind,
                                                        "track": e["track"], "sector": e["sector"]},
-                "raw": bytes(raw)}
+                "raw": raw}
+        if key:
+            item["place"]["key"] = f"${key:02X}"
         if kind == "PRG" and len(raw) >= 2:
-            item["load"], item["data"] = raw[0] | raw[1] << 8, bytes(raw[2:])
+            item["load"], item["data"] = plain[0] | plain[1] << 8, plain[2:]
         else:
-            item["load"], item["data"] = None, bytes(raw)
+            item["load"], item["data"] = None, plain
         if problem:
             item["problem"] = problem
         if not e["type"] & 0x80:
             item["problem"] = (item.get("problem", "") + "; " if item.get("problem") else "") + "scratched"
         out.append(item)
         seen.update(sectors)
-    by_track, missing = {}, 0
+    loose, by_track, missing = [], {}, 0
     bam = d.sectors[(18, 0)]
     for t in range(1, 36):
         for s in range(disk_mod.SPT[t]):
@@ -138,9 +143,27 @@ def disk_items(path):
             if not used or t == 18 and not (scumm and scumm[2] == 2) or (t, s) in seen:
                 continue
             if (t, s) in d.sectors and (t, s) not in d.bad:
-                by_track.setdefault(t, []).append(s)
+                loose.append((t, s))
             else:
                 missing += 1
+    chains = [] if scumm else d.chains(loose)           # a SCUMM disk links no sectors
+    for key, chain in chains:
+        (t, s), raw = chain[0], d.payload(chain, key)
+        plain = bytes(b ^ key for b in raw)
+        name = f"chain from track {t}, sector {s}"
+        item = {"label": name, "place": {"file": name, "type": "chain", "track": t, "sector": s}, "raw": raw}
+        if key:
+            item["place"]["key"] = f"${key:02X}"
+        load = plain[0] | plain[1] << 8
+        if load + len(plain) - 2 <= 0x10000:          # two bytes that can be an address, as a PRG's
+            item["load"], item["data"] = load, plain[2:]
+        else:
+            item["load"], item["data"] = None, plain
+        out.append(item)
+    held = {ts for _, chain in chains for ts in chain}
+    for t, s in loose:
+        if (t, s) not in held:
+            by_track.setdefault(t, []).append(s)
     for t in sorted(by_track):
         for a, b in runs(sorted(by_track[t])):
             raw = b"".join(bytes(d.sectors[(t, s)]) for s in range(a, b + 1))

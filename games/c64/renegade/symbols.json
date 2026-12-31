@@ -17674,7 +17674,7 @@
   {
    "address": 38136,
    "type": "line",
-   "text": "Shows the hi-score screen: Y = $E6, A = $4A, then skips (BIT at $94FC) into set_title_screen at $94FF. The second entry, $94FD (called by title_loop at $9543 with Y = $F6 for the title screen), loads A = $FB. Both then: disable interrupts, store A as the title IRQ's next raster line (operand $9715), vic_init, fill colour RAM with $0F, $D018 = Y, $D016 = $18. Interrupts stay off until raster_irq_on. 2 callers of $94F8 ($954C, $9579)."
+   "text": "Shows the hi-score screen: Y = $E6, A = $4A, then skips (BIT at $94FC) into the shared code at $94FF. The second entry, $94FD (called by title_loop at $9543 with Y = $F6 for the title screen), loads A = $FB. Both then: disable interrupts, store A as the title IRQ's next raster line (operand $9715), vic_init, fill colour RAM with $0F, $D018 = Y, $D016 = $18. Interrupts stay off until raster_irq_on. 2 callers of $94F8 ($954C, $9579)."
   },
   {
    "address": 38141,
@@ -17729,7 +17729,7 @@
   {
    "address": 38676,
    "type": "line",
-   "text": "Self-modified: set_title_screen ($9500) writes this operand, $FB for the title page and $4A for the hi-score page (its only writer). With $FB the IRQ fires only at line $FB and does nothing but set $12, so the title page shows no sprites and plays no music from here; with $4A the bands start at line $4A. Seen live from title.vsf in kit/c64/machine.js: line $FB only on the title page, then lines $4A, $6C, $88, $A4, $C0, $DC on the hi-score page."
+   "text": "Self-modified: show_hiscore_screen ($9500) writes this operand, $FB for the title page and $4A for the hi-score page (its only writer). With $FB the IRQ fires only at line $FB and does nothing but set $12, so the title page shows no sprites and plays no music from here; with $4A the bands start at line $4A. Seen live from title.vsf in kit/c64/machine.js: line $FB only on the title page, then lines $4A, $6C, $88, $A4, $C0, $DC on the hi-score page."
   },
   {
    "address": 38695,
@@ -18214,7 +18214,7 @@
   {
    "address": 42244,
    "type": "line",
-   "text": "Fills slot X from the wave script ($76),$31. $FF: end, returns (slot stays empty, $31 not moved). $00: one empty step. Otherwise a 4-byte record type, flags, x, y: type 3 sets the boss slot $30 and, except on level 4, colours the BOSS label cells $D886-$D890 yellow (7). Energy = ($62)[type] + ($64)[type] for each loop ($1E + 1 times), hits ($66), $905B = $905F = 0, hit action $9060 = 5, $9061 = type * 16, flags $9058 = byte 2. If $1B bit 7 is set or x is 0: x = $1D + $2C (scroll $1D >= $2A) or $1D + $80, y = $BC + random 0-$1F; else the record's x and y. Then random_speed, set_approach_any, the boss bar if $30 is set, and falls into set_idle. Callers: jsr at $AFA9 (load_wave_script), fall-through from dying_anim."
+   "text": "Fills slot X from the wave script ($76),$31. $FF: end, returns (slot stays empty, $31 not moved). $00: one empty step. Otherwise a 4-byte record type, flags, x, y: type 3 sets the boss slot $30 and, except on level 4, colours the BOSS label cells $D886-$D890 yellow (7). Energy = ($62)[type] + ($64)[type] for each loop ($1E + 1 times), hits ($66), $905B = $905F = 0, hit action $9060 = 5, $9061 = type * 16, flags $9058 = byte 2. If $1B bit 7 is set or x is 0: x = $1D + $2C (scroll $1D >= $2A) or $1D + $80, y = $BC + random 0-$1F; else the record's x and y. Then a random speed, set_approach_any, the boss bar if $30 is set, and falls into set_idle. Callers: jsr at $AFA9 (load_wave_script), fall-through from dying_anim."
   },
   {
    "address": 42403,

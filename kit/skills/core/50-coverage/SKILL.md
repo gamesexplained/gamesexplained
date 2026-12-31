@@ -327,6 +327,9 @@ game reached 100 % with 1.6 KB of its own tables and its picture's
 colours outside the count. `listing.json` keeps the list as
 `uncounted`, `coverage.py` prints it under the figure, and
 `check_listing.py` fails a game at Silver or above that has any left.
+Under the list the build names untyped stretches too short or too plain
+for it, such as an eight-byte picture of `$00` and `$FF`: read those too,
+since nothing later shows them.
 
 Data the start-up copies elsewhere (out of the way of the I/O area, under
 a ROM, into another bank) differs between the images at its own address,
