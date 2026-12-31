@@ -124,6 +124,7 @@ MODULE = re.compile(r"[A-Za-z_]\w*$")
 GAME_DIR = re.compile(r"^(games/[^/]+/[^/]+)/")
 PATTERN = re.compile(r"(?:kit|site|games)/[\w./*-]+$")       # a glob of the repository's files
 DATA_DIRS = ("kit/template", "kit/lessons", "kit/skills", "site/icons")
+GAMES_SCAN = re.compile(r"""\bjoin\s*\(\s*(?:[\w.]+\.)?ROOT\s*,\s*['"]games['"]\s*\)""")
 
 
 def git(*args):
@@ -241,6 +242,8 @@ class Loads:
                         add(f)
         for m in SRC.finditer(text) if rel.endswith(".html") else ():
             add(self.place(here, m.group(1)))
+        if os.path.basename(rel).startswith("test_") and "games" in self.dirs and GAMES_SCAN.search(text):
+            add("games/")
         if rel.endswith(".py"):
             for m in IMPORT.finditer(text):
                 for mod in (m.group(1) or m.group(2)).replace(" ", "").split(","):

@@ -82,7 +82,10 @@ in order:
 
    Commit as the contributor, under the GitHub noreply address checked
    at the start (`kit/START.md`); the agent appears only in the commit
-   trailers. Push the branch. Open the pull request yourself if the
+   trailers. Push the branch, and before opening the pull request check
+   that the remote branch has every file of your commit, since some
+   upload tools drop large or binary files without an error. Open the
+   pull request yourself if the
    contributor said at the start that you may, and file the
    retrospective's asks for a maintainer as issues ("Finishing", below);
    otherwise tell them it is ready and open it when they say so. If you

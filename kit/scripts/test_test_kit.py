@@ -210,6 +210,31 @@ class Changed(unittest.TestCase):
     def test_a_file_no_test_names_runs_nothing(self):
         self.assertEqual(self.picked("README.md"), [])
 
+    def test_a_test_scanning_root_games_runs_when_a_game_changes(self):
+        """Kit tests that walk `path.join(ROOT, 'games')` (like the Play switch and script checks)
+        must run under `--changed` whenever a branch edits a game's files."""
+        mini = {
+            "games/box/alpha/play.html": "<canvas></canvas>\n",
+            "kit/scripts/test_play_scan.js": "const games = path.join(ROOT, 'games');\n",
+            "kit/scripts/test_temp_games.py": "os.path.join(tmp, 'games')\n",
+            "README.md": "hi\n",
+        }
+        with tempfile.TemporaryDirectory() as td:
+            for rel, body in mini.items():
+                full = os.path.join(td, rel)
+                os.makedirs(os.path.dirname(full), exist_ok=True)
+                with open(full, "w", encoding="utf-8") as fh:
+                    fh.write(body)
+            tests = ["kit/scripts/test_play_scan.js", "kit/scripts/test_temp_games.py"]
+            self.assertEqual(
+                sorted(self.runner.affected(["games/box/alpha/play.html"], tests, files=list(mini), root=td)),
+                ["kit/scripts/test_play_scan.js"],
+            )
+            self.assertEqual(
+                sorted(self.runner.affected(["README.md"], tests, files=list(mini), root=td)),
+                [],
+            )
+
     def test_only_a_branch_of_games_and_notes_names_its_games(self):
         read = self.runner.games_to_read
         self.assertEqual(read(["games/box/beta/a.js", "games/box/alpha/play.html", "kit/lessons/a.md"]),
