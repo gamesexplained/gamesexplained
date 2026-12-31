@@ -432,6 +432,15 @@ def uncounted(game, reg, L, ram, entry=None, cpu=None, names=None):
     return sorted(found)
 
 
+def shaped(ram, at, n, entry=None):
+    """True when the n bytes at `at` change value twice or more, and are the same in the hand-over
+    when there is one: a small picture made of $00 and $FF, which uncounted() takes for the fill of
+    unwritten RAM (#1273). That fill comes in runs of 64 bytes or more, so a stretch shorter than
+    one changes value once at most."""
+    b = bytes(ram[at:at + n])
+    return sum(x != y for x, y in zip(b, b[1:])) >= 2 and (entry is None or bytes(entry[at:at + n]) == b)
+
+
 def uncounted_lines(found, seen, top=12):
     """uncounted()'s stretches as lines to print, the largest first (none when there are none)."""
     if not found:
@@ -1113,14 +1122,14 @@ def main():
     # their absence, so name these too: a page that reads the table needs them in the listing
     away = [(lo, hi) for lo, hi, _ in game.get("elsewhere") or []]
     for i, r in enumerate(records):
-        if r["t"] != "gap" or r.get("note") or r["n"] >= 16:
+        if r["t"] != "gap" or r.get("note") or r["n"] >= 64:
             continue
         prev = records[i - 1] if i else None
         nxt = records[i + 1] if i + 1 < len(records) else None
         if not (prev and nxt):
             continue
         span = f"${r['a']:04X}" if r["n"] == 1 else f"${r['a']:04X}-${r['a'] + r['n'] - 1:04X}"
-        if prev["t"] == "code" and nxt["t"] == "code":
+        if r["n"] < 16 and prev["t"] == "code" and nxt["t"] == "code":
             # bytes game.json excludes with a reason (padding no instruction reaches) were looked at
             if all(L["excluded"](a) for a in range(r["a"], r["a"] + r["n"])):
                 continue
@@ -1132,6 +1141,11 @@ def main():
             print(f"  {span}: {r['n']} byte(s) between data records that no label reaches"
                   f"{f' (after {before[0]})' if before else ''}: often a table's or script's last bytes; "
                   "type and describe them, or the listing and the page leave them out")
+        elif (not any(s <= r["a"] <= e for s, e, *_ in found) and shaped(ram, r["a"], r["n"], entry)
+              and not any(L["excluded"](a) or any(lo <= a <= hi for lo, hi in away) for a in range(r["a"], r["a"] + r["n"]))):
+            print(f"  {span}: {r['n']} untyped byte(s) that hold a pattern of $00 and $FF or a few other values, "
+                  "too few for the list above: often a small picture the code finds through a pointer; read them, "
+                  "and type and describe them if they are the game's")
 
 
 if __name__ == "__main__":
