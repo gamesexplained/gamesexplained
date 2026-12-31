@@ -251,6 +251,14 @@ routines. The game went to Gold with this pass.
 Two scenes were wrong at first, and `test_scenes.js` or the browser found
 both. The castle was drawn from level 3.1, whose map never uses the small
 arches: they are on level 3.2's, near its end. One flame was said to kill
-the stone in stage 1.1's cave; it does from close up, while a flame
-from the spot where Clyde's shots land on the stone leaves it one hit
+the Disc in stage 1.1's cave; it does from close up, while a flame
+from the spot where Clyde's shots land on the Disc leaves it one hit
 from dead.
+
+Later the same day Aaron found two more faults on the live page. The
+strips paced by `$1219` stood still, or ran at the landscape's full
+speed, and each click on a place swapped the two: the page's walking
+Clyde called `frame_divider` as well as the scenery, twice a frame. The
+test had run the scenery without the walker, and now runs both. The
+"stone" of the hidden prizes was the creature Graphics calls the Disc.
+The price list did not say what its small sprites or its clue were.

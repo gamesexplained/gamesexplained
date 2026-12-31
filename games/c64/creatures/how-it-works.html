@@ -60,6 +60,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.04em;text-transform:uppe
 #wp-cv{cursor:pointer}
 #wp-grades{display:inline-flex;gap:6px}
 #wp-say{margin:10px 0 14px;font-size:15px;min-height:3.2em}
+.wp-key{margin:14px 0;font-size:15px}
 .wp-list{display:grid;gap:4px}
 .wp-row{display:grid;grid-template-columns:52px 104px repeat(3,minmax(0,1fr));gap:12px;align-items:center;width:100%;padding:4px 10px 4px 4px;border:1px solid var(--line-soft);border-radius:8px;background:var(--surface);font:inherit;font-size:15px;color:var(--ink);text-align:left}
 [data-own-look] button.wp-row{cursor:pointer}
@@ -88,7 +89,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.04em;text-transform:uppe
     <div class="cr-row" id="sc-where" role="group" aria-label="Where Clyde walks"></div>
     <div class="cr-room"><canvas id="sc-cv" role="img" aria-label="Clyde walking through a stage of Creatures as its scenery scrolls past"></canvas></div>
     <div class="cr-row" style="margin:12px 0 0"><button type="button" class="cr-btn on" id="sc-slow" aria-pressed="true">Distance on</button><button type="button" class="cr-btn" id="sc-pick" aria-pressed="false">Pick out what moves slowly</button></div>
-    <div class="sc-close"><canvas id="sc-tile" role="img" aria-label="The scenery's characters, enlarged, sliding to the right"></canvas><p id="sc-say"></p></div>
+    <div class="sc-close"><canvas id="sc-tile" role="img" aria-label="The scenery's characters, enlarged, moving left at their own speeds"></canvas><p id="sc-say"></p></div>
     <p class="cap">The landscape and the scenery routine are the game's own, from the level files. The page walks Clyde along by itself and leaves the creatures out.</p>
   </div>
   <p>The scenery is built from a few small patterns, repeated like wallpaper. As the screen scrolls left, the game redraws those patterns a little further to the right. The dark wood shifts one pixel back for every two that the screen moves forward, so your eye sees it travel at half speed. Pixels that fall off the right of a pattern come back on its left, so the wallpaper never shows a join. Only 16 characters have to change, however much of the screen the wood covers.</p>
@@ -98,15 +99,17 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.04em;text-transform:uppe
 <section data-part="">
   <p class="fig">02 · Weapons</p>
   <h2 class="t">Eight weapons, each with its own way of flying</h2>
-  <p class="lede">Clyde's weapons differ in the path they take through the air, which is what the arrows on their icons show. Pick one from the witch's price list and he throws it.</p>
+  <p class="lede">Clyde's weapons differ in the path they take through the air, which is what the arrows on their icons show. Pick one from the list and he throws it.</p>
   <div class="plate">
     <div class="cr-room"><canvas id="wp-cv" role="img" aria-label="Clyde throwing the chosen weapon at the creatures of level 1.1"></canvas></div>
     <div class="cr-row" style="margin:12px 0 0"><span>Grade</span><span id="wp-grades" role="group" aria-label="Grade"></span><button type="button" class="cr-btn" data-walk="-1" aria-label="Move Clyde left">◀</button><button type="button" class="cr-btn" data-walk="1" aria-label="Move Clyde right">▶</button><button type="button" class="cr-btn" id="wp-flame">Breathe fire</button><button type="button" class="cr-btn" id="wp-again">Bring the creatures back</button></div>
     <p class="cr-say" id="wp-say" aria-live="polite"></p>
+    <p class="wp-key"><b>The little creatures beside each weapon are its price.</b> They are Magic Potion Creatures, which Clyde catches along the way and hands to the witch. They come in three kinds, and she wants the number shown of each: a Fireball costs two green, one red and two blue.</p>
     <div class="wp-list" id="wp-list" data-own-look></div>
+    <p class="wp-key"><b>Information is not a weapon.</b> It is a written clue about how to get through the next torture chamber, and the witch sells up to three for each one. You can buy one in <a href="#shop">her shop</a>, below.</p>
     <p class="cap">Click the picture to stand Clyde somewhere else. The creatures, the shots and the hits run on <b>the game's own code</b>, but here the creatures can't hurt him.</p>
   </div>
-  <p>The witch takes Magic Potion Creatures as money, and wants the right number of each of the three kinds. The price buys one grade, so a weapon at its best costs that price three times over. A better grade flies the same path and hits harder: a shot does 1 point of damage at grade A, 2 at B and 3 at C. Clyde starts the game with Droopy at grade A. Taking all eight weapons to grade C would cost 157 potion creatures.</p>
+  <p>The price buys one grade, so a weapon at its best costs that price three times over. A better grade flies the same path and hits harder: a shot does 1 point of damage at grade A, 2 at B and 3 at C. Clyde starts the game with Droopy at grade A. Taking all eight weapons to grade C would cost 157 potion creatures.</p>
   <p>His breath is free. Hold fire until Clyde flashes, which takes about three quarters of a second, and let go. The flame reaches only a short way in front of him, but it burns for half a second and does damage the whole time. It borrows the two sprites that draw his shots, so he can't breathe fire while a shot is still in the air (<a href="source-engine.html#31CA"><code>player_fire</code></a>).</p>
 </section>
 
@@ -938,7 +941,7 @@ function crWalker(m, CPU) {
   m[0x1280] = 0x45; m[0x128A] = 10; m[0x1286] = 7; m[0x128D] = 0x0F; m[0x128F] = 0x0F; m[0x122D] = 0;
   return (air) => {
     m[0x1227] = 1; m[0x122A] = air ? 1 : 0;
-    call(0x1CE1); call(0x2E82);
+    call(0x2E82);                                         // crScenery's step has moved frame_divider's flags on
     return { ptr: m[0x1287], colour: 10, mc: 1 };
   };
 }
@@ -1046,23 +1049,23 @@ async function crLoad(...parts) {
   const PLACES = [
     { name: 'The Black Forest', m: mem.forest, hook: 0xA8C3, from: 1470, to: 4530, y: 139,
       rows: [[0xE8, 0xE9, 0xEA, 0xEB], [0xEC, 0xED, 0xEE, 0xEF], [0xF0, 0xF1, 0xF2, 0xF3], [0xF4, 0xF5, 0xF6, 0xF7]],
-      say: 'This is one tile of the dark wood, close up. It slides one pixel to the right for every two that the forest scrolls to the left.' },
+      say: 'One tile of the dark wood, close up. It moves one pixel for every two that the path moves.' },
     { name: 'The meadows', m: mem.w2, hook: 0xA8C3, from: 540, to: 1880, y: 122,
       rows: [[0xE4, 0xE5, 0xE6, 0xE7], [0xE0, 0xE1, 0xE2, 0xE3]],
-      say: 'The dark blades on top slide one pixel for every two of scrolling. The green grass in front of them slides one for every four, so it seems nearer.' },
+      say: 'The dark blades on top move one pixel for every two that the path moves. The green grass in front of them moves three for every four, so it seems nearer.' },
     { name: 'The graveyard', m: mem.w3, hook: 0xA95F, from: 1770, to: 2290, y: 75,
       rows: [[0xEC, 0xEC, 0xEC, 0xEC], [0xE0, 0xE1, 0xE2, 0xE3], [0xE4, 0xE5, 0xE6, 0xE7], [0xE8, 0xE9, 0xEA, 0xEB]],
-      say: 'Three speeds in one tile. The top strip slides three pixels for every four of scrolling and hardly seems to move at all, the strip below it two, and the gravestones one.' },
-    { name: 'The castle', m: mem.castle, hook: 0xA95F, from: 4250, to: 4990, y: 139,
+      say: 'Three speeds in one tile. For every four pixels that the path moves, the top strip moves one, the strip below it two and the gravestones three.' },
+    { name: 'The castle', m: mem.castle, hook: 0xA95F, from: 4290, to: 4990, y: 139,
       rows: [[0x61, 0x62, 0x63, 0x64], [0x65, 0x66, 0x67, 0x6C], [0xA6, 0xA7, 0xDE, 0xF3], [0xF4, 0xF5, 0xF6, 0xF7]],
-      say: 'The small arches along the foot of the wall. The rows near the top of the tile slide slowly and the rows near the bottom quickly.' },
+      say: 'The small arches along the foot of the wall. The top of the tile moves nearly as fast as the path, and each band below it is slower, down to one pixel for every four at the bottom.' },
   ];
   const show = crShow(cv, W), tile = $('sc-tile'), say = $('sc-say');
   let P = null, slow = true, pick = false, x = 0, y = 0, up = 0;
   function start(p) {
     P = p; x = p.from; up = 0;
     if (!p.stage) {
-      p.stage = crStage(p.m); p.still = crLand(p.m.slice(), p.stage); p.land = crLand(p.m, p.stage);
+      p.stage = crStage(p.m); p.fixed = p.m.slice(); p.still = crLand(p.fixed, p.stage); p.land = crLand(p.m, p.stage);
       p.step = crScenery(p.m, C64Cpu.CPU, p.hook); p.walk = crWalker(p.m, C64Cpu.CPU);
       p.chars = new Set(p.rows.flat()); p.pal = p.rows.map((r) => p.land.colours(r[0], x));
     }
@@ -1093,11 +1096,15 @@ async function crLoad(...parts) {
     crPaint(show.out, W, P.m, [Object.assign({ x: CX, y }, P.clyde)]);
     show.paint();
     const ctx = tile.getContext('2d');
-    if (slow) P.rows.forEach((row, r) => row.forEach((ch, c) => {
-      for (let j = 0; j < 8; j++) for (let i = 0; i < 4; i++) {
-        const v = P.m[0x5800 + 8 * ch + j], mc = P.m[0x8609 + ch] & 8;
-        if (mc) { ctx.fillStyle = PAL[P.pal[r][v >> (6 - 2 * i) & 3]]; ctx.fillRect(c * 64 + i * 16, r * 64 + j * 8, 16, 8); }
-        else for (let k = 0; k < 2; k++) { ctx.fillStyle = PAL[v & (0x80 >> (2 * i + k)) ? P.m[0x8609 + ch] & 15 : P.pal[r][0]]; ctx.fillRect(c * 64 + (2 * i + k) * 8, r * 64 + j * 8, 8, 8); }
+    // the tile as it passes on the screen: the pattern, as the routine has turned it, carried left by
+    // the scroll. It is 32 pixels wide and joins its own end, so what leaves on the left comes in on the right
+    const from = slow ? P.m : P.fixed;
+    const dot = (px, py, wide, colour) => { ctx.fillStyle = PAL[colour]; for (let k = 0; k < wide; k++) ctx.fillRect((px + k - x & 31) * 8, py * 8, 8, 8); };
+    P.rows.forEach((row, r) => row.forEach((ch, c) => {
+      const own = P.m[0x8609 + ch];
+      for (let j = 0; j < 8; j++) for (let i = 0, v = from[0x5800 + 8 * ch + j]; i < 8; i += own & 8 ? 2 : 1) {
+        if (own & 8) dot(8 * c + i, 8 * r + j, 2, P.pal[r][v >> (6 - i) & 3]);
+        else dot(8 * c + i, 8 * r + j, 1, v & (0x80 >> i) ? own & 15 : P.pal[r][0]);
       }
     }));
   }
@@ -1123,7 +1130,7 @@ const WEAPONS = [
   { name: 'Curly Wurly', cost: [3, 2, 1], say: 'It loops the loop all the way across, so it can come back over a creature it has just missed.' },
   { name: 'Flamer', cost: [6, 3, 4], say: 'It darts forward, jumps back and darts again, so fast that one shot looks like a jet of fire. It is over in half a second.' },
   { name: 'Scatter Ball', cost: [3, 5, 5], say: 'It rolls out a short way, stops, and bursts into a ball of shots. That ball is really one shot, jumping to a new place every frame.' },
-  { name: 'A clue', cost: [6, 6, 6] },
+  { name: 'Information', cost: [6, 6, 6] },
 ];
 (async () => {
   const cv = $('wp-cv'), W = 320, LEFT = 696, FIRST = 7;   // map pixel at the left, and the first spawn record
