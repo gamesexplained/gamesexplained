@@ -70,9 +70,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.04em;text-transform:uppe
 .cr-strip canvas{image-rendering:pixelated;border:1px solid var(--line-soft);border-radius:3px}
 .cr-strip canvas.now{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}
 .cr-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;font-size:13px}
-.cr-btn{font:inherit;font-size:12.5px;font-family:var(--fm);border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink-soft);padding:4px 9px;cursor:pointer}
-.cr-btn:hover{color:var(--ink);border-color:var(--ink-mute)}
-.cr-btn.on{color:var(--ink);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.cr-btn{font-size:12.5px;padding:4px 9px}
 .cr-key{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px;margin:0 0 1em}
 .cr-key code{justify-self:start}
 .cr-room{position:relative}
@@ -82,43 +80,65 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.04em;text-transform:uppe
 .cr-steps .cr-say b{color:var(--ink)}
 .cr-miss{font-size:14px;color:var(--coral);margin:0}
 .cr-clock{font-family:var(--fm);font-size:12.5px;color:var(--ink-soft)}
+.rs-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+.rs-pick[data-own-look] button{display:flex;gap:14px;align-items:center;justify-content:center;min-height:104px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font:inherit;font-size:15px;color:var(--ink);cursor:pointer;text-align:left}
+.rs-pick[data-own-look] button:hover{border-color:var(--ink-mute)}
+.rs-pick[data-own-look] button.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.rs-pick canvas{image-rendering:pixelated;flex:none}
 @media (max-width:760px){:root{--gx:20px;--pp:16px}.cr-two{grid-template-columns:1fr}.cr-detail{grid-template-columns:1fr}}
 </style>
 <!-- tabs -->
 <header class="hero">
   <p class="eyebrow">1990 · Thalamus</p>
   <h1>Creatures</h1>
-  <p class="sub">What reading the whole program turned up that the manual leaves out: a rescue that can give thirty potion creatures, a spare hit in every life, prizes that a shot can never reach, and the lines, the pictures and the sounds that a player never meets.</p>
+  <p class="sub">What the manual never told anyone: a cheat the ending teases you about, a rescue that can be worth five times as much, prizes hidden in thin air, a spare hit in every life, and the words, pictures and sounds that no player ever met.</p>
 </header>
 <main class="wrap">
 
-<section id="rescue" data-part="">
-  <p class="fig">01 · The rescue</p>
-  <h2 class="t">Secret: collect a big potion creature just before a rescue and the rescue gives five times as much</h2>
-  <p>A rescue from a <a href="levels.html#chambers">torture chamber</a> gives six Magic Potion Creatures, two of each kind, counted out one at a time on the WELL DONE screen (<a href="source-torture-1.html#9FE0"><code>potion_award</code></a>). Each one goes through the routine that counts a pickup in a level, <a href="source-engine.html#B8A4"><code>potion_add</code></a>, which adds the amount held in its own ADC instruction. The last pickup wrote that amount (<a href="source-engine.html#3C80"><code>$3C80</code></a>): 1, or 5 for a creature on a double-height sprite. The game never sets it back. If the last potion creature Clyde collected before the chamber was a double-height one, the rescue gives ten of each kind, thirty in all. Levels 1.2, 2.2 and 3.2, the stages before the chambers, each have one in plain view.</p>
+<section id="cheat" data-part="">
+  <p class="fig">01 · The cheat</p>
+  <h2 class="t">Secret: finish the game honestly and it asks why you didn't cheat</h2>
+  <div class="cr-two">
+    <figure><img src="reference/ending-text.png" alt="The ending's text, GAME COMPLETE, ending with WHY NOT USE THE CHEAT MODE NEXT TIME"><figcaption>The ending, for a player who never used the cheat. A cheater never sees the last line.</figcaption></figure>
+    <figure><img src="reference/cheat-grey-fuzzies.png" alt="The high-score table, TODAYS TOP HEROS, with the fuzzies at its sides drawn in grey"><figcaption>The cheat is on: the fuzzies beside the high scores have turned grey.</figcaption></figure>
+  </div>
+  <p>Wait on the high-score table until the title tune ends, then hold CTRL and 2. The fuzzies on either side of the scores turn grey, and Clyde's lives no longer run out. It lasts for one game.</p>
+  <p>The cheat works by rubbing out the one instruction that takes a life away (<a href="source-engine.html#1CA0"><code>$1CA0</code></a>). When you reach the end, the game looks at that same spot in its own code. If the instruction is still there, you did it the hard way, and your reward is an extra line: "WHY NOT USE THE CHEAT MODE NEXT TIME" (<a href="source-ending.html#7DE6"><code>$7DE6</code></a>). You can see both versions of the screen in <a href="how-it-works.html#ending">the ending</a> on How it works.</p>
+  <p>The C64-Wiki lists a poke for the same thing, <code>POKE 7328,208</code>, but it hangs the game the first time Clyde dies. <code>POKE 7328,173</code> does work.</p>
 </section>
 
-<section id="spare-hit" data-part="engine">
-  <p class="fig">02 · Clyde</p>
-  <h2 class="t">Secret: Clyde can take one hit in every life</h2>
-  <p>The manual says nothing about it, but each life has a spare hit. <code>stage_start</code>, after every Get Ready screen, sets <code>$12A0</code> to 1. The first touch stops Clyde for 40 frames and leaves him untouchable for 127 more, flashing light red and black (<code>player_hurt</code>, <code>player_dying_wait</code>), and only the second touch kills him. Water kills at once, as do level 3.2's spikes, the timer running out, any touch while he rides level 3's broomstick, and every touch in a torture chamber.</p>
+<section id="rescue" data-part="">
+  <p class="fig">02 · The rescue</p>
+  <h2 class="t">Secret: catch a big potion creature last, and your next rescue gives thirty instead of six</h2>
+  <p>Potion creatures are the money in this game. Save a friend from a <a href="levels.html#chambers">torture chamber</a> and the WELL DONE screen hands you six of them, two of each kind. It can hand you thirty, and what decides it is the last potion creature Clyde caught before he went in. Pick one here to see what he gets.</p>
+  <div class="plate">
+    <div class="rs-pick" id="rs-pick" data-own-look role="group" aria-label="The last potion creature Clyde caught"></div>
+    <div class="cr-room"><canvas id="rs-cv" role="img" aria-label="The potion creatures given for a rescue, counted out"></canvas></div>
+    <p class="cr-say" id="rs-say" aria-live="polite" style="margin:12px 0 0"></p>
+  </div>
+  <p>Most potion creatures are small and count as one. A few are twice as tall and count as five. When Clyde touches one, the game makes a note of what it was worth, 1 or 5, and adds that much to his total. It never clears the note.</p>
+  <p>The rescue screen counts out its six creatures through the same routine (<a href="source-engine.html#B8A4"><code>potion_add</code></a>), and the routine still goes by the old note. If the last thing Clyde caught was a big one, each of the six counts as five.</p>
+  <p>You can do it on purpose. Stages 1.2 and 2.2, the ones just before the first two chambers, each have a big potion creature in plain view. Catch it, then leave every small one after it alone. Stage 3.2 has one too, but the last chamber leads straight to the ending, with no shop left to spend them in.</p>
 </section>
 
 <section id="prizes" data-part="">
   <p class="fig">03 · Hidden prizes</p>
-  <h2 class="t">Secret: some creatures hide a prize until their group dies</h2>
-  <p>A spawn record of type 55 shows the blank sprite, and no shot or touch reaches it. It belongs to a linked group, and killing any creature of the group kills the rest of it, the hidden one included, which then turns into its death type: a potion creature or an extra life (<a href="source-engine.html#13D0"><code>object_kill</code></a>, <a href="source-engine.html#3E26"><code>object_kill_linked</code></a>). Twenty-one such records hide ten potion creatures and nine extra lives across the six stages. Of the other two, one in level 1.1 hides only a puff of smoke, and one in level 3.1 is not in any group, so the game never kills it.</p>
+  <h2 class="t">Secret: some creatures are guarding prizes you can't see</h2>
+  <p>In stage 1.1, under the waterfall, a round stone sits against the wall of the cave. It has a face, if you look closely. Keep shooting it and three potion creatures appear in the empty air above it.</p>
+  <div class="plate">
+    <div class="cr-room"><canvas id="hp-cv" role="img" aria-label="Clyde in the cave under the waterfall in stage 1.1, facing a round stone"></canvas></div>
+    <div class="cr-row" style="margin:12px 0 0"><button type="button" class="cr-btn" id="hp-throw" aria-pressed="false">Shoot the stone</button><button type="button" class="cr-btn" id="hp-flame">Breathe fire</button><button type="button" class="cr-btn" id="hp-show" aria-pressed="false">Show where the prizes are</button><button type="button" class="cr-btn" id="hp-again">Start again</button></div>
+    <p class="cr-say" id="hp-say" aria-live="polite" style="margin:10px 0 0"></p>
+    <p class="cap">This is the real place in stage 1.1, run on <b>the game's own code</b>.</p>
+  </div>
+  <p>The three prizes were there all along, drawn with a blank picture. Clyde walks straight through them and his shots do too. What frees them is the stone. The game ties some creatures together in a group, and when one of a group dies, the rest die with it (<a href="source-engine.html#3E26"><code>object_kill_linked</code></a>). A dead creature usually turns into a puff of smoke. These turn into potion creatures instead.</p>
+  <p>The six stages hide nineteen prizes this way: ten potion creatures and nine extra lives. The <a href="levels.html">Maps</a> tab draws every one of them, faded, in its dashed box. Two more hidden creatures are blanks. One in stage 1.1 leaves only a puff of smoke, and one in stage 3.1 belongs to no group, so Clyde can never set it free.</p>
 </section>
 
-<section id="cheat" data-part="">
-  <p class="fig">04 · The cheat</p>
-  <h2 class="t">Secret: the ending suggests the cheat to those who did not use it</h2>
-  <div class="cr-two">
-    <figure><img src="reference/cheat-grey-fuzzies.png" alt="The high-score table, TODAYS TOP HEROS, with the fuzzies at its sides drawn in grey"><figcaption>CTRL and 2 on the high-score table: the fuzzies turn grey.</figcaption></figure>
-    <figure><img src="reference/ending-text.png" alt="The ending's text, GAME COMPLETE, ending with WHY NOT USE THE CHEAT MODE NEXT TIME"><figcaption>The ending, for a player who used no cheat.</figcaption></figure>
-  </div>
-  <p>Holding CTRL and 2 on the high-score table, once the title tune has ended, turns the table's fuzzies grey and writes three NOPs over the instruction that takes a life, <code>DEC $B7BF</code> at <a href="source-engine.html#1CA0"><code>$1CA0</code></a> (<code>title_cheat_input</code> in the attract block). The cheat lasts one game, because the next title puts the DEC back. The ending reads the same three bytes, and when it finds the DEC still there, it adds "WHY NOT USE THE CHEAT MODE NEXT TIME" to its text (<a href="source-ending.html#7DE6"><code>$7DE6</code></a>). <a href="how-it-works.html#ending">The ending</a> on How it works runs the text screen either way.</p>
-  <p>The C64-Wiki's poke for the same effect, <code>POKE 7328,208</code>, writes a branch over the DEC. The branch is not taken, the two bytes after it run as other instructions, and at the first lost life the game hangs with the panel gone. <code>POKE 7328,173</code> turns the DEC into an LDA instead and keeps the lives as they are.</p>
+<section id="spare-hit" data-part="engine">
+  <p class="fig">04 · Clyde</p>
+  <h2 class="t">Secret: Clyde can take one hit in every life</h2>
+  <p>The manual says nothing about it, but each life has a spare hit. <code>stage_start</code>, after every Get Ready screen, sets <code>$12A0</code> to 1. The first touch stops Clyde for 40 frames and leaves him untouchable for 127 more, flashing light red and black (<code>player_hurt</code>, <code>player_dying_wait</code>), and only the second touch kills him. Water kills at once, as do level 3.2's spikes, the timer running out, any touch while he rides level 3's broomstick, and every touch in a torture chamber.</p>
 </section>
 
 <section id="witch" data-part="shop">
@@ -146,3 +166,362 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.04em;text-transform:uppe
 
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script>
+/* cr-map */
+// A stage as the engine reads it from its level file. The map is six rows of tile numbers, one
+// byte a column, from the row pointers at $8709; a column whose top byte has bit 7 set is a
+// command and takes no room on the screen (scroll_column, $26ED): with bit 6 it copies the next
+// six band colours of each register from $8B97 (multicolour 1), $8BBB (multicolour 2) and $8BDF
+// (background) (level_colours_next, $269D), and a colour with bit 7 set keeps the band above's.
+// A tile is 4 by 4 characters from $8009; a character's colour comes from $8609, multicolour
+// when bit 3 is set. A spawn record (17 bytes from $9000, object_spawn $1FC6) is read once the
+// landscape has scrolled the distance in byte 16 of the record before. Its creature comes in at
+// sprite x 256 + byte 5 and sprite y byte 6, and with the screen's left edge then at map pixel
+// S - 312, S being the distance scrolled since the stage began, its left edge lands at map x
+// S + byte 5 - 80. crStage(mem) -> { cols, sets, objs, sections, changes, length }
+function crStage(mem) {
+  const rd = (a) => mem[a & 0xFFFF], w16 = (a) => rd(a) | rd(a + 1) << 8;
+  const rows = [0, 1, 2, 3, 4, 5].map((i) => w16(0x8709 + 2 * i)), L = rd(0x8B95);
+  const cols = [], sets = [], changes = [];
+  let k = -1;
+  for (let c = 0; c < L; c++) {
+    const v = rd(rows[0] + c);
+    if (v & 0x80) { if (v & 0x40) { k++; if (cols.length) changes.push(cols.length); } continue; }
+    cols.push(c); sets.push(Math.max(k, 0));
+  }
+  const count = (c) => { let n = 0; for (let x = 0; x <= c && x < L; x++) if (!(rd(rows[0] + x) & 0x80)) n++; return n; };
+  const firstFrame = (t) => rd(w16v(0x8D5A + t, 0x8D92 + t));
+  function w16v(lo, hi) { return rd(lo) | rd(hi) << 8; }
+  const objs = [];
+  let a = 0x9000, S = 0;
+  for (let n = 0; n < 200; n++) {
+    const b = Array.from({ length: 17 }, (_, i) => rd(a + i));
+    const t = b[3] & 0x3F, slot = b[0] & 15;
+    const cyc = (i) => rd(w16v(0x8E02 + i, 0x8E11 + i)) & 15;
+    const o = { n, a, S, b, t, slot, frame: firstFrame(t), colour: b[4] < 0x10 ? b[4] : cyc(b[4] & 15),
+                mc: b[8] & 1, behind: b[8] >> 1 & 1, tall: b[7] >> 6 & 1, group: b[8] >> 4 & 7,
+                x: S + b[5] - 80, y: b[6] - 50, wake: rd(0x8EBF + (b[9] >> 4)) };
+    if (b[12] === 0xFE) {                                     // rides on the object in slot byte 13 (ride_parent, $C6CD)
+      const p = objs.slice().reverse().find((q) => q.slot === b[13]);
+      if (p) {
+        const dx = rd(0x8EFC + (b[14] & 7)), dy = rd(0x8F04 + (b[14] >> 4 & 7));
+        o.rides = p; o.x = p.x + (b[14] & 8 ? -dx : dx); o.y = p.y + (b[14] & 0x80 ? -dy : dy);
+      }
+    }
+    if (t === 55) {                                            // hidden: the blank sprite until its group dies
+      const d = b[11] & 15;
+      o.hidden = { t: d, frame: firstFrame(d), colour: b[11] >> 4 ? cyc(b[11] >> 4) : o.colour };
+    }
+    objs.push(o);
+    if (b[16] >= 0xFE) break;
+    S += b[16]; a += 17;
+  }
+  // Each section Clyde restarts in after a lost life: from scroll position $8C29 (the map column at
+  // the right edge), with the records from $8C6B/$8C71 after the wait at $8C77; its opening run
+  // ends at $8C2F, where he stands at $8C5F/$8C65 (get_ready, stage_main_setup).
+  const sections = [];
+  for (let s = 0; s < 6; s++) {
+    const ss = rd(0x8C29 + s), first = w16v(0x8C6B + s, 0x8C71 + s);
+    if (s && !ss) break;
+    const o = objs.find((q) => q.a === first);
+    const start = s ? (o ? o.S : 0) - rd(0x8C77 + s) : 0;
+    const open = start + 32 * (count(rd(0x8C2F + s)) - (s ? count(ss) : 0)) - 25;
+    sections.push({ x: open - 312 + rd(0x8C5F + s) - 24, y: rd(0x8C65 + s) - 50, col: s ? count(ss) : 0 });
+  }
+  return { rows, cols, sets, objs, sections, changes, length: cols.length * 32, time: rd(0x8CE5) * 100 + rd(0x8CE6) * 10 + rd(0x8CE7) };
+}
+// end of cr-map
+</script>
+<script>
+/* page/scene.js */
+// The scenes on How it works and Discoveries: a piece of a stage's landscape, with Clyde, his
+// shots and the stage's creatures moved over it by the engine's own routines, on the kit's 6502
+// (C64Cpu) in a memory laid out as the game has it: the engine's listing with the level's over it.
+// It needs crStage (levels.html's cr-map block) for the map. test_scenes.js runs it in node.
+//
+// crLand(m, stage) -> { width, pixels(out, W, x0, only) }: draws W by 192 pixels of the landscape
+//   from map pixel x0 into out, a Uint8Array of colour numbers, with the character shapes as they
+//   stand in m. With a Set of characters in only, the pixels of every other one get 16 added,
+//   which crShow draws dimmed. solid(x, y) says whether Clyde can stand on the character there,
+//   and colours(ch, x) gives [background, multicolour 1, multicolour 2, its own] where character
+//   ch first comes in from map pixel x on.
+// crShow(canvas, W) -> { out, paint() }: the picture out, W by 192, and its way onto the canvas.
+// crLoop(el, frame, draw): 50 frames a second while el is on the screen.
+// crLoad(...parts) -> a memory with those parts' listings laid over each other, in order.
+// crPaint(out, W, m, sprites) puts sprites [{ ptr, x, y, colour, mc, wide, tall }] on top, the
+//   first in front; x and y are pixels of the picture.
+// crScenery(m, CPU, hook) -> frame(col): one frame of the level's own scenery routine (hook), as
+//   the main loop calls it while the landscape scrolls a pixel, with the map column at the
+//   screen's right edge in $1273.
+// crWalker(m, CPU) -> step(air): the frame player_animate gives Clyde walking right, or in the air.
+// crPlay(m, CPU, stage, left) -> a stretch of play with the landscape stopped at map pixel left.
+const CR_H = 192;
+
+function crLand(m, stage) {
+  const width = stage.length, bands = [];
+  for (const set of new Set(stage.sets)) {
+    let cur = [0, 0, 0];
+    bands[set] = [0, 1, 2, 3, 4, 5].map((b) => (cur = [0x8B97, 0x8BBB, 0x8BDF].map((t, j) => {
+      const v = m[t + 6 * set + b]; return v & 0x80 ? cur[j] : v & 15;
+    })));
+  }
+  // the character at column cx (0 up) and row cy (0-23) of the whole stage
+  const charAt = (cx, cy) => m[0x8009 + 16 * m[stage.rows[cy >> 2] + stage.cols[cx >> 2]] + 4 * (cy & 3) + (cx & 3)];
+  function pixels(out, W, x0, only) {
+    for (let cx = x0 >> 3; cx * 8 < x0 + W; cx++) for (let cy = 0; cy < 24; cy++) {
+      if (cx < 0 || cx >= width / 8) continue;
+      const ch = charAt(cx, cy), col = m[0x8609 + ch], [mc1, mc2, bg] = bands[stage.sets[cx >> 2]][cy >> 2];
+      const dim = only && !only.has(ch) ? 16 : 0, pal = [bg, mc1, mc2, col & 7];
+      for (let y = 0; y < 8; y++) {
+        const bits = m[0x5800 + 8 * ch + y], row = (cy * 8 + y) * W;
+        for (let x = 0; x < 8; x++) {
+          const X = cx * 8 + x - x0;
+          if (X < 0 || X >= W) continue;
+          out[row + X] = dim | (col & 8 ? pal[bits >> (6 - (x & 6)) & 3] : bits & (0x80 >> x) ? col & 15 : bg);
+        }
+      }
+    }
+  }
+  const solid = (x, y) => y >= 0 && y < CR_H && x >= 0 && x < width && charAt(x >> 3, y >> 3) < m[0x8B96];
+  function colours(ch, x) {
+    for (let cx = x >> 3; cx < width / 8; cx++) for (let cy = 0; cy < 24; cy++)
+      if (charAt(cx, cy) === ch) { const [a, b, bg] = bands[stage.sets[cx >> 2]][cy >> 2]; return [bg, a, b, m[0x8609 + ch] & 7]; }
+    throw new Error('no character ' + ch + ' from ' + x);
+  }
+  return { width, charAt, pixels, solid, colours };
+}
+
+function crPaint(out, W, m, sprites) {
+  const H = out.length / W;
+  for (let i = sprites.length - 1; i >= 0; i--) {
+    const q = sprites[i], d = 0x4000 + 64 * q.ptr, xw = q.wide ? 2 : 1, yh = q.tall ? 2 : 1;
+    for (let r = 0; r < 21 * yh; r++) for (let x = 0; x < 24 * xw; x++) {
+      const px = x / xw | 0, v = m[d + 3 * (r / yh | 0) + (px >> 3)];
+      let c;
+      if (q.mc) { const b = v >> (6 - (px & 6)) & 3; if (!b) continue; c = b === 1 ? 0x0B : b === 2 ? q.colour : 0x07; }
+      else { if (!(v & (0x80 >> (px & 7)))) continue; c = q.colour; }
+      const X = q.x + x, Y = q.y + r;
+      if (X >= 0 && X < W && Y >= 0 && Y < H) out[Y * W + X] = c;
+    }
+  }
+}
+
+function crMachine(m, CPU) {
+  const cpu = new CPU(m, { port: 0x35, io: { read(a, c) {
+    const line = Math.floor(c.cycles / 63) % 312;
+    return a === 0xDC00 ? 0xFF : a === 0xD012 ? line & 255 : a === 0xD011 && line > 255 ? 0x80 : 0;
+  }, write() {} } });
+  return (a, r) => cpu.call(a, r || {}, { maxSteps: 300000 });
+}
+
+function crScenery(m, CPU, hook) {
+  const call = crMachine(m, CPU);
+  m[0x1270] = 0; m[0x1216] = 0; m[0x22FB] = 1;            // scrolling, a pixel a frame
+  return (col) => { m[0x1273] = col; call(0x1CE1); call(hook); };
+}
+
+function crWalker(m, CPU) {
+  const call = crMachine(m, CPU);
+  m[0x1280] = 0x45; m[0x128A] = 10; m[0x1286] = 7; m[0x128D] = 0x0F; m[0x128F] = 0x0F; m[0x122D] = 0;
+  return (air) => {
+    m[0x1227] = 1; m[0x122A] = air ? 1 : 0;
+    call(0x1CE1); call(0x2E82);
+    return { ptr: m[0x1287], colour: 10, mc: 1 };
+  };
+}
+
+function crPlay(m, CPU, stage, left) {
+  const call = crMachine(m, CPU), land = crLand(m, stage);
+  const IDLE = 0x45;                                      // $1280 is zero while fire is down
+  m[0xC056] = 0; m[0xC000] = m[0xC001] = m[0xC002] = 0; m[0xC006] = m[0xC007] = m[0xC008] = 0;
+  m[0x1280] = IDLE; m[0x128A] = 10; m[0x1286] = 7; m[0x128D] = 0x0F; m[0x128F] = 0x0F;
+  m[0x122D] = 0; m[0x1241] = 0; m[0x120F] = 39; m[0x120C] = 0; m[0x22FB] = 0; m[0x1DE5] = 1;
+  call(0xC6C1);                                           // objects_reset
+  // both screens hold the landscape on show, so that shots stop at walls and ground
+  for (let r = 0; r < 24; r++) for (let c = 0; c < 40; c++)
+    m[0x4400 + 40 * r + c] = m[0x4800 + 40 * r + c] = land.charAt((left >> 3) + c, r);
+  // the creatures from spawn record a, read as the last pixels of landscape scroll past
+  function spawn(first, pixels) {
+    m[0x1FC2] = 0xFF; m[0x1FC3] = first & 255; m[0x1FC4] = first >> 8;
+    for (let i = 0; i < pixels; i++) {
+      if (m[0x1FC2] < 0xFE && m[0x1FC2]) m[0x1FC2]--;
+      call(0x1CF3); objects(); call(0x1FC6); call(0x1CE1);
+    }
+  }
+  const objects = () => { call(0xC45F); call(0xC764); call(0xC826); };  // move, animate, colour
+  function arm(weapon, grade) {
+    m[0xB419 + weapon] = grade;
+    call(0x3102, { x: weapon, y: weapon }); call(0xB464, { y: weapon });
+  }
+  function frame(fire) {
+    m[0x1280] = fire ? 0 : IDLE; m[0x1227] = 0;
+    call(0x1CE1); call(0x31CA); call(0x2E82);
+    objects();
+    call(0x3DFC, { x: 0 }); call(0x3DFC, { x: 2 });
+  }
+  const shots = () => (m[0x128D] !== 0x0F ? 1 : 0) + (m[0x128F] !== 0x0F ? 1 : 0);
+  // sprite x 24 and y 50 are the picture's first pixel; Clyde and his shots are in front
+  function sprites() {
+    const hi = m[0x1241] | m[0x1259] | m[0x125B], wide = m[0xC056], out = [];
+    const put = (bit, ptr, x, y, colour) => out.push({ ptr, x: x + (hi & bit ? 256 : 0) - 24, y: y - 50,
+      colour: colour & 15, mc: m[0x1286] & bit, wide: wide & bit, shot: bit > 1 });
+    put(1, m[0x1287], m[0x1281], m[0x1282], m[0x128A]);
+    if (m[0x128D] !== 0x0F) put(2, m[0x128D], m[0x1290], m[0x1291], m[0x1295]);
+    if (m[0x128F] !== 0x0F) put(4, m[0x128F], m[0x1292], m[0x1293], m[0x1297]);
+    for (let i = 0; i < 15; i++) {
+      const band = i / 5 | 0, bit = 8 << i % 5;
+      if (!m[0xC24C + i] || m[0xC16A + i] === 0x0F) continue;
+      out.push({ ptr: m[0xC16A + i], x: m[0xC25F + 2 * i] + (m[0xC25B + band] & bit ? 256 : 0) - 24, y: m[0xC260 + 2 * i] - 50,
+        colour: m[0xC11D + i] & 15, mc: m[0xC000 + band] & bit, tall: m[0xC006 + band] & bit });
+    }
+    return out;
+  }
+  return { m, call, land, spawn, arm, frame, shots, sprites,
+    stand(x, y) { m[0x1281] = x + 24; m[0x1282] = y + 50; } };
+}
+
+const CR_RGB = ['#000000', '#ffffff', '#813338', '#75cec8', '#8e3c97', '#56ac4d', '#2e2c9b', '#edf171',
+  '#8e5029', '#553800', '#c46c71', '#4a4a4a', '#7b7b7b', '#a9ff9f', '#706deb', '#b2b2b2']
+  .map((c) => [1, 3, 5].map((j) => parseInt(c.substr(j, 2), 16)));
+
+function crShow(canvas, W, H = CR_H) {
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d'), img = ctx.createImageData(W, H), out = new Uint8Array(W * H);
+  return { out, ctx, paint() {
+    for (let i = 0; i < out.length; i++) {
+      const c = CR_RGB[out[i] & 15], dim = out[i] & 16, q = 4 * i;
+      for (let j = 0; j < 3; j++) img.data[q + j] = dim ? 30 + c[j] * 0.2 : c[j];
+      img.data[q + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+  } };
+}
+
+function crLoop(el, frame, draw) {
+  let seen = true, last = 0, owed = 0;
+  if ('IntersectionObserver' in window) new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; }).observe(el);
+  const loop = (t) => {
+    const dt = last ? Math.min(t - last, 100) : 0; last = t;
+    if (seen) {
+      owed += dt / 20;
+      let n = 0;
+      while (owed >= 1 && n++ < 5) { frame(); owed -= 1; }
+      if (n) draw();
+    }
+    requestAnimationFrame(loop);
+  };
+  draw();
+  requestAnimationFrame(loop);
+}
+
+async function crLoad(...parts) {
+  const m = new Uint8Array(0x10000);
+  for (const L of await Promise.all(parts.map((p) => C64.load('parts/' + p + '/listing.json'))))
+    for (let a = 0; a < 0x10000; a++) if (L.has[a]) m[a] = L.ram[a];
+  return m;
+}
+</script>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+function missing(el, what) {
+  const p = document.createElement('p'); p.className = 'cr-miss'; p.textContent = what; el.replaceWith(p);
+}
+(async () => {
+  const rooms = [$('rs-cv').parentNode, $('hp-cv').parentNode];
+  let base;
+  try { base = await crLoad('engine', 'level-1-1'); }
+  catch (e) { rooms.forEach((r) => missing(r, 'The listings did not load, so this cannot be drawn: ' + e.message)); return; }
+
+  // ---- the rescue
+  // potion_award gives six, a kind at a time from award_kinds' end (3 3 2 2 1 1), one every 40
+  // frames, each worth what the last catch was. A potion creature shows its frame for 32 frames
+  // and its white one for 2.
+  {
+    const W = 320, H = 84, show = crShow($('rs-cv'), W, H), say = $('rs-say'), m = base;
+    const KINDS = [[0xB6, 5], [0xB8, 10], [0xBA, 14]], ORDER = [2, 2, 1, 1, 0, 0];
+    let worth = 5, f = 0, given = 0;
+    const cards = [[1, 'A small one last'], [5, 'A big one last']].map(([n, label]) => {
+      const b = document.createElement('button'), c = document.createElement('canvas'), s = document.createElement('span');
+      b.type = 'button'; s.textContent = label;
+      const v = crShow(c, 24, n === 5 ? 42 : 21);
+      c.style.width = '48px'; b.append(c, s); b.onclick = () => { worth = n; f = 0; given = 0; tell(); };
+      $('rs-pick').appendChild(b);
+      return { b, v, n };
+    });
+    const blink = (t) => t % 34 >= 32;
+    function tell() {
+      cards.forEach((c) => { c.b.classList.toggle('on', c.n === worth); c.b.setAttribute('aria-pressed', c.n === worth); });
+      say.textContent = given < 6 ? `The rescue counts out six, and each one counts as ${worth === 5 ? 'five' : 'one'}: ${given * worth} so far.`
+        : worth === 5 ? 'Thirty potion creatures, ten of each kind.' : 'Six potion creatures, two of each kind.';
+    }
+    const frame = () => { f++; if (given < 6 && f % 40 === 0) { given++; tell(); } };
+    function draw() {
+      const n = [0, 0, 0], sprites = [];
+      for (let i = 0; i < given; i++) n[ORDER[i]] += worth;
+      show.out.fill(0);
+      KINDS.forEach(([ptr, colour], k) => { for (let i = 0; i < n[k]; i++) {
+        const w = blink(f + 7 * i + 11 * k);
+        sprites.push({ ptr: ptr + (w ? 1 : 0), x: 16 + 29 * i, y: 5 + 26 * k, colour: w ? 1 : colour, mc: 1 });
+      } });
+      crPaint(show.out, W, m, sprites); show.paint();
+      for (const c of cards) {
+        const w = blink(f);
+        c.v.out.fill(0);
+        crPaint(c.v.out, 24, m, [{ ptr: w ? 0xB7 : 0xB6, x: 0, y: 0, colour: w ? 1 : 5, mc: 1, tall: c.n === 5 }]);
+        c.v.paint();
+      }
+    }
+    tell();
+    crLoop($('rs-cv').closest('.plate'), frame, draw);
+  }
+
+  // ---- the hidden prizes: spawn records 46 to 49 of stage 1.1, three of type 55 and the stone
+  if (typeof C64Cpu === 'undefined') { missing(rooms[1], 'The page could not load the processor that runs this scene.'); return; }
+  {
+    const W = 320, LEFT = 2440, FIRST = 46, stage = crStage(base), show = crShow($('hp-cv'), W), say = $('hp-say');
+    const HIDDEN = [10, 11, 12], STONE = 13;              // their object slots
+    let g, x, near, t = 0, flame = 0, on = false, mark = false, free = false, hits = 0, hp = 0;
+    function scene() {
+      g = crPlay(base.slice(), C64Cpu.CPU, stage, LEFT);
+      const o = stage.objs[FIRST];
+      g.spawn(o.a, LEFT - (o.S - 312)); g.arm(0, 0); x = near = 130; g.stand(x, 139);
+      t = 0; flame = 0; on = false; free = false; hits = 0; hp = g.m[0xC1F2 + STONE];
+      tell();
+    }
+    function tell() {
+      const b = $('hp-throw');
+      b.textContent = on ? 'Stop shooting' : 'Shoot the stone'; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+      $('hp-show').classList.toggle('on', mark); $('hp-show').setAttribute('aria-pressed', mark);
+      say.textContent = free ? 'The stone is gone, and the three potion creatures it was guarding are free to catch.'
+        : hits ? `${hits} hit${hits > 1 ? 's' : ''}. The stone flashes white each time, so it can be killed.`
+        : 'The stone takes seventeen hits from Clyde\'s first weapon, or one breath of fire from close up.';
+    }
+    function frame() {
+      let fire = false;
+      if (x !== near) { x += Math.sign(near - x) * 2; g.stand(x, 139); g.frame(false); return; }   // the shot arcs onto the stone from 130, the flame reaches from 150
+      if (flame) { fire = flame-- > 30; } else if (on || t % 24) { fire = t % 24 > 0 && t % 24 < 7; t++; }
+      g.frame(fire);
+      const now = g.m[0xC1F2 + STONE], was = free;
+      free = HIDDEN.every((i) => g.m[0xC16A + i] !== 0x0F);
+      if (free && !was) { on = false; tell(); }
+      else if (now !== hp && !free) { hits++; tell(); }
+      hp = now;
+    }
+    function draw() {
+      g.land.pixels(show.out, W, LEFT); crPaint(show.out, W, g.m, g.sprites()); show.paint();
+      if (!mark || free) return;
+      show.ctx.strokeStyle = '#fff'; show.ctx.setLineDash([2, 2]);
+      for (const i of HIDDEN) show.ctx.strokeRect(g.m[0xC25F + 2 * i] - 24 + .5, g.m[0xC260 + 2 * i] - 50 + .5, 23, 20);
+    }
+    $('hp-throw').onclick = () => { if (free) scene(); on = !on; t = 0; if (on) { near = 130; flame = 0; } tell(); };
+    $('hp-flame').onclick = () => { if (free) scene(); on = false; t = 0; near = 150; if (!flame) flame = 78; tell(); };
+    $('hp-show').onclick = () => { mark = !mark; tell(); draw(); };
+    $('hp-again').onclick = () => { scene(); draw(); };
+    scene();
+    crLoop($('hp-cv').closest('.plate'), frame, draw);
+  }
+})();
+</script>
