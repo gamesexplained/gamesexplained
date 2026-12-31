@@ -77,6 +77,10 @@ Linux 6.18 x86_64 in a cloud container without a display (Ubuntu 24.04 base); VI
 
 - `kit/lessons/2026-12-31-spy-vs-spy-pages.md`.
 
+### Candidates
+
+- A browser check that presses a button which scrolls the page smoothly to a scene can fail once in many runs, with the scene standing still. CI's ten slowed runs failed once this way, at "RUN/STOP pauses". More than 400 slowed passes of that step at desktop width here did not repeat it, so the cause is inferred: stopping the scroll by hand gives the same failure, because a scene off the screen does not run. `page.emulateMedia({ reducedMotion: 'reduce' })` makes the page jump, and the step then passes even with that interruption. A line about it in `kit/scripts/play_browser.js`'s notes would save the next game the search.
+
 ### Operating system and tools
 
 Ubuntu 24.04 in a cloud container, x86_64, two cores, node 22.24.0, Python 3.13.18 and the container's Chromium through Playwright. No emulator.

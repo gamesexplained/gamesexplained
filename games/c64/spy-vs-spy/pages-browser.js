@@ -16,7 +16,7 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
       const at = phone ? ' on a phone' : '';
       const page = await context.newPage(), errors = watchErrors(page, base);
       const open = async name => { await page.goto(`${base}/c64/spy-vs-spy/${name}.html`, { waitUntil: 'load' }); const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(wide <= 0, name + ' is ' + wide + ' pixels wider than the screen' + at); };
-      const until = async (f, what) => { for (let i = 0; i < 600; i++) { if (await f()) return; await page.waitForTimeout(100); } assert.fail(what + at); };
+      const until = async (f, what) => { for (let i = 0; i < 600; i++) { if (await f()) return; await page.waitForTimeout(100); } assert.fail(what + at + ': ' + await page.evaluate(() => JSON.stringify({ scrolled: Math.round(scrollY), scenes: SpyShow.shows.map(s => [s.box.id, s.seen ? 'on the screen' : 'off it', s.st ? s.st.frames : 'not begun']), held: [...document.querySelectorAll('[aria-pressed="true"]')].map(b => b.textContent) }))); };
       const text = sel => page.locator(sel).first().textContent();
       const click = sel => page.locator(sel).first().click();
       const S = (id, f, ...a) => page.evaluate(([i, src, args]) => { const s = SpyShow.shows.find(x => x.box.id === i); return s && s.st ? (0, eval)('(' + src + ')')(s, ...args) : undefined; }, [id, f.toString(), a]);
@@ -83,6 +83,10 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
       assert.strictEqual(await page.locator('#svs-traps tr').count(), 8); assert.ok(await page.locator('#svs-syms tr, #svs-syms-rest tr').count() > 20, 'the names are decoded');
       await page.locator('#disc-us').scrollIntoViewIfNeeded(); await until(async () => /the game begins/.test(await text('#disc-us-say')), 'the American machine starts the game'); await says('#disc-eu-say', /Given up [1-9]/, 'and the European one never does');
 
+      // A button here holds a key in the scene further up and glides the page to it. A glide cut short leaves
+      // the scene off the screen, where it stands still, so the page is asked to jump, as it does for a
+      // reader who wants less motion.
+      await page.emulateMedia({ reducedMotion: 'reduce' });
       await open('controls');
       await runs('ct-live');
       const x = await S('ct-live', s => s.st.M[s.st.V.across + 1]);
@@ -90,6 +94,7 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
       await page.locator('[data-try="STOP"]').click(); await until(async () => /Paused/.test(await text('#ct-say')), 'RUN/STOP pauses');
       await click('#ct-clear'); await page.waitForTimeout(200); await page.locator('[data-try="STOP,black"]').click(); await until(async () => /RUN\/STOP does nothing/.test(await text('#ct-say')), 'and does nothing while the black spy\'s stick is held');
       await runs('ct-lesson'); await click('#ct-lesson-bar [data-k="search"]'); assert.ok(await on('ct-lesson'), 'the lesson ends');
+      await page.emulateMedia({ reducedMotion: null });
 
       await open('levels');
       await until(async () => /^Room \d+\./.test(await text('#svs-map-read')), 'a room is described');
