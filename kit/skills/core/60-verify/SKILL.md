@@ -88,6 +88,10 @@ checks every comment in a range and corrects the wrong ones.
    against the code yourself, and add to its verdict whether the finding
    held; `sample.py count` counts the ones that are wrong, without the
    false alarms, and refuses a verdict on other text than was drawn.
+   Before the draw, run `python3 kit/scripts/stale_names.py <game>` and
+   correct the names it lists that are out of date: labels carried from
+   another version with their old addresses, and words in comments that
+   no label has. A script finds every one, and a sample a few.
 2. **The mark.** A sample is within the mark when at most 2 of its 60
    are wrong (at most one in 30 in a larger sample). At that mark a
    listing with 3 % of its comments wrong comes within it three times in
