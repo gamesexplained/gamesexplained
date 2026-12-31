@@ -50,7 +50,9 @@ hunch: show the bytes, instructions or lines that contradict it.
   comment, `t` the type, `b` the bytes, `m` and `o` the mnemonic and
   operands of an instruction (`oa` the operand's address when it names
   one), and for a BASIC line or variable `d`, the text as LIST shows it.
-  It is large: load it in a script and take what you need.
+  It is up to several megabytes: never open it whole. Take the comments
+  in the order you were given them, and for each have a script print the
+  records around its address, and around any other address you follow.
 - `facts.md` and `features.md`: the write-up's notes on the game. Use
   them, but they are claims too; a comment that contradicts them is worth
   a second look at both.
@@ -136,4 +138,6 @@ Write a JSON list with one entry for every comment: `address`, and
 word as you were given it), `verdict`, `problem` (every wrong or doubtful detail, in a sentence or
 two; empty when right) and `evidence` (briefly, what you checked). Write
 it as you go, every ten comments or so, so that nothing is lost if you
-are stopped. When all are done, reply with the counts per verdict.
+are stopped. When all are done, reply with the counts per verdict. If
+you are not allowed to write files, do not try again: reply with the
+whole JSON list instead, in a code block, after the counts.
