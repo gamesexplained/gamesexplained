@@ -1,0 +1,382 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+
+.pb-view{position:relative;max-width:640px;margin:0 auto}
+.pb-view canvas{display:block;width:100%;border-radius:6px;image-rendering:pixelated;background:#000}
+.pb-view .pb-over{position:absolute;inset:0;height:100%;background:none;pointer-events:none}
+.pb-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:14px 0 0}
+.pb-bar button:not(.step),.pb-bar select{padding:7px 13px;font-size:14px}
+.pb-bar>div{margin:0}
+.pb-bar button[aria-pressed="true"]{background:var(--btn-on-bg);color:var(--btn-on-ink);border-color:var(--btn-on-line)}
+.pb-bar label{font-size:14px;display:flex;gap:10px;align-items:center}
+.pb-bar label.pb-wide{flex:1 1 260px;max-width:460px}
+.pb-bar input[type=range]{flex:1;min-width:120px}
+.pb-stat{text-align:center;font-size:15px;min-height:3.2em;margin:12px auto 0;max-width:640px;color:var(--ink)}
+.pb-key{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;font-size:13px;color:var(--ink-soft);margin:12px 0 0;padding:0;list-style:none}
+.pb-key i{display:inline-block;width:12px;height:12px;border:2px solid;margin-right:6px;vertical-align:-1px;background:#333;box-shadow:0 0 0 1px #777}
+.pb-shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.pb-shots figure{margin:0;font-size:14px;color:var(--ink-soft);line-height:1.45}
+.pb-shots img{width:100%;image-rendering:pixelated;display:block;border-radius:6px;margin-bottom:8px}
+.pb-ten{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
+.pb-ten figure,.pb-who figure{margin:0;font-size:14px;line-height:1.4;color:var(--ink-soft)}
+.pb-ten canvas,.pb-who canvas{width:100%;image-rendering:pixelated;border-radius:6px;display:block;margin-bottom:8px}
+.pb-ten b,.pb-who b{color:var(--ink)}
+.pb-day{display:grid;grid-template-columns:92px 1fr;gap:14px;padding:14px 0;border-bottom:1px solid var(--line-soft)}
+.pb-day:last-child{border:0}
+.pb-day h3{font-size:16px}
+.pb-who{display:flex;flex-wrap:wrap;gap:12px}
+.pb-who figure{width:112px;font-size:13px}
+@media(max-width:560px){.pb-day{grid-template-columns:1fr;gap:8px}.pb-who figure{width:94px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">One street, seven mornings. The houses stand where they stood yesterday, and there is always more in the way.</p>
+</header>
+<main class="wrap">
+<section id="ride">
+  <p class="fig">01 · The street</p>
+  <h2 class="t">Ride the whole street, on any day of the week</h2>
+  <p class="lede">Choose a day and the bike sets off. The slider takes you anywhere on the round, from the first house to the end of the training course.</p>
+  <div class="plate" id="pb-ride">
+    <div class="pb-view" style="max-width:800px"><canvas width="400" height="250" role="img" aria-label="The street as the bike rides along it"></canvas></div>
+    <div class="pb-bar"><div class="pick" id="pb-day"><button type="button" class="step" data-step="-1" aria-label="The day before">‹</button><select aria-label="Day"></select><button type="button" class="step" data-step="1" aria-label="The next day">›</button></div><button type="button" id="pb-go" aria-pressed="true">Ride</button><button type="button" id="pb-people" aria-pressed="true">Obstacles</button><label class="pb-wide">Start <input type="range" id="pb-place" min="0" max="7360" value="0" aria-label="Place on the street"> Finish</label></div>
+    <p class="pb-stat" aria-live="polite">Loading the game…</p>
+    <p class="cap">Drawn from the game's data, in each day's own colours. The obstacles are moved by the game's own routine, and here they cannot hurt you.</p>
+  </div>
+  <p>The street is the same length and has the same twenty houses every day. The only things that change are the paint, the houses that have cancelled, and the traffic. The bright walls are yellow one day and white the next, and on Friday and Saturday the road turns brown. <a href="how-it-works.html#week">Whatever has turned up once stays for the rest of the week.</a></p>
+</section>
+<section id="houses">
+  <p class="fig">02 · The houses</p>
+  <h2 class="t">Ten kinds of house, and only some of their windows break</h2>
+  <p class="lede">Five designs take the paper and five do not, and each of them stands on the street twice. The arcade game had sixty houses made from eleven designs.</p>
+  <div class="plate">
+    <div class="pb-bar" style="margin:0 0 18px"><button type="button" id="pb-squares" aria-pressed="true">Show what a paper can hit</button></div>
+    <div class="pb-ten" id="pb-ten"></div>
+    <ul class="pb-key"><li><i style="border-color:#fff"></i>mailbox</li><li><i style="border-color:#5ee6ff"></i>doorstep</li><li><i style="border-color:#ff5a4a"></i>customer's window</li><li><i style="border-color:#ffb000"></i>worth a breakage bonus</li></ul>
+    <p class="cap">Every square that the game looks for, on every house. <a href="how-it-works.html#throws">Throw papers at them here.</a></p>
+  </div>
+  <p>The dark houses' attic windows never break, whatever you throw at them, and neither do the upper windows of most of the bright ones. The game has no square for them.</p>
+</section>
+<section id="days">
+  <p class="fig">03 · The obstacles</p>
+  <h2 class="t">Who joins the street on which morning</h2>
+  <p class="lede">Death himself is out for a stroll on Saturday. Commodore User warned its readers that he "will run out of the end house".</p>
+  <div class="plate" id="pb-days"></div>
+</section>
+<section id="course">
+  <p class="fig">04 · The training course</p>
+  <h2 class="t">Eighty seconds on the clock, and twenty-seven in the room</h2>
+  <p class="lede">After the last house comes a course of ramps, gates and targets. The clock says 80 when you ride in, and it is in a hurry.</p>
+  <div class="plate" id="pb-course">
+    <div class="pb-view" style="max-width:800px"><canvas width="400" height="250" role="img" aria-label="The training course"></canvas></div>
+    <p class="pb-stat" aria-live="polite">Loading the game…</p>
+    <p class="cap">The training course, ridden at the bike's top speed. The clock below the picture runs as the game's does, next to a real one.</p>
+  </div>
+  <p><code>run_course_timer</code> counts 17 frames to a second. There are 50 frames in a real one, so the 80 seconds are gone in a little over 27. They are worth hurrying for: each one left at the finish scores 100, and even a ride at top speed all the way leaves you only 10 of them. A target is 250 points and a small one 50, a ramp fills your bag up again, and a fall does not cost you a life. It only ends the course.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/c64.js"></script>
+<script>
+/* pb-street */
+// Paperboy's street and the things that move in it, drawn into a buffer of 32-bit pixels from the
+// listing's bytes. The game keeps the street upright, in strips 65 characters wide, and draws each
+// row of the screen one character farther along its strip than the row above (draw_new_edges).
+// Row g counts from the first house toward the far end. A view is given by where row 0, column 0
+// would stand: its pixel is (8c + 8g - xc, yc - 8g), and the game moves xc and yc on together.
+function pbStreet(L) {
+  const ram = L.ram.slice(), S = L.sym, w = (l, h, i) => ram[S(l) + i] | ram[S(h) + i] << 8;
+  const PAL = C64.PAL.map(h => 0xFF000000 | parseInt(h.slice(5, 7), 16) << 16 | parseInt(h.slice(3, 5), 16) << 8 | parseInt(h.slice(1, 3), 16));
+  const base = Array.from({ length: 19 }, (_, i) => w('strip_low', 'strip_high', i));
+  const rows = [], slots = [];
+  const build = (types) => {
+    rows.length = slots.length = 0;
+    for (let s = 0; s < 86; s++) {
+      const n = ram[S('strip_heights') + s] + 1;
+      slots.push({ type: types[s], from: rows.length, n });
+      for (let r = 0; r < n; r++) rows.push({ slot: s, type: types[s], at: base[types[s]] - 65 * r });
+    }
+  };
+  build(ram.subarray(S('current_street'), S('current_street') + 86));
+  const colours = (day) => [ram[S('road_colours') + day], ram[S('shade_colours') + day], ram[S('wall_colours') + day], 5].map(c => PAL[c & 15]);
+  const VOID = PAL[0];
+  // the street behind everything; shear 1 is the game's slant, 0 is how the strips are stored, and row gp
+  // stays where it is as the shear changes
+  function view(buf, W, H, xc, yc, day, shear = 1, gp = 0) {
+    const pal = colours(day);
+    for (let y = 0; y < H; y++) {
+      const g = Math.ceil((yc - y) / 8), fy = y - (yc - 8 * g), row = rows[g], o = y * W;
+      if (!row) { buf.fill(VOID, o, o + W); continue; }
+      const set = row.type >= 13 ? 0xF000 : 0xE800, from = xc - Math.round(8 * gp + 8 * (g - gp) * shear);
+      for (let x = 0; x < W; x++) {
+        const px = x + from, c = px >> 3;
+        if (c < 0 || c > 64) { buf[o + x] = VOID; continue; }
+        buf[o + x] = pal[ram[set + ram[row.at + c] * 8 + fy] >> (6 - (px & 6)) & 3];
+      }
+    }
+  }
+  // a multicolour sprite, its shape number, position and own colour; the two shared colours are the game's
+  function sprite(buf, W, H, n, x, y, col) {
+    const a = 0xC000 + n * 64, c = [0, PAL[6], PAL[col & 15], PAL[0]];
+    for (let j = 0; j < 21; j++) {
+      const Y = y + j; if (Y < 0 || Y >= H) continue;
+      for (let i = 0; i < 24; i++) {
+        const v = ram[a + j * 3 + (i >> 3)] >> (6 - (i & 6)) & 3, X = x + i;
+        if (v && X >= 0 && X < W) buf[Y * W + X] = c[v];
+      }
+    }
+  }
+  // the rider: lean 0 to 4 (2 upright), pedal 0 to 2; his body, the bike and its front
+  function rider(buf, W, H, x, y, lean = 0, pedal = 0) {
+    const a = S('bike_shapes') + ram[S('lean_offset') + lean] + ram[S('pedal_offset') + pedal];
+    sprite(buf, W, H, ram[a + 2], x + 24, y + 10, 9); sprite(buf, W, H, ram[a + 1], x, y + 21, 9); sprite(buf, W, H, ram[a], x, y, 9);
+  }
+  // where an obstacle's place in the street (piece_x, piece_y) stands in a view
+  const place = (px, py, xc, yc) => [px - 355 - xc, py - 65052 + yc];
+  return { ram, PAL, rows, slots, build, view, sprite, rider, place, colours, S };
+}
+// the obstacles, moved by the game's own move_obstacles on the kit's 6502
+function pbCast(L, C64Cpu) {
+  const mem = L.ram.slice(), S = L.sym, cpu = new C64Cpu.CPU(mem, { port: 0x34 });
+  const at = (l, h, i) => mem[S(l) + i] | mem[S(h) + i] << 8;
+  const day = new Array(91).fill(-1);
+  for (let d = 0; d < 7; d++) for (let a = mem[S('day_list_low') + d] | mem[S('day_list_high') + d] << 8; mem[a] !== 255; a++) day[mem[a]] = d;
+  const pieces = Array.from({ length: 91 }, (_, i) => ({ i, day: day[i], actor: mem[S('piece_actor') + i], get shape() { return mem[S('piece_shape') + i]; },
+    get x() { return at('piece_x_low', 'piece_x_high', i); }, get y() { return at('piece_y_low', 'piece_y_high', i); }, col: mem[S('piece_colour') + i] }));
+  return { mem, pieces, start: L.ram,
+    reset() { mem.set(L.ram); },
+    // one pass: the pieces in list move, with the camera at height cam (piece_y's own scale)
+    tick(list, cam) {
+      mem[S('camera_y') + 1] = cam & 255; mem[S('camera_y') + 2] = cam >> 8 & 255;
+      for (let k = 0; k < list.length; k += 14) {
+        const part = list.slice(k, k + 14); mem[S('sprites_listed')] = part.length;
+        part.forEach((p, i) => { mem[S('list_piece_number') + i] = p.i; });
+        cpu.call(S('move_obstacles'), {}, { maxSteps: 40000 });
+      }
+    } };
+}
+// end of pb-street
+/* pb-cast */
+// Who is who among the game's 42 actors (piece_actor), and which of them go by which name
+const WHO = [['A strong man', [0, 31]], ['A man who staggers', [1, 2]], ['A car', [3]], ['A Sinclair C5', [4, 5, 28, 29]], ['Tyres that roll by themselves', [6, 8, 17, 22, 23, 24, 25]],
+  ['Men with a pneumatic drill', [7, 19]], ['Skateboarders', [9, 10, 26]], ['Toy cars', [11, 12, 13]], ['Black dogs', [14, 15, 33, 34, 35, 36]], ['A man in a hat', [16]],
+  ['A mower that mows alone', [18]], ['Two women in high heels', [20]], ['A motorbike', [21]], ['A woman waving her arm', [27]], ['A whirlwind', [30]], ['A jogger', [32]], ['Death', [37]], ['A barrier on the training course, one more each day', [38, 39, 40, 41]]];
+const whoIs = (actor) => WHO.findIndex(([, a]) => a.includes(actor));
+// end of pb-cast
+/* pb-spots */
+// The characters of the street that do something when a paper lands on them (check_paper_street),
+// and the addresses in it that a throw reaches when they do
+const SPOTS = { 0x10: 'glass', 0x51: 'glass', 0x69: 'pane', 0x9D: 'pane', 0xDC: 'pane', 0x92: 'thing', 0x8F: 'thing', 0x86: 'thing', 0x3A: 'box', 0x3E: 'box', 0xF3: 'door', 0xF4: 'door', 0xF5: 'door', 0xF6: 'door' };
+const SPOT_COLOUR = { glass: '#ff5a4a', pane: '#ffb000', thing: '#ffb000', box: '#ffffff', door: '#5ee6ff' };
+const LANDS = {
+  0x2068: 'On the doorstep: 100 points, and the house has its paper.',
+  0x225A: 'In the mailbox: 250 points, and the house has its paper.',
+  0x20C8: 'Through a customer\'s window. The house will take no paper now.',
+  0x2109: 'Through a customer\'s big window. The house will take no paper now.',
+  0x2154: 'Through a customer\'s big window. The house will take no paper now.',
+  0x21B5: 'A window, and this house is no customer: 1 on the breakage bonus.',
+  0x21CB: 'A window, and this house is no customer: 1 on the breakage bonus.',
+  0x211C: 'A big window, and this house is no customer: 2 on the breakage bonus.',
+  0x227E: 'The bird bath: 3 on the breakage bonus.',
+  0x231E: 'The dustbin: 3 on the breakage bonus.',
+  0x22D3: 'The lamp by the porch: 2 on the breakage bonus.',
+};
+// where every one of them is on a street of these strips, as [row, column, kind]
+function spots(street, ram, rows = street.rows.length) {
+  const out = [];
+  for (let g = 0; g < rows; g++) for (let c = 0; c < 65; c++) { const k = SPOTS[ram[street.rows[g].at + c]]; if (k && street.rows[g].type) out.push([g, c, k]); }
+  return out;
+}
+// end of pb-spots
+/* pb-ui */
+// The listing, fetched once for every widget of the page, and the frame a scene runs in: a canvas
+// for the game's screen, buttons with data-go and a line of text (.pb-stat).
+const $ = (i) => document.getElementById(i);
+const LISTING = globalThis.C64 ? C64.load('listing.json') : Promise.reject(new Error('open the page from the built site'));
+LISTING.catch(() => {});
+function near(el, f) {
+  if (!('IntersectionObserver' in window)) return f();
+  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); f(); } }, { rootMargin: '400px' });
+  io.observe(el);
+}
+const failed = (box) => (e) => { box.querySelector('.pb-stat').textContent = 'The game\'s data did not load: ' + e.message; };
+// the part of the picture a scene shows, with the panels the game puts in the two borders
+const CROP = [32, 8, 320, 256];
+// make(ram, go) builds the machine for a button; tell(machine, frames, go) returns the line of text,
+// or [text, true] to stop there; over(ctx, machine) draws on the second canvas, laid over the first
+function stage(id, o) {
+  const box = $(id), cv = box.querySelector('canvas'), stat = box.querySelector('.pb-stat'), top = box.querySelector('.pb-over');
+  const buttons = [...box.querySelectorAll('[data-go]')], over = top ? top.getContext('2d') : null;
+  const api = { box, view: null, ram: null, go: null, play, swap };
+  let last = '';
+  const run = () => ({ onFrame: (m, n) => {
+    const t = o.tell(m, n, api.go), s = Array.isArray(t) ? t[0] : t;
+    if (s !== last) stat.textContent = last = s;
+    if (over && o.over) { over.clearRect(0, 0, top.width, top.height); o.over(over, m); }
+    return Array.isArray(t) && t[1];
+  } });
+  function play(go) {
+    api.go = go;
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.go === go)));
+    api.view.show(o.make(api.ram, go), run());
+  }
+  function swap(m) { api.view.show(m, run()); }
+  buttons.forEach((b) => b.addEventListener('click', () => { if (api.view) play(b.dataset.go); }));
+  near(box, () => LISTING.then((L) => {
+    api.ram = L.ram; api.L = L;
+    api.view = C64Screen.attach(cv, { crop: o.crop || CROP, sound: box.querySelector('[data-sound]'), filter: 'none', mute: o.mute });
+    if (o.ready) o.ready(api, L);
+    play(o.first);
+  }).catch(failed(box)));
+  return api;
+}
+// a drawing the page makes itself: draw(buffer of 32-bit pixels, frame) fifty times a second while
+// the canvas is on the screen
+function reel(cv, W, H, draw) {
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d'), img = ctx.createImageData(W, H), buf = new Uint32Array(img.data.buffer);
+  let seen = true, raf = 0, last = null, owe = 0, n = 0;
+  const paint = () => { draw(buf, n, ctx); ctx.putImageData(img, 0, 0); if (reel.after.get(cv)) reel.after.get(cv)(ctx, n); };
+  const tick = (t) => {
+    raf = 0; if (!seen) { last = null; return; }
+    if (last !== null) owe = Math.min(owe + (t - last) / 20, 5);
+    last = t; const k = Math.floor(owe); owe -= k; n += k;
+    if (k) paint();
+    raf = requestAnimationFrame(tick);
+  };
+  const go = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  if ('IntersectionObserver' in window) new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; if (seen) go(); }).observe(cv);
+  paint(); go();
+  return { paint, get n() { return n; }, set n(v) { n = v; } };
+}
+reel.after = new Map();
+// a .pick's select and the two buttons that step through it
+function steps(pick, change) {
+  const sel = pick.querySelector('select'), [back, on] = pick.querySelectorAll('button[data-step]');
+  const set = (i) => { sel.selectedIndex = (i + sel.options.length) % sel.options.length; change(+sel.value); };
+  back.addEventListener('click', () => set(sel.selectedIndex - 1));
+  on.addEventListener('click', () => set(sel.selectedIndex + 1));
+  sel.addEventListener('change', () => change(+sel.value));
+  return set;
+}
+// end of pb-ui
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+// one view of the street that moves along: d is how far the bike has gone, in pixels
+function along(cv, L, o) {
+  const st = pbStreet(L), cast = pbCast(L, C64Cpu), W = 400, H = 250, RX = 255, RY = 150;
+  let old = -1;
+  return reel(cv, W, H, (b, n) => {
+    const d = o.where(n), xc = 239 + d, yc = 297 + d;
+    if (Math.abs(d - old) > 8) cast.reset();
+    st.view(b, W, H, xc, yc, o.day());
+    const near = !o.people() ? [] : cast.pieces.filter((p) => p.day <= o.day() && p.day >= 0 && p.y - 65052 + yc > -60 && p.y - 65052 + yc < H + 20);
+    if (near.length && d !== old) cast.tick(near, 0xFCE9 - d);
+    old = d;
+    const draw = near.map((p) => [st.place(p.x > 40000 ? p.x - 65536 : p.x, p.y, xc, yc), p]).sort((p, q) => p[0][1] - q[0][1]);
+    let done = false;
+    const me = () => { if (!done && o.rider) st.rider(b, W, H, RX - 10, RY - 5, 2, (n >> 4) % 3); done = true; };
+    for (const [[x, y], p] of draw) { if (y > RY + 8) me(); st.sprite(b, W, H, p.shape, x, y, p.col); }
+    me(); o.say(d, st);
+  });
+}
+LISTING.then((L) => {
+  const cv = $('pb-ride').querySelector('canvas'), stat = $('pb-ride').querySelector('.pb-stat'), bar = $('pb-place'), sel = $('pb-day').querySelector('select');
+  let day = 0, going = true, people = true, d = 0, was = 0;
+  DAYS.forEach((t, i) => sel.add(new Option(t, i)));
+  steps($('pb-day'), (i) => { day = i; });
+  const flip = (id, f) => $(id).addEventListener('click', (e) => e.currentTarget.setAttribute('aria-pressed', String(f())));
+  flip('pb-go', () => (going = !going)); flip('pb-people', () => (people = !people));
+  bar.addEventListener('input', () => { d = +bar.value; });
+  let said = '';
+  along(cv, L, { day: () => day, people: () => people, rider: true,
+    where: (n) => { if (going) d += Math.min(n - was, 5); was = n; if (d > 7360) d = 0; return d; },
+    say: (at, st) => {
+      if (document.activeElement !== bar || going) bar.value = at;
+      const g = Math.floor((at + 137) / 8), s = (st.rows[g] || { slot: 42 }).slot, t = st.slots[s].type;
+      const house = s < 22 ? s / 2 + 1 : s / 2, T = DAYS[day] + ': ' + (t === 11 ? 'the crossroads' : s > 41 || t > 11 ? 'the training course' : s % 2 ? 'between houses' : `house ${house}, ${t < 6 ? 'who takes the paper' : 'who does not take the paper'}`);
+      if (T !== said) stat.textContent = said = T;
+    } });
+}).catch(failed($('pb-ride')));
+near($('pb-ten'), () => LISTING.then((L) => {
+  const st = pbStreet(L), W = 330, H = 212, all = []; let on = true;
+  for (let t = 1; t <= 10; t++) {
+    const f = document.createElement('figure'), cv = document.createElement('canvas'), cap = document.createElement('figcaption');
+    cv.width = W; cv.height = H; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'House design ' + t);
+    st.build([t, 0, 11]);
+    const list = spots(st, L.ram, 25), count = (k) => list.filter((s) => s[2] === k).length;
+    cap.innerHTML = `<b>${t < 6 ? 'Takes the paper' : 'Does not'}</b>. ` + (t < 6 ? (count('box') ? 'Mailbox and doorstep.' : 'A doorstep and no mailbox.') : `${count('pane')} squares of glass to break.`);
+    f.append(cv, cap); $('pb-ten').append(f); all.push([t, cv, list]);
+  }
+  const paint = () => { for (const [t, cv, list] of all) {
+    const c = cv.getContext('2d'), im = c.createImageData(W, H); st.build([t, 0, 11]); st.view(new Uint32Array(im.data.buffer), W, H, 20, 206, 0); c.putImageData(im, 0, 0);
+    if (on) for (const [g, col, k] of list) { c.strokeStyle = SPOT_COLOUR[k]; c.strokeRect(8 * col + 8 * g - 20 + 0.5, 206 - 8 * g + 0.5, 7, 7); }
+  } };
+  $('pb-squares').addEventListener('click', (e) => { on = !on; e.currentTarget.setAttribute('aria-pressed', String(on)); paint(); });
+  paint();
+}));
+near($('pb-days'), () => LISTING.then((L) => {
+  const st = pbStreet(L), cast = pbCast(L, C64Cpu);
+  DAYS.forEach((name, d) => {
+    const row = document.createElement('div'), who = document.createElement('div'), h = document.createElement('h3'), seen = new Map();
+    row.className = 'pb-day'; who.className = 'pb-who'; h.textContent = name; row.append(h, who); $('pb-days').append(row);
+    for (const p of cast.pieces) if (p.day === d) { const w = whoIs(p.actor); if (d && w === WHO.length - 1) continue; if (!seen.has(w)) seen.set(w, new Set()); seen.get(w).add(p.actor); }
+    for (const [w, actors] of seen) {
+      const first = [...actors][0], own = pbCast(L, C64Cpu), all = own.pieces.filter((p) => p.actor === first);
+      // the ones that make up one body: within 60 pixels of the lowest
+      const lead = all[0], body = all.filter((p) => Math.abs(p.x - lead.x) < 60 && Math.abs(p.y - lead.y) < 45);
+      const x0 = Math.min(...body.map((p) => p.x)), y0 = Math.min(...body.map((p) => p.y)), x1 = Math.max(...body.map((p) => p.x)) + 24, y1 = Math.max(...body.map((p) => p.y)) + 21;
+      const f = document.createElement('figure'), cv = document.createElement('canvas'), cap = document.createElement('figcaption');
+      cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', WHO[w][0]);
+      cap.innerHTML = WHO[w][0]; f.append(cv, cap); who.append(f);
+      const off = body.map((p) => [p, p.x - x0, p.y - y0]), dx = Math.round(44 - (x1 - x0) / 2), dy = Math.round(30 - (y1 - y0) / 2);
+      reel(cv, 88, 60, (b, n) => {
+        b.fill(st.PAL[15]); own.tick(body, 0);
+        for (const [p, x, y] of off) st.sprite(b, 88, 60, p.shape, dx + x, dy + y, p.col);
+      });
+    }
+  });
+}));
+near($('pb-course'), () => LISTING.then((L) => {
+  const cv = $('pb-course').querySelector('canvas'), stat = $('pb-course').querySelector('.pb-stat'), LONG = 2408;             // from row $299, where the clock starts, to row $3C6, the finish
+  along(cv, L, { day: () => 0, people: () => true, rider: true, where: (n) => 4874 + Math.min(n % (LONG / 2 + 220), LONG / 2) * 2,
+    say: (d) => { const f = (d - 4874) / 2, left = Math.max(0, 80 - Math.floor(f / 17)); stat.textContent = f === LONG / 2 ? `Over the line with ${left} on the clock, worth ${left * 100 === 1000 ? '1,000' : left * 100} points. It took ${(f / 50).toFixed(0)} real seconds.` : `The game's clock: ${left} seconds. A real one: ${(f / 50).toFixed(1)}.`; } });
+}));
+</script>
