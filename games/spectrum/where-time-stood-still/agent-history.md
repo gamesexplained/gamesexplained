@@ -172,3 +172,9 @@ class sharing the people's list shows scripts its creature may never
 be given. `test_cast.js` now holds the scripts and lists against the
 listing and reads `graphics.html`. How it works keeps a short cast
 section, with the creatures' identities, and a link.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

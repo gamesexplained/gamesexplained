@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Holds the How it works tab's two sound players against the game. The page's createDriver runs the game's own music
+// Holds the Sound tab's two sound players against the game. The page's createDriver runs the game's own music
 // driver and sound-effects code on the kit's 6502 over bytes it carries (PQ_SOUND); this test checks
 //   1. those bytes are the listings': $33FF-$3401, $4C00-$4EFF and $5400-$5B4E of the title part, $4F00-$53FF of the
 //      menu part (the music driver's tail) and $4F00-$532E of the quiz part (the effects a question block loads);
@@ -14,7 +14,7 @@ const ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
 const g = game(__dirname);
-const { createDriver: pageDriver, PQ_SOUND } = g.run('index.html', 'createDriver', 'createDriver', 'PQ_SOUND');
+const { createDriver: pageDriver, PQ_SOUND } = g.run('sound.html', 'createDriver', 'createDriver', 'PQ_SOUND');
 const createDriver = vm.runInNewContext('(' + pageDriver.toString() + ')', {});
 const T = g.listing('parts/title/listing.json'), MN = g.listing('parts/menu/listing.json'), Q = g.listing('parts/quiz/listing.json');
 let bad = 0;

@@ -142,3 +142,9 @@ to the tab.
 - The lights, Medusa's shot and the gnome breaking up are drawn by the
   game's own code each pass (`$10BA`, `$26D1`, `gnome_scramble`), on a
   memory of their own.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `index.html` to a `sound.html` of
+their own, with the text and the players unchanged. Links to the old
+addresses are redirected in `game.json`.

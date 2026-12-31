@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the How it works page's sound-effects player against the game's own code. index.html's az-sfx
+// Hold the Sound page's sound-effects player against the game's own code. sound.html's az-sfx
 // block (createSfxDriver) runs each effect's stretch of the game's code over the bytes in
 // AZ_SFX_RANGES only. Here the same stretch runs on the kit's simulator over the whole listing: the
 // start-up's sound set-up ($1000 to $103E), a level's start ($1CA0), the sprites and zero-page bytes
@@ -15,7 +15,7 @@ const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js')), { CPU } = kit;
 const g = game(__dirname);
-const { createSfxDriver, AZ_SFX, AZ_SFX_RANGES, AZ_FRAME_CYCLES } = g.run('index.html', 'az-sfx', 'createSfxDriver', 'AZ_SFX', 'AZ_SFX_RANGES', 'AZ_FRAME_CYCLES');
+const { createSfxDriver, AZ_SFX, AZ_SFX_RANGES, AZ_FRAME_CYCLES } = g.run('sound.html', 'az-sfx', 'createSfxDriver', 'AZ_SFX', 'AZ_SFX_RANGES', 'AZ_FRAME_CYCLES');
 const L = g.listing();
 // the driver made from its source text alone, as the player's AudioWorklet makes it: one that uses a
 // name from the page's scope throws there, and the page is silent (site/lib/sid.js)

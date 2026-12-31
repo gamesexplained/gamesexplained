@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the page's two sound players against the game's own code. index.html's ib-music block
+// Hold the page's two sound players against the game's own code. sound.html's ib-music block
 // (createDriver) runs the game's music driver and effects player on the kit's 6502 with only the
 // bytes of IB_MUSIC_RANGES, and a sound chip that answers a read with the last value written. The
 // same calls on the kit's simulator over the whole listing, with the sound chip's data bus
@@ -18,7 +18,7 @@
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js')), { CPU } = kit;
-const g = game(__dirname), page = process.argv[2] || 'index.html';
+const g = game(__dirname), page = process.argv[2] || 'sound.html';
 const { createDriver, IB_TUNES, IB_EFFECTS, IB_MUSIC_RANGES, IB_STEP } =
   g.run(page, 'ib-music', 'createDriver', 'IB_TUNES', 'IB_EFFECTS', 'IB_MUSIC_RANGES', 'IB_STEP');
 g.lib('sid');

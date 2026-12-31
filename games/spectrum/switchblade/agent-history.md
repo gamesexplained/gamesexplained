@@ -74,3 +74,9 @@ octave switch, SLOPPY's skipped guardians and the copyright strip stay
 leads in TODO.md; the effects player's "Choose a tune" and the story's
 arrow links are the site's shared parts; the loader's save code stays
 off the pages, as the kit keeps loaders' workings.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

@@ -66,3 +66,9 @@ and the alarm's 12:00 PM are now on How it works, and the demo's catch
 without the extra wait is in `facts.md`. Left: How it works 07's food
 names stay "like a sausage" and "like a shrimp", since no source names
 them.
+
+## 30 December 2026: the Sound tab
+
+The sound section moved from `index.html` to a `sound.html` of its own,
+with the text and the players unchanged. Links to the old addresses are
+redirected in `game.json`.

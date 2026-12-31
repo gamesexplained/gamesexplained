@@ -1,0 +1,210 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shinobi — graphics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.plate{margin:0 0 22px}
+@media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.sh-two{grid-template-columns:1fr}}
+.sh-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.sh-table{border-collapse:collapse;font-size:14px;width:100%}
+.sh-table td,.sh-table th{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:top}
+.sh-px{image-rendering:pixelated;display:block;max-width:100%;height:auto}
+.sh-sheet{display:flex;flex-wrap:wrap;gap:6px}
+.sh-sheet figure{margin:0;background:#222;border-radius:4px;padding:3px;text-align:center}
+.sh-sheet figcaption{font:500 10px/1.3 var(--fm);color:#fff}
+.sh-sheet canvas{image-rendering:pixelated;display:block}
+.sh-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.sh-note{font-size:14px;color:var(--ink-mute)}
+sup.fn{font-size:.7em;line-height:0}
+sup.fn a{text-decoration:none}
+sup.fn + sup.fn::before{content:","}
+.overview-shot{margin:22px 0}
+.overview-shot img{width:100%;max-width:768px;height:auto;aspect-ratio:384/272;image-rendering:pixelated;display:block}
+.overview-shot figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;max-width:768px}
+
+.sh-scroll{overflow-x:auto;background:#000;border-radius:6px}
+.sh-scroll img{display:block;image-rendering:pixelated;max-width:none}
+.sh-shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin:0 0 12px}
+.sh-shots figure{margin:0}
+.sh-shots img{width:100%;height:auto;image-rendering:pixelated;display:block}
+.sh-shots figcaption{font-size:14px;color:var(--ink-mute);margin-top:6px}
+.sh-sheet canvas{width:auto;height:auto}
+.sh-key{display:inline-block;min-width:1.6em;padding:0 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;font:500 13px/1.6 var(--fm);text-align:center;background:var(--surface-2)}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1989 · Virgin Games</p>
+  <h1>Shinobi: graphics</h1>
+  <p class="sub">Every figure the game moves, drawn here from its own bytes: the enemies two sprites at a time as the game puts them together, the hero's twenty-five poses, the bosses and the bonus stage.</p>
+</header>
+<main class="wrap">
+
+<section id="objects">
+  <p class="fig">01 · Enemies and hostages</p>
+  <h2 class="t">Two sprites to a figure</h2>
+  <p>A figure is taller than one sprite, so the game builds each from two. An enemy's frame number picks a pair of sprite shapes, a colour for each, and whether the two sit one above the other or side by side (<a href="source-engine.html#B710" title="$B710"><code>frame_pointers</code></a>, <a href="source-engine.html#997F" title="$997F"><code>frame_ptr2</code></a>, <a href="source-engine.html#9A01" title="$9A01"><code>frame_colour1</code></a>, <a href="source-engine.html#9A83" title="$9A83"><code>frame_colour2</code></a>, <a href="source-engine.html#9B05" title="$9B05"><code>frame_wide</code></a>). Most frames come from the engine, but frames <code>$91</code> to <code>$A3</code> of the sprite bank belong to the mission file, so the same frame number draws a different enemy in each mission. Choose a mission to see its set. Each figure below is labelled with its frame number; the <a href="gameplay.html#enemies">Gameplay</a> tab says what each kind of enemy does. Missions 4 and 5 keep other bytes where some of those shapes would be, so a few frames draw as scattered pixels there; their enemies, seen in play, use the others.</p>
+  <p><label>Mission <select id="sh-mission"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></p>
+  <div class="plate"><div id="sheet-objects" class="sh-sheet io-sheet"></div></div>
+</section>
+
+<section id="hero">
+  <p class="fig">02 · The hero</p>
+  <h2 class="t">Twenty-five poses, built fresh each frame</h2>
+  <p>The hero's shapes live outside the video chip's reach, in <a href="source-engine.html#8000" title="$8000"><code>player_frames</code></a>. Each frame <a href="source-engine.html#2B87" title="$2B87"><code>build_pose</code></a> copies the two halves of his pose into a buffer the chip can see, and mirrors them when he faces left, so the game stores each pose once. The tables <a href="source-engine.html#2B19" title="$2B19"><code>pose_top_lo</code></a> and <a href="source-engine.html#2B4B" title="$2B4B"><code>pose_bottom_lo</code></a> name each pose's halves, and <a href="source-engine.html#2DF0" title="$2DF0"><code>pose_wide</code></a> marks the poses whose halves sit side by side.</p>
+  <div class="plate"><div id="sheet-hero" class="sh-sheet io-sheet"></div></div>
+</section>
+
+<section id="bosses">
+  <p class="fig">03 · Bosses</p>
+  <h2 class="t">Bosses in characters and in sprites</h2>
+  <p>The bosses of missions 1, 2 and 3 are too big for sprites: the giant, the helicopter, and the statues are drawn in characters, as part of the screen, and the <a href="gameplay.html#bosses">Gameplay</a> tab shows them in place. The bosses of missions 4 and 5 are sprites, stacked three high. Their shapes come with the mission file, and the boss stage copies them into frames <code>$91</code> on (<a href="source-mission-4.html#F73E" title="$F73E"><code>boss4_routine</code></a>, <a href="source-mission-5.html#F80D" title="$F80D"><code>boss5_frames_copy</code></a>). Each is built from several of these shapes at once, so below each shape is drawn on its own, labelled with where the file holds it; the <a href="gameplay.html#boss-4">Gameplay</a> tab shows both bosses whole, in play. Mission 3's thrower, behind the statues, is drawn with the mission's own enemy frames, in the first section with mission 3 chosen.</p>
+  <h3>Mission 4</h3>
+  <div class="plate"><div id="sheet-boss4" class="sh-sheet io-sheet"></div></div>
+  <h3>Mission 5</h3>
+  <div class="plate"><div id="sheet-boss5" class="sh-sheet io-sheet"></div></div>
+</section>
+
+<section id="bonus">
+  <p class="fig">04 · Bonus stage</p>
+  <h2 class="t">The arm, the ninjas, and the giant</h2>
+  <p>In the <a href="gameplay.html#bonus">bonus stage</a> the hero's arm is five brown sprites put together by <a href="source-engine.html#9131" title="$9131"><code>place_bonus_player</code></a> from <a href="source-engine.html#9127" title="$9127"><code>bonus_part_ptr</code></a>, in two poses. The leaping ninjas and the giant who drops past the view when one gets through (<a href="source-engine.html#91E0" title="$91E0"><code>place_big_ninja</code></a>) are drawn below as the game puts them on screen: the ninjas in light blue, the giant from eight sprites that the video chip doubles in size.</p>
+  <div class="plate"><div id="sheet-bonus" class="sh-sheet io-sheet"></div></div>
+</section>
+
+<section id="bank">
+  <p class="fig">05 · The rest of the bank</p>
+  <h2 class="t">Stars, bullets, and the rest</h2>
+  <p>The last shapes in the sprite bank are the ones no table above names. Sprite shapes <code>$56</code> to <code>$64</code> (sprite pointers, not the object frames above) are single sprites placed by <a href="source-engine.html#22FC" title="$22FC"><code>place_shots</code></a>: the spinning star, white, and the gun's bullet, yellow, with their bursts and the swing of the sword at close range. The others are drawn as they are stored, each labelled with its sprite pointer and in white, since the tables give them no colour.</p>
+  <div class="plate"><div id="sheet-bank" class="sh-sheet io-sheet"></div></div>
+</section>
+</main>
+<script src="../../lib/c64.js"></script>
+<script>
+/* sh-sprites */
+// Draws the game's sprite shapes from the listings' memory. The video chip's bank is $4000-$7FFF:
+// pointer p reads 64 bytes at $4000 + 64p. Multicolour pixels: 01 $D025 (light red, 10), 10 the
+// sprite's own colour, 11 $D026 (black), as reset_sprites sets them. Each mission's listing holds
+// the engine beneath it; missions 4 and 5 copy their stages' enemy shapes into frames $91 on at the
+// start of each round (stage4_start copies $F980, 384 bytes; stage5_start $F080, 1,024 bytes, then
+// mirrors frame $9D into $A1 and $9E into $A0).
+(function () {
+  const $ = id => document.getElementById(id);
+  if (typeof C64 === 'undefined') { $('sheet-objects').textContent = 'This viewer needs the site\'s shared scripts: open the page from the built site.'; return; }
+  const PAL = C64.PAL;
+  const hex = n => '$' + n.toString(16).toUpperCase().padStart(2, '0');
+  function canvasFor(parts, w, h, scale) {
+    const c = document.createElement('canvas'); c.width = w * scale; c.height = h * scale;
+    const g = c.getContext('2d');
+    for (const [bytes, colour, ox, oy, ex, mc2 = 0] of parts) {
+      const sx = ex ? 2 : 1, sy = ex ? 2 : 1;
+      for (let y = 0; y < 21; y++) for (let x = 0; x < 12; x++) {
+        const v = bytes[y * 3 + (x >> 2)] >> (6 - 2 * (x & 3)) & 3;
+        if (!v) continue;
+        g.fillStyle = PAL[[0, 10, colour, mc2][v]];
+        g.fillRect((ox + x * 2 * sx) * scale, (oy + y * sy) * scale, 2 * sx * scale, sy * scale);
+      }
+    }
+    return c;
+  }
+  function fig(canvas, label) {
+    const f = document.createElement('figure'); f.appendChild(canvas);
+    const cap = document.createElement('figcaption'); cap.textContent = label; f.appendChild(cap); return f;
+  }
+  // mirror_sprite: each row's three bytes in reverse order, each byte's four pixels reversed
+  function mirror(ram, from, to) {
+    const rev = b => (b & 3) << 6 | (b & 12) << 2 | (b & 48) >> 2 | (b & 192) >> 6;
+    for (let r = 0; r < 21; r++) for (let i = 0; i < 3; i++) ram[to + r * 3 + i] = rev(ram[from + r * 3 + 2 - i]);
+  }
+  const spr = (ram, p) => ram.subarray(0x4000 + p * 64, 0x4000 + p * 64 + 63);
+  const missions = {};
+  function objects(k) {
+    const ram = missions[k].ram.slice();
+    if (k === 4) ram.copyWithin(0x6440, 0xF980, 0xF980 + 384);
+    if (k === 5) { ram.copyWithin(0x6440, 0xF080, 0xF080 + 1024); mirror(ram, 0x6740, 0x6840); mirror(ram, 0x6780, 0x6800); }
+    const box = $('sheet-objects'); box.textContent = '';
+    for (let f = 0; f < 0x82; f++) {
+      const p1 = ram[0xB710 + f], p2 = ram[0x997F + f], c1 = ram[0x9A01 + f] & 15, c2 = ram[0x9A83 + f] & 15, wide = ram[0x9B05 + f];
+      if (p1 === 0x55 && p2 === 0x55) continue;
+      const parts = wide ? [[spr(ram, p1), c1, 0, 0], [spr(ram, p2), c2, 24, 0]] : [[spr(ram, p2), c2, 0, 0], [spr(ram, p1), c1, 0, 21]];
+      box.appendChild(fig(canvasFor(parts, wide ? 48 : 24, wide ? 21 : 42, 2), hex(f)));
+    }
+  }
+  // A mission's listing holds only the mission file's bytes; the engine's listing holds the rest.
+  Promise.all([C64.load('parts/engine/listing.json'), ...[1, 2, 3, 4, 5].map(k => C64.load(`parts/mission-${k}/listing.json`))]).then(([E, ...M]) => {
+    M.forEach((L, i) => {
+      const ram = E.ram.slice();
+      for (let a = 0; a < 0x10000; a++) if (L.has[a]) ram[a] = L.ram[a];
+      missions[i + 1] = { ram };
+    });
+    const ram = missions[1].ram;
+    objects(1);
+    $('sh-mission').addEventListener('change', e => objects(+e.target.value));
+    for (let p = 0; p < 25; p++) {
+      const top = ram[0x2B19 + p] | ram[0x2B32 + p] << 8, bot = ram[0x2B4B + p] | ram[0x2B64 + p] << 8, wide = ram[0x2DF0 + p];
+      const a = ram.subarray(top, top + 63), b = ram.subarray(bot, bot + 63);
+      const parts = wide ? [[a, 11, 0, 0], [b, 11, 24, 0]] : [[a, 11, 0, 0], [b, 11, 0, 21]];
+      $('sheet-hero').appendChild(fig(canvasFor(parts, wide ? 48 : 24, wide ? 21 : 42, 2), 'pose ' + p));
+    }
+    for (const [k, at, n, colour] of [[4, 0xFB00, 6, 2], [5, 0xF440, 6, 6]]) {
+      const r = missions[k].ram;
+      for (let i = 0; i < n; i++) $('sheet-boss' + k).appendChild(fig(canvasFor([[r.subarray(at + i * 64, at + i * 64 + 63), colour, 0, 0]], 24, 21, 3), '$' + (at + i * 64).toString(16).toUpperCase()));
+    }
+    for (let pose = 0; pose < 2; pose++) {
+      const parts = [];
+      for (let i = 0; i < 5; i++) {
+        const p = ram[0x9127 + pose * 5 + i]; if (p === 0x55) continue;
+        parts.push([spr(ram, p), 9, ram[0x9113 + pose * 5 + i], ram[0x911D + pose * 5 + i]]);
+      }
+      $('sheet-bonus').appendChild(fig(canvasFor(parts, 72, 42, 2), 'arm, pose ' + pose));
+    }
+    for (let p = 0xD1; p <= 0xDF; p++) $('sheet-bonus').appendChild(fig(canvasFor([[spr(ram, p), 14, 0, 0]], 24, 21, 2), hex(p) + ' ninja'));
+    // place_big_ninja: two columns 48 px apart, rows 42 lines apart going up, pointers $FC/$FD at the
+    // bottom, then $FA/$FB, $F8/$F9, $F6/$F7; cyan, with $D026 dark grey.
+    const big = [];
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 2; c++) big.push([spr(ram, 0xFC - 2 * r + c), 3, c * 48, (3 - r) * 42, 1, 11]);
+    $('sheet-bonus').appendChild(fig(canvasFor(big, 96, 168, 1), '$F6-$FD the giant ninja'));
+    const shown = new Set();
+    for (let f = 0; f < 0x82; f++) { shown.add(ram[0xB710 + f]); shown.add(ram[0x997F + f]); }
+    for (let i = 0; i < 10; i++) shown.add(ram[0x9127 + i]);
+    for (let p = 0xD1; p <= 0xDF; p++) shown.add(p);
+    for (let p = 0xF6; p <= 0xFD; p++) shown.add(p);
+    for (let p = 0x56; p <= 0xFF; p++) {
+      if (shown.has(p) || (p >= 0x91 && p <= 0xA3)) continue;
+      const b = spr(ram, p); if (!b.some(v => v)) continue;
+      $('sheet-bank').appendChild(fig(canvasFor([[b, 1, 0, 0]], 24, 21, 2), hex(p)));
+    }
+  }).catch(e => { $('sheet-objects').textContent = 'The viewer could not load the listings: ' + e.message; console.error(e); });
+})();
+</script>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>

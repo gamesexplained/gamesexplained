@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The music and sound players (how-it-works.html: rf-sound, rf-sound-data) against the game's own code:
+// The music and sound players (sound.html: rf-sound, rf-sound-data) against the game's own code:
 // - the jingle's scripts: the 99 bytes the page carries at $1500-$1562, the LOADER file's own bytes
 //   there on the Activision PAL disk (the C64 Preservation Project's G64 that orientation.md names),
 //   the same in VICE 3.10's memory at the hand-over: their hash, and the sound tables
@@ -30,8 +30,8 @@ const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_chec
 const C64Cpu = require(path.resolve(__dirname, '../../../kit/cpu/cpu6502.js'));
 const { CPU } = C64Cpu;
 const g = game(__dirname);
-const { createDriver } = g.run('how-it-works.html', 'rf-sound', 'createDriver');
-const D = g.run('how-it-works.html', 'rf-sound-data', 'RF_TUNES', 'RF_SOUNDS', 'RF_LOOPS', 'RF_LOADER', 'rfSoundMem');
+const { createDriver } = g.run('sound.html', 'rf-sound', 'createDriver');
+const D = g.run('sound.html', 'rf-sound-data', 'RF_TUNES', 'RF_SOUNDS', 'RF_LOOPS', 'RF_LOADER', 'rfSoundMem');
 const make = vm.runInNewContext('(' + createDriver + ')', {});
 const L = g.listing(), M = L.ram;
 let bad = 0, frames = 0;

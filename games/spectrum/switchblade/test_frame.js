@@ -5,7 +5,7 @@
 //   listings' bytes, lib.boot()): start_game ($5C96) called with B 3 and C 0 as new_game calls it,
 //   its call to the story ($85C5) returned from at once, and run until the main loop ($8DFE) comes
 //   round the second time. Every pixel and attribute of the screen must be the same.
-// - block sb-meter, the combat meter, against the port's frame_timers ($8472) on the same game a
+// - sbBlow (block sb-live), the blow the meter gives, against the port's frame_timers ($8472) on the same game a
 //   moment later, once Hiro has landed and is free to strike (hiro_free, at the main loop): for
 //   each rate 1 to 3, least 0 to 16 and fire held 1 to 40 fiftieths, the blow ($6650), its meter
 //   ($69E3) and the meter after ($6645) must be the same.
@@ -21,7 +21,7 @@ const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (
 const FILES = ['core.js', 'g-draw.js', 'g-irq.js', 'g-move.js', 'g-object.js', 'g-room.js', 'g-sound.js', 'g-sprite.js', 'g-text.js', 'g-title.js', 'g-touch.js'];
 for (const f of FILES) g.run('how-it-works.html', 'port/src/' + f, f === 'core.js' ? 'SBPort' : 'SBGroups');
 const { sbFrame } = g.run('how-it-works.html', 'sb-frame', 'sbFrame');
-const { sbMeter } = g.run('how-it-works.html', 'sb-meter', 'sbMeter');
+const { sbBlow } = g.run('how-it-works.html', 'sb-live', 'sbBlow');
 const main = g.listing('parts/main/listing.json').ram;
 
 const M = sbFrame(main, g.json('rom-excerpt.json'));
@@ -57,7 +57,7 @@ for (let rate = 1; rate <= 3; rate++) for (let least = 0; least <= 16; least += 
   P.frame_timers({});
   fire = true; for (let f = 0; f < held; f++) P.frame_timers({});
   fire = false; P.frame_timers({});
-  const w = sbMeter(rate, least, held);
+  const full = Math.min(least + rate * held, 0x20), w = { blow: sbBlow(full), meter: full, after: least };
   cases++;
   if (R[0x6650] !== w.blow || R[0x69E3] !== w.meter || R[0x6645] !== w.after) bad.push([rate, least, held, R[0x6650], R[0x69E3], R[0x6645]].join('/'));
 }

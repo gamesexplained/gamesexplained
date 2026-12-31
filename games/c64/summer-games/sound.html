@@ -1,0 +1,142 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Summer Games — gameplay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.plate{margin:0 0 22px}
+@media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.gg-two{grid-template-columns:1fr}}
+@media (max-width:760px){.gg-judo{grid-template-columns:1fr}}
+.sg-player{margin:10px 0 0}
+kbd{font-family:var(--fm);font-size:.85em;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 5px;background:var(--surface)}
+</style>
+
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1984 · Epyx</p>
+  <h1>Summer Games: sound</h1>
+  <p class="sub">Every country in Summer Games has a tune, including Epyx, which the game lists as a country. Two more play over the final standings and the world records, and the opening ceremony has a fanfare of its own.</p>
+</header>
+<main class="wrap">
+
+<section id="music">
+  <p class="fig">01 · The anthems</p>
+  <h2 class="t">Music: eighteen anthems and two more tunes</h2>
+  <p>Every country on the chart has its own tune, Epyx included, and a country's number is its tune's number: the U.S.A. is 0, so its tune is the first, and so on (<a href="source-resident.html#1E58"><code>tune_offsets</code></a>). Numbers 6 and 7 fall between the countries' numbers and hold two more tunes, one for the final standings (6) and one for the world records screen (7). The U.S.A.'s opens with the falling and rising chord of <i>The Star-Spangled Banner</i> (<a href="source-resident.html#1CE4"><code>tune_usa</code></a>).</p>
+  <p>The player is small. A tune is a list of lines of four bytes, one note for each of the three voices and a length, and every step the player counts down the note and lifts the gates for its last four steps, so each note is separated from the next (<a href="source-resident.html#1E70"><code>music_step</code></a>). Voices 1 and 2 play a pulse wave and voice 3 a sawtooth. Wherever the engine plays music it calls the player twice a frame.</p>
+  <div class="plate">
+    <div id="sg-sid" class="sg-player"></div>
+    <p class="cap">The game's own player, <a href="source-resident.html#1E70"><code>music_step</code></a>, run on the site's model of the 6502 over the engine's bytes, twice a frame as the game calls it, after the engine's own set-up (<a href="source-resident.html#1E02"><code>sound_init</code></a>) and <a href="source-resident.html#1E3F"><code>start_tune</code></a> with the tune's number.</p>
+  </div>
+  <p>The <a href="gameplay.html#ceremony">opening ceremony</a> has its own copy of the player, with a fanfare, and a second tune that it never starts: the same notes as the engine's world records tune (<a href="discoveries.html#tune">Discoveries</a>).</p>
+  <div class="plate">
+    <div id="sg-cer" class="sg-player"></div>
+    <p class="cap">The ceremony's player, <a href="source-front.html#7A8D"><code>cer_music_step</code></a>, run the same way, twice a frame as the ceremony's two raster interrupts call it.</p>
+  </div>
+</section>
+
+</main>
+
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script>
+/* sg-music */
+// createDriver for C64Sid: Summer Games' music, the game's own player run on the kit's 6502 (C64Cpu)
+// over the bytes the page passes in D.mem. A button runs the set-up the game runs before a tune
+// (D.init: the engine's sound_init $1E02, or the ceremony's $7A3B), then the call that starts it
+// (D.start: start_tune $1E3F, or the ceremony's $7A78, with the tune's number in Y). Each play() is
+// one frame: the player's step (D.step: $1E70, or $7A8D) called D.steps times, twice, as the game
+// calls it twice a frame. A tune has ended when the "tune playing" byte (D.flag: $12, or $1E) has
+// bit 7 set again.
+const SG_TUNES = [
+  ['U.S.A.', 0], ['France', 1], ['Great Britain', 2], ['West Germany', 3], ['Austria', 4], ['Italy', 5],
+  ['U.S.S.R.', 8], ['Canada', 9], ['Mexico', 10], ['Spain', 11], ['Denmark', 12], ['Australia', 13],
+  ['Japan', 16], ['Netherlands', 17], ['Epyx', 18], ['Norway', 19], ['Ireland', 20], ['Brazil', 21],
+  ['The final standings (tune 6)', 6], ['The world records (tune 7)', 7]];
+const SG_ENGINE = { ranges: [[0x1771, 0x1EFF], [0x3883, 0x3AE9], [0x3B76, 0x3EFF]], init: 0x1E02, start: 0x1E3F, step: 0x1E70, flag: 0x12, steps: 2, port: 0x36 };
+const SG_CER_TUNES = [['The ceremony\'s fanfare', 2], ['The tune the ceremony never plays', 0]];
+const SG_CEREMONY = { ranges: [[0x7A3B, 0x7E50]], init: 0x7A3B, start: 0x7A78, step: 0x7A8D, flag: 0x1E, steps: 2, port: 0x36 };
+function createDriver(D, C64Cpu) {
+  const base = new Uint8Array(0x10000);
+  for (const [ad, bytes] of D.mem) base.set(bytes, ad);
+  const sid = new Uint8Array(25);
+  let m, cpu, writes = [], times = [], t0 = 0, stopped = true;
+  const io = {
+    read(ad) { throw new Error('read $' + ad.toString(16)); },
+    write(ad, val) {
+      if (ad >= 0xD400 && ad < 0xD800) {
+        const r = (ad - 0xD400) & 0x1F;
+        if (r < 25) { sid[r] = val; writes.push(r, val); times.push(cpu.cycles - t0); }
+        return;
+      }
+      throw new Error('write $' + ad.toString(16));
+    },
+  };
+  return {
+    sid,
+    get writes() { return writes; },
+    get times() { return times; },
+    init(t) {
+      m = base.slice(); cpu = new C64Cpu.CPU(m, { port: D.port, io });
+      sid.fill(0); writes = []; times = []; stopped = false; t0 = cpu.cycles;
+      cpu.call(D.init, {}, { maxSteps: 1000 });
+      cpu.call(D.start, { y: D.list[t][1] }, { maxSteps: 1000 });
+    },
+    stop() {
+      stopped = true; writes = []; times = [];
+      for (const r of [4, 11, 18]) { sid[r] &= 0xFE; writes.push(r, sid[r]); times.push(0); }
+    },
+    play() {
+      writes = []; times = [];
+      if (stopped) return;
+      t0 = cpu.cycles;
+      for (let i = 0; i < D.steps; i++) cpu.call(D.step, {}, { maxSteps: 2000 });
+    },
+    playing() { return !stopped && (m[D.flag] & 0x80) === 0; },
+  };
+}
+// end of sg-music
+(function () {
+  const $ = (id) => document.getElementById(id);
+  if (typeof C64 === 'undefined' || typeof C64Sid === 'undefined' || typeof C64Cpu === 'undefined') {
+    for (const id of ['sg-sid', 'sg-cer']) $(id).textContent = 'The player is the site\'s shared script; it works in the built site.';
+    return;
+  }
+  const mount = (id, url, cfg, list) => C64.load(url).then((L) => {
+    const mem = cfg.ranges.map(([a, b]) => [a, Array.from(L.ram.subarray(a, b + 1))]);
+    C64Sid.mount($(id), { driver: createDriver, data: Object.assign({}, cfg, { mem, list }), tunes: list.map((t) => t[0]) });
+  }).catch((e) => console.error(e));
+  mount('sg-sid', 'parts/resident/listing.json', SG_ENGINE, SG_TUNES);
+  mount('sg-cer', 'parts/front/listing.json', SG_CEREMONY, SG_CER_TUNES);
+})();
+</script>

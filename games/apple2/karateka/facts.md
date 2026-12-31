@@ -354,6 +354,9 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - At 18 flips from the credits to the demonstration fight and the prologue again, both hi-res pages hold the same 16,384 bytes as in Apple2TS, and the round's 16,141 clicks come at the same spacings between its flips, run from the stage's entry (`test_demo.js`).
 - On the cliff, in Apple2TS
 - The port gives the same move, height, stick and next random number as the game's own routine run on the kit's 6502 in 673,440 cases: every random number at every distance from 0 to 13 in every stage, and 100,000 random states of every cell of zero page the routine reads (`test_brain.js`).
+
+### sound.html
+
 - Each button runs the stage's own entry for that tune from the listing (a JMP among those at $1000) through the player on the kit's 6502, and plays its clicks through the site's model of the speaker (`site/lib/apple2-speaker.js`).
 - Run from each stage's snapshot in Apple2TS, all sixteen tunes click at the same cycles, click for click (`test_tunes.js`).
 - Each button runs the engine's own code for the sound from the listing on the kit's 6502 and plays its clicks through the site's model of the speaker.

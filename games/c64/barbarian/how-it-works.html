@@ -105,32 +105,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>The list has 30 moves, more than the joystick starts. The others are started by the game: the recoil and the fall after a blow lands, the fall to death, the headless body, the victory, the taunt of a fighter left alone, and the turn when one fighter rolls past the other. One move, number <code>$95</code>, is never started at all (<a href="discoveries.html#unused-frames">Discoveries</a>).</p>
 </section>
 
-<section id="music" data-part="practice">
-  <p class="fig">02 · The title tune</p>
-  <h2 class="t">Music: six minutes before it repeats</h2>
-  <p class="lede">Richard Joseph's title tune plays when F3 is pressed. It runs for 6 minutes 16 seconds before it starts again, and two of its five parts are also the music for a fight.</p>
-  <div class="plate">
-    <div id="bb-music"></div>
-    <p class="cap">The game's own sound driver, running on the page over the bytes in the listing and called as the game calls it, from two timers: the sequencer (<code>sound_tick</code>) at the tune's tempo, the effects and the copy into the sound chip (<code>effects_tick</code>) 98.5 times a second. Each routine runs to its end before the other starts.</p>
-  </div>
-  <p>The driver plays three voices, and each reads its own sequence: notes, their lengths, and commands to wait, repeat, jump to another sequence or call one and come back, change the instrument, the tempo or the filter (<code>do_command</code>). A tune is three sequence numbers, one for each voice. The title tune is <code>$80</code>, <code>$81</code> and <code>$82</code>.</p>
-  <p>The tune has five parts, and each part's three sequences end by asking for the next three (command <code>$F5</code>). The fourth part, <code>$89</code> to <code>$8B</code>, is the music the game plays as the two fighters walk on (<code>walk_on</code>). The fifth, <code>$D4</code> to <code>$D6</code>, plays while the goblin drags a body off (<code>goblin_drags</code>). After the fifth comes <code>$80</code> again.</p>
-  <p>The note table holds 192 quarter tones (<code>note_freqs</code>), and its numbers fit an American NTSC machine's clock: each semitone is within 10 cents of true pitch at 1,022,727 Hz. A European PAL machine runs at 985,248 Hz, so it plays the whole tune 65 cents flat, about two thirds of a semitone. The player above plays it as a PAL machine does.</p>
-</section>
-
-<section id="sound" data-part="practice">
-  <p class="fig">03 · The sound effects</p>
-  <h2 class="t">Sound: every effect is a short tune</h2>
-  <p class="lede">The sound effects are sequences for the same driver as the music. A blow, a clash or the goblin's kick asks for one sequence on each of up to three voices.</p>
-  <div class="plate">
-    <div id="bb-sfx"></div>
-    <p class="cap">The game's own sound driver, as in the title tune's player above, with each effect asked for as the game asks for it in a fight. The four marked unused are sequences in the driver's list that the game never asks for.</p>
-  </div>
-  <p>A swing of the sword asks for its sound when the move reaches a set frame (<code>move_sound_moves</code>): the web of death, the body chop, the neck chop, the overhead chop and the leg chop all use sequence <code>$DD</code>, the flying neck chop its own, <code>$DE</code>. A blow that lands asks for one of four hit sounds through its record (<code>hit_sounds</code>), and the knocked-down fighter's fall has its own. On side 2, Drax's star uses the swing's sequence on all three voices.</p>
-</section>
-
 <section id="frame" data-part="practice">
-  <p class="fig">04 · One frame</p>
+  <p class="fig">02 · One frame</p>
   <h2 class="t">The fighters are painted into the picture</h2>
   <p class="lede">The screen is one bitmap picture, and the fighters are drawn into a band of it. The C64's sprites, which float over the picture, carry only what the band cannot: the parts of a fighter that rise above it, the blood, the rolling head, the goblin and the right-hand fighter's coloured clothes.</p>
   <div class="plate">
@@ -144,7 +120,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="blows" data-part="practice">
-  <p class="fig">05 · The blows</p>
+  <p class="fig">03 · The blows</p>
   <h2 class="t">A blow lands on a pose at a distance</h2>
   <p class="lede">A blow is one frame of an attacking move. It lands when the other fighter shows one of the poses its list names and stands at a distance its record reaches.</p>
   <div class="plate">
@@ -159,7 +135,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="computer" data-part="practice">
-  <p class="fig">06 · The computer's fighter</p>
+  <p class="fig">04 · The computer's fighter</p>
   <h2 class="t">Thirty-two picks, in order</h2>
   <p class="lede">The computer's fighter has a joystick of its own. Five times a second it looks at your pose and the distance between you, and pushes the stick to one of eight replies.</p>
   <div class="plate">
@@ -179,10 +155,11 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>The opponent's pose picks a row of eight numbers (<code>ai_pose_rows</code>), and the distance picks one of them through eight distance classes (<code>distance_class</code>): one for each distance up to 4 columns, then 5 to 6, 7 to 13, and 14 or more. That number is a list of eight joystick positions (<code>ai_choices</code>).</p>
   <p>Which of the eight it takes comes from the skill level's list of 32 picks (<code>ai_level_picks</code>), read at a counter that goes up by one on every pass. The counter is never reset or shuffled in a game, so the computer reads its 32 picks in order, over and over, every 6.4 seconds. The picks are sorted, so at every level the computer starts each cycle with its low-numbered replies and ends with its high-numbered ones. In the demo the counter is taken from two of CIA 1's timers instead, so the demo fighters pick at random.</p>
   <p>A pick that comes while the fighter is in the middle of a move is lost, because the move holds the stick until its last frame. What the computer does is the pick that comes on the first pass after each move ends.</p>
+  <p>With the joystick held in one position, nothing about a fight is left to chance, and one position beats the first four opponents almost every time (<a href="discoveries.html#held-chop">Discoveries</a>).</p>
 </section>
 
 <section id="levels" data-part="practice">
-  <p class="fig">07 · Skill levels</p>
+  <p class="fig">05 · Skill levels</p>
   <h2 class="t">Higher levels pick attacks more often</h2>
   <p class="lede">A level changes two things: the colour of the computer's clothes and its list of picks. Its speed, reach and strength are the same at every level.</p>
   <div class="plate">
@@ -194,7 +171,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="ending" data-part="tournament">
-  <p class="fig">08 · The ending</p>
+  <p class="fig">06 · The ending</p>
   <h2 class="t">Drax throws stars</h2>
   <p class="lede">Side 2's eighth bout, at level 7, is fought in the hall of arches, with Drax and Mariana painted into its arches. Win it, and Drax steps out of the left-hand arch to throw stars while the barbarian crosses the arena to reach him.</p>
   <div class="plate">
@@ -212,7 +189,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="keys" data-part="practice">
-  <p class="fig">09 · The keys</p>
+  <p class="fig">07 · The keys</p>
   <h2 class="t">What the keys do</h2>
   <p class="lede">The keyboard is read once a pass, a row of keys at a time, through CIA 1, the chip the joysticks share (<code>read_keys</code>).</p>
   <div class="plate">
@@ -232,97 +209,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c64.js"></script>
-<script src="../../lib/sid.js"></script>
 <script src="../../lib/cpu6502.js"></script>
-<script>
-/* bb-music */
-// createDriver for C64Sid: runs the game's own sound driver on the kit's 6502 (C64Cpu, from
-// ../../lib/cpu6502.js, which sid.js passes to createDriver), its code and tables taken from side
-// 1's listing over BB_DRIVER_RANGES. The game calls it from two of CIA 1's timers (irq, $93A5):
-// timer B runs sound_tick ($97F4), the sequencer, every latch + 1 cycles ($5161 as restart sets
-// it, then whatever a tune's tempo command, $F6, writes to $DC06-$DC07, from the period after the
-// write), and timer A runs effects_tick ($9D73), the voices' effects and the copy of the shadow
-// registers into the chip, every 10,001 cycles. One play() is BB_STEP cycles: it runs each routine
-// whose timer runs out inside them, sound_tick first when both are due, as irq takes them. Each
-// routine runs whole. On the machine an interrupt of timer A that comes while sound_tick runs finds
-// the sequencer busy ($98) and returns, but leaves its flags in $97, so the interrupted irq runs
-// effects_tick as soon as sound_tick ends: the same order as here, a little later. init(t) puts
-// back the driver's bytes as loaded, clears the sound as silence ($9D47) does and asks each voice
-// for its sequence (sound_requests, $DD-$DF). The title tune is asked for as F3 asks (read_keys):
-// sound_mode ($B8) negative and a fade in from silence ($E1 = $81); the rest as a fight asks,
-// sound_mode 0 and the volume ($E0) at 15, where the fade in at the start of the game leaves it.
-// A read of a SID register returns the data bus, the last value written.
-const BB_STEP = 1000;
-const BB_DRIVER_RANGES = [[0x0031, 0x0049], [0x0098, 0x0098], [0x00B8, 0x00B8], [0x00CF, 0x00EE],
-  [0x0200, 0x0259], [0x97F4, 0xA550], [0xCDA6, 0xCDB0], [0xED80, 0xFC03]];
-const BB_TUNES = [
-  { name: 'Title tune', tracks: [0x80, 0x81, 0x82], title: true },
-  { name: 'Walk-on', tracks: [0x89, 0x8A, 0x8B] },
-  { name: "The goblin's drag", tracks: [0xD4, 0xD5, 0xD6] },
-];
-const BB_EFFECTS = [
-  { name: 'Swing', tracks: [0xDD, 0xDD, 0] },
-  { name: 'Flying neck chop', tracks: [0xDE, 0xDE, 0] },
-  { name: 'A blow lands', tracks: [0xE9, 0, 0xEA] },
-  { name: 'Clash', tracks: [0xDA, 0xDB, 0xDC] },
-  { name: 'Head off', tracks: [0xE1, 0xE1, 0] },
-  { name: 'Head butt', tracks: [0xEE, 0xEE, 0] },
-  { name: 'Knocked down', tracks: [0xD7, 0xD7, 0] },
-  { name: 'The head bounces', tracks: [0xDF, 0, 0] },
-  { name: 'The goblin kicks the head', tracks: [0xEB, 0xEB, 0xEB] },
-  { name: 'The goblin grabs the body', tracks: [0xE2, 0, 0] },
-  { name: "Drax's star", tracks: [0xDD, 0xDD, 0xDD] },
-  { name: 'Unused $E0', tracks: [0xE0, 0, 0] },
-  { name: 'Unused $EF', tracks: [0xEF, 0, 0] },
-  { name: 'Unused $F0', tracks: [0xF0, 0, 0] },
-  { name: 'Unused $F1', tracks: [0xF1, 0, 0] },
-];
-function createDriver(D, C64Cpu) {
-  const STEP = D.step, PERIOD_A = 10001;
-  const base = new Uint8Array(0x10000);
-  for (const [ad, bytes] of D.mem) base.set(bytes, ad);
-  const sid = new Uint8Array(25);
-  let m, cpu, writes = [], bus = 0, now = 0, tA = 0, tB = 0, latch = 0x5161;
-  const io = {                                                  // the chips at $D000-$DFFF
-    read(ad) { if (ad >= 0xD400 && ad < 0xD800) return bus; throw new Error('read $' + ad.toString(16)); },
-    write(ad, val) {
-      if (ad >= 0xD400 && ad < 0xD800) { const r = ad & 0x1F; if (r < 25) { sid[r] = val; writes.push(r, val); } bus = val; return; }
-      if (ad === 0xDC06) { latch = (latch & 0xFF00) | val; return; }      // the tempo (cmd_tempo)
-      if (ad === 0xDC07) { latch = (latch & 0x00FF) | val << 8; return; }
-      throw new Error('write $' + ad.toString(16));
-    },
-  };
-  const run = (ad) => cpu.call(ad, { a: 0, x: 0, y: 0 }, { maxSteps: 100000 });
-  const busy = () => [0, 1, 2].some((v) => (m[0x0251 + v] | m[0xDD + v]) & 0x80);
-  return {
-    sid,
-    get writes() { return writes; },
-    init(t) {
-      const c = D.tunes[t];
-      m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x35, io });
-      sid.fill(0); bus = 0;
-      run(0x9D47);                                              // silence
-      writes = [];
-      if (c.title) { m[0xB8] = 0x80; m[0xE1] = 0x81; } else { m[0xB8] = 0; m[0xE0] = 15; }
-      c.tracks.forEach((n, v) => { if (n) m[0xDD + v] = n; });
-      latch = 0x5161; now = 0; tA = 0; tB = 0;
-    },
-    stop() { run(0x9D47); writes = []; },
-    play() {
-      writes = [];
-      const end = now + STEP;
-      while (Math.min(tA, tB) < end) {
-        if (tB <= tA) { const p = latch + 1; run(0x97F4); tB += p; }     // sound_tick
-        else { run(0x9D73); tA += PERIOD_A; }                            // effects_tick
-      }
-      now = end;
-    },
-    playing: busy,
-    voice(x) { const n = m[0x0251 + x]; return { seq: n & 0x80 ? m[0x0254 + x] : 0 }; },
-  };
-}
-// end of bb-music
-</script>
 <script>
 /* bb-frame */
 // One frame of side 1's demo, the goblin dragging the loser off, as kit/c64/frame.py recorded it
@@ -596,15 +483,7 @@ function movesWidget(ram) {
   }).observe(cv);
 }
 
-// ---- 02 and 03 the music and the effects
-function soundWidgets(ram) {
-  const mem = BB_DRIVER_RANGES.map(([a, b]) => [a, ram.slice(a, b + 1)]);
-  const rows = [{ k: 'Sequence', f: (v) => v.seq ? hex(v.seq) : '-' }];
-  C64Sid.mount($('bb-music'), { driver: createDriver, data: { mem, tunes: BB_TUNES, step: BB_STEP }, tunes: BB_TUNES.map((c) => c.name), rows, period: BB_STEP, filter: '6581' });
-  C64Sid.mount($('bb-sfx'), { message: 'Choose an effect to start.', driver: createDriver, data: { mem, tunes: BB_EFFECTS, step: BB_STEP }, tunes: BB_EFFECTS.map((c) => c.name), rows, period: BB_STEP, filter: '6581' });
-}
-
-// ---- 04 the frame
+// ---- 02 the frame
 const FRAME_VIEWS = [
   ['The frame', null, 'The whole picture, as the video chip draws it.'],
   ['Without sprites', 'nosprites', 'The sprites switched off. Both fighters are still there, painted into the bitmap, but the winner\'s raised sword and his cyan body piece have gone, and so has the goblin.'],
@@ -639,7 +518,7 @@ function frameWidget() {
   out.textContent = FRAME_VIEWS[0][2];
 }
 
-// ---- 05 the blows
+// ---- 03 the blows
 function blowsWidget(ram) {
   const PM = poseMoves(ram), bar = $('bb-blow-bar'), head = $('bb-blow-head'), tbl = $('bb-blow-tbl');
   const w = (a) => ram[a] | ram[a + 1] << 8;
@@ -683,7 +562,7 @@ function blowsWidget(ram) {
   show(4);
 }
 
-// ---- 06 the computer's fighter, 07 the levels
+// ---- 04 the computer's fighter, 07 the levels
 function aiWidget(ram) {
   const PM = poseMoves(ram), lvSel = $('bb-ai-level'), poseSel = $('bb-ai-pose'), dist = $('bb-ai-dist');
   const out = $('bb-ai-out'), reps = $('bb-ai-replies'), picksEl = $('bb-ai-picks');
@@ -725,14 +604,12 @@ function aiWidget(ram) {
 }
 
 if (typeof C64 === 'undefined') {
-  for (const id of ['bb-move', 'bb-music', 'bb-frame', 'bb-blow-tbl', 'bb-ai-out', 'bb-level-tbl', 'bb-sfx']) missing($(id).parentNode, 'the site\'s C64 library');
+  for (const id of ['bb-move', 'bb-frame', 'bb-blow-tbl', 'bb-ai-out', 'bb-level-tbl']) missing($(id).parentNode, 'the site\'s C64 library');
 } else {
   frameWidget();
   C64.load('parts/practice/listing.json').then((L) => {
     if (typeof C64Cpu === 'undefined') missing($('bb-move').parentNode, 'the site\'s 6502');
     else movesWidget(L.ram);
-    if (typeof C64Sid === 'undefined') { missing($('bb-music'), 'the site\'s sound chip'); missing($('bb-sfx'), 'the site\'s sound chip'); }
-    else soundWidgets(L.ram);
     blowsWidget(L.ram);
     aiWidget(L.ram);
   });

@@ -321,30 +321,36 @@ pc.hand('right');
 
   // --- the Play pages: each with a canvas attaches it, a port's template as well as the page
   let pages = 0, pads = 0;
+  const TEMPLATE = path.join(ROOT, 'kit', 'skills', 'core', '70-minisite', 'play-page.html');   // what a new Play page starts from
+  function playPage(p) {
+    const page = fs.readFileSync(p, 'utf8'), name = path.relative(ROOT, p);
+    const words = page.replace(/<(style|script)\b[\s\S]*?<\/\1>|<!--[\s\S]*?-->/g, ' ').replace(/<[^>]*>/g, '');
+    const help = words.match(/\bpad under the (picture|game)\b|\bslide your thumb\b|\bBack returns to the page\b|\bFull screen, over the\b/i);
+    check(!help, name + ' leaves the touch joystick and Full screen to explain themselves, with no text telling the reader how they work' + (help ? ': "' + help[0] + '"' : ''));
+    const rctrl = /\bControlRight\b/.exec(page) || /\bright\s+ctrl\b/i.exec(words);
+    check(!rctrl, name + ' gives nothing to Right Ctrl, which a MacBook does not have' + (rctrl ? ': "' + rctrl[0] + '"' : ''));
+    const marks = page.replace(/<(style|script)\b[\s\S]*?<\/\1>|<!--[\s\S]*?-->/g, ' ');
+    const again = /<button\b[^>]*\bdata-act="restart"/.exec(page) || />\s*(?:Start again|Restart|Reset)\s*</.exec(marks)
+      || /(?:textContent\s*=\s*|showOver\([^;]*?,\s*)['"`](?:Start again|Restart|Reset)['"`]/.exec(page);
+    check(!again, name + ' has no Start again or Reset button, since reloading the page starts the game again' + (again ? ': "' + again[0].trim() + '"' : ''));
+    check(p === TEMPLATE || !/\bFILL IN\b/.test(page), name + ' has filled in each part the template (' + path.relative(ROOT, TEMPLATE) + ') marks FILL IN');
+    if (!/<canvas\b/.test(page)) return;
+    pages++;
+    check(page.includes('lib/play-controls.js') && /\bPlayControls\.attach\(/.test(page), name + ' loads site/lib/play-controls.js and calls PlayControls.attach');
+    check(!/<[a-z][^>]*\sdata-(fullscreen|above)\b/.test(page), name + ' leaves the Full screen switch and the row above the screen to PlayControls.attach');
+    if (/\bPlayControls\.attach\(\{[\s\S]{0,400}?\bpad\s*:\s*true\b/.test(page)) {
+      pads++;
+      check(!/\bid="[a-z]+-pad"/.test(page), name + ' has the touch joystick, and keeps no touch pad of its own beside it');
+    }
+  }
+  playPage(TEMPLATE);
+  check(pages === 1, 'the template has a canvas, so the checks above read all of it');
   const games = path.join(ROOT, 'games');
   (function walk(dir) {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
       const p = path.join(dir, e.name);
       if (e.isDirectory()) { if (e.name !== 'work' && e.name !== 'node_modules') walk(p); continue; }
-      if (!/^play(\.template)?\.html$/.test(e.name)) continue;
-      const page = fs.readFileSync(p, 'utf8'), name = path.relative(ROOT, p);
-      const words = page.replace(/<(style|script)\b[\s\S]*?<\/\1>|<!--[\s\S]*?-->/g, ' ').replace(/<[^>]*>/g, '');
-      const help = words.match(/\bpad under the (picture|game)\b|\bslide your thumb\b|\bBack returns to the page\b|\bFull screen, over the\b/i);
-      check(!help, name + ' leaves the touch joystick and Full screen to explain themselves, with no text telling the reader how they work' + (help ? ': "' + help[0] + '"' : ''));
-      const rctrl = /\bControlRight\b/.exec(page) || /\bright\s+ctrl\b/i.exec(words);
-      check(!rctrl, name + ' gives nothing to Right Ctrl, which a MacBook does not have' + (rctrl ? ': "' + rctrl[0] + '"' : ''));
-      const marks = page.replace(/<(style|script)\b[\s\S]*?<\/\1>|<!--[\s\S]*?-->/g, ' ');
-      const again = /<button\b[^>]*\bdata-act="restart"/.exec(page) || />\s*(?:Start again|Restart|Reset)\s*</.exec(marks)
-        || /(?:textContent\s*=\s*|showOver\([^;]*?,\s*)['"`](?:Start again|Restart|Reset)['"`]/.exec(page);
-      check(!again, name + ' has no Start again or Reset button, since reloading the page starts the game again' + (again ? ': "' + again[0].trim() + '"' : ''));
-      if (!/<canvas\b/.test(page)) continue;
-      pages++;
-      check(page.includes('lib/play-controls.js') && /\bPlayControls\.attach\(/.test(page), name + ' loads site/lib/play-controls.js and calls PlayControls.attach');
-      check(!/<[a-z][^>]*\sdata-(fullscreen|above)\b/.test(page), name + ' leaves the Full screen switch and the row above the screen to PlayControls.attach');
-      if (/\bPlayControls\.attach\(\{[\s\S]{0,400}?\bpad\s*:\s*true\b/.test(page)) {
-        pads++;
-        check(!/\bid="[a-z]+-pad"/.test(page), name + ' has the touch joystick, and keeps no touch pad of its own beside it');
-      }
+      if (/^play(\.template)?\.html$/.test(e.name)) playPage(p);
     }
   })(games);
 

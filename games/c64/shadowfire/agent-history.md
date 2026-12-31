@@ -313,3 +313,9 @@ block 4 are, which the ledger had left as a question in `TODO.md`.
 
 - The old first page moved to `how-it-works.html` with its section ids, and `game.json` redirects each old `index.html#id` there. A new `index.html` tells the story around the game: Denton Designs, the making, the reviews against the code, the Tuner and the sequels, and others' maps and covers. Its sources and leaves are in `facts.md`, "Overview sources".
 - Zzap!64's sound comment ("adjustable tone") matches `music_up` and `music_down` stepping `$1603`. STIL's note that Turrican's tune covers Shadowfire from 0:37 matches the frame where the title ring reaches tune 2.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

@@ -277,3 +277,9 @@ button, it was worked through to 100 % coverage and a player of its own
   Sprites section on the multiplexer almost word for word; it now links
   to that section and to Weapons instead. How it works drew nothing the
   Graphics tab draws.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

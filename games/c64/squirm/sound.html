@@ -1,0 +1,258 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Squirm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+@media (max-width:720px){:root{--gx:16px;--h1:34px;--pp:16px}.sq-pics,.sq-pics.sq-two,.sq-split{grid-template-columns:1fr}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1984 · Mastertronic</p>
+  <h1>Squirm</h1>
+  <p class="sub">Squirm! builds its title tune from the harmonics of a single low note. Its sound effects are very short, most of them a tenth of a second.</p>
+</header>
+<main class="wrap">
+
+<section id="music">
+  <p class="fig">01 · The music</p>
+  <h2 class="t">Music: the title tune is one low note's harmonics</h2>
+  <p class="lede">Every note of the tune is a whole-number multiple of one low note, about 150 Hz (vibrations a second), so it sounds like a bugle call rather than a melody in a key.</p>
+  <div class="plate">
+    <div id="sq-music"></div>
+    <p class="cap">The player runs the game's own sound code, taken from the listing, on a model of the C64's processor, the 6502. It runs the code once a jiffy, about a sixtieth of a second or 16,422 of the processor's cycles. That is how often the KERNAL, the C64's built-in system code, interrupts the game: a timer makes the processor stop what it is doing, run a short routine, and go back. The code is the set-up of the sound chip in <code>new_game</code>, then the title loop (<code>$3BB2</code>), the level jingle (<code>$38B0</code>), or the bonus run (<code>bonus_run</code> and <code>bonus_tune_step</code>).</p>
+  </div>
+  <p>The C64's sound chip, the SID, has three voices, and each plays one note at a time. The game plays every sound on two of them. Both are set to a pulse wave, a buzzy square tone, with the same envelope, the shape of each note's rise and fall in volume (<code>new_game</code>, <code>$3B33</code>). A voice's pitch is a number two bytes long. The game writes only the high byte, the one that counts in steps of 256 (<code>$D401</code> for voice 1 and <code>$D408</code> for voice 2), and never the low byte. So a note can be one of 255 pitches, each about 15 Hz above the one before.</p>
+  <p>The title tune is two tables of 100 bytes, one for each voice (<code>title_tune_voice1</code> and <code>title_tune_voice2</code>). Every byte in them is a multiple of 10, from <code>$0A</code> (10) to <code>$64</code> (100). A high byte of 10 is about 150 Hz, 20 about 300 Hz, and 100 about 1,500 Hz. These are the harmonics of 150 Hz, its whole-number multiples, which are the notes a bugle can play. Each harmonic is a smaller step in pitch above the one below it. Each step of the tune lasts 10 jiffies, a sixth of a second. The title plays the 100 steps round and round until fire is pressed.</p>
+  <p>The level jingle is the title tune's first 30 steps. The bonus run plays a tune of its own on voice 2 (<code>bonus_tune</code>), one note for each pass of the run. A pass is one time round the game's main loop, in which everything that moves takes one step. The tune is 151 notes long, and on the first four levels the run lasts 151 passes, so the two end together. The routine that plays the tune counts on to 255 notes, though, so a faster run goes past the end of it (<a href="discoveries.html#bonus-tune">Discoveries</a>).</p>
+</section>
+
+<section id="sound">
+  <p class="fig">02 · The sound effects</p>
+  <h2 class="t">Sound: an effect is one pitch, held for one pass</h2>
+  <p class="lede">The main loop silences both voices at the end of every pass, so on the first levels each sound lasts a tenth of a second.</p>
+  <div class="plate">
+    <div id="sq-sfx"></div>
+    <p class="cap">The same player, on the game's own code. The eggs are the main loop's write (<code>$3C0F</code>), once a pass of 6 jiffies. The treasure plays its note (<code>$39C6</code>). The death (<code>lose_life</code>) plays once for each model of the sound chip, with the chip's data lines fading as the VICE emulator fades them on that model (below). The new best score is the five beeps of a score climbing the high-score table, each made by <code>fade_beep</code>. The first eggs are below 100 Hz, which laptop and phone speakers barely play.</p>
+  </div>
+  <p>Every pass of the main loop ends by writing 0 to both voices' pitch (<code>$3C5F</code>), so a sound written during a pass lasts until the pass ends: six jiffies on the first four levels. An egg writes the number of eggs collected so far to voice 1's pitch (<code>$3C0F</code>). The first egg sounds at 15 Hz and the 255th at about 3,800 Hz, so the tone climbs through the whole level. The treasure plays notes 2 to 30 of the title tune's first voice on voice 2, one for each step it takes (<code>$39C6</code>).</p>
+  <p>The death switches voice 1 to noise and lowers its pitch once for each row the player falls. It does that with an instruction that reads the pitch back from the chip, and the SID cannot be read back. The read gets whatever value is left on the chip's data lines, the wires that carry each byte to it. That value fades at a different speed on the two models of the chip, the 6581 and the 8580 (<a href="discoveries.html#death-sound">Discoveries</a>).</p>
+  <p>The name entry's beeps are the one sound that fades: <code>fade_beep</code> steps the volume and voice 1's pulse width, the share of each wave spent high, from 15 down to 0, six jiffies a step.</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script>
+'use strict';
+
+/* sq-sound */
+// createDriver for C64Sid: runs the game's own code, from the listing, on the kit's 6502 (C64Cpu,
+// which sid.js passes in). The player calls play() once a jiffy, 16,422 cycles, the period of the
+// KERNAL's CIA timer that the game keeps (SQ_PERIOD). Every wait in the game stores a value in the
+// jiffy clock's low byte $A2 and loops while it is $80 or more; play() adds 1 to $A2, as the
+// KERNAL's interrupt does, and runs the game's code until it is waiting again (a read of $A2 at
+// one of WAITS that finds it $80 or more), so the game's own waits set the tempo. init(t) first
+// runs new_game's set-up of the chip ($3B25-$3B5B: pulse waves, envelopes $88, voice 3 off,
+// volume 15), whose writes the first play() hands on, then starts the sound by its kind:
+//   title     new_game's title loop ($3BB2), one round of its 100 steps, up to $3BCD, where the
+//             game goes round again until fire
+//   level     level_complete's jingle and "LEVEL" ($38B0) up to level_pause ($3906)
+//   bonus     bonus_run ($3780) up to its change of interrupt ($37E5), then the run itself: one
+//             call of bonus_tune_step ($3D5C) a pass, voice 1 silenced each pass ($385A), until
+//             901 jiffies have gone ($3D27). A pass is the sound's pass jiffies: 6 unless it says
+//             otherwise, step_delay $FA, the first four levels' speed; one jiffy less every four
+//             levels (move_creatures, $3A72)
+//   treasure  the note part of move_treasure ($39C6) once a pass of 6 jiffies, after the first
+//             pass with both voices silenced first, as the main loop does at the end of each
+//             pass ($3C5F), for 58 passes
+//   eggs      what the main loop does with an egg ($3C04-$3C0F), voice 1's pitch the count, one
+//             egg a pass of 6 jiffies from the 1st to the 255th, which level_complete silences at
+//             once ($3879)
+//   death     lose_life ($3A7D) for a player on its start cell, row 12, falling to the status
+//             line, up to $3AC4, where both voices are quiet again. The fall's DEC $D401 reads
+//             the SID's data bus (chip: '6581' or '8580'), which this keeps as VICE does: the
+//             last value written, until it fades, 7,424 cycles after the write on a 6581 and
+//             663,552 on an 8580, each read halving what is left (createBus in sid.js), on a
+//             clock of 16,422 cycles a play()
+//   climb     the beeps of a new score climbing from fifth place to first ($3179-$3263): voice 1
+//             set up as game_over_screen sets it before the name entry ($3273-$3283: pulse width
+//             $0A0A, pulse wave with gate), then each pitch written to voice 1 and fade_beep
+//             ($30A2) run, which sets the volume itself
+const SQ_PERIOD = 16422;
+const SQ_MUSIC = [
+  { name: 'Title tune', kind: 'title' },
+  { name: 'Level jingle and LEVEL', kind: 'level' },
+  { name: 'Bonus run', kind: 'bonus' },
+];
+const SQ_BONUS = [
+  { name: 'Bonus run, levels 1 to 4', kind: 'bonus', pass: 6 },
+  { name: 'Bonus run, levels 9 to 12', kind: 'bonus', pass: 4 },
+];
+const SQ_EFFECTS = [
+  { name: 'Eggs, 1 to 255', kind: 'eggs' },
+  { name: 'The treasure walking', kind: 'treasure' },
+  { name: 'Death on a 6581', kind: 'death', chip: '6581' },
+  { name: 'Death on an 8580', kind: 'death', chip: '8580' },
+  { name: 'A new best score', kind: 'climb' },
+];
+function createDriver(D, C64Cpu) {
+  const WAITS = [0x30AE, 0x3120, 0x329A, 0x32B4, 0x37A2, 0x37AF, 0x37D6, 0x38C2, 0x38E4, 0x38F1,
+    0x3A9E, 0x3AE2, 0x3B03, 0x3BC4, 0x3C5B, 0x3C7C, 0x3D4F, 0x3D82];
+  const base = new Uint8Array(0x10000);
+  base.set(D.bytes, D.at);
+  const sid = new Uint8Array(25), vic = new Uint8Array(64);
+  const HOLD = { '6581': 0x1D00, '8580': 0xA2000 };
+  let m, cpu, s, writes = [], keep = false, phase = 0, n = 0, wait = 0, live = false;
+  let jiffy = 0, c0 = 0, bus = 0, ttl = 0, busAt = 0, hold = HOLD['8580'];
+  const now = () => jiffy * D.period + (cpu.cycles - c0);
+  function age(t) {
+    const d = t - busAt;
+    busAt = t;
+    if (ttl !== 0) { ttl -= d; if (ttl <= 0) { bus = 0; ttl = 0; } }
+  }
+  const io = {
+    read(ad) {
+      if (ad === 0xDC01) return 0xFF;
+      if (ad >= 0xD000 && ad < 0xD040) return vic[ad - 0xD000];
+      if (ad >= 0xD400 && ad < 0xD419) { age(now()); ttl = Math.trunc(ttl / 2); return bus; }
+      return 0;
+    },
+    write(ad, val) {
+      if (ad >= 0xD400 && ad < 0xD419) {
+        sid[ad - 0xD400] = val; writes.push(ad - 0xD400, val);
+        age(now()); bus = val; ttl = hold;
+      } else if (ad >= 0xD000 && ad < 0xD040) vic[ad - 0xD000] = val;
+    },
+  };
+  const END = 0xFFFF;
+  const hooks = {};
+  for (const w of WAITS) hooks[w] = (c) => (c.m[0xA2] & 0x80) !== 0;
+  function enter(pc) { m[0x1FF] = END >> 8; m[0x1FE] = (END - 1) & 0xFF; cpu.sp = 0xFD; cpu.pc = pc; }
+  function run(until) {
+    const h = Object.assign({}, hooks);
+    if (until !== undefined) h[until] = () => true;
+    cpu.run({ until: END, hooks: h, maxSteps: 500000 });
+    return cpu.pc;
+  }
+  const call = (at) => cpu.call(at, { a: 0, x: 0, y: 0 }, { maxSteps: 100000 });
+  const poke = (r, v) => io.write(0xD400 + r, v);
+  const UNTIL = { title: 0x3BCD, level: 0x3906, bonus: 0x37E5, death: 0x3AC4 };
+  return {
+    sid,
+    get writes() { return writes; },
+    init(t) {
+      s = D.sounds[t];
+      m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x35, io });
+      sid.fill(0); vic.fill(0); writes = []; keep = true;
+      phase = 0; n = 0; wait = 0; live = true;
+      jiffy = 0; c0 = cpu.cycles; bus = 0; ttl = 0; busAt = 0; hold = HOLD[s.chip || '8580'];
+      enter(0x3B25); run(0x3B5C);                        // new_game: the chip's set-up
+      m[0xFB] = 0xE0; m[0xFC] = 0x05;                    // the player on its start cell, row 12
+      m.fill(0xA0, 0x0798, 0x07E8);                      // the status lines, where a fall ends
+      m[0xA2] = 0;
+      const at = { title: 0x3BB2, level: 0x38B0, bonus: 0x3780, death: 0x3A7D }[s.kind];
+      if (at) enter(at);
+      if (s.kind === 'treasure') m[0x268F] = 0;
+      if (s.kind === 'climb') { poke(3, 0x0A); poke(2, 0x0A); poke(4, 0x41); }
+    },
+    stop() { writes = []; live = false; poke(1, 0); poke(8, 0); },
+    play() {
+      if (!keep) writes = [];
+      keep = false;
+      if (!live) return;
+      jiffy++; c0 = cpu.cycles;
+      m[0xA2] = (m[0xA2] + 1) & 0xFF;                    // the KERNAL's interrupt: one jiffy
+      const k = s.kind;
+      if (UNTIL[k] && !(k === 'bonus' && phase)) {
+        const at = run(UNTIL[k]);
+        if (at !== UNTIL[k]) return;
+        if (k !== 'bonus') { live = false; return; }
+        phase = 1; n = 0; wait = 0;                      // the run starts at once, in this jiffy
+      } else if (k === 'bonus') n++;
+      if (k === 'bonus') {                               // the run: 901 jiffies of bonus_irq
+        if (n >= 901) { poke(1, 0); poke(8, 0); live = false; return; }   // $3865
+        if (wait-- > 0) return;
+        if (n) poke(1, 0);                               // voice 1 quiet before the next pass ($385A)
+        call(0x3D5C); wait = (s.pass || 6) - 1;          // bonus_tune_step
+        return;
+      }
+      if (k === 'climb') {
+        const P = [0x0A, 0x14, 0x1E, 0x28, 0x50];        // $3179, $31AD, $31E1, $3215, $325B
+        for (;;) {
+          if (phase >= P.length) { live = false; return; }
+          if (n === 0) { poke(1, P[phase]); enter(0x30A2); n = 1; }
+          if (run() !== END) return;                     // fade_beep waits for the next jiffy
+          phase++; n = 0;
+        }
+      }
+      if (wait-- > 0) return;                            // a pass of the main loop: 6 jiffies
+      wait = 5;
+      if (n) { poke(8, 0); poke(1, 0); }                 // the end of the last pass ($3C5F)
+      if (k === 'treasure') { if (n++ >= 58) { live = false; return; } call(0x39C6); }
+      else if (k === 'eggs') {
+        m[0x2690] = ++n; poke(1, n);                     // $3C04-$3C0F
+        if (n === 255) { poke(1, 0); poke(8, 0); live = false; }   // level_complete ($387B)
+      }
+    },
+    playing() { return live; },
+  };
+}
+// end of sq-sound
+
+const $ = (id) => document.getElementById(id);
+function missing(el, what) {
+  const p = document.createElement('p');
+  p.className = 'cap';
+  p.textContent = 'This widget needs ' + what + ', which the built site serves: it does not run from the file alone.';
+  el.appendChild(p);
+}
+
+function soundWidgets(ram) {
+  const bytes = ram.slice(0x0800, 0x3F48);
+  for (const [id, list, message] of [['sq-music', SQ_MUSIC], ['sq-sfx', SQ_EFFECTS, 'Choose an effect to start.']])
+    C64Sid.mount($(id), { message, driver: createDriver, data: { bytes, at: 0x0800, sounds: list, period: SQ_PERIOD }, tunes: list.map((s) => s.name), period: SQ_PERIOD });
+}
+
+const SQ_NEED = ['sq-music', 'sq-sfx'];
+if (typeof C64 === 'undefined' || typeof C64Cpu === 'undefined') {
+  for (const id of SQ_NEED) missing($(id).parentNode, "the site's C64 library and 6502");
+} else {
+  C64.load('listing.json').then((L) => {
+    if (typeof C64Sid === 'undefined') { missing($('sq-music'), "the site's sound chip"); missing($('sq-sfx'), "the site's sound chip"); }
+    else soundWidgets(L.ram);
+  });
+}
+</script>

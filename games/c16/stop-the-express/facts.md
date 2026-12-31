@@ -264,5 +264,8 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### index.html
 
-- The sequence of writes to the sound controls matches a complete emulator recording, with its starting point shifted around the loop.
 - 0 of 64,000 display pixels differ from the emulator picture of this frozen frame.
+
+### sound.html
+
+- The sequence of writes to the sound controls matches a complete emulator recording, with its starting point shifted around the loop.

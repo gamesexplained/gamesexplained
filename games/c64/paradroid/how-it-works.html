@@ -91,20 +91,8 @@ a{color:var(--link)}
   <p>In play a robot is not its picture but a black sprite with its number written into the shape and a symbol that turns with its energy. Every sprite shape the game draws, the robots, the shots, the explosions and these pictures, is on <a href="graphics.html">Graphics</a>.</p>
 </section>
 
-<section id="sound">
-  <p class="fig">02 · Sound</p>
-  <h2 class="t">Sound: the title makes up its noise as it plays</h2>
-  <p class="lede">There is no music in this game. The title's sound is put together at random, frame by frame, and play has 31 effects on two voices. Press any of them.</p>
-  <div class="plate">
-    <div id="pd-sid"></div>
-    <p class="cap">The page runs the game's own sound driver, <code>sound_frame</code> (<code>$0500</code>-<code>$0767</code>, with the effects in <code>sound_effects</code> and the instruments in <code>instruments</code>), once a frame, as the deck's raster interrupt calls it, and plays what it writes through the site's model of the SID. Each button starts its effect as the game asks for one, by its number in channel 0's request.</p>
-  </div>
-  <p>An effect is 16 bytes (<code>sound_effects</code>): an instrument, which gives the waveform, the envelope, a pulse width and how long to hold the note, then a starting frequency, a slide added every few frames, how many times to add it, a pulse width with a slide of its own, and an effect to chain to when it ends. The driver keeps two channels on the SID's first two voices. The third voice runs noise at its highest frequency with its output switched off, and every random number in the game is a read of its waveform (<code>$D41B</code>).</p>
-  <p>The title's sound (<code>title_sound</code>) uses that noise to choose. Every 128 frames it starts one of the three title effects, <code>$1D</code>-<code>$1F</code>, at random; twice in every 64 frames it plays the lift's effect, <code>$10</code>, on the second channel; and every 16 frames it pushes the first channel's slide up or down by a random amount. Every visit to the title sounds different, and so does every press of its button here. The decks hum with one effect, <code>$18</code>, whose three slide bytes <code>deck_start</code> sets for each deck from <code>hum_count</code>, <code>hum_period</code> and <code>hum_length</code>.</p>
-</section>
-
 <section id="frame">
-  <p class="fig">03 · One frame</p>
+  <p class="fig">02 · One frame</p>
   <h2 class="t">One frame of play, rebuilt from memory</h2>
   <p class="lede">Four raster interrupts change the video chip's settings as the screen is drawn, so the status bar, the deck and the strip above it each get their own character set. Press one to see the lines it rules.</p>
   <div class="plate">
@@ -118,7 +106,7 @@ a{color:var(--link)}
 </section>
 
 <section id="deck">
-  <p class="fig">04 · Decks</p>
+  <p class="fig">03 · Decks</p>
   <h2 class="t">How a deck is stored</h2>
   <p class="lede">A deck is drawn from 32 blocks of 4 by 4 characters, and its plan names a block for each cell of a grid 64 wide and 16 deep. Press a cell to see its block.</p>
   <div class="plate">
@@ -136,7 +124,7 @@ a{color:var(--link)}
 </section>
 
 <section id="robots">
-  <p class="fig">05 · Robots</p>
+  <p class="fig">04 · Robots</p>
   <h2 class="t">Robots walk from waypoint to waypoint</h2>
   <p class="lede">Each deck has a set of waypoints, and a robot's whole route is a string of random choices between them. Press a waypoint to see where a robot may go from it.</p>
   <div class="plate">
@@ -149,7 +137,7 @@ a{color:var(--link)}
 </section>
 
 <section id="ship">
-  <p class="fig">06 · The ship</p>
+  <p class="fig">05 · The ship</p>
   <h2 class="t">A new ship's robots are rolled as the 001 boards</h2>
   <p class="lede">The game does not store where its robots are. It rolls them at random for every ship, from two numbers for each deck and the ship's number, which rises by one with each ship. Board again to roll another.</p>
   <div class="plate">
@@ -166,7 +154,7 @@ a{color:var(--link)}
 </section>
 
 <section id="energy">
-  <p class="fig">07 · Energy</p>
+  <p class="fig">06 · Energy</p>
   <h2 class="t">Bigger hosts burn out faster</h2>
   <p class="lede">A host's energy limit falls by a point at a pace set by its class, from every 128 passes for the 001 to every 16 for the 999. Pick a host and its energy to see how long it lasts.</p>
   <div class="plate">
@@ -183,7 +171,7 @@ a{color:var(--link)}
 </section>
 
 <section id="transfer">
-  <p class="fig">08 · Transfer</p>
+  <p class="fig">07 · Transfer</p>
   <h2 class="t">The transfer game</h2>
   <p class="lede">Touching a robot in transfer mode starts a duel on a board of twelve wires. Each side fires pulses along its wires to light the middle column in its colour, and the side holding seven or more of the twelve when time runs out takes the robot.</p>
   <div class="plate">
@@ -205,8 +193,6 @@ a{color:var(--link)}
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c64.js"></script>
-<script src="../../lib/sid.js"></script>
-<script src="../../lib/cpu6502.js"></script>
 <script>
 /* pd-core */
 // Paradroid's data, read from the game's memory m (64 KB, as C64.load gives it from the listing).
@@ -376,56 +362,6 @@ function pdDescribe(m, t, W) {
 // end of pd-droids
 </script>
 <script>
-/* pd-sound */
-// createDriver for C64Sid: runs Paradroid's own sound driver, sound_frame ($0500, the code at
-// $0500-$0767 with the effects at $C610 and the instruments at $EAA0, from the listing), on the
-// kit's 6502 (C64Cpu, from ../../lib/cpu6502.js, which sid.js passes to createDriver). play() is one
-// call of sound_frame, as irq_deck makes it every frame in play and title_screen once a frame on
-// the title. init(t) starts from the driver's bytes as loaded, sets the title's volume ($47) to 5 as
-// init_vars does, and makes the game's own calls: for an effect, $12 into the mode ($90) and one call,
-// which resets the driver to play mode as game_start does, then the effect's number in channel 0's
-// request ($91), as the game asks for one; for the title's sound, mode 0 and a call (sound_off), as
-// restart does, then $11 and a call, which resets it to the title's mode. The title's sound reads
-// voice 3's waveform ($D41B) for its random numbers, which the player answers from its model of the
-// chip; any other read of the SID returns the data bus.
-const PD_SOUNDS = [
-  { name: "The title's sound", title: true },
-  ...['Shot: no weapon (the 001)', 'Shot: gun 1', 'Shot: gun 2', 'Shot: disruptor', 'Game over', 'New game', 'Beam-in',
-    'Low energy', 'Transfer board', 'Pulser', 'Transfer won', 'Transfer lost', 'Burnt out', 'Deadlock', 'Static',
-    'Lift', 'Hit', 'Explosion', "The 001's end", 'Energiser', 'Console: move', 'Console: choose', 'Deck cleared',
-    'The hum', 'Player hit', 'Ram', 'Countdown', 'Transfer mode', 'Title 1', 'Title 2', 'Title 3']
-    .map((name, i) => ({ name: (i + 1).toString(16).toUpperCase().padStart(2, '0') + ' · ' + name, effect: i + 1 })),
-];
-function createDriver(D, C64Cpu) {
-  const base = new Uint8Array(0x10000);
-  for (const [ad, bytes] of D.mem) base.set(bytes, ad);
-  const sid = new Uint8Array(25);
-  let m, cpu, tune, writes = [], times = [], t0 = 0, bus = 0, env3 = 0, osc3 = 0;
-  const io = {                                                  // the chips at $D000-$DFFF
-    read(ad) { if (ad >= 0xD400 && ad < 0xD800) { const r = ad & 0x1F; return r === 0x1B ? osc3 : r === 0x1C ? env3 : bus; } return m[ad]; },
-    write(ad, val) { if (ad >= 0xD400 && ad < 0xD800) { const r = ad & 0x1F; if (r < 25) { sid[r] = val; writes.push(r, val); times.push(cpu.cycles - t0); } bus = val; return; } m[ad] = val; },
-  };
-  const call = () => cpu.call(0x0500, { a: 0, x: 0, y: 0, n: 0, v: 0, d: 0, z: 0, c: 0 }, { maxSteps: 200000 });
-  return {
-    sid,
-    get writes() { return writes; }, get times() { return times; },
-    readback(e3, o3, b) { env3 = e3; osc3 = o3; bus = b; },
-    init(t) {
-      tune = D.tunes[t];
-      m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x35, io });
-      sid.fill(0); writes = []; times = []; t0 = cpu ? cpu.cycles : 0; bus = 0;
-      m[0x47] = 5;
-      if (tune.title) { m[0x90] = 0; call(); m[0x90] = 0x11; call(); } else { m[0x90] = 0x12; call(); m[0x91] = tune.effect; }
-    },
-    stop() { writes = []; times = []; t0 = cpu ? cpu.cycles : 0; m[0x90] = 0; },
-    play() { writes = []; times = []; t0 = cpu ? cpu.cycles : 0; call(); },
-    playing() { return m[0x90] !== 0 && (tune.title || (m[0x9D] | m[0x9E] | m[0x91] | m[0x92]) !== 0); },
-    voice(x) { return x === 0 ? { effect: m[0x9D] } : x === 1 ? { effect: m[0x9E] } : { effect: 0 }; },
-  };
-}
-// end of pd-sound
-</script>
-<script>
 /* pd-ship */
 // build_ship ($15E8) ported: the robots of a new ship, as the population table ($0400) holds them,
 // 16 bytes a deck, a droid type in each of places 1-13 and 0 for none. prev is the ship number
@@ -528,14 +464,7 @@ function droidWidget(m, W) {
   show();
 }
 
-// ---- 03 the sound
-function soundWidget(m) {
-  const mem = [[0x0500, m.slice(0x0500, 0x0768)], [0xC610, m.slice(0xC610, 0xC800)], [0xEAA0, m.slice(0xEAA0, 0xEB00)]];
-  const rows = [{ k: 'Effect', f: (v) => (v.effect & 0x7F ? hex(v.effect & 0x7F) : '-') }];
-  C64Sid.mount($('pd-sid'), { message: 'Choose an effect to start.', driver: createDriver, data: { mem, tunes: PD_SOUNDS }, tunes: PD_SOUNDS.map((c) => c.name), rows });
-}
-
-// ---- 04 the frame
+// ---- 03 the frame
 const BANDS = [
   ['irq_bottom', [[238, 272], [0, 75]], 'From line 254 to line 91 of the next frame: the status bar. <code><a href="source.html#irq_bottom" title="$6EC0">irq_bottom</a></code> sets the text font at <code>$7000</code> (<code>$D018</code> = <code>$2D</code>), a white background and no scroll, and points sprites 0-6 at a blank shape.'],
   ['irq_top', [[75, 102]], 'Lines 91 to 118: <code><a href="source.html#irq_top" title="$6F04">irq_top</a></code> sets the deck\'s background, its fine scroll and its text mode, and a blank character set at <code>$4000</code> (<code>$D018</code> = <code>$21</code>), so this strip shows only the background.'],
@@ -563,7 +492,7 @@ function frameWidget() {
   });
 }
 
-// ---- 05 and 06 one deck, its cells and its waypoints
+// ---- 04 and 06 one deck, its cells and its waypoints
 const DECK = 7, S = 1;
 function deckCanvas(cv, m, d, lights) {
   const map = PD.deckMap(m, d), b = PD.deckBounds(map), sch = PD.deckScheme(m, d, lights);
@@ -661,7 +590,7 @@ function wayWidget(m) {
   draw();
 }
 
-// ---- 07 the ship
+// ---- 06 the ship
 function shipWidget(m, W) {
   const sel = $('pd-ship-no'), NUM = PD.NUMBERS(m);
   for (let s = 1; s <= 8; s++) sel.add(new Option(s + ', the ' + W[0x68 + s].trim().replace(/^./, (c) => c.toUpperCase()), s));
@@ -683,7 +612,7 @@ function shipWidget(m, W) {
   roll();
 }
 
-// ---- 08 energy
+// ---- 07 energy
 function energyWidget(m) {
   const sel = $('pd-host'), en = $('pd-en'), NUM = PD.NUMBERS(m);
   NUM.forEach((n, t) => sel.add(new Option(String(n).padStart(3, '0'), t)));
@@ -719,7 +648,6 @@ function transferWidget(m) {
 C64.load('listing.json').then((L) => {
   const m = L.ram, W = PD.words(m);
   droidWidget(m, W);
-  soundWidget(m);
   frameWidget();
   deckWidget(m, W);
   wayWidget(m);

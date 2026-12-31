@@ -26,6 +26,11 @@ against gets one line saying why. A lead the reader found missing from
 the list joins it, with its outcome. Record in `agent-history.md` the
 reader's model, what it found, what changed and what was left.
 
+Last, check two fields of `game.json`: that `year` agrees with the
+release date the notes found, and that `tier` still fits your model,
+since a model can be declared proven while a run is under way
+(`python3 kit/scripts/models.py is-proven <id>`).
+
 ## Outputs
 
 The reader's findings in `work/reports/`; each one fixed or answered in

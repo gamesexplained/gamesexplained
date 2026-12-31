@@ -1,6 +1,6 @@
 'use strict';
 // The Solution page held to the game, from the committed listing's bytes:
-// 1. The parcels: the list at $A25F gives the purse, the wire snips, the bribe and the compass, the
+// 1. The parcels: the list at $A25F gives the purse, the wire cutters, the bribe and the compass, the
 //    order of the page's table, each item record at $76C8 carries its number, and the parcel's
 //    place at $A259 is room 20.
 // 2. Room 20's door (door 11) opens onto the camp on the same wall as the door of room 21 (door
@@ -16,7 +16,14 @@
 // 6. The messages the page quotes are in the table at $7DCD.
 // 7. The roll calls ($EF9A, XOR A; LD ($A130),A) at ticks 20 and 78 are followed at 21 and 79 by
 //    events that start with LD (BC),A, entered with A = 40 and BC = $A130 ($A1BD).
-//   node games/spectrum/the-great-escape/test_solution.js
+// 8. The route itself: port/test/solution-route.json holds the Kempston interface's bits at each read
+//    of a whole game played by the page's steps ('0x1874 4x14' is 1,874 reads of 0, then 14 of 4).
+//    The Play page's port, fed them read by read, must get each parcel from room 20 on days 1 to 4,
+//    drop the purse by the wire on day 4, and leave the camp on day 5 with the compass and the purse
+//    in hand and CROSS THE BORDER reached; and the hero's walks on the page's map (tg-route) must be
+//    that game's: day 1 from the mess to room 20 and out, day 1 from EXERCISE TIME into the tunnel
+//    and out, day 4 out of the tunnel and back, day 5 out of the tunnel and away.
+//   node games/spectrum/the-great-escape/test_solution.js [--write]   (--write: the page's walks)
 const path = require('path');
 const ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
@@ -28,7 +35,7 @@ let fails = 0;
 const fail = (...w) => { fails++; console.log('FAIL', ...w); };
 const bytes = (a, want) => want.every((b, i) => L[a + i] === b);
 const has = (s, why) => { if (!text.includes(s)) fail('the page does not say "' + s + '"' + (why ? ' (' + why + ')' : '')); };
-const NAMES = { 0: 'the wire snips', 3: 'the papers', 5: 'the bribe', 6: 'the uniform', 14: 'the purse', 15: 'the compass' };
+const NAMES = { 0: 'the wire cutters', 3: 'the papers', 5: 'the bribe', 6: 'the uniform', 14: 'the purse', 15: 'the compass' };
 
 // 1. the parcels
 {
@@ -157,6 +164,51 @@ const joins = (d, a, b) => door(d).some(s => s.from === a && s.to === b);
   has('Breakfast follows at tick 21 and bedtime at tick 79');
   has('sets the bell to ring 40 times');
   if (!fails) console.log('the roll calls: ticks 20 and 78, each followed a tick later by an event that rings the bell 40 times');
+}
+
+// 8. the route, played
+{
+  const fs = require('fs'), write = process.argv.includes('--write');
+  const { playPage, encode } = require('./port/test/play-page.js'), { carry } = require('./tg_data.js');
+  carry(g, 'solution.html', [[0x5B00, 0x68A0], [0x78D6, 0x7AC6], [0x8590, 0x9D78], [0xBCEE, 0xC41A], [0xCE2E, 0xDB9E]], write);
+  for (const b of ['tg-map', 'tg-sprites', 'port/page/walk.js']) g.sameBlock(b);
+  const reads = g.json('port/test/solution-route.json').split(' ').flatMap(r => { const [v, n] = r.split('x').map(Number); return Array(n).fill(v); });
+  const clips = [[], [], [], []], events = [], word = (m, a) => m[a] | m[a + 1] << 8;
+  let k = 0, day = 1, last = -1, hands = '', been20 = false, been48 = 0, was = -1, border = false;
+  const pp = playPage(g, { joy: () => (k < reads.length ? reads[k++] : (k++, 0)), at(cp, m) {
+    if (cp !== 0x9DAB || k > reads.length) return;
+    const t = m[0xA13D], room = m[0x68A0];
+    if (t < last) { day++; been20 = false; }
+    last = t;
+    const h = [...m.slice(0x8215, 0x8217)].filter(v => v !== 255).sort((a, b) => a - b).join('+');
+    if (h !== hands) events.push(`day ${day} room ${room}: ${h || 'nothing'}`);
+    hands = h;
+    const p = m[0x8007] & 0x80 ? { set: word(m, 0x8015), frame: m[0x8017], x: word(m, 0x800F), y: word(m, 0x8011), h: word(m, 0x8013) } : null;
+    const s = { room, wx: 0, wy: 0, half: 0, lines: 0, people: [p, ...Array(7).fill(null)] };
+    if (day === 1 && t >= 36 && t < 46 && (room === 0 || room === 20) && !(been20 && was === 0)) clips[0].push(s);
+    if (room === 20) been20 = true;
+    if (day === 1 && t >= 46 && t < 60 && !(been48 && was === 0)) clips[1].push(s);
+    if (room === 48 && day === 1) been48 = 1;
+    if (day === 4 && t >= 74 && !(clips[2].length && was === 48 && room === 48 && clips[2].length > 20) && !(room === 48 && !clips[2].length)) clips[2].push(s);
+    if (day === 5 && t >= 20 && room === 0) clips[3].push(s);
+    was = room;
+  } });
+  for (let f = 0; f < 400000 && k < reads.length; f += 50) pp.run(50);
+  const scr = pp.rt.M;
+  const want = ['day 1 room 20: 12', 'day 1 room 20: 14', 'day 1 room 48: nothing', 'day 2 room 20: 0', 'day 2 room 48: nothing', 'day 3 room 20: 5', 'day 3 room 48: nothing', 'day 4 room 20: 15', 'day 4 room 48: nothing', 'day 4 room 48: 0+14', 'day 4 room 0: 0', 'day 4 room 48: 0+15', 'day 5 room 0: 15', 'day 5 room 0: 14+15'];
+  let i = 0;
+  for (const e of events) if (e === want[i]) i++;
+  if (i < want.length) fail('the route never came to "' + want[i] + '" after ' + events.slice(0, 40).join('; '));
+  if (day !== 5) fail('the route ended on day ' + day);
+  // the end screen: the letter A that starts AND WILL CROSS THE BORDER, at the address the line gives
+  const at = L[0xA5FD] | L[0xA5FE] << 8, glyph = 0xA69E + 8 * L[0xA600];
+  for (let y = 0; y < 8; y++) if (scr[at + 256 * y] !== L[glyph + y]) { fail('the end screen does not say that he crosses the border'); break; }
+  const { TG_SETS } = (globalThis.atob = globalThis.atob || (s => Buffer.from(s, 'base64').toString('binary')), g.run('solution.html', 'port/page/walk.js', 'TG_SETS'));
+  const have = clips.map(c => encode(c, TG_SETS)), RE = /(<script type="application\/json" id="tg-route">)([\s\S]*?)(<\/script>)/;
+  const file = path.join(__dirname, 'solution.html'), html = fs.readFileSync(file, 'utf8');
+  if (write) fs.writeFileSync(file, html.replace(RE, (_, a, b, c) => a + JSON.stringify(have) + c));
+  else if (JSON.stringify(JSON.parse(html.match(RE)[2])) !== JSON.stringify(have)) fail("the walks on the page's map are not the played route's (run the test with --write)");
+  if (!fails) console.log(`the route: ${reads.length} reads of the joystick, home on day ${day}; walks of ${clips.map(c => c.length).join(', ')} passes`);
 }
 
 console.log(fails ? fails + ' failed' : 'solution.html: every check passed');

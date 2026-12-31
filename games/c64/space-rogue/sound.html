@@ -1,0 +1,241 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Space Rogue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;white-space:nowrap}
+a{color:var(--link)}
+a:hover{color:var(--link-hover)}
+p{margin:0 0 1em}
+table{border-collapse:collapse;font-size:15px;margin:0 0 1.2em;width:100%}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+th{font-family:var(--fm);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-mute);font-weight:500}
+.sr-scroll{overflow-x:auto}
+.sr-scroll table{min-width:620px}
+.sr-shots{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.sr-shots img{width:100%;display:block;border-radius:6px;image-rendering:pixelated}
+.sr-shots figcaption{font-size:13px;color:var(--ink-mute);margin-top:6px}
+.sr-shots figure{margin:0}
+.sr-need{font-size:14px;color:var(--coral);margin:0 0 10px}
+details summary{cursor:pointer;color:var(--link);font-size:14px;margin:12px 0 6px}
+@media (max-width:760px){:root{--gx:20px;--pp:16px}.sr-shots{grid-template-columns:1fr}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1989 · Origin Systems</p>
+  <h1>Space Rogue</h1>
+  <p class="sub">Space Rogue has fourteen sound effects and no music. In flight, the engine hums at a pitch that follows the ship's speed.</p>
+</header>
+<main class="wrap">
+
+<section data-part="engine" id="sound">
+  <p class="fig">01 · Sound</p>
+  <h2 class="t">Sound: the engine hum restarts its wave every frame</h2>
+  <p class="lede">There is no music in the game. The engine plays fourteen effects on the SID, and when the first voice has nothing to play it hums at a pitch set by the ship's speed.</p>
+  <div class="plate">
+    <p class="sr-need" id="sr-snd-need" hidden></p>
+    <div id="sr-snd"></div>
+    <p class="cap">The page runs a port of the engine's sound code, <code>sound_play</code> and <code>sound_step</code>, on the effect tables in the listing, through the site's model of the SID. The hum is below 33 Hz, which laptop and phone speakers barely play: try headphones.</p>
+  </div>
+  <div class="sr-scroll"><table id="sr-fx"></table></div>
+  <p>An effect is a voice, a starting frequency, a step added to it every frame, an envelope, a waveform, a length in frames, the frame on which the gate closes and a number of repeats (<code>$11AD</code>-<code>$1238</code>). Most effects use the third voice: the hits, the explosions, the alarm and the hazards, nearly all of them noise. The player's beam, the missiles and the beep use the second, and the door and HIVE!'s recall the first, which silences the hum while they play.</p>
+  <p>The hum lives in the first voice's idle frames (<code>$114B</code>). Every frame it sets and clears the test bit, which stops the oscillator and starts its wave again from zero, and then turns the gate on or off by turns with a triangle wave at the speed times 8 in the SID's units, so the hum is a triangle under 33 Hz cut into pieces 25 times a second. Going backwards it hums at the speed's size (<code>slot_speed</code>). In navigation and at a base the hum is off (<code>hum_on</code>, <code>$1E</code>), and while the disk turns every frequency is masked to zero (<code>voice_mask</code>, <code>$1D</code>).</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<!-- Karonus's map file, Q0, as the game loads it at $5100 (the disk file less its two-byte header), in base64 -->
+<!-- The four pictures the engine unpacks, PIT.PAC, NAV.PAC, LAND.PAC and H.PAC, as packed on the disk (less the two-byte header), in base64 -->
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/sid.js"></script>
+<script>
+/* sr-sound */
+// The engine's sound, ported for ../../lib/sid.js: sound_init ($1067), sound_play ($1091) and
+// sound_step ($10D2), which the interrupt calls once a frame. createDriver refers to nothing
+// outside itself (sid.js runs its source in an AudioWorklet). D.t holds the effect tables as the
+// engine listing has them at $11AD-$1238, fourteen bytes each: voice, freq (start frequency, high
+// byte), slo and shi (the step added every frame), ad, sr, wave, len (frames a repeat lasts), goff
+// (the frame count at which the gate closes) and rep (the repeats). D.tunes lists what each button
+// plays: { fx: n }, effect n started by sound_play, or { hum: [[frame, speed], ...], frames, at },
+// the engine hum with the set speed ($0415) changed at those frames, and the effects in at,
+// [[frame, n], ...], started by sound_play at theirs. test_sound.js runs the same
+// on the engine's own code and compares every SID write of every frame.
+function createDriver(D) {
+  'use strict';
+  const T = D.t, sid = new Uint8Array(25);
+  const timer = [0, 0, 0], rep = [0, 0, 0], flo = [0, 0, 0], fhi = [0, 0, 0], fstart = [0, 0, 0],
+    slo = [0, 0, 0], shi = [0, 0, 0], ad = [0, 0, 0], sr = [0, 0, 0], wave = [0, 0, 0],
+    len = [0, 0, 0], goff = [0, 0, 0], last = ['', '', ''];
+  let mask = 0xFF, humOn = 0, speed = 0, tune = null, frame = 0, pending = [];
+  const d = { sid, writes: [] };
+  const put = (r, v) => { d.writes.push(r, v); sid[r] = v; };
+  function init() {                                   // sound_init, $1067
+    for (let x = 0; x < 3; x++) { timer[x] = 0; rep[x] = 0; }
+    mask = 0xFF; humOn = 0;
+    for (const r of [0, 1, 7, 8, 14, 15, 23]) put(r, 0);
+    put(24, 0x0F);
+  }
+  function play(n) {                                  // sound_play, $1091
+    if (n >= 14) return;
+    const x = T.voice[n];
+    fstart[x] = T.freq[n]; slo[x] = T.slo[n]; shi[x] = T.shi[n]; ad[x] = T.ad[n]; sr[x] = T.sr[n];
+    wave[x] = T.wave[n]; len[x] = T.len[n]; goff[x] = T.goff[n]; rep[x] = T.rep[n]; timer[x] = 0;
+    last[x] = 'effect ' + n;
+  }
+  function step() {                                   // sound_step, $10D2
+    for (let x = 2; x >= 0; x--) {
+      const y = 7 * x;
+      if (!timer[x]) {
+        if (!rep[x] || rep[x] & 0x80) continue;
+        flo[x] = 0; fhi[x] = fstart[x]; timer[x] = len[x]; rep[x]--;
+        put(y + 4, 0x08); put(y + 4, 0); put(y + 5, ad[x]); put(y + 6, sr[x]); put(y + 3, 0x08); put(y + 4, wave[x]);
+      }
+      const lo = flo[x] + slo[x];
+      flo[x] = lo & 255; put(y, flo[x] & mask);
+      fhi[x] = (fhi[x] + shi[x] + (lo >> 8)) & 255; put(y + 1, fhi[x] & mask);
+      if (timer[x] === goff[x]) put(y + 4, wave[x] & 0xFE);
+      timer[x] = (timer[x] - 1) & 255;
+      if (!timer[x]) { put(y, 0); put(y + 1, 0); }
+    }
+    if (timer[0]) return;                             // $114B: voice 1 idle plays the hum
+    if (!rep[0]) { rep[0] = 0xFF; wave[0] = 0; }
+    put(4, 0x08); put(4, 0);
+    let a = speed & mask & humOn;
+    if (!a) return;
+    if (a & 0x80) a = (-a) & 255;
+    const a1 = (a << 1) & 255, a2 = ((a1 << 1) | (a >> 7)) & 255, a3 = ((a2 << 1) | (a1 >> 7)) & 255;
+    put(0, a3 & 0xF8); put(1, ((a3 << 1) | (a2 >> 7)) & 7);   // |speed| x 8
+    put(5, 0); put(6, 0xF0);
+    wave[0] ^= 0x11; put(4, wave[0]);
+    last[0] = 'engine hum';
+  }
+  const busy = () => [0, 1, 2].some(x => timer[x] || (rep[x] && !(rep[x] & 0x80)));
+  d.init = t => { tune = D.tunes[t]; frame = 0; d.writes = []; init(); pending = d.writes; last.fill('');
+    if (tune.fx !== undefined) play(tune.fx); else humOn = 0xFF; };
+  d.stop = () => { tune = null; d.writes = []; init(); pending = d.writes; };
+  d.play = () => {
+    d.writes = pending; pending = [];
+    if (tune && tune.hum) for (const [f, s] of tune.hum) if (f === frame) speed = s & 255;
+    if (tune && tune.at) for (const [f, n] of tune.at) if (f === frame) play(n);
+    step(); frame++;
+  };
+  d.playing = () => !!tune && (tune.hum ? frame < tune.frames : busy());
+  d.voice = x => ({ what: (x === 0 && !timer[0] && humOn && speed) ? 'engine hum, speed ' + speed : (timer[x] ? last[x] : ''),
+    timer: timer[x], rep: rep[x] & 0x80 ? 0 : rep[x] });
+  return d;
+}
+// end of sr-sound
+</script>
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const hx = (n, w) => '$' + n.toString(16).toUpperCase().padStart(w || 2, '0');
+  const NEED = 'This widget draws from the game\'s bytes with the site\'s shared scripts, ../../lib/c64.js and ../../lib/sid.js: open the page from the built site.';
+  const NEEDS = ['sr-snd-need', ];
+  const need = (id, msg) => { const p = $(id); p.textContent = msg || NEED; p.hidden = false; };
+  if (!window.C64) { NEEDS.forEach(id => need(id)); return; }
+  const URLS = ['parts/engine/listing.json', 'parts/nav/listing.json', 'parts/station/listing.json', 'parts/hive/listing.json',
+                'parts/title/listing.json', 'parts/intro/listing.json', 'parts/ending/listing.json'];
+  Promise.all(URLS.map(u => C64.load(u))).then(start, () => NEEDS.forEach(id => need(id, 'The listings this widget reads come with the built site: open the page from there.')));
+
+  function start([E, N, S, H, T, I, F]) {
+    const TILES = { nav: N.ram, station: S.ram, hive: H.ram };
+    screens(N); tiles(TILES); chart(E, N); sound(E); pictures(T, I, F); keys(E); huffman(E); manual(I);
+  }
+
+  // ---- 02 the screens
+  function screens(N) {
+  }
+
+  // ---- 03 the tile sets
+  function tiles(TILES) {
+  }
+
+  // ---- 01 Karonus
+  function chart(E, N) {
+  }
+
+  // ---- 05 the sound
+  function sound(E) {
+    const col = a => Array.from(E.ram.subarray(a, a + 14));
+    const t = { voice: col(0x11AD), freq: col(0x11BB), slo: col(0x11C9), shi: col(0x11D7), ad: col(0x11E5), sr: col(0x11F3),
+      wave: col(0x1201), len: col(0x120F), goff: col(0x121D), rep: col(0x122B) };
+    const NAMES = ['A computer ship\'s beam hits another', 'The player is hit by a beam', 'Alarm', 'HIVE!: recall', 'Beep',
+      'An explosion that hits the player', 'Explosion', 'Missile launch', 'HIVE!: a shot', 'Ramming, or caught in HIVE!',
+      'HIVE!: a mound rises', 'A hazard strikes', 'The player\'s beam', 'A door'];
+    const ramp = [[0, 1], [30, 2]]; for (let s = 3; s <= 70; s++) ramp.push([30 + 6 * (s - 2), s]);
+    const TUNES = NAMES.map((n, i) => ({ fx: i }));
+    TUNES.push({ hum: [[0, 5]], frames: 150 }, { hum: [[0, 70]], frames: 150 }, { hum: ramp, frames: 30 + 6 * 68 + 100 },
+      { hum: [[0, -40]], frames: 100 }, { hum: [[0, 40]], frames: 300, at: [[20, 3], [150, 13], [200, 4]] });
+    const LABELS = NAMES.map((n, i) => i + ': ' + n).concat(['Hum at speed 5', 'Hum at full speed, 70', 'Speeding up from 1 to 70',
+      'Hum going backwards at 40', 'Hum with effects on top']);
+    const WAVES = { 0x10: 'triangle', 0x20: 'sawtooth', 0x40: 'pulse', 0x80: 'noise' };
+    const hz = w => (w * 985248 / 16777216);
+    $('sr-fx').innerHTML = '<tr><th>#</th><th>Effect</th><th>Voice</th><th>Starts at</th><th>Step a frame</th><th>Wave</th><th>Frames</th><th>Gate off</th><th>Repeats</th></tr>' +
+      NAMES.map((n, i) => {
+        const step = (t.shi[i] << 8 | t.slo[i]) << 16 >> 16;
+        return '<tr><td>' + i + '</td><td>' + n + '</td><td>' + (t.voice[i] + 1) + '</td><td>' + Math.round(hz(t.freq[i] << 8)) + ' Hz</td><td>' +
+          (step >= 0 ? '+' : '') + (hz(step)).toFixed(1) + ' Hz</td><td>' + (WAVES[t.wave[i] & 0xF0] || hx(t.wave[i])) + '</td><td>' + t.len[i] +
+          '</td><td>' + t.goff[i] + '</td><td>' + t.rep[i] + '</td></tr>';
+      }).join('');
+    if (!window.C64Sid) { need('sr-snd-need'); return; }
+    C64Sid.mount($('sr-snd'), {
+      message: 'Choose an effect to start.',
+      driver: createDriver, data: { t, tunes: TUNES }, tunes: LABELS,
+      rows: [{ k: 'Playing', f: v => v.what || '-' }, { k: 'Frames left', f: v => v.timer ? String(v.timer) : '-' }],
+    });
+  }
+
+  // ---- 06 the pictures
+  function pictures(T, I, F) {
+  }
+
+  // ---- 07 the keys
+  function keys(E) {
+  }
+
+  // ---- 10 the Huffman code
+  function huffman(E) {
+  }
+
+  // ---- 11 the manual question
+  function manual(I) {
+    const Q = [];
+    for (let a = 0x76C8, i = 0; i < 32; i++) {
+      const [p, para, s, w] = I.ram.subarray(a, a + 4); a += 4;
+      let word = ''; while (I.ram[a]) word += String.fromCharCode(I.ram[a++]); a++;
+      Q.push({ p, para, s, w, word });
+    }
+  }
+})();
+</script>

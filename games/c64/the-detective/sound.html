@@ -1,0 +1,118 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Detective</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.td-note{font-size:14px;color:var(--ink-mute)}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1986 · Argus Press Software</p>
+  <h1>The Detective</h1>
+  <p class="sub">The Detective has two tunes: one for the title screen, and a short one for finding a body.</p>
+</header>
+<main class="wrap">
+
+<section id="music">
+  <p class="fig">01 · Music</p>
+  <h2 class="t">Music: the game's two tunes</h2>
+  <div class="plate"><div id="td-sid"><p class="td-note"><span class="load-late">This part of the page has not loaded. Reload the page to try again.</span></p></div>
+  <p class="cap">The game's own music player (<code>$945E</code>-<code>$984B</code>), run on the site's 6502 with its tunes from the listing, through a model of the C64's sound chip with a 6581's filter. <b>The title tune</b> starts at <code>$9461</code> as the game starts and plays as long as the title shows. <b>The second tune</b> starts at <code>$945E</code> when Snide first walks into a room where someone has died, and the game stops it once its first voice has read 15 bytes.</p></div>
+  <p>The player is a small sequencer. Each voice reads a list of bytes: a byte below <code>$F0</code> is a note, its low four bits one of twelve frequencies at <code>$97DD</code> and the next three bits how many octaves to drop. Bytes from <code>$F0</code> are commands: glide to the next note, vibrato on, silence the voice, change the instrument, repeat a stretch (<code>voice_command</code>). The title tune's three voices are at <code>$E680</code>, <code>$E6C0</code> and <code>$E740</code>, after the room pictures; the second tune's sit among the sprite shapes, at <code>$7AC5</code>.</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script>
+/* td-music */
+// createDriver for C64Sid: runs the game's own music player and its two tunes, taken from the
+// listing over TD_DRIVER_RANGES, on the kit's 6502 (C64Cpu, from ../../lib/cpu6502.js, which sid.js
+// passes to createDriver). A tune's button calls its start as the game does ($9461 for the title
+// tune, at start-up; $945E for the second, from the room event), then music_frame ($973E) once a
+// frame, as the title's handler and game state 8 do. The second tune stops when the first voice has
+// read 15 bytes ($1CE8 at $0F or more), as game state 8 ends it ($C0DB).
+const TD_DRIVER_RANGES = [[0x945E, 0x984B], [0xE680, 0xE7FF], [0x7AC5, 0x7BBF]];
+const TD_TUNES = [{ name: 'The title tune', start: 0x9461 }, { name: 'The second tune', start: 0x945E, ends: true }];
+function createDriver(D, C64Cpu) {
+  const base = new Uint8Array(0x10000);
+  for (const [ad, bytes] of D.mem) base.set(bytes, ad);
+  const sid = new Uint8Array(25);
+  let m, cpu, c, writes = [], over = false;
+  const io = {
+    read(ad) { throw new Error('read $' + ad.toString(16)); },
+    write(ad, val) {
+      if (ad >= 0xD400 && ad < 0xD419) { sid[ad - 0xD400] = val; writes.push(ad - 0xD400, val); return; }
+      throw new Error('write $' + ad.toString(16));
+    },
+  };
+  const run = (ad) => cpu.call(ad, {}, { maxSteps: 100000 });
+  return {
+    sid,
+    get writes() { return writes; },
+    init(t) {
+      c = D.list[t];
+      m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x35, io });
+      sid.fill(0); over = false; writes = [];
+      run(c.start);
+    },
+    stop() { over = true; writes = []; },
+    play() {
+      writes = [];
+      if (over) return;
+      run(0x973E);
+      if (c.ends && m[0x1CE8] >= 0x0F) over = true;
+    },
+    playing() { return !over; },
+  };
+}
+// end of td-music
+</script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  if (typeof C64 === 'undefined') return;
+  C64.load('listing.json').then((L) => {
+    const r = L.ram;
+    if (typeof C64Sid !== 'undefined' && typeof C64Cpu !== 'undefined') {
+      const mem = TD_DRIVER_RANGES.map(([a, b]) => [a, Array.from(r.subarray(a, b + 1))]);
+      $('td-sid').innerHTML = '';
+      C64Sid.mount($('td-sid'), { driver: createDriver, data: { mem, list: TD_TUNES }, tunes: TD_TUNES.map((t) => t.name), filter: '6581' });
+    }
+    const words = [];
+    for (let a = 0x4A90, i = 0; i < 32; i++) { let e = a; while (r[e]) e++; words.push(String.fromCharCode(...r.subarray(a, e))); a = e + 1; }
+  });
+})();
+</script>

@@ -378,10 +378,13 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - The video chip's registers are those of a frame recorded in VICE, where the cursor stood.
 - Compared with VICE's picture of that frame, none of its 104,448 pixels differ.
 - Every write it makes to the chip, frame by frame for 3,000 frames of each button, is checked against the same calls made on the listing in the kit's simulator.
-- Every write to the chip is checked against the same calls on the listing in the kit's simulator.
 - In VICE the main loop made 100 passes in 100 frames of the main screen, and 136 passes in 400 frames with a memo open for most of them.
 - The choice is `country_events` (`$AE77`) written again in JavaScript and checked against the game's own code in the kit's simulator: every hostility for every country, and 3,000 random tables of relationships, destroyed countries and random numbers, in which the page and the game picked the same pair and the same event every time.
 - The test is `in_cover` (`$C0AC`) written again in JavaScript, with the carries of its byte arithmetic, and checked against the game's own code in the kit's simulator: every x and every y from 0 to 255 for each country, and 20,000 random positions and reaches, all the same.
 - The scrambling is `scramble_char` (`$7B51`) and the game's random numbers, `random` (`$7BAE`), written again in JavaScript and checked against the game's own code in the kit's simulator: 65,536 pairs of key and setting, and 100 seeds run for 1,000 numbers each.
 - A message from the U.S.A, picked up in VICE with the radio stopped, so it came through clear.
 - In VICE, every country's confidence set to 255 gave "rated as Excellent", and radiation set to 255 ended the game at the week's end.
+
+### sound.html
+
+- Every write to the chip is checked against the same calls on the listing in the kit's simulator.

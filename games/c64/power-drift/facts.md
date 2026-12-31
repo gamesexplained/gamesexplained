@@ -388,14 +388,17 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### index.html
 
-- `test_music.js` runs the game's own code beside it on the kit's simulator and checks every write to the sound chip, frame by frame, for 3,000 frames of each tune.
-- `test_music.js` checks these buttons against the game's own code as it checks the tunes.
-- The cassette's own copy of the game's sound driver, with the tunes it carries, runs on the kit's 6502 simulator from the bytes the cassette leaves in memory: the tune's number, 1, is already in `$B804`, and the cassette calls `sound_reset` (`$B80A`) once and then `sound_play` (`$B800`) once a frame.
-- It was checked against the cassette loading in VICE: after each of the first 4,399 calls, a minute and a half of music, the sound chip's registers are the player's.
 - `test_rivals.js` runs the game's own loop beside the page on the kit's simulator, with the same stand-ins, and checks every byte of memory after every race frame of whole races on every stage.
 - Both pictures are drawn on this page by the site's model of the C64's video chip, from a record of one whole frame in the emulator: memory as the frame began, and every write to the video chip during it, with the line it came on.
 - In both, every pixel matches the emulator's own picture of the frame.
 - Seen in the emulator: level 18 read 126 km/h, level 17 119 and level 10 70.
+
+### sound.html
+
+- `test_music.js` runs the game's own code beside it on the kit's simulator and checks every write to the sound chip, frame by frame, for 3,000 frames of each tune.
+- `test_music.js` checks these buttons against the game's own code as it checks the tunes.
+- The cassette's own copy of the game's sound driver, with the tunes it carries, runs on the kit's 6502 simulator from the bytes the cassette leaves in memory: the tune's number, 1, is already in `$B804`, and the cassette calls `sound_reset` (`$B80A`) once and then `sound_play` (`$B800`) once a frame.
+- It was checked against the cassette loading in VICE: after each of the first 4,399 calls, a minute and a half of music, the sound chip's registers are the player's.
 
 ### levels.html
 

@@ -1256,3 +1256,9 @@ after tags made consistent. `copy` in `game.json` stays `agent-draft`
 this session's model. Checks run before commit: `check_binaries.py`,
 `check_docs.py`, `check_listing.py`, `names.py`, `copy_lint.py`,
 `test_kit.py --changed`, and `build.py`.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

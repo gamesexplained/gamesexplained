@@ -14,30 +14,37 @@ const LIB = path.join(ROOT, 'site', 'lib', 'crt.js');
 let failed = 0;
 const check = (ok, what) => { if (!ok) { failed++; console.log('FAIL ' + what); } };
 
-// --- every Play page with a canvas offers the CRT screen
+// --- every Play page with a canvas offers the CRT screen, and so does the kit's template for one
+const TEMPLATE = path.join(ROOT, 'kit', 'skills', 'core', '70-minisite', 'play-page.html');   // what a new Play page starts from
+function offersCRT(p) {
+  const page = fs.readFileSync(p, 'utf8'), name = path.relative(ROOT, p);
+  if (!/<canvas\b/.test(page)) return;
+  check(page.includes('<script src="../../lib/crt.js"></script>'), name + ' loads ../../lib/crt.js');
+  check((page.match(/<button\b[^>]*\bdata-crt\b[^>]*>📺 CRT screen<\/button>/g) || []).length === 1, name + ' has one "📺 CRT screen" button with data-crt');
+  check(/\bCRT\.attach\(/.test(page), name + ' calls CRT.attach');
+}
+offersCRT(TEMPLATE);
 const games = path.join(ROOT, 'games');
 for (const platform of fs.readdirSync(games)) {
   const dir = path.join(games, platform);
   if (!fs.statSync(dir).isDirectory()) continue;
   for (const slug of fs.readdirSync(dir)) {
     const p = path.join(dir, slug, 'play.html');
-    if (!fs.existsSync(p)) continue;
-    const page = fs.readFileSync(p, 'utf8'), name = `games/${platform}/${slug}/play.html`;
-    if (!/<canvas\b/.test(page)) continue;
-    check(page.includes('<script src="../../lib/crt.js"></script>'), name + ' loads ../../lib/crt.js');
-    check((page.match(/<button\b[^>]*\bdata-crt\b[^>]*>📺 CRT screen<\/button>/g) || []).length === 1, name + ' has one "📺 CRT screen" button with data-crt');
-    check(/\bCRT\.attach\(/.test(page), name + ' calls CRT.attach');
+    if (fs.existsSync(p)) offersCRT(p);
   }
 }
 
 // --- every CRT button on any page, a port's template included, starts pressed, as the screen does
+function startsPressed(p) {
+  for (const b of fs.readFileSync(p, 'utf8').match(/<button\b[^>]*\bdata-crt\b[^>]*>/g) || [])
+    check(/\baria-pressed="true"/.test(b), path.relative(ROOT, p) + ': the CRT button starts pressed (aria-pressed="true")');
+}
+startsPressed(TEMPLATE);
 (function walk(dir) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
     if (e.isDirectory()) { if (e.name !== 'work' && e.name !== 'node_modules') walk(p); continue; }
-    if (!e.name.endsWith('.html')) continue;
-    for (const b of fs.readFileSync(p, 'utf8').match(/<button\b[^>]*\bdata-crt\b[^>]*>/g) || [])
-      check(/\baria-pressed="true"/.test(b), path.relative(ROOT, p) + ': the CRT button starts pressed (aria-pressed="true")');
+    if (e.name.endsWith('.html')) startsPressed(p);
   }
 })(games);
 
@@ -80,7 +87,7 @@ function page(opts) {
   Object.assign(cv, { width: opts.w || 384, height: opts.h || 272, parentElement: parent,
     getBoundingClientRect: () => ({ left: 104, top: 205.5, width: 890, height: 629.25 }),
     insertAdjacentElement(where, e) { cv.inserted = [where, e]; } });
-  const ctx = { putImageData() { log.push(['put']); }, drawImage() { log.push(['image']); } };
+  const ctx = { putImageData() { log.push(['put']); }, drawImage() { log.push(['image']); }, fillRect() { log.push(['fill']); }, clearRect() { log.push(['clear']); } };
   cv.getContext = kind => (kind === '2d' ? ctx : null);
   const button = element('button');
   delete require.cache[require.resolve(LIB)];
@@ -138,6 +145,10 @@ function page(opts) {
   check(p.log.some(l => l[0] === 'drawArrays'), 'a CRT frame is drawn');
   p.log.length = 0; p.ctx.putImageData(); p.run();
   check(p.log.some(l => l[0] === 'texSubImage2D') && !p.log.some(l => l[0] === 'texImage2D'), 'later frames update the texture in place');
+  p.log.length = 0; p.ctx.fillRect();
+  check(p.run() === 1 && p.log.some(l => l[0] === 'drawArrays'), 'fillRect on the 2D context asks for a CRT frame');
+  p.log.length = 0; p.ctx.clearRect();
+  check(p.run() === 1 && p.log.some(l => l[0] === 'drawArrays'), 'clearRect on the 2D context asks for a CRT frame');
   p.button.click();
   check(!p.crt.on && screen.style.display === 'none' && p.button.attrs['aria-pressed'] === 'false', 'a second click switches it off and hides the CRT canvas');
   check(p.store.get('gamesexplained.crt') === '0' && p.changes.join() === 'true,false', 'switching off is stored and told');

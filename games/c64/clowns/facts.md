@@ -335,8 +335,6 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 - The title screen and the start of a game, in VICE.
 - Run on the kit's model of a C64 for 30,000 frames from power-on, through the title's demonstration, the menu and a game, it never read or wrote a byte of RAM above `$07FF`: its variables, the stack of the compiled program, the flying clown's sprite and the screen all fit in `$0000`-`$07FF`.
-- `test_music.js` holds the port against the game's own code on the kit's 6502 simulator: every tune, every write to the chip, tick by tick.
-- `test_sound.js` holds it against the game's own code, write for write.
 - One frame of play, drawn by this page from the game's memory, not a screenshot: the video chip's registers and the RAM it reads, recorded in VICE (x64sc, PAL) on 11 October 2026, with the cartridge's bytes from the Source tab.
 - It matches the emulator's picture of the same frame in every one of its 104,448 pixels.
 - A replay of a test in VICE.
@@ -346,6 +344,11 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - `test_paddle.js` checks it against the game's routine on the kit's 6502 simulator.
 - Measured in VICE, play ran 1.90 ticks a frame on a PAL machine, about 95 a second; 10,000 cycles alone would give 98.5.
 - A frame recorded with the balloons moving differed from the emulator's picture in 100 pixels, all of them in the row the game rewrote while the beam was drawing it.
+
+### sound.html
+
+- `test_music.js` holds the port against the game's own code on the kit's 6502 simulator: every tune, every write to the chip, tick by tick.
+- `test_sound.js` holds it against the game's own code, write for write.
 
 ### play.html
 

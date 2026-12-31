@@ -41,3 +41,9 @@ agent's benefit. `facts.md` and `features.md` state current truth only.
   the old word), and the phone tables were rebuilt. Left as they are: the
   boss scenes keep the wave's sky, and their captions or texts say that it
   is black in the game, except for the last boss and the third one.
+
+## 30 December 2026: the Sound tab
+
+The sound section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.

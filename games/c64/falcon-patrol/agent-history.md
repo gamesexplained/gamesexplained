@@ -54,3 +54,9 @@ that as evidence about the game rather than about the machine.
   code that points a sprite at the debris sets its bit at `$43B4` and
   `$56B9`), where the notes had them hires. The bomb's note still had a
   template's placeholders; it now says what the block holds.
+
+## 30 December 2026: the Sound tab
+
+The sound section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.

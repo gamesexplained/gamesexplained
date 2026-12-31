@@ -54,10 +54,10 @@ Sources:
 | Items can be cached; items the guards find are confiscated, and items carried when caught are lost | confirmed | `item_discovered` sends a found item home (`$CD6A`); `solitary` takes both items held and every item lying in the camp's three areas |
 | Caught: the cells for a moment, then escorted back | live | `solitary` (`$CB98`): room 24, YOU ARE IN SOLITARY, WAIT FOR RELEASE, then route 37 back; lockstep `escape-empty` |
 | Fellow prisoners can be bribed to make a diversion | live | `take_bribe` (`$B107`): HE TAKES THE BRIBE AND ACTS AS DECOY, every guard and dog on screen follows him; lockstep `bribe` |
-| Red Cross parcels arrive during the game | differs | at tick 12 of a day, only when the last is out of play, holding the purse, the wire snips, the bribe and the compass in that order (`$A228`, `$A25F`); live in idle play |
+| Red Cross parcels arrive during the game | differs | at tick 12 of a day, only when the last is out of play, holding the purse, the wire cutters, the bribe and the compass in that order (`$A228`, `$A25F`); live in idle play |
 | Score: points for finding objects, using them and escaping | differs | finding 5 (`reward_small`), using 50 (`reward_big`), and 1 for every room entered (`$6917`); escaping gives none: `escaped` (`$A51C`) ends in `reset_game`, which clears the score |
 | Escape routes: tunnel, cutting the wire, bluffing the gate with papers (and a uniform) | live | `use_shovel`, `use_snips`, `use_papers` (`$EFE8`); lockstep `shovel`, `snips-*`, `papers-*`; the way home needs the compass with the papers or the purse (`$A51C`) |
-| Items named in the solution: key, tool kit, spade, torch, papers, wire cutters, compass, chocolate | confirmed | the 16 items at `$76C8`: wire snips, shovel, lockpick, papers, torch, bribe, uniform, food, poison, three keys, Red Cross parcel, radio, purse, compass; the solution's tool kit is the lockpick and its chocolate the food |
+| Items named in the solution: key, tool kit, spade, torch, papers, wire cutters, compass, chocolate | confirmed | the 16 items at `$76C8`: wire cutters, shovel, lockpick, papers, torch, bribe, uniform, food, poison, three keys, Red Cross parcel, radio, purse, compass; the solution's tool kit is the lockpick and its chocolate the food |
 
 ## Beyond the documentation
 

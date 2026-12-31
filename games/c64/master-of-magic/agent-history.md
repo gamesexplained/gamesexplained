@@ -258,3 +258,8 @@ only by the input routine and the title. Lemon64, Spectrum Computing and
 web.archive.org refused automated reads, so the Spectrum inlay's credit
 comes from the reading recorded in `features.md` on 24 September 2026.
 
+## 30 December 2026: the Sound tab
+
+The sound section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.

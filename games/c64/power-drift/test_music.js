@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the How it works page's music and effects players against the game's own code. index.html's
+// Hold the Sound page's music and effects players against the game's own code. sound.html's
 // pd-music block (createDriver) runs the game's sound driver on the site's 6502 over
 // PD_DRIVER_RANGES, for each button of the music player (PD_TUNES) and of the effects player
 // (PD_EFFECTS). Here the game's own path runs on the kit's simulator over the whole listing: for a
@@ -18,7 +18,7 @@ const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js')), { CPU } = kit;
 const g = game(__dirname);
-const { createDriver, PD_TUNES, PD_EFFECTS, PD_DRIVER_RANGES } = g.run('index.html', 'pd-music', 'createDriver', 'PD_TUNES', 'PD_EFFECTS', 'PD_DRIVER_RANGES');
+const { createDriver, PD_TUNES, PD_EFFECTS, PD_DRIVER_RANGES } = g.run('sound.html', 'pd-music', 'createDriver', 'PD_TUNES', 'PD_EFFECTS', 'PD_DRIVER_RANGES');
 const vm = require('vm');
 const isolated = vm.runInNewContext('(' + createDriver + ')', {});
 const L = g.listing();

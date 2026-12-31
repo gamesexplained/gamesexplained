@@ -493,10 +493,13 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### how-it-works.html
 
-- The driver's code and its state, `$C800-$CFFF`, and its tables, `$065A-$1046`, run on the kit's 6502 simulator inside the page, called as the game calls them: `SID_PLAYER_INITIALIZE` (`$CF1B`) with the tune in A, then `SID_PLAYER_TICK` (`$C885`) once a frame.
-- `test_music.js` makes the same calls on the simulator directly and finds every SID write the same, in the same order, for all 17 tunes: 16,457 frames.
 - The first view of play, drawn by this page from the bytes of the video chip, the bitmap, and the colour memory as the frame began. mark the 3D view Drawn with the site's renderer from a whole frame recorded in the emulator (`kit/c64/frame.py`); 0 of 104,448 pixels differ from the emulator's own picture of the same frame.
 - `test_world.js` checks that reading against the game's own `SELECT_AREA` (`$76D0`) for all 34 areas and its `FIND_OBJECT_BY_ID` (`$621C`) for every object.
+
+### sound.html
+
+- The driver's code and its state, `$C800-$CFFF`, and its tables, `$065A-$1046`, run on the kit's 6502 simulator inside the page, called as the game calls them: `SID_PLAYER_INITIALIZE` (`$CF1B`) with the tune in A, then `SID_PLAYER_TICK` (`$C885`) once a frame.
+- `test_music.js` makes the same calls on the simulator directly and finds every SID write the same, in the same order, for all 17 tunes: 16,457 frames.
 
 ### levels.html
 

@@ -27,3 +27,9 @@ A fresh gpt-6.3-astra reader tried all five pages at 1440 and 390 pixels. The re
 Opening the designer left the wrong address in the location bar. The picture menu now leaves the initial fragment alone. A second Step control sits by the sheet for narrow screens. The first two poses share seven tiles. The captions now distinguish the two Bs, compare the slides and conveyors, and name the fifth command in the file menu. The text explains repeated memory and gives a time to hear the second part of the tune.
 
 The review brought the printed scoring and controls back into the account, alongside the museum’s longer word and the five letters in memory. The difficulty section gives the three values read after the prepared sixth win. All the reader’s requested changes are covered. The outcome of playing through six pictures by hand, the reported freeze, the purpose of spare bytes and the tune’s identity remain open.
+
+## 29 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

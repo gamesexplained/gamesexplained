@@ -411,6 +411,6 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - Room (53, 61), built by the game's routines on the kit's 6502 as the Map tab builds it, with Gerald moved to and fro along a line one cell from its front edge.
 - The cassette's own screen, recorded in VICE and drawn as the video chip draws it.
 
-### how-it-works.html
+### sound.html
 
 - `test_sound.js` holds the first frames of each against the game's own instructions.

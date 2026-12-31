@@ -1,5 +1,5 @@
 'use strict';
-// Holds the sounds the How it works page plays (its copy of /* port/ball.js */, g.sub) to the
+// Holds the sounds the Sound page plays (its copy of /* port/ball.js */, g.sub) to the
 // game's own routines: each of the five is run once by the port and once by the game's code on the
 // kit's SM5A, from the listing's bytes, and the two must switch the buzzer pin (R1) the same number
 // of times, at the same moments counted from the start, to the cycle.
@@ -9,7 +9,7 @@ const { romFromListing, physical } = require(path.resolve(__dirname, '../../../k
 const SM5A = require(path.resolve(__dirname, '../../../kit/gnw/sm5a.js'));
 const g = game(__dirname);
 g.sameBlock('port/ball.js');
-const { BallPort } = g.run('how-it-works.html', 'port/ball.js', 'BallPort');
+const { BallPort } = g.run('sound.html', 'port/ball.js', 'BallPort');
 const rom = romFromListing(g.listing().ram);
 const RET = physical(0x3BF);
 // each sound: the port's routine, and where the game's code enters it (the call table's entry for a

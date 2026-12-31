@@ -105,9 +105,9 @@ async function testMechanics(page, game) {
   await page.waitForFunction(() => document.querySelector('#combat-result').textContent.includes('guarding'));
   await page.locator('#combat-count').selectOption('4');
   await page.waitForFunction(() => document.querySelector('#combat-result').textContent.includes('Hit.'));
-  await page.waitForFunction(() => document.querySelector('#jump-result').textContent.includes('Passes'));
+  await page.waitForFunction(() => document.querySelector('#jump-result').textContent.startsWith('Lands safely'));
   await page.locator('#jump-shift').click();
-  await page.waitForFunction(() => document.querySelector('#jump-result').textContent.includes('Fails'));
+  await page.waitForFunction(() => document.querySelector('#jump-result').textContent.startsWith('Falls.'));
   await page.locator('#combat-weapon').selectOption('4');
   await page.getByRole('button', {name:'Joystick right',exact:true}).click();
   await page.waitForFunction(() => document.querySelector('#combat-result').textContent.includes('Projectile'));

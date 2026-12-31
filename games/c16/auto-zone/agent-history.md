@@ -74,3 +74,9 @@ Run `node games/c16/auto-zone/test_zone.js` from the repository root.
 After building the site, run
 `node games/c16/auto-zone/zone-browser.js _site --chromium <path>`
 with the browser client described in kit/INSTALL.md.
+
+## 29 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

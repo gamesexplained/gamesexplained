@@ -59,3 +59,8 @@ pictures go 9, 10, 9, not back and forth. It also showed that a picture
 on the battlefield changes only on a pass of the main loop, so the steps
 in a busy battle are longer than the timers say; the page says so.
 
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `index.html` to a `sound.html` of
+their own, with the text and the players unchanged. Links to the old
+addresses are redirected in `game.json`.

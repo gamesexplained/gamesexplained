@@ -641,9 +641,9 @@ already has a tab of its own under another name, such as `music.html`,
 keeps it, because links to it are passed around. Leave the tab out only
 when the game is silent, and say so in `agent-history.md`.
 
-- **Give every tune the game stores a button**, unused ones too. A run
-  that names the music driver and leaves the player to `TODO.md` has not
-  built the page.
+- **Give every tune the game stores a button**, unused ones too, and
+  every sound effect and speech sample. A run that names the music
+  driver and leaves the player to `TODO.md` has not built the page.
 - **A tune the loader plays** while the game loads gets its button here
   too, played from the bytes `media.json` found on the tape or disk
   (`12-media`), with its driver and data embedded in the page, since no
@@ -694,9 +694,12 @@ Only Platinum needs the Play tab (`AGENTS.md`, "Definition of done"),
 so it never blocks Silver or Gold.
 
 Every Play tab has the site's own switches and controls, so a reader
-meets them in the same place on every game. Each script's header says
-how to attach it, and a kit test fails a Play page that leaves one out
-or works against it:
+meets them in the same place on every game. Start the page from
+`play-page.html` beside this file, which has them attached around a
+stand-in for the port, and fill in what it marks `FILL IN`; another
+game's page would bring that game's own workarounds with it. Each
+script's header says how to attach it, and a kit test fails a Play page
+that leaves one out, works against it or still has a `FILL IN`:
 
 - **The CRT screen**, `site/lib/crt.js`, on by default on a tab that
   draws on a canvas (`kit/scripts/test_crt_screen.js`).

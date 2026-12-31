@@ -350,7 +350,7 @@ level's end keeps voice 2's top bits from the last effect: 1 after
 Pete's moves (he has just climbed the shaft), voice 2 at `$13C`, 157
 Hz, under voice 1's 568 Hz; 0 after an explosion; 3 after a fuse. A
 store of the 3 it loads would have put the two voices 9 Hz apart
-(inferred from the code; the How it works page plays both).
+(inferred from the code; the Sound page plays both).
 
 ## The listing's error rate
 
@@ -482,14 +482,17 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - The title screen and level 1, in plus4emu.
 - The game's own routines, run on the kit's 6502 over the listing: `start_level` (`$1C54`) builds the mine with random numbers in place of TED's timers.
 - From the same memory and the same joystick, the game in plus4emu made the same map in each of 1,166 frames of play, and the same mine on levels 1, 6, and 16 from the same timer readings.
-- Each effect is started by the game's own code from the listing, the code that starts it in the game, and then `sound` (`$3689`) runs once a frame, on the kit's 6502; the timer and beam readings it mixes into the pitch are this browser's random numbers, new each time.
-- The writes it makes to TED's sound registers play through the site's model of TED, which matches plus4emu's output to within 1 %.
-- Run so, all seven write what the game wrote in plus4emu, frame by frame (`test_pete.js`).
 - Against plus4emu's own picture of the same frame, 0 of the 64,000 pixels differ; drawn with one set of registers, as they stand at the end of the frame, 30,259 differ: the mine slides back seven pixels and the sky takes the mine's colours.
 - The answer is the game's own `can_enter` (`$218C`), which calls `check_ring`, run on the kit's 6502.
 - The game's `move_creatures` (`$2778`), run on the kit's 6502 once for each of the 1,584 cells Pete can stand in (columns 1 to 88, rows 4 to 21), for a creature moving left with every way round it open.
 - Each goodie drawn from its characters at `$1380`-`$14FF` in the mine's colours, and scored by the game's own `score_item` (`$2E3B`) on the kit's 6502, which reads the points from `points_lo`.
 - The game's own choice, the code at `$3009`-`$3045` in `title`, run on the kit's 6502 with the score in `$AA`-`$AC`, and the message it points at decoded from `scroller_text` in the game's alphabet.
+
+### sound.html
+
+- Each effect is started by the game's own code from the listing, the code that starts it in the game, and then `sound` (`$3689`) runs once a frame, on the kit's 6502; the timer and beam readings it mixes into the pitch are this browser's random numbers, new each time.
+- The writes it makes to TED's sound registers play through the site's model of TED, which matches plus4emu's output to within 1 %.
+- Run so, all seven write what the game wrote in plus4emu, frame by frame (`test_pete.js`).
 
 ### levels.html
 

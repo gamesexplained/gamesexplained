@@ -220,10 +220,13 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - Drawn by this page from one recorded frame of level 1 (`kit/c64/frame.py`): the video chip's registers as the frame began, all 166 writes to them and to the sprite pointers in the frame, each at its raster line, and the memory the chip read.
 - Redrawn with the site's model of the video chip, all 104,448 pixels match the emulator's picture of the same frame.
 - The game's own players, run on the kit's 6502 through the site's model of the SID with the 6581's filter.
+- The ending's own player, run on the kit's 6502, with CIA 2's timer counted down in the page and the game's interrupt handler run at each tick: 132,287 writes to the volume register in the 52 seconds.
+
+### sound.html
+
 - The test beside this page (`test_music.js`) runs every tune on the simulator as the game calls it and compares every SID write of every frame with the page's.
 - The play engine's driver, run on the kit's 6502, starting each effect as `play_sound` (`$29F8`) does, with the tune file of level 1 loaded; every tune file carries the same six.
 - `test_music.js` compares every SID write of each with the game's code.
-- The ending's own player, run on the kit's 6502, with CIA 2's timer counted down in the page and the game's interrupt handler run at each tick: 132,287 writes to the volume register in the 52 seconds.
 - `test_music.js` runs the same code on the simulator with a timer of its own and compares every SID write.
 
 ### levels.html

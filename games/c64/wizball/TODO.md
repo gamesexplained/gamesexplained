@@ -40,4 +40,3 @@ page (`kit/skills/core/70-minisite/play.md`).
   playable level 1.
 - A stepper for the watchdog: one frame of `$85` through the NMI, the
   bands and the check.
-- The sound effects: the 26 records at `$3C5F` in a player of their own.

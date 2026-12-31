@@ -12,7 +12,7 @@ const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js')), { CPU } = kit;
 const g = game(__dirname);
-const { createDriver } = g.run('index.html', 'lm-music', 'createDriver');
+const { createDriver } = g.run('sound.html', 'lm-music', 'createDriver');
 const mt = g.read('reference/lem-tunes.js').match(/window\.LEM_TUNES = (\{.*\});/);
 if (!mt) { console.error('no LEM_TUNES in reference/lem-tunes.js'); process.exit(1); }
 const D = JSON.parse(mt[1]);

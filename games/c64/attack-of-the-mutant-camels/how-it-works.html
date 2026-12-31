@@ -192,15 +192,7 @@ ol.amc-loop li span{color:var(--ink-mute)}
   <p>In a game of two, the players change over at every lost life. <code>switch_players</code> decides whose turn it is, and <code>swap_player_state</code> saves the player who has just lost a life into a store of 52 bytes (<code>player_1_store</code> for player 1, <code>player_2_store</code> for player 2) and loads the other. A store holds what makes a player's game their own: each camel's place on the scanner, its hits and its shield level, the march position, the sector and the camels left. Then <code>show_whose_turn</code> writes PLAY PLAYER ONE or TWO with 240 falling sweeps of sound, which gives the players time to pass the joystick over, as the instructions promise.</p>
 </section>
 
-<section id="sound">
-  <p class="fig">10 · Sound</p>
-  <h2 class="t">Sound: each routine writes its own sound to the chip</h2>
-  <p class="lede">The game has no music. It has no sound routine either: each routine that makes a noise writes the SID's registers itself, at the moment it happens. Voice 1 carries the engine, the cannon and a camel's destruction, voice 2 the bolts, the footsteps and a lost shield, and voice 3 the hits.</p>
-  <div class="plate">
-    <div id="amc-sid"></div>
-    <p class="cap"><b>Each effect on its own.</b> Each button plays what one effect's routines write to the SID in one of the replays above, with every other sound of that moment left out. The routines are ported to JavaScript, and their writes play through the site's model of the SID, twelve times a frame.</p>
-  </div>
-</section>
+
 
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
@@ -213,7 +205,6 @@ ol.amc-loop li span{color:var(--ink-mute)}
 <script src="reference/amc-g3-game.js"></script>
 <script src="reference/amc-play.js"></script>
 <script src="reference/amc-scenes.js"></script>
-<script src="reference/amc-sounds.js"></script>
 <script>
 'use strict';
 const $ = (id) => document.getElementById(id);
@@ -349,34 +340,6 @@ function scenes(D) {
     main.play(b.dataset.scene, { sound: snd.getAttribute('aria-pressed') === 'true', done: () => mark($('amc-scene-bar'), null) });
   });
   main.to('fight', 640);
-}
-
-// ---- the sound effects: the recording of each (reference/amc-sounds.js, made by test_sounds.js),
-// played by kit/c64/sid_record.js's driver, copied here as it is there; the player calls it twelve
-// times a frame, as the recording was made
-function replayDriver(data) {
-  const sid = new Uint8Array(25), QUIET = [4, 0, 11, 0, 18, 0, 24, 0];
-  let tune = null, i = 0, quiet = null;
-  const d = { sid, writes: [],
-    init(t) { tune = data.tunes[t]; tune.list = tune.list || tune.calls.split(','); i = 0; quiet = null; },
-    stop() { if (tune || quiet) { tune = null; quiet = QUIET; } },
-    playing() { return !!tune || !!quiet; },
-    play() {
-      let w = [];
-      if (tune) {
-        if (i === 0) for (let r = 0; r < 25; r++) w.push(r, tune.regs[r]);
-        const s = tune.list[i++];
-        for (let k = 0; k + 3 < s.length; k += 4) w.push(parseInt(s.substr(k, 2), 16), parseInt(s.substr(k + 2, 2), 16));
-        if (i >= tune.list.length) { tune = null; quiet = QUIET; }
-      } else if (quiet) { w = quiet; quiet = null; }
-      for (let k = 0; k + 1 < w.length; k += 2) sid[w[k]] = w[k + 1];
-      d.writes = w;
-    } };
-  return d;
-}
-if (typeof C64Sid !== 'undefined' && typeof AMC_SOUNDS !== 'undefined') {
-  C64Sid.mount($('amc-sid'), { driver: replayDriver, data: { tunes: AMC_SOUNDS.map((e) => ({ regs: e.regs, calls: e.calls })) },
-    tunes: AMC_SOUNDS.map((e) => e.name), period: 19656 / 12, noise: true, message: 'Choose an effect to start.' });
 }
 
 if (typeof C64 === 'undefined' || typeof AmcCore === 'undefined' || typeof AmcPlay === 'undefined' || typeof AmcScenes === 'undefined' || typeof C64Collide === 'undefined' || typeof AMC_GROUPS === 'undefined') {

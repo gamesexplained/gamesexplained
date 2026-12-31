@@ -316,4 +316,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 ### how-it-works.html
 
 - Little Ramp from above, in VICE, before a practice race.
+
+### sound.html
+
 - `test_sound.js` holds every frame of the race to the Play tab's, register by register.

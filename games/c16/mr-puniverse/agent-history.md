@@ -167,3 +167,9 @@ deaths and back to the title, which came back on black. Watching the
 title run on also showed that its second pass draws the dots in blue and
 never clears them; three places on the pages and in `facts.md` had it
 rubbing the letters out.
+
+## 29 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

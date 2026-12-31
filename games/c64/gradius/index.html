@@ -71,7 +71,7 @@ sup.fn a{text-decoration:none}
 <section id="game">
   <p class="fig">01 · The game</p>
   <h2 class="t">Eight stages in one load</h2>
-  <p class="lede">Gradius is the American release of Konami's Commodore 64 shooter, sold in Europe as Nemesis.<sup class="fn"><a href="about.html#src-7" title="C64-Wiki, Nemesis (Konami)">7</a></sup> It loads once and never touches the disk again: all eight stages sit in memory from the start. It also carries <a href="#music">music it never plays</a>, and <a href="#splits">times its screen for American machines</a>, so on a European one the picture falls apart.</p>
+  <p class="lede">Gradius is the American release of Konami's Commodore 64 shooter, sold in Europe as Nemesis.<sup class="fn"><a href="about.html#src-7" title="C64-Wiki, Nemesis (Konami)">7</a></sup> It loads once and never touches the disk again: all eight stages sit in memory from the start. It also carries <a href="sound.html#music">music it never plays</a>, and <a href="#splits">times its screen for American machines</a>, so on a European one the picture falls apart.</p>
   <div class="plate">
     <div class="gr-three"><img src="reference/loading.png" alt="The loading screen: the Gradius logo over a space station"><img src="reference/title.png" alt="The title screen: GRADIUS and ONE PLAYER GAME over a star field"><img src="reference/stage1.png" alt="Stage 1: the Vic Viper over ground and trees, the power-up bar along the bottom"></div>
     <p class="cap">The loading screen, the title and stage 1. The loading screen credits the programming to Simon Pick and dates the game KONAMI 1986. The title and the stage are from an NTSC C64, where the <a href="#splits">screen splits</a> land where the game expects them.</p>
@@ -155,101 +155,11 @@ sup.fn a{text-decoration:none}
   <p>An NTSC C64 draws a frame in 263 lines of 65 cycles, 17,095 cycles: the timers come round at the same lines every frame. A PAL C64 draws a frame in 312 lines of 63 cycles, 19,656 cycles, so each timer comes 2,561 cycles, about 41 lines, earlier in each frame than in the last, and sometimes twice in one frame. The bar's mode creeps up over the playfield, where its 64 shapes turn the scenery into letters and digits. Press PAL and move through the frames.</p>
 </section>
 
-<section id="music">
-  <p class="fig">08 · Music</p>
-  <h2 class="t">Music: two tunes the game never plays</h2>
-  <p class="lede">The game carries a two-voice music player and two tunes for it. In the European Nemesis the M key switches between the music and the sound effects;<sup class="fn"><a href="about.html#src-7" title="C64-Wiki, Nemesis (Konami)">7</a></sup> in this Gradius the music player is never called, so the tunes are never heard.</p>
-  <div class="plate">
-    <div id="gr-sid"></div>
-    <p class="cap">The game's own tune player running on the page, over the bytes in the listing: <code>set_tune</code> to start, as the stage's events do, then <code>tune_tick</code> once a frame, as <code>music_tick</code> would call it. The clock is an NTSC C64's.<sup class="fn"><a href="about.html#src-1" title="Checked against the game's own player">1</a></sup></p>
-  </div>
-  <p>Each tune is two lists of notes, one for each voice, two bytes a note: the note and its length. Three more bytes are commands: <code>$FE</code> loads one of 15 instruments, <code>$FD</code> jumps to the tune's second section and <code>$FF</code> starts both voices again. Tune 1 steps every six frames and is played an octave up; tune 2 steps every four frames (<code>tune_tempo</code>, <code>tune_transpose</code>).</p>
-  <p>The stages still start the tunes: event 15 calls <code>set_tune</code> for tune 1 and event 16 for tune 2. But <code>set_tune</code> only clears the chip and points the voices at the notes. The routine that would play a step each frame, <code>music_tick</code>, has no caller, and the M key that would switch the music on is cut off by a single byte (<a href="discoveries.html#music">Discoveries</a>).</p>
-  <p>The player on this page plays the notes as the bytes give them, faults included: the <a href="discoveries.html#sharp">second voice is slightly sharp</a>.</p>
-</section>
 
-<section id="effects">
-  <p class="fig">09 · Sound effects</p>
-  <h2 class="t">Sound: nine effects, eight pitches each</h2>
-  <p class="lede">Every sound in the game is one of nine effects, each a waveform, an envelope and eight pitches played round and round.</p>
-  <div class="plate">
-    <div id="gr-sfx"></div>
-    <p class="cap">Each button runs the game's <code>play_effect</code> with the effect's number, then <code>effects_tick</code> once a frame, as the play frame calls it, until the effect's time runs out.<sup class="fn"><a href="about.html#src-2" title="Checked against the game's own effects player">2</a></sup></p>
-  </div>
-  <p><code>play_effect</code> puts each new effect on the next of the three voices in turn, so three can sound at once and a fourth cuts off the oldest. Each frame <code>effects_tick</code> sets the voice's pitch to the next of the effect's eight steps in <code>effect_pitch</code> and counts down its time from <code>effect_time</code>. The explosions (effects 2, 5 and 6) use noise; the rest use triangle or sawtooth waves.</p>
-</section>
 </main>
 
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c64.js"></script>
-<script src="../../lib/sid.js"></script>
-<script src="../../lib/cpu6502.js"></script>
-<script>
-/* gr-music */
-// createDriver for C64Sid: runs the game's own tune player and effects player, their code and
-// tables taken from the listing over GR_DRIVER_RANGES, on the kit's 6502 (C64Cpu, from
-// ../../lib/cpu6502.js, which sid.js passes to createDriver).
-// A tune button starts as the game's events start a tune: set_tune ($1C5B) with A = 1 or 2, which
-// clears the SID, sets the volume to 15 and points both voices at the tune. Each frame then runs
-// tune_tick ($1AB5), the routine music_tick ($6AA9) would call once a frame if anything called it.
-// An effect button runs play_effect ($9B71) with the effect's number, as the game does, and each
-// frame effects_tick ($9BE1), which the play frame calls at $08F0; it stops when every voice's
-// time (voice_time, $9C2F) has run out.
-// tune_tick reads a SID register back ($1B61, LDA $D404,Y): the chip answers that with the data
-// bus, which holds the last value written to any of its registers, so io.read returns that.
-const GR_DRIVER_RANGES = [[0x19D2, 0x1FF9], [0x9B04, 0x9C32]];
-const GR_TUNES = [{ name: 'Tune 1 (stage start)', a: 1 }, { name: 'Tune 2 (scenery starts)', a: 2 }];
-const GR_EFFECTS = [
-  { name: '0 · Capsule collected', e: 0 }, { name: '1 · Power-up taken', e: 1 },
-  { name: '2 · Rusher or last boss hit', e: 2 }, { name: '3 · Shot fired', e: 3 },
-  { name: '4 · Enemy destroyed', e: 4 }, { name: '5 · Ship or big enemy hit', e: 5 },
-  { name: '6 · Rock thrown', e: 6 }, { name: '7 · Shot strikes scenery', e: 7 },
-  { name: '8 · Extra life', e: 8 },
-];
-function createDriver(D, C64Cpu) {
-  const base = new Uint8Array(0x10000);
-  for (const [ad, bytes] of D.mem) base.set(bytes, ad);
-  const sid = new Uint8Array(25);
-  let m, cpu, c, writes = [], over = false, bus = 0;
-  const io = {
-    read(ad) { if (ad >= 0xD400 && ad < 0xD419) return bus; throw new Error('read $' + ad.toString(16)); },
-    write(ad, val) {
-      if (ad >= 0xD400 && ad < 0xD420) { const r = ad - 0xD400; bus = val; if (r < 25) { sid[r] = val; writes.push(r, val); } return; }
-      if (ad >= 0xD420 && ad < 0xD800) { const r = (ad - 0xD400) & 31; bus = val; if (r < 25) { sid[r] = val; writes.push(r, val); } return; }
-      throw new Error('write $' + ad.toString(16));
-    },
-  };
-  const run = (ad, regs) => cpu.call(ad, regs || {}, { maxSteps: 200000 });
-  return {
-    sid,
-    get writes() { return writes; },
-    init(t) {
-      c = D.list[t];
-      m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x35, io });
-      sid.fill(0); over = false; writes = []; bus = 0;
-      if (c.a !== undefined) run(0x1C5B, { a: c.a });          // set_tune
-      else run(0x9B71, { a: c.e });                              // play_effect
-    },
-    stop() { over = true; writes = []; },
-    play() {
-      writes = [];
-      if (over) return;
-      if (c.a !== undefined) run(0x1AB5);                        // tune_tick
-      else {
-        run(0x9BE1);                                             // effects_tick
-        if (!m[0x9C2F] && !m[0x9C30] && !m[0x9C31]) over = true;
-      }
-    },
-    playing() { return !over; },
-    voice(v) {
-      if (!m || c.a === undefined || v > 1) return {};
-      return { data: '$' + (m[0x1AA4 + v] | m[0x1AA8 + v] << 8).toString(16).toUpperCase(), left: m[0x1AA0 + v] };
-    },
-  };
-}
-// end of gr-music
-
-</script>
 <script>
 /* gr-map */
 // The stages' scenery, read from the listing as the game reads it.
@@ -445,14 +355,6 @@ function puLaser(scr, colour, t, length, limit) {
     else C64.drawGlyph(ctx, cs, code, x, y, s, P[col], P[0]);
   }
   C64.load('listing.json').then(({ ram }) => {
-    // ---- 02 and 03: the players
-    if (typeof C64Sid === 'undefined' || typeof C64Cpu === 'undefined') { $('gr-sid').textContent = 'The player needs the site\'s sid.js and cpu6502.js.'; }
-    else {
-      const mem = GR_DRIVER_RANGES.map(([a, b]) => [a, Array.from(ram.slice(a, b + 1))]);
-      const rows = [{ k: 'Reading at', f: (v) => v.data || '' }, { k: 'Steps left', f: (v) => v.left === undefined ? '' : String(v.left) }];
-      C64Sid.mount($('gr-sid'), { driver: createDriver, data: { mem, list: GR_TUNES }, tunes: GR_TUNES.map((t) => t.name), rows, ntsc: true });
-      C64Sid.mount($('gr-sfx'), { message: 'Choose an effect to start.', driver: createDriver, data: { mem, list: GR_EFFECTS }, tunes: GR_EFFECTS.map((t) => t.name), rows: [], ntsc: true });
-    }
     // ---- 04: the splits
     let pal = false, frame = 0;
     const cv = $('gr-split'), S = 2, W = 320, H = 200;

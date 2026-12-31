@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the page's tune and effects players against the game's own players. index.html's ns-music
+// Hold the page's tune and effects players against the game's own players. sound.html's ns-music
 // block (createDriver) runs each player on the kit's 6502, handed in as sid.js hands it, over
 // NS_DRIVER_RANGES of its part's listing alone. Here the same player runs on the kit's simulator
 // over the part's whole listing: the title's ($9000 with A = 0, then $9003 once a frame, as the
@@ -13,7 +13,7 @@
 const path = require('path'), vm = require('vm'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js')), { CPU } = kit;
-const g = game(__dirname), page = process.argv[2] || 'index.html';
+const g = game(__dirname), page = process.argv[2] || 'sound.html';
 g.sameBlock('ns-music');
 const { createDriver, NS_TUNES, NS_EFFECTS, NS_DRIVER_RANGES } =
   g.run(page, 'ns-music', 'createDriver', 'NS_TUNES', 'NS_EFFECTS', 'NS_DRIVER_RANGES');

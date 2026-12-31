@@ -5,16 +5,12 @@ Current tier and what is missing for the next one. Coverage gaps from
 
 ## Tier
 
-Platinum: 100 % coverage, `facts.md`, a checked sample of the listing's
+Diamond (31 December 2026), Gold and Platinum both: 100 % coverage, `facts.md`, a checked sample of the listing's
 comments, every feature confirmed, traced or open, the minisite built,
 and a Play tab that is the whole game ported and run in lockstep with the
-game's own code, held in CI by `test_play.js`.
+game's own code, held in CI by `test_play.js`. The steward, air, curated
+the pages: `copy` is `human-edited`.
 
-- **Diamond** needs Gold as well: a human curating the copy, section by
-  section (`AGENTS.md`, "Definition of done"). When the first pass
-  begins, `steward` names them and `tier` stays `platinum`, so the page
-  reads platinum (claimed); once every section has had its pass, `tier`
-  is `diamond`.
 - **An audit of the whole listing** is recommended: the sample found 12
   of 60 comments wrong (20 %, `facts.md`, "The listing's error rate"),
   and a checker misses some (`kit/CHECKING.md`).

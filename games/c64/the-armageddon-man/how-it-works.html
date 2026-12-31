@@ -90,7 +90,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <header class="hero">
   <p class="eyebrow">1987 · Martech</p>
   <h1>The Armageddon Man</h1>
-  <p class="sub">The whole world of The Armageddon Man runs on one screen of icons. A clock moves it on every 3.8 seconds, each country picks its next move from a ladder of 32 events, and every answer the player gives shifts trust and hostility. The sections below run the game's own code for the screen, the music, the events, the satellites and the radio, and follow a war through to the four ways the year can end.</p>
+  <p class="sub">The whole world of The Armageddon Man runs on one screen of icons. A clock moves it on every 3.8 seconds, each country picks its next move from a ladder of 32 events, and every answer the player gives shifts trust and hostility. The sections below run the game's own code for the screen, the events, the satellites and the radio, and follow a war through to the four ways the year can end.</p>
 </header>
 <main class="wrap">
 
@@ -113,32 +113,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>Each country owns a rectangle on the map, the first four bytes of its record at <code>countries</code>. The rectangles are what the satellites look for, and they do not follow the coastlines: the Eastern Block's is 71 pixels wide and Israel's 3.</p>
 </section>
 
-<section id="music">
-  <p class="fig">02 · The music</p>
-  <h2 class="t">Music: one tune for the whole year</h2>
-  <p class="lede">The tune starts on the options panel and plays without a break for as long as the game runs. Three more tunes and seventeen sound effects sit beside it, and the game never starts them.</p>
-  <div class="plate">
-    <div id="am-music"></div>
-    <p class="cap">The page runs the game's own sound code, <code>$4000</code>-<code>$4DEB</code> from the listing, on the site's model of the C64's processor, the 6502, and through its model of the sound chip, the SID: <code>mus_start_tune</code> once with the tune's number, as <code>options_panel</code> does for tune 0, then <code>sound_irq</code> once a frame, as the game's raster interrupt does: a routine the video chip sets off when it reaches a chosen line of the screen. Tunes 1, 2 and 3 are never played in the game.</p>
-  </div>
-  <p>The driver plays three voices from patterns of notes and commands: arpeggio tables, vibrato, slides, a glide from note to note and drums made of a burst of noise on every other frame. Each tune has a speed, the number of calls between steps of its patterns (<code>tune_table</code>). The raster interrupt calls the driver once a frame, but <code>sound_irq</code> skips one call in ten, so the music gets 45 calls a second rather than 50.</p>
-  <p>Tune 0, at speed 6, is the music the manual credits to Millers. Tunes 1 and 2, at speed 8, and tune 3, at speed 5, are jingles a few seconds long. The game never starts them, and the sound effects are just as silent (<a href="#sound">below</a>).</p>
-</section>
-
-<section id="sound">
-  <p class="fig">03 · The sound effects</p>
-  <h2 class="t">Sound: seventeen effects the game never plays</h2>
-  <p class="lede">A player for two-voice sound effects and an alarm sits in the sound code, ready to call, and the game never calls it.</p>
-  <div class="plate">
-    <div id="am-sfx"></div>
-    <p class="cap">The game's own sound code from the listing on the site's 6502: <code>sfx_start</code> with the effect's number, or <code>alarm_start</code> with a period, then <code>sound_irq</code> once a frame. The game never calls either, so these are the calls their code expects, made by the page; the alarm's period is the page's choice.</p>
-  </div>
-  <p>Each effect is a record of twenty bytes, from <code>sfx_0</code> on, found through <code>sfx_table</code>: a frequency, an envelope (how the volume rises and dies away), a waveform and a pulse width for voices 1 and 3, a step that sweeps each frequency up or down, how many steps the effect lasts, and how often and how many times it goes back to its starting pitches. While an effect plays, the music gives up voices 1 and 3 and keeps voice 2. The alarm takes voice 2 instead: a steady tone with the period 7, noise with the period 0, and a tone broken by bursts of noise with any period between.</p>
-  <p>The game never calls <code>sfx_start</code> or <code>alarm_start</code>, and their addresses are not in any table. The effects, the alarm and their records fill <code>$4A48</code> to <code>$4DB0</code>, 873 bytes, and what the game would have played them for is not known.</p>
-</section>
-
 <section id="clock">
-  <p class="fig">04 · The clock</p>
+  <p class="fig">02 · The clock</p>
   <h2 class="t">A week lasts 31 seconds</h2>
   <p class="lede">The world moves on a clock that counts frames on the main screen, and it stops while a window waits for the player.</p>
   <div class="plate">
@@ -149,7 +125,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="events">
-  <p class="fig">05 · How a country acts</p>
+  <p class="fig">03 · How a country acts</p>
   <h2 class="t">Each country climbs a ladder of 32 events</h2>
   <p class="lede">On every tick the game picks a country at random and looks for a neighbour whose hostility lands on one of the country's 32 event levels.</p>
   <div class="plate">
@@ -174,7 +150,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="answers">
-  <p class="fig">06 · The answers</p>
+  <p class="fig">04 · The answers</p>
   <h2 class="t">Every answer moves trust and hostility</h2>
   <p class="lede">The player's only levers on the world are the answers to memos and mail, and the letters in the OUT tray.</p>
   <div class="plate">
@@ -190,7 +166,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="satellites">
-  <p class="fig">07 · The satellites</p>
+  <p class="fig">05 · The satellites</p>
   <h2 class="t">A satellite sees a few pixels around it</h2>
   <p class="lede">Six laser satellites shoot down missiles and three Big Birds spy on countries, but only on a country whose rectangle comes within five pixels.</p>
   <div class="plate">
@@ -204,7 +180,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="radio">
-  <p class="fig">08 · The radio</p>
+  <p class="fig">06 · The radio</p>
   <h2 class="t">Eight filters unscramble a message</h2>
   <p class="lede">A message picked up while the radio scans arrives scrambled, and each of eight filters set right lets more of it through.</p>
   <div class="plate">
@@ -223,7 +199,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="war">
-  <p class="fig">09 · War</p>
+  <p class="fig">07 · War</p>
   <h2 class="t">Every missile that lands is one hit</h2>
   <p class="lede">A Total Missile Attack starts an exchange in which each side fires everything the other can still take.</p>
   <div class="plate">
@@ -239,7 +215,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="communique">
-  <p class="fig">10 · The communique</p>
+  <p class="fig">08 · The communique</p>
   <h2 class="t">Your rating is the world's trust added up</h2>
   <p class="lede">Every week ends with the U.N.N. Council's communique: a word for the Commander's performance and a word for the radiation.</p>
   <div class="plate">
@@ -253,7 +229,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="endings">
-  <p class="fig">11 · The endings</p>
+  <p class="fig">09 · The endings</p>
   <h2 class="t">Four ways the year ends</h2>
   <p class="lede">The game has four last messages (<code>game_over_texts</code>), and after each it starts a new year.</p>
   <div class="plate">
@@ -269,8 +245,6 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c64.js"></script>
-<script src="../../lib/sid.js"></script>
-<script src="../../lib/cpu6502.js"></script>
 <script>
 'use strict';
 /* am-frame */
@@ -305,55 +279,6 @@ function amScreen(ram) {
   return { lines: 312, cycles: 63, vic: AM_VIC.slice(), cia2: AM_CIA2.slice(), writes: [], mem: m, colourMem: new Uint8Array(1024) };
 }
 // end of am-frame
-
-/* am-sound */
-// createDriver for C64Sid: runs the game's own sound code, $4000-$4DEB from the listing, on the
-// kit's 6502 (C64Cpu, which sid.js passes in). play() is one call of sound_irq ($413A), as the
-// raster interrupt makes it once a frame: it skips every tenth call (sound_skip, $412D), and
-// otherwise runs the music (mus_play, $4159) and then the effects or the alarm (sfx_play, $4CC2).
-// init(t) starts from the driver's bytes as loaded and makes one call with A set: for a tune,
-// mus_start_tune ($4000) with its number, as options_panel ($7D0B) does for tune 0, the only one
-// the game starts; for an effect, sfx_start ($4A8E) with its number; for the alarm, alarm_start
-// ($4A48) with a period. Nothing in the game calls the last two. stop() is sound_off ($4DB1), as
-// the driver's own stop command calls it. The driver reads none of the chip's registers.
-const AM_TUNES = [
-  { name: 'Tune 0 · the game', at: 0x4000, a: 0, on: 0x412E },
-  { name: 'Tune 1 · never played', at: 0x4000, a: 1, on: 0x412E },
-  { name: 'Tune 2 · never played', at: 0x4000, a: 2, on: 0x412E },
-  { name: 'Tune 3 · never played', at: 0x4000, a: 3, on: 0x412E },
-];
-const AM_EFFECTS = [
-  ...Array.from({ length: 17 }, (_, n) => ({ name: 'Effect ' + n, at: 0x4A8E, a: n, on: 0x4132 })),
-  { name: 'Alarm · period 0', at: 0x4A48, a: 0, on: 0x4133 },
-  { name: 'Alarm · period 3', at: 0x4A48, a: 3, on: 0x4133 },
-  { name: 'Alarm · period 7', at: 0x4A48, a: 7, on: 0x4133 },
-];
-function createDriver(D, C64Cpu) {
-  const base = new Uint8Array(0x10000);
-  base.set(D.bytes, 0x4000);
-  const sid = new Uint8Array(25);
-  let m, cpu, s, writes = [];
-  const io = {                                                  // the chips at $D000-$DFFF
-    read() { return 0; },
-    write(ad, val) { if (ad >= 0xD400 && ad < 0xD419) { sid[ad - 0xD400] = val; writes.push(ad - 0xD400, val); } },
-  };
-  const call = (at, a) => cpu.call(at, { a, x: 0, y: 0, n: 0, v: 0, d: 0, z: 0, c: 0 }, { maxSteps: 100000 });
-  return {
-    sid,
-    get writes() { return writes; },
-    init(t) {
-      s = D.sounds[t];
-      m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x35, io });
-      sid.fill(0); writes = [];
-      call(s.at, s.a);
-    },
-    stop() { writes = []; call(0x4DB1, 0); },
-    play() { writes = []; call(0x413A, 0); },
-    playing() { return m[s.on] !== 0; },
-    voice(x) { return s.at === 0x4000 ? { at: m[0x40C4 + 35 * x] | m[0x40C5 + 35 * x] << 8, note: m[0x40D4 + 35 * x] } : {}; },
-  };
-}
-// end of am-sound
 
 /* am-events */
 // country_events ($AE77), once a tick: picks a country A at random, again until it finds one not
@@ -696,17 +621,9 @@ function tablesWidget(ram) {
     text(amExpand(ram, 0xBB95, 0, 0)) + '</td></tr>' + rads.map((w, k) => '<tr><td class="am-n">' + (k ? 32 * k : 1) + '–' + (32 * k + 31) + '</td><td>' + w + '</td></tr>').join('');
 }
 
-// 03 and 12: the players
-function soundWidgets(ram) {
-  const bytes = ram.slice(0x4000, 0x4DEC);
-  const rows = [{ k: 'Pattern', f: (v) => v.at ? hex(v.at) : '-' }, { k: 'Note', f: (v) => v.note === undefined ? '-' : C64Sid.noteName(v.note + 12) }];
-  C64Sid.mount($('am-music'), { driver: createDriver, data: { bytes, sounds: AM_TUNES }, tunes: AM_TUNES.map((t) => t.name), rows });
-  C64Sid.mount($('am-sfx'), { message: 'Choose an effect to start.', driver: createDriver, data: { bytes, sounds: AM_EFFECTS }, tunes: AM_EFFECTS.map((t) => t.name), bounce: false });
-}
-
 ticksWidget();
 if (typeof C64 === 'undefined') {
-  for (const id of ['am-frame-cap', 'am-ladder', 'am-map', 'am-radio', 'am-countries', 'am-ratings', 'am-music', 'am-sfx']) missing($(id).parentNode, "the site's C64 library");
+  for (const id of ['am-frame-cap', 'am-ladder', 'am-map', 'am-radio', 'am-countries', 'am-ratings', ]) missing($(id).parentNode, "the site's C64 library");
 } else {
   C64.load('listing.json').then((L) => {
     const F = frameWidget(L.ram);
@@ -714,8 +631,6 @@ if (typeof C64 === 'undefined') {
     coverWidget(L.ram, F);
     radioWidget(L.ram);
     tablesWidget(L.ram);
-    if (typeof C64Sid === 'undefined' || typeof C64Cpu === 'undefined') { missing($('am-music'), "the site's sound chip and 6502"); missing($('am-sfx'), "the site's sound chip and 6502"); }
-    else soundWidgets(L.ram);
   });
 }
 </script>

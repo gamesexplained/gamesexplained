@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the page's port of Rob Hubbard's driver against the game's own. index.html's commando-music
+// Hold the page's port of Rob Hubbard's driver against the game's own. sound.html's commando-music
 // block (createDriver) runs beside the driver ($5000-$5F69) on the kit's 6502 simulator, over the
 // bytes of the committed listing. Every frame, the SID writes each makes must be the same, in the
 // same order: 25,000 frames of tune 0, 8,000 of tune 1 and 1,200 of tune 2, each started as the
@@ -12,7 +12,7 @@
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const { CPU } = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
-const g = game(__dirname), page = process.argv[2] ? path.resolve(process.argv[2]) : 'index.html';
+const g = game(__dirname), page = process.argv[2] ? path.resolve(process.argv[2]) : 'sound.html';
 const { createDriver } = g.run(page, 'commando-music', 'createDriver');
 const dm = g.read(page).match(/CM_MUSIC\s*=\s*\{\s*base:\s*0x([0-9A-Fa-f]+),\s*hex:\s*'([0-9a-f]*)'\s*\}/);
 if (!dm) { console.error('no CM_MUSIC data in the page'); process.exit(1); }

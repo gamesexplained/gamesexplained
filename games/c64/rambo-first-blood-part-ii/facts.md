@@ -29,12 +29,12 @@ GALWAY" at `$922B`); tape loader Bill.
 | Screen (video bank 1) and sprite pointers | `$4000`-`$43FF` |
 | Panel sprites (ENERGY, SCORE, the bar, the digits) | `$4400`-`$447F` (pointers `$10`, `$11`) |
 | Sprite shapes | `$4480`-`$77FF` (pointers `$12`-`$DF`) |
-| Character set: front end's at the hand-over, the jungle's in play | `$7800`-`$7FFF` |
+| The jungle's character set, at the hand-over and in play; the front end's while a message or front-end page shows | `$7800`-`$7FFF` |
 | Arc table of thrown shots | `$8000`-`$801B` |
 | Music and effects driver | `$8100`-`$90B8`; tables `$90B9`-`$9290`; tune data `$92DA`-`$AFB3` |
 | Heroes table: scores, names, order | `$B000`, `$B0F0`, `$B41A` |
 | Front end: printer, attract pages, name entry, front-end interrupt | `$C000`-`$CFFF` |
-| The jungle's character set at the hand-over (RAM under I/O) | `$D000`-`$D7FF` |
+| The front end's character set, swapped with `$7800` for messages (RAM under I/O) | `$D000`-`$D7FF` |
 | Working map (rewritten every game) | `$E000`-`$E76F` |
 | Clean map, 119 rows of 16 tiles, row 0 the south end | `$E770`-`$EEDF` |
 | Tiles, 8 by 8 characters each, tiles 0-66 | `$EF00`-`$FFBF` |
@@ -82,6 +82,16 @@ move through the front end and the name wheel.
 
 ## Mechanics
 
+- **Left and right together** (*live*; stick value 12, from two joysticks or one).
+  `rambo_anim_start` (`$12CD`) has entries for 0-10, so 12 reads `$46` from
+  the code after it, and the frame list runs on into `$131E`: 54 wrong
+  sprite pointers, some of them in the screen and the character set.
+  The scroll cancels out unless both are held when `$E4` is 7: then
+  `scroll_jungle` asks for a coarse scroll each way, `coarse_scroll_dispatch`
+  (`$1D1B`) does only the west one, and `$E4` is back at 7. The map moves
+  eight pixels west a pass until `rambo_ground_check` meets scenery.
+- After a coarse scroll the next pass scrolls only in directions that were
+  held during it (`scroll_mask_keep`).
 - Energy `$0CC3` starts at `$30`; damage accumulates in `$0B` and drains
   one unit a frame (`energy_tick`). A walking enemy touching Rambo adds
   4, an enemy bullet 7, the gunship's shot 5; in the helicopter the fuel
@@ -201,6 +211,12 @@ recommended (TODO.md).
   autostart and plays (`orientation.md`).
 - *Live:* `$C006` is the first instruction run outside the loader's
   pages after the fast loader, with `$01` = `$37`.
+- *Live, 28 December 2026, VICE 4.0.0, the Ocean disk:* left held, right
+  added when `$E4` was 7: about 28 columns west in 50 frames, 4.5 pixels a
+  frame, stopping at the scenery that stops a walk. At any other `$E4` Rambo
+  flickers in place. One joystick in each port did the same.
+- *Live, the same session:* in play `$D018` is `$0F` and the jungle's
+  characters are at `$7800`.
 
 ## Checks behind the pages
 
@@ -208,6 +224,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### discoveries.html
 
+- The dash: `test_zip.js` runs the page's rules against the game's routines from the listing, pass by pass, and compares the wrong pictures. Its speed on the page is the one measured in VICE 4.0.0.
 - This was read in the code and reproduced on the driver in `test_music.js`; it has not been checked by ear in the emulator.
 
 ### graphics.html

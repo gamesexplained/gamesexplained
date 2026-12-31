@@ -95,3 +95,9 @@ inside the room. Running `move_rick` showed the tile flag `$60`, labelled
 "floor and wall" on the overlay, to be a springy floor found in only two
 rows of the maps, and the common floor to be `$48`; the labels were
 corrected. The trap scripts answered which trap is the manual's boulder.
+
+## 30 December 2026: the Sound tab
+
+The music section moved from `index.html` to a `sound.html` of its own,
+with the text and the players unchanged. Links to the old addresses are
+redirected in `game.json`.

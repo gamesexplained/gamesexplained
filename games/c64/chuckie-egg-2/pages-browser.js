@@ -1,5 +1,5 @@
 'use strict';
-// Drives the four Chuckie Egg 2 pages in Chromium and checks what each widget shows.
+// Drives the five Chuckie Egg 2 pages in Chromium and checks what each widget shows.
 const assert = require('assert');
 const {start, watchErrors} = require('../../../kit/scripts/play_browser.js');
 
@@ -42,6 +42,8 @@ const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
       await page.locator('input[name=ce2-j][value="3"]').check();
       assert.match(await page.locator('#ce2-jcap').textContent(), /^18 steps, rising 5 pixels/);
 
+
+      await go('sound.html');
       // the tune: playing it sets voice 1 to a note and leaves voices 2 and 3 silent
       await page.locator('#ce2-sid button', {hasText: 'The tune Harry dies to'}).click();
       await page.waitForTimeout(700);

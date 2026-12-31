@@ -1,12 +1,9 @@
 # The Great Escape — TODO
 
-Tier: **platinum**. Coverage 100 %; the Play tab is the whole game,
-ported and run in lockstep (`facts.md`, live tests).
-
-## For Gold (a human pass)
-
-- Every section of How it works, Discoveries, Map and Graphics read and
-  edited by a person; `copy` is `agent-draft`.
+Tier: **diamond** (30 December 2026): Gold and Platinum both. Coverage
+100 %; the Play tab is the whole game, ported and run in lockstep
+(`facts.md`, live tests). The steward, air, curated the pages: `copy` is
+`human-edited`.
 
 ## Recommended
 

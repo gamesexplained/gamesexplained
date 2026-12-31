@@ -24,3 +24,9 @@ agent's benefit. This is the only file that narrates; `facts.md` and
 - **The listing.** Porting showed 5 comments wrong and 4 incomplete; all 9 were corrected (accuracy row "play").
 - **The page.** Helper 6 built `reference/pq-play.js` on the pattern of the other C64 Play tabs. The answers' sprite text rows showed stray pixels until the handlers' video-chip writes were placed at offsets measured on the kit's machine with the video chip's DMA on, and the menu's pauses ran about 70 frames fast until the sprite fetches were taken from the processor's time. The tape's effects file differs from the quiz listing at `$50DE` (a byte the effects player writes), so the page carries the tape's.
 - **Novaload in `tap.py`.** Once the Short Circuit branch was merged, the contributor asked for Novaload in `kit/c64/tap.py` on this branch. Its files read the same as `work/novaload.py`'s, byte for byte. Read beside the merged "pages" format, the tape first gave about 220 false page blocks, since that format has no checksum; trying Novaload first, and taking a file only when its header checksum is right, fixed it. `media.json` was scanned again: the one undecoded stretch became 26 files, 9 matched to the parts by the scan or by hand, and the others answered as the loading picture and question blocks 2 to 5.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `index.html` to a `sound.html` of
+their own, with the text and the players unchanged. Links to the old
+addresses are redirected in `game.json`.

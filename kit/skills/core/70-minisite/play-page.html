@@ -1,0 +1,215 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}: play</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 6px;white-space:nowrap}
+/* the game */
+.pl-first{padding-top:22px}
+.pl-plate{padding:18px}
+.pl-screen{position:relative;background:#000;border-radius:6px;overflow:hidden;outline:none;cursor:pointer;line-height:0}
+.pl-screen:focus-visible,.pl-screen.pl-focus{box-shadow:0 0 0 3px var(--accent)}
+.pl-screen canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.pl-over{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(0,0,0,.55);color:#fff;font-family:var(--fm);font-size:14px;line-height:1.4;text-align:center;padding:20px}
+.pl-over[hidden]{display:none}
+.pl-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.pl-status{font-family:var(--fm);font-size:12px;color:var(--ink-mute);margin-left:auto}
+.pl-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 18px;margin:16px 0 0;padding:0;list-style:none;font-size:14px;color:var(--ink-soft)}
+.pl-keys li{margin:0}
+@media (max-width:700px){:root{--gx:16px;--pp:14px;--h1:36px;--sy:36px}}
+</style>
+<!--
+  Template for the Play page: the frame round the game that every Play tab
+  shares. Copy it to games/<platform>/<slug>/play.html when the port is
+  ready for a page. It runs as it is, on a stand-in for the port that moves
+  a square, so the switches and keys can be tried before the game is in.
+  Replace what each FILL IN comment names and delete the comment: a kit test
+  fails a game's page that still has one. How to write and check the port is
+  in kit/skills/core/70-minisite/play.md.
+
+  Take out what the game has no use for:
+  - no sound: the data-sound button, sound.js and the "sound" block;
+  - no canvas (an SVG or text screen): the data-crt button, crt.js,
+    play-controls.js and the attach calls of both; then put data-nav-clear
+    on pl-screen, and hold the keys the page's own way.
+-->
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <!-- FILL IN: what the reader can play here, in a sentence or two. -->
+  <p class="sub">What the reader can play here.</p>
+</header>
+<main class="wrap">
+<section class="pl-first" id="game">
+  <div class="plate pl-plate">
+    <div class="pl-screen" id="pl-screen" tabindex="0" aria-label="The game's screen. Click it, then play with the keyboard.">
+      <!-- FILL IN: the machine's picture size, border included, and its name. -->
+      <canvas id="pl-cv" width="320" height="200" role="img" aria-label="The game's screen"></canvas>
+      <div class="pl-over" id="pl-over"><span id="pl-over-msg">Loading the game's data…</span></div>
+    </div>
+    <div class="pl-bar" id="pl-bar">
+      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+      <button type="button" data-crt aria-pressed="true" title="Draw the picture as a CRT television did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button>
+      <span class="pl-status" id="pl-status" aria-live="polite"></span>
+    </div>
+    <!-- FILL IN: the game's keys and what each does. data-key names an entry of KEYS below. -->
+    <ul class="pl-keys" id="pl-keys">
+      <li><kbd data-key="ArrowUp">↑</kbd> <kbd data-key="ArrowDown">↓</kbd> <kbd data-key="ArrowLeft">←</kbd> <kbd data-key="ArrowRight">→</kbd> move</li>
+      <li><kbd data-key="Space">Space</kbd> fires</li>
+    </ul>
+  </div>
+</section>
+<section id="differences">
+  <p class="fig">01 · Differences</p>
+  <!-- FILL IN: the machine's name, and each place where the page cannot be the machine, with what it does instead. -->
+  <h2 class="t">What differs from the original machine</h2>
+  <p>Where the page differs, and what it does instead.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<!-- FILL IN: the platform's scripts from site/lib/ (its screen, its sound chip), then the port's. -->
+<script src="../../lib/crt.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/play-controls.js"></script>
+<script>
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const cv = $('pl-cv'), screen = $('pl-screen'), over = $('pl-over'), overMsg = $('pl-over-msg'), status = $('pl-status');
+
+// --- FILL IN: the game's port, in place of this stand-in. The rest of the page asks it for:
+//   FRAME_MS      a frame of the machine's time, in milliseconds
+//   create()      a new game
+//   rt.frames     the frames run so far
+//   rt.input      the bits of KEYS held now
+//   rt.frame()    run one frame of the machine's time (play.md, "The page's clock")
+//   rt.draw(cv)   draw the last whole frame
+const PORT = {
+  FRAME_MS: 20,
+  create() {
+    let x = 150, y = 90;
+    return {
+      frames: 0, input: 0,
+      frame() {
+        x = Math.max(0, Math.min(300, x + (this.input & 8 ? 2 : 0) - (this.input & 4 ? 2 : 0)));
+        y = Math.max(0, Math.min(180, y + (this.input & 2 ? 2 : 0) - (this.input & 1 ? 2 : 0)));
+        this.frames++;
+      },
+      draw(canvas) {
+        const g = canvas.getContext('2d'), img = g.createImageData(canvas.width, canvas.height);
+        for (let i = 0; i < img.data.length; i += 4) {
+          const px = (i / 4) % canvas.width, py = Math.floor(i / 4 / canvas.width);
+          const on = px >= x && px < x + 20 && py >= y && py < y + 20;
+          img.data.set(on ? (this.input & 16 ? [255, 210, 80, 255] : [230, 230, 230, 255]) : [40, 50, 110, 255], i);
+        }
+        g.putImageData(img, 0, 0);
+      },
+    };
+  },
+};
+let rt = null, running = false, last = 0, due = 0;
+
+// --- sound
+// FILL IN: start and stop the platform's live sound here, and return whether it is on
+// (kit/skills/<platform>/steps, "sound"). The stand-in makes no sound.
+async function sound(on) { return on; }
+Sound.attach(document.querySelector('[data-sound]'), sound);
+
+// --- keys: held until the game has seen them (PlayControls.hold)
+// FILL IN: each key by its KeyboardEvent.code, as the bits the port reads.
+const KEYS = { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 8, Space: 16 };
+// FILL IN: the most frames the game goes between two looks at its keys.
+const HOLD = 2;
+let pad = 0;
+function input() { if (rt) { rt.input = pad; for (const bits of held.values()) rt.input |= bits; } }
+const held = PlayControls.hold({ clock: () => (rt && running ? rt.frames : null), least: () => HOLD, change: input });
+let active = false;
+screen.addEventListener('focus', () => { active = true; screen.classList.add('pl-focus'); });
+screen.addEventListener('blur', () => { active = false; screen.classList.remove('pl-focus'); held.clear(); });
+document.addEventListener('keydown', e => {
+  if (!active || !running || e.metaKey || e.ctrlKey || e.altKey || !(e.code in KEYS)) return;
+  e.preventDefault();
+  if (!e.repeat) held.down(e.code, KEYS[e.code]);
+});
+document.addEventListener('keyup', e => { if (e.code in KEYS) held.up(e.code); });
+PlayControls.keys($('pl-keys'), {
+  down(key) { if (running) held.tap('tap:' + key, KEYS[key]); },
+  up(key) { held.up('tap:' + key); },
+});
+
+// --- the row of switches, full screen and the touch joystick
+// FILL IN: pad is true only for a game played with a joystick. Its bits are 1 up, 2 down, 4 left,
+// 8 right, 16 fire.
+PlayControls.attach({
+  screen, canvas: cv, bar: $('pl-bar'), keys: $('pl-keys'), pad: false,
+  onPad(bits) { pad = bits; input(); },
+});
+CRT.attach(cv, { button: document.querySelector('[data-crt]') });
+
+// --- the clock: the port runs the frames that real time has made due
+function tick(now) {
+  if (!running) return;
+  requestAnimationFrame(tick);
+  try {
+    due += last ? Math.min(100, now - last) : 0;
+    last = now;
+    let ran = false;
+    for (; due >= PORT.FRAME_MS; due -= PORT.FRAME_MS) { rt.frame(); held.release(); ran = true; }
+    if (ran) rt.draw(cv);
+  } catch (e) {
+    running = false;
+    overMsg.textContent = 'The port stopped: ' + e.message + '. Reloading the page starts it again.';
+    over.hidden = false;
+    console.error(e);
+  }
+}
+document.addEventListener('visibilitychange', () => { last = 0; });
+
+function start() {
+  if (rt) return;
+  over.hidden = true;
+  rt = PORT.create();
+  running = true;
+  requestAnimationFrame(tick);
+  screen.focus();
+}
+// FILL IN: load the game's data first, then say here what the game opens on.
+overMsg.textContent = 'Click to start, then use the keyboard.';
+const button = document.createElement('button');
+button.type = 'button'; button.textContent = 'Start';
+button.addEventListener('click', e => { e.stopPropagation(); button.remove(); start(); });
+over.appendChild(button);
+screen.addEventListener('click', () => { button.remove(); start(); });
+})();
+</script>

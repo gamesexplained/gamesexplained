@@ -25,4 +25,4 @@ checker did not read.
 - A live check of the rock waypoint: a game of scenario 2 against the
   computer, watching a creature on route 0, 2 or 6 stop beside row 8,
   column 7.
-- The sound pads on How it works could be named by what plays each sound.
+- The sound pads on the Sound tab could be named by what plays each sound.

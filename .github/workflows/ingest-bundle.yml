@@ -1,0 +1,59 @@
+name: ingest-bundle
+# Polls the Google Drive inbox folder for git bundles (plus optional matching
+# <stem>.json sidecars), verifies each bundle, pushes fast-forward to its
+# validated target branch, and opens a PR if none is already open.
+# See kit/scripts/ingest_bundle.py for filename and sidecar conventions.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: ingest-bundle
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Google Drive service account secret
+        id: check_secret
+        env:
+          GDRIVE_BUNDLE_SA_JSON: ${{ secrets.GDRIVE_BUNDLE_SA_JSON }}
+        run: |
+          if [ -z "${GDRIVE_BUNDLE_SA_JSON}" ]; then
+            echo "::notice::GDRIVE_BUNDLE_SA_JSON secret is not configured yet; skipping bundle ingestion."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.check_secret.outputs.configured == 'true'
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.BUNDLE_INGEST_TOKEN || github.token }}
+
+      - uses: actions/setup-python@v5
+        if: steps.check_secret.outputs.configured == 'true'
+        with:
+          python-version: "3.12"
+
+      - name: Install Google Drive API dependencies
+        if: steps.check_secret.outputs.configured == 'true'
+        run: python3 -m pip install --quiet google-api-python-client google-auth
+
+      - name: Ingest git bundles from Google Drive
+        if: steps.check_secret.outputs.configured == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.BUNDLE_INGEST_TOKEN || github.token }}
+          GDRIVE_BUNDLE_SA_JSON: ${{ secrets.GDRIVE_BUNDLE_SA_JSON }}
+          GDRIVE_INBOX_FOLDER_ID: ${{ vars.GDRIVE_INBOX_FOLDER_ID || '1uyVEVJhQhAZLbb6Tso6cHMUbZp5oLqpC' }}
+          GDRIVE_PROCESSED_FOLDER_ID: ${{ vars.GDRIVE_PROCESSED_FOLDER_ID || '1a6yHzNthFWF1x85DVQtDt1vMU7t8rcUi' }}
+          GDRIVE_FAILED_FOLDER_ID: ${{ vars.GDRIVE_FAILED_FOLDER_ID || '1EY6xXIOxEDdC3dGkTvM4DLz-U_fxjKDq' }}
+          BASE_BRANCH: main
+        run: python3 kit/scripts/ingest_bundle.py

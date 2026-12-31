@@ -178,3 +178,9 @@ matched the first strain of the set dance "The King of the Fairies" in a
 set-dance collection's ABC (X:2, K:Edor) bar for bar, with two quick runs
 simplified; the Séamus Connolly Collection's "Queen of the Faeries", whose
 opening Connolly calls related to the King, is further from it.
+
+## 29 December 2026: the Sound tab
+
+The section on the theme moved from `how-it-works.html` to a `sound.html`
+of its own, with the text and the players unchanged. Links to the old
+addresses are redirected in `game.json`.

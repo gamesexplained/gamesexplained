@@ -202,3 +202,9 @@ SHA-256 as `orientation.md`, from archive.org's TOSEC set).
   have.
 - Nothing is open. The disc version stays outside the ledger, as it
   stays outside the listing: only the tape was examined.
+
+## 30 December 2026: the Sound tab
+
+The sound section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.

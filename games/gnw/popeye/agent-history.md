@@ -49,3 +49,9 @@ click at $02A7 writes R1 24 times in about 100 cycles, not 16 in 64, as
 Octopus's checker found on the same bytes and the page's recorded click
 (12 edges, cycle 0 to 88) shows. Corrected in symbols.json, facts.md and
 How it works, and the listing recommented.
+
+## 30 December 2026: the Sound tab
+
+The sound section moved from `index.html` to a `sound.html` of its own,
+with the text and the players unchanged. Links to the old addresses are
+redirected in `game.json`.

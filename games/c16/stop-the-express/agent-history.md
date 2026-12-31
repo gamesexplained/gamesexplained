@@ -131,3 +131,9 @@ exactly; every nonblank individual view is centred with at least 16 pixels
 of padding. Seven raw font/pose combinations are blank in both versions.
 The first human edit pass marks Silver as claimed by jankfoundry; copy
 remains agent-draft and the remaining sections await curation.
+
+## 29 December 2026: the Sound tab
+
+The music and sound sections moved from `index.html` to a `sound.html` of
+their own, with the text and the players unchanged. Links to the old
+addresses are redirected in `game.json`.

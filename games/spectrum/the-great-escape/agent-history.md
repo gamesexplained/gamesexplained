@@ -81,3 +81,25 @@ inverted. A sweep of 38 saved states found the own piece equal to the
 game's buffer on 12,448 passes and no difference between two grids of
 pieces laid 11 and 9 tiles apart on 1,067 comparisons. `test_wide.js`
 holds the page to the same checks on one play-through.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.
+
+## 30 December 2026: the hero's day, the rooms by kind and the solution on the camp
+
+The plate on How it works that listed the timetable's events became a
+recording of a day with the controls left alone, played by the port and
+drawn on the whole camp beside the game's window. The Map tab's room
+buttons were grouped by kind, each with its picture, with the way in
+marked on the camp. The Solution tab gained the route on the camp.
+
+The route was played read by read through the Kempston interface, which
+corrected the page twice: in the tunnel the hero crawls backwards when
+pushed back the way he came and the opening ignores him until he turns
+round, and one guard never leaves the yard. The recording is
+`port/test/solution-route.json`, and `test_solution.js` replays it to the
+end screen. Working out each room's way in found that rooms 6, 26 and 27
+can never be entered.

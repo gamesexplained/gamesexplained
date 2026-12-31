@@ -1,5 +1,5 @@
 'use strict';
-// Holds the sounds index.html plays (REC.sounds: the cycles at which the buzzer pin R1 changed) to the
+// Holds the sounds sound.html plays (REC.sounds: the cycles at which the buzzer pin R1 changed) to the
 // game's own routines: each routine, rebuilt from listing.json, runs alone on the kit's SM5A, called
 // as the game calls it, and the times of its R1 edges must be the page's. The click (click, $0235),
 // the catch (tone_short, $0484), the beep (tone_long, $0480) and the alarm's buzz (buzz, $049C, from
@@ -14,7 +14,7 @@ const rom = new Uint8Array(0x740), phys = [];
 for (let page = 0; page < 29; page++) for (let i = 0; i < 64; i++) {
   const p = page * 64 + (i < 63 ? order[i] : 0x3f); rom[p] = L.ram[page * 64 + i]; phys[page * 64 + i] = p;
 }
-const rec = JSON.parse(g.read('index.html').match(/const REC = (\{.*\});\n/)[1]);
+const rec = JSON.parse(g.read('sound.html').match(/const REC = (\{.*\});\n/)[1]);
 function edges(entry, div) {
   const m = new SM5A(rom); m.alpha = 1; m.beta = 1;
   m.run(1000);

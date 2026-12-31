@@ -173,3 +173,9 @@ What the pages caught:
   `work/annotations.jsonl`.
 - Long loops of single frames in the emulator are slow even in warp
   mode; give them a time limit and run them in the background.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `index.html` to a `sound.html` of
+their own, with the text and the players unchanged. Links to the old
+addresses are redirected in `game.json`.

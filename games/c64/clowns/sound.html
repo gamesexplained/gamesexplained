@@ -1,0 +1,178 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clowns</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;white-space:nowrap}
+.cl-miss{font-size:14px;color:var(--coral)}
+@media (max-width:700px){:root{--gx:16px;--h1:36px}.cl-pics,.cl-box,.cl-code{grid-template-columns:1fr}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1982 · Commodore</p>
+  <h1>Clowns</h1>
+  <p class="sub">Clowns has three tunes, a bounce, a pop and a whistle, and shares them between the C64's three voices. The game waits while a tune plays.</p>
+</header>
+<main class="wrap">
+
+<section id="music">
+  <p class="fig">01 · The tunes</p>
+  <h2 class="t">Music: three tunes on one voice</h2>
+  <p class="lede">The game has three short tunes and no music during play. Each stops the game until it ends.</p>
+  <div class="plate"><div id="cl-sid"></div>
+  <p class="cap"><b>The page runs a port of the game's tune player</b>, <code>$F3AA</code>, through the site's model of the SID, once a tick of 10,001 cycles as the game's timer runs it.</p></div>
+  <p>A tune is a list of pitch words for voice 1 (<code>tune_notes</code>) with a length in ticks for each note (<code>tune_lengths</code>), and a zero word at its end. Tune 0 plays when a game starts and with the bonus jump, tune 1 with a row bonus, and tune 2 after a fall in a game. Voice 1 is set up at power-on as a pulse with its gate held open, so the player only changes the pitch; it zeroes the pitch for each note's last tick, which is how two notes of the same pitch are heard apart.</p>
+  <p>The tune player calls the clock routine itself, a tick at a time, and returns only when the tune has ended. The game runs nothing else meanwhile, so the clown hangs in the air while "BONUS 1000" plays.</p>
+  <p>The sound effects use the other two voices. Voice 2 plays the bounce, a pulse whose pitch falls for 32 ticks, and the whistle of a falling clown, 48 ticks of pitches from a table (<code>fall_pitches</code>). Voice 3 pops a balloon with one tick of noise. The title screen's demonstration is silent: its volume is 0.</p>
+</section>
+
+<section id="sound">
+  <p class="fig">02 · The sound effects</p>
+  <h2 class="t">Sound: a falling bounce, a pop of noise and a whistle</h2>
+  <p class="lede">Three effects, on the two voices the tunes leave free, each moved on once a tick by one routine.</p>
+  <div class="plate"><div id="cl-sfx"></div>
+  <p class="cap"><b>A port of the effects</b>, the three routines that start them and <code>sound_tick</code> that moves them on, played through the site's model of the SID once a tick.</p></div>
+  <p>The bounce (<code>sound_bounce</code>) starts voice 2 as a pulse with no attack, sustained at half volume, and lets the gate go on the next tick; for 32 ticks its pitch falls a step a tick, from <code data-nolink>$023E</code> to <code data-nolink>$0200</code>, while the note fades over a release of about three quarters of a second. The pop (<code>sound_pop</code>) gates voice 3's noise for a single tick. The falling clown's whistle (<code>sound_fall</code>) opens voice 2 with a slow attack and walks through 24 pitches from a table (<code>fall_pitches</code>), two ticks each, from the end of the table back to its start, and closes the gate on the last.</p>
+  <p>The routine that moves them on runs only one effect on voice 2 at a time: while a bounce is sounding, a whistle started meanwhile waits. The title screen's demonstration plays no effects: the routines that start an effect see the sound flag off and return.</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" aria-label="GitHub" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a href="https://discord.gg/3V9GWyRDWV" aria-label="Discord" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/sid.js"></script>
+<script>
+/* clowns-music */
+// The tune player, play_tune ($F3AA), one call of play() for each tick: the next note's pitch when
+// the last has run out, a zero pitch on a note's last tick, and voice 3 released as sound_tick
+// ($F36B) does every tick. data: notes ($FF17-$FF72), lengths ($FF73-$FF9F), start ($FFA0-$FFA2)
+// and sid, the 22 bytes the cold start writes to $D400-$D415 ($F74C).
+function createDriver(data) {
+  const sid = new Uint8Array(25);
+  for (let i = 0; i < 22; i++) sid[i] = data.sid[i];
+  sid[24] = 0x1F;                            // sound_on ($F46F): volume 15, the low-pass bit
+  let x = 0, y = 0, on = false, at = 0;
+  const d = {
+    sid, writes: [],
+    init(t) { x = data.start[t]; y = 0; on = true; d.writes = []; },
+    stop() { on = false; },
+    playing: () => on,
+    voice: (v) => v === 0 ? { at } : {},
+    play() {
+      const w = d.writes = [];
+      if (!on) return;
+      if (y === 0) {                           // $F3AF: the next note, or the end
+        const lo = data.notes[x];
+        if (!lo) { on = false; return; }
+        const hi = data.notes[x + 1];
+        sid[0] = lo; sid[1] = hi; w.push(0, lo, 1, hi);
+        at = 0xFF17 + x;
+        y = data.lengths[x >> 1]; x += 2;
+      }
+      if (y === 1) { sid[0] = 0; sid[1] = 0; w.push(0, 0, 1, 0); }   // $F3CA: the last tick silent
+      sid[18] = 0x80; w.push(18, 0x80);        // $F36B: voice 3's gate released
+      y--;
+    },
+  };
+  return d;
+}
+// end of createDriver
+</script>
+<script>
+/* clowns-sound */
+// The sound effects: sound_bounce ($F33B), sound_pop ($F34E) and sound_fall ($F358) start one, as
+// init(0), init(1) and init(2), and sound_tick ($F36B) runs once a tick, as play(). The game plays
+// them only when its sound is on ($4F), as it is in a game. data: pitches ($FFA3-$FFD2) and sid, the
+// 22 bytes the cold start writes to $D400-$D415 ($F74C).
+function createEffects(data) {
+  const sid = new Uint8Array(25);
+  for (let i = 0; i < 22; i++) sid[i] = data.sid[i];
+  sid[24] = 0x1F;
+  let bounce = 0, fall = 0, tail = 0, start = [];
+  const set = (w, r, v) => { sid[r] = v; w.push(r, v); };
+  const d = {
+    sid, writes: [],
+    init(n) {
+      start = [];
+      if (n === 0) { bounce = 0x20; set(start, 12, 0x00); set(start, 11, 0x41); }
+      else if (n === 1) set(start, 18, 0x81);
+      else { fall = 0x30; set(start, 12, 0xA0); set(start, 11, 0x41); }
+      tail = 50;                                  // ticks to let the release ring out
+    },
+    stop() { bounce = fall = tail = 0; },
+    playing: () => bounce > 0 || fall > 0 || tail > 0,
+    voice: (v) => v === 1 ? { t: bounce ? 'bounce ' + bounce : fall ? 'fall ' + fall : '' } : {},
+    play() {
+      const w = d.writes = start; start = [];
+      set(w, 18, 0x80);                           // voice 3's gate released
+      if (bounce) {
+        bounce--;
+        set(w, 7, (bounce << 1) & 255); set(w, 8, 2); set(w, 11, 0x40);
+      } else if (fall) {
+        fall--;
+        const x = fall & 0xFE, lo = data.pitches[x], hi = data.pitches[x + 1];
+        set(w, 7, lo); set(w, 8, hi);
+        if (!hi) set(w, 11, 0x40);
+      } else if (tail) tail--;
+    },
+  };
+  return d;
+}
+// end of createEffects
+</script>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const NEED = 'This widget draws from the game\'s bytes through the site\'s shared scripts; it works in the built site.';
+const missing = (el) => { const p = document.createElement('p'); p.className = 'cl-miss'; p.textContent = NEED; el.replaceWith(p); };
+const hex = (n, w = 4) => '$' + n.toString(16).toUpperCase().padStart(w, '0');
+
+if (!window.C64) {}
+else C64.load('listing.json').then((D) => {
+  // ---- 02 the tunes
+  if (window.C64Sid) {
+    C64Sid.mount($('cl-sid'), {
+      driver: createDriver, period: 10001,
+      data: { notes: Array.from(D.bytes(0xFF17, 0x5C)), lengths: Array.from(D.bytes(0xFF73, 0x2D)),
+              start: Array.from(D.bytes(0xFFA0, 3)), sid: Array.from(D.bytes(0xF74C, 22)) },
+      tunes: ['Tune 0: a game starts, a bonus jump', 'Tune 1: a row bonus', 'Tune 2: a fall'],
+      rows: [{ k: 'Note at', f: (v) => v.at ? hex(v.at) : '-' }],
+    });
+    C64Sid.mount($('cl-sfx'), {
+      message: 'Choose an effect to start.',
+      driver: createEffects, period: 10001,
+      data: { pitches: Array.from(D.bytes(0xFFA3, 0x30)), sid: Array.from(D.bytes(0xF74C, 22)) },
+      tunes: ['The bounce', 'A pop', 'The falling whistle'],
+      rows: [{ k: 'Voice 2', f: (v) => v.t || '-' }],
+    });
+  } else { missing($('cl-sid')); missing($('cl-sfx')); }
+}).catch((e) => { console.error(e);});
+</script>

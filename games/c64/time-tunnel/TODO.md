@@ -5,9 +5,10 @@ Current tier and what is missing for the next one. Coverage gaps from
 
 ## Tier
 
-Silver: 100 % coverage (48,382 bytes), `facts.md`, the listing sampled and
+Gold (31 December 2026): 100 % coverage (48,382 bytes), `facts.md`, the listing sampled and
 every step recorded in `accuracy`, the minisite built with a player for all
-eight tunes and the seven sound effects, copy `agent-draft`.
+eight tunes and the seven sound effects. The steward, air, curated the
+pages: `copy` is `human-edited`.
 
 ## Audit the listing
 
@@ -29,12 +30,6 @@ new sample, would let the Source tab call the listing checked
   (`features.md`, "Open questions").
 - The poster of instructions and US Gold's hint sheet that Zzap!64
   mentions: no copy was found online on 31 October 2026.
-
-## For Gold
-
-A human curates the pages section by section (`AGENTS.md`, "Definition of
-done"): rewrites the copy where it reads as an agent's, cuts what is dull,
-and adds what the agent missed.
 
 ## For Platinum
 

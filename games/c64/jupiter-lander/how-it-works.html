@@ -310,40 +310,7 @@ img.ref{border-radius:8px;border:1px solid var(--line);max-width:100%;display:bl
 </section>
 
 <section>
-  <p class="fig">07 &middot; Sound</p>
-  <h2 class="t">Music: three tunes, stored as chip registers</h2>
-  <p class="lede">There is no music driver. Each tune is a list of raw SID frequency words and a
-  fixed gap between them, played by a loop that writes two registers and counts. The gate is
-  opened once at the start and closed at the end, so a repeated note runs into the one before it
-  instead of being struck again.</p>
-  <div class="plate">
-    <div class="row">
-      <div class="col">
-        <div class="ctl">
-          <button class="tuneBtn" data-t="intro">Opening</button>
-          <button class="tuneBtn" data-t="landing">Landing</button>
-          <button class="tuneBtn" data-t="crash">Too fast</button>
-          <button id="tuneStop">Stop</button>
-        </div>
-        <div class="stat" id="tuneStat"></div>
-      </div>
-      <div class="col">
-        <div class="screenwrap" style="background:var(--surface-2);padding:8px;border-radius:8px">
-          <canvas id="tuneCv" width="560" height="150"></canvas>
-        </div>
-      </div>
-    </div>
-    <p class="cap">Frequency in hertz against time, from the stored words. A SID frequency of
-    <code>n</code> is <code>n &times; 985248 / 16777216</code> hertz on a PAL machine. Zero is a
-    rest.</p>
-  </div>
-  <p>The thrusters and the explosion do not use this path at all. They gate voices 2 and 3 to
-  noise directly, and the only difference between the main engine and a crash is the frequency:
-  <code data-nolink>$0900</code> for the engine, <code data-nolink>$0700</code> for the bang.</p>
-</section>
-
-<section>
-  <p class="fig">08 &middot; The screens</p>
+  <p class="fig">07 &middot; The screens</p>
   <h2 class="t">Everything it can put in front of you</h2>
   <p class="lede">The thruster flames in two of these were forced on by patching two bytes.
   They are otherwise almost impossible to catch, because they are only lit while a key is down.</p>
@@ -374,7 +341,7 @@ img.ref{border-radius:8px;border:1px solid var(--line);max-width:100%;display:bl
 </section>
 
 <section>
-  <p class="fig">09 &middot; Where it lives</p>
+  <p class="fig">08 &middot; Where it lives</p>
   <h2 class="t">Five kilobytes under the KERNAL</h2>
   <p>Reset switches the ROMs out through the processor port and never switches them back, so the
   game's own code occupies the addresses the KERNAL used to. All three hardware vectors point
@@ -407,7 +374,6 @@ function un64(s){const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.leng
 const CHARSET=un64(DATA.charset), SPRITES=un64(DATA.sprites);
 const SCREEN=un64(DATA.screen),  COLOUR=un64(DATA.colour);
 const TERR=[0,1,2,3].map(i=>un64(DATA.terrain[i]));
-const TUNES={intro:un64(DATA.tunes.intro),landing:un64(DATA.tunes.landing),crash:un64(DATA.tunes.crash)};
 const PAL=['#000000','#ffffff','#813338','#75cec8','#8e3c97','#56ac4d','#2e2c9b','#edf171',
            '#8e5029','#553800','#c46c71','#4a4a4a','#7b7b7b','#a9ff9f','#706deb','#b2b2b2'];
 const hex=(n,w=2)=>'$'+n.toString(16).toUpperCase().padStart(w,'0');
@@ -693,7 +659,7 @@ function hitsRock(cells,sx,sy,s){
   reset();
 })();
 
-// ---- 08: gravity ---------------------------------------------------------
+// ---- 07: gravity ---------------------------------------------------------
 (function(){
   const cv=document.getElementById('gravCv'), ctx=cv.getContext('2d');
   const g=DATA.gravity, W=cv.width, H=cv.height, pad=34;
@@ -718,64 +684,5 @@ function hitsRock(cells,sx,sy,s){
   ctx.fillStyle='#80838a'; ctx.fillText('landing number',pad,H-8);
   ctx.textAlign='right'; ctx.fillStyle='#c25a00';
   ctx.fillText('16 and after',W-pad,H-8); ctx.textAlign='left';
-})();
-
-// ---- 09: the tunes -------------------------------------------------------
-(function(){
-  const UNIT=0.0103;                       // one delay unit, seconds, PAL
-  const CLK=985248, HZ=n=>n*CLK/16777216;
-  function parse(name){
-    const b=TUNES[name], out=[];
-    if(name==='intro'){ for(let i=0;i+2<b.length;i+=3) out.push({d:b[i]*UNIT,f:b[i+1]|(b[i+2]<<8)}); }
-    else { const d=(name==='landing'?14:8)*UNIT; for(let i=0;i+1<b.length;i+=2) out.push({d,f:b[i]|(b[i+1]<<8)}); }
-    return out;
-  }
-  let ac=null, stopAt=0, nodes=[];
-  function stop(){ nodes.forEach(n=>{try{n.stop()}catch(e){}}); nodes=[]; }
-  function play(name){
-    stop();
-    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
-    if(ac.state==='suspended') ac.resume();
-    const notes=parse(name), t0=ac.currentTime+0.05;
-    const osc=ac.createOscillator(), gain=ac.createGain();
-    osc.type='square'; gain.gain.value=0.11;
-    osc.connect(gain); gain.connect(ac.destination);
-    let t=t0;
-    for(const n of notes){
-      const hz=HZ(n.f);
-      gain.gain.setValueAtTime(n.f===0?0:0.11,t);
-      if(n.f>0) osc.frequency.setValueAtTime(Math.max(20,hz),t);
-      t+=n.d;
-    }
-    gain.gain.setValueAtTime(0,t);
-    osc.start(t0); osc.stop(t+0.05); nodes=[osc];
-    plot(name,notes,t-t0);
-    document.getElementById('tuneStat').innerHTML=
-      '<b>'+notes.length+'</b> entries, <b>'+(t-t0).toFixed(1)+'</b> seconds<br>'+
-      'stored at <b>'+({intro:'$E216',landing:'$E6BE',crash:'$E658'}[name])+'</b><br>'+
-      'lowest <b>'+Math.round(Math.min(...notes.filter(n=>n.f).map(n=>HZ(n.f))))+' Hz</b>, '+
-      'highest <b>'+Math.round(Math.max(...notes.map(n=>HZ(n.f))))+' Hz</b><br>'+
-      'rests (frequency zero): <b>'+notes.filter(n=>!n.f).length+'</b>';
-  }
-  function plot(name,notes,total){
-    const cv=document.getElementById('tuneCv'), ctx=cv.getContext('2d');
-    ctx.clearRect(0,0,cv.width,cv.height);
-    const maxHz=Math.max(...notes.map(n=>HZ(n.f)))||1;
-    let t=0;
-    for(const n of notes){
-      const x=(t/total)*(cv.width-8)+4, w=Math.max(2,(n.d/total)*(cv.width-8));
-      if(n.f){ const y=cv.height-6-(HZ(n.f)/maxHz)*(cv.height-18);
-        ctx.fillStyle='#1f5fa8'; ctx.fillRect(x,y,w-1,4); }
-      t+=n.d;
-    }
-    ctx.fillStyle='#80838a'; ctx.font='10px IBM Plex Mono, monospace';
-    ctx.fillText(Math.round(maxHz)+' Hz',6,12);
-  }
-  document.querySelectorAll('.tuneBtn').forEach(b=>b.onclick=()=>play(b.dataset.t));
-  document.getElementById('tuneStop').onclick=stop;
-  const n=parse('intro');
-  document.getElementById('tuneStat').innerHTML=
-    '<b>'+n.length+'</b> entries in the opening tune. Press a button to hear one.';
-  plot('intro',n,n.reduce((a,x)=>a+x.d,0));
 })();
 </script>

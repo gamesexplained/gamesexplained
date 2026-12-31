@@ -165,3 +165,8 @@ checked against the code before anything changed:
 - "Armour" for slots 1-3 became the game's own words: a weapon, a shield,
   a helmet.
 
+## 30 December 2026: the Sound tab
+
+The sound section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.

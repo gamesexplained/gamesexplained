@@ -145,3 +145,9 @@ Declined, one line each:
   `TODO.md`.
 - Eric's picture 4 keeps no label: the code that would set it was not
   found, and a guessed name would be worse than none.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `how-it-works.html` to a
+`sound.html` of their own, with the text and the players unchanged. Links
+to the old addresses are redirected in `game.json`.

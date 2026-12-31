@@ -85,3 +85,9 @@ gives 1, 2, 1, 0 five times then 1-2-3-4-3-2-1-2-3-4-5, or 6, 7, 8, 9,
 10, 9, 8, 9; picture 11 is never chosen. The sights and the targets are
 drawn in the sky's light blue, so they show only over the ground or the
 enemy, as the recorded frame's gun sight does over the sea.
+
+## 30 December 2026: the Sound tab
+
+The music section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.

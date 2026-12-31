@@ -1,0 +1,152 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alien Syndrome — gameplay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.plate{margin:0 0 22px}
+@media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.sh-two{grid-template-columns:1fr}}
+.sh-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.sh-table{border-collapse:collapse;font-size:14px;width:100%}
+.sh-table td,.sh-table th{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:top}
+.sh-px{image-rendering:pixelated;display:block;max-width:100%;height:auto}
+.sh-sheet{display:flex;flex-wrap:wrap;gap:6px}
+.sh-sheet figure{margin:0;background:#222;border-radius:4px;padding:3px;text-align:center}
+.sh-sheet figcaption{font:500 10px/1.3 var(--fm);color:#fff}
+.sh-sheet canvas{image-rendering:pixelated;display:block}
+.sh-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.sh-note{font-size:14px;color:var(--ink-mute)}
+sup.fn{font-size:.7em;line-height:0}
+sup.fn a{text-decoration:none}
+sup.fn + sup.fn::before{content:","}
+.overview-shot{margin:22px 0}
+.overview-shot img{width:100%;max-width:768px;height:auto;aspect-ratio:384/272;image-rendering:pixelated;display:block}
+.overview-shot figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;max-width:768px}
+
+.sh-scroll{overflow-x:auto;background:#000;border-radius:6px}
+.sh-scroll img{display:block;image-rendering:pixelated;max-width:none}
+.sh-shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin:0 0 12px}
+.sh-shots figure{margin:0}
+.sh-shots img{width:100%;height:auto;image-rendering:pixelated;display:block}
+.sh-shots figcaption{font-size:14px;color:var(--ink-mute);margin-top:6px}
+.sh-sheet canvas{width:auto;height:auto}
+.sh-key{display:inline-block;min-width:1.6em;padding:0 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;font:500 13px/1.6 var(--fm);text-align:center;background:var(--surface-2)}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1988 · ACE</p>
+  <h1>Alien Syndrome: how it plays</h1>
+  <p class="sub">A round is a race: free sixteen comrades, reach the exit, beat the boss behind it. Here is what the code does with each part of that race.</p>
+</header>
+<main class="wrap">
+
+<section id="rounds">
+  <p class="fig">01 · Rounds</p>
+  <h2 class="t">Seven rounds, fifteen loads</h2>
+  <p>The game is seven rounds. Rounds 1 to 6 are each a station to search and then a boss fight in a room of its own; round 7 is a single corridor that leads up to the last boss. Each station and each boss is a file of its own, loaded from disk as the one before ends, so the game is fifteen loads: the title, seven rounds, six bosses, and the <a href="discoveries.html#ending">ending</a>. A small loader stays in memory the whole time, with the music, and a short routine that comes with each round's files, reached through <a href="source-round-1.html#3908" title="$3908"><code>load_round_vector</code></a>, loads the files that make up the next part.</p>
+  <p>A few bytes at the top of memory carry the game from one load to the next: the lives, the weapons, the time left, the comrades rescued and how many times the game has been finished. <a href="source-round-1.html#1318" title="$1318"><code>read_hand_over</code></a> reads them at the start of every round and <a href="source-round-1.html#134D" title="$134D"><code>save_hand_over</code></a> writes them back at the end.</p>
+</section>
+
+<section id="comrades">
+  <p class="fig">02 · Comrades</p>
+  <h2 class="t">Sixteen comrades and a rising reward</h2>
+  <p>Each of rounds 1 to 6 starts with sixteen comrades held around the map, counted in <a href="source-round-1.html#006C" title="$006C"><code>comrades_left</code></a> and shown as marks on the status bar. Walking over a comrade frees them: <a href="source-round-1.html#0FCD" title="$0FCD"><code>remove_comrade</code></a> takes their picture off the map and pays for the rescue. The pay rises with every comrade the player frees without dying, counted in <a href="source-round-1.html#006D" title="$006D"><code>rescued</code></a>: 100, 200, 300 and so on to 900 points for the first nine, then 1,000, 2,000 up to 6,000, and 8,000 for the sixteenth (<a href="source-round-1.html#2C20" title="$2C20"><code>comrade_tens</code></a>, <a href="source-round-1.html#2C30" title="$2C30"><code>comrade_hundreds</code></a>). Losing a life sets the count back to the start, so a careful player earns far more for the same sixteen.</p>
+</section>
+
+<section id="exit">
+  <p class="fig">03 · The exit</p>
+  <h2 class="t">The exit opens for the last comrade</h2>
+  <p>Until the last comrade is free, the exit is ordinary floor (<a href="source-round-1.html#114F" title="$114F"><code>closed_exit_handler</code></a>). When <a href="source-round-1.html#006C" title="$006C"><code>comrades_left</code></a> reaches 0, <a href="source-round-1.html#121B" title="$121B"><code>apply_map_changes</code></a> lights the exit's sign, and standing on the sign shows an arrow sprite that points the way (<a href="source-round-1.html#10E7" title="$10E7"><code>exit_sign_handler</code></a>). A player who walks into the open exit leaves the round with their lives kept (<a href="source-round-1.html#10FF" title="$10FF"><code>exit_handler</code></a>); when no player is left inside, the round's results are saved and the boss is loaded.</p>
+</section>
+
+<section id="aliens">
+  <p class="fig">04 · Aliens</p>
+  <h2 class="t">Aliens from the floor</h2>
+  <p>Aliens are not placed on the map. Every so often <a href="source-round-1.html#1FEA" title="$1FEA"><code>spawn_alien</code></a> tries up to sixteen random spots near the screen for a tile that the round's table <a href="source-round-1.html#3000" title="$3000"><code>alien_flags</code></a> marks as a place aliens come from, and starts one there, up to eight at once. Each crawls out of the floor through its appearing frames, then <a href="source-round-1.html#2103" title="$2103"><code>move_aliens</code></a> walks it from tile to tile, at each one choosing one of the three tiles toward the player it is chasing. <a href="source-round-1.html#23E8" title="$23E8"><code>alien_fire</code></a> picks one alien on the screen every 100 frames and fires its bullet along a straight line at a player. One sprite draws every alien: <a href="source-round-1.html#2393" title="$2393"><code>sort_aliens</code></a> sorts them by height, and <a href="source-round-1.html#0A17" title="$0A17"><code>alien_sprite_irq</code></a> moves sprite 5 down the screen from one to the next.</p>
+</section>
+
+<section id="weapons">
+  <p class="fig">05 · Weapons</p>
+  <h2 class="t">Five weapons</h2>
+  <p>Boxes on the floor hold the weapons. Walking over one swaps the weapon the player carries (<a href="source-round-1.html#0F05" title="$0F05"><code>weapon_handler</code></a>), and the weapon goes with them from round to round. Each frame <a href="source-round-1.html#069A" title="$069A"><code>fire_weapons</code></a> calls the routine for the weapon each player carries:</p>
+  <table class="sh-table">
+    <tr><th>Weapon</th><th>What it does</th></tr>
+    <tr><td>Gun (<a href="source-round-1.html#1929" title="$1929"><code>weapon_gun</code></a>)</td><td>The starting weapon: two shots at a time, 8 pixels a frame, in the direction faced, until each hits something.</td></tr>
+    <tr><td>Fireball (<a href="source-round-1.html#19A4" title="$19A4"><code>weapon_fireball</code></a>)</td><td>A larger flashing shot at 16 pixels a frame that goes on through the aliens it kills.</td></tr>
+    <tr><td>Laser (<a href="source-round-1.html#1A36" title="$1A36"><code>weapon_laser</code></a>)</td><td>A long beam in the direction faced, drawn with its own frames for each direction (<a href="source-round-1.html#29E7" title="$29E7"><code>laser_frames</code></a>).</td></tr>
+    <tr><td>Flamethrower (<a href="source-round-1.html#1ACF" title="$1ACF"><code>weapon_flamethrower</code></a>)</td><td>A flame of two sprites in front of the player while fire is held, stopped by walls.</td></tr>
+    <tr><td>Bomb (<a href="source-round-1.html#1C2E" title="$1C2E"><code>weapon_bomb</code></a>)</td><td>Thrown in the direction faced; it flies a short way, then bursts. It hits only once it has burst.</td></tr>
+  </table>
+  <p>Against a boss the weapons are not equal: the fireball and the bomb take two off its strength for each hit, the others one (<a href="source-boss-1.html#24EF" title="$24EF"><code>weapon_damage</code></a>). Bosses 2 and 3 take one a hit whatever the weapon, and the flame takes 3 a burst from boss 6.</p>
+</section>
+
+<section id="bonus">
+  <p class="fig">06 · Bonus boxes</p>
+  <h2 class="t">Question-mark boxes</h2>
+  <p>A box with a question mark pays a random prize (<a href="source-round-1.html#0E82" title="$0E82"><code>bonus_handler</code></a>), and the prize's sprite rises from where the box stood. Small prizes are common and big ones rare: out of 256 draws, 132 pay 100 points, 56 pay 500, 26 pay 1,000, 21 pay 3,000, 16 pay 5,000, and the last 5 pay 10,000. The prize's sprite shows the amount.</p>
+</section>
+
+<section id="clock">
+  <p class="fig">07 · The clock</p>
+  <h2 class="t">Three minutes, then less</h2>
+  <p>The clock starts at 180 seconds and <a href="source-round-1.html#07FE" title="$07FE"><code>count_clock</code></a> takes a second off every 50 frames, with a warning sound in the last seconds. When it reaches 0, <a href="source-round-1.html#0067" title="$0067"><code>time_up</code></a> is set and <a href="source-round-1.html#156B" title="$156B"><code>time_up_sequence</code></a> fills the screen with falling explosions. Then each player loses a life and the round starts again from scratch (<a href="source-round-1.html#12EA" title="$12EA"><code>restart_after_death</code></a>): the map as it was, all sixteen comrades back in place, and a full clock. A boss's clock is whatever the round left, plus a minute; if that runs out, each player loses a life and the fight starts again with a full clock (<a href="source-boss-1.html#186A" title="$186A"><code>first_start_flag</code></a>). The second time through the game, a round starts with 160 seconds, and the third with 140 (<a href="source-round-1.html#2928" title="$2928"><code>clock_start</code></a>).</p>
+</section>
+
+<section id="lives">
+  <p class="fig">08 · Lives</p>
+  <h2 class="t">Holes, bullets and second chances</h2>
+  <p>Each player starts with four lives. A player dies by touching an alien or its bullet, or by walking into one of the holes in the floor, where they fall through a little animation (<a href="source-round-1.html#274D" title="$274D"><code>fall_frames</code></a>). After a death the player flickers and is safe for 150 frames, then carries on from where they were, with the map as they left it. The map is put back only when the clock runs out: then <a href="source-round-1.html#1CDE" title="$1CDE"><code>restore_round_start</code></a> undoes every change made since the round began, up to 63 of them, from the list at <a href="source-round-1.html#B200" title="$B200"><code>map_change_lo</code></a>, so the bonus boxes and the comrades come back to be taken again. When neither player has a life left, <a href="source-round-1.html#137B" title="$137B"><code>lose_life</code></a> loads the title.</p>
+</section>
+
+<section id="bosses">
+  <p class="fig">09 · Bosses</p>
+  <h2 class="t">A monster behind every exit</h2>
+  <p>Each boss is a load of its own with its own code, drawn mostly in characters, so it can be far bigger than a sprite. Each starts by <a href="discoveries.html#names">spelling its name</a> in sprites, then fights until its strength is gone. The players then walk off to the right, and a round-complete screen turns each second left on the clock into points and pays 200 points for each comrade rescued (<a href="source-boss-1.html#1B31" title="$1B31"><code>round_complete</code></a>, <a href="source-boss-1.html#1C4E" title="$1C4E"><code>count_comrades</code></a>).</p>
+  <div class="sh-shots">
+    <figure><img src="reference/shots/boss-1.png" width="384" height="272" alt="Boss 1: a blue coiled creature with a yellow head on a grey floor, a soldier at the left"><figcaption><b>Boss 1.</b> Its first form wanders the room spitting at the players, and only its eyes, two sprites, can be hit (<a href="source-boss-1.html#0F13" title="$0F13"><code>check_sprite_hits</code></a>). Beaten, it slides away and a second form with a strength of 18 takes its place.</figcaption></figure>
+    <figure><img src="reference/shots/boss-2.png" width="384" height="272" alt="Boss 2: a large pink creature in the middle of a grey room, ringed by small pink creatures"><figcaption><b>Boss 2.</b> A creature of strength 29 inside a ring of four small creatures, each taking 9 hits (<a href="source-boss-2.html#0A22" title="$0A22"><code>shot_hits_ring</code></a>), while two fliers curl out of its mouth and dive at the players (<a href="source-boss-2.html#1178" title="$1178"><code>move_fliers</code></a>).</figcaption></figure>
+    <figure><img src="reference/shots/boss-3.png" width="384" height="272" alt="Boss 3: a pink walking creature on a light blue floor, its claws in the air"><figcaption><b>Boss 3.</b> A walker that spits and throws its two claws across the room (<a href="source-boss-3.html#1169" title="$1169"><code>stage_claws_fly</code></a>). Each hit, on the claws or the body, takes one off its strength of 150.</figcaption></figure>
+    <figure><img src="reference/shots/boss-4.png" width="384" height="272" alt="Boss 4: a grey and yellow winged creature on a grey floor, a soldier at the left"><figcaption><b>Boss 4.</b> A flapping flyer of strength 29. Only its pod can be hit, and the pod flies off at a player every 100 frames (<a href="source-boss-4.html#11F3" title="$11F3"><code>launch_pod</code></a>), while a fan of three balls guards it.</figcaption></figure>
+    <figure><img src="reference/shots/boss-5.png" width="384" height="272" alt="Boss 5: a dark creature in a striped pit at the right, eight blue worm holes around the room"><figcaption><b>Boss 5.</b> A creature of strength 49 that rises out of its pit to fire, and can be hit only while it is out, with eight worms of strength 15 in holes round the room (<a href="source-boss-5.html#1380" title="$1380"><code>run_worms</code></a>).</figcaption></figure>
+    <figure><img src="reference/shots/boss-6.png" width="384" height="272" alt="Boss 6: a green hopping creature on a brown floor, a soldier below"><figcaption><b>Boss 6.</b> A hopping creature of strength 59 (<a href="source-boss-6.html#11EC" title="$11EC"><code>move_boss</code></a>) that gives birth to two babies of strength 5 who chase the players. A flame takes 3 off it a burst (<a href="source-boss-6.html#0CDF" title="$0CDF"><code>flame_hits_boss</code></a>).</figcaption></figure>
+    <figure><img src="reference/shots/round-7.png" width="384" height="272" alt="Round 7: a huge pink face with arms in a room of purple walls, a soldier below it"><figcaption><b>Round 7.</b> The last boss lives in the round's own map: a face whose arms catch the players, with a weak spot in its middle that flashes when hit (<a href="source-round-7.html#021F" title="$021F"><code>boss_fight</code></a>, <a href="source-round-7.html#0334" title="$0334"><code>light_weak_spot</code></a>).</figcaption></figure>
+  </div>
+</section>
+
+<section id="again">
+  <p class="fig">10 · Again</p>
+  <h2 class="t">The game goes round again</h2>
+  <p>After the last boss the <a href="discoveries.html#ending">ending</a> plays, and <a href="source-ending.html#0224" title="$0224"><code>end_ending</code></a> adds one to the count of times through the game, up to two, and starts round 1 again. The count makes each loop harder: less time on the clock, aliens that shoot more often and come out of the floor faster (<a href="discoveries.html#faster">Discoveries</a> has the figures).</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>

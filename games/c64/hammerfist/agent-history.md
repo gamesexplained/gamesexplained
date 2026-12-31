@@ -108,3 +108,9 @@ Aaron asked for a fresh sample of his November Silver games on a Claude model, w
 One checker at a time then audited all 8,122 comments in fifteen batches, nine of written notes in address order and six of template families; the ninth also took the facts files. The four loads repeat the same player and actor code at other addresses with the same notes, so nearly every error found in one load was in the other three. After each batch the run applied its fixes, passed the shared errors to the batches that held the copies, and kept the copies in finished batches for the ninth and fifteenth, which checked them too. The audit corrected 674 comments and four claims. The commonest errors: a floor test read backwards, the history slot called a pose and delay, `$58` called a redraw flag, `$C3` called a status message where it indexes sprite 5's colour sequence, the defeat path's pointer at `$8F/$90` called a record where it is CIA 1, pickups called revealed where the hidden question mark uses the same tables, and collision records called fixed where moving platforms, progress events and room states rewrite them.
 
 Forty-seven labels were renamed for what their bytes do or removed: the disassembler's KERNAL names on sprite data in the three later loads and on sound-effect bytes in the resident part went, while Complex 7's loader, which calls TALK, TKSA, ACPTR and UNTLK with the ROM banked in, kept its four. Two "ceiling" records for a room 8 that does not exist are padding and a moving platform's spare line. A new sample after the audit (seed 51126, 95 comments) found none wrong.
+
+## 30 December 2026: the Sound tab
+
+The music and sound sections moved from `index.html` to a `sound.html` of
+their own, with the text and the players unchanged. Links to the old
+addresses are redirected in `game.json`.

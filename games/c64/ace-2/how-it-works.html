@@ -88,21 +88,8 @@ a{color:var(--link)}
   <p>A pass of the main loop does plane one's half, plane two's half and the work they share, and takes several frames. In a recorded one-player flight the game made 156 passes in 500 frames, about 16 a second. The music or the engine sounds, the fuel and the turn run in the interrupt instead, on a clock of 50 ticks a second (<code>play_irq</code>).</p>
 </section>
 
-<section id="music">
-  <p class="fig">02 · Music</p>
-  <h2 class="t">Music: Rob Hubbard's title tune, five minutes before it repeats</h2>
-  <p class="lede">The title pages play one tune, by Rob Hubbard. It runs for 5,880 note steps, 5 minutes 14 seconds, before it starts again. Press Title music to hear it.</p>
-  <div class="plate">
-    <div id="a2-sid"></div>
-    <p class="cap">The game's own music driver plays these. The driver is the routine at <code>$E03F</code>, with its tables at <code>$E000</code>-<code>$ECFF</code>, taken from the listing. The page calls it once a frame, as the title's interrupt does, and plays what it writes through the site's model of the SID, the C64's sound chip. The bass is filtered, and the filter switch starts on the curve of one 6581 chip: real chips differ.</p>
-  </div>
-  <p>The SID has three voices, and the driver gives each its own part. Each voice follows its own track list (<code>$E6CE</code>, <code>$E712</code> and <code>$E7CB</code>), a string of pattern numbers, and the 38 patterns hold the notes (pointers at <code>$E682</code> and <code>$E6A8</code>). The driver is called 50 times a second, and a note step falls on three calls in every eight (<code>$E570</code>-<code>$E572</code>): 18.75 steps a second. A note's first byte gives its length in steps and whether it is a rest; an instrument byte can come before it.</p>
-  <p>Eleven instruments fill two tables of eight bytes each (<code>$E5CB</code> and <code>$E624</code>): the waveform, the envelope, a pulse width that sweeps between two limits, vibrato, and effects for a note's first frames, such as a burst of noise before a pulse tone. Four instruments are drums, which step through a table of waveforms and pitches a frame at a time (<code>$E5A2</code>, <code>$E9A9</code> and <code>$EB0A</code>). The SID's filter takes the high frequencies out of a sound above a cutoff that the music can move. Instrument 0, the bass on voice 3, lowers the cutoff by 3 on every call from the start of each note. Its resonance, a ringing at the cutoff, is at its highest (<code>$D417</code> = <code>$F4</code>).</p>
-  <p>The same driver silences the chip when a game starts. F5, held during play, switches between the music and the engine noises, which share the chip (<code>pass_shared</code>).</p>
-</section>
-
 <section id="map">
-  <p class="fig">03 · The map</p>
+  <p class="fig">02 · The map</p>
   <h2 class="t">The map tells the plane whether it is over sea or land</h2>
   <p class="lede">X or V shows a pilot the map, with both planes, the missiles and the ground targets on it. The same picture is what the game reads to decide what is under each plane. Move over the map to read it as the game does.</p>
   <div class="plate">
@@ -115,7 +102,7 @@ a{color:var(--link)}
 </section>
 
 <section id="messages">
-  <p class="fig">04 · Messages</p>
+  <p class="fig">03 · Messages</p>
   <h2 class="t">Two of the cockpit messages are never shown</h2>
   <p class="lede">The message panel shows two lines of seven letters. Each pilot has a list of 32 messages, and the panel moves to the next live one about every 14 passes. Pick a message to see it in the game's own font.</p>
   <div class="plate">
@@ -130,7 +117,7 @@ a{color:var(--link)}
 </section>
 
 <section id="flight">
-  <p class="fig">05 · Flight</p>
+  <p class="fig">04 · Flight</p>
   <h2 class="t">Thin air gives more thrust</h2>
   <p class="lede">Each pass, the power keys move the throttle, and the throttle, the bank, the altitude and the weight decide whether the plane speeds up or slows down.</p>
   <div class="plate a2-scroll">
@@ -152,7 +139,7 @@ a{color:var(--link)}
 </section>
 
 <section id="weapons">
-  <p class="fig">06 · Weapons</p>
+  <p class="fig">05 · Weapons</p>
   <h2 class="t">A missile needs ten passes of lock</h2>
   <p class="lede">A missile fires only at a locked target, and a lock takes ten passes with the enemy inside the sight's box and in range.</p>
   <div class="plate a2-scroll">
@@ -170,7 +157,7 @@ a{color:var(--link)}
 </section>
 
 <section id="computer">
-  <p class="fig">07 · The computer pilot</p>
+  <p class="fig">06 · The computer pilot</p>
   <h2 class="t">The skill level is how often the computer pilot acts</h2>
   <p class="lede">In a one-player game the computer flies plane two. The skill level, 1 to 20 on the options screen, sets how often it takes a decision.</p>
   <div class="plate a2-scroll">
@@ -181,7 +168,7 @@ a{color:var(--link)}
 </section>
 
 <section id="security">
-  <p class="fig">08 · The colour code</p>
+  <p class="fig">07 · The colour code</p>
   <h2 class="t">The colour code's answers are in the game</h2>
   <p class="lede">Before each game the colour code security system asks for the colour of one square of a grid printed on the back of the inlay card. Three wrong answers wipe the game from memory. The game holds its own copy of the 40 squares it asks about. Press a square, or ask a question the way the game does.</p>
   <div class="plate">
@@ -193,7 +180,7 @@ a{color:var(--link)}
 </section>
 
 <section id="controls">
-  <p class="fig">09 · Controls</p>
+  <p class="fig">08 · Controls</p>
   <h2 class="t">Plane two's power keys are the other way round from the manual</h2>
   <p class="lede">Each pilot has a joystick and five keys on their own side of the keyboard. The game reads every key it uses from the keyboard's matrix itself (<code>read_controls</code>).</p>
   <div class="plate a2-scroll">
@@ -216,44 +203,7 @@ a{color:var(--link)}
 
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
-<script>
-// Inline everything. Data extracted from the snapshot goes here as arrays.
-</script>
 <script src="../../lib/c64.js"></script>
-<script src="../../lib/sid.js"></script>
-<script src="../../lib/cpu6502.js"></script>
-<script>
-/* a2-sound */
-// createDriver for C64Sid: runs the game's own music driver ($E03F, with the tune's tables, the
-// bytes $E000-$ECFF from the listing) on the kit's 6502 (C64Cpu, from ../../lib/cpu6502.js, which
-// sid.js passes to createDriver). init() starts from the driver's bytes as loaded and writes $40,
-// the restart, into the mode byte ($E574), as $1F8E does for the title; play() is one call of the
-// driver, as the title's interrupt makes it on each tick of its 50 a second clock, and the first
-// call does the restart. stop() writes $C0, the silence, and makes one call, as $1F9C does before
-// a game. The driver reads no chip; it writes the SID's registers and its own variables.
-const A2_TUNES = ['Title music'];
-function createDriver(D, C64Cpu) {
-  const base = new Uint8Array(0x10000);
-  for (const [ad, bytes] of D.mem) base.set(bytes, ad);
-  const sid = new Uint8Array(25);
-  let m = base.slice(), cpu = null, writes = [];
-  const io = {                                                  // the chips at $D000-$DFFF
-    read(ad) { return m[ad]; },
-    write(ad, val) { if (ad >= 0xD400 && ad < 0xD800) { const r = ad & 0x1F; if (r < 25) { sid[r] = val; writes.push(r, val); } return; } m[ad] = val; },
-  };
-  const call = () => cpu.call(0xE03F, { a: 0, x: 0, y: 0, n: 0, v: 0, d: 0, z: 0, c: 0 }, { maxSteps: 200000 });
-  return {
-    sid,
-    get writes() { return writes; },
-    init() { m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x35, io }); sid.fill(0); writes = []; m[0xE574] = 0x40; },
-    stop() { writes = []; if (cpu) { m[0xE574] = 0xC0; call(); } },
-    play() { writes = []; call(); },
-    playing() { return !(m[0xE574] & 0x80); },
-    voice(x) { return { note: m[0xE90F + x], instrument: m[0xEA46 + x], track: m[0xE550 + x] }; },
-  };
-}
-// end of a2-sound
-</script>
 <script>
 /* a2-map */
 // $14AF's lookup ported: what the map picture holds under a position, as the pair of pixels (0-3)
@@ -288,18 +238,6 @@ function pressed(box, b) { box.querySelectorAll('button').forEach((x) => x.setAt
 const letter = (m, c) => (c >= 0x41 && c <= 0x5A ? (m[0x6F7F + c] ? String.fromCharCode(m[0x6F7F + c]) : '?') : String.fromCharCode(c));
 const text = (m, a, n) => { let s = ''; for (let i = 0; i < n && m[a + i] !== 0xFF; i++) s += letter(m, m[a + i]); return s; };
 
-// ---- 02 the music
-function soundWidget(m) {
-  const mem = [[0xE000, m.slice(0xE000, 0xED00)]];
-  const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-  const rows = [
-    { k: 'Note', f: (v) => NAMES[v.note % 12] + Math.floor(v.note / 12) },
-    { k: 'Instrument', f: (v) => (v.instrument === 10 ? '10 (silent)' : String(v.instrument)) },
-    { k: 'Track position', f: (v) => String(v.track) },
-  ];
-  C64Sid.mount($('a2-sid'), { driver: createDriver, data: { mem }, tunes: A2_TUNES, rows, filter: '6581' });
-}
-
 // ---- 01 the frame
 const BANDS = [
   ["Plane one's view", [[265, 272], [0, 99]], "Lines 281 to 114: plane one's view, rows 0-7. From line 281 of the frame before, the video chip reads the screen at <code>$8400</code> and the character set at <code>$B000</code> (<code>$D018</code> = <code>$1C</code>), with light blue for the sky (<code>$D022</code>) and white (<code>$D023</code>). On the next frame the set at <code>$A000</code> takes its turn."],
@@ -330,7 +268,7 @@ function frameWidget() {
   });
 }
 
-// ---- 03 the map
+// ---- 02 the map
 const MAP_MARKS = [
   { x: 0x58, y: 0x38, label: 'The spy ship (target 4), over the sea', c: '#d04a3a' },
   { x: 0x98, y: 0x10, label: 'The radar station (target 5), on land', c: '#d04a3a' },
@@ -365,7 +303,7 @@ function mapWidget(m) {
   });
 }
 
-// ---- 04 the messages
+// ---- 03 the messages
 // which instruction raises each message: every call of $34F8 loads X with a constant
 const A2_RAISED = { 0: ['$5AB9'], 1: ['$286E'], 2: ['$5A6A'], 3: ['$5B44'], 4: ['$28B1'], 5: ['$2571'], 6: ['$257F'], 7: ['$1FEF'],
   8: ['$1FF6'], 9: ['$28CC'], 10: ['$25C9'], 11: ['$25EC'], 13: ['$25AE'], 14: ['$259E'], 15: ['$14BF'], 16: ['$249A'],
@@ -402,14 +340,14 @@ function msgWidget(m) {
   draw(12);
 }
 
-// ---- 07 the computer pilot
+// ---- 06 the computer pilot
 function skillTable() {
   let h = '<tr><th class="a2-n">Skill</th><th>Chance that a decision acts</th></tr>';
   for (const s of [1, 2, 5, 10, 15, 20]) h += '<tr><td class="a2-n">' + s + '</td><td class="a2-n">' + (100 * (0.25 + 0.75 * s / 22)).toFixed(1) + ' %</td></tr>';
   $('a2-skill').innerHTML = h;
 }
 
-// ---- 08 the colour code
+// ---- 07 the colour code
 function securityWidget(m) {
   const grid = $('a2-grid'), PAL = C64.PAL;
   const colName = (c) => { let a = 0x67C6; for (let i = 0; i < c; i++) { while (m[a] !== 0xFF) a++; a++; } return text(m, a, 20); };
@@ -448,7 +386,6 @@ function securityWidget(m) {
 frameWidget();
 skillTable();
 C64.load('listing.json').then(({ ram }) => {
-  soundWidget(ram);
   mapWidget(ram);
   msgWidget(ram);
   securityWidget(ram);

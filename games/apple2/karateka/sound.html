@@ -1,0 +1,178 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karateka</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;white-space:nowrap}
+
+.ka-tbl{border-collapse:collapse;font-size:14px;width:100%}
+.ka-tbl th,.ka-tbl td{border-bottom:1px solid var(--line-soft);padding:6px 8px;text-align:left;vertical-align:top}
+.ka-tbl th{font-weight:700;color:var(--ink-soft);font-size:13px}
+.ka-tbl td.n{font-family:var(--fm);text-align:right;white-space:nowrap}
+.ka-scroll{overflow-x:auto;margin:0 0 16px}
+.ka-err{color:var(--coral);font-size:14px}
+.ka-sound{background:#111;border-radius:6px;padding:8px 10px;color:#ddd}
+.ka-bytes{font-family:var(--fm);font-size:12px;line-height:1.9;color:#bbb;margin-top:10px;word-break:break-word}
+.ka-bytes span{padding:1px 3px;border-radius:3px;margin-right:4px;white-space:nowrap}
+.ka-bytes .hd{color:#9fd3ff}
+.ka-bytes .cmd{color:#c9b3ff}
+.ka-bytes .rest{color:#777}
+.ka-bytes .on{background:#e8a33d;color:#111}
+.ka-k{background:#c0392b}.ka-p{background:#d97f1a}.ka-s{background:#2e6fb7}.ka-h{background:#b9b6ae}.ka-w{background:#6c6a65}
+@media (max-width:760px){:root{--gx:16px;--pp:14px}.ka-pair,.ka-brain{grid-template-columns:1fr}.ka-stat{margin-left:0}}
+.plate + .ka-scroll{margin-top:22px}   /* what follows a panel keeps clear of its edge */
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1984 · Brøderbund Software · Apple II</p>
+  <h1>Karateka</h1>
+  <p class="sub">The Apple II has one speaker, and a program can only make it click. Karateka clicks it for two voices at once, so its sixteen tunes shimmer, and it plays one recording at seven speeds for sounds as different as a falling guard and a pecking hawk.</p>
+</header>
+<main class="wrap">
+
+<section id="music" data-part="engine">
+  <p class="fig">01 · Music</p>
+  <h2 class="t">Music: two voices beating on one speaker</h2>
+  <p class="lede">The Apple II's speaker clicks each time the program touches <code>$C030</code>. Karateka's tune player, <code>play_tune</code>, clicks it for two voices at the same pitch, the second voice's count one shorter, so that the two drift against each other and the note shimmers. These are the sixteen tunes the game stores.</p>
+  <div class="plate">
+    <div class="ka-sound" id="mu"><span class="ka-err" id="mu-msg">Loading the listings…</span></div>
+    <div class="ka-sound ka-bytes" id="mu-bytes"></div>
+    <p class="cap">Each button runs the stage's own entry for that tune from the listing (a JMP among those at <code data-part="">$1000</code>) through the player, and plays its clicks on the speaker. A ball hops from note to note, and the piano roll (View) shows each note's pitch and, along its foot, every click. Below the player are the tune's bytes in memory, with the note playing lit. Several stages carry the same tune; each copy plays alike, within three cycles a click.</p>
+  </div>
+  <p>A tune is two header bytes and then notes of three. The first header byte is the tempo, which the player writes into its own code (<code>$0D5E</code>); the second is the page the second voice reads, where <code>$C0</code> clicks the speaker and any other page is silent. Each note is a length and a pitch, given as a coarse and a fine count, and a coarse count with its top bit set is a rest. Three bytes are commands:</p>
+  <div class="ka-scroll"><table class="ka-tbl">
+    <tr><th>Byte</th><th>What the player does</th></tr>
+    <tr><td><code>$FE</code></td><td>two NOPs at <code>$0D79</code>: the second voice runs free, and the two voices drift apart and back</td></tr>
+    <tr><td><code>$FD</code> n</td><td><code>LDY #n</code> at <code>$0D79</code>: each click of the first voice sets the second's count to n, so the two stay a fixed distance apart</td></tr>
+    <tr><td><code>$FF</code></td><td>the end of the tune</td></tr>
+  </table></div>
+  <p>Every tune starts with <code>$FE</code> or <code>$FD</code>, so each one sets the two voices afresh.</p>
+  <p>Each stage keeps its own tunes behind JMPs at <code data-part="">$1000</code>, at the same place in every stage, so that the engine and the stage can ask for the tune for a guard beaten (<code data-part="">$1006</code>) or the hero's death (<code data-part="">$1003</code>) whichever stage is loaded; the engine itself keeps two of the last stage's (<code>$0FB0</code>, <code>$0FE4</code>). The closing tune has a tempo of <code>$40</code>, against 4 to 8 for every other, which stretches 64 short notes over 19 seconds.</p>
+  <p>Before each note the player reads the keyboard. A special key such as CONTROL-S is obeyed at once, and any other key is thrown away, so a key pressed during a tune never reaches the fight.</p>
+</section>
+
+<section id="sound" data-part="engine">
+  <p class="fig">02 · Sound</p>
+  <h2 class="t">Sound: one recording, played at seven speeds</h2>
+  <p class="lede">Seven short effects are clicks spaced by the Monitor ROM's delay routine. The eighth sound is a recording of 2,048 one-bit samples (<code>$0E00</code>), played back slower or faster for a guard falling dead, a doorway kicked open, the hero falling to Akuma, Mariko's kick, Akuma's cry and the hawk.</p>
+  <div class="plate">
+    <div class="ka-sound" id="snd"><span class="ka-err">Loading the listings…</span></div>
+    <p class="cap">Each button runs the engine's own code for the sound from the listing and plays its clicks on the speaker. The Monitor's delay routine, <code>WAIT</code>, which the ROM holds and the listing does not, is stood in for by its timing, (26 + 27A + 5A²) / 2 cycles.</p>
+  </div>
+  <div class="ka-scroll"><table class="ka-tbl">
+    <tr><th>Sound</th><th>Code</th><th>Played when</th></tr>
+    <tr><td>The hero struck</td><td><code data-address>$0C40</code></td><td>a blow lands on the hero: 38 clicks, falling</td></tr>
+    <tr><td>The opponent struck</td><td><code>$0C43</code></td><td>a blow lands on the opponent, or a doorway is kicked: 28 clicks</td></tr>
+    <tr><td>A quick punch lands</td><td><code>$0C46</code></td><td>17 clicks</td></tr>
+    <tr><td>A blow thrown</td><td><code>$0C49</code></td><td>the swing, 10 clicks</td></tr>
+    <tr><td>A control key</td><td><code>$0C4C</code></td><td>the beep after a special key</td></tr>
+    <tr><td>Steps</td><td><code>$0C4F</code>, <code>$0C52</code></td><td>footsteps in a scene, and the hero's run</td></tr>
+    <tr><td>The recording</td><td><code>play_sample</code></td><td>at speed 30 for a guard falling dead or a doorway kicked open (<code>$729F</code>, <code>$740C</code>), 40 for the hero falling to Akuma (<code>$724D</code>), 18 for Mariko's kick (<a href="source-akuma.html#BB3D"><code data-part="">$BB3D</code></a>), 7 for Akuma's cry before he sends the hawk, and 6, 5 and 4 for the hawk struck, flying off and pecking (<a href="source-palace.html#B5DA"><code data-part="">$B5DA</code></a>)</td></tr>
+  </table></div>
+  <p><code>play_sample</code> waits <code>$BA</code> turns of a loop between samples and clicks the speaker only where the sample changes, so the speed sets the pitch and the length together: the recording lasts 0.35 seconds at speed 30 and 0.45 at 40.</p>
+  <p>All the sounds are made at the end of the frame that asked for them (<code>end_frame</code>), and CONTROL-S silences them. The last stage turns the music and the sound back on whatever the player chose, so the ending is always heard (<a href="source-akuma.html#B700"><code data-part="">$B700</code></a>).</p>
+</section>
+
+</main>
+
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/apple2.js"></script>
+<script src="../../lib/apple2-speaker.js"></script>
+<script src="reference/tunes.js"></script>
+<script src="reference/sound.js"></script>
+<script>
+(async function () {
+  const $ = id => document.getElementById(id);
+  const hex = (v, n = 2) => '$' + v.toString(16).toUpperCase().padStart(n, '0');
+  const missing = [['C64Cpu', 'cpu6502.js'], ['Apple2', 'apple2.js'], ['Apple2Speaker', 'apple2-speaker.js'],
+    ['KarTunes', 'reference/tunes.js'], ['KarSound', 'reference/sound.js']].filter(([g]) => !globalThis[g]).map(([, f]) => f);
+  const say = msg => { $('mu').innerHTML = $('snd').innerHTML = '<span class="ka-err">' + msg + '</span>'; };
+  if (missing.length) say('This widget needs the built site (missing: ' + missing.join(', ') + ').');
+
+  let Ls = null;
+  if (!missing.length) {
+    try {
+      Ls = {};
+      await Promise.all(KarTunes.PARTS.map(async p => { Ls[p] = await Apple2.load(`parts/${p}/listing.json`); }));
+    } catch (e) { Ls = null; say('The listings did not load: ' + e.message); }
+  }
+
+  // --- 01: the tunes, each made by the game's player as the page needs it ---------------------------
+  if (Ls) {
+    $('mu').innerHTML = '';
+    const empty = { clock: KarTunes.CLOCK, start: 0, end: 1, speaker: [] };
+    const logs = [];
+    const tunes = KarTunes.TUNES.map(t => ({ name: t.name, log: empty, voices: 2 }));
+    let shownTune = 0, lit = -1;
+    function bytes(i, t) {
+      const log = logs[i], box = $('mu-bytes');
+      if (!log) { box.textContent = ''; return; }
+      const m = Ls.engine.ram.slice(), st = Ls[KarTunes.TUNES[i].part];
+      for (let a = 0; a < 0x10000; a++) if (st.has[a]) m[a] = st.ram[a];
+      let at = -1;
+      if (t != null) for (const [c, a] of log.notes) if (c / KarTunes.CLOCK <= t) at = a;
+      if (i === shownTune && at === lit && box.childElementCount) return;
+      shownTune = i; lit = at;
+      const out = [`<span class="hd">${hex(log.tune, 4)}: ${hex(m[log.tune])} ${hex(m[log.tune + 1])}</span>`];
+      let a = log.tune + 2;
+      for (let n = 0; n < 400; n++) {
+        const b = m[a];
+        if (b === 0xFF) { out.push('<span class="cmd">FF</span>'); break; }
+        if (b === 0xFE) { out.push('<span class="cmd">FE</span>'); a++; continue; }
+        if (b === 0xFD) { out.push(`<span class="cmd">FD ${hex(m[a + 1]).slice(1)}</span>`); a += 2; continue; }
+        const cls = (a === at ? 'on ' : '') + (m[a + 1] & 0x80 ? 'rest' : '');
+        out.push(`<span class="${cls}">${[0, 1, 2].map(k => hex(m[a + k]).slice(1)).join(' ')}</span>`);
+        a += 3;
+      }
+      box.innerHTML = out.join('');
+    }
+    const player = Apple2Speaker.mount($('mu'), { tunes, voices: 2, onTime: (t, i) => bytes(i, t) });
+    // make the logs one at a time, so the page answers while they are made
+    let k = 0;
+    const more = () => {
+      if (k >= tunes.length) return;
+      logs[k] = KarTunes.log(Ls, k);
+      player.set(k, logs[k]);
+      if (k === 0) bytes(0, null);
+      k++; setTimeout(more, 0);
+    };
+    setTimeout(more, 50);
+  }
+
+  // --- 02: the sound effects ---------------------------------------------------------------------
+  if (Ls) {
+    $('snd').innerHTML = '';
+    const tunes = KarSound.EFFECTS.map((e, k) => ({ name: e.name, log: KarSound.log(Ls.engine, k) }));
+    Apple2Speaker.mount($('snd'), { tunes, bounce: false });
+  }
+})();
+</script>

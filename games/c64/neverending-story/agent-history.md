@@ -75,3 +75,9 @@ run used. Rather than play Parts 1 and 2 again, the snapshot was taken
 by making the loader's first load `PART 3` (`orientation.md`). Every one
 of the 26,318 bytes the listing held matched it, so it was used as it
 was, as `parts/part-3/work/part3-shortcut.vsf`.
+
+## 30 December 2026: the Sound tab
+
+The music section moved from `index.html` to a `sound.html` of its own,
+with the text and the players unchanged. Links to the old addresses are
+redirected in `game.json`.

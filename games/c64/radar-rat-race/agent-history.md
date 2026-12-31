@@ -939,3 +939,9 @@ not 6, and a unit of TIME takes 78 ticks, not 70. Measuring TIME needed care:
 `drop_star` and `time_bonus` also call `tick_round_timer`, so only the main
 loop's call at `$F2A4` is timed. A cat catch first came out black: the rat
 had been standing on one of its own stars, which is drawn after the rat.
+
+## 30 December 2026: the Sound tab
+
+The sound section moved from `how-it-works.html` to a `sound.html` of its
+own, with the text and the players unchanged. Links to the old addresses
+are redirected in `game.json`.

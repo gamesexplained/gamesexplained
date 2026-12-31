@@ -1,0 +1,72 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fantasy World Dizzy</title><style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+
+
+
+.fwd-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}button{padding:7px 10px}canvas{max-width:100%;height:auto;image-rendering:pixelated;background:#000}#roomCanvas,#frameCanvas,#shapeCanvas{width:768px}table{border-collapse:collapse;width:100%}td,th{padding:7px;text-align:left;border-bottom:1px solid var(--line)}.fwd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px}.fwd-cell{text-align:center}.fwd-cell canvas{width:96px;height:84px}.fwd-note{font-size:14px;color:var(--ink-soft)}.fwd-pics{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}.fwd-pics img{flex:1 1 280px;max-width:100%;height:auto;image-rendering:pixelated}.fwd-group{font-size:14px;font-weight:700;color:var(--ink-soft);margin:14px 0 6px}.fwd-chips{display:flex;flex-wrap:wrap;gap:6px}.fwd-chips button{font-size:14px;padding:5px 9px}#coinCanvas{width:768px}.sid-player{margin-bottom:18px}@media(max-width:650px){.wrap,.hero{padding-left:20px;padding-right:20px}}
+</style>
+<!-- tabs -->
+<header class="hero"><p class="eyebrow">1990 · Codemasters · Commodore 64</p><h1>Fantasy World Dizzy</h1><p class="sub">Fantasy World Dizzy has one tune for the title screen and one for the adventure. With the adventure tune switched off, Dizzy's footsteps can be heard.</p></header><main class="wrap">
+
+<section id="music"><p class="fig">01 · Music</p><h2 class="t">Music: the title and the adventure</h2><div id="musicPlayer"></div><p>Two tunes: one for the title screen and one that plays while Dizzy explores. A small music program in the game plays them on the C64’s sound chip, which has three voices, each reading its own list of notes. Pressing <b>M</b> during play swaps the adventure tune for the sound of Dizzy’s footsteps.</p></section>
+
+<section id="sound"><p class="fig">02 · Sound</p><h2 class="t">Sound: a coin, a vanishing egg and footsteps</h2><div id="soundPlayer"></div><p>The same music program plays two sound effects: one when Dizzy picks up a coin, and one when he vanishes in a burst of sparks after losing a life. The vanishing sound plays again when Daisy is rescued and the screen fills with hearts.</p><p>Footsteps come from a routine of their own. While the music is off, every other step Dizzy takes clicks a short burst of noise on the first voice, alternating between a higher and a lower pitch.</p></section>
+
+</main>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script>
+/* dizzyMusic */
+function createDriver(data,C64Cpu) {
+  const sid=new Uint8Array(25),memory=new Uint8Array(65536);
+  let count=0,writes=[],mode=0,life=0,steps=0;
+  const cpu=new C64Cpu.CPU(memory,{port:0x35,io:{read:()=>0,write:(a,v)=>{
+    if(a>=0xd400&&a<=0xd418){sid[a-0xd400]=v;writes.push(a-0xd400,v);}
+  }}});
+  function tick(){cpu.call(0x0b01,{}, {maxSteps:200000});}
+  // Selections 0-3 are the driver's tunes 1-4. Selection 4 is the footstep routine, called as
+  // the main loop calls it while Dizzy walks: once a pass, every six timer ticks, for eight passes.
+  return {sid,get writes(){return writes;},init(tune){
+    tune+=data.first||0;
+    memory.fill(0);memory.set(data.music,0x0b00);memory.set(data.foot,0x2ab7);sid.fill(0);writes=[];count=0;mode=tune;life=48;steps=0;
+    if(tune===4){memory[0x2b48]=1;memory[0x3c4]=1;memory[0x3c8]=0;cpu.call(0x2ab7);}
+    else {memory[0x0b00]=tune+1;tick();}
+  },play(){writes=[];if(mode===4){life--;steps++;if(steps%6===0&&steps<44){memory[0x3c4]++;cpu.call(0x2ab7);}return;}count=(count+1)&255;if((count&7)!==7)tick();},
+  stop(){life=0;memory[0xb00]=0;writes=[];tick();},playing(){return mode===4?life>0:!!memory[0x116d];},
+  voice(x){return {note:memory[0x1169+x],instrument:memory[0x11c3+x]>>3};}};
+}
+// end of dizzyMusic
+
+(async()=>{const L=await C64.load("listing.json"),$=s=>document.querySelector(s);
+// Music and sound: the game's own driver
+const data={music:Array.from(L.ram.slice(0xb00,0x1749)),foot:Array.from(L.ram.slice(0x2ab7,0x2af3))};
+C64Sid.mount($('#musicPlayer'),{driver:createDriver,data,tunes:['Title','Adventure'],period:16422});
+C64Sid.mount($('#soundPlayer'),{message:'Choose an effect to start.',driver:createDriver,data:{...data,first:2},tunes:['Coin','Vanishing','Footsteps'],period:16422,noise:true});
+})().catch(e=>{document.querySelector('main').append('Viewer error: '+e.message);console.error(e)});
+</script>

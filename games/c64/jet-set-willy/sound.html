@@ -1,0 +1,177 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+h3{font-size:17px;margin:22px 0 8px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;white-space:nowrap}
+.jw-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+button.jw-b{font-size:13px;padding:6px 11px}
+.jw-pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.jw-pics img{width:100%;height:auto;display:block;image-rendering:pixelated;border-radius:4px}
+.jw-k.jw-l{background:#1f5fa8}.jw-k.jw-r{background:#2a8a4a}.jw-k.jw-j{background:#c25a00}.jw-k.jw-p{background:#7a52a8}.jw-k.jw-o{background:#d04a3a}
+.jw-out{font-family:var(--fm);font-size:13.5px}
+@media (max-width:760px){:root{--gx:20px;--h1:34px;--pp:16px}.jw-hex{font-size:10px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">Jet Set Willy opens with Beethoven's Moonlight Sonata and plays Bach's first two-part Invention in the house. Both can be heard here at the pitch of a European C64 or of an American one.</p>
+</header>
+<main class="wrap">
+
+<section id="music">
+  <p class="fig">01 · The tunes</p>
+  <h2 class="t">Music: both tunes are tuned for an American C64</h2>
+  <p class="lede">The title plays the opening of Beethoven's Moonlight Sonata on three voices, and the house plays Bach's first two-part Invention on two. Press a tune to hear it as a European machine plays it, or switch the clock to an American one.</p>
+  <div class="plate">
+    <div class="jw-row"><span class="jw-out">Machine</span><button class="jw-b" type="button" data-clock="pal" aria-pressed="true">PAL, 985,248 Hz</button><button class="jw-b" type="button" data-clock="ntsc" aria-pressed="false">NTSC, 1,022,727 Hz</button></div>
+    <div id="jw-sid"></div>
+    <p class="cap"><b>The page runs a port of the game's two music players</b>, the title's (<code>$A139</code>) and the one in play (<code>$2066</code>), through the site's model of the SID, three ticks every second frame as the game's interrupts call them (<code>$A821</code>, <code>$3435</code>). The game plays the in-game tune round and round; the player stops once it starts again. The filter is on, with one 8580's cutoff, because the in-game tune's first voice depends on it: the model lets nothing of that voice through, where VICE's 8580 lets it through about 19 dB down.</p>
+  </div>
+  <p>Both players read the same table of 96 SID frequencies, once at <code>$20EC</code> and again at <code>$A207</code>. A SID's frequency word counts in cycles of the machine's clock, so one word gives a lower note on a PAL machine, whose clock is slower. By the NTSC clock the table's index 58 is A#4 at 466.2 Hz, and the notes fall a semitone apart, close to concert pitch. By the PAL clock the same word gives 449.1 Hz, and every note is 65 cents lower, nearer the semitone below than the note it was written as. The tempo moves too, since the players count frames: 50 a second in Europe, 60 in America.</p>
+  <p>The in-game tune starts at <code>$2005</code> by storing 1 in every SID register from <code>$D401</code> to <code>$D418</code> before setting the ones it uses. That leaves the filter's cutoff at almost nothing and voice 1 routed into the filter (<code>$D417</code> = 1), with none of the filter's three outputs switched on. Voice 1 goes in and very little comes out, so the upper voice plays almost silent all game. With the filter switched off above, voice 1 plays as it does in another crack of the game, which has 0 at <code>$2020</code> and clears the registers instead.</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/sid.js"></script>
+<script>
+/* jswMusic */
+// The game's two music players, ported: the title's ($A0CD starts it, $A139 plays one tick) and the
+// one in play ($2005 starts it, $2066 plays one tick). Each voice reads its notes as pairs of bytes,
+// a pitch (0 for a rest, otherwise an index into a table of 96 SID frequency words) and a length in
+// ticks, and the interrupt plays three ticks every second frame ($A821, $3435). data: { title: the
+// bytes from $6C00, game: from $9C00, titleNotes: $A207-$A2C6, gameNotes: $20EC-$21AB }. Tune 0 is
+// the title's, which stops where voice 1 reaches its end marker; tune 1 is the in-game tune, which
+// the game plays round and round, and which stops here once it has started again.
+function createDriver(data) {
+  const sid = new Uint8Array(25);
+  const ptr = [0, 0, 0], len = [0, 0, 0], at = [0, 0, 0], pitch = [0, 0, 0];
+  let tune = 0, on = false, div = 0, again = false;
+  const d = { sid, writes: [], init, stop, play, playing: () => on, voice: (x) => ({ at: at[x], pitch: pitch[x] }) };
+  const w = (r, v) => { sid[r] = v; d.writes.push(r, v); };
+  const rd = (a) => { const s = tune ? data.game : data.title; return s[a - (tune ? 0x9C00 : 0x6C00)] | 0; };
+  const note = (v, p) => {                         // $A166 or $208C: the pitch's frequency, gate on
+    const t = tune ? data.gameNotes : data.titleNotes, o = 7 * v;
+    w(o, t[2 * p]); w(o + 1, t[2 * p + 1]); w(o + 4, 0x41);
+  };
+  function startTitle() {                          // $A0CD
+    ptr[0] = 0x6C00; ptr[1] = 0x7248; ptr[2] = 0x7350;
+    for (let r = 0; r < 25; r++) w(r, 0);          // $AA89
+    for (const r of [5, 12, 19]) w(r, 0x08);
+    for (const r of [6, 13, 20]) w(r, 0x90);
+    w(2, 0x58); w(3, 0x02); w(9, 0x6C); w(10, 0x02); w(16, 0x80); w(17, 0x02);
+    for (const r of [4, 11, 18]) w(r, 0x41);
+    w(24, 0x0A);
+    len[0] = len[1] = len[2] = 1;
+  }
+  function startGame() {                           // $2005: A = 1 into $D401-$D418 ($2020)
+    ptr[0] = 0x9C00; ptr[1] = 0x9DEE;
+    for (let r = 1; r < 25; r++) w(r, 1);
+    w(5, 0x3A); w(6, 0x98); w(12, 0x28); w(13, 0xAA);
+    w(2, 0x20); w(3, 0x03); w(9, 0x58); w(10, 0x02);
+    w(4, 0x41); w(11, 0x41); w(24, 0x0C);
+    len[0] = len[1] = 1;
+  }
+  function init(t) {
+    d.writes = []; tune = t; on = true; again = false; at.fill(0); pitch.fill(0);
+    div = 2;                                       // $A78F, $2CFB
+    if (t) startGame(); else startTitle();
+  }
+  function stop() { on = false; }
+  function tick() {                                // $A139 or $2066
+    for (let v = 0; v < (tune ? 2 : 3); v++) {
+      len[v] = (len[v] - 1) & 0xFF;
+      if (len[v]) continue;
+      const n = rd(ptr[v] + 1);
+      if (v === 0 && n === 0xFF) {                 // voice 1's end marker leaves the tick at once
+        if (tune) { startGame(); again = true; }   // $20AD: the tune starts again
+        else { for (let r = 0; r < 25; r++) w(r, 0); on = false; }   // $A187: the SID cleared; the frame's other ticks still run
+        return;
+      }
+      len[v] = n;
+      const p = rd(ptr[v]);
+      at[v] = ptr[v]; pitch[v] = p;
+      if (p) note(v, p);
+      else if (tune) w(7 * v + 4, 0x40);          // $20E6: gate off
+      else { w(7 * v, 0); w(7 * v + 1, 0); w(7 * v + 4, 0x40); }   // $A1F9: frequency 0, gate off
+      ptr[v] += 2;
+    }
+  }
+  function play() {
+    d.writes = [];
+    if (!on) return;
+    div = (div - 1) & 0xFF;
+    if (div) return;
+    div = 2;
+    for (let k = 0; k < 3; k++) tick();
+    if (again) on = false;
+  }
+  return d;
+}
+// end of jswMusic
+</script>
+<script>
+(async function () {
+  const $ = id => document.getElementById(id);
+  const hex = (v, w = 4) => '$' + v.toString(16).toUpperCase().padStart(w, '0');
+  const widgets = ['jw-sid', ];
+  const missing = why => { for (const id of widgets) $(id).insertAdjacentHTML('afterend', `<p class="cap">${why}</p>`); };
+  if (typeof C64 === 'undefined' || typeof C64Sid === 'undefined') { missing("This widget needs the site's shared scripts, which only the published site serves."); return; }
+  let D;
+  try { D = await C64.load('listing.json'); } catch (e) { missing("This widget reads the game's listing, which only the published site serves."); return; }
+
+  // ---- 01 the tunes
+  const NOTE = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  const music = {
+    title: Array.from(D.bytes(0x6C00, 0x918)), game: Array.from(D.bytes(0x9C00, 0x3AA)),
+    titleNotes: Array.from(D.bytes(0xA207, 0xC0)), gameNotes: Array.from(D.bytes(0x20EC, 0xC0)),
+  };
+  const mountSid = ntsc => {
+    const old = $('jw-sid').querySelector('[data-stop]');
+    if (old) old.click();
+    C64Sid.mount($('jw-sid'), {
+      driver: createDriver, data: music, filter: '8580', ntsc,
+      tunes: ['Title: the Moonlight Sonata', "In play: Bach's Invention No. 1"],
+      rows: [{ k: 'Note at', f: v => v.at ? hex(v.at) : '-' },
+             { k: 'Pitch', f: v => v.at ? (v.pitch ? `${v.pitch}, ${NOTE[v.pitch % 12]}${Math.floor(v.pitch / 12)} by NTSC` : 'rest') : '-' }],
+    });
+  };
+  mountSid(false);
+  for (const b of document.querySelectorAll('[data-clock]')) b.onclick = () => {
+    for (const c of document.querySelectorAll('[data-clock]')) c.setAttribute('aria-pressed', c === b);
+    mountSid(b.dataset.clock === 'ntsc');
+  };
+})();
+</script>

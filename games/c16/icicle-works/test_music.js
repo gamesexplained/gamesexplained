@@ -69,7 +69,7 @@ function digest(log) {
 }
 
 if (require.main === module) {
-  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(__dirname, 'sound.html'), 'utf8');
   const match = html.match(/<script type="application\/json" id="ic-audio">([\s\S]*?)<\/script>/);
   assert(match, 'the page must embed its music logs');
   const data = JSON.parse(match[1]), m = image();
