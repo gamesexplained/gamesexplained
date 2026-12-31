@@ -7,7 +7,7 @@ const N = root.BuggyNames;
 root.BuggyGroups.structures = function (P) {
   const M = P.M, I = P.shared;
   const { AT_LEFT, AT_TWO, AT_THREE, AT_RIGHT, kept, base } = P.ROAD;
-  const LEFT = N.road_left_edge_x, TWO = N.road_line_2_x;
+  const LEFT = N.road_right_kerb_x, TWO = N.road_left_kerb_x;
   const neg = v => v >= 0x80;
   const colour = i => P.io.colourRead(i), paint = (i, v) => P.io.colourWrite(i, v & 15);
   const twice = (a, less) => 2 * M[a] - less & 255;
@@ -36,7 +36,7 @@ root.BuggyGroups.structures = function (P) {
       do {
         const r = M[N.ramp_search];
         cells(r);
-        if ((see(CELL, P.road_x_to_column(M[N.road_right_edge_x + roadRow(r)]) + 0xF8) & 0x0C) === 0x0C) { M[N.ramp_foot_row] = roadRow(r); break; }
+        if ((see(CELL, P.road_x_to_column(M[N.verge_left_line_x + roadRow(r)]) + 0xF8) & 0x0C) === 0x0C) { M[N.ramp_foot_row] = roadRow(r); break; }
       } while (P.inc(N.ramp_search) !== 0x0A);
     }
     M[N.ramp_row] = s;
@@ -185,8 +185,8 @@ root.BuggyGroups.structures = function (P) {
     }
     for (; x < 0x28; x++) M[0x4658 + x] = horizonEdge(x);
   };
-  P.draw_log_structure = function* () {
-    if (!nextStage(N.log_stage, N.structure_stage, () => { const hit = twice(N.road_line_2_low, 0x2C) >= P.io.vicRead(0); if (hit) I.log_stage = 0; return hit; })) return;
+  P.draw_left_wall = function* () {
+    if (!nextStage(N.left_wall_stage, N.structure_stage, () => { const hit = twice(N.road_left_kerb_low, 0x2C) >= P.io.vicRead(0); if (hit) I.left_wall_stage = 0; return hit; })) return;
     yield* below(0xF94C);
     const s = M[N.structure_stage], g = M[N.course_ground_colour], sky = M[N.course_horizon_char];
     M[N.structure_width] = s;
@@ -220,7 +220,7 @@ root.BuggyGroups.structures = function (P) {
       do { at(CELL, y, s === 0x13 ? g : DARK); y = y - 1 & 255; } while (y);
       if (!M[N.structure_row]) {
         if (P.dec(N.structure_width) !== 9) continue;
-        if (s === 0x13) { M[N.structure_stage] = 0xFF; I.log_stage = 0xF0; return P.restore_horizon_left(); }
+        if (s === 0x13) { M[N.structure_stage] = 0xFF; I.left_wall_stage = 0xF0; return P.restore_horizon_left(); }
         M[N.structure_row]++;
         M[N.structure_width] = M[N.line3_offset];
       }
@@ -262,7 +262,7 @@ root.BuggyGroups.structures = function (P) {
     if (I.water_far_row >= 0x40 && I.water_near_row < 0x3C && !I.buggy_stopped) {
       const sprite = P.io.vicRead(0);
       let off = true;
-      if (twice(N.road_line_2_low, 0x38) >= sprite) M[N.buggy_lane] = 1;
+      if (twice(N.road_left_kerb_low, 0x38) >= sprite) M[N.buggy_lane] = 1;
       else if (twice(LEFT + 56, 0x4C) < sprite) { M[N.turn_rate] = 0x0C; M[N.buggy_lane] = 0; }
       else off = false;
       if (off && (!I.jump_stage || P.io.vicRead(1) >= 0xD0)) {
@@ -332,17 +332,17 @@ root.BuggyGroups.structures = function (P) {
   P.end_bridge_rails = () => { I.buggy_stopped = I.stop_stage = 0; };
   const offTheBridge = function* () {              // which side of which, and how far it is moved back
     const sprite = P.io.vicRead, set = (side, move, lane) => { M[N.bridges_side_flag] = side; I.bridge_side_move = move; M[N.buggy_lane] = lane; };
-    const right = (2 * M[N.road_right_edge_low2] & 255) - 0x44;
-    if (right >= 0 && right >= sprite(2)) { set(1, 0x28, 3); M[N.bridge_side] = twice(N.road_right_edge_low2, 0x80); return true; }
+    const right = (2 * M[N.verge_left_line_low2] & 255) - 0x44;
+    if (right >= 0 && right >= sprite(2)) { set(1, 0x28, 3); M[N.bridge_side] = twice(N.verge_left_line_low2, 0x80); return true; }
     const left = twice(LEFT + 56, 0x28);
     if (left < 0x50 || left >= sprite(2)) {
       if (left >= 0x50) M[N.buggy_lane] = 0;
-      if (twice(N.road_line_2_low, 0x40) >= sprite(0)) { set(1, 0xD8, 1); return false; }
+      if (twice(N.road_left_kerb_low, 0x40) >= sprite(0)) { set(1, 0xD8, 1); return false; }
       if (!I.bridge_side_move) { set(1, 0xD8, 1); yield* P.draw_road_rows(); }
       return true;
     }
     set(0, 0x28, 1);
-    const third = twice(N.road_line_3_low, 0x64);
+    const third = twice(N.verge_right_line_low, 0x64);
     if (third < 0xA0 || third >= sprite(0)) return false;
     set(0, 0xD8, 2);
     yield* P.draw_road_rows();
@@ -359,7 +359,7 @@ root.BuggyGroups.structures = function (P) {
     if (far === 0x48) { M[N.bridges_row_count]++; I.bridges_far_row = near; }
     const going = M[N.bridges_row_count], kind = I.bridges_kind;
     const ends = (a, x, sides, v, road = N.pattern_93D0) => { const p = patterns(row, x); if (going) pair(a, road, p); else two(a, M[sides + (p >> 1)], v); };
-    const right = M[N.road_right_edge_x + row], third = M[N.road_line_3_x + row], second = M[TWO + row];
+    const right = M[N.verge_left_line_x + row], third = M[N.verge_right_line_x + row], second = M[TWO + row];
     if (right >= 0xB0) ends(run(P.word(N.ramp_row_addresses + (2 * row & 255)), target(kept(AT_RIGHT, row)), 8, kind), right, N.bridge_side_patterns, 0xFF);
     if (neg(third) ? third >= 0xB0 : third < 0x4C) ends(run(base(row), target(kept(AT_THREE, row)), -8, kind), third, N.table_3FC9, 0x55);
     const to = target(kept(AT_LEFT, row) + 0x18);
@@ -429,7 +429,7 @@ root.BuggyGroups.structures = function (P) {
     if (n === 8) {                                 // into the wall beside the mouth
       yield { cp: 0x853E };
       const sprite = P.io.vicRead(0);
-      const stopped = I.buggy_stopped, hit = !stopped && (twice(N.road_line_2_low, 0x38) >= sprite || twice(LEFT + 56, 0x40) < sprite);
+      const stopped = I.buggy_stopped, hit = !stopped && (twice(N.road_left_kerb_low, 0x38) >= sprite || twice(LEFT + 56, 0x40) < sprite);
       if (hit) { I.road_speed = 0; I.buggy_stopped = 1; }
       if (hit || stopped) { I.water_far_row = 0x38; I.tunnel_in_steps = 0; return; }
     }

@@ -6,7 +6,7 @@
 const N = root.BuggyNames;
 root.BuggyGroups.road = function (P) {
   const M = P.M, I = P.shared;
-  const LEFT = N.road_left_edge_x, TWO = N.road_line_2_x, THREE = N.road_line_3_x, RIGHT = N.road_right_edge_x;
+  const LEFT = N.road_right_kerb_x, TWO = N.road_left_kerb_x, THREE = N.verge_right_line_x, RIGHT = N.verge_left_line_x;
   // where each row's lines were last drawn: the tables' high and low bytes
   const AT_LEFT = [0x04D8, 0x0520], AT_TWO = [0x0568, 0x05B0], AT_THREE = [0x05F8, 0x0640], AT_RIGHT = [0x0688, 0x06D0];
   const kept = (t, row) => M[t[0] + row] << 8 | M[t[1] + row];
@@ -44,9 +44,9 @@ root.BuggyGroups.road = function (P) {
       const row = M[N.road_row];
       if (!I.bridges_far_row) P.rub_out_row(row);
       M[N.line_x] = M[LEFT + row];
-      P.draw_left_edge_row(row);
-      P.draw_line_2_row(row);
-      P.draw_line_3_row(row);
+      P.draw_right_kerb_row(row);
+      P.draw_left_kerb_row(row);
+      P.draw_right_line_row(row);
     } while (M[N.road_row] !== 0x48);
   };
   P.rub_out_row = row => {
@@ -64,7 +64,7 @@ root.BuggyGroups.road = function (P) {
   P.next_road_row = row => { M[N.road_row] = row + 1; };
 
   // --- the left edge
-  P.draw_left_edge_row = row => {
+  P.draw_right_kerb_row = row => {
     const x = M[N.line_x], right = x < 0x80;
     const fill = () => { puts(M[N.edge_fill_pattern], 0x10, 8, 0); keep(AT_LEFT, row, ptr); };
     const rest = () => { puts(0xFF, 0x28, 0x30, 0x38); fill(); };
@@ -124,9 +124,9 @@ root.BuggyGroups.road = function (P) {
   };
 
   // --- the second line, with the grass or the water on its right
-  P.draw_line_2_row = row => {
+  P.draw_left_kerb_row = row => {
     const x = M[N.line_x] = M[TWO + row];
-    if (neg(x)) return P.draw_line_2_left(row);
+    if (neg(x)) return P.draw_left_kerb_off(row);
     if (x >= 0x4C) return keep(AT_TWO, row, base(row));
     const p = find(row);
     if (watered(row)) {
@@ -169,7 +169,7 @@ root.BuggyGroups.road = function (P) {
     if (neg(M[N.edge_limit_7]) && x >= M[N.edge_limit_7] && underRight(row)) return true;
     return x < M[N.edge_limit_8] && underRight(row);
   };
-  P.draw_line_2_left = row => {
+  P.draw_left_kerb_off = row => {
     const x = M[N.line_x], off = () => keep(AT_TWO, row, ptr);
     if (x < 0x9C) {
       point(kept(AT_TWO, row)); puts(0xAA, 0x20, 0x28);
@@ -211,12 +211,12 @@ root.BuggyGroups.road = function (P) {
 
   // --- the third line
   const past = limit => M[limit] + 0x0A & 255;     // a limit, and five characters on
-  P.draw_line_3_row = row => {
+  P.draw_right_line_row = row => {
     if (I.water_far_row && row >= I.water_near_row && row < I.water_far_row) {
       keep(AT_THREE, row, base(row)); keep(AT_RIGHT, row, base(row));
       return P.next_road_row(row);
     }
-    P.draw_line_3_body(row);
+    P.draw_right_line_body(row);
   };
   const threeHidden = (row, x) => {                // a line right of the bitmap's left side
     if (row < M[N.water_top_row]) return true;
@@ -227,9 +227,9 @@ root.BuggyGroups.road = function (P) {
     else if (tunnel() && !(row >= M[N.road_top_cover_right])) hidden = neg(three) || three < x || (!neg(two) && two >= x);
     return hidden || x >= 0x4C;
   };
-  P.draw_line_3_body = row => {
+  P.draw_right_line_body = row => {
     const x = M[N.line_x] = M[THREE + row];
-    const end = () => { P.step_ramp_stage(row); P.draw_right_edge_row(row); };
+    const end = () => { P.step_ramp_stage(row); P.draw_left_line_row(row); };
     if (row < M[N.water_top_row] || !neg(x)) {
       if (threeHidden(row, x)) {
         const a = base(row);
@@ -265,7 +265,7 @@ root.BuggyGroups.road = function (P) {
     if (M[N.ramp_stage] === 0x12) return;
     if (M[N.ramp_stage] === 6) {
       if (I.buggy_stopped) return;
-      if ((2 * M[N.road_line_2_low] - 0x40 & 255) >= P.io.vicRead(0)) { I.road_speed = 0; I.buggy_stopped = 1; return; }
+      if ((2 * M[N.road_left_kerb_low] - 0x40 & 255) >= P.io.vicRead(0)) { I.road_speed = 0; I.buggy_stopped = 1; return; }
     }
     if (M[N.ramp_stage] !== 9 || !I.structure_flag) M[N.ramp_stage]++;
     M[N.ramp_cover_row] = M[N.stage_cover_row + M[N.ramp_stage]];
@@ -293,7 +293,7 @@ root.BuggyGroups.road = function (P) {
     }
     return hidden || x < 0xB0;
   };
-  P.draw_right_edge_row = row => {
+  P.draw_left_line_row = row => {
     if (row >= M[N.ramp_foot_row] && row < M[N.ramp_cover_row]) { keep(AT_RIGHT, row, base(row)); return P.next_road_row(row); }
     const x = M[N.line_x] = M[RIGHT + row];
     if (rightHidden(row, x)) {
@@ -417,11 +417,11 @@ root.BuggyGroups.road = function (P) {
     let left;
     if (I.bridges_far_row) {
       const side = M[N.bridges_side_flag], at = P.io.vicRead(0);
-      M[N.temp_4E] = side ? 2 * M[N.road_right_edge_low2] - 0x2C : 2 * M[N.road_left_edge_low] - 0x18;
+      M[N.temp_4E] = side ? 2 * M[N.verge_left_line_low2] - 0x2C : 2 * M[N.road_right_kerb_low] - 0x18;
       if ((M[N.temp_4E] - at & 255) < (side ? 0x0A : 8)) { I.buggy_stopped = 0xFF; return; }
       left = M[N.temp_4E] < at;
     } else {
-      const e = M[N.road_left_edge_low];
+      const e = M[N.road_right_kerb_low];
       if (e >= 0x0A && e <= 0x0D) { I.buggy_stopped = 0xFF; return; }
       left = neg(e) || e < 0x0C;
     }
@@ -456,14 +456,14 @@ root.BuggyGroups.road = function (P) {
     const sprite = P.io.vicRead;
     if (I.bridges_far_row) { if (I.stop_stage) M[N.last_turn] = 0; }
     else {
-      const e = (2 * M[N.road_right_edge_low] & 255) - 0x4C;
+      const e = (2 * M[N.verge_left_line_low] & 255) - 0x4C;
       if (e >= 0 && e >= sprite(2)) { I.edge_touch = 1; return; }
     }
     const s = M[N.structure_stage];
     if ((!neg(s) && s >= 8) || I.tunnel_out_stage >= 0x28 || I.tunnel_in_stage >= 0x48) {
-      if ((2 * M[N.road_line_2_low] - 0x24 & 255) >= sprite(0)) { I.edge_touch = 1; return; }
+      if ((2 * M[N.road_left_kerb_low] - 0x24 & 255) >= sprite(0)) { I.edge_touch = 1; return; }
     } else {
-      const e = M[N.road_left_edge_low];
+      const e = M[N.road_right_kerb_low];
       if (e >= 0x40 && e < 0x80) { if (I.buggy_stopped) I.buggy_stopped = 0xFF; return; }
     }
     turn(true);
@@ -471,16 +471,16 @@ root.BuggyGroups.road = function (P) {
   P.turn_road_right = () => {
     const sprite = P.io.vicRead, w = M[N.wall_stage];
     if (!neg(w) && w >= 7) {
-      const e = 2 * M[N.road_left_edge_low] - 0x40 & 255;
+      const e = 2 * M[N.road_right_kerb_low] - 0x40 & 255;
       if (e >= 0x50 && e < sprite(2)) { I.edge_touch = 2; return; }
     }
     if (I.bridges_far_row) { if (I.stop_stage) M[N.last_turn] = 0x0C; }
     else {
-      const e = (2 * M[N.road_line_3_low] & 255) - 0x4C;
+      const e = (2 * M[N.verge_right_line_low] & 255) - 0x4C;
       if (e < 0 && (e & 255) < sprite(2)) { I.edge_touch = 2; return; }
     }
     if (I.tunnel_out_stage >= 0x28 || I.tunnel_in_stage >= 0x48) {
-      if ((2 * M[N.road_left_edge_low] - 0x60 & 255) < sprite(0)) { I.edge_touch = 2; return; }
+      if ((2 * M[N.road_right_kerb_low] - 0x60 & 255) < sprite(0)) { I.edge_touch = 2; return; }
     } else if (M[N.road_heading] >= 0xDC) { if (I.buggy_stopped) I.buggy_stopped = 0xFF; return; }
     turn(false);
   };

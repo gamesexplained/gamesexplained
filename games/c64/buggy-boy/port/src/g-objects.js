@@ -45,15 +45,15 @@ root.BuggyGroups.objects = function (P) {
   };
   // the tables hold each type's routine by its address; P.OBJECTS turns that into the port's
   P.OBJECTS = {
-    0x179D: 'object_none', 0x179E: 'start_palm_small', 0x17AB: 'object_start_17AB', 0x17B8: 'start_post_tall', 0x17D7: 'start_type_11',
-    0x17E4: 'start_water_flag_south', 0x17EA: 'start_bridge_rails', 0x17F0: 'start_football', 0x1802: 'start_tree_white', 0x1818: 'start_tree_wide',
-    0x1820: 'start_bush', 0x183D: 'start_boulder', 0x1853: 'start_type_0B', 0x1860: 'start_tree_green', 0x186D: 'start_brick_wall', 0x188C: 'start_post', 0x1896: 'start_stones',
-    0x18B5: 'start_palm_tall', 0x18E7: 'start_flag_change', 0x1905: 'update_left_object', 0x199D: 'update_object_grow', 0x1A6E: 'start_type_08',
-    0x1A7B: 'object_start_1A7B', 0x1A88: 'start_flag_blue', 0x1A90: 'start_flag_purple', 0x1A98: 'start_flag_red', 0x1AA0: 'start_flag_cyan',
+    0x179D: 'object_none', 0x179E: 'start_lamp_left', 0x17AB: 'start_cactus', 0x17B8: 'start_lamppost', 0x17D7: 'start_barrels',
+    0x17E4: 'start_sea', 0x17EA: 'start_bridge_rails', 0x17F0: 'start_football', 0x1802: 'start_thorn_bush', 0x1818: 'start_palm',
+    0x1820: 'start_tree', 0x183D: 'start_boulder', 0x1853: 'start_log', 0x1860: 'start_fallen_fir', 0x186D: 'start_brick_wall', 0x188C: 'start_stump', 0x1896: 'start_stones',
+    0x18B5: 'start_lamp_right', 0x18E7: 'start_flag_change', 0x1905: 'update_lamp', 0x199D: 'update_object_grow', 0x1A6E: 'start_white_fence',
+    0x1A7B: 'start_yellow_fence', 0x1A88: 'start_flag_blue', 0x1A90: 'start_flag_purple', 0x1A98: 'start_flag_red', 0x1AA0: 'start_flag_cyan',
     0x1AA8: 'start_flag_yellow', 0x1AE9: 'update_flag', 0x1C11: 'update_obstacle', 0x1CEC: 'update_ball', 0x1DCD: 'start_gate', 0x1E40: 'update_gate',
-    0x2386: 'start_bridge', 0x23A9: 'start_water', 0x23C7: 'start_kerb_ramp', 0x23DF: 'start_wall_ahead', 0x23FD: 'start_log_ahead',
+    0x2386: 'start_water', 0x23A9: 'end_water', 0x23C7: 'start_kerb_ramp', 0x23DF: 'start_wall_ahead', 0x23FD: 'start_left_wall',
     0x241B: 'update_tunnel_entrance', 0x2445: 'update_tunnel_exit', 0x248F: 'update_kerb_ramp', 0x24CC: 'update_wall_ahead', 0xB451: 'update_flag_change',
-    0xBA20: 'update_type_1B', 0xEDB0: 'update_log_ahead', 0xEDE0: 'start_type_1B', 0xF028: 'start_checkpoint', 0xF0B3: 'update_checkpoint',
+    0xBA20: 'update_type_1B', 0xEDB0: 'update_left_wall', 0xEDE0: 'start_type_1B', 0xF028: 'start_checkpoint', 0xF0B3: 'update_checkpoint',
     0xF534: 'start_tunnel_lit', 0xF53C: 'start_tunnel_entrance', 0xF55D: 'start_tunnel_exit', 0xF576: 'update_water', 0xF628: 'start_double_bridge',
     0xF641: 'start_double_bridge_end', 0xF656: 'update_double_bridge',
   };
@@ -79,39 +79,39 @@ root.BuggyGroups.objects = function (P) {
     M[N.lower_x_high] = 0;
   };
   P.place_new_object_wide = x => { place(x); M[N.lower_x_high] = 0; };
-  P.start_palm_small = x => { look(x, 0x27, 6); P.place_new_object(x); };
+  P.start_lamp_left = x => { look(x, 0x27, 6); P.place_new_object(x); };
   const tall = x => { set(N.lower_expand_y, x); clear(N.lower_expand_x, x); P.place_new_object_wide(x); };
-  P.object_start_17AB = x => { look(x, 0x2B, 0x0D); tall(x); };
-  P.start_post_tall = x => { look(x, 0x5D, 0x0B); tall(x); };
-  P.start_type_11 = x => { look(x, 0x61, 7); P.place_new_object(x); };
-  P.start_water_flag_south = () => { M[N.water_colour_on] = 1; };
+  P.start_cactus = x => { look(x, 0x2B, 0x0D); tall(x); };
+  P.start_lamppost = x => { look(x, 0x5D, 0x0B); tall(x); };
+  P.start_barrels = x => { look(x, 0x61, 7); P.place_new_object(x); };
+  P.start_sea = () => { M[N.water_colour_on] = 1; };
   P.start_bridge_rails = () => { M[N.bridge_rails_on] = 1; };
   P.start_football = x => { look(x, 0x66, 7); M[N.ball_kicked] = 0; P.place_new_object(x); };
-  P.start_tree_white = x => {
+  P.start_thorn_bush = x => {
     look(x, 0x27, 9);
     P.io.vicWrite(0x1C, P.io.vicRead(0x1C) & M[N.slot_clear_masks + x]);
     P.place_new_object(x);
   };
   const leafy = () => (M[N.course] === 4 || M[N.course] === 1 ? 5 : 0x0D);
-  P.start_tree_wide = x => { look(x, 0x2B, leafy()); P.place_new_object(x); };
-  P.start_bush = x => { look(x, 0x4B, leafy()); P.place_new_object(x); };
+  P.start_palm = x => { look(x, 0x2B, leafy()); P.place_new_object(x); };
+  P.start_tree = x => { look(x, 0x4B, leafy()); P.place_new_object(x); };
   P.start_boulder = x => { look(x, 0x47, 0x0C); set(N.lower_expand_x, x); P.place_new_object(x); };
   const wide = x => { set(N.lower_expand_x, x); clear(N.lower_expand_y, x); P.place_new_object_wide(x); };
-  P.start_type_0B = x => { look(x, 0x4F, 8); wide(x); };
-  P.start_tree_green = x => { look(x, 0x27, 5); P.place_new_object(x); };
+  P.start_log = x => { look(x, 0x4F, 8); wide(x); };
+  P.start_fallen_fir = x => { look(x, 0x27, 5); P.place_new_object(x); };
   P.start_brick_wall = x => { look(x, 0x53, 0x0A); wide(x); };
   const small = x => { clear(N.lower_expand_x, x); clear(N.lower_expand_y, x); P.place_new_object_wide(x); };
-  P.start_post = x => { look(x, 0x5D, 8); small(x); };
+  P.start_stump = x => { look(x, 0x5D, 8); small(x); };
   P.start_stones = x => { look(x, 0x59, 0x0C); small(x); };
-  P.start_palm_tall = x => { look(x, 0x2B, 6); P.place_new_object(x); };
+  P.start_lamp_right = x => { look(x, 0x2B, 6); P.place_new_object(x); };
   P.start_flag_change = x => {
     M[TYPE + x] = record(1);
     M[N.flag_order_off] = 0xFF;
     P.play_tune(2);
     M[N.flag_change_timer_lo] = 0; M[N.flag_change_timer_hi] = 2;
   };
-  P.start_type_08 = x => { look(x, 0x3F, 1); P.place_new_object(x); };
-  P.object_start_1A7B = x => { look(x, 0x43, 7); P.place_new_object(x); };
+  P.start_white_fence = x => { look(x, 0x3F, 1); P.place_new_object(x); };
+  P.start_yellow_fence = x => { look(x, 0x43, 7); P.place_new_object(x); };
   const flag = (x, colour) => { look(x, 0x2F, colour); P.place_new_object(x); };
   P.start_flag_blue = x => flag(x, 6);
   P.start_flag_purple = x => flag(x, 4);
@@ -138,7 +138,7 @@ root.BuggyGroups.objects = function (P) {
     }
     if (x >= 0x40) near(y);
   };
-  P.update_left_object = y => {
+  P.update_lamp = y => {
     M[N.slot_saved_y] = y;
     M[Y + y] = line(M[N.slot_progress + y]) - 8;
     come(y, 0x20, gone, q => { M[Y + q] -= 0x15; set(N.lower_expand_y, q); });
@@ -337,44 +337,44 @@ root.BuggyGroups.objects = function (P) {
     M[N.call_ptr_lo] = M[N.lane_routines + lane]; M[N.call_ptr_hi] = M[N.lane_routines + 1 + lane];
     P[LANES[M[N.slot_lane + y]]](y, row);
   };
-  const LANES = ['lane_left_edge', 'lane_line_2', 'lane_line_3', 'lane_right_edge', 'lane_between_1_2', 'lane_between_2_4', 'lane_between_1_3'];
-  const EDGE = N.road_left_edge_x, TWO = N.road_line_2_x, THREE = N.road_line_3_x, RIGHT = N.road_right_edge_x;
-  P.lane_left_edge = (y, row) => {
+  const LANES = ['lane_right_kerb', 'lane_left_kerb', 'lane_right_line', 'lane_left_line', 'lane_mid_road', 'lane_left_verge', 'lane_right_verge'];
+  const EDGE = N.road_right_kerb_x, TWO = N.road_left_kerb_x, THREE = N.verge_right_line_x, RIGHT = N.verge_left_line_x;
+  P.lane_right_kerb = (y, row) => {
     const e = M[EDGE + row];
     M[X + y] = 2 * e - 0x36;
     high(y, e < 0x80 && M[X + y] < 0x70);
   };
-  P.lane_line_2 = (y, row) => {
+  P.lane_left_kerb = (y, row) => {
     const e = M[TWO + row];
     M[X + y] = 2 * e - 0x2E;
     high(y, e < 0x80 && M[X + y] < 0x70);
     if (!on(N.lower_x_high, y) && M[X + y] < 0x10 && M[Y + y] >= 0xD0) M[TYPE + y] = 0;
   };
-  P.lane_line_3 = (y, row) => {
+  P.lane_right_line = (y, row) => {
     const e = M[THREE + row];
     M[X + y] = 2 * e - 0x4C;
     high(y, e < 0x80 && M[X + y] < 0x88);
     if (on(N.lower_x_high, y) && M[X + y] >= 0x50) M[TYPE + y] = 0;
   };
-  P.lane_right_edge = (y, row) => {
+  P.lane_left_line = (y, row) => {
     const e = M[RIGHT + row], stays = M[TYPE + y] === 0x1D;
     M[X + y] = 2 * e - 0x4C;
     if (M[X + y] >= 0xD8 && stays && !on(N.lower_x_high, y)) M[X + y] = 0;
     high(y, e < 0x80 && M[X + y] < 0x70);
     if (!on(N.lower_x_high, y) && !stays && M[X + y] < 0x10) M[TYPE + y] = 0;
   };
-  P.lane_between_1_2 = (y, row) => {
+  P.lane_mid_road = (y, row) => {
     const s = M[N.slot_saved_y] = M[EDGE + row] + M[TWO + row];
     M[X + y] = s - 0x30;
     high(y, (s & 255) >= 0x30 && (s & 255) < 0x80 && M[EDGE + row] < 0x80);
   };
-  P.lane_between_2_4 = (y, row) => {
+  P.lane_left_verge = (y, row) => {
     M[N.slot_saved_y] = M[TWO + row] - M[RIGHT + row];
     M[X + y] = M[TWO + row] + M[RIGHT + row] - 0x3A;
     high(y, M[TWO + row] < 0x80 && M[X + y] < 0x70);
     if (!on(N.lower_x_high, y) && M[X + y] < 0x10) M[TYPE + y] = 0;
   };
-  P.lane_between_1_3 = (y, row) => {
+  P.lane_right_verge = (y, row) => {
     M[N.slot_saved_y] = M[THREE + row] - M[EDGE + row];
     M[X + y] = M[THREE + row] + M[EDGE + row] - 0x41;
     high(y, M[THREE + row] < 0x80 && M[X + y] < 0x70);
@@ -383,12 +383,12 @@ root.BuggyGroups.objects = function (P) {
 
   // --- what the road itself does: water, bridges, ramps, walls and tunnels, in slots 8 and 9, whose
   // stages the main program draws
-  P.start_bridge = () => {
+  P.start_water = () => {
     M[N.water_count] = M[N.water_step_index] = M[N.water_far_row] = M[N.water_near_row] = M[N.water_rows_total] = 0;
     M[N.water_kind] = 0x55; M[N.water_row] = 0xFF;
     M[N.slot8_type] = record(1);
   };
-  P.start_water = () => {
+  P.end_water = () => {
     M[N.water_count] = M[N.water_step_index] = 0;
     M[N.water_kind] = M[N.water_row] = M[N.water_colour_on] = M[N.bridge_rails_on] = 0xFF;
     M[N.slot8_type] = record(1);
@@ -404,8 +404,8 @@ root.BuggyGroups.objects = function (P) {
     M[N.horizon_still]++;
     M[N.slot8_type] = record(1);
   };
-  P.start_log_ahead = () => {
-    M[N.log_steps] = M[N.log_stage] = M[N.byte_24FD] = 0;
+  P.start_left_wall = () => {
+    M[N.left_wall_steps] = M[N.left_wall_stage] = M[N.byte_24FD] = 0;
     M[N.horizon_fine_scroll] = M[N.structure_flag] = 0x10;
     M[N.horizon_still]++;
     M[N.slot9_type] = record(1);
@@ -447,13 +447,13 @@ root.BuggyGroups.objects = function (P) {
     M[N.wall_stage_timer]++; M[N.byte_24FD]++;
     M[N.wall_steps] = 0;
   };
-  P.update_log_ahead = () => {
+  P.update_left_wall = () => {
     if (!M[N.moving_frames]) return;
-    if (M[N.log_stage] & 0x80) { M[N.slot9_type] = M[N.horizon_still] = M[N.byte_24FD] = 0; return; }
-    M[N.log_steps] += 2;
-    if (M[N.log_steps] !== 6) return;
-    M[N.log_stage]++; M[N.byte_24FD]++;
-    M[N.log_steps] = 0;
+    if (M[N.left_wall_stage] & 0x80) { M[N.slot9_type] = M[N.horizon_still] = M[N.byte_24FD] = 0; return; }
+    M[N.left_wall_steps] += 2;
+    if (M[N.left_wall_steps] !== 6) return;
+    M[N.left_wall_stage]++; M[N.byte_24FD]++;
+    M[N.left_wall_steps] = 0;
   };
   P.object_end_marker = () => { M[N.structure_flag] = 0; };
   P.OBJECTS[0x9800] = 'object_end_marker';
