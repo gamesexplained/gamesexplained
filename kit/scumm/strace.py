@@ -180,7 +180,7 @@ def story(game, path):
     """[(ms, text)]: the trace's notes, and the instructions in STORY that ran, with their text."""
     out = [(ms, f"# {text}") for ms, text in notes(path)]
     for s in steps(path):
-        if scode.OPCODES_V12[s.opcode] in STORY:
+        if scode.opcodes(game.version)[s.opcode] in STORY:
             try:
                 text = decode_step(game, s).text
             except (scode.ScummError, GameError, IndexError) as e:

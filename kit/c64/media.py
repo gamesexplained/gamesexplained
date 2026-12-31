@@ -34,7 +34,9 @@ format of the game's own). Each item is a dict:
 A .d64 or .g64 (kit/c64/disk.py): every directory entry whose chain starts on the disk,
 scratched ones too, then each run of consecutive sectors on a track that the disk's
 allocation map marks as used and that no file holds (what a game reads with the drive's block
-commands). A sector the 1541's DOS cannot read is in no item: a disk the game reads in a format
+commands). A side of a SCUMM game the kit knows (kit/scumm/game.py) has
+an item for each room, costume, script and sound its index names as well, side 2 through the side 1
+in the same folder. A sector the 1541's DOS cannot read is in no item: a disk the game reads in a format
 of its own needs a log of what the drive reads. A .crt (kit/c64/crt.py): every bank. A .prg,
 or a .p00 (a PRG behind a 26-byte header): the file. A .tap (kit/c64/tap.py): every file in
 the KERNAL's own format, a header that carries more than spaces after its name as an item of its
@@ -76,10 +78,33 @@ def runs(numbers):
     return out
 
 
+def scumm_items(path):
+    """(items, sectors, side) of a side of a SCUMM game (kit/scumm/game.py): what its index names,
+    a resource an item, and the sectors that hold them; None for any other disk."""
+    sys.path.insert(0, os.path.join(os.path.dirname(HERE), "scumm"))
+    import game as scumm_game
+    found = scumm_game.identify(path)
+    if not found:
+        return None
+    g, side = found
+    order = [(t, s) for t in range(1, 36) for s in range(disk_mod.SPT[t])]
+    out, used = [], set()
+    for a, b, label in g.layout(side):
+        t, s = order[a // 256]
+        raw = bytes(g.sides[side].blob[a:b])
+        out.append({"label": label, "place": {"track": t, "sector": s, "offset": a % 256}, "load": None,
+                    "data": raw, "raw": raw})
+        used.update(order[a // 256:(b + 255) // 256])
+    return out, used, side
+
+
 def disk_items(path):
     d = disk_mod.Disk(path)
     out, seen = [], set()
-    for e in d.directory():
+    scumm = scumm_items(path)
+    if scumm:
+        out, seen = scumm[0], set(scumm[1])
+    for e in d.directory() if not scumm or scumm[2] == 1 else []:      # side 2 has no directory
         if not e["track"]:
             continue                                   # a separator: an entry with no sectors
         raw_name = e["name"].encode("latin-1").split(b"\xa0")[0]
@@ -106,8 +131,11 @@ def disk_items(path):
     bam = d.sectors[(18, 0)]
     for t in range(1, 36):
         for s in range(disk_mod.SPT[t]):
-            used = not (bam[4 * t + 1 + s // 8] >> (s % 8)) & 1
-            if not used or t == 18 or (t, s) in seen:
+            if scumm and scumm[2] == 2:
+                used = any(d.sectors.get((t, s), b""))          # and no map: its track 18 is the game's data
+            else:
+                used = not (bam[4 * t + 1 + s // 8] >> (s % 8)) & 1
+            if not used or t == 18 and not (scumm and scumm[2] == 2) or (t, s) in seen:
                 continue
             if (t, s) in d.sectors and (t, s) not in d.bad:
                 by_track.setdefault(t, []).append(s)

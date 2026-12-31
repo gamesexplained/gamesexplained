@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""SCUMM's instructions, versions 1 and 2: the opcode table, decoding, and the text of an
+"""SCUMM's instructions, versions 0, 1 and 2: the opcode table, decoding, and the text of an
 instruction. A SCUMM game's scripts are its program: Lucasfilm Games wrote them in SCUMM's own
 language and compiled them to these bytes, which each machine's interpreter runs. This module
 reads them; game.py takes them out of the game's disks.
 
   decode(code, at, version=1, platform="c64") -> Ins (or raises ScummError)
-  OPCODES_V12                       the handler of each of the 256 opcodes, by ScummVM's names
-  READS                             what each handler reads after its opcode, in order
+  OPCODES_V12, OPCODES_V0           the handler of each of the 256 opcodes, by ScummVM's names
+  READS, READS_V0                   what each handler reads after its opcode, in order (READS_V0:
+                                    where version 0's handlers differ); opcodes(version) and
+                                    reads(version) pick the ones a version uses
   listing(code, start, end, ...)    [Ins] of a script, decoded from start, in order of address
 
 What each handler reads is ScummVM's (engines/scumm/script_v2.cpp, and the script_v5.cpp,
@@ -21,6 +23,11 @@ against what ScummVM ran. In READS:
   J          a jump: a signed word, from the end of the instruction
   S          a message: characters to a 0 byte (kit/skills/cpu/scumm/reference.md, "Parameters")
   N          a name: characters to a 0 byte
+  O          version 0 only: an object's id, a byte; the opcode says whether it is a foreground or a
+             background object (OBJECT_BITS), and 0, $FE or $FF can stand for the sentence's own
+  A          version 0 only: the sentence's object when bit $40 is set, otherwise an object's id
+In version 0 W1 to W3 read a byte, and a message has no control codes that take one. A background
+object's number here is 256 more than its id, as the rooms hold it (game.py) and the trace writes it.
 The B and W reads are the "parameters", the ones the kit's ScummVM writes in its trace.
 
 Run as a script: scode.py <game folder> script N | entry ROOM | exit ROOM | object ROOM N | all
@@ -67,6 +74,43 @@ setActorElevation walkActorTo ifStateUnpickupable
 """.split()
 assert len(OPCODES_V12) == 256
 
+# Version 0 (Maniac Mansion on the C64 and the Apple II): its own table (script_v0.cpp)
+OPCODES_V0 = """
+stopObjectCode putActor startMusic doSentence isGreaterEqual stopCurrentScript getDist getActorRoom isNotEqual
+stopCurrentScript stopCurrentScript setActorBitVar loadSound printEgo putActorAtObject setStateTouchable breakHere
+animateActor panCameraTo lockCostume print walkActorToActor getRandomNr setStateIntrinsicOff jumpRelative
+stopCurrentScript move getActorBitVar startSound setBitVar walkActorTo ifStateUnlocked stopMusic putActor
+saveLoadGame stopCurrentScript ifNotEqualActiveObject2 loadRoom getClosestActor getActorY equalZero setOwnerOf delay
+setActorBitVar stopCurrentScript putActorInRoom print ifStateIntrinsicOff loadCostume getBitVar setCameraAt
+lockScript getDist stopCurrentScript walkActorToObject setStateUnlocked isLessEqual stopCurrentScript subtract
+stopCurrentScript stopSound setBitVar walkActorTo ifStateTouchable cutscene putActor startScript doSentence isLess
+stopCurrentScript increment getActorX isEqual stopCurrentScript loadRoom setActorBitVar loadScript lockRoom
+putActorAtObject setStateTouchable nop animateActor actorFollowCamera lockSound setObjectName walkActorToActor
+getActorMoving setStateIntrinsicOff beginOverride stopCurrentScript add getActorBitVar startSound setBitVar
+walkActorTo ifStateUnlocked setMode putActor stopScript stopCurrentScript ifEqualActiveObject2 stopCurrentScript
+getClosestActor getActorFacing isScriptRunning setOwnerOf stopCurrentScript setActorBitVar stopCurrentScript
+putActorInRoom screenPrepare ifStateIntrinsicOff lights getBitVar nop getObjectOwner getDist printEgo
+walkActorToObject setStateUnlocked isGreater stopCurrentScript stopCurrentScript stopCurrentScript isSoundRunning
+setBitVar walkActorTo ifStateUntouchable stopCurrentScript putActor stopCurrentScript doSentence isGreaterEqual
+stopCurrentScript nop getActorRoom isNotEqual stopCurrentScript stopCurrentScript setActorBitVar loadSound
+stopCurrentScript putActorAtObject setStateUntouchable pickupObject animateActor panCameraTo unlockCostume print
+actorFromPos stopCurrentScript setStateIntrinsicOn restart stopCurrentScript move getActorBitVar startSound
+setBitVar walkActorTo ifStateLocked stopObjectCode putActor saveLoadGame stopCurrentScript ifNotEqualActiveObject2
+loadRoom stopCurrentScript getActorY notEqualZero setOwnerOf stopCurrentScript setActorBitVar stopCurrentScript
+putActorInRoom print ifStateIntrinsicOn loadCostume getBitVar setCameraAt unlockScript getDist stopCurrentScript
+walkActorToObject setStateLocked isLessEqual stopCurrentScript subtract stopCurrentScript stopSound setBitVar
+walkActorTo ifStateUntouchable endCutscene putActor startScript doSentence isLess stopCurrentScript decrement
+getActorX isEqual stopCurrentScript loadRoom setActorBitVar loadScript unlockRoom putActorAtObject
+setStateUntouchable nop animateActor actorFollowCamera unlockSound setObjectName actorFromPos getActorMoving
+setStateIntrinsicOn stopCurrentScript stopCurrentScript add getActorBitVar startSound setBitVar walkActorTo
+ifStateLocked setMode putActor stopScript stopCurrentScript ifEqualActiveObject2 loadRoomWithEgo stopCurrentScript
+getActorFacing isScriptRunning setOwnerOf stopCurrentScript setActorBitVar stopCurrentScript putActorInRoom dummy
+ifStateIntrinsicOn lights getBitVar nop getObjectOwner getDist stopCurrentScript walkActorToObject setStateLocked
+isGreater stopCurrentScript stopCurrentScript stopCurrentScript isSoundRunning setBitVar walkActorTo
+ifStateTouchable
+""".split()
+assert len(OPCODES_V0) == 256
+
 # What each handler reads after its opcode. Handlers missing here read in their own way (decode()).
 READS = {
     "stopObjectCode": "", "putActor": "B1 B2 B3", "startMusic": "B1", "getActorRoom": "R B1",
@@ -95,6 +139,25 @@ for _s in ("IntrinsicOn", "IntrinsicOff", "Locked", "Unlocked", "Untouchable", "
            "Unpickupable"):
     READS["setState" + _s] = "W1"
     READS["ifState" + _s] = "W1 J"
+
+# Version 0's handlers that read otherwise, or that only version 0 has
+READS_V0 = {
+    "stopCurrentScript": "", "nop": "", "screenPrepare": "", "walkActorToObject": "B1 O", "putActorAtObject": "B1 O",
+    "loadSound": "b", "lockSound": "b", "unlockSound": "b", "loadCostume": "B1", "lockCostume": "b",
+    "unlockCostume": "b", "loadScript": "B1", "lockScript": "b", "unlockScript": "b", "lockRoom": "b",
+    "unlockRoom": "b", "loadRoomWithEgo": "O b", "setMode": "b", "lights": "B1", "animateActor": "B1 B2 sb",
+    "pickupObject": "O", "setObjectName": "O N", "setActorBitVar": "B1 B2 B3", "getActorBitVar": "R B1 B2",
+    "setBitVar": "B1 B2 B3", "getBitVar": "R B1 B2", "setOwnerOf": "B1 B2", "doSentence": "b O O",
+    "ifEqualActiveObject2": "O J", "ifNotEqualActiveObject2": "O J", "getClosestActor": "R B1",
+    "print": "b S",             # but $94, ScummVM's o5_print, takes a B1 (decode())
+}
+# The opcode bits that make each O of a version 0 handler a background object's
+OBJECT_BITS = {"walkActorToObject": (0x40,), "putActorAtObject": (0x40,), "setObjectName": (0x80,),
+               "doSentence": (0x80, 0x40), "loadRoomWithEgo": (None,), "pickupObject": (None,),
+               "ifEqualActiveObject2": (None,), "ifNotEqualActiveObject2": (None,)}
+# ... and what an O of 0, or in doSentence $FE and $FF, stands for: an object of the sentence
+ACTIVE = {1: "activeObject", 2: "activeObject2"}
+MODES = {0: "cutscene", 1: "keypad", 2: "no new kid", 3: "normal"}      # setMode's byte (scumm_v0.h)
 
 # The state bit each setState/ifState handler works on, and whether it sets (or jumps on) it
 STATE_BITS = {"Pickupable": 1, "Untouchable": 2, "Locked": 4, "Intrinsic": 8}
@@ -133,9 +196,12 @@ VARS_V12 = {0: "VAR_EGO", 2: "VAR_CAMERA_POS_X", 3: "VAR_HAVE_MSG", 4: "VAR_ROOM
 # through it, increment and decrement read through it)
 POINTER_VARS = (14, 15, 16)
 
+VARS_V0 = {0: "VAR_EGO", 2: "VAR_CAMERA_POS_X", 3: "VAR_HAVE_MSG", 4: "VAR_ROOM", 5: "VAR_ACTIVE_OBJECT2",
+           6: "VAR_OVERRIDE", 8: "VAR_IS_SOUND_RUNNING", 9: "VAR_ACTIVE_VERB", 10: "VAR_CHARCOUNT"}
+
 # How the script goes on after each handler, besides to its next instruction
 JUMPS = {"jumpRelative"}
-ENDS = {"stopObjectCode", "restart", "chainScript"}          # the script stops (stopScript(0) too)
+ENDS = {"stopObjectCode", "stopCurrentScript", "restart", "chainScript"}          # the script stops (stopScript(0) too)
 WAITS = {"waitForActor", "waitForMessage", "waitForSentence"}  # may run again next frame, from the start
 YIELDS = {"breakHere", "delay", "delayVariable"} | WAITS     # the script gives way to the others
 
@@ -144,19 +210,28 @@ class ScummError(Exception):
     pass
 
 
+def opcodes(version):
+    return OPCODES_V0 if version == 0 else OPCODES_V12
+
+
+def reads(version):
+    return READS | READS_V0 if version == 0 else READS
+
+
 @dataclass
 class Operand:
-    kind: str        # var, byte, word, result, indirect, raw, string, name
+    kind: str        # var, byte, word, result, indirect, raw, string, name, object
     value: object
     param: bool = False   # read through getVarOrDirectByte/Word: in the trace's a: list
+    v0: bool = False
 
     def text(self, names=None):
         if self.kind == "var":
-            if self.value in POINTER_VARS:      # read through: the variable it points at
+            if self.value in POINTER_VARS and not self.v0:      # read through: the variable it points at
                 return f"Var[{var_name(self.value, names)}]"
-            return var_name(self.value, names)
+            return var_name(self.value, names, self.v0)
         if self.kind == "result":
-            return var_name(self.value, names)
+            return var_name(self.value, names, self.v0)
         if self.kind == "indirect":
             return f"Var[{var_name(self.value, names)}]"
         if self.kind in ("string", "name"):
@@ -201,10 +276,10 @@ class Ins:
         return out
 
 
-def var_name(n, names=None):
+def var_name(n, names=None, v0=False):
     if names and n in names:
         return names[n]
-    return VARS_V12.get(n, f"Var[{n}]")
+    return (VARS_V0 if v0 else VARS_V12).get(n, f"Var[{n}]")
 
 
 def message(raw):
@@ -252,6 +327,21 @@ def read_message(code, p):
     return message(code[start:p - 1]), p
 
 
+def read_message_v0(code, p):
+    """(text, end) of a version 0 message at p: characters to a 0 byte, bit $80 for a space after
+    one and / for a new line (ScummVM's ScummEngine_v0::decodeParseString)."""
+    out, start = bytearray(), p
+    while True:
+        if p >= len(code):
+            raise ScummError(f"a message from {start:04X} runs off the end of the resource")
+        c = code[p]
+        p += 1
+        if c == 0:
+            break
+        out.append(c & 0x80 | 1 if c & 0x7F == ord("/") else c)
+    return message(bytes(out)), p
+
+
 def read_name(code, p):
     """(text, end) of a name at p, as loadPtrToResource copies it: to the 0 byte, an $FF and the
     byte after it taken together, with two more after codes other than 1, 2, 3 and 8."""
@@ -272,8 +362,8 @@ def read_name(code, p):
 
 
 class Reader:
-    def __init__(self, code, at, opcode):
-        self.code, self.p, self.opcode = code, at + 1, opcode
+    def __init__(self, code, at, opcode, version=1):
+        self.code, self.p, self.opcode, self.v0 = code, at + 1, opcode, version == 0
 
     def byte(self):
         if self.p >= len(self.code):
@@ -290,12 +380,27 @@ class Reader:
         w = self.word()
         return w - 0x10000 if w & 0x8000 else w
 
+    def object(self, ins, nth):
+        """The nth O operand of a version 0 instruction"""
+        v, bit = self.byte(), OBJECT_BITS[ins.name][nth]
+        if ins.name == "doSentence" and v >= 0xFE:
+            return Operand("object", ACTIVE[v - 0xFD])
+        if v == 0 and ins.name in ("pickupObject", "setObjectName"):
+            return Operand("object", ACTIVE[1])
+        return Operand("object", v + (256 if bit and self.opcode & bit else 0))
+
     def read(self, spec, ins, platform="c64"):
+        nth = 0
         for r in spec.split():
-            if r[0] in "BW" and len(r) == 2:
+            if r == "O":
+                ins.operands.append(self.object(ins, nth))
+                nth += 1
+            elif r == "A":
+                ins.operands.append(Operand("object", ACTIVE[1] if self.opcode & 0x40 else self.byte()))
+            elif r[0] in "BW" and len(r) == 2:
                 if self.opcode & PARAM[r[1]]:
                     ins.operands.append(Operand("var", self.byte(), True))
-                elif r[0] == "B":
+                elif r[0] == "B" or self.v0:
                     ins.operands.append(Operand("byte", self.byte(), True))
                 else:
                     ins.operands.append(Operand("word", self.sword(), True))
@@ -316,7 +421,7 @@ class Reader:
                 off = self.sword()
                 ins.target = self.p + off
             elif r == "S":
-                text, self.p = read_message(self.code, self.p)
+                text, self.p = (read_message_v0 if self.v0 else read_message)(self.code, self.p)
                 ins.operands.append(Operand("string", text))
             elif r == "N":
                 text, self.p = read_name(self.code, self.p)
@@ -327,16 +432,20 @@ class Reader:
 
 def decode(code, at, version=1, platform="c64", names=None):
     """The instruction at `at` in `code` (the whole resource, as the interpreter holds it)."""
-    if version not in (1, 2):
-        raise ScummError(f"SCUMM version {version}: the kit decodes versions 1 and 2")
+    if version not in (0, 1, 2):
+        raise ScummError(f"SCUMM version {version}: the kit decodes versions 0, 1 and 2")
     if at >= len(code):
         raise ScummError(f"{at:04X} is past the end of the resource ({len(code)} bytes)")
     op = code[at]
-    name = OPCODES_V12[op]
+    name = opcodes(version)[op]
     ins = Ins(at, op, name)
-    r = Reader(code, at, op)
-    if name in READS:
-        r.read(READS[name], ins, platform)
+    r = Reader(code, at, op, version)
+    if version == 0 and name in STATE_OPS:
+        r.read("A J" if name.startswith("if") else "A", ins)
+    elif version == 0 and op == 0x94:
+        r.read("B1 S", ins)
+    elif name in reads(version):
+        r.read(reads(version)[name], ins, platform)
     elif name == "actorOps":
         r.read("B1 B2", ins)
         ins.sub = r.byte()
@@ -385,6 +494,9 @@ def decode(code, at, version=1, platform="c64", names=None):
     if name == "resourceRoutines":
         ins.sub = ins.operands[1].value
     ins.end = r.p
+    if version == 0:
+        for o in ins.operands:
+            o.v0 = True
     if name in CONDITIONS:
         a = ins.operands[0].text(names)
         b = ins.operands[1].text(names) if len(ins.operands) > 1 else ""
@@ -393,6 +505,8 @@ def decode(code, at, version=1, platform="c64", names=None):
         bit, on = STATE_OPS[name]
         ins.cond = f"state of {ins.operands[0].text(names)} has {bit}" if on else \
             f"state of {ins.operands[0].text(names)} lacks {bit}"
+    elif name in ("ifEqualActiveObject2", "ifNotEqualActiveObject2"):
+        ins.cond = f"activeObject2 {'==' if name[2] == 'E' else '!='} {ins.operands[0].text(names)}"
     elif name == "ifClassOfIs":
         ins.cond = f"class of {ins.operands[0].text(names)} has all of {ins.operands[1].text(names)}"
     ins.text = render(ins, names)
@@ -417,7 +531,8 @@ def render(ins, names=None):
         return f"{t(ops[0])} += {t(ops[1])}"
     if n in ("subtract", "subIndirect"):
         return f"{t(ops[0])} -= {t(ops[1])}"
-    if n in ("increment", "decrement") and ops[0].value in POINTER_VARS:   # reads through it
+    v0 = bool(ops) and ops[0].v0
+    if n in ("increment", "decrement") and ops[0].value in POINTER_VARS and not v0:   # reads through it
         return f"{t(ops[0])} = Var[{t(ops[0])}] {'+' if n == 'increment' else '-'} 1"
     if n == "increment":
         return f"{t(ops[0])}++"
@@ -425,6 +540,16 @@ def render(ins, names=None):
         return f"{t(ops[0])}--"
     if n == "setVarRange":
         return f"{t(ops[0])}[0..{ops[1].value - 1}] = {', '.join(t(o) for o in ops[2:])}"
+    if v0 and n in ("setBitVar", "setActorBitVar"):
+        what = "Bit" if n == "setBitVar" else "ActorBit"
+        return f"{what}[{t(ops[0])}, mask {t(ops[1])}] = {t(ops[2])}"
+    if v0 and n in ("getBitVar", "getActorBitVar"):
+        what = "Bit" if n == "getBitVar" else "ActorBit"
+        return f"{t(ops[0])} = {what}[{t(ops[1])}, mask {t(ops[2])}]"
+    if n == "setMode":
+        return f"setMode({MODES.get(ops[0].value, ops[0].value)})"
+    if v0 and n == "doSentence":
+        return f"doSentence({', '.join(t(o) for o in ops)})"
     if n == "setBitVar":
         return f"Bit[{ops[0].value} + {t(ops[1])}] = {t(ops[2])}"
     if n == "getBitVar":

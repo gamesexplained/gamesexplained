@@ -15,6 +15,8 @@ scode.py decodes the scripts.
   game.code(where, number, room)  (bytes, start, end) of the script a trace names: where is g
                                 (global), r (in a room: an object, or entry 10002 / exit 10001) or
                                 i (an object carried in the inventory), as kit/scumm/strace.py reads
+  game.layout(side)             where everything the index names lies on a side
+  identify(path)                (Game, side) of a disk image under any name, or None
   game.scripts()                every script of the game: [(where, number, room, bytes, entries)]
 
 Versions and machines read, and the disk images each needs (any of .d64 and .g64 for a 1541
@@ -22,9 +24,8 @@ disk, read through kit/c64/disk.py; the names are the ones ScummVM looks for):
 
   zak     Zak McKracken and the Alien Mindbenders, Commodore 64: version 1, zak1.d64 (side 1)
           and zak2.d64 (side 2)
-  maniac  Maniac Mansion, Commodore 64: version 0, maniac1.d64 and maniac2.d64 (the counts are
-          ScummVM's; kit/scumm/test_scode.py reads only the version 1 layout, and scode.py
-          decodes versions 1 and 2)
+  maniac  Maniac Mansion, Commodore 64: version 0, maniac1.d64 and maniac2.d64; its demo,
+          maniacdemo.d64, one side (the demo's name is ScummVM's too)
 
 How the C64 releases pack them, from the disks and from ScummVM's reader (engines/scumm/file.cpp,
 resource_v2.cpp), checked against what ScummVM runs (kit/scumm/test_scummvm.py): side 1 starts at
@@ -51,6 +52,7 @@ SPT = [0] + [21] * 17 + [19] * 7 + [18] * 6 + [17] * 10      # sectors on each t
 GAMES = {
     "zak": ("Zak McKracken and the Alien Mindbenders", 1, "c64", 775, 59, 38, 155, 127, ("zak1", "zak2")),
     "maniac": ("Maniac Mansion", 0, "c64", 256, 55, 25, 160, 70, ("maniac1", "maniac2")),
+    "maniacdemo": ("Maniac Mansion (demo)", 0, "c64", 256, 55, 25, 160, 70, ("maniacdemo",)),
 }
 
 
@@ -67,7 +69,7 @@ class Obj:
     verbs: dict = field(default_factory=dict)    # verb -> offset from the code block's start
     name_at: int = 0            # offset of the name from the code block's start
     klass: int = 0
-    # where it is in the room, in pixels (versions 1 and 2; ScummVM's resetRoomObject reads them
+    # where it is in the room, in pixels (ScummVM's resetRoomObject reads them
     # the same way): its box, where an actor walks to reach it, and the object (0: none) it can
     # be found only with, when that one's state is parent_state
     x: int = 0
@@ -93,6 +95,51 @@ def find_images(folder, names):
     return out
 
 
+def identify(path):
+    """(Game, side) when a C64 disk image is a side of a SCUMM game the kit knows, whatever it is
+    called: side 1 by its index, side 2 by the side 1 in the same folder that goes with it.
+    None when it is not one."""
+    try:
+        tag = bytes(C64Side(path).blob[:2])
+    except (OSError, ValueError):
+        return None
+    if tag not in (b"\x31\x0a", b"\x32\x01"):
+        return None
+    folder = os.path.dirname(os.path.abspath(path))
+    firsts = [path] if tag == b"\x31\x0a" else []
+    if not firsts:
+        for name in sorted(os.listdir(folder)):
+            other = os.path.join(folder, name)
+            if name.lower().endswith((".d64", ".g64")) and os.path.isfile(other):
+                try:
+                    if bytes(C64Side(other).blob[:2]) == b"\x31\x0a":
+                        firsts.append(other)
+                except (OSError, ValueError, SystemExit):
+                    pass
+    best = None
+    for first in firsts:
+        for gid, row in GAMES.items():
+            images = [first] + ([path] if first != path else [])
+            try:
+                g = Game(folder, gid, images)
+            except (GameError, IndexError):
+                continue
+            side = 1 if first == path else 2
+            # the right game's rooms are resources whose length holds a room's objects
+            good = 0
+            for r in range(1, g.n_rooms):
+                try:
+                    d, _ = g._room_file_at(r)
+                    if d is g.sides[side] and len(g.room(r)) > 28:
+                        g.objects(r)
+                        good += 1
+                except (GameError, IndexError):
+                    pass
+            if good and (best is None or good > best[0]):
+                best = (good, g, side)
+    return best[1:] if best else None
+
+
 class C64Side:
     """A 1541 disk's sectors in the order a SCUMM room file runs through them."""
     def __init__(self, path):
@@ -114,7 +161,9 @@ class C64Side:
 
 
 class Game:
-    def __init__(self, folder, game=None):
+    def __init__(self, folder, game=None, images=None):
+        """images: the paths of side 1 and side 2, when they are not under the names above (then
+        game must be given)."""
         self.folder = folder
         if game is None:
             for gid, row in GAMES.items():
@@ -127,11 +176,11 @@ class Game:
         self.id = game
         (self.title, self.version, self.platform, self.n_objects, self.n_rooms, self.n_costumes,
          self.n_scripts, self.n_sounds, names) = GAMES[game]
-        paths = find_images(folder, names)
+        paths = list(images) if images else find_images(folder, names)
         if not paths[0]:
             raise GameError(f"{folder}: no {names[0]}.d64 or .g64")
         self.sides = {1: C64Side(paths[0])}
-        if paths[1]:
+        if len(paths) > 1 and paths[1]:
             self.sides[2] = C64Side(paths[1])
         self._read_index()
         self._rooms = {}
@@ -156,6 +205,8 @@ class Game:
         self.index_end = p
 
     def _room_file_at(self, room):
+        if room >= len(self.room_side):
+            raise GameError(f"no room {room}")
         side = self.room_side[room]
         side = side - ord("0") if side in (ord("1"), ord("2")) else side     # the C64's sides are "1" and "2"
         if side not in self.sides:
@@ -197,6 +248,22 @@ class Game:
         if off == 0xFFFF or room == 0 and off == 0:
             return None
         return self.resource_at(room, off)
+
+    def layout(self, side):
+        """[(start, end, label)] of what the index places on a side, as offsets into the side's
+        sectors in order: the index, each room and each costume, script and sound."""
+        out = [(0, self.index_end if side == 1 else 2, "index" if side == 1 else "side 2's mark")]
+        rows = [("room", r, r, 0) for r in range(1, self.n_rooms)]
+        for kind, table in self.index.items():
+            rows += [(kind, n, room, off) for n, (room, off) in enumerate(table)]
+        for kind, n, room, off in rows:
+            try:
+                d, base = self._room_file_at(room)
+                if d is self.sides.get(side) and (kind == "room" or off):
+                    out.append((base + off, base + off + len(self.resource_at(room, off)), f"{kind} {n}"))
+            except (GameError, IndexError):
+                pass
+        return sorted(out)
 
     def script(self, n):
         return self.resource("script", n)
@@ -242,11 +309,15 @@ class Game:
             k = name_at
             while k < size and ob[k]:
                 name.append(ob[k] & 0x7F); k += 1
-            o = Obj(number, off, size, name.decode("latin-1"), verbs, name_at, ob[6])
+            o = Obj(number, off, size, name.decode("latin-1"), verbs, name_at, ob[6] if self.version else 0)
             if self.version >= 1:     # ScummEngine_v4::resetRoomObject, from two bytes before the block
                 o.x, o.y, o.width, o.height = ob[7] * 8, (ob[8] & 0x7F) * 8, ob[9] * 8, ob[13] & 0xF8
                 o.walk_x, o.walk_y = ob[11] * 8, (ob[12] & 0x1F) * 8
                 o.parent, o.parent_state = ob[10], 8 if ob[8] & 0x80 else 0
+            else:                     # ScummEngine_v0::resetRoomObject: no class byte before them
+                o.x, o.y, o.width, o.height = ob[6] * 8, (ob[7] & 0x7F) * 8, ob[8] * 8, ob[12] & 0xF8
+                o.walk_x, o.walk_y = ob[10] * 8, (ob[11] & 0x1F) * 8
+                o.parent, o.parent_state = ob[9], 8 if ob[7] & 0x80 else 0
             out.append(o)
         for o in out:               # the parent is the room's object slot, counted from 1: its number here
             o.parent = out[o.parent - 1].number if 0 < o.parent <= len(out) else 0
@@ -311,7 +382,12 @@ class Game:
             for num, start in ((10002, self.entry(room)), (10001, self.exit(room))):
                 if start:
                     out.append(("r", num, room, r, start, {"entry" if num == 10002 else "exit": start}))
-            for o in self.objects(room):
+            try:
+                objects = self.objects(room)
+            except IndexError:      # a demo's index can keep a room whose sectors it left blank
+                self.unreadable.append(("r", None, f"room {room}: no objects where its header puts them"))
+                continue
+            for o in objects:
                 entries = {f"verb {v}": o.offset + off for v, off in o.verbs.items() if off}
                 out.append(("r", o.number, room, r, o.offset, entries))
         return out
