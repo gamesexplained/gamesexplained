@@ -6782,9 +6782,9 @@
   },
   {
    "address": 37226,
-   "name": "f_916A",
+   "name": "place_y",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 37227,
@@ -8631,12 +8631,12 @@
   {
    "address": 3460,
    "type": "line",
-   "text": "Unpacks a picture's bitmap from the stream at (zpa_26) to (zpa_28), reading each byte with every ROM and the I/O area switched out, so the stream can lie under them. A byte other than $00, $55, $AA or $FF is copied as it is; one of those four is followed by a count, and is written that many times (a count of 0 means 256). Waits a little after every byte it writes (short_delay), so the picture appears as it is unpacked. Stops when the destination passes $7F3F, the end of the bitmap at $6000, or the source reaches the address in unpack_end ($90E8)."
+   "text": "Unpacks a picture's bitmap from the stream at (src_ptr) to (dest_ptr), reading each byte with every ROM and the I/O area switched out, so the stream can lie under them. A byte other than $00, $55, $AA or $FF is copied as it is; one of those four is followed by a count, and is written that many times (a count of 0 means 256). Waits a little after every byte it writes (short_delay), so the picture appears as it is unpacked. Stops when the destination passes $7F3F, the end of the bitmap at $6000, or the source reaches the address in unpack_end ($90E8)."
   },
   {
    "address": 3579,
    "type": "line",
-   "text": "Unpacks a stream of pairs, a count then a value, from (zpa_26) to (zpa_28): writes the value count times (0 means 256) until the source reaches the address in unpack_end ($90E8). Used for a picture's screen colours and for its colour-RAM nibbles. If the destination ever reaches page $CF it jumps to the KERNAL's reset routine at $FCE2, which restarts the machine; a picture's destinations are $4400 and $8010, so this never happens with the game's own pictures."
+   "text": "Unpacks a stream of pairs, a count then a value, from (src_ptr) to (dest_ptr): writes the value count times (0 means 256) until the source reaches the address in unpack_end ($90E8). Used for a picture's screen colours and for its colour-RAM nibbles. If the destination ever reaches page $CF it jumps to the KERNAL's reset routine at $FCE2, which restarts the machine; a picture's destinations are $4400 and $8010, so this never happens with the game's own pictures."
   },
   {
    "address": 3633,
@@ -9176,7 +9176,7 @@
   {
    "address": 6797,
    "type": "line",
-   "text": "No arrow in the air: the angle. zpa_11 = (190 - sight y) \u00d7 16 over zpa_13 = (255 - sight x)/2 + 26 (divide); a quarter of the quotient, at most 8, is the arrow's frame, and half of it picks the archer's arm: $54 below 4, $52 below 6, $50 below 9, $51 above"
+   "text": "No arrow in the air: the angle. div_lo = (190 - sight y) \u00d7 16 over divisor = (255 - sight x)/2 + 26 (divide); a quarter of the quotient, at most 8, is the arrow's frame, and half of it picks the archer's arm: $54 below 4, $52 below 6, $50 below 9, $51 above"
   },
   {
    "address": 6895,
@@ -9246,7 +9246,7 @@
   {
    "address": 7815,
    "type": "line",
-   "text": "Draws a count as a bar: the BCD byte in A, as a number, is the count of cells filled with character bar_char in colour bar_colour, from (zpa_26) on the screen and (zpa_28) in colour RAM, bar_width cells to a row before it goes on in the next row."
+   "text": "Draws a count as a bar: the BCD byte in A, as a number, is the count of cells filled with character bar_char in colour bar_colour, from (src_ptr) on the screen and (dest_ptr) in colour RAM, bar_width cells to a row before it goes on in the next row."
   },
   {
    "address": 7874,
@@ -9431,17 +9431,17 @@
   {
    "address": 12155,
    "type": "line",
-   "text": "Copies ride object number A (from 1) out of the object table at $0EC2, 25 bytes each, as five rows of five characters into the map buffer at (zpa_26). The buffer's rows are 400 bytes apart, the length of the ride. Keeps zpa_26 and zpa_27."
+   "text": "Copies ride object number A (from 1) out of the object table at $0EC2, 25 bytes each, as five rows of five characters into the map buffer at (src_ptr). The buffer's rows are 400 bytes apart, the length of the ride. Keeps src_ptr and zpa_27."
   },
   {
    "address": 12241,
    "type": "line",
-   "text": "Multiplies zpa_05 by zpa_06, both unsigned bytes: the product in zpa_07 (low byte) and zpa_08 (high byte). Leaves zpa_06 at 0."
+   "text": "Multiplies mul_a by mul_b, both unsigned bytes: the product in product_lo (low byte) and product_hi (high byte). Leaves mul_b at 0."
   },
   {
    "address": 12270,
    "type": "line",
-   "text": "Divides the 16-bit number in zpa_11 (low) and zpa_12 (high) by zpa_13 by subtracting it over and over: the quotient in zpa_14, the remainder in zpa_15 and in A. If the quotient passes 255 (a divisor of 0 does that) it runs on into show_timer_hex below instead of returning."
+   "text": "Divides the 16-bit number in div_lo (low) and div_hi (high) by divisor by subtracting it over and over: the quotient in quotient, the remainder in remainder and in A. If the quotient passes 255 (a divisor of 0 does that) it runs on into show_timer_hex below instead of returning."
   },
   {
    "address": 12302,
@@ -9481,7 +9481,7 @@
   {
    "address": 12422,
    "type": "line",
-   "text": "Unpacks a stream from (zpa_26) to (zpa_28), reading it with every ROM and the I/O area switched out, until the destination reaches the address in zpa_32 and zpa_33. A byte other than $00 or $FF is copied; $00 or $FF is followed by a count of how many times to write it. Unpacks a picture's sprite shapes ($D000) and a riding stage's ($DA50)."
+   "text": "Unpacks a stream from (src_ptr) to (dest_ptr), reading it with every ROM and the I/O area switched out, until the destination reaches the address in unpack_stop and zpa_33. A byte other than $00 or $FF is copied; $00 or $FF is followed by a count of how many times to write it. Unpacks a picture's sprite shapes ($D000) and a riding stage's ($DA50)."
   },
   {
    "address": 12529,
@@ -9706,7 +9706,7 @@
   {
    "address": 15878,
    "type": "line",
-   "text": "Points zpa_26 at hall of fame entry zpa_0D ($8C74 + 11\u00d7zpa_0D) and zpa_28 at the one after it; also sets zpa_0E to zpa_0D."
+   "text": "Points src_ptr at hall of fame entry zpa_0D ($8C74 + 11\u00d7zpa_0D) and dest_ptr at the one after it; also sets zpa_0E to zpa_0D."
   },
   {
    "address": 15918,
@@ -9761,7 +9761,7 @@
   {
    "address": 15991,
    "type": "line",
-   "text": "Runs the gunmen, every fifth call (gunmen_step) from the shoot-out's loop. Each of the four gunman sprites (3 to 6) that is showing a gunman is animated (gunman_step). One that is free counts down its own delay ($913A, reloaded from $9142) and then takes a hiding place: one of the sixteen, chosen at random from CIA 1's timer and the raster line, that has not had its gunman hit, trying up to 255 times (after that its delay is left at 0, so its next try is 256 steps away). The test for a place in use reads place_used at the gunman's number ($3ED4, LDA $914D,X) instead of the place's, so a gunman can take a place another gunman is in, and is turned away while place 0, 1, 2 or 3 (his own number) is taken. The sprite turns white, the place is marked in use ($914D), and the sprite goes to the place's position from place_x ($9169, whose bit 0 is the position's ninth bit) and place_y ($916A)."
+   "text": "Runs the gunmen, every fifth call (gunmen_step) from the shoot-out's loop. Each of the four gunman sprites (3 to 6) that is showing a gunman is animated (gunman_step). One that is free counts down its own delay ($913A, reloaded from $9142) and then takes a hiding place: one of the sixteen, chosen at random from CIA 1's timer and the raster line, that has not had its gunman hit, trying up to 255 times (after that its delay is left at 0, so its next try is 256 steps away). The test for a place in use reads place_used at the gunman's number ($3ED4, LDA $914D,X) instead of the place's, so a gunman can take a place another gunman is in, and is turned away while place 0, 1, 2 or 3 (his own number) is taken. The sprite turns white, the place is marked in use ($914D), and the sprite goes to the place's position from places ($9169, whose bit 0 is the position's ninth bit) and place_y ($916A)."
   },
   {
    "address": 16041,
@@ -9866,7 +9866,7 @@
   {
    "address": 35280,
    "type": "line",
-   "text": "Points Y at the last row of gunman X's sprite shape ($4040 + X\u00d764 + $3E, its last byte but one) and loads X from zpa_04."
+   "text": "Points Y at the last row of gunman X's sprite shape ($4040 + X\u00d764 + $3E, its last byte but one) and loads X from gunman_x."
   },
   {
    "address": 35294,
@@ -9876,7 +9876,7 @@
   {
    "address": 35324,
    "type": "line",
-   "text": "Mirrors the row at zpa_03 in the shape at (zpa_26): its three bytes in reverse order, each through mirror_byte; moves zpa_03 on three."
+   "text": "Mirrors the row at zpa_03 in the shape at (src_ptr): its three bytes in reverse order, each through mirror_byte; moves zpa_03 on three."
   },
   {
    "address": 35363,
@@ -9886,12 +9886,12 @@
   {
    "address": 35398,
    "type": "line",
-   "text": "Puts the address of shape A (counting from flip_base: A\u00d764 + flip_base\u00d7256) in zpa_26 and zpa_27."
+   "text": "Puts the address of shape A (counting from flip_base: A\u00d764 + flip_base\u00d7256) in src_ptr and zpa_27."
   },
   {
    "address": 35425,
    "type": "line",
-   "text": "Every other call moves the gunmen's aim (aim_x, 9 bits, $91B6 and $91C6) towards the Marshall's x, and keeps the distance between them in aim_dist ($91C7, $91C8), so that the longer he stands, the closer the aim. It moves by aim_step pixels (zpa_42, 1 in the shoot-out), and goes no further left than x 32 or right than x 316."
+   "text": "Every other call moves the gunmen's aim (aim_x, 9 bits, $91B6 and $91C6) towards the Marshall's x, and keeps the distance between them in aim_dist ($91C7, $91C8), so that the longer he stands, the closer the aim. It moves by aim_step pixels (1 in the shoot-out), and goes no further left than x 32 or right than x 316."
   },
   {
    "address": 35473,

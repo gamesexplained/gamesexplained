@@ -307,7 +307,7 @@
   {
    "address": 7372,
    "type": "line",
-   "text": "The 10 section records of Stage 3, 25 bytes each, $1CCC-$1DC5: section_table ($0D22) holds their addresses. Each record begins with the follow zone (zone_left, zone_right, zone_top, zone_bottom) and the view limits that update_view_scroll reads through section_ptr ($26), and holds the flags byte at offset $16 (section_scroll_flags); the rest of the 25 bytes is not decoded here. Four fields are rewritten at the start of a round: stage3_patch sets bytes 10-13 of section 2 ($1D08-$1D0B, the smallest and largest view_top) to $00A0 and $00A0 when the round starts in a section below 2, and the handler at $A7F3 (entry 7 of the obj_flags handler table at $A868, not the obj_kind type-7 handler $A96D) later widens them to $0140 and $01F0; stage3_common clears bytes 8-9 of section 6 ($1D6A-$1D6B, the largest view_left). Bytes 6-13 of a record are the view limits: smallest and largest view_left, then smallest and largest view_top, a word each."
+   "text": "The 10 section records of Stage 3, 25 bytes each, $1CCC-$1DC5: section_table ($0D22) holds their addresses. Each record begins with the follow zone (zone_left, zone_right, zone_top, zone_bottom) and the view limits that update_view_scroll reads through section_ptr ($26), and holds the flags byte at offset $16 (section_scroll_flags); the rest of the 25 bytes is not decoded here. Four fields are rewritten at the start of a round: stage2_patch sets bytes 10-13 of section 2 ($1D08-$1D0B, the smallest and largest view_top) to $00A0 and $00A0 when the round starts in a section below 2, and the handler at $A7F3 (entry 7 of the obj_flags handler table at $A868, not the obj_kind type-7 handler $A96D) later widens them to $0140 and $01F0; stage2_common clears bytes 8-9 of section 6 ($1D6A-$1D6B, the largest view_left). Bytes 6-13 of a record are the view limits: smallest and largest view_left, then smallest and largest view_top, a word each."
   },
   {
    "address": 7622,
@@ -362,7 +362,7 @@
   {
    "address": 48573,
    "type": "line",
-   "text": "Stage 3 entry for table index 19. A phase state machine for one object, driven by obj_arc_state,x and the state bytes at $BFFE-$C007 (set up by stage3_tail, see stage3_runtime_state_bytes). If obj_arc_state,x is 0 it jumps to stage3_idle_countdown; otherwise it calls $B5D5 and, when bit 6 of obj_arc_state is set, rewrites bytes at $30CA-$30F2 (animation data, not code) and probes block_property_at (a=$24, y=$54); if that is non-zero it clears obj_arc_state,x, sets $E9/$EA=$04FE and, when bit 0 of $C002 is set, counts $C004 down and on zero takes the next entry of stage3_pattern_table_b ($BFF3, index $BFFF wrapping at 7) and sets $C000, $C006, $C007 to 3; when bit 0 is clear it stores 0 in $C000. Falls to stage3_spawn_check when bit 6 is clear. Entries 9 ($BDE0), 27 ($BE34), 29 ($BE2E) and 30 ($BE31) start instructions inside this routine and 7 ($BE73) one inside stage3_spawn_check, so none is a routine start; 23 ($BE91) and 28 ($BE8D) point into operands."
+   "text": "Stage 3 entry for table index 19. A phase state machine for one object, driven by obj_arc_state,x and the state bytes at $BFFE-$C007 (set up by stage2_tail, see stage3_runtime_state_bytes). If obj_arc_state,x is 0 it jumps to stage3_idle_countdown; otherwise it calls $B5D5 and, when bit 6 of obj_arc_state is set, rewrites bytes at $30CA-$30F2 (animation data, not code) and probes block_property_at (a=$24, y=$54); if that is non-zero it clears obj_arc_state,x, sets $E9/$EA=$04FE and, when bit 0 of $C002 is set, counts $C004 down and on zero takes the next entry of stage3_pattern_table_b ($BFF3, index $BFFF wrapping at 7) and sets $C000, $C006, $C007 to 3; when bit 0 is clear it stores 0 in $C000. Falls to stage3_spawn_check when bit 6 is clear. Entries 9 ($BDE0), 27 ($BE34), 29 ($BE2E) and 30 ($BE31) start instructions inside this routine and 7 ($BE73) one inside stage3_spawn_check, so none is a routine start; 23 ($BE91) and 28 ($BE8D) point into operands."
   },
   {
    "address": 48711,
@@ -377,12 +377,12 @@
   {
    "address": 48874,
    "type": "line",
-   "text": "Reached by jmp from stage3_state_machine_step when obj_arc_state,x is 0. Decrements $C000 and returns while it stays non-negative; otherwise reads $C006 and branches to stage3_spawn_shot if non-negative. If $C007 is set it puts back $BD, $B7, $BC at $30DA, $30CA, $30D6 (bytes of Stage 3's animation data, the values stage3_tail stores), sets $C000=6 and clears $C007; if not, it continues into stage3_phase_select."
+   "text": "Reached by jmp from stage3_state_machine_step when obj_arc_state,x is 0. Decrements $C000 and returns while it stays non-negative; otherwise reads $C006 and branches to stage3_spawn_shot if non-negative. If $C007 is set it puts back $BD, $B7, $BC at $30DA, $30CA, $30D6 (bytes of Stage 3's animation data, the values stage2_tail stores), sets $C000=6 and clears $C007; if not, it continues into stage3_phase_select."
   },
   {
    "address": 48915,
    "type": "line",
-   "text": "Continuation of stage3_idle_countdown. Tests bit 0 of $C002; if set it steps through stage3_pattern_table_a using the index in $BFFE (wrapping at 7) and the counter in $C003, and sets obj_dir,x to 7 or $0B, and stores $C1/$C6 at $30E2/$30EE (animation data); if clear it stores $C3/$C7 at $30EA/$30F2 and sets $C000=$19. Either way it ends by setting obj_arc_counter,x ($20 or 8), setting obj_arc_state,x=$80, flipping obj_dir,x with eor #$0C, and decrementing $C002. $BF22-$BF25 carry the resident names stage4_bf22..stage4_bf25 (the bytes stage4_patch writes for Stage 4); in Stage 3 they are ordinary instruction bytes."
+   "text": "Continuation of stage3_idle_countdown. Tests bit 0 of $C002; if set it steps through stage3_pattern_table_a using the index in $BFFE (wrapping at 7) and the counter in $C003, and sets obj_dir,x to 7 or $0B, and stores $C1/$C6 at $30E2/$30EE (animation data); if clear it stores $C3/$C7 at $30EA/$30F2 and sets $C000=$19. Either way it ends by setting obj_arc_counter,x ($20 or 8), setting obj_arc_state,x=$80, flipping obj_dir,x with eor #$0C, and decrementing $C002. $BF22-$BF25 carry the resident names stage3_bf22..stage3_bf25 (the bytes stage3_patch writes for Stage 4); in Stage 3 they are ordinary instruction bytes."
   },
   {
    "address": 49024,
@@ -412,7 +412,7 @@
   {
    "address": 49150,
    "type": "line",
-   "text": "One Field of ten bytes ($BFFE-$C007): the last bytes of Stage 3's code load (directory entry 24, $BD76-$C007, which also covers the first eight bytes of the character set). stage3_tail ($4E7D) resets them at the start of each round ($FF, $00, $00, $00, $01, $80, $06, $FF, $FF, $00), and the stage code reads and writes them as state (indexes at $BFFE/$BFFF, flags and counters at $C000-$C007). $C008 starts stage_charset."
+   "text": "One Field of ten bytes ($BFFE-$C007): the last bytes of Stage 3's code load (directory entry 24, $BD76-$C007, which also covers the first eight bytes of the character set). stage2_tail ($4E7D) resets them at the start of each round ($FF, $00, $00, $00, $01, $80, $06, $FF, $FF, $00), and the stage code reads and writes them as state (indexes at $BFFE/$BFFF, flags and counters at $C000-$C007). $C008 starts stage_charset."
   },
   {
    "address": 49160,

@@ -15576,7 +15576,7 @@
   {
    "address": 4096,
    "type": "line",
-   "text": "The engine's first instruction after the game file is loaded. Calls init_hardware ($3656), switches the KERNAL and BASIC ROMs out ($01 = $35), sets the low byte of the KERNAL's NMI vector $0318 to $C1 (so that with the KERNAL in, an NMI ends at the RTI at $FEC1 and RESTORE does nothing), calls $CF2F, clears new_game_flag, sets CIA 1 port A as output and port B as input for the keyboard, and jumps to game_restart."
+   "text": "The engine's first instruction after the game file is loaded. Calls init_hardware ($3656), switches the KERNAL and BASIC ROMs out ($01 = $35), sets the low byte of the KERNAL's NMI vector $0318 to $C1 (so that with the KERNAL in, an NMI ends at the RTI at $FEC1 and RESTORE does nothing), calls $CF2F, clears route_progress, sets CIA 1 port A as output and port B as input for the keyboard, and jumps to game_restart."
   },
   {
    "address": 4128,
@@ -15616,7 +15616,7 @@
   {
    "address": 4249,
    "type": "line",
-   "text": "Installs the raster interrupt chain. A is the memory configuration for $01; X and Y are the first raster routine's address, written into the JSR at $1105. Masks both CIAs' interrupts. With carry set the handler is irq_entry_rom_off at $10F2, which saves the registers itself (the KERNAL is banked out), otherwise $10F8, reached through the KERNAL's vector at $0314; it is written to both $0314 and $FFFE. Enables the raster interrupt at line $F9, stops CIA 1 timer A and enables interrupts."
+   "text": "Installs the raster interrupt chain. A is the memory configuration for $01; X and Y are the first raster routine's address, written into the JSR at $1105. Masks both CIAs' interrupts. With carry set the handler is irq_entry at $10F2, which saves the registers itself (the KERNAL is banked out), otherwise $10F8, reached through the KERNAL's vector at $0314; it is written to both $0314 and $FFFE. Enables the raster interrupt at line $F9, stops CIA 1 timer A and enables interrupts."
   },
   {
    "address": 4298,
@@ -16526,7 +16526,7 @@
   {
    "address": 5295,
    "type": "line",
-   "text": "Starts the next stage: stores X in $14D0, banks the ROMs out, adds one to the stage number $12A2, silences the sound, fills the stack page with $FF, clears zero page from $02 up and jumps to the loading screen at stage_load ($F7CB)."
+   "text": "Starts the next stage: stores X in $14D0, banks the ROMs out, adds one to the stage number $12A2, silences the sound, fills the stack page with $FF, clears zero page from $02 up and jumps to the loading screen at loading_screen ($F7CB)."
   },
   {
    "address": 5328,
@@ -18106,7 +18106,7 @@
   {
    "address": 16236,
    "type": "line",
-   "text": "Starts object X's hit flash: saves its colour ($C11D into $C12C) and $C0FF (into $C10E) for object_updates to restore after three frames ($C13B = 2), turns it white unless it was unharmed (Y=1), clears $C0FF, and plays sound effect 18 with the definition from flash_sounds."
+   "text": "Starts object X's hit flash: saves its colour ($C11D into $C12C) and $C0FF (into $C10E) for object_colours to restore after three frames ($C13B = 2), turns it white unless it was unharmed (Y=1), clears $C0FF, and plays sound effect 18 with the definition from flash_sounds."
   },
   {
    "address": 16237,
@@ -19141,7 +19141,7 @@
   {
    "address": 48627,
    "type": "line",
-   "text": "Runs once the stage's file is in. Stage 0 (the file 1@) swaps it to $E000 (memory_swap 7) and goes on to load stage 1 ($14B2). Stage 2 swaps the shop block, which arrived at $9A00, with level 1.1's bytes that loading_screen parked at $E000 (memory_swap 8). Then it sets CIA 1's port directions, the sound mode, releases the keyboard, waits for raster line 0, blanks the screen, sets multicolour text and the black border, and swaps the drive code out and the sprites in (memory_swaps 5 and 0). With end_flag 0 the lives go up by one and the stage starts: a torture chamber (part digit \"3\") at $8051 after setting $CFED and the objects' $C24C to 2 and the panel's weapon icon, the ending (stage 10) at $7D6A, a level at $E500. With end_flag 1 (the reload after the last life, or after the ending) it enters at $E503."
+   "text": "Runs once the stage's file is in. Stage 0 (the file 1@) swaps it to $E000 (memory_swap 7) and goes on to load stage 1 ($14B2). Stage 2 swaps the shop block, which arrived at $9A00, with level 1.1's bytes that loading_screen parked at $E000 (memory_swap 8). Then it sets CIA 1's port directions, the sound mode, releases the keyboard, waits for raster line 0, blanks the screen, sets multicolour text and the black border, and swaps the drive code out and the sprites in (memory_swap 5 and 0). With end_flag 0 the lives go up by one and the stage starts: a torture chamber (part digit \"3\") at $8051 after setting $CFED and the objects' $C24C to 2 and the panel's weapon icon, the ending (stage 10) at $7D6A, a level at $E500. With end_flag 1 (the reload after the last life, or after the ending) it enters at $E503."
   },
   {
    "address": 48640,
@@ -19866,12 +19866,12 @@
   {
    "address": 51683,
    "type": "line",
-   "text": "Where hiscore_print writes the score's digits for the line being printed."
+   "text": "Where the high-score table's printing writes the score's digits for the line being printed."
   },
   {
    "address": 51688,
    "type": "line",
-   "text": "Where hiscore_print writes the name for the line being printed."
+   "text": "Where the high-score table's printing writes the name for the line being printed."
   },
   {
    "address": 51710,
@@ -20766,7 +20766,7 @@
   {
    "address": 62208,
    "type": "line",
-   "text": "The witch's shop tune, which the shop block starts with music_play at $EF2F. Header: voice 2 starts $013B and voice 3 $0276 bytes after $F304, where voice 1 starts; the data, sections included, runs to $F689, and the last command's unused second byte is the first of shop_fuzzy_xy."
+   "text": "The witch's shop tune, which the shop block starts with music_play at $EF2F. Header: voice 2 starts $013B and voice 3 $0276 bytes after $F304, where voice 1 starts; the data, sections included, runs to $F689, and the last command's unused second byte is the first of fuzzy_xy."
   },
   {
    "address": 62454,

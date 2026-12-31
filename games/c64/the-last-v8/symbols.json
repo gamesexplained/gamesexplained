@@ -5215,7 +5215,7 @@
   {
    "address": 3328,
    "type": "line",
-   "text": "The game's first instruction, where the BASIC loader's SYS 3328 lands: stops any tune (music_stop) and sound effect (sfx_stop), sets demo_flag so the first run is the demonstration, then falls into new_game."
+   "text": "The game's first instruction, where the BASIC loader's SYS 3328 lands: stops any tune (music_stop) and sound effect (effect_cut), sets demo_flag so the first run is the demonstration, then falls into new_game."
   },
   {
    "address": 3339,
@@ -5230,12 +5230,12 @@
   {
    "address": 3374,
    "type": "line",
-   "text": "Sets up a game: intro_counter to 0, sound effects on (sfx_on), screen blanked; the car moving left at speed 2 (speed_left) with nothing else; the BASE display at 4.5 km (dist_units 4, dist_tenths 5, dist_steps 5); the bars at full time and fuel, empty turbo and the shield at $A8; the map window at $6330 (map_ptr) with fine scroll 0; level_flag 0 (the countryside); the dashboard sprites placed (the four bars, sprites 3-6, and the BASE screen, sprite 7, at x $47), their pointers and colours; the car's three sprites at x $AD, y $55; the raster interrupts (install_irq); the screen modes and colours; the dashboard's colour RAM (copy_dashboard_colours); the countryside character set from $F000 (copy_block with copy_params_level1); the map colour table at $8F00 (the high bytes of draw_map_window's eight LDA $8F00,X); the KERNAL back in ($01 = $36); level_flag and game_over_flag cleared; the car's sprites in front of the scenery; volume 15."
+   "text": "Sets up a game: intro_counter to 0, sound effects on (effects_on), screen blanked; the car moving left at speed 2 (speed_left) with nothing else; the BASE display at 4.5 km (dist_units 4, dist_tenths 5, dist_steps 5); the bars at full time and fuel, empty turbo and the shield at $A8; the map window at $6330 (map_ptr) with fine scroll 0; level_flag 0 (the countryside); the dashboard sprites placed (the four bars, sprites 3-6, and the BASE screen, sprite 7, at x $47), their pointers and colours; the car's three sprites at x $AD, y $55; the raster interrupts (install_irq); the screen modes and colours; the dashboard's colour RAM (copy_dashboard_colours); the countryside character set from $F000 (copy_block with copy_params_level1); the map colour table at $8F00 (the high bytes of draw_map_window's eight LDA $8F00,X); the KERNAL back in ($01 = $36); level_flag and game_over_flag cleared; the car's sprites in front of the scenery; volume 15."
   },
   {
    "address": 3859,
    "type": "line",
-   "text": "Reads joystick port 2 ($DC00): X = +1 for left, -1 ($FF) for right, Y = +1 for up, -1 for down, kept in stick_x and stick_y; the carry is clear while fire is held."
+   "text": "Reads joystick port 2 ($DC00): X = +1 for left, -1 ($FF) for right, Y = +1 for up, -1 for down, kept in joy_dx and joy_dy; the carry is clear while fire is held."
   },
   {
    "address": 3890,
@@ -5345,7 +5345,7 @@
   {
    "address": 4139,
    "type": "line",
-   "text": "Stage 1, line $7C, where the dashboard starts: black background, next interrupt at $FC, bitmap mode (dashboard_mode), VIC bank 1, $D018 = $15, the dashboard's sprites (dashboard_sprites), and a frame of music (music_pace) unless speech_playing is set."
+   "text": "Stage 1, line $7C, where the dashboard starts: black background, next interrupt at $FC, bitmap mode (dashboard_mode), VIC bank 1, $D018 = $15, the dashboard's sprites (dashboard_sprites), and a frame of music (music_pace) unless speaking is set."
   },
   {
    "address": 4199,
@@ -5360,7 +5360,7 @@
   {
    "address": 4263,
    "type": "line",
-   "text": "Moves the map window left by speed_work, the speed in eighths of a pixel a frame: bits 6-7 are whole characters (move_ptr_left by that many), bits 3-5 pixels (step_fine_left), bits 0-2 eighths, added to fine_sub_x; when that passes 8 one more pixel. Called by scroll_horizontal with speed_left."
+   "text": "Moves the map window left by speed_work, the speed in eighths of a pixel a frame: bits 6-7 are whole characters (move_ptr_left by that many), bits 3-5 pixels (step_fine_left), bits 0-2 eighths, added to speed_work; when that passes 8 one more pixel. Called by scroll_horizontal with speed_left."
   },
   {
    "address": 4322,
@@ -5385,7 +5385,7 @@
   {
    "address": 4449,
    "type": "line",
-   "text": "Moves the map window right by speed_work, as scroll_left does the other way: whole characters (move_ptr_right and count_dist_right), pixels (step_fine_right) and eighths (fine_sub_x, taken away). Called by scroll_horizontal with speed_right."
+   "text": "Moves the map window right by speed_work, as scroll_left does the other way: whole characters (move_ptr_right and count_dist_right), pixels (step_fine_right) and eighths (speed_work, taken away). Called by scroll_horizontal with speed_right."
   },
   {
    "address": 4512,
@@ -5460,7 +5460,7 @@
   {
    "address": 4867,
    "type": "line",
-   "text": "Moves the map window up by speed_vwork, as scroll_left does across: whole characters as rows ($80 each, from row_step; bit 6 picks 0 or $80, so at most one row) taken from map_ptr, pixels (step_fine_up) and eighths (fine_sub_y)."
+   "text": "Moves the map window up by speed_vwork, as scroll_left does across: whole characters as rows ($80 each, from row_step; bit 6 picks 0 or $80, so at most one row) taken from map_ptr, pixels (step_fine_up) and eighths (speed_vwork)."
   },
   {
    "address": 4926,
@@ -5485,7 +5485,7 @@
   {
    "address": 4998,
    "type": "line",
-   "text": "Moves the window down by speed_vwork: a row ($80 from row_step) added to map_ptr for bit 6, pixels (step_fine_down) and eighths (fine_sub_y)."
+   "text": "Moves the window down by speed_vwork: a row ($80 from row_step) added to map_ptr for bit 6, pixels (step_fine_down) and eighths (speed_vwork)."
   },
   {
    "address": 5061,

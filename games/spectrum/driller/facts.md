@@ -165,7 +165,7 @@ and `$8FEC` (two bytes each). `take_commands` looks a key up in both.
   step up of no more than `$8778` cells is climbed if the probe's height
   of cells above it is free; a fall of more than `$8777` cells ends the
   game.
-- **Sensors** (`draw_sensor`, `check_sensors`): each sensor of the area
+- **Sensors** (`draw_sensor`, `process_sensors`): each sensor of the area
   gets a record; one in reach (|x| + |y| + |z| against its range) fires at
   the probe every so many frames (its own period), when it is on the
   screen only while `pick_object` finds it at its place there, and when it

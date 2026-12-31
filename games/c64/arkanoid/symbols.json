@@ -12457,7 +12457,7 @@
   {
    "address": 1,
    "type": "line",
-   "text": "6510 processor port: $35 (BASIC and KERNAL ROMs out, I/O in) from the first instruction ($9402) and again in irq_setup ($F849); never changed in play, so $A000-$BFFF and $E000-$FFFF are RAM."
+   "text": "6510 processor port: $35 (BASIC and KERNAL ROMs out, I/O in) from the first instruction ($9402) and again in irq_init ($F849); never changed in play, so $A000-$BFFF and $E000-$FFFF are RAM."
   },
   {
    "address": 4,
@@ -12477,7 +12477,7 @@
   {
    "address": 8,
    "type": "line",
-   "text": "Sprite multiplexer: hardware sprite slot (5 down to 0, i.e. sprites 7 to 2; $FC7B maps it to the $D000 register offset) the next object goes to; wraps to 5 ($F98D, $FC2E). Set to 5 by irq_setup ($F84B)."
+   "text": "Sprite multiplexer: hardware sprite slot (5 down to 0, i.e. sprites 7 to 2; $FC7B maps it to the $D000 register offset) the next object goes to; wraps to 5 ($F98D, $FC2E). Set to 5 by irq_init ($F84B)."
   },
   {
    "address": 9,
@@ -12647,7 +12647,7 @@
   {
    "address": 218,
    "type": "line",
-   "text": "Drum sequencer: pointer to the next entry of the drum sequence (low byte; drum_ptr_hi high), set by drum_start ($9945) for the title ($9960) and the ending ($AB10), and by $B52C; advanced two bytes per drum by drum_step ($FEF4)."
+   "text": "Drum sequencer: pointer to the next entry of the drum sequence (low byte; drum_ptr_hi high), set by start_drums ($9945) for the title ($9960) and the ending ($AB10), and by $B52C; advanced two bytes per drum by drum_script_step ($FEF4)."
   },
   {
    "address": 219,
@@ -12657,12 +12657,12 @@
   {
    "address": 220,
    "type": "line",
-   "text": "Drum sequencer: frames until the next sequence entry is read; counted down by drum_step ($FEF4) and reloaded from each drum entry's second byte."
+   "text": "Drum sequencer: frames until the next sequence entry is read; counted down by drum_script_step ($FEF4) and reloaded from each drum entry's second byte."
   },
   {
    "address": 221,
    "type": "line",
-   "text": "Drum sequencer: stack index for drum_stack_lo/hi and drum_loops, 7 at start (drum_start $994B), decremented by a push ($A040), incremented by a pop ($A1E6) or a finished loop."
+   "text": "Drum sequencer: stack index for drum_stack_lo/hi and drum_loops, 7 at start (start_drums $994B), decremented by a push ($A040), incremented by a pop ($A1E6) or a finished loop."
   },
   {
    "address": 222,
@@ -12672,12 +12672,12 @@
   {
    "address": 223,
    "type": "line",
-   "text": "Drum sequencer: the drum entry ($80 or more) waiting to be played; set by drum_step ($FF18), played and cleared by drum_play ($FEE0, through the JSR it patches at $FEE8) from the title and ending loops."
+   "text": "Drum sequencer: the drum entry ($80 or more) waiting to be played; set by drum_script_step ($FF18), played and cleared by drum_play ($FEE0, through the JSR it patches at $FEE8) from the title and ending loops."
   },
   {
    "address": 224,
    "type": "line",
-   "text": "Music driver: voice 1 sequence pointer, low byte (with v1_seq_ptr_hi), set from the tune table by play_tune ($264F), advanced by voice 1's step ($2C15)."
+   "text": "Music driver: voice 1 sequence pointer, low byte (with v1_seq_ptr_hi), set from the tune table by music_start_tune ($264F), advanced by voice 1's step ($2C15)."
   },
   {
    "address": 225,
@@ -12822,12 +12822,12 @@
   {
    "address": 253,
    "type": "line",
-   "text": "Music driver: address of the sound-effect patch play_sfx ($272F) loads (low byte; A on entry), also Y's save in play_tune ($2656)."
+   "text": "Music driver: address of the sound-effect patch sound_effect_start ($272F) loads (low byte; A on entry), also Y's save in music_start_tune ($2656)."
   },
   {
    "address": 254,
    "type": "line",
-   "text": "Music driver: sound-effect patch address, high byte (Y on entry to play_sfx)."
+   "text": "Music driver: sound-effect patch address, high byte (Y on entry to sound_effect_start)."
   },
   {
    "address": 255,
@@ -12857,7 +12857,7 @@
   {
    "address": 512,
    "type": "line",
-   "text": "Frames waiting: the NMI handler adds 1 once a frame ($F8AD); wait_frame ($B472) waits until it is non-zero and takes 1. Cleared before a wait for a fresh frame ($9704, $9BC8, $B9A4, $B9B2, $F06C). The whole page $0200-$02FF is cleared at power-on ($F6FA) and at every life ($9A76)."
+   "text": "Frames waiting: the NMI handler adds 1 once a frame ($F8AD); wait_tick ($B472) waits until it is non-zero and takes 1. Cleared before a wait for a fresh frame ($9704, $9BC8, $B9A4, $B9B2, $F06C). The whole page $0200-$02FF is cleared at power-on ($F6FA) and at every life ($9A76)."
   },
   {
    "address": 513,
@@ -12887,7 +12887,7 @@
   {
    "address": 518,
    "type": "line",
-   "text": "The Vaus's centre X (sprite coordinates): $80 at each life ($9A8E), moved by the input routine (paddle $FCBB, mouse/joystick/keyboard $FCD4/$FCE2), kept inside the walls by vaus_place ($FCEE), which puts the two Vaus sprites at vaus_x - vaus_stretch and that + 2 x vaus_stretch ($9445, $9446)."
+   "text": "The Vaus's centre X (sprite coordinates): $80 at each life ($9A8E), moved by the input routine (paddle $FCBB, mouse/joystick/keyboard $FCD4/$FCE2), kept inside the walls by place_vaus ($FCEE), which puts the two Vaus sprites at vaus_x - vaus_stretch and that + 2 x vaus_stretch ($9445, $9446)."
   },
   {
    "address": 519,
@@ -12902,7 +12902,7 @@
   {
    "address": 521,
    "type": "line",
-   "text": "$FF while the title or the ending plays its digital drums ($B4CF, $9679): the NMI handler then also steps the drum sequence (drum_step $FEF4, $F88A) and skips its second call of the music driver ($F8F8). 0 otherwise ($B4F4, $96AF)."
+   "text": "$FF while the title or the ending plays its digital drums ($B4CF, $9679): the NMI handler then also steps the drum sequence (drum_script_step $FEF4, $F88A) and skips its second call of the music driver ($F8F8). 0 otherwise ($B4F4, $96AF)."
   },
   {
    "address": 522,
@@ -12912,7 +12912,7 @@
   {
    "address": 523,
    "type": "line",
-   "text": "How far the Vaus would pass a side wall (vaus_place $FCEE-$FD2B: left edge below $20, right edge above $DB); vaus_x is pulled back by it."
+   "text": "How far the Vaus would pass a side wall (place_vaus $FCEE-$FD2B: left edge below $20, right edge above $DB); vaus_x is pulled back by it."
   },
   {
    "address": 524,
@@ -13527,7 +13527,7 @@
   {
    "address": 1751,
    "type": "line",
-   "text": "Once a frame (wait_frame at $B472): step the attacker's path, launch or land the shot, move the three objects, animate the escaping Vaus. Leaves only through the PLA/PLA/RTS at $0778."
+   "text": "Once a frame (wait_tick at $B472): step the attacker's path, launch or land the shot, move the three objects, animate the escaping Vaus. Leaves only through the PLA/PLA/RTS at $0778."
   },
   {
    "address": 1770,
@@ -13607,7 +13607,7 @@
   {
    "address": 2343,
    "type": "line",
-   "text": "Player 1's score, three BCD bytes, least significant first ($0927-$0929), in units of 10 points: the panel ($FB4F) prints six digits before a fixed 0, so $33 $01 $00 reads 1330. Points are added from points_pending by add_points ($FBBD); cleared at the game's start ($F1BE)."
+   "text": "Player 1's score, three BCD bytes, least significant first ($0927-$0929), in units of 10 points: the panel ($FB4F) prints six digits before a fixed 0, so $33 $01 $00 reads 1330. Points are added from points_pending by add_score ($FBBD); cleared at the game's start ($F1BE)."
   },
   {
    "address": 2344,
@@ -13642,17 +13642,17 @@
   {
    "address": 2353,
    "type": "line",
-   "text": "extra_life_p2, middle BCD byte ($20 at the start); player 2's threshold is $0930-$0932, reached through extra_life_p1 indexed with X = 3."
+   "text": "Player 2's next extra-life score, middle BCD byte ($20 at the start); player 2's threshold is $0930-$0932, reached through extra_life_p1 indexed with X = 3."
   },
   {
    "address": 2354,
    "type": "line",
-   "text": "extra_life_p2, most significant BCD byte."
+   "text": "Player 2's next extra-life score, most significant BCD byte."
   },
   {
    "address": 2355,
    "type": "line",
-   "text": "Points to add, three BCD bytes ($0933-$0935, in units of 10 points), added to the current player's score and cleared by add_points ($FBBD): the brick's value from $B2C4 ($B260), $10 (100 points) for an enemy ($9F47, $9F58)."
+   "text": "Points to add, three BCD bytes ($0933-$0935, in units of 10 points), added to the current player's score and cleared by add_score ($FBBD): the brick's value from $B2C4 ($B260), $10 (100 points) for an enemy ($9F47, $9F58)."
   },
   {
    "address": 2356,
@@ -13762,7 +13762,7 @@
   {
    "address": 2394,
    "type": "line",
-   "text": "Reached by JMP $095A from the first instruction ($9406). $FC $AD $03 is an undocumented NOP $03AD,X: a three-byte no-op (it reads $03AD+X, to no effect), then JSR start_up ($B9C3) at $095D, which never returns."
+   "text": "Reached by JMP $095A from the first instruction ($9406). $FC $AD $03 is an undocumented NOP $03AD,X: a three-byte no-op (it reads $03AD+X, to no effect), then JSR startup ($B9C3) at $095D, which never returns."
   },
   {
    "address": 2397,
@@ -13847,7 +13847,7 @@
   {
    "address": 8192,
    "type": "line",
-   "text": "Sound-effect patches: the ball bounces off the Vaus ($ACAA, when no jingle holds the sound) or the held ball is released ($AAF4). Three 31-byte patches, one per voice ($2000, $201F, $203E), loaded by play_sfx ($272F, X voice, A/Y address). Patch layout: $00-$17 the pitch and pulse envelopes (to the voice state), $16-$1A pulse width, control, attack/decay, sustain/release (also straight to the SID), $1B gate time, $1C life, $1D-$1E start frequency."
+   "text": "Sound-effect patches: the ball bounces off the Vaus ($ACAA, when no jingle holds the sound) or the held ball is released ($AAF4). Three 31-byte patches, one per voice ($2000, $201F, $203E), loaded by sound_effect_start ($272F, X voice, A/Y address). Patch layout: $00-$17 the pitch and pulse envelopes (to the voice state), $16-$1A pulse width, control, attack/decay, sustain/release (also straight to the SID), $1B gate time, $1C life, $1D-$1E start frequency."
   },
   {
    "address": 8285,
@@ -14462,7 +14462,7 @@
   {
    "address": 9433,
    "type": "line",
-   "text": "Music driver, voice 1 state, 35 bytes ($24D9-$24FB): the envelopes of the sounding note, loaded from the instrument at each note or from a sound-effect patch by play_sfx ($272F, patch bytes $00-$17 to +$00-$17, $18 to +$1A, $1B-$1C to +$1B-$1C, $1D-$1E to +$18-$19); +$00: pitch step of segment 1, low byte, added to the frequency every frame while the segment 1 counter runs."
+   "text": "Music driver, voice 1 state, 35 bytes ($24D9-$24FB): the envelopes of the sounding note, loaded from the instrument at each note or from a sound-effect patch by sound_effect_start ($272F, patch bytes $00-$17 to +$00-$17, $18 to +$1A, $1B-$1C to +$1B-$1C, $1D-$1E to +$18-$19); +$00: pitch step of segment 1, low byte, added to the frequency every frame while the segment 1 counter runs."
   },
   {
    "address": 9434,
@@ -14602,7 +14602,7 @@
   {
    "address": 9461,
    "type": "line",
-   "text": "Music driver, voice 1 state +$1C: frames until the voice's SID registers are cleared after the gate goes off; 0 means the voice is idle and its envelopes are not run ($3022); polled with the others by music_busy ($3417); $FF never ends."
+   "text": "Music driver, voice 1 state +$1C: frames until the voice's SID registers are cleared after the gate goes off; 0 means the voice is idle and its envelopes are not run ($3022); polled with the others by sound_busy ($3417); $FF never ends."
   },
   {
    "address": 9462,
@@ -14637,7 +14637,7 @@
   {
    "address": 9468,
    "type": "line",
-   "text": "Music driver, voice 2 state, 35 bytes ($24FC-$251E): the envelopes of the sounding note, loaded from the instrument at each note or from a sound-effect patch by play_sfx ($272F, patch bytes $00-$17 to +$00-$17, $18 to +$1A, $1B-$1C to +$1B-$1C, $1D-$1E to +$18-$19); +$00: pitch step of segment 1, low byte, added to the frequency every frame while the segment 1 counter runs."
+   "text": "Music driver, voice 2 state, 35 bytes ($24FC-$251E): the envelopes of the sounding note, loaded from the instrument at each note or from a sound-effect patch by sound_effect_start ($272F, patch bytes $00-$17 to +$00-$17, $18 to +$1A, $1B-$1C to +$1B-$1C, $1D-$1E to +$18-$19); +$00: pitch step of segment 1, low byte, added to the frequency every frame while the segment 1 counter runs."
   },
   {
    "address": 9469,
@@ -14777,7 +14777,7 @@
   {
    "address": 9496,
    "type": "line",
-   "text": "Music driver, voice 2 state +$1C: frames until the voice's SID registers are cleared after the gate goes off; 0 means the voice is idle and its envelopes are not run ($3022); polled with the others by music_busy ($3417); $FF never ends."
+   "text": "Music driver, voice 2 state +$1C: frames until the voice's SID registers are cleared after the gate goes off; 0 means the voice is idle and its envelopes are not run ($3022); polled with the others by sound_busy ($3417); $FF never ends."
   },
   {
    "address": 9497,
@@ -14812,7 +14812,7 @@
   {
    "address": 9503,
    "type": "line",
-   "text": "Music driver, voice 3 state, 35 bytes ($251F-$2541): the envelopes of the sounding note, loaded from the instrument at each note or from a sound-effect patch by play_sfx ($272F, patch bytes $00-$17 to +$00-$17, $18 to +$1A, $1B-$1C to +$1B-$1C, $1D-$1E to +$18-$19); +$00: pitch step of segment 1, low byte, added to the frequency every frame while the segment 1 counter runs."
+   "text": "Music driver, voice 3 state, 35 bytes ($251F-$2541): the envelopes of the sounding note, loaded from the instrument at each note or from a sound-effect patch by sound_effect_start ($272F, patch bytes $00-$17 to +$00-$17, $18 to +$1A, $1B-$1C to +$1B-$1C, $1D-$1E to +$18-$19); +$00: pitch step of segment 1, low byte, added to the frequency every frame while the segment 1 counter runs."
   },
   {
    "address": 9504,
@@ -14952,7 +14952,7 @@
   {
    "address": 9531,
    "type": "line",
-   "text": "Music driver, voice 3 state +$1C: frames until the voice's SID registers are cleared after the gate goes off; 0 means the voice is idle and its envelopes are not run ($3022); polled with the others by music_busy ($3417); $FF never ends."
+   "text": "Music driver, voice 3 state +$1C: frames until the voice's SID registers are cleared after the gate goes off; 0 means the voice is idle and its envelopes are not run ($3022); polled with the others by sound_busy ($3417); $FF never ends."
   },
   {
    "address": 9532,
@@ -14997,52 +14997,52 @@
   {
    "address": 9540,
    "type": "line",
-   "text": "Music driver: the tune's first header byte as read by play_tune ($262E); its low nibble is the tempo, frames per length unit (self-modified into the ADC at $2685). Written, never read as a variable."
+   "text": "Music driver: the tune's first header byte as read by music_start_tune ($262E); its low nibble is the tempo, frames per length unit (self-modified into the ADC at $2685). Written, never read as a variable."
   },
   {
    "address": 9541,
    "type": "line",
-   "text": "Music driver: voice 1 sequence running (1), set by play_tune ($2670), cleared by sound_reset and counted down at the sequence's end ($28FA); voice 1's step ($2C15) does nothing while it is 0. Polled with the other voices by music_busy ($3417)."
+   "text": "Music driver: voice 1 sequence running (1), set by music_start_tune ($2670), cleared by sound_reset and counted down at the sequence's end ($28FA); voice 1's step ($2C15) does nothing while it is 0. Polled with the other voices by sound_busy ($3417)."
   },
   {
    "address": 9542,
    "type": "line",
-   "text": "Music driver: voice 2 sequence running flag (play_tune $2670 indexed, end at $29FA, step at $2D6C)."
+   "text": "Music driver: voice 2 sequence running flag (music_start_tune $2670 indexed, end at $29FA, step at $2D6C)."
   },
   {
    "address": 9543,
    "type": "line",
-   "text": "Music driver: voice 3 sequence running flag (play_tune $2670 indexed, end at $2B43, step at $2EC5)."
+   "text": "Music driver: voice 3 sequence running flag (music_start_tune $2670 indexed, end at $2B43, step at $2EC5)."
   },
   {
    "address": 9544,
    "type": "line",
-   "text": "Music driver scratch: the voice number being set up, in play_tune ($2638-$267D, counting 2 to 0) and play_sfx ($2733)."
+   "text": "Music driver scratch: the voice number being set up, in music_start_tune ($2638-$267D, counting 2 to 0) and sound_effect_start ($2733)."
   },
   {
    "address": 9545,
    "type": "line",
-   "text": "Music driver scratch: twice the voice number in play_tune ($263D-$267A); also the base of note_lengths, read as $2549,X with X = a note's length code 1-32 ($2D5A, $2EB3, $3010)."
+   "text": "Music driver scratch: twice the voice number in music_start_tune ($263D-$267A); also the base of note_lengths, read as $2549,X with X = a note's length code 1-32 ($2D5A, $2EB3, $3010)."
   },
   {
    "address": 9546,
    "type": "line",
-   "text": "Music driver: 32 note lengths in frames, entry n = (n+1) x tempo, rebuilt for each tune by play_tune ($2682-$268D); a note's length code 1-32 picks $2549+code. As loaded: 4, 8, ... 128 (tempo 4)."
+   "text": "Music driver: 32 note lengths in frames, entry n = (n+1) x tempo, rebuilt for each tune by music_start_tune ($2682-$268D); a note's length code 1-32 picks $2549+code. As loaded: 4, 8, ... 128 (tempo 4)."
   },
   {
    "address": 9578,
    "type": "line",
-   "text": "Music driver: per voice, the SID register offset of the pulse-width register ($02, $09, $10); play_sfx ($2740) writes a patch's bytes $16-$1A to registers +0..+4 from there (pulse width, control, attack/decay, sustain/release) and its bytes $1D-$1E to the frequency just below."
+   "text": "Music driver: per voice, the SID register offset of the pulse-width register ($02, $09, $10); sound_effect_start ($2740) writes a patch's bytes $16-$1A to registers +0..+4 from there (pulse width, control, attack/decay, sustain/release) and its bytes $1D-$1E to the frequency just below."
   },
   {
    "address": 9581,
    "type": "line",
-   "text": "Music driver: per voice, the offset of its instrument block from v1_instr ($00, $1D, $3A), used by play_tune ($265B) to clear the instrument's mode bytes."
+   "text": "Music driver: per voice, the offset of its instrument block from v1_instr ($00, $1D, $3A), used by music_start_tune ($265B) to clear the instrument's mode bytes."
   },
   {
    "address": 9584,
    "type": "line",
-   "text": "Music driver: per voice, the offset of byte +$17 of its state block from v1_state ($17, $3A, $5D); play_sfx ($276E) copies a patch's first 24 bytes in backwards from there."
+   "text": "Music driver: per voice, the offset of byte +$17 of its state block from v1_state ($17, $3A, $5D); sound_effect_start ($276E) copies a patch's first 24 bytes in backwards from there."
   },
   {
    "address": 9587,
@@ -16787,7 +16787,7 @@
   {
    "address": 41691,
    "type": "line",
-   "text": "Move object slot X (enemies, Doh's shots, the intro's sprites) one step by Bresenham: if $0280,X = $FF, Y += $027A every step and X += $027D when $0286 - $0283 borrows (reload + $0289); otherwise X moves every step and Y when $0286 - $0280 borrows. Y $F2 or more (off the bottom) removes the object (move_object_off: $0274, Y and X = 0)."
+   "text": "Move object slot X (enemies, Doh's shots, the intro's sprites) one step by Bresenham: if $0280,X = $FF, Y += $027A every step and X += $027D when $0286 - $0283 borrows (reload + $0289); otherwise X moves every step and Y when $0286 - $0280 borrows. Y $F2 or more (off the bottom) removes the object (object_off: $0274, Y and X = 0)."
   },
   {
    "address": 41784,

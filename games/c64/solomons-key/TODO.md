@@ -316,7 +316,7 @@ Decode targets the widgets map onto (all open, in priority order):
 5. **`panel_update` $1FF3 and the bottom panel** — solved in session 15
    (`facts.md`, The bottom panel): the ROUND label is the room's name
    ($2044/$2068), the slots are the fire-stock display ($41 icons from
-   the queue $42-$49 via `s_1FC5`/`s_2150`, 8 = empty socket), colours
+   the queue $42-$49 via `fire_slots_draw`/`s_2150`, 8 = empty socket), colours
    animated by `panel_update`. Remaining: who writes $41 and refills the
    queue (undisassembled collection path).
 6. **Annotation queue** (session 14 applied the room loader, the object
