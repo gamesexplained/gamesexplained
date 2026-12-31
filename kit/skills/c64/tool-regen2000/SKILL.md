@@ -196,6 +196,11 @@ session before sending any again, and on a busy machine pass a smaller
   as `JSR $0000`; the flow tracer follows it and marks `$0000` onward as
   code. Set that range back to `undefined`, and find the real targets from
   whatever writes the operand (a table of routines, a display list).
+- **A deleted automatic symbol comes back.** The session makes it again
+  whenever it reads the code that names it, so a placeholder address that
+  names nothing (`STA $80C8`, its operand written before it runs) returns
+  after every restart. List it under `"not_symbols"` in `game.json`, and
+  the export leaves it out (`symbols_export.py -h`).
 - **Undocumented opcodes come out as data.** 0.9.20 decodes only the
   documented instruction set: `LAX`, `DCP`, `LXA` and the multi-byte `NOP`s
   show as `.byte` lines inside a code block, the bytes after them are
