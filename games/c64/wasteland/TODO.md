@@ -5,17 +5,10 @@ Current tier and what is missing for the next one. Coverage gaps from
 
 ## Tier
 
-Silver: 462,622 of 462,622 bytes explained in 64 of 64 parts, every
-feature confirmed, traced, live or marked as differing, the comment
-samples checked (`facts.md`, "Comment sample"), and the copy
-`agent-draft`.
-
-## For Gold
-
-A human pass over every section of the authored tabs, from the
-Overview to Disks and saves, and of the facts, rewriting, cutting and
-adding; `copy` then records what the pass did, and `steward` names
-whoever starts it (`silver-claimed` while it runs).
+Gold (31 December 2026): 462,622 of 462,622 bytes explained in 64 of
+64 parts, every feature confirmed, traced, live or marked as differing,
+the comment samples checked (`facts.md`, "Comment sample"). The steward,
+air, curated the pages: `copy` is `human-edited`.
 
 ## For Platinum
 

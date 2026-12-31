@@ -1,8 +1,9 @@
 # Pool of Radiance — TODO
 
-## For Gold
+## Tier
 
-- A human's pass over every section of the pages (`copy` is `agent-draft`).
+Gold (31 December 2026). The steward, air, curated the pages: `copy` is
+`human-edited`.
 
 ## For Platinum
 

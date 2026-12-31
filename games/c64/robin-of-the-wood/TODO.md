@@ -5,7 +5,7 @@ Current tier and what is missing for the next one. Coverage gaps from
 
 ## Tier
 
-**Silver** on 20 December 2026. The run was made on DeepSeek v4.1 Flash
+Silver on 20 December 2026. The run was made on DeepSeek v4.1 Flash
 (`deepseek/deepseek-v4.1-flash`, hosted by Mistral), which is not a proven
 model, so the listing was sampled on a proven model by a maintainer
 (seed 61219, 36 of 65 wrong), audited in full (1,032 comments checked, 661
@@ -16,8 +16,8 @@ has an Overview, and every widget runs the game's own code
 (`reference/robin-page.js`, held by `test_scenes.js` and
 `pages-browser.js`).
 
-**For Gold**, a person has to go through the copy section by section
-(`copy` is `agent-draft`). Platinum would need a playable port, which this
+**Gold** on 31 December 2026: the steward, air, curated the pages, so
+`copy` is `human-edited`. Platinum would need a playable port, which this
 site does not build for this game.
 
 Coverage reached 100 % on 18 December 2026 (`For Silver`, below); what
