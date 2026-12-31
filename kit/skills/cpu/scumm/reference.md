@@ -124,10 +124,11 @@ differs, and most of it reads as sense when it is read the wrong way:
 - **Bit variables** are bytes with a mask: `setBitVar` reads the byte's
   number, the bit's and the value.
 - **A message** has no codes that take a byte; `/` starts a new line.
-
-In the kit's input files, `ready` can hold while a kid is still on the
-way to the object a sentence named. Wait for what the sentence changes
-(`until state`, `until owner`), as `explore.md` says for every wait.
+- **A sentence's walk belongs to the interpreter.** It takes the kid to
+  the object, turns them to it, and only then runs the object's script;
+  no script shows the walk. In ScummVM the seventh sentence in a row
+  that scripts queue, with no click or cutscene between, is dropped
+  without a word.
 
 ## The trace (`kit/scumm/scummvm_kit.cpp`, `kit/scumm/strace.py`)
 

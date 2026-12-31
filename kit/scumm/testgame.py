@@ -8,8 +8,12 @@ without the game's own data. kit/scumm/test_scummvm.py runs it in the kit's Scum
   EXPECT              {(where, number, room, at): (end, why)}: where each conditional jump in
                       the test game must go, worked out from the condition scode.py writes for it
   NOT_RUN             the handlers the test game leaves out, and why
-  Asm, Var            an assembler for SCUMM version 1 and 2 scripts: Asm().op(name, operands),
-                      or Asm().name(operands); Var(n) is a parameter read from variable n
+  Asm, Var, Active    an assembler for SCUMM version 0, 1 and 2 scripts: Asm(version).op(name,
+                      operands), or Asm(version).name(operands); Var(n) is a parameter read from
+                      variable n, Active(1) and Active(2) version 0's objects of the sentence
+  pack, disks         resources into rooms' files, and those onto two disks with their index
+
+This is the version 1 game; kit/scumm/testgame_v0.py makes the version 0 one from the same parts.
 
 The test game has no costumes, sounds or tunes, so actors are not drawn and nothing plays;
 startSound and startMusic, which need a tune, are left out. The scripts end with restart, so the
@@ -22,9 +26,9 @@ import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import scode  # noqa: E402
+from game import GAMES  # noqa: E402
 
 SIDE_1_TAG, SIDE_2_TAG = 0x0A31, 0x0132
-OBJECTS, ROOMS, COSTUMES, SCRIPTS, SOUNDS = 775, 59, 38, 155, 127
 SPT = [0] + [21] * 17 + [19] * 7 + [18] * 6 + [17] * 10      # sectors on each track of a 1541 disk
 D64_SIZE = sum(SPT[1:36]) * 256      # 35 tracks
 # How many resources each room's file holds, the room first: ScummVM reads that many from the
@@ -43,8 +47,12 @@ class Var(int):
     """A parameter read from variable n, where the instruction takes a variable or a constant."""
 
 
+class Active(int):
+    """Version 0: the first (1) or second (2) object of the sentence being carried out."""
+
+
 class Asm:
-    """SCUMM version 1-2 instructions, assembled into bytes. Each handler is a method taking its
+    """SCUMM version 0-2 instructions, assembled into bytes. Each handler is a method taking its
     operands in the order scode.READS reads them; a jump takes a label's name."""
 
     def __init__(self, version=1, platform="c64"):
@@ -65,20 +73,39 @@ class Asm:
         return bytes(out)
 
     def __getattr__(self, name):
-        if name in scode.OPCODES_V12:
+        if name in scode.opcodes(self.version):
             return lambda *args, **kw: self.op(name, *args, **kw)
         raise AttributeError(name)
 
-    def _read(self, spec, args):
-        bits = used = 0
+    def _object(self, name, nth, a):
+        """The nth object operand of a version 0 instruction: (the opcode's bits, the ones it uses)"""
+        bit = scode.OBJECT_BITS[name][nth] or 0
+        if isinstance(a, Active):            # doSentence names either, the others only the first, as 0
+            self.code.append(0xFD + a if name == "doSentence" else 0)
+            return 0, bit
+        self.code.append(a & 0xFF)
+        return bit if a > 0xFF else 0, bit
+
+    def _read(self, spec, args, name=None):
+        bits = used = nth = 0
         for r in spec.split():
-            if r[0] in "BW" and len(r) == 2:
+            if r == "O":
+                b, u = self._object(name, nth, args.pop(0))
+                bits, used, nth = bits | b, used | u, nth + 1
+            elif r == "A":
+                used |= 0x40
+                a = args.pop(0)
+                if isinstance(a, Active):
+                    bits |= 0x40
+                else:
+                    self.code.append(a)
+            elif r[0] in "BW" and len(r) == 2:
                 used |= scode.PARAM[r[1]]
                 a = args.pop(0)
                 if isinstance(a, Var):
                     bits |= scode.PARAM[r[1]]
                     self.code.append(int(a))
-                elif r[0] == "B":
+                elif r[0] == "B" or self.version == 0:
                     self.code.append(a & 0xFF)
                 else:
                     self.code += (a & 0xFFFF).to_bytes(2, "little")
@@ -96,14 +123,13 @@ class Asm:
                 raise ValueError(r)
         return bits, used
 
-    def op(self, name, *args, expect=None):
+    def op(self, name, *args, expect=None, opcode=None):
         """Assemble one instruction; expect ("next" or "jump") is where a conditional jump must
-        go when the test game runs."""
+        go when the test game runs; opcode picks one of two that read the same operands."""
         args = list(args)
         at = len(self.code)
         self.code.append(0)
         bits = used = 0
-        opcode = None
         if name == "delay":                  # three bytes: $FFFFFF less the frames to wait
             n = 0xFFFFFF - args.pop(0)
             self.code += n.to_bytes(3, "little")
@@ -116,7 +142,9 @@ class Asm:
             elif sub == 2 and self.version == 2:
                 self.code.append(args[3])
             args = []
-        elif name == "doSentence":           # verb [, object, object, how]
+        elif self.version == 0 and name in scode.STATE_OPS:
+            bits, used = self._read("A J" if name.startswith("if") else "A", args)
+        elif self.version and name == "doSentence":      # verb [, object, object, how]
             bits, used = self._read("B1", args[:1])
             if not (not isinstance(args[0], Var) and args[0] in (0xFB, 0xFC)):
                 b2, u2 = self._read("W2 W3", args[1:3])
@@ -148,11 +176,11 @@ class Asm:
             self.fixups.append((len(self.code), args.pop(0), len(self.code) + 2))
             self.code += b"\0\0"
         else:
-            bits, used = self._read(scode.READS[name], args)
+            bits, used = self._read(scode.reads(self.version)[name], args, name)
         if args:
             raise ValueError(f"{name}: operands left over: {args}")
         if opcode is None:
-            found = [o for o, n in enumerate(scode.OPCODES_V12) if n == name and o & used == bits]
+            found = [o for o, n in enumerate(scode.opcodes(self.version)) if n == name and o & used == bits]
             if not found:
                 raise ValueError(f"{name}: no opcode for those parameters")
             opcode = min(found)
@@ -191,8 +219,8 @@ def verb_scripts(number):
     return out
 
 
-def counting_script(var):
-    a = Asm()
+def counting_script(var, version=1):
+    a = Asm(version)
     a.increment(var)
     a.stopObjectCode()
     return a
@@ -529,17 +557,26 @@ def obcd(number, x, y, w, h, klass, name, scripts):
     return bytes(block)
 
 
-def room(number):
-    """Room `number`'s resource: header, box, graphics, objects, exit and entry scripts."""
-    width, height = 40, 16
-    objs = [(o, row) for o, row in OBJECTS_AT.items() if row[0] == number]
+# one walk box over the floor, and its matrix
+BOX_V1 = bytes([1, 20, 60, 0, 39, 0, 39, 0, 0]) + bytes([0, 0])
+
+
+def block(number):
+    _, x, y, w, h, klass, name = OBJECTS_AT[number]
+    return obcd(number, x, y, w, h, klass, name, verb_scripts(number))
+
+
+def room(number, objects=OBJECTS_AT, block=block, box=BOX_V1, scripts=ROOM_SCRIPTS, version=1):
+    """Room `number`'s resource: header, box, graphics, objects, exit and entry scripts. The same in
+    versions 0 and 1 but for the height, the box and for what block(object's number) gives."""
+    width, height = 40, 16 if version else 17      # the height of the screen's room part; ScummVM draws past a lower one
+    objs = [(o, row) for o, row in objects.items() if row[0] == number]
     head = bytearray(28)
     head[4], head[5] = width, height
     head[6:10] = bytes([0, 11, 12, 5])
     head[20] = len(objs)
     table_at = 28
     box_at = table_at + 4 * len(objs)
-    box = bytes([1, 20, 60, 0, 39, 0, 39, 0, 0]) + bytes([0, 0])     # one box over the floor, its matrix
     chars = bytearray(2048)
     chars[8:16] = b"\x55" * 8                # 1: the room's first colour
     chars[16:24] = b"\xAA" * 8               # 2: its second
@@ -560,22 +597,21 @@ def room(number):
     out += (8 + 8).to_bytes(2, "little")     # ScummVM unpacks this less 8 bytes (gfx.cpp, bug #3458)
     out += mask
     for i, (o, row) in enumerate(objs):
-        _, x, y, w, h, klass, name = row
+        _, x, y, w, h = row[:5]
         at = len(out)
         out[table_at + 2 * i:table_at + 2 * i + 2] = at.to_bytes(2, "little")
         image = bytes([3] * (w * h)) + bytes([7] * (w * h)) + bytes(w * h)   # characters, colours, masks
         out += rle(image)
     for i, (o, row) in enumerate(objs):
-        _, x, y, w, h, klass, name = row
         at = len(out)
         p = table_at + 2 * len(objs) + 2 * i
         out[p:p + 2] = at.to_bytes(2, "little")
-        out += obcd(o, x, y, w, h, klass, name, verb_scripts(o))
-    entry_var, exit_var = ROOM_SCRIPTS[number]
+        out += block(o)
+    entry_var, exit_var = scripts[number]
     out[24:26] = len(out).to_bytes(2, "little")
-    out += counting_script(exit_var).assemble()
+    out += counting_script(exit_var, version).assemble()
     out[26:28] = len(out).to_bytes(2, "little")
-    out += counting_script(entry_var).assemble()
+    out += counting_script(entry_var, version).assemble()
     out[21] = box_at
     out[0:2] = len(out).to_bytes(2, "little")
     return bytes(out)
@@ -597,70 +633,79 @@ def costume():
 COSTUMES_USED = (1, 2)      # version 1 gives actor n costume n to start with (scumm.cpp, "from IDB")
 
 
+def pack(rooms, counts=RESOURCES_PER_FILE):
+    """({room: its file's bytes}, {kind: {number: (room, offset)}}) from {room: [(kind, number,
+    bytes)]}, the room itself first; counts is how many resources ScummVM reads for each room."""
+    blobs, where = {}, {"costume": {}, "script": {}, "sound": {}}
+    for r, resources in rooms.items():
+        if len(resources) > counts[r]:
+            raise ValueError(f"room {r}: {len(resources)} resources, where ScummVM reads {counts[r]}")
+        blob = bytearray()
+        for kind, n, data in resources:
+            if kind != "room":
+                where[kind][n] = (r, len(blob))
+            blob += data
+        blobs[r] = bytes(blob) + b"\x02\x00" * (counts[r] - len(resources))   # empty resources: a length alone
+    return blobs, where
+
+
 def files():
-    """{room: [resources]} of each room's file, {script: (room, offset)} and {costume: (room, offset)}."""
-    per_room = {1: [room(1)], 2: [room(2)]}
-    where, costumes = {}, {}
-    for n in COSTUMES_USED:
-        costumes[n] = (1, sum(len(x) for x in per_room[1]))
-        per_room[1].append(costume())
-    for n, make in sorted(GLOBAL_SCRIPTS.items()):
-        r = 2 if n == 9 else 1              # one script is stored with room 2, on the other disk
-        where[n] = (r, sum(len(x) for x in per_room[r]))
-        per_room[r].append(script_resource(make().assemble()))
-    for r, res in per_room.items():
-        if len(res) > RESOURCES_PER_FILE[r]:
-            raise ValueError(f"room {r}: {len(res)} resources, where ScummVM reads {RESOURCES_PER_FILE[r]}")
-        res += [b"\x02\x00"] * (RESOURCES_PER_FILE[r] - len(res))     # empty resources: a length alone
-    return per_room, where, costumes
+    """pack()'s two for the version 1 game."""
+    rooms = {1: [("room", 1, room(1))], 2: [("room", 2, room(2))]}
+    rooms[1] += [("costume", n, costume()) for n in COSTUMES_USED]
+    for n, make in sorted(GLOBAL_SCRIPTS.items()):      # one script is stored with room 2, on the other disk
+        rooms[2 if n == 9 else 1].append(("script", n, script_resource(make().assemble())))
+    return pack(rooms)
 
 
 def sector_at(track, sector):
     return (sum(SPT[1:track]) + sector) * 256
 
 
-def write(folder):
-    """zak1.d64 and zak2.d64 of the test game into folder; returns the folder."""
-    per_room, where, costumes = files()
+def disks(folder, game, blobs, where):
+    """The two .d64 images of a game of game.GAMES into folder: the first room's file on side 1
+    after the index, the second's on side 2 after its tag. Returns the folder."""
+    _, _, _, objects, rooms, costumes, scripts, sounds, names = GAMES[game]
     sides = {1: bytearray(D64_SIZE), 2: bytearray(D64_SIZE)}
-    index = bytearray(SIDE_1_TAG.to_bytes(2, "little"))
-    index += bytes([0x0F] * OBJECTS)                   # every object in a room, state 0
-    # room 1 on side 1 after the index, room 2 on side 2 after its tag
+    index_len = 2 + objects + rooms * 3 + (costumes + scripts + sounds) * 3
     layout = {}
-    index_len = 2 + OBJECTS + ROOMS * 3 + (COSTUMES + SCRIPTS + SOUNDS) * 3
-    starts = {1: (1, 1, (index_len + 255) // 256), 2: (2, 1, 1)}
-    for r, (side, track, sector) in starts.items():
-        blob = b"".join(per_room[r])
+    for (r, blob), (side, track, sector) in zip(sorted(blobs.items()), ((1, 1, (index_len + 255) // 256), (2, 1, 1))):
         p = sector_at(track, sector)
         sides[side][p:p + len(blob)] = blob
         layout[r] = (side, track, sector)
-    index += bytes(ord(str(layout[r][0])) if r in layout else 0 for r in range(ROOMS))
-    for r in range(ROOMS):
+    index = bytearray(SIDE_1_TAG.to_bytes(2, "little"))
+    index += bytes([0x0F] * objects)                   # every object in a room, state 0
+    index += bytes(ord(str(layout[r][0])) if r in layout else 0 for r in range(rooms))
+    for r in range(rooms):
         side, track, sector = layout.get(r, (0, 0, 0))
         index += bytes([sector, track])
-    for kind, count in (("costume", COSTUMES), ("script", SCRIPTS), ("sound", SOUNDS)):
-        known = {"script": where, "costume": costumes}.get(kind, {})
-        rows = [known.get(n, (0, 0xFFFF)) for n in range(count)]
+    for kind, count in (("costume", costumes), ("script", scripts), ("sound", sounds)):
+        rows = [where[kind].get(n, (0, 0xFFFF)) for n in range(count)]
         index += bytes(r for r, _ in rows)
         index += b"".join(off.to_bytes(2, "little") for _, off in rows)
     assert len(index) == index_len
     sides[1][0:len(index)] = index
     sides[2][0:2] = SIDE_2_TAG.to_bytes(2, "little")
     os.makedirs(folder, exist_ok=True)
-    for side, name in ((1, "zak1.d64"), (2, "zak2.d64")):
-        with open(os.path.join(folder, name), "wb") as f:
+    for side, name in enumerate(names, 1):
+        with open(os.path.join(folder, name + ".d64"), "wb") as f:
             f.write(sides[side])
     return folder
 
 
-def expectations():
+def write(folder):
+    """zak1.d64 and zak2.d64 of the test game into folder; returns the folder."""
+    return disks(folder, "zak", *files())
+
+
+def expectations(scripts=None, version=1):
     """{(where, number, room, at): end} of each conditional jump the test game checks."""
     out = {}
-    for n, make in GLOBAL_SCRIPTS.items():
+    for n, make in (scripts or GLOBAL_SCRIPTS).items():
         a = make()
         code = a.assemble()
         for at, expect in a.expects.items():
-            ins = scode.decode(script_resource(code), at + 4)
+            ins = scode.decode(script_resource(code), at + 4, version)
             out[("g", n, None, at + 4)] = ins.end if expect == "next" else ins.target
     return out
 

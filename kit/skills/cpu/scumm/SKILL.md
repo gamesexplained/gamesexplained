@@ -22,7 +22,7 @@ are never committed.
 | `kit/scumm/scummvm.py` | ScummVM, the interpreter: installs its SCUMM engine into `tools/` with the kit's trace and runs a game from a file of clicks and keys |
 | `kit/scumm/strace.py` | reads ScummVM's trace: shows it with the instructions' text, checks the decoder against it, sums it up script by script |
 | `kit/scumm/world.py` | what every script holds, for a reader: the verbs, the actors, the rooms and the ways between them, each object's verbs and what they do, every line of text, the sounds, and where a variable or an object is used |
-| `kit/scumm/testgame.py` | a small game the kit writes itself, and an assembler for its scripts: the test runs ScummVM on it without anyone's disks |
+| `kit/scumm/testgame.py`, `testgame_v0.py` | two small games the kit writes itself, in versions 1 and 0, and an assembler for their scripts: the test runs ScummVM on them without anyone's disks |
 | `site/lib/scumm.js` | a C64 game's rooms and costumes drawn on a page from the packed bytes of its resources, versions 0 and 1: load it and the rooms are on the screen, with no decoder to write; its head says what a page's data must hold |
 | [reference.md](reference.md) | the disk layout, the resources' headers, the parameters, and what the interpreter does without being asked |
 | [explore.md](explore.md) | how to explore a game for its page: its characters, places, puzzles, the solution played from the start, its secrets, names for its numbers, and what came in its box |
@@ -96,8 +96,9 @@ with the same input and seed; a `shot` line saves the screen as a PNG,
 which is how to find where a verb or an object is before clicking it.
 A game may carry out a sentence only on a second click of its object
 (its verb script, 4, decides): when a click seems to do nothing, look at
-what the trace ran. ScummVM's
-own improvements to the games are off and the copy protection on, so
+what the trace ran. A click while a new room's picture is still being
+wiped in is lost without a word: put `until ready` before the first click
+in a room. ScummVM's own improvements to the games are off and the copy protection on, so
 what runs is the scripts as they shipped; `--no-copy-protection` lets a
 replay of the solution past the codes printed in the box. Keep the input file in
 `work/` with the trace: it is the recording a page's claim rests on.
@@ -120,16 +121,11 @@ Another disassembler is not the check: at the commit the kit measured,
 descumm (scummvm-tools) read opcode $AB of versions 1 and 2 with no
 parameter, where the engine reads a byte on the C64 and the NES, and
 every instruction after one came out wrong. The check is the engine:
-`kit/scumm/test_scummvm.py` runs the kit's test game, which uses every
-handler but the two that need a sound resource, and compares the trace
-with the decoder, and the opcode table with ScummVM's. Run it after any
-change to `scode.py`, and run `strace.py check` on a game's traces after
-a change that game could feel.
-
-Version 0 has no test game: its instructions are checked by hand-worked
-cases and its table against ScummVM's, so for a version 0 game
-`strace.py check` on that game's own traces is the only check against the
-engine. Run it on a trace of every scene a page talks about.
+`kit/scumm/test_scummvm.py` runs the kit's two test games, one in
+version 0 and one in version 1, which use every handler but the two that
+need a tune, and compares each trace with the decoder, and the opcode
+tables with ScummVM's. Run it after any change to `scode.py`, and run
+`strace.py check` on a game's traces after a change that game could feel.
 
 ## Where the kit stops
 

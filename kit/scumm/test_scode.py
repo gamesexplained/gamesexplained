@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The kit's SCUMM decoder (kit/scumm/scode.py) and disk reader (kit/scumm/game.py), on bytes
-made here and on the kit's test game (kit/scumm/testgame.py). Needs nothing installed; what ScummVM
-runs is checked by test_scummvm.py.
+made here and on the kit's test games (kit/scumm/testgame.py, testgame_v0.py). Needs nothing
+installed; what ScummVM runs is checked by test_scummvm.py.
 
   - every handler, assembled with its parameters as constants and as variables, decodes to itself,
     reads every byte it was given, and gives each parameter back as it was written;
@@ -11,7 +11,7 @@ runs is checked by test_scummvm.py.
   - version 0's instructions, whose table and reads are its own, decode to the lengths and text
     worked out by hand from script_v0.cpp, and every opcode of it decodes;
   - a version 0 disk made here, one room with one object, reads back under any name;
-  - the test game's disks read back: the index, both rooms, their objects and scripts, and every
+  - each test game's disks read back: the index, both rooms, their objects and scripts, and every
     byte of every script is reached by scode.listing.
 """
 import os
@@ -25,6 +25,7 @@ sys.path.insert(0, HERE)
 import game  # noqa: E402
 import scode  # noqa: E402
 import testgame  # noqa: E402
+import testgame_v0  # noqa: E402
 from game import Game, HEADER  # noqa: E402
 from testgame import Asm, Var  # noqa: E402
 
@@ -223,11 +224,13 @@ class Version0(unittest.TestCase):
             self.assertEqual([label for _, _, label in g.layout(1)], ["index", "room 1", "script 1"])
 
 
-class TestGame(unittest.TestCase):
+class Disks:
+    """What holds of both test games' disks: made is the module that writes them."""
+
     @classmethod
     def setUpClass(cls):
         cls.work = tempfile.mkdtemp(prefix="scumm-testgame-")
-        testgame.write(cls.work)
+        cls.made.write(cls.work)
         cls.game = Game(cls.work)
 
     @classmethod
@@ -236,23 +239,24 @@ class TestGame(unittest.TestCase):
 
     def test_index(self):
         g = self.game
-        self.assertEqual((g.id, g.version, g.platform), ("zak", 1, "c64"))
+        self.assertEqual((g.id, g.version, g.platform), self.is_game)
         self.assertEqual(sorted(n for n, (r, o) in enumerate(g.index["script"]) if r),
-                         sorted(testgame.GLOBAL_SCRIPTS))
-        self.assertEqual([n for n in range(1, g.n_rooms) if g.has_room(n)], [1, 2])
+                         sorted(self.made.GLOBAL_SCRIPTS))
+        self.assertEqual([n for n in range(1, g.n_rooms) if g.has_room(n)], sorted(self.made.ROOM_SCRIPTS))
 
     def test_rooms_and_objects(self):
         g = self.game
-        for room in (1, 2):
-            want = {o: row for o, row in testgame.OBJECTS_AT.items() if row[0] == room}
+        for room in self.made.ROOM_SCRIPTS:
+            want = {o: row for o, row in self.made.OBJECTS_AT.items() if row[0] == room}
             got = {o.number: o for o in g.objects(room)}
             self.assertEqual(sorted(got), sorted(want))
             for n, o in got.items():
                 self.assertEqual(o.name, want[n][6])
-                self.assertEqual(sorted(o.verbs), sorted(testgame.verb_scripts(n)))
-                self.assertEqual(o.klass, want[n][5])
-        b, start, end = g.code("i", testgame.KEY)
-        self.assertEqual((b[4] | b[5] << 8, start), (testgame.KEY, 0))
+                self.assertEqual(sorted(o.verbs), sorted(self.made.verb_scripts(n)))
+                if g.version:           # version 0's sixth column is the object's preposition
+                    self.assertEqual(o.klass, want[n][5])
+        b, start, end = g.code("i", self.made.KEY)
+        self.assertEqual((b[4] | b[5] << 8, start), (self.made.KEY, 0))
 
     def test_every_byte_decodes(self):
         """Each script's listing reaches every byte of its code: nothing is skipped or read twice."""
@@ -270,8 +274,16 @@ class TestGame(unittest.TestCase):
 
     def test_assembled_scripts_match(self):
         """The global scripts on the disks are the bytes testgame assembled."""
-        for n, make in testgame.GLOBAL_SCRIPTS.items():
+        for n, make in self.made.GLOBAL_SCRIPTS.items():
             self.assertEqual(self.game.script(n)[HEADER:], make().assemble())
+
+
+class TestGame(Disks, unittest.TestCase):
+    made, is_game = testgame, ("zak", 1, "c64")
+
+
+class TestGameV0(Disks, unittest.TestCase):
+    made, is_game = testgame_v0, ("maniac", 0, "c64")
 
 
 if __name__ == "__main__":

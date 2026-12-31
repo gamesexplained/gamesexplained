@@ -13,6 +13,7 @@
 
 #include "scumm/actor.h"
 #include "scumm/scumm.h"
+#include "scumm/scumm_v0.h"
 #include "scumm/scumm_v2.h"
 #include "scumm/sound.h"
 #include "scumm/object.h"
@@ -192,12 +193,20 @@ public:
 		case 'i': {                             // the game takes a click and nothing is going on
 			if (vm->_userPut <= 0 || vm->_sentenceNum || vm->_haveMsg)
 				return 0;
-			int ego = vm->VAR(vm->VAR_EGO);
-			// (version 0 writes 2, arrived, where the later versions write 0)
-			if (ego > 0 && ego < vm->_numActors && vm->_actors[ego]->_moving &&
-			    !(vm->_game.version == 0 && vm->_actors[ego]->_moving == 2))
+			// A new room's picture is about to be wiped in, or is being: the engine forgets the
+			// clicks that come before it is done (scummLoop_handleEffects)
+			if (vm->_doEffect || !vm->_screenEffectFlag)
 				return 0;
-			return 1;
+			int ego = vm->VAR(vm->VAR_EGO);
+			if (ego <= 0 || ego >= vm->_numActors)
+				return 1;
+			int moving = vm->_actors[ego]->_moving;
+			if (vm->_game.version != 0)
+				return moving ? 0 : 1;
+			// Version 0 writes 2 for an actor that stands, and 0 for one that walks across and down
+			// at once. Its engine, not a script, takes the kid to the thing a sentence names and
+			// turns them to it, and only then runs the sentence's script.
+			return moving == 2 && ((ScummEngine_v0 *)vm)->_walkToObjectState == 0;
 		}
 		default:
 			return -1;
