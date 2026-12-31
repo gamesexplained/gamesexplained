@@ -83,3 +83,20 @@ them at once.
 
 Ubuntu 24.04 in a cloud container, x86_64, two cores, node and the
 container's Chromium. VICE was not used.
+
+## The other pages (31 December 2026)
+
+### Skill text that changed what I did
+
+- `70-minisite`: "Show the thing the widget is about": five widgets of
+  sliders over drawn rectangles were replaced by the game itself, running
+  from any step of any leg with the reader steering.
+- `70-minisite`: "draw it from the game's own data in its colours": one
+  sheet of every object on every course showed that six of them had the
+  wrong name in the listing.
+- `60-verify`: "What does the ending really test?": following the race's end
+  led to the checkpoint reached on TIME 0, now on Discoveries.
+
+### What was changed in the kit
+
+- `kit/lessons/2026-12-31-buggy-boy-pages.md`. No script or skill.
