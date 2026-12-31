@@ -193,11 +193,11 @@
   <p>The “Comments checked” row sums up the ledger, using the last sample and any full audits around it. At Silver and above, the Source tab shows the same verdict in a line under its title, with a shorter sentence on why and a link to the ledger. These examples use Commando’s numbers and some made-up ones.</p>
   <div class="xstates">
     <div class="xstate"><span class="k ok">Audited &amp; low error rate.</span> Every comment was audited once, then the last sample of 70 comments had 1 wrong, so between 0 and 8 % of the listing’s comments are likely wrong.
-      <span class="onsrc">Source tab: This listing has been audited, and a later sample of 70 of its comments found 1 wrong, about one in 70.</span></div>
+      <span class="onsrc">Source tab: This listing has been audited, and a later sample of 70 of its comments found 1 wrong, so between 0 and 8 % of the listing’s comments are likely wrong.</span></div>
     <div class="xstate"><span class="k bad">Not audited.</span> No audit has checked every comment, and the last sample of 70 comments had 12 wrong, so between 10 and 28 % of the listing’s comments are likely wrong.
-      <span class="onsrc">Source tab: This listing has not had a full audit: a sample of 70 of its comments found 12 wrong, about one in 6.</span></div>
+      <span class="onsrc">Source tab: This listing has not had a full audit: a sample of 70 of its comments found 12 wrong, so between 10 and 28 % of the listing’s comments are likely wrong.</span></div>
     <div class="xstate"><span class="k bad">Audited &amp; high error rate.</span> Every comment was audited once, but the last sample of 60 comments had 3 wrong, more than one in 30, so between 2 and 14 % of the listing’s comments are likely wrong.
-      <span class="onsrc">Source tab: This listing has been audited, but a later sample of 60 of its comments still found 3 wrong, about one in 20.</span></div>
+      <span class="onsrc">Source tab: This listing has been audited, but a later sample of 60 of its comments still found 3 wrong, so between 2 and 14 % of the listing’s comments are likely wrong.</span></div>
     <div class="xstate"><span class="k bad">Audited &amp; sample too small.</span> Every comment was audited once, but the sample since then is too small to say: the last sample of 40 comments had 1 wrong, so between 0 and 13 % of the listing’s comments are likely wrong.
       <span class="onsrc">Source tab: This listing has been audited, but the sample since then, 40 comments, is too small to say how many are wrong.</span></div>
     <div class="xstate"><span class="k bad">Not measured since its audit.</span> The last sample of 60 comments had 9 wrong, so between 8 and 26 % of the listing’s comments are likely wrong; every comment was then audited, and no sample has measured the listing since.
@@ -259,13 +259,12 @@
     var rng=lo===hi?String(lo):lo+' and '+hi;
     var had='the last sample of '+n+' comments had '+k+' wrong';
     var rate='so between '+rng+' % of the listing’s comments are likely wrong';
-    var oneIn=k?', about one in '+Math.round(n/k):'';
     if(!a)return {ok:false,lead:'Not audited.',row:'No audit has checked every comment, and '+had+', '+rate+'.',
-      note:'This listing has not had a full audit: a sample of '+n+' of its comments found '+(k||'none')+' wrong'+oneIn+'.'};
+      note:'This listing has not had a full audit: a sample of '+n+' of its comments found '+(k||'none')+' wrong, '+rate+'.'};
     if(within(k,n))return {ok:true,lead:'Audited & low error rate.',row:'Every comment was audited once, then '+had+', '+rate+'.',
-      note:'This listing has been audited, and a later sample of '+n+' of its comments found '+(k||'none')+' wrong'+oneIn+'.'};
+      note:'This listing has been audited, and a later sample of '+n+' of its comments found '+(k||'none')+' wrong, '+rate+'.'};
     if(k*30>n)return {ok:false,lead:'Audited & high error rate.',row:'Every comment was audited once, but '+had+', more than one in 30, '+rate+'.',
-      note:'This listing has been audited, but a later sample of '+n+' of its comments still found '+k+' wrong'+oneIn+'.'};
+      note:'This listing has been audited, but a later sample of '+n+' of its comments still found '+k+' wrong, '+rate+'.'};
     return {ok:false,lead:'Audited & sample too small.',row:'Every comment was audited once, but the sample since then is too small to say: '+had+', '+rate+'.',
       note:'This listing has been audited, but the sample since then, '+n+' comments, is too small to say how many are wrong.'};
   }

@@ -101,7 +101,9 @@ class Accuracy(unittest.TestCase):
         self.assertEqual(st(game(RESEARCH, ANNOTATE, FIRST, AUDIT, AFTER, PLAY, CHECK)), done)   # neither samples comments
         self.assertTrue(done["row"].startswith("Audited & low error rate. Every comment was audited once"))
         self.assertEqual(done["note"], "This listing has been audited, and a later sample of 60 of its comments "
-                                       "found 2 wrong, about one in 30.")
+                                       "found 2 wrong, so between 1 and 11 % of the listing’s comments are likely wrong.")
+        for s in (high, done):                 # the About tab's row and the Source tab's line give one figure (#1392)
+            self.assertEqual(s["row"].rsplit("so between ", 1)[1], s["note"].rsplit("so between ", 1)[1])
 
     def test_the_table_keeps_every_step_in_order(self):
         with tempfile.TemporaryDirectory() as tmp:
