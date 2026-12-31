@@ -22,6 +22,13 @@ class ViceCommandTests(unittest.TestCase):
         self.assertEqual(cmd[cmd.index("-mcpserverport") + 1], str(tools.VICE_PORT))
         self.assertEqual(cmd[cmd.index("-remotemonitoraddress") + 1], f"127.0.0.1:{tools.MONITOR_PORT}")
 
+    def test_a_running_emulator_is_not_taken_for_a_monitor(self):
+        owner = " ".join(tools.vice_command("/clone/tools/vice-mcp/bin/x64sc"))
+        self.assertFalse(tools.monitor_holds(owner, tools.VICE_PORT))
+        self.assertTrue(tools.monitor_holds(owner, tools.MONITOR_PORT))
+        self.assertFalse(tools.monitor_holds(None, tools.VICE_PORT))
+        self.assertFalse(tools.monitor_holds("python3 -m http.server", tools.VICE_PORT))
+
     def sound(self, env, platform="linux", release="6.8.0-generic"):
         with mock.patch.object(tools.sys, "platform", platform), \
                 mock.patch.object(tools.os, "uname", return_value=mock.Mock(release=release)):
