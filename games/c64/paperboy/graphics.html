@@ -1,0 +1,388 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+
+.pb-view{position:relative;max-width:640px;margin:0 auto}
+.pb-view canvas{display:block;width:100%;border-radius:6px;image-rendering:pixelated;background:#000}
+.pb-view .pb-over{position:absolute;inset:0;height:100%;background:none;pointer-events:none}
+.pb-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:14px 0 0}
+.pb-bar button:not(.step),.pb-bar select{padding:7px 13px;font-size:14px}
+.pb-bar>div{margin:0}
+.pb-bar button[aria-pressed="true"]{background:var(--btn-on-bg);color:var(--btn-on-ink);border-color:var(--btn-on-line)}
+.pb-bar label{font-size:14px;display:flex;gap:10px;align-items:center}
+.pb-bar label.pb-wide{flex:1 1 260px;max-width:460px}
+.pb-bar input[type=range]{flex:1;min-width:120px}
+.pb-stat{text-align:center;font-size:15px;min-height:3.2em;margin:12px auto 0;max-width:640px;color:var(--ink)}
+.pb-key{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;font-size:13px;color:var(--ink-soft);margin:12px 0 0;padding:0;list-style:none}
+.pb-key i{display:inline-block;width:12px;height:12px;border:2px solid;margin-right:6px;vertical-align:-1px;background:#333;box-shadow:0 0 0 1px #777}
+.pb-shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.pb-shots figure{margin:0;font-size:14px;color:var(--ink-soft);line-height:1.45}
+.pb-shots img{width:100%;image-rendering:pixelated;display:block;border-radius:6px;margin-bottom:8px}
+.pb-all{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px 14px}
+.pb-all figure,.pb-lean figure{margin:0;font-size:14px;line-height:1.4;color:var(--ink-soft)}
+.pb-all canvas{width:100%;image-rendering:pixelated;border-radius:6px;display:block;margin-bottom:6px}
+.pb-all b{color:var(--ink)}
+.pb-lean{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.pb-lean canvas{width:100%;image-rendering:pixelated;border-radius:6px;display:block;margin-bottom:6px}
+.pb-lean figcaption{text-align:center;font-size:13px}
+.pb-sheet{display:block;width:100%;image-rendering:pixelated;border-radius:6px}
+.pb-scrollx{overflow-x:auto}
+@media(max-width:620px){.pb-lean{grid-template-columns:repeat(3,1fr)}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">Everybody who gets in your way, the boy they knock off his bike, and the picture you looked at while the disk loaded.</p>
+</header>
+<main class="wrap">
+<section id="cast">
+  <p class="fig">01 · The street's people</p>
+  <h2 class="t">Everyone who is out to get you</h2>
+  <p class="lede">All of them walking, rolling and drilling as they do in the game, moved by its own animation tables.</p>
+  <div class="plate"><div class="pb-all" id="pb-all"></div><p class="cap">Each at the speed the game animates it. Black and blue are shared by every sprite on the street, and each picture has one colour of its own.</p></div>
+  <p>The magazines had their favourites. Commodore User picked out the jogger ("Take it easy here that big fattie of a jogger is quicker than you") and somebody "crazy on a chopper bike". The low white thing with a mast is a Sinclair C5, the electric tricycle that Britain had laughed off the road the year before.</p>
+</section>
+<section id="rider">
+  <p class="fig">02 · The rider</p>
+  <h2 class="t">The boy and his bike are three pictures that always move together</h2>
+  <p class="lede">A body, the bike under it and the front wheel beside them, in five angles of lean and three turns of the pedals. When you crash they are swapped for another drawing, in four pieces: a boy and a bicycle in a heap.</p>
+  <div class="plate"><div class="pb-lean" id="pb-lean5"></div><p class="cap">The three pictures are 12 dots wide and 21 high each, and the C64 draws those dots double width.</p></div>
+</section>
+<section id="sprites">
+  <p class="fig">03 · Eight sprites</p>
+  <h2 class="t">The C64 has eight sprites, and the game shows more</h2>
+  <p class="lede">Sunday, with the whole week's obstacles out. Every frame around something is one use of a sprite, and the panels above and below take 12 more.</p>
+  <div class="plate" id="pb-frames">
+    <div class="pb-view"><canvas width="320" height="256" role="img" aria-label="Sunday's street with a frame round every sprite"></canvas><canvas class="pb-over" width="640" height="512" aria-hidden="true"></canvas></div>
+    <div class="pb-bar"><button type="button" id="pb-show" aria-pressed="true">Show the frames</button><button type="button" data-go="6" aria-pressed="false">Sunday</button><button type="button" data-go="0" aria-pressed="false">Monday</button></div>
+    <p class="pb-stat" aria-live="polite">Loading the game…</p>
+    <p class="cap">The game's own code, with the crashes switched off so that the ride goes on. The same colour of frame is the same one of the eight sprites, used again lower down.</p>
+  </div>
+  <p>The score, the papers, the lives and the bonus are sprites as well, in the borders above and below the street, where the C64 cannot put characters. The game keeps both borders open so that they have somewhere to be. The score and the papers take all eight before the street has started. So as the beam draws the screen from top to bottom, the game waits for a sprite to be finished with and moves it farther down to be somebody else. <code>sort_sprites</code> puts everything on the street in order of height for this, afresh in every frame.</p>
+</section>
+<section id="paper">
+  <p class="fig">04 · The front page</p>
+  <h2 class="t">Your fate is in the newspaper</h2>
+  <p class="lede">The game ends the way it should, with a headline. Lose every customer and it is one kind. Last the week and it is the other.</p>
+  <div class="plate" id="pb-news">
+    <div class="pb-view"><canvas width="320" height="256" role="img" aria-label="The newspaper that ends the game"></canvas></div>
+    <div class="pb-bar"><button type="button" data-go="week" aria-pressed="false">Last the week</button><button type="button" data-go="fired" aria-pressed="false">Lose every customer</button></div>
+    <p class="pb-stat" aria-live="polite">Loading the game…</p>
+    <p class="cap">The game's own code, from the end of the last day.</p>
+  </div>
+  <p>It is the same front page of The Daily Sun both times, with the same photograph and the same BLAHBLAHBLAH, and only the headline is new. It also comes round with the title screens while the game waits for a player. The boy has been delivering this paper all week: <i>sun</i> is the word on every mailbox. After the last headline there is only the score to look at: the week does not start again, however well you did.</p>
+</section>
+<section id="loading">
+  <p class="fig">05 · The loading picture</p>
+  <h2 class="t">The picture you saw first, for as long as the disk took</h2>
+  <p class="lede">It came up early in the load, and stayed for the rest of it.</p>
+  <div class="plate"><div class="pb-view"><canvas id="pb-load" width="320" height="200" role="img" aria-label="The loading picture of Paperboy"></canvas></div><p class="cap">The first two files that the loader fetches, drawn as the C64 draws them.</p></div>
+</section>
+<section id="leftovers">
+  <p class="fig">06 · Left over</p>
+  <h2 class="t">The odd pictures that the animations skip</h2>
+  <p class="lede">A few of the cast have a step or a pose that their own animation passes over. For five whole characters who were left out, see <a href="discoveries.html#cut">Discoveries</a>.</p>
+  <div class="plate"><div class="pb-all" id="pb-left"></div><p class="cap">Sprites from the game's memory that are never asked for.</p></div>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/c64-machine.js"></script>
+<script src="../../lib/c64-screen.js"></script>
+<script>
+/* pb-game */
+// The game's own code on the bytes of its listing (lib/c64-machine.js). Every scene goes in through
+// new_game with the title screens left out, on the day asked for with all the week's obstacles up to
+// it, and a pass is a frame. Joystick bits: 1 up, 2 down, 4 left, 8 right, 16 fire.
+const pb = {
+  start(ram, day = 0, o = {}) {
+    const m = new C64Machine.Machine({ ram: ram.slice(), pc: 0x0834, port: { dir: 0x2F, data: 0x37 }, cia: true, passAt: 0x314E });
+    if (o.street) o.street.forEach((t, i) => { m.ram[0x3725 + i] = t; });   // first_street: other houses
+    pb.skip(m, 0x09FB);                                        // the title screens
+    m.hooks[0x3033] = () => {                                  // before add_day_obstacles, once
+      delete m.hooks[0x3033]; m.ram[0x107C] = day;
+      for (let d = 0; d < day; d++) for (let a = m.ram[0x109F + d] | m.ram[0x10A6 + d] << 8; m.ram[a] !== 255; a++) m.ram[0x3209 + m.ram[a]] = 1;
+      if (o.empty) pb.skip(m, 0x107D);
+      return false;
+    };
+    m.runUntilPass(() => true, 200);
+    return m;
+  },
+  // a routine left out: it returns at once
+  skip(m, a) { m.hooks[a] = () => { const c = m.cpu; c.sp = (c.sp + 2) & 255; c.pc = ((m.ram[0x100 + c.sp] << 8 | m.ram[0x100 + ((c.sp - 1) & 255)]) + 1) & 0xFFFF; return true; }; },
+  ghost(m) { pb.skip(m, 0x119B); m.ram[0x2378] = 0x60; },       // check_rider_hit and check_rider_tile left out
+  // f before each read of the stick, with the number of reads so far
+  each(m, f) { let n = 0; m.hooks[0x1BE3] = () => { f(m, n++); return false; }; },
+  stick(m, bits) { m.joy = 31 & ~bits; },
+  replay(m, bits, then) { pb.each(m, (k, n) => pb.stick(k, n < bits.length ? bits[n] : then || 0)); },
+  bonus: (m) => (m.ram[0x35B0] >> 4) * 10 + (m.ram[0x35B0] & 15),
+  row: (m) => m.ram[0x35C5] | m.ram[0x35C6] << 8,
+  score: (m) => m.ram[0x2A92] + m.ram[0x2A93] * 256 + m.ram[0x2A94] * 65536,
+};
+// end of pb-game
+/* pb-street */
+// Paperboy's street and the things that move in it, drawn into a buffer of 32-bit pixels from the
+// listing's bytes. The game keeps the street upright, in strips 65 characters wide, and draws each
+// row of the screen one character farther along its strip than the row above (draw_new_edges).
+// Row g counts from the first house toward the far end. A view is given by where row 0, column 0
+// would stand: its pixel is (8c + 8g - xc, yc - 8g), and the game moves xc and yc on together.
+function pbStreet(L) {
+  const ram = L.ram.slice(), S = L.sym, w = (l, h, i) => ram[S(l) + i] | ram[S(h) + i] << 8;
+  const PAL = C64.PAL.map(h => 0xFF000000 | parseInt(h.slice(5, 7), 16) << 16 | parseInt(h.slice(3, 5), 16) << 8 | parseInt(h.slice(1, 3), 16));
+  const base = Array.from({ length: 19 }, (_, i) => w('strip_low', 'strip_high', i));
+  const rows = [], slots = [];
+  const build = (types) => {
+    rows.length = slots.length = 0;
+    for (let s = 0; s < 86; s++) {
+      const n = ram[S('strip_heights') + s] + 1;
+      slots.push({ type: types[s], from: rows.length, n });
+      for (let r = 0; r < n; r++) rows.push({ slot: s, type: types[s], at: base[types[s]] - 65 * r });
+    }
+  };
+  build(ram.subarray(S('current_street'), S('current_street') + 86));
+  const colours = (day) => [ram[S('road_colours') + day], ram[S('shade_colours') + day], ram[S('wall_colours') + day], 5].map(c => PAL[c & 15]);
+  const VOID = PAL[0];
+  // the street behind everything; shear 1 is the game's slant, 0 is how the strips are stored, and row gp
+  // stays where it is as the shear changes
+  function view(buf, W, H, xc, yc, day, shear = 1, gp = 0) {
+    const pal = colours(day);
+    for (let y = 0; y < H; y++) {
+      const g = Math.ceil((yc - y) / 8), fy = y - (yc - 8 * g), row = rows[g], o = y * W;
+      if (!row) { buf.fill(VOID, o, o + W); continue; }
+      const set = row.type >= 13 ? 0xF000 : 0xE800, from = xc - Math.round(8 * gp + 8 * (g - gp) * shear);
+      for (let x = 0; x < W; x++) {
+        const px = x + from, c = px >> 3;
+        if (c < 0 || c > 64) { buf[o + x] = VOID; continue; }
+        buf[o + x] = pal[ram[set + ram[row.at + c] * 8 + fy] >> (6 - (px & 6)) & 3];
+      }
+    }
+  }
+  // a multicolour sprite, its shape number, position and own colour; the two shared colours are the game's
+  function sprite(buf, W, H, n, x, y, col) {
+    const a = 0xC000 + n * 64, c = [0, PAL[6], PAL[col & 15], PAL[0]];
+    for (let j = 0; j < 21; j++) {
+      const Y = y + j; if (Y < 0 || Y >= H) continue;
+      for (let i = 0; i < 24; i++) {
+        const v = ram[a + j * 3 + (i >> 3)] >> (6 - (i & 6)) & 3, X = x + i;
+        if (v && X >= 0 && X < W) buf[Y * W + X] = c[v];
+      }
+    }
+  }
+  // the rider: lean 0 to 4 (2 upright), pedal 0 to 2; his body, the bike and its front
+  function rider(buf, W, H, x, y, lean = 0, pedal = 0) {
+    const a = S('bike_shapes') + ram[S('lean_offset') + lean] + ram[S('pedal_offset') + pedal];
+    sprite(buf, W, H, ram[a + 2], x + 24, y + 10, 9); sprite(buf, W, H, ram[a + 1], x, y + 21, 9); sprite(buf, W, H, ram[a], x, y, 9);
+  }
+  // where an obstacle's place in the street (piece_x, piece_y) stands in a view
+  const place = (px, py, xc, yc) => [px - 355 - xc, py - 65052 + yc];
+  return { ram, PAL, rows, slots, build, view, sprite, rider, place, colours, S };
+}
+// the obstacles, moved by the game's own move_obstacles on the kit's 6502
+function pbCast(L, C64Cpu) {
+  const mem = L.ram.slice(), S = L.sym, cpu = new C64Cpu.CPU(mem, { port: 0x34 });
+  const at = (l, h, i) => mem[S(l) + i] | mem[S(h) + i] << 8;
+  const day = new Array(91).fill(-1);
+  for (let d = 0; d < 7; d++) for (let a = mem[S('day_list_low') + d] | mem[S('day_list_high') + d] << 8; mem[a] !== 255; a++) day[mem[a]] = d;
+  const pieces = Array.from({ length: 91 }, (_, i) => ({ i, day: day[i], actor: mem[S('piece_actor') + i], get shape() { return mem[S('piece_shape') + i]; },
+    get x() { return at('piece_x_low', 'piece_x_high', i); }, get y() { return at('piece_y_low', 'piece_y_high', i); }, col: mem[S('piece_colour') + i] }));
+  return { mem, pieces, start: L.ram,
+    reset() { mem.set(L.ram); },
+    // one pass: the pieces in list move, with the camera at height cam (piece_y's own scale)
+    tick(list, cam) {
+      mem[S('camera_y') + 1] = cam & 255; mem[S('camera_y') + 2] = cam >> 8 & 255;
+      for (let k = 0; k < list.length; k += 14) {
+        const part = list.slice(k, k + 14); mem[S('sprites_listed')] = part.length;
+        part.forEach((p, i) => { mem[S('list_piece_number') + i] = p.i; });
+        cpu.call(S('move_obstacles'), {}, { maxSteps: 40000 });
+      }
+    } };
+}
+// end of pb-street
+/* pb-cast */
+// Who is who among the game's 42 actors (piece_actor), and which of them go by which name
+const WHO = [['A strong man', [0, 31]], ['A man who staggers', [1, 2]], ['A car', [3]], ['A Sinclair C5', [4, 5, 28, 29]], ['Tyres that roll by themselves', [6, 8, 17, 22, 23, 24, 25]],
+  ['Men with a pneumatic drill', [7, 19]], ['Skateboarders', [9, 10, 26]], ['Toy cars', [11, 12, 13]], ['Black dogs', [14, 15, 33, 34, 35, 36]], ['A man in a hat', [16]],
+  ['A mower that mows alone', [18]], ['Two women in high heels', [20]], ['A motorbike', [21]], ['A woman waving her arm', [27]], ['A whirlwind', [30]], ['A jogger', [32]], ['Death', [37]], ['A barrier on the training course, one more each day', [38, 39, 40, 41]]];
+const whoIs = (actor) => WHO.findIndex(([, a]) => a.includes(actor));
+// end of pb-cast
+/* pb-ui */
+// The listing, fetched once for every widget of the page, and the frame a scene runs in: a canvas
+// for the game's screen, buttons with data-go and a line of text (.pb-stat).
+const $ = (i) => document.getElementById(i);
+const LISTING = globalThis.C64 ? C64.load('listing.json') : Promise.reject(new Error('open the page from the built site'));
+LISTING.catch(() => {});
+function near(el, f) {
+  if (!('IntersectionObserver' in window)) return f();
+  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); f(); } }, { rootMargin: '400px' });
+  io.observe(el);
+}
+const failed = (box) => (e) => { box.querySelector('.pb-stat').textContent = 'The game\'s data did not load: ' + e.message; };
+// the part of the picture a scene shows, with the panels the game puts in the two borders
+const CROP = [32, 8, 320, 256];
+// make(ram, go) builds the machine for a button; tell(machine, frames, go) returns the line of text,
+// or [text, true] to stop there; over(ctx, machine) draws on the second canvas, laid over the first
+function stage(id, o) {
+  const box = $(id), cv = box.querySelector('canvas'), stat = box.querySelector('.pb-stat'), top = box.querySelector('.pb-over');
+  const buttons = [...box.querySelectorAll('[data-go]')], over = top ? top.getContext('2d') : null;
+  const api = { box, view: null, ram: null, go: null, play, swap };
+  let last = '';
+  const run = () => ({ onFrame: (m, n) => {
+    const t = o.tell(m, n, api.go), s = Array.isArray(t) ? t[0] : t;
+    if (s !== last) stat.textContent = last = s;
+    if (over && o.over) { over.clearRect(0, 0, top.width, top.height); o.over(over, m); }
+    return Array.isArray(t) && t[1];
+  } });
+  function play(go) {
+    api.go = go;
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.go === go)));
+    api.view.show(o.make(api.ram, go), run());
+  }
+  function swap(m) { api.view.show(m, run()); }
+  buttons.forEach((b) => b.addEventListener('click', () => { if (api.view) play(b.dataset.go); }));
+  near(box, () => LISTING.then((L) => {
+    api.ram = L.ram; api.L = L;
+    api.view = C64Screen.attach(cv, { crop: o.crop || CROP, sound: box.querySelector('[data-sound]'), filter: 'none', mute: o.mute });
+    if (o.ready) o.ready(api, L);
+    play(o.first);
+  }).catch(failed(box)));
+  return api;
+}
+// a drawing the page makes itself: draw(buffer of 32-bit pixels, frame) fifty times a second while
+// the canvas is on the screen
+function reel(cv, W, H, draw) {
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d'), img = ctx.createImageData(W, H), buf = new Uint32Array(img.data.buffer);
+  let seen = true, raf = 0, last = null, owe = 0, n = 0;
+  const paint = () => { draw(buf, n, ctx); ctx.putImageData(img, 0, 0); if (reel.after.get(cv)) reel.after.get(cv)(ctx, n); };
+  const tick = (t) => {
+    raf = 0; if (!seen) { last = null; return; }
+    if (last !== null) owe = Math.min(owe + (t - last) / 20, 5);
+    last = t; const k = Math.floor(owe); owe -= k; n += k;
+    if (k) paint();
+    raf = requestAnimationFrame(tick);
+  };
+  const go = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  if ('IntersectionObserver' in window) new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; if (seen) go(); }).observe(cv);
+  paint(); go();
+  return { paint, get n() { return n; }, set n(v) { n = v; } };
+}
+reel.after = new Map();
+// a .pick's select and the two buttons that step through it
+function steps(pick, change) {
+  const sel = pick.querySelector('select'), [back, on] = pick.querySelectorAll('button[data-step]');
+  const set = (i) => { sel.selectedIndex = (i + sel.options.length) % sel.options.length; change(+sel.value); };
+  back.addEventListener('click', () => set(sel.selectedIndex - 1));
+  on.addEventListener('click', () => set(sel.selectedIndex + 1));
+  sel.addEventListener('change', () => change(+sel.value));
+  return set;
+}
+// end of pb-ui
+near($('pb-all'), () => LISTING.then((L) => {
+  const st = pbStreet(L);
+  for (const [name, actors] of WHO) {
+    const own = pbCast(L, C64Cpu), all = own.pieces.filter((p) => p.actor === actors[0]);
+    const lead = all[0], body = all.filter((p) => Math.abs(p.x - lead.x) < 60 && Math.abs(p.y - lead.y) < 45);
+    const x0 = Math.min(...body.map((p) => p.x)), y0 = Math.min(...body.map((p) => p.y)), x1 = Math.max(...body.map((p) => p.x)) + 24, y1 = Math.max(...body.map((p) => p.y)) + 21;
+    const f = document.createElement('figure'), cv = document.createElement('canvas'), cap = document.createElement('figcaption');
+    cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', name); cap.innerHTML = `<b>${name.split(',')[0]}</b>`; f.append(cv, cap); $('pb-all').append(f);
+    const off = body.map((p) => [p, p.x - x0, p.y - y0]), dx = Math.round(44 - (x1 - x0) / 2), dy = Math.round(30 - (y1 - y0) / 2);
+    reel(cv, 88, 60, (b) => { b.fill(st.PAL[15]); own.tick(body, 0); for (const [p, x, y] of off) st.sprite(b, 88, 60, p.shape, dx + x, dy + y, p.col); });
+  }
+  const loose = (name, col, frames, rate = 12) => {
+    const f = document.createElement('figure'), cv = document.createElement('canvas'), cap = document.createElement('figcaption');
+    cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', name); cap.textContent = name; f.append(cv, cap); $('pb-left').append(f);
+    reel(cv, 88, 60, (b, n) => { b.fill(st.PAL[15]); for (const [s, x, y] of frames[Math.floor(n / rate) % frames.length]) st.sprite(b, 88, 60, s, x, y, col); });
+  };
+  loose('The staggering man\'s fourth step', 6, [[[0xE2, 32, 9], [0x13, 32, 30]]]);
+  loose('The arm-waver\'s other poses', 10, [[[0x75, 32, 9], [0x71, 32, 30]], [[0x76, 32, 9], [0x72, 32, 30]]]);
+  loose('A second whirlwind', 15, [[[0x57, 20, 9], [0x58, 44, 9], [0x59, 20, 30], [0x5A, 44, 30]]]);
+  loose('The strong man, standing', 10, [[[0x29, 32, 20]]]);
+  loose('A closed cab for the car', 8, [[[0x18, 32, 20]]]);
+  loose('A pair of thin black legs', 9, [[[0x4C, 32, 20]]]);
+}));
+near($('pb-lean5'), () => LISTING.then((L) => {
+  const st = pbStreet(L);
+  for (let i = 0; i < 6; i++) {
+    const f = document.createElement('figure'), cv = document.createElement('canvas'), cap = document.createElement('figcaption');
+    cap.textContent = ['Left', 'A little left', 'Upright', 'A little right', 'Right', 'Down'][i]; f.append(cv, cap); $('pb-lean5').append(f);
+    cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'The rider: ' + cap.textContent);
+    reel(cv, 64, 60, (b, n) => { b.fill(st.PAL[12]);
+      if (i < 5) st.rider(b, 64, 60, 8, 8, i, (n >> 3) % 3);
+      else for (const [s, x, y] of [[0x5D, 8, 8], [0x5B, 8, 29], [0x5C, 32, 29], [0x5E, 32, 8]]) st.sprite(b, 64, 60, s, x, y, 9); });
+  }
+}));
+{
+  let show = true; const HUES = ['#ff5a4a', '#ffb000', '#ffe500', '#7bff5a', '#5ee6ff', '#5a8cff', '#c77bff', '#ff8ad8'];
+  const F = stage('pb-frames', { first: '6',
+    make: (ram, go) => { const m = pb.start(ram, +go); pb.ghost(m); m.most = 0; pb.each(m, (k) => { const v = m.off ? 400 : 512; k.ram[0x35C1] = v & 255; k.ram[0x35C2] = v >> 8; pb.stick(k, 0); });
+      for (let i = 0; i < 400 && pb.row(m) < 50; i++) m.runFrames(1); m.off = true; return m; },
+    tell: (m) => { const k = m.ram[0x35D3]; m.most = Math.max(m.most, k); return `${k} on the street and 12 on the panels: ${k + 12} in this frame. The most at once on this ride: ${m.most + 12}.`; },
+    over: (c, m) => { if (!show) return; c.lineWidth = 2;
+      const r = m.ram, list = [];
+      for (let i = 0; i < r[0x35D3]; i++) list.push([(r[0x3EF2 + i] | r[0x3F00 + i] << 8) + 8 - CROP[0], r[0x3F70 + i] - 15 - CROP[1]]);
+      list.sort((a, b) => a[1] - b[1]).forEach(([x, y], i) => { c.strokeStyle = HUES[i % 8]; c.strokeRect(x * 2, y * 2, 48, 42); }); } });
+  $('pb-show').addEventListener('click', (e) => { show = !show; e.currentTarget.setAttribute('aria-pressed', String(show)); });
+}
+/* pb-news */
+// The end of the last day, as the game goes on from there: 'week' with all ten customers after
+// Sunday, 'fired' with every house cancelled. Stops where the newspaper is about to be drawn.
+function lastDay(ram, how) {
+  const m = pb.start(ram, 0, { empty: true });
+  if (how === 'fired') for (let x = 0; x < 42; x += 2) if (m.ram[0x3759 + x] < 6) m.ram[0x3759 + x] += 5;
+  m.ram.fill(1, 0x35FF, 0x3615);                                  // house_delivered
+  m.ram[0x107C] = how === 'week' ? 7 : 1; m.ram[0x3595] = 1;     // current_day, day_done
+  m.there = false; m.hooks[0x2F72] = () => { m.there = true; return false; };     // newspaper_for_ending
+  for (let i = 0; i < 1500 && !m.there; i++) m.runFrames(1);
+  return m;
+}
+// end of pb-news
+stage('pb-news', { first: 'week', make: lastDay, tell: (m, n, go) => [go === 'week' ? 'Seven days done. The headline is about as warm as the game gets.' : 'Every house has cancelled, and it has made the papers.', n > 205] });
+// the loading picture: screen colours, bitmap and colour RAM, packed (a count, then so many bytes; or 125 more than a count, then one to repeat)
+const LOADING = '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CP/u+uq66qrqk6oCamqF/wz+//75/v75+lX/6v6AqgX/Vqv7u4D7Ravq6u7q6u7u6puZm5mbraetu+677rvuu+677rvuu+677rnuu+677rvu/9+/a5pmmWbAwLz73n+bZjz/8zzD///XwADP9YHVBf/6//+ugKoE/6r//4GqBf+q//+ugKqBv4H/hZoGVWWVlaWlh1WBZoGmgneAdYX/lVWCqiOrrbVVVVdeeuu+vl577766r6+q7//7/7+/++vVte2r+6+vq41Vhf+FVYJXDV97elVVpZWVpaapVVaDVRCrq+vvrr+uvlmllVWlVZVZg/8D/f/pgOWBlYVVAVuAVoBVA1bV1YPdOK2nraetp623u+677rvuu+677rvuu+677rvuu+677rvuu+677rvuu+6ZZpppmWWll/q66uamlpZWheqN/42qhd+HVYBWA1pqaoFdgX2B34HXAv//gH8DX1dXhP8B+oH/DvrplVaqr7XXXXf9V9VngVUg1VW/6/+v/vvvv//+77///++7/u+vr66qq6v+7np66v+EVQOq6uqA/wH6gaqAVQH9gf8HVVVXV97++oDqC6qqq6utvarqqrqqgP8FqplVV1WA/QL6+oDqgKqD/wrv/ldfV19/X9x8gGoCVX+AXwT//+qVgFUGVq+//7//gN0F/1V1df+AdTfZ5tnm+f6/v5lmmWaZZtn2u+677rvuu+677rvuu+677rvuuuq76rvt+unp5qq7rvurqqv9d911gdUB/4GqgFUB/4GqgFUBqoH/gKoBVYT/D6pVVVZWmpqqqrr66ur//4OqAtXVgv8DVf7+gv8Dqr+/gv8Tqqur+uWV6fqmeepmqmqa6nrf7oD/Mv7//+7r/rrv//rp7r+6+uWnlpr+//6/v++7u77rvu66qrurXl56eurqqqr//v76+urqhqqD/wL+6oBVElZaWWlq7qq66++vv/9lpaWpqYaqAqv/gK2AtQL19YOqEq6q//Xdfffd9dXw/PBw83P+74A9Ag8PgM8TX3767rrrr72777/++uqqqq7+r4GrBKr63leAdydV1X9XV11XXdXVZlnW/f//3/9mmWZZ1t1//6+9tffVV119u67uuuqPqgGrgv8D75tWgqoDut79gv8P75tWqaulpa2lra/qqurqgaqF/yiZZplmmWaZZu677rvuu+67d9133XXVVlr7fv7677q66rrua7uu7ut6gaoJ6np6Xun6+v7+gP8aXbZZWVZVVtVrm65eevrr66enn59/f///qqqBqwKvr4WqIP/++vrq6qqq/f329traamq6u+vtrbXV1apaVlZVVVqqhP8Dv/7qgPoD+///guodq62tVVpoaKKIgoKpCYIqqoIICOtbem7v/z/PDw+CzwQ99dXVglWFqoX/gL+AbwRba/XXgb8Dr6+/jP8D76+rgqqB/wl9fVZW///VVWqAqgn99VVVpamppfaE/gWb7///74CrAfaA/oD/Av2/gP8Ef19tvYH/BNVVVVqB/xpfV1uv7rvuu++//f9llVdff/Vdt+uurrrq/4SqK/+qqu/7+/7+qv//19d1dV3d1/eqqurme3pdXq+mqpqrb7/7Xl56+urqqqqF/4H6geqBqYGlAf+A/oH5AeqAqgyrqq6uqur5+qr/7++B/wFVgKo46ur6+qpVqlpVVVZ2VvXVVX9339xcfH/3A88/zDw/M8z/M/8wA/8zzDP/w8P/zD//z/f319XVVVWBqoDqAfqFqgr//+/+/vr66n7+g/8CWlqBVhKVlf///dVVVdfV//+vuurqqqqB/w2/r6uqraWtra+tr69vgH8CVamDqiVa/v766anp6fnt/f3pqenp+e39/ZdXl5enm6urXlpeXl9eX19vgH8CVamDqhFa/v76+uqrq666uqq66uqqq4Cqjf+FqgO+q6uCqhCmWaqpqlZaWl7eevrq6qqqjf+E6ob6A15fV4JVCar//39/X19XVYH/Bv7//6rqf4BVDP//VVX/r6+///9XV4X/EH9/X1f//6Kqqquvr7+/8/+BtQTX1T/9gFUDdddXgf8E67///4BvgFsFVlb//++A/wT+/n9/h/8G/f319X9fgJ+ApwK7v4FvAltbjf8Br4BvDFtbWlrVlZW1v6/qf4H/HF9Xl1/+9vbW9tbeuqunp5enl5vvq6enl5bl5fqArw2t6ft66r9/f29qWpXqgf8Gr6tbrwAAhGYPAWFmAABmZhYRAAB3d2AWgAABAYcABWDGt3e3hgACEAGBAAaQzHd3xwyDAA4QABERABDQAJkGd3fH7IUADBARAADMAAkGx3zHG4UADBABAADADIkAd3cAC4wABXDMzMvMggABsIUABXB3wMy8g8wQDACwzMywzAAAd3DAzmbMvIDMAQyAAIDMCQsAd3cAYAZmBoDMAbCBAA3AzAsLAHd3AGAG5gjuggARgOgO7uAOBXd3AGAGBuDl7g6AAAGIgAALDlUAMHN3EQEG7u6BACtmAABm6OAODjB+dxERAADuGxABAABgAACGAA5wB3d3EQFQ4AUAAOAAAGEGgQAQDgAAmQAA7g4AAAsOAABgBoIAJgN+AODAu7sLsADukBGRuQtwBwAA7gAJHsxeVQCwsO4O7p4JDHd3gAAwcO4R7lAFAAG7DuAOnrkLeHcHCHfuUOHg7gARAOUAUAUJ5QAAd1cAUHWZ7u4QEQFQgA4CAAmAACNVAACFBQkODAARUOBQ4ADgDgBeDABVVQ4OALAACwBQ5QVcxYAADl7gAICAiICAALsODlUFgAALUABZBcBVhQgIgAA=';
+{
+  const s = atob(LOADING), d = []; for (let i = 0; i < s.length;) { const n = s.charCodeAt(i++); if (n > 127) { const v = s.charCodeAt(i++); for (let k = 0; k < n - 125; k++) d.push(v); } else for (let k = 0; k < n; k++) d.push(s.charCodeAt(i++)); }
+  const c = $('pb-load').getContext('2d');
+  if (globalThis.C64) for (let q = 0; q < 1000; q++) for (let y = 0; y < 8; y++) for (let x = 0; x < 4; x++) {
+    const v = d[1000 + q * 8 + y] >> (6 - 2 * x) & 3, k = v === 1 ? d[q] >> 4 : v === 2 ? d[q] & 15 : v === 3 ? d[9000 + (q >> 1)] >> (q & 1 ? 4 : 0) & 15 : 0;
+    c.fillStyle = C64.PAL[k]; c.fillRect((q % 40) * 8 + x * 2, Math.floor(q / 40) * 8 + y, 2, 1);
+  }
+}
+</script>
