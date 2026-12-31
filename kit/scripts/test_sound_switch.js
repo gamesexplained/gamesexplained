@@ -6,7 +6,9 @@
 // shows the switch off without keeping that as the viewer's choice; and the page's own set is
 // never called again before its last call has finished. A demonstration's switch on any other tab
 // starts off: every one is written unpressed, every page or shared script that attaches one says
-// widget, and such a switch is turned on by its own button alone and keeps no choice.
+// widget, and such a switch is turned on by its own button alone and keeps no choice. The one
+// exception is a tape load's (site/lib/spectrum-tape.js), which starts on and is written pressed:
+// it makes no sound until the viewer presses Load.
 //   node kit/scripts/test_sound_switch.js
 const fs = require('fs');
 const path = require('path');
@@ -46,17 +48,25 @@ for (const platform of fs.readdirSync(games)) {
 }
 check(pages > 0, 'some Play page makes a sound');
 
-// --- every other page's sound switch is a demonstration's, which starts off
+// --- every other page's sound switch is a demonstration's, which starts off, but a tape load's
 const SWITCH = /<button\b[^>]*\bdata-sound(?![=\w-])[^>]*>/g;
-const ATTACH = /\bSound\.attach\(/g, WIDGET = /\bwidget: true\b/g;
-let widgets = 0;
+const ATTACH = /\bSound\.attach\(/g, WIDGET = /\bwidget: true \}/g, TAPE = /\bwidget: true, on: true \}/g;
+let widgets = 0, tapes = 0;
 (function walk(dir) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
     if (e.isDirectory()) { if (e.name !== 'work') walk(p); continue; }
     if (!e.name.endsWith('.html') || e.name === 'play.html' || e.name === 'play.template.html') continue;
     const page = fs.readFileSync(p, 'utf8'), name = path.relative(ROOT, p);
+    // the buttons the page hands to SpectrumTape.player
+    const tape = [...page.matchAll(/SpectrumTape\.player\(\{[^;]*?\bsound: \$\('([\w-]+)'\)/g)].map(m => m[1]);
     for (const b of page.match(SWITCH) || []) {
+      const id = (b.match(/\bid="([\w-]+)"/) || [])[1];
+      if (tape.includes(id) || id === 'tl-snd') {   // tl-snd: a port's page part, whose script is elsewhere
+        tapes++;
+        check(/\baria-pressed="true"/.test(b), name + ': a tape load\'s sound switch is written aria-pressed="true", since it starts on: ' + b);
+        continue;
+      }
       widgets++;
       check(/\baria-pressed="false"/.test(b), name + ': a demonstration\'s sound switch is written aria-pressed="false", since it starts off: ' + b);
     }
@@ -65,11 +75,14 @@ let widgets = 0;
   }
 })(games);
 check(widgets > 0, 'some demonstration has a sound switch');
+check(tapes > 0, 'some page has a tape load with a sound switch');
 for (const f of fs.readdirSync(path.join(ROOT, 'site', 'lib'))) {
   if (!f.endsWith('.js') || f === 'sound.js') continue;
   const code = fs.readFileSync(path.join(ROOT, 'site', 'lib', f), 'utf8').replace(/^\s*\/\/.*$/gm, '');
   const attach = (code.match(ATTACH) || []).length;
-  check(attach <= (code.match(WIDGET) || []).length, 'site/lib/' + f + ' attaches its switch with { widget: true }: its widgets sit on tabs other than Play');
+  const tape = f === 'spectrum-tape.js';
+  check(attach <= (code.match(tape ? TAPE : WIDGET) || []).length, 'site/lib/' + f + ' attaches its switch with ' +
+    (tape ? '{ widget: true, on: true }: a tape load is there to be heard' : '{ widget: true }: its widgets sit on tabs other than Play'));
 }
 
 // --- the switch in node: a window with listeners and storage, a button, the page's set
@@ -88,7 +101,7 @@ function page(opts) {
   const set = on => { calls.push(on); return answer(on); };
   delete require.cache[require.resolve(LIB)];
   require(LIB);
-  const sw = opts.widget ? globalThis.Sound.attach(button, set, { widget: true }) : globalThis.Sound.attach(button, set);
+  const sw = opts.widget ? globalThis.Sound.attach(button, set, { widget: true, on: opts.on }) : globalThis.Sound.attach(button, set);
   // an event as the browser dispatches it to the window's capturing listeners
   const fire = (type, more) => { const e = Object.assign({ type, isTrusted: true, target: {} }, more); for (const f of [...(listeners[type] || [])]) f(e); };
   // a click on the button: its mousedown and click pass the window first
@@ -170,6 +183,18 @@ const settle = () => new Promise(r => setTimeout(r, 0));
     await settle();
     p.click();
     check(p.calls.join() === 'true,false' && !p.sw.on, 'and off again');
+    check(p.store.get('gamesexplained.sound') === stored, 'keeping no choice for any other switch');
+  }
+
+  // a tape load's: on from the start, whatever was chosen on a Play tab, and starting nothing itself
+  for (const stored of [undefined, '0']) {
+    const p = page({ widget: true, on: true, stored });
+    check(p.sw.on === true && p.button.attrs['aria-pressed'] === 'true',
+      'a tape load\'s switch starts on' + (stored ? ', even where the viewer switched a Play tab\'s off' : ''));
+    p.fire('mousedown'); p.fire('keydown', { key: 'a' });
+    check(p.calls.length === 0 && p.listening() === 0, 'and a click or key press elsewhere starts nothing');
+    p.click();
+    check(p.calls.join() === 'false' && !p.sw.on, 'its button switches it off');
     check(p.store.get('gamesexplained.sound') === stored, 'keeping no choice for any other switch');
   }
 

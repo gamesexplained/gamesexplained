@@ -20,32 +20,28 @@ with the game's own code (`test_play.js`). Copy is `agent-draft`.
 - What the 500 points for trapping a Spritz are: no such constant was found.
 - Why the game loads `TAITO` between levels when nothing runs it.
 - The purpose of the unreferenced bytes at `$B6A8` and `$C853`-`$C9FF`.
-- Test in the emulator whether a line drawn fast and finished with fire held
-  scores as slow (double), as the code says (facts.md, controls.html): the
-  points follow the fire button at the line's last step only. If it does,
-  it is a Discoveries section.
 - What effect 2, which nothing plays, was meant for: play_sfx lets it cut
   into another effect, as it does the alarm and a death.
-- Which tune is which in play (title is tune 10; the end-of-level tunes
-  are shuffled): a name for each would help the music section.
 
 ## Ideas for the page
 
-- The four loading pictures on the disk (facts.md, "The disk's files"), which
-  no page shows: the FUN TIME ARCADE, the same behind Taito's sign, CONVERTED
-  BY and ALIEN TECHNOLOGY GROUP. They belong on the Graphics tab, drawn from
-  their own bytes.
 - Any British review of the C64 version: the Overview pass of 21 December 2026
   searched only American magazines of 1989 (Compute!, Compute!'s Gazette, Commodore
   Magazine, RUN, Info, Computer Gaming World and VG&CE).
-
-- The Qix viewer (How it works, section 02) runs both Qix on two-Qix levels, but has no
-  drawing: a split, which ends the level, and the claim it scores could
-  be shown by letting the reader close a line across the field.
-- The Sparx's edge walk, stepped on a small drawn field, showing the
-  junction choice towards the Qix.
+- The Overview's Reception section says the main loop makes "some 14" passes a
+  second. It makes 25 on a European C64 and 30 on an American one (facts.md).
 - The spiral death trap from the attract demonstration, replayed from
-  `demo_spiral_dirs`/`demo_spiral_len`.
+  `demo_spiral_dirs`/`demo_spiral_len`: the Play tab shows it when it is left alone.
+
+## Leads that stay in the notes
+
+- A slip in walk_choose (the third way is compared by its low byte twice) and one
+  in reverse_dir (down turns into down): no moment of play was found in which a
+  player could tell.
+- The marker can also die by a line being erased with two Qix on the field, later
+  than eight steps into a life: 5 of 128 such deaths. The cause was not traced.
+- Trapping a Spritz clears a hit scored in the same pass (roam_lookup). Too rare
+  to see.
 
 ## The Play tab
 

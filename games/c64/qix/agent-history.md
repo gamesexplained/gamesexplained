@@ -211,3 +211,52 @@ nobody had looked into. They are the original's loading screens.
 
 Nobody but the agent that wrote them has read the Play tab's copy and the new
 Discoveries section.
+
+## The pages against the newer guidance, 31 December 2026
+
+The contributor asked for every page but the Overview and the Play tab to be
+brought up to `70-minisite` as it stood that day (kit 0.0.426). The model was
+claude-opus-5-6. How it works, Discoveries and Controls were written again;
+Graphics and Music kept their viewers and players and gained sections. The
+demonstrations run the Play tab's port on a small stage of their own
+(`port/page/stage.js`).
+
+Reading the old copy against the port found six claims that were wrong, all
+written before there was a port to try them on:
+
+- A line was said to count as fast or slow by the fire button at its last step.
+  One step with fire up is enough to make it fast. `TODO.md` had the check open.
+- The Sparx were said to take the branch nearer the Qix at a junction. Nearly
+  always one of a pair turns left and the other right.
+- The Qix was said to move 14 times a second, and to start each life in the
+  middle. It moves 25 or 30 times, and goes on from where it was.
+- The level table let the second pair of Sparx in after some runs of the bar.
+  That pair is always there, and the count is for when it may chase.
+- The trail was said to kill "up to eight steps late" when you draw across it.
+  Drawing across it kills at once. Late kills do happen, and counting them in
+  three million frames of play showed where: straight after a death, by lines
+  that are listed and no longer drawn.
+- The Fuse's burnt line was said to kill. It is painted on the screen alone.
+
+Looking for the first of these led to three findings no note had: the pattern
+that names the tune, the lives kept back, and the Fuse that never goes out from
+level 11. Five comments in the listing were corrected to match.
+
+A Levels tab was left out: every level is the same empty field, and what changes
+is a row of settings, which How it works shows as a table with the level played
+beside it.
+
+### The reader's review
+
+One agent on claude-opus-5-6, which had written none of the pages, read the five
+tabs at a desktop's width and as a phone, and tried the claims it doubted. It
+found fifteen things and all were settled. Six were wrong: the level scene said
+every enemy was out while the Spritz were still waiting, two Qix were not said to
+move at half speed each, 1,000 points were called more than a typical claim, the
+marker was said to die with the Qix "on the other side of the field", the alarm
+had the wrong name on its button, and the Fuse was given four shapes. The scene
+of the Spritz never showed one walled in, nor said what that is worth: it now
+plays a capture and a line after it. The rest were a table's hidden columns on a
+phone, an icon, a caption that came back too soon and five sentences. It found no
+finding missing but the Qix's turns and the Spritz's wait, which the pages now
+give.

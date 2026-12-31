@@ -82,3 +82,12 @@ port already read the tables the right way.
 The music and sound sections moved from `how-it-works.html` to a
 `sound.html` of their own, with the text and the players unchanged. Links
 to the old addresses are redirected in `game.json`.
+
+## 31 December 2026: the steward's pass
+
+air asked for the view and the other sections with pictures to come first
+on How it works, for names in place of the addresses in the text, and for
+plain words for the war's "objects". `names.py` had left the addresses
+because it reads "the routine at `$94BF`" as a sentence about memory; the
+places that had no label got one. The pages now say bases, forces and
+factories, and Discoveries draws the five kinds with the game's symbols.

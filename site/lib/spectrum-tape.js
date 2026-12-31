@@ -300,15 +300,16 @@ globalThis.SpectrumTape = (function () {
     };
     if (go) go.addEventListener('click', start);
     if (stop) stop.addEventListener('click', reset);
-    // the switch starts off, as every demonstration's does (Sound.attach's widget, site/lib/sound.js)
-    if (sound && globalThis.Sound) Sound.attach(sound, (on) => {
+    // the switch starts on, unlike other demonstrations' (Sound.attach's on, site/lib/sound.js): the load
+    // is there to be heard, and is silent until the viewer presses Load
+    if (sound && globalThis.Sound) soundOn = Sound.attach(sound, (on) => {
       soundOn = on;
       if (gain) gain.gain.value = on ? 1 : 0;
       if (on && playing && !src) {           // a load already under way, so far in silence
         listen(Math.max(0, now()) + 0.1);
       }
       return true;
-    }, { widget: true });
+    }, { widget: true, on: true }).on;
     if (crt && globalThis.CRT) CRT.attach(canvas, { button: crt });   // before the first frame, which it then draws
     reset();
     return { start, reset, load, seconds: total };

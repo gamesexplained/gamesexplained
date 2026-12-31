@@ -13,6 +13,8 @@
 //   http://127.0.0.1:8000/<platform>/<slug>/how-it-works.html. A page that answers with an error
 //   (a 404 for a wrong path) is an error: the run takes no pictures and exits 1.
 // - Each section goes to <output prefix>-01-<name>.png, -02-..., named by its id or its heading.
+//   The tab bar, the search box and the Contents button are left out of it: they float over the
+//   page, and a section taller than the screen would have them painted across it.
 // - Every console message and page error is printed as it comes, and the run exits 1 when the
 //   page threw or logged an error, so one cannot pass unseen. An error about a file from another
 //   site (web fonts, analytics) is printed and not counted: it may not load where this runs.
@@ -37,7 +39,7 @@
 const fs = require('fs');
 const path = require('path');
 const { playwright, launchOptions, NO_CLIENT, NO_BROWSER } = require('./chromium.js');
-const { elsewhere } = require('./play_browser.js');
+const { elsewhere, uncovered } = require('./play_browser.js');
 
 const ROOT = path.resolve(__dirname, '../..');
 const STATE = path.join(ROOT, 'tools/shoot');
@@ -161,7 +163,7 @@ async function shoot(page, o, say = console.log) {
     await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
     await page.waitForTimeout(o.wait);
     const f = file(o.prefix, i + 1, sections[i]);
-    await s.screenshot({ path: f });
+    await uncovered(page, () => s.screenshot({ path: f }));
     files.push(f);
     say(f);
   }
