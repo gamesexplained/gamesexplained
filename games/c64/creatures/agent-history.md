@@ -238,3 +238,19 @@ quarter. `test_gallery.js` reads the cr-anim block from graphics.html.
 The music and sound sections moved from `how-it-works.html` to a
 `sound.html` of their own, with the text and the players unchanged. Links
 to the old addresses are redirected in `game.json`.
+
+## 31 December 2026: scenes for the scenery, the weapons and the secrets
+
+Aaron read the pages and asked for less table and address, more picture.
+How it works lost its creature table and its list of level addresses, and
+the scenery and the weapons became scenes; on Discoveries the cheat went
+first, and the rescue and the hidden prizes were rewritten around a scene
+each. The scenes share `page/scene.js`, which runs the engine's own
+routines. The game went to Gold with this pass.
+
+Two scenes were wrong at first, and `test_scenes.js` or the browser found
+both. The castle was drawn from level 3.1, whose map never uses the small
+arches: they are on level 3.2's, near its end. One flame was said to kill
+the stone in stage 1.1's cave; it does from close up, while a flame
+from the spot where Clyde's shots land on the stone leaves it one hit
+from dead.
