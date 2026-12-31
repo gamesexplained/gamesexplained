@@ -5,15 +5,13 @@ Current tier and what is missing for the next one. Coverage gaps from
 
 ## Tier
 
-Silver: 100 % coverage of the program in memory, `facts.md`, a checked
+Gold (31 December 2026): 100 % coverage of the program in memory, `facts.md`, a checked
 sample of the listing's comments, every feature confirmed, traced or
 open, and the minisite built: How it works with a player for all four
 tunes and all 117 sound effects on the game's own code, Discoveries,
 Maps with all 58 rooms, Graphics with all 37 costumes, and Source code.
+The steward, air, curated the pages: `copy` is `human-edited`.
 
-- **Gold** needs a human to curate the copy, section by section
-  (`AGENTS.md`, "Definition of done"). When the first pass begins,
-  `steward` names them and `tier` becomes `silver-claimed`.
 - **Platinum** needs a Play tab that is the whole game: the interpreter
   and the program around it ported to JavaScript and run in lockstep with
   the game's own code (`kit/skills/core/70-minisite/play.md`). Here that

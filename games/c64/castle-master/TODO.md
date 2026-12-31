@@ -1,15 +1,8 @@
-# Castle Master: what the next tier needs
+# Castle Master: tier and open questions
 
-Platinum, on 22 October 2026: the Play tab is the whole game, and
-`test_play.js` holds the published page in CI.
-
-## Diamond
-
-- A human pass over every section of How it works, Discoveries and Maps /
-  levels: rewrite or cut the copy, and add what the run missed. Set
-  `steward` to your GitHub login when the pass begins; `tier` stays
-  `platinum` until every section has had its pass, then becomes
-  `diamond`.
+Diamond (31 December 2026): Gold and Platinum both. The Play tab is the
+whole game, and `test_play.js` holds the published page in CI. The
+steward, air, curated the pages: `copy` is `human-edited`.
 
 ## Open in the code
 

@@ -1,10 +1,11 @@
 # Encounter — TODO
 
-Current tier: **Platinum**, claimed: the Play tab is the whole game, and
-air is curating the copy. Coverage 100.0 % of 31,707 tracked bytes (6 bytes
+Current tier: **Diamond** (31 December 2026), Gold and Platinum both: the
+Play tab is the whole game, and the steward, air, curated the pages
+(`copy` is `human-edited`). Coverage 100.0 % of 31,707 tracked bytes (6 bytes
 bare: the last two of the seven stub JMPs in the title screen).
 
-## For Gold, and with the Play tab Diamond (a human's work)
+## Ideas for the pages
 
 - Read the How it works page and cut what is dull. The shape-script
   browser shows bytes and tokens; a human who plays the game may want a
@@ -12,7 +13,6 @@ bare: the last two of the seven stub JMPs in the title screen).
   edge-cell compositor in JavaScript ($AEDB and the mask tables).
 - Decide whether the object-table layout (section 04 and facts.md) or the
   reflection trick should lead the page.
-- Set `copy` to `human-edited` once the copy has been worked on.
 
 ## Open questions worth a session
 
