@@ -3,7 +3,7 @@
 globalThis.Ride = class {
   constructor(m, track, o = {}) {
     this.m = m; this.set(track); this.speed = 0; this.side = 0; this.turned = 0; this.traffic = o.traffic !== false; this.fuel = 72;
-    this.own = o.own ?? 14; this.rival = null; this.frame = 0; this.wheels = [0, 0]; this.gap = 0;
+    this.own = o.own ?? 14; this.rival = null; this.frame = 0; this.wheels = [0, 0]; this.gap = 0; this.other = null;
   }
   set(track) {
     const P = Pit2, m = this.m; this.track = track; this.length = P.T.length[track] * 256;
@@ -19,8 +19,8 @@ globalThis.Ride = class {
     if (this.m[0x60CA + (this.stripe | 0)] !== count) this.swap = !this.swap;
     const was = this.ahead();
     this.pos += d; if (this.pos >= this.length) { this.pos -= this.length; this.lap++; }
-    if (this.traffic) {                                      // half the speed plus 48 mph, one car every two segments
-      this.cars += (this.speed / 2 + 0x800) / 2048;
+    if (this.traffic) {                                      // half the drivers' average plus 48 mph, one car every two segments
+      this.cars += ((this.speed + (this.other ?? this.speed)) / 4 + 0x800) / 2048;
       if (this.cars >= 512) { this.cars -= 512; this.shift = (this.shift + 1) % (this.length / 512); }
     }
   }

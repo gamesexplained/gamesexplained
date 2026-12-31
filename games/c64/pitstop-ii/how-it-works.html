@@ -48,6 +48,13 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .ps2-t th{font-size:13px;color:var(--ink-soft)}
 .ps2-over{overflow-x:auto}
 .ps2-line{display:block;width:100%;height:auto;margin-top:8px}
+.ps2-race{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center}
+.ps2-run{display:grid;grid-template-columns:1fr 90px;gap:2px 12px;align-items:center;border-left:8px solid;padding:8px 14px;margin:0 0 14px;background:var(--surface-2);border-radius:6px;font-size:16px}
+.ps2-run small{grid-column:1/3;font-size:14px;color:var(--ink-soft)}
+.ps2-run>span:nth-of-type(2){grid-column:1/3;font-variant-numeric:tabular-nums}
+.ps2-tank{height:14px;background:#4a4a4a;border-radius:3px;overflow:hidden}
+.ps2-tank i{display:block;height:100%}
+@media (max-width:640px){.ps2-race{grid-template-columns:1fr}.ps2-race canvas{max-width:300px;margin:0 auto}}
 .ps2-smooth{image-rendering:auto;background:#56ac4d}
 .ps2-drag{touch-action:pan-y;cursor:grab}
 .ps2-drag:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -77,10 +84,10 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <canvas class="ps2-line" id="ps2-line" width="1200" height="150" aria-label="What each man is doing, from start to finish"></canvas>
     <div class="ps2-ctl"><button type="button" id="ps2-play" aria-pressed="true">Playing</button><label>Move through it <input type="range" id="ps2-at" min="0" max="1838" value="0"></label><button type="button" data-sound id="ps2-pitsnd" aria-pressed="false">🔊 Sound</button></div>
     <p class="ps2-say" id="ps2-pitsay"></p>
-    <p class="cap">A pit stop the computer drove, picture by picture, with 13 units of fuel left and all four tyres worn: two yellow, one cyan and one blue.</p>
+    <p class="cap">The blue bars are the four wheels: rear, front, rear, front. This is a pit stop the computer drove, picture by picture, with 13 units of fuel left and all four tyres worn: two yellow, one cyan and one blue.</p>
   </div>
   <p>The trick is in the first second. The hose keeps filling after the cursor has let go of the man who holds it, so the computer plugs him in and goes straight to the tyres. Fuel runs in at under four units a second, and a tank from nearly empty takes 15 seconds, which is long enough to change two tyres and start on the third.</p>
-  <p>The computer comes in when any tyre has turned cyan or worse, or when the tank is under half full. It stops the pump at 69 or 70 units of the 74 the tank holds, and changes every tyre that shows any wear at all.</p>
+  <p>The computer comes in when any tyre has turned cyan or worse, or when the tank is under half full. It stops the pump at 69 or 70 units of the 74 the tank holds, and changes every tyre that shows any wear at all. It gets one visit a lap, as you do. It cannot fall for one trap: if you put a worn tyre back on, it is still worn.</p>
 </section>
 <section id="hose">
   <p class="fig">02 · The fuel hose</p>
@@ -97,11 +104,11 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">Driving slowly uses more fuel, and the turbo wins the race</h2>
   <p class="lede">The manual says a slower pace means fewer pit stops. The engine burns a little every frame just by running, so a slow lap, which lasts longer, costs more than a quick one.</p>
   <div class="plate">
-    <canvas class="ps2-cv ps2-smooth" id="ps2-race" width="1200" height="700" aria-label="Four cars on Brands Hatch at four speeds"></canvas>
+    <div class="ps2-race"><canvas class="ps2-cv ps2-smooth" id="ps2-race" width="530" height="700" aria-label="Four cars on Brands Hatch at four speeds"></canvas><div id="ps2-runs"></div></div>
     <div class="ps2-ctl"><label>Laps <select id="ps2-laps"><option>3</option><option>6</option><option selected>9</option></select></label><button type="button" id="ps2-again">Race again</button></div>
     <p class="cap">Brands Hatch on Pro, sixty times faster than the game. Each car keeps one speed for the whole race and stops for as much fuel as it needs. A stop here is the pumping plus ten seconds to get in and out, which is our own round figure. The bends are left out: at 246 mph the sharp ones push a car on Pro into the kerb.</p>
   </div>
-  <p>From 48 mph up to 210 a lap gets cheaper with every step. The turbo breaks the pattern. It burns six times as much as an engine ticking over, whatever the speed, so a lap at 246 mph takes 43 units in place of 31. The pump puts the extra twelve back in three seconds, and the turbo has saved sixteen. On Rookie and Semi-Pro every car burns half as much.</p>
+  <p>From 48 mph up to 210 a lap gets cheaper with every step. The turbo breaks the pattern. It adds six times what an engine burns ticking over, at any speed, so a lap at 246 mph takes 43 units in place of 31. The pump puts the extra twelve back in three seconds, and the turbo has saved sixteen. On Rookie and Semi-Pro every car burns half as much.</p>
 </section>
 <section id="robodriver">
   <p class="fig">04 · Your opponent</p>
@@ -115,8 +122,20 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   </div>
   <p><code>computer_driver</code> looks for the nearest car ahead, yours or the traffic's. With one close by, it only asks which half of the road that car is on, and steers for the other half. With the road clear it takes the inside of the bend. A strong push from a bend makes it lift off the turbo, and a stronger one makes it brake. On Pro that takes it down to about 126 mph in the sharpest bends, and round every track without touching a kerb.</p>
 </section>
+<section id="shunt">
+  <p class="fig">05 · Ramming</p>
+  <h2 class="t">Hit the car in front, and it drives away faster</h2>
+  <p class="lede">When one driver runs into the back of the other, both cars take the average of their speeds. Then the car in front gets 6 mph more, and the car behind gets 6 mph less and stands still for two frames.</p>
+  <div class="plate">
+    <canvas class="ps2-cv" id="ps2-ram" width="304" height="96" aria-label="The view from the car behind"></canvas>
+    <div class="ps2-ctl"><label>Red, behind <input type="range" id="ps2-rs" min="10" max="41" value="35"></label><span class="ps2-num" id="ps2-rn"></span></div>
+    <div class="ps2-ctl"><label>Blue, in front <input type="range" id="ps2-fs" min="5" max="41" value="25"></label><span class="ps2-num" id="ps2-fn"></span><button type="button" id="ps2-ramgo">Ram it</button><button type="button" data-sound id="ps2-ramsnd" aria-pressed="false">🔊 Sound</button></div>
+    <p class="ps2-say" id="ps2-ramsay"></p>
+  </div>
+  <p>So the fast car gives half its advantage away, and a slow car on the road ahead can earn a push by staying in the way. The bill comes in rubber: the car in front wears a rear tyre and the car behind wears a front one, on the side where they met.</p>
+</section>
 <section id="tyres">
-  <p class="fig">05 · Tyres</p>
+  <p class="fig">06 · Tyres</p>
   <h2 class="t">Two seconds against the kerb can burst a new tyre</h2>
   <p class="lede">Each tyre goes through eight colours: black, blue, purple, green, cyan, red, yellow and white. White is the burst, and the race is over for that car. Drag the car into the kerb, or into the car beside it.</p>
   <div class="plate">
@@ -129,20 +148,22 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>The manual says hard cornering wears the tyres too. The program never does that. Five places add wear, two for the kerbs and three for touching another car, and a bend can only hurt a tyre by pushing you into one of them. A frame against the kerb costs as much speed as a frame of braking.</p>
 </section>
 <section id="traffic">
-  <p class="fig">06 · Traffic</p>
-  <h2 class="t">Below 96 mph, the traffic overtakes you</h2>
-  <p class="lede">The slower cars on the road have one speed between them: half the average of the two drivers, plus 48 mph. Slow down and they slow down by half as much.</p>
+  <p class="fig">07 · Traffic</p>
+  <h2 class="t">A fast opponent sends the traffic past you</h2>
+  <p class="lede">The other cars on the road have one speed between them: half the average of the two drivers, plus 48 mph. The faster your opponent goes, the harder the traffic is to pass, even when the two of you are half a lap apart.</p>
   <div class="plate">
     <canvas class="ps2-cv" id="ps2-road" width="304" height="96" aria-label="The driver's view, with traffic"></canvas>
     <div class="ps2-ctl"><label>Your speed <input type="range" id="ps2-tspeed" min="0" max="41" value="35"></label><span class="ps2-num" id="ps2-tmph"></span></div>
+    <div class="ps2-ctl"><label>The other driver <input type="range" id="ps2-ospeed" min="0" max="41" value="35"></label><span class="ps2-num" id="ps2-omph"></span></div>
     <p class="ps2-say" id="ps2-tsay"></p>
     <div class="ps2-over"><table class="ps2-t" id="ps2-cast"></table></div>
     <p class="cap">Every car of the traffic at the size it has beside you, on the line it keeps.</p>
   </div>
+  <p>With an opponent flat out at 210 mph, anything below 134 lets the traffic by. If the other car is out of the race or in the pits, only your own speed counts, and the figure is 96.</p>
   <p>A car's place in the queue decides its colour and its line. Every second one swings from side to side by the clock, four seconds each way, and never looks at you. When one of them runs into the back of you, all of them stand still for three frames, right round the track.</p>
 </section>
 <section id="road">
-  <p class="fig">07 · The road</p>
+  <p class="fig">08 · The road</p>
   <h2 class="t">The road stands still, and only its colours move</h2>
   <p class="lede">Each bend is one finished drawing. The program swaps drawings as the bend changes, and the drive forward is two colours trading places down the kerbs.</p>
   <div class="plate">
@@ -418,7 +439,7 @@ globalThis.Pit2 = (function () {
 globalThis.Ride = class {
   constructor(m, track, o = {}) {
     this.m = m; this.set(track); this.speed = 0; this.side = 0; this.turned = 0; this.traffic = o.traffic !== false; this.fuel = 72;
-    this.own = o.own ?? 14; this.rival = null; this.frame = 0; this.wheels = [0, 0]; this.gap = 0;
+    this.own = o.own ?? 14; this.rival = null; this.frame = 0; this.wheels = [0, 0]; this.gap = 0; this.other = null;
   }
   set(track) {
     const P = Pit2, m = this.m; this.track = track; this.length = P.T.length[track] * 256;
@@ -434,8 +455,8 @@ globalThis.Ride = class {
     if (this.m[0x60CA + (this.stripe | 0)] !== count) this.swap = !this.swap;
     const was = this.ahead();
     this.pos += d; if (this.pos >= this.length) { this.pos -= this.length; this.lap++; }
-    if (this.traffic) {                                      // half the speed plus 48 mph, one car every two segments
-      this.cars += (this.speed / 2 + 0x800) / 2048;
+    if (this.traffic) {                                      // half the drivers' average plus 48 mph, one car every two segments
+      this.cars += ((this.speed + (this.other ?? this.speed)) / 4 + 0x800) / 2048;
       if (this.cars >= 512) { this.cars -= 512; this.shift = (this.shift + 1) % (this.length / 512); }
     }
   }
@@ -550,8 +571,8 @@ const PITSTOP = {"start":[130,80,190,15,222,72,154,1,222,93,155,1,214,93,163,0,2
     const seek = (f) => { if (f < now) { for (let i = 0; i < s.length; i++) s[i] = S0[i]; li = 0; } while (li < list.length && list[li][0] <= f) { const w = list[li++][1]; for (let k = 0; k < w.length; k += 2) s[w[k]] = w[k + 1]; } now = f; };
     const out = P.surface($('ps2-pit')), cv = $('ps2-line'), c = cv.getContext('2d'), X = (f) => 120 + f / N * 1070;
     const chart = () => {
-      c.clearRect(0, 0, 1200, 150); c.font = '20px IBM Plex Mono, monospace'; c.textBaseline = 'middle'; c.fillStyle = '#55585f'; c.fillText('Fuel', 0, 42); c.fillText('Tyres', 0, 98);
-      const row = (a, b, y, col, t, ink) => { c.fillStyle = col; c.beginPath(); c.roundRect(X(a), y, X(b) - X(a) - 3, 40, 6); c.fill(); if (t) { c.fillStyle = ink; c.fillText(t, X(a) + 12, y + 21); } };
+      const px = Math.round(20 * Math.max(1, Math.min(2, 700 / (cv.clientWidth || 700)))); c.clearRect(0, 0, 1200, 150); c.font = px + 'px IBM Plex Mono, monospace'; c.textBaseline = 'middle'; c.fillStyle = '#55585f'; c.fillText('Fuel', 0, 42); c.fillText('Tyres', 0, 98);
+      const row = (a, b, y, col, t, ink) => { c.fillStyle = col; c.beginPath(); c.roundRect(X(a), y, X(b) - X(a) - 3, 40, 6); c.fill(); if (t) { c.fillStyle = ink; const w = c.measureText(t).width, room = X(b) - X(a) - 3; if (w < room) c.fillText(t, X(a) + Math.min(12, (room - w) / 2), y + 21); } };
       row(85, 992, 22, '#d9c94a', '13 to 70 units', '#2f3136');
       for (const [a, b, t] of WORK) row(a, b, 78, '#706deb', t, '#fff');
       c.strokeStyle = '#2f3136'; c.lineWidth = 3; c.beginPath(); c.moveTo(X(now), 8); c.lineTo(X(now), 132); c.stroke();
@@ -596,6 +617,7 @@ const PITSTOP = {"start":[130,80,190,15,222,72,154,1,222,93,155,1,214,93,163,0,2
     });
     const xs = dots.map((d) => d[0]), ys = dots.map((d) => d[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), k = Math.min(430 / (Math.max(...xs) - x0), 600 / (Math.max(...ys) - y0));
     const at = (p) => { const i = Math.floor(p) % 114, f = p % 1, a = dots[i], b = dots[(i + 1) % 114]; return [50 + (a[0] + (b[0] - a[0]) * f - x0) * k, 50 + (a[1] + (b[1] - a[1]) * f - y0) * k]; };
+    const cards = CARS.map((q) => { const d = document.createElement('div'); d.className = 'ps2-run'; d.style.borderColor = P.CSS[q.col === 1 ? 15 : q.col]; d.innerHTML = '<b>' + q.v * 6 + ' mph' + (q.turbo ? ' with turbo' : '') + '</b><span class="ps2-tank"><i></i></span><span></span><small></small>'; $('ps2-runs').append(d); return [d.children[2], d.children[3], d.querySelector('i')]; });
     let t = 0, wait = 0, laps = 9, run = [];
     const plan = () => { // stop at the end of a lap when the next cannot be done, for as much as the race still needs
       laps = +$('ps2-laps').value; t = 0; wait = 0;
@@ -603,17 +625,14 @@ const PITSTOP = {"start":[130,80,190,15,222,72,154,1,222,93,155,1,214,93,163,0,2
     };
     const clock = (f) => Math.floor(f / 3600) + ':' + String(Math.floor(f / 60) % 60).padStart(2, '0');
     const paint = () => {
-      c.fillStyle = P.CSS[5]; c.fillRect(0, 0, 1200, 700); c.lineJoin = 'round';
+      c.fillStyle = P.CSS[5]; c.fillRect(0, 0, 530, 700); c.lineJoin = 'round';
       const path = () => { c.beginPath(); dots.forEach((d, i) => c.lineTo(...at(i))); c.closePath(); };
       path(); c.strokeStyle = P.CSS[1]; c.lineWidth = 46; c.stroke(); c.setLineDash([18, 18]); c.strokeStyle = P.CSS[2]; c.stroke(); c.setLineDash([]); c.strokeStyle = P.CSS[11]; c.lineWidth = 34; c.stroke();
       const best = Math.min(...run.map((r) => r.time));
       run.forEach((r, i) => {
         const l = r.legs.find((g) => t < g[1]) || r.legs[r.legs.length - 1], u = Math.max(0, Math.min(1, (t - l[0]) / (l[1] - l[0]))), pos = l[2] + (l[3] - l[2]) * u, tank = l[4] + (l[5] - l[4]) * u, done = t >= r.time, pit = !done && l[2] === l[3];
-        const y = 60 + i * 158; c.fillStyle = 'rgba(0,0,0,.78)'; c.beginPath(); c.roundRect(560, y, 600, 136, 12); c.fill();
-        c.fillStyle = P.CSS[r.q.col]; c.fillRect(560, y + 14, 12, 108); c.font = '700 34px Lato, sans-serif'; c.textBaseline = 'alphabetic'; c.fillText(r.q.v * 6 + ' mph' + (r.q.turbo ? ' with turbo' : ''), 592, y + 44);
-        c.font = '26px IBM Plex Mono, monospace'; c.fillStyle = '#fff'; c.fillText(done ? clock(r.time) + (r.time === best ? ' first' : '') : pit ? 'in the pits' : 'lap ' + Math.min(laps, Math.floor(pos) + 1), 592, y + 82);
-        c.fillStyle = '#b2b2b2'; c.fillText(r.q.use.toFixed(0) + ' units a lap, ' + r.stops + (r.stops === 1 ? ' stop' : ' stops'), 592, y + 118);
-        c.fillStyle = '#444'; c.fillRect(1010, y + 22, 120, 24); c.fillStyle = tank < 16 ? P.CSS[2] : P.CSS[7]; c.fillRect(1010, y + 22, 120 * Math.max(0, tank) / 74, 24);
+        const [state, use, bar] = cards[i]; state.textContent = done ? clock(r.time) + (r.time === best ? ', the winner' : '') : pit ? 'in the pits' : 'lap ' + Math.min(laps, Math.floor(pos) + 1);
+        use.textContent = r.q.use.toFixed(0) + ' units a lap, ' + r.stops + (r.stops === 1 ? ' stop' : ' stops'); bar.style.width = 100 * Math.max(0, tank) / 74 + '%'; bar.style.background = tank < 16 ? P.CSS[2] : P.CSS[7];
         const [px, py] = at((pos * 114) % 114); c.fillStyle = '#000'; c.beginPath(); c.arc(px, py, 17, 0, 7); c.fill(); c.fillStyle = P.CSS[r.q.col]; c.beginPath(); c.arc(px, py, 13, 0, 7); c.fill();
       });
     };
@@ -658,7 +677,21 @@ const PITSTOP = {"start":[130,80,190,15,222,72,154,1,222,93,155,1,214,93,163,0,2
   }
 
   const straight = (R) => { let best = [0, 0], a = 0; for (let i = 0; i <= R.bends.length; i++) if (R.bends[i]) { if (i - a > best[1] - best[0]) best = [a, i]; a = i + 1; } return best.map((i) => i * 32); };
-  { // 05, tyres
+  { // 05, one car into the back of the other (test_car_crash, share_speeds)
+    const out = P.surface($('ps2-ram')), R = new Ride(m, 1, { own: RED, traffic: false }), snd = Stage.sound($('ps2-ramsnd')); let front, d, held, hit, t, go = false;
+    const mph = (s) => (s >> 8) * 6, reset = () => { R.speed = +$('ps2-rs').value << 8; front = +$('ps2-fs').value << 8; d = 70; held = 0; hit = null; t = 0; R.pos = 200; $('ps2-rn').textContent = mph(R.speed) + ' mph'; $('ps2-fn').textContent = mph(front) + ' mph'; };
+    const paint = () => { R.rival = { d, side: 0, colour: BLUE }; R.frame = 0; P.render(m, out, R.view()); out.flush();
+      $('ps2-ramsay').textContent = hit ? 'Before: red ' + hit[0] + ', blue ' + hit[1] + '. After: red ' + hit[2] + ', blue ' + hit[3] + ' mph. ' + (hit[3] > hit[2] ? 'Blue pulls away.' : '') : R.speed <= front ? 'Red has to be the faster one to catch blue.' : go ? 'Red is closing in.' : 'Set the two speeds and press the button.'; };
+    for (const id of ['ps2-rs', 'ps2-fs']) $(id).addEventListener('input', () => { go = false; reset(); paint(); });
+    $('ps2-ramgo').addEventListener('click', () => { reset(); go = R.speed > front; paint(); }); reset(); paint();
+    Stage.loop($('ps2-ram'), (n) => { while (n-- && go) {
+      if (held) held--; else { R.step(R.speed / 2048); d -= R.speed / 2048; } d += front / 2048;
+      if (!hit && d <= 19) { const was = [mph(R.speed), mph(front)], v = (R.speed + front) >> 1; front = v + 256; R.speed = Math.max(0, v - 256); held = 2; hit = [...was, mph(R.speed), mph(front)]; }
+      snd.push(P.engineNote(R.speed)); if (hit && ++t > 150) { go = false; snd.push([4, 0x20]); }
+    } paint(); });
+  }
+
+  { // 06, tyres
     const cv = $('ps2-kerb'), out = P.surface(cv), R = new Ride(m, 5, { traffic: false, own: RED }), snd = Stage.sound($('ps2-kerbsnd')), wear = [0, 0, 0, 0], names = ['Front left', 'Front right', 'Rear left', 'Rear right'];
     let want = 0, burst = -1, off = 0, touch = ''; const [from, to] = straight(R); R.pos = from; R.speed = 0x1E00; R.rival = { d: 0, side: 92, colour: BLUE };
     const held = drag(cv, () => 0, (x) => { want = near(x, 170); }, (d) => { want = near(want + d * 40, 170); });
@@ -683,12 +716,12 @@ const PITSTOP = {"start":[130,80,190,15,222,72,154,1,222,93,155,1,214,93,163,0,2
     paint(); Stage.loop(cv, (n) => { while (n--) step(); paint(); });
   }
 
-  { // 06, traffic
+  { // 07, traffic
     const out = P.surface($('ps2-road')), R = new Ride(m, 3, { own: RED });
-    const set = () => { R.speed = +$('ps2-tspeed').value << 8; const mine = (R.speed >> 8) * 6, t = mine / 2 + 48, gap = Math.abs(mine - t); $('ps2-tmph').textContent = mine + ' mph';
-      const every = 512 / (Math.abs(R.speed / 2 - 0x800) / 2048) / 60;
-      $('ps2-tsay').textContent = 'The traffic does ' + t + ' mph. ' + (gap < 1 ? 'So do you, and the car ahead never gets any closer.' : mine > t ? 'You pass a car every ' + every.toFixed(1) + ' seconds.' : 'A car passes you every ' + every.toFixed(1) + ' seconds.'); };
-    $('ps2-tspeed').addEventListener('input', set); set();
+    const set = () => { R.speed = +$('ps2-tspeed').value << 8; R.other = +$('ps2-ospeed').value << 8; const mine = (R.speed >> 8) * 6, his = (R.other >> 8) * 6, t = (mine + his) / 4 + 48, gap = mine - t; $('ps2-tmph').textContent = mine + ' mph'; $('ps2-omph').textContent = his + ' mph';
+      const every = (512 * 2048 / 60 / Math.abs(gap / 6 * 256)).toFixed(1);
+      $('ps2-tsay').textContent = 'The traffic does ' + Math.round(t) + ' mph. ' + (Math.abs(gap) < 1 ? 'So do you, and the car ahead never gets any closer.' : gap > 0 ? 'You pass a car every ' + every + ' seconds.' : 'A car passes you every ' + every + ' seconds.'); };
+    $('ps2-tspeed').addEventListener('input', set); $('ps2-ospeed').addEventListener('input', set); set();
     const T = $('ps2-cast'), cars = [], put = (s) => (x, y, c) => { x -= 138; y -= 98; if (x >= 0 && x < 64 && y >= 0 && y < 24) s.data32[y * 64 + x] = P.RGB[c]; };
     const what = [['green', 'keeps to one edge of the road'], ['yellow', 'swings from side to side'], ['cyan', 'keeps between the edge and the middle'], ['purple', 'swings from side to side'], ['grey', 'sits in the middle of the road'], ['orange', 'swings from side to side'], ['light grey', 'keeps just off the middle'], ['light green', 'swings from side to side']];
     for (let r = 0; r < 4; r++) { const tr = T.insertRow(); for (const i of [r * 2, r * 2 + 1]) { const cell = tr.insertCell(), cn = document.createElement('canvas'); cell.append(cn); tr.insertCell().innerHTML = '<b>' + what[i][0][0].toUpperCase() + what[i][0].slice(1) + '</b><br>' + what[i][1]; cars.push([P.surface(cn, 64, 24), i]); } }
@@ -698,7 +731,7 @@ const PITSTOP = {"start":[130,80,190,15,222,72,154,1,222,93,155,1,214,93,163,0,2
     paint(); Stage.loop($('ps2-road'), (n) => { while (n--) { R.step(); f++; } if (R.lap > 9) R.lap = 1; paint(); });
   }
 
-  { // 07, the road
+  { // 08, the road
     const out = P.surface($('ps2-bend')); let stripe = 0, swap = false, head = 20;
     const paint = () => { const b = +$('ps2-b').value, bend = b < 0 ? 0x1F - b : b; $('ps2-bn').textContent = b ? Math.abs(b) + (b < 0 ? ' left' : ' right') : 'straight';
       const v = { bend, heading: head, stripe: stripe | 0, swap, track: 0, lap: 1, dots: [], cars: [{ colour: RED, row: 0, own: true, across: 0, turned: b > 6 ? 1 : b < -6 ? 2 : 0, wheels: [0, 0], line: 114, phase: stripe & 1 }], speed: $('ps2-bs').value * 6, time: 0, fuel: 60 };

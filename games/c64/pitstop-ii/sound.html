@@ -79,13 +79,13 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 <section id="effects">
   <p class="fig">03 · The effects</p>
-  <h2 class="t">Sound: the starting lights, the pits and a burst tyre</h2>
+  <h2 class="t">Sound: the start, the pits and a burst tyre</h2>
   <p class="lede">Zzap!64 praised a "good engine roar and tyre screech". The engines roar, but a skid is silent, and so is a knock from another car.</p>
   <div class="plate">
     <div id="ps2-sfx"></div>
-    <p class="cap">Every other sound in the game, from the start of a race to the chequered flag.</p>
+    <p class="cap">Every other sound in the game, from the start signal to the three beeps at the finish.</p>
   </div>
-  <p>The wheel gun is the odd one. It plays a note and a burst of hiss on alternate frames, sixteen times, while the note goes up and comes down again. In the pits you can listen for your own fuel: the pump clicks for each unit, and the long hiss after a click means the tank has overflowed.</p>
+  <p>The wheel gun is the odd one. It plays a note and a burst of hiss on alternate frames, sixteen times, while the note goes up and comes down again. In the pits you can listen for your own fuel: the pump clicks for every second unit, and the long hiss after a click means the tank has overflowed.</p>
 </section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
@@ -353,7 +353,7 @@ globalThis.Pit2 = (function () {
 globalThis.Ride = class {
   constructor(m, track, o = {}) {
     this.m = m; this.set(track); this.speed = 0; this.side = 0; this.turned = 0; this.traffic = o.traffic !== false; this.fuel = 72;
-    this.own = o.own ?? 14; this.rival = null; this.frame = 0; this.wheels = [0, 0]; this.gap = 0;
+    this.own = o.own ?? 14; this.rival = null; this.frame = 0; this.wheels = [0, 0]; this.gap = 0; this.other = null;
   }
   set(track) {
     const P = Pit2, m = this.m; this.track = track; this.length = P.T.length[track] * 256;
@@ -369,8 +369,8 @@ globalThis.Ride = class {
     if (this.m[0x60CA + (this.stripe | 0)] !== count) this.swap = !this.swap;
     const was = this.ahead();
     this.pos += d; if (this.pos >= this.length) { this.pos -= this.length; this.lap++; }
-    if (this.traffic) {                                      // half the speed plus 48 mph, one car every two segments
-      this.cars += (this.speed / 2 + 0x800) / 2048;
+    if (this.traffic) {                                      // half the drivers' average plus 48 mph, one car every two segments
+      this.cars += ((this.speed + (this.other ?? this.speed)) / 4 + 0x800) / 2048;
       if (this.cars >= 512) { this.cars -= 512; this.shift = (this.shift + 1) % (this.length / 512); }
     }
   }
@@ -504,16 +504,16 @@ function createDriver(data) {
   const data = (order) => ({ frame: 17095, order, lengths: A('lengths', 13), regs: A('regs', 25) });
   C64Sid.mount($('ps2-tune'), { driver: createDriver, data: data(['fanfare']), tunes: ['Fanfare'], ntsc: true });
   C64Sid.mount($('ps2-sfx'), { message: 'Choose a sound to start.', driver: createDriver, data: data(['grid', 'gun', 'tyre', 'pump', 'overflow', 'burst', 'finish', 'engine']), ntsc: true, noise: true,
-    tunes: ['Starting lights', 'Wheel gun', 'New tyre', 'Fuel pump', 'Overflowing tank', 'Burst tyre', 'Finish', 'Flat out, then turbo'] });
+    tunes: ['Start signal', 'Wheel gun', 'New tyre', 'Fuel pump', 'Overflowing tank', 'Burst tyre', 'Finish', 'Flat out, then turbo'] });
 
   const out = P.surface($('ps2-drive')), R = new Ride(m, 1, { own: m[0x5BE0] & 15 }), cv = $('ps2-rev'), c = cv.getContext('2d'), snd = Stage.sound($('ps2-snd')), on = { go: false, turbo: false, brake: false };
   const hz = (s) => { const w = P.engineNote(s); let f = 0; for (let i = 0; i < w.length; i += 2) f += w[i] === 0 ? w[i + 1] : w[i] === 1 ? w[i + 1] * 256 : 0; return f * 1022727 / 16777216; };
-  const X = (s) => 80 + s / 256 * 6 / 252 * 1090, Y = (f) => 270 - f * 1.35, curve = []; for (let s = 16; s < 0x2A00; s += 16) curve.push([s, hz(s)]);
+  const X = (s) => 110 + s / 256 * 6 / 252 * 1050, Y = (f) => 270 - f * 0.92, curve = []; for (let s = 16; s < 0x2A00; s += 16) curve.push([s, hz(s)]);
   R.speed = 0x0C00; for (const k of ['go', 'turbo', 'brake']) Stage.hold($('ps2-' + k), (v) => { on[k] = v; });
   const paint = () => {
-    P.render(m, out, R.view()); out.flush(); c.clearRect(0, 0, 1200, 330); c.font = '20px IBM Plex Mono, monospace'; c.textAlign = 'center'; const g = R.speed < 0x1000 ? 0 : R.speed < 0x1C00 ? 1 : 2;
-    [[0, 0x1000], [0x1000, 0x1C00], [0x1C00, 0x2A00]].forEach(([a, b], i) => { c.fillStyle = i === g ? '#dfe8f3' : '#f3f2ee'; c.fillRect(X(a) + 2, 20, X(b) - X(a) - 4, 250); c.fillStyle = i === g ? '#1f5fa8' : '#80838a'; c.fillText(['first', 'second', 'third'][i], (X(a) + X(b)) / 2, 48); });
-    c.fillStyle = '#80838a'; for (const v of [0, 48, 96, 168, 210, 251]) c.fillText(v, X(v / 6 * 256), 298); c.fillText('mph', 600, 324); c.textAlign = 'right'; for (const f of [30, 90, 150]) c.fillText(f + ' Hz', 72, Y(f) + 6);
+    P.render(m, out, R.view()); out.flush(); c.clearRect(0, 0, 1200, 330); const px = Math.round(20 * Math.max(1, Math.min(1.8, 700 / (cv.clientWidth || 700)))); c.font = px + 'px IBM Plex Mono, monospace'; c.textAlign = 'center'; const g = R.speed < 0x1000 ? 0 : R.speed < 0x1C00 ? 1 : 2;
+    [[0, 0x1000], [0x1000, 0x1C00], [0x1C00, 0x2A00]].forEach(([a, b], i) => { c.fillStyle = i === g ? '#dfe8f3' : '#f3f2ee'; c.fillRect(X(a) + 2, 20, X(b) - X(a) - 4, 250); c.fillStyle = i === g ? '#1f5fa8' : '#80838a'; c.fillText(['first', 'second', 'third'][i], X(b) - 14 - px * 1.8, 258); });
+    c.fillStyle = '#80838a'; for (const v of px > 24 ? [0, 96, 168, 251] : [0, 48, 96, 168, 210, 251]) c.fillText(v, X(v / 6 * 256), 298); c.fillText('mph', 600, 326); c.textAlign = 'right'; for (const f of [50, 150, 250]) c.fillText(f + (px > 24 ? '' : ' Hz'), 100, Y(f) + 6);
     c.strokeStyle = '#2e2f35'; c.lineWidth = 4; c.beginPath(); curve.forEach(([s, f], i) => { if (!i || f < curve[i - 1][1] - 8) c.moveTo(X(s), Y(f)); else c.lineTo(X(s), Y(f)); }); c.stroke();
     c.fillStyle = '#c23b2e'; c.beginPath(); c.arc(X(R.speed), Y(hz(R.speed)), 13, 0, 7); c.fill();
     $('ps2-gear').textContent = Math.round(hz(R.speed)) + ' Hz at ' + (R.speed >> 8) * 6 + ' mph, in the sound of ' + ['first', 'second', 'third'][g] + ' gear.';

@@ -71,8 +71,9 @@ of Brands Hatch on Pro at a steady speed: 39.8 units at 48 mph, 34.0 at
 Pumping adds one unit every 16 frames; the 75th empties the tank (*live*).
 
 **Traffic**. One car for each two segments of the lap: 57, 43, 49, 64, 42
-and 53. All move at half the drivers' average speed plus 48 mph. Every
-second one weaves.
+and 53. All move at half the drivers' average speed plus 48 mph, a
+driver who is out or in the pits left out of the average. Every second
+one weaves.
 
 **Car against car** (`test_car_crash`). A rear tyre of the car in front
 and a front tyre of the one behind wear. Both take the average speed, the
@@ -117,6 +118,14 @@ Drag is applied only with the accelerator held, so a coasting car keeps
 its speed. From 204 mph the program holds the accelerator itself, and the
 car settles at 210 (`speedStep` in `src/pit2.js`, checked against the
 game's code by `test_sounds.js`).
+
+## The black half
+
+While a half is redrawn for the pits or the road, its interrupt sets the
+extended colour bit with multicolour on (`$3EE2`), and the chip shows
+black: 13 frames going in, 9 coming out (counted by setting `$50` in
+`race1.vsf` and `pit1.vsf` on the kit's simulator). Landrum describes the
+trick in Commodore Magazine, August 1989, page 70.
 
 ## Sound
 

@@ -1,41 +1,27 @@
 # Pitstop II — kit feedback
 
-Written in the retrospective (`kit/skills/core/80-retro`). Which skill text
-changed what the run did, what the skills and kit got wrong or left out,
-what was changed, what needs a maintainer's decision, what cost the most
-time, operating system and tool versions.
-
 ## Skill text that changed what I did
 
-<up to five lines, the one that mattered most first, each written as
-- `<skill folder>`: "<words copied exactly from the passage>": what you did, or did not do, because of it
-or the one line "None." (80-retro, step 1). check_docs.py fails while this placeholder is here,
-once game.json has a tier (80-retro, step 7) and on any pull request.>
+- `75-review`: "Compare the notes with the pages": the reader found the rule for one car running into the back of another in `facts.md` and on no page. It is a section of its own now.
+- `70-minisite`: "Read every score, date and quotation off the scanned page": looking for the page led to Stephen Landrum's own account in Commodore Magazine of the black screen and of starting the game again, which the wikis leave out.
+- `70-minisite`: "including on a phone with touch on": the traffic table was cut off on a phone, and the letters in five wide canvases were too small to read.
 
 ## What was changed in the kit
 
-<one line per change: the file and what it now says. For a change that
-carries a lesson, name its file in `kit/lessons/` and stop there: the
-lesson is told once, in that file. Any other change (a script, a path,
-the site) says why here. Text added to a core skill also names the other
-game folder where it would have mattered, as games/<platform>/<slug>
-(80-retro, step 3).>
+- `kit/skills/core/70-minisite`, "Check it in a browser": a widget that can end more than one way has every ending asserted. The other game is `games/c64/yie-ar-kung-fu`, whose `kit-feedback.md` has the same failure as a candidate. The lesson is in `kit/lessons/2026-12-31-pitstop-ii.md`.
 
 ## Candidates
 
-<a silent failure no other game could be named for (80-retro, step 3),
-one paragraph each: what went wrong unnoticed, how it was caught, and
-what the skill would say. The next run that meets it makes the edit.
-"None." if there were none.>
+Letters drawn into a wide canvas shrink with it. A canvas 1,200 pixels wide is shown at 320 on a phone, so 20-pixel letters arrive at 5. The pictures from `shoot.js --phone` were looked at, and the letters were passed over until the reader measured them. The skill (`70-minisite`) would say: put results in HTML, and scale a canvas's letters by its width on the screen.
 
 ## Maintainer asks
 
-<one bullet per ask. Filed: "- #123: the ask in one line". Not filed (no
-yes, or no way to reach the repository): "- **The ask, in one line.** The
-problem, what it cost, what to change and where", which the repository
-files when the pull request merges. Prose around the bullets is free;
-check_docs.py checks the bullets.>
+None.
 
 ## What cost the most time
 
-<one sentence: the single change to the kit that would have saved the most time>
+A picture of every section at phone size with the smallest letters named, canvases included, would have saved a round of repairs to five widgets.
+
+## Tools
+
+Linux x86_64 in a cloud container, VICE 4.1.1 with its MCP server and regenerator2000. Both worked throughout.

@@ -17,3 +17,20 @@ Wrong turns:
 - The final standings were expected to rank by points, as the manual says.
   The whole Grand Circuit was run by poking the finish of each race, and
   the last board showed 5 points above 10.
+- The saved clocks were read as 12:15 and 12:33 and put down to a build
+  with another speed. The minutes are binary, so they are 18:15 and
+  18:33, a plausible time.
+
+The Overview's search: an attempt to look for old copies of the Epyx
+Shrine's interview in the Wayback Machine was refused by the session's
+own permissions, and was left there.
+
+Reader review: one fresh agent on claude-opus-5-6, 31 December 2026. It
+reported twelve weaknesses and five findings missing from the leads.
+Changed: the Grand Circuit demonstration, the manual's lengths, the rule
+for the traffic's speed with two drivers, the pump, the start signal, the
+two European differences, the engine's graph, the letters on a phone, and
+the wording it named. Added: a section on ramming, one pit visit a lap, a
+worn tyre put back, the turbo's controls, the missing laps column. Left
+out: whose button is driver 1's and what happens to an idle car, which
+are small and in `features.md`.

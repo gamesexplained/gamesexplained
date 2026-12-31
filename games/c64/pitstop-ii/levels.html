@@ -55,7 +55,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <header class="hero">
   <p class="eyebrow">1984 · Epyx</p>
   <h1>Pitstop II</h1>
-  <p class="sub">Six real Grand Prix circuits, each squeezed into a list of bends. By the game's own speedometer, only one of them is the right length.</p>
+  <p class="sub">Six real circuits, each squeezed into a list of bends. By the game's own speedometer, only one of them is as long as the manual says.</p>
 </header>
 <main class="wrap">
 <section id="ride">
@@ -68,15 +68,15 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <div class="ps2-ctl"><label>Speed <input type="range" id="ps2-speed" min="0" max="41" value="30"></label><span class="ps2-num" id="ps2-mph"></span><label><input type="checkbox" id="ps2-traffic" checked> Traffic</label><button type="button" data-sound id="ps2-snd" aria-pressed="false">🔊 Sound</button></div></div><canvas id="ps2-map" class="ps2-map" width="460" height="560" aria-label="The track from above"></canvas></div>
     <p class="cap">The car keeps to the middle of the road by itself and passes through the traffic. In the game every bend pushes it towards the outside, and you steer against that.</p>
   </div>
-  <p>Traffic fills the whole lap, one car for every two segments of track, and all of it moves at one speed. That speed follows yours, so <a href="how-it-works.html#traffic">below 96 mph the traffic overtakes you</a>.</p>
+  <p>Traffic fills the whole lap, one car for every two segments of track, and all of it moves at one speed. That speed <a href="how-it-works.html#traffic">follows the speed of the two drivers</a>. Alone at less than 96 mph, you are the one who gets overtaken.</p>
 </section>
 <section id="lengths">
   <p class="fig">02 · The six tracks</p>
   <h2 class="t">Brands Hatch is the shortest track but one in the manual, and the longest but one in the game</h2>
-  <p class="lede">The manual gives each circuit's real length. The program measures its laps in segments, and its speedometer says how far a segment is: 0.057 miles.</p>
+  <p class="lede">The manual gives each circuit a length in miles. The program measures its laps in segments, and its speedometer says how far a segment is: 0.057 miles.</p>
   <div class="plate ps2-over"><table class="ps2-t" id="ps2-table"><thead><tr><th>Track</th><th></th><th>In the manual</th><th>In the game</th><th>Lap at 210 mph</th><th>Traffic</th></tr></thead><tbody></tbody></table>
   <p class="cap">The length in the game is the distance the speedometer would add up over one lap. The bars share one scale: grey for the manual, orange for the game.</p></div>
-  <p>Hockenheim comes out within a tenth of a mile of the real one. Brands Hatch is two and a half times too long, and it takes longer to lap than Hockenheim, where the real circuit is almost twice its length. The menu prints a place for every track and spells two of them wrong: NEAR HEIDELBURG and FARMINGHAM.</p>
+  <p>Hockenheim comes out within a tenth of a mile of the manual's figure. Brands Hatch is two and a half times as long as its own, so a lap there takes longer than a lap of Hockenheim. In the manual Hockenheim is by far the longer of the two. The menu prints a place for every track and spells two of them wrong: NEAR HEIDELBURG and FARMINGHAM.</p>
 </section>
 <section id="format">
   <p class="fig">03 · How a track is stored</p>
@@ -355,7 +355,7 @@ globalThis.Pit2 = (function () {
 globalThis.Ride = class {
   constructor(m, track, o = {}) {
     this.m = m; this.set(track); this.speed = 0; this.side = 0; this.turned = 0; this.traffic = o.traffic !== false; this.fuel = 72;
-    this.own = o.own ?? 14; this.rival = null; this.frame = 0; this.wheels = [0, 0]; this.gap = 0;
+    this.own = o.own ?? 14; this.rival = null; this.frame = 0; this.wheels = [0, 0]; this.gap = 0; this.other = null;
   }
   set(track) {
     const P = Pit2, m = this.m; this.track = track; this.length = P.T.length[track] * 256;
@@ -371,8 +371,8 @@ globalThis.Ride = class {
     if (this.m[0x60CA + (this.stripe | 0)] !== count) this.swap = !this.swap;
     const was = this.ahead();
     this.pos += d; if (this.pos >= this.length) { this.pos -= this.length; this.lap++; }
-    if (this.traffic) {                                      // half the speed plus 48 mph, one car every two segments
-      this.cars += (this.speed / 2 + 0x800) / 2048;
+    if (this.traffic) {                                      // half the drivers' average plus 48 mph, one car every two segments
+      this.cars += ((this.speed + (this.other ?? this.speed)) / 4 + 0x800) / 2048;
       if (this.cars >= 512) { this.cars -= 512; this.shift = (this.shift + 1) % (this.length / 512); }
     }
   }

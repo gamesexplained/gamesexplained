@@ -90,7 +90,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <canvas class="ps2-cv ps2-board" id="ps2-final" width="248" height="136" aria-label="The standings through a Grand Circuit"></canvas>
     <div class="ps2-ctl"><button type="button" id="ps2-season">Drive a Grand Circuit</button></div>
     <p class="ps2-say" id="ps2-champ"></p>
-    <p class="cap">Six races, a few seconds each. The two players are in purple, at a different speed each time. The arrow marks the driver with the most points.</p>
+    <p class="cap">Six races, a few seconds each. The two players are in purple. Driver 1 wins the first five and has a bad day in the sixth. The arrow marks the driver with the most points.</p>
   </div>
   <p>The points are added up correctly, and this board is the last screen you get. Press the button and the menu is back, so a champion who ran out of fuel in the last race finds their name near the bottom, with the highest number beside it.</p>
 </section>
@@ -116,7 +116,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <div class="ps2-ctl"><button type="button" id="ps2-go">Hold to accelerate</button><button type="button" id="ps2-turbo">Hold for turbo</button><button type="button" id="ps2-brake">Hold to brake</button><button type="button" data-sound id="ps2-csnd" aria-pressed="false">🔊 Sound</button></div>
     <p class="ps2-say" id="ps2-csay"></p>
   </div>
-  <p>From 204 mph upwards the program goes further and holds the accelerator down for you. Let go of everything after a burst of turbo and the car settles at 210 mph by itself. The rule is there to bring the turbo's extra speed back down, since drag needs a pushing engine to work at all. It also means that on a fast track both hands can go to the steering.</p>
+  <p>From 204 mph upwards the program goes further and holds the accelerator down for you. Let go of everything after a burst of turbo and the car settles at 210 mph by itself. Without that rule the turbo's extra speed would stay for good, since drag needs a pushing engine to work at all. It also means that on a fast track both hands can go to the steering.</p>
 </section>
 <section id="marker">
   <p class="fig">06 · The map</p>
@@ -133,7 +133,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">Bug: a second on the race clock lasts 1.2 seconds in Europe</h2>
   <p class="lede">The game counts 60 pictures and calls it a second. A European Commodore 64 shows 50, and the European disk kept the count.</p>
   <div class="plate"><div class="ps2-pair"><div><canvas class="ps2-cv" id="ps2-us" width="304" height="96" aria-label="An American machine"></canvas><p class="cap">North America, 60 pictures a second.</p></div><div><canvas class="ps2-cv" id="ps2-eu" width="304" height="96" aria-label="A European machine"></canvas><p class="cap">Europe, 50 pictures a second.</p></div></div></div>
-  <p>Both cars show 210 mph and both end up with the same lap time on the clock. The European one took a fifth longer to do it. The European disk differs in one other way: the computer's driver is called MISTER NIKE there, where the American disk has EPYX ROBODRIVER.</p>
+  <p>Both cars show 210 mph and both end up with the same lap time on the clock. The European one took a fifth longer to do it. The game itself differs in one other way: the computer's driver is called MISTER NIKE on the European disk and EPYX ROBODRIVER on the American one. The European disk also has <a href="graphics.html#loading">a screen of its own while it loads</a>.</p>
 </section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
@@ -401,7 +401,7 @@ globalThis.Pit2 = (function () {
 globalThis.Ride = class {
   constructor(m, track, o = {}) {
     this.m = m; this.set(track); this.speed = 0; this.side = 0; this.turned = 0; this.traffic = o.traffic !== false; this.fuel = 72;
-    this.own = o.own ?? 14; this.rival = null; this.frame = 0; this.wheels = [0, 0]; this.gap = 0;
+    this.own = o.own ?? 14; this.rival = null; this.frame = 0; this.wheels = [0, 0]; this.gap = 0; this.other = null;
   }
   set(track) {
     const P = Pit2, m = this.m; this.track = track; this.length = P.T.length[track] * 256;
@@ -417,8 +417,8 @@ globalThis.Ride = class {
     if (this.m[0x60CA + (this.stripe | 0)] !== count) this.swap = !this.swap;
     const was = this.ahead();
     this.pos += d; if (this.pos >= this.length) { this.pos -= this.length; this.lap++; }
-    if (this.traffic) {                                      // half the speed plus 48 mph, one car every two segments
-      this.cars += (this.speed / 2 + 0x800) / 2048;
+    if (this.traffic) {                                      // half the drivers' average plus 48 mph, one car every two segments
+      this.cars += ((this.speed + (this.other ?? this.speed)) / 4 + 0x800) / 2048;
       if (this.cars >= 512) { this.cars -= 512; this.shift = (this.shift + 1) % (this.length / 512); }
     }
   }
@@ -513,6 +513,7 @@ globalThis.Board = {
 <script>
 (async () => {
   const m = (await C64.load('listing.json')).ram, $ = (id) => document.getElementById(id), P = Pit2, RED = m[0x5BE0] & 15, BLUE = m[0x5BE1] & 15;
+  const big = (cv, px) => Math.round(px * Math.max(1, Math.min(2.1, 700 / (cv.clientWidth || 700))));   // letters on a narrow canvas
   const rnd = () => Math.floor(Math.random() * 32), shuffle = (a) => { for (let i = a.length - 1; i; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const lapFrames = (t, mph) => P.T.length[t] * 2048 / (mph / 6);
 
@@ -538,13 +539,13 @@ globalThis.Board = {
   { // 03, the Grand Circuit
     const out = P.surface($('ps2-final'), Board.W, Board.H), names = [0, 1, 2, 3, 4, 5, 6, 7].map((n) => Board.name(m, n)); let race = 6, t = 0, total, rows;
     const drive = () => {
-      const speed = race === 5 ? 118 : 150 + Math.random() * 70;                          // a bad last race
-      rows = Board.rivals(m, race, 0, 2, rnd, shuffle).map(([n, s]) => ({ name: names[n], time: s })); rows.push({ name: 'DRIVER 1', time: lapFrames(race, speed) / 20, player: true }, { name: 'EPYX ROBODRIVER', time: lapFrames(race, 185) / 20 + rnd(), player: true });
+      const speed = race === 5 ? 118 : 205 + Math.random() * 20;                          // a bad last race
+      rows = Board.rivals(m, race, 0, 2, rnd, shuffle).map(([n, s]) => ({ name: names[n], time: s })); rows.push({ name: 'DRIVER 1', time: lapFrames(race, speed) / 20, player: true }, { name: 'EPYX ROBODRIVER', time: lapFrames(race, 150 + Math.random() * 40) / 20, player: true });
       rows.sort((a, b) => a.time - b.time).forEach((r, i) => { r.points = total[r.name] = (total[r.name] || 0) + Board.points(m, i); });
     };
     const paint = () => {
       const last = race === 5, top = rows.reduce((a, b) => b.points > a.points ? b : a), i = rows.indexOf(top); Board.draw(m, out, rows, !last);
-      if (last) for (let y = 0; y < 7; y++) for (let x = 0; x < 4 - Math.abs(y - 3); x++) out.data32[(44 + i * 8 + y) * Board.W + 236 - x + 0] = P.RGB[1];
+      if (last) for (let y = 0; y < 7; y++) for (let x = 0; x < 4 - Math.abs(y - 3); x++) out.data32[(44 + i * 8 + y) * Board.W + 217 + x] = P.RGB[1];
       out.flush(); const place = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
       $('ps2-champ').textContent = last ? top.name + ' has the most points, ' + top.points + ', and stands ' + place[i] + ' in the final standings.' : 'Race ' + (race + 1) + ' of 6, ' + P.T.names[race] + '.';
     };
@@ -569,8 +570,8 @@ globalThis.Board = {
       c.fillStyle = P.CSS[5]; c.fillRect(0, 0, 1200, 640); road(A); road(B);
       const i = pos * L.length, j = Math.floor(i) % L.length, u = pos * dots.length, w = Math.floor(u) % dots.length, f = u % 1, bp = [B[w][0] + (B[w + 1][0] - B[w][0]) * f, B[w][1] + (B[w + 1][1] - B[w][1]) * f];
       car(A[j], A[j + 1]); car(bp, B[Math.min(w + 1, B.length - 1)].map((v, z) => v + (B[w + 1][z] - B[w][z])));
-      c.fillStyle = '#0b2b0b'; c.font = '700 28px Lato, sans-serif'; c.textAlign = 'center'; c.fillText(k > 0.99 ? 'The bends you drive' : k < 0.51 ? 'The same bends, halved' : 'The bends, at ' + Math.round(k * 100) + '%', 300, 48); c.fillText('The map on the screen', 900, 48);
-      c.font = '24px Lato, sans-serif'; c.fillText('turned so far: ' + Math.round(Math.abs(H[j]) / 168 * 360 * k) + '°', 300, 618);
+      c.fillStyle = '#0b2b0b'; c.font = '700 ' + big(cv, 28) + 'px Lato, sans-serif'; c.textAlign = 'center'; c.fillText(k > 0.99 ? 'The bends you drive' : k < 0.51 ? 'The same bends, halved' : 'The bends, at ' + Math.round(k * 100) + '%', 300, 48); c.fillText('The map on the screen', 900, 48);
+      c.font = big(cv, 24) + 'px Lato, sans-serif'; c.fillText('turned so far: ' + Math.round(Math.abs(H[j]) / 168 * 360 * k) + '°', 300, 618);
     };
     Stage.pick($('ps2-tpick'), (t) => { set(t); paint(); }); $('ps2-bendy').addEventListener('input', () => { aim = null; paint(); });
     $('ps2-morph').addEventListener('click', () => { aim = +$('ps2-bendy').value > 75 ? 50 : 100; });
@@ -582,8 +583,8 @@ globalThis.Board = {
     const out = P.surface($('ps2-coast')), R = new Ride(m, 1, { own: RED }), cv = $('ps2-graph'), c = cv.getContext('2d'), hist = [], snd = Stage.sound($('ps2-csnd')), on = { go: false, turbo: false, brake: false };
     R.speed = 0x1900; for (const k of ['go', 'turbo', 'brake']) Stage.hold($('ps2-' + k), (v) => { on[k] = v; });
     const paint = () => {
-      P.render(m, out, R.view()); out.flush(); c.clearRect(0, 0, 1200, 220); c.font = '20px IBM Plex Mono, monospace'; c.fillStyle = '#80838a'; c.strokeStyle = '#d5d3cc'; c.lineWidth = 2;
-      for (const v of [0, 100, 210]) { const y = 205 - v * 0.78; c.beginPath(); c.moveTo(70, y); c.lineTo(1200, y); c.stroke(); c.fillText(v, 10, y + 6); }
+      P.render(m, out, R.view()); out.flush(); c.clearRect(0, 0, 1200, 220); c.font = big(cv, 20) + 'px IBM Plex Mono, monospace'; c.fillStyle = '#55585f'; c.strokeStyle = '#d5d3cc'; c.lineWidth = 2;
+      for (const v of [0, 100, 210]) { const y = 205 - v * 0.78; c.beginPath(); c.moveTo(big(cv, 20) * 2.2 + 26, y); c.lineTo(1200, y); c.stroke(); c.fillText(v, 10, y + 6); }
       hist.forEach((q, i) => { c.fillStyle = q[1] ? '#c25a00' : '#1f5fa8'; const y = 205 - q[0] * 0.78; c.fillRect(1200 - (hist.length - i) * 2.8, y - 3, 3.4, 6); });
       const v = (R.speed >> 8) * 6; $('ps2-csay').textContent = on.brake ? 'Braking.' : on.turbo ? 'Accelerator and turbo.' : on.go ? 'Accelerating. The drag grows with the speed until the two cancel out.' : v === 0 ? 'Standing still.' : R.speed >= 0x2200 ? 'Hands off, and the program is holding the accelerator.' : 'Hands off: the engine is quiet, and so is the air.';
     };

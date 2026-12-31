@@ -35,6 +35,9 @@ const colours = (cv) => new Set(new Uint32Array(cv.getContext('2d').getImageData
     await hold('ps2-pump', 23 * 16 * 1000 / 60 + 900);     // from 52 units past the 74 the tank holds
     assert(parseInt(await say('ps2-units'), 10) < 10, 'the tank empties when it overflows');
 
+    await page.locator('#ps2-ram').scrollIntoViewIfNeeded(); await clock.run(100); await page.click('#ps2-ramgo');
+    assert(await clock.until(async () => /After: red 174, blue 186 mph/.test(await say('ps2-ramsay')), 5000, null, 100), 'at 210 and 150 the car in front leaves at 186 and the one behind at 174');
+
     await open('discoveries', 'ps2-csay');
     await drawn();
     const speed = async () => page.locator('#ps2-graph').evaluate(() => document.getElementById('ps2-csay').textContent);
@@ -44,6 +47,7 @@ const colours = (cv) => new Set(new Uint32Array(cv.getContext('2d').getImageData
     assert.match(await speed(), /Standing still/, 'the brake stops the car');
     await page.click('#ps2-season');
     assert(await clock.until(async () => /in the final standings/.test(await say('ps2-champ')), 30000, page.locator('#ps2-final'), 500), 'six races lead to the final standings');
+    assert.doesNotMatch(await say('ps2-champ'), /stands first/, 'the driver with the most points is not on top');
 
     await open('sound', 'ps2-gear');
     const note = async () => { const t = await say('ps2-gear'); return t.match(/^(\d+) Hz at (\d+) mph, in the sound of (\w+) gear/).slice(1); };
