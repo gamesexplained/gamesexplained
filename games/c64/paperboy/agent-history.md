@@ -30,6 +30,9 @@ sample of the listing and the reader review, which a fresh agent each made.
   page began at a place chosen by eye, 208 frames after the game starts its
   clock, and never reached the line. The two rows in `run_day` (`$299` and
   `$3C6`) gave the right ends, and with them the time a perfect ride takes.
+- **The browser check.** Its first version waited on the wall clock for a
+  line that is on the screen for a second, and failed on the slowed runs of
+  the pull request. It keeps every line now, and runs the page's own clock.
 - **The loader.** The boot file still holds the name KOKOTONI. Neil Bate's
   earlier work on Kokotoni Wilf, found while writing the Overview,
   explained it.
