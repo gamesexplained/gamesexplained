@@ -2,7 +2,7 @@
 // Drives Pitstop II's pages in Chromium on the page's own clock and checks what each widget
 // promises: the pumped tank empties at 75 units, a coasting car keeps its speed, the engine's note
 // drops at a gear change, the Grand Circuit ends by its last race, a half goes black on the way to
-// the pits, a car against the kerb wears its tyre, and every picture is drawn, with no errors.
+// the pits, each of the four tyres wears and shows it on the car, and every picture is drawn, with no errors.
 const assert = require('assert');
 const { start, watchErrors, pageClock } = require('../../../kit/scripts/play_browser.js');
 
@@ -10,7 +10,7 @@ const colours = (cv) => new Set(new Uint32Array(cv.getContext('2d').getImageData
 (async () => {
   const { browser, base, stop } = await start(process.argv.slice(2));
   try {
-    const errors = [], page = await browser.newPage({ viewport: { width: 1000, height: 900 } });
+    const errors = [], seenAt = [], page = await browser.newPage({ viewport: { width: 1000, height: 900 } });
     watchErrors(page, base, errors);
     const clock = await pageClock(page), say = (id) => page.textContent('#' + id);
     const open = async (name, ready) => {
@@ -56,6 +56,22 @@ const colours = (cv) => new Set(new Uint32Array(cv.getContext('2d').getImageData
     for (let i = 0; i < 200 && !change; i++) { await clock.run(100); const n = await note(); if (n[2] !== last[2]) change = [last, n]; last = n; }
     assert(change && change[1][2] === 'second' && +change[1][1] >= 96 && +change[1][0] < +change[0][0], 'the note drops at 96 mph');
     await go.dispatchEvent('pointerup');
+
+    // every tyre can be worn, and its colour shows on that wheel of the car: purple, the third stage
+    await open('how-it-works', 'ps2-units'); await page.locator('#ps2-kerb').scrollIntoViewIfNeeded();
+    for (const [other, key, tyre, name] of [['away', 'ArrowLeft', 0, 'front left'], ['away', 'ArrowRight', 1, 'front right'], ['on the left', 'ArrowLeft', 2, 'rear left'], ['on the right', 'ArrowRight', 3, 'rear right']]) {
+      await page.selectOption('#ps2-otherside', other); await page.click('#ps2-new'); await clock.run(50); await page.focus('#ps2-kerb'); for (let i = 0; i < 5; i++) await page.keyboard.press(key);
+      const worn = () => page.evaluate((n) => {
+        const cv = document.getElementById('ps2-kerb'), d = new Uint32Array(cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data.buffer), purple = Pit2.RGB[4] >>> 0, at = [];
+        d.forEach((c, i) => { if (c === purple) at.push([i % cv.width, i / cv.width | 0]); });
+        return { shades: [...document.querySelectorAll('#ps2-tyres i')].map((e) => e.style.background), at };
+      });
+      assert(await clock.until(async () => (await worn()).at.length > 0, 6000, null, 100), 'the ' + name + ' tyre turns purple on the car');
+      const w = await worn(); assert.deepStrictEqual(w.shades.map((x) => x !== 'rgb(0, 0, 0)'), [0, 1, 2, 3].map((x) => x === tyre), 'only the ' + name + ' tyre is worn: ' + w.shades);
+      seenAt.push(w.at);
+    }
+    const mean = (l, k) => l.reduce((a, p) => a + p[k], 0) / l.length;
+    assert(mean(seenAt[2], 1) > mean(seenAt[0], 1) && mean(seenAt[3], 1) > mean(seenAt[1], 1), 'the rear tyres are lower on the picture than the front ones');
 
     await open('graphics', 'ps2-now');
     await drawn();

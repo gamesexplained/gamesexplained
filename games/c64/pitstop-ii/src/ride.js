@@ -42,7 +42,7 @@ globalThis.Ride = class {
   }
   view() {
     const P = Pit2, m = this.m, cars = [], line = 114;
-    if (this.rival) { const q = this.place(this.rival.d, this.rival.side); if (q) cars.push({ colour: this.rival.colour ?? 10, ...q, line, phase: this.pos & 16 }); }
+    if (this.rival) { const q = this.place(this.rival.d, this.rival.side); if (q) cars.push({ colour: this.rival.colour ?? 10, ...q, turned: this.rival.turned, line, phase: this.pos & 16 }); }
     cars.push({ colour: this.own, row: 0, own: true, across: Math.floor(this.side * 72 / 128), turned: this.turned, wheels: this.wheels, line, phase: this.pos & 16 });
     if (this.traffic) {
       const a = this.ahead(), [side, turned] = this.lane(a.slot), q = this.place(a.d, side);

@@ -2,7 +2,7 @@
 // The driving on How it works against the game's own routines, run on the listing's bytes in the kit's
 // 6502: the computer driver's stick for 40,000 random states and the edges of every comparison
 // (src/robo.js against computer_driver), and a frame of steering for every speed across the road and
-// every stick (step_controls_ready and step_steering_centres).
+// every stick (step_controls_ready and step_steering_centres), and two cars touching (test_car_crash).
 const path = require('path'), assert = require('assert');
 const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_check.js'));
 const { CPU } = require(path.resolve(__dirname, '../../../kit/cpu/cpu6502.js'));
@@ -39,4 +39,17 @@ for (let s = -17 * 256; s <= 17 * 256; s += 16) for (let b = 0; b < 4; b++) {
   const c = (m[A.steering_speed] << 24 >> 24) * 256 + m[A.steering_low];
   assert(Math.abs(c - Robo.centre(s)) <= 2, 'centre ' + s + ': ' + c + ' ' + Robo.centre(s)); k++;
 }
-console.log('ok: ' + n + ' choices of the computer driver, ' + k + ' frames of steering');
+// Two cars against each other: test_car_crash from every gap, row and way of being turned
+let hits = 0; const now = { m, own: S('own_car_across'), other: S('other_car_across'), oh: S('own_car_across_high'), th: S('other_car_across_high'), row: S('other_car_row'), turned: S('driver_turned'), wear: S('tyre_wear_fraction') };
+for (let row = 0; row < 20; row++) for (let gap = -90; gap <= 90; gap++) for (let front = 0; front < 3; front++) for (let behind = 0; behind < 3; behind++) {
+  const a = 20 + gap, b = 20; m[now.own] = a & 255; m[now.oh] = a >> 8 & 1; m[now.other] = b; m[now.th] = 0;
+  m[now.row] = row - 19 & 255; m[now.row + 1] = 19 - row; m[now.turned] = front; m[now.turned + 1] = behind;
+  m.fill(0, now.wear, now.wear + 8); m[S('knock_wear')] = 16; m.fill(0, S('tyre_wear'), S('tyre_wear') + 8);
+  for (const s of ['side_place', 'side_place_high', 'speed_low', 'speed_high']) m[S(s)] = m[S(s) + 1] = 0;
+  cpu.call(S('test_car_crash'), {});
+  const t = Robo.touch(m, { gap, row, front, behind }), worn = [2, 6].filter((i) => m[now.wear + i]), at = [0, 1].map((x) => (m[S('side_place_high') + x] << 24 >> 24) * 256 + m[S('side_place') + x]), say = JSON.stringify([row, gap, front, behind, t, worn, at]);
+  assert.strictEqual(worn.length, t ? 1 : 0, say); if (!t) continue; hits++;
+  assert.strictEqual(worn[0], t.side === 'left' ? 2 : 6, say);
+  if (t.over) assert.deepStrictEqual(at, t.side === 'left' ? [t.push, 0 - t.push] : [0 - t.push, t.push], say);
+}
+console.log('ok: ' + n + ' choices of the computer driver, ' + k + ' frames of steering, ' + hits + ' touches of two cars');
