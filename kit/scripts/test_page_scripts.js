@@ -42,8 +42,11 @@ const lineOf = (html, at, n) => html.slice(0, at).split('\n').length + n - 1;
 
 let checked = 0;
 const bad = [];
-for (const g of games(process.argv.slice(2))) {
-  for (const file of pages(g)) {
+const args = process.argv.slice(2);
+const lists = games(args).map(pages);
+if (!args.length) lists.push([path.join(ROOT, 'kit', 'skills', 'core', '70-minisite', 'play-page.html')]);   // what a new Play page starts from
+for (const files of lists) {
+  for (const file of files) {
     const html = fs.readFileSync(file, 'utf8');
     let m;
     SCRIPT.lastIndex = 0;

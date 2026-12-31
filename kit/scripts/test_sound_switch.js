@@ -1,5 +1,5 @@
 // Test of site/lib/sound.js, the sound switch every Play tab with sound has: each Play page that
-// makes a sound loads it, gives it one "🔊 Sound" button, pressed in the page as written, and
+// makes a sound, and the kit's template for one, loads it, gives it one "🔊 Sound" button, pressed in the page as written, and
 // attaches it; the switch starts on unless the viewer switched it off on a Play tab before; the
 // page's sound starts at the viewer's first click or key press, inside it, and only once; the
 // button switches it off and on and keeps the choice for every Play tab; a browser with no sound
@@ -18,6 +18,17 @@ const check = (ok, what) => { if (!ok) { failed++; console.log('FAIL ' + what); 
 
 // --- every Play page that makes a sound has the switch
 const SOUND = /<script src="\.\.\/\.\.\/lib\/(?:sid|ay|sn76489)\.js"><\/script>|\bAudioContext\b/;
+const TEMPLATE = path.join(ROOT, 'kit', 'skills', 'core', '70-minisite', 'play-page.html');   // what a new Play page starts from
+function hasSwitch(p) {
+  const page = fs.readFileSync(p, 'utf8'), name = path.relative(ROOT, p);
+  check(page.includes('<script src="../../lib/sound.js"></script>'), name + ' loads ../../lib/sound.js');
+  const buttons = page.match(/<button\b[^>]*\bdata-sound\b[^>]*>[^<]*<\/button>/g) || [];
+  check(buttons.length === 1, name + ' has one button with data-sound');
+  check(buttons.length !== 1 || (/>🔊 Sound<\/button>$/.test(buttons[0]) && /\baria-pressed="true"/.test(buttons[0])),
+    name + ' labels it "🔊 Sound", pressed');
+  check((page.match(/\bSound\.attach\(/g) || []).length === 1, name + ' calls Sound.attach once');
+}
+hasSwitch(TEMPLATE);
 const games = path.join(ROOT, 'games');
 let pages = 0;
 for (const platform of fs.readdirSync(games)) {
@@ -27,15 +38,9 @@ for (const platform of fs.readdirSync(games)) {
     for (const file of ['play.html', path.join('port', 'play.template.html')]) {
       const p = path.join(dir, slug, file);
       if (!fs.existsSync(p)) continue;
-      const page = fs.readFileSync(p, 'utf8'), name = `games/${platform}/${slug}/${file}`;
-      if (!SOUND.test(page)) continue;
+      if (!SOUND.test(fs.readFileSync(p, 'utf8'))) continue;
       pages++;
-      check(page.includes('<script src="../../lib/sound.js"></script>'), name + ' loads ../../lib/sound.js');
-      const buttons = page.match(/<button\b[^>]*\bdata-sound\b[^>]*>[^<]*<\/button>/g) || [];
-      check(buttons.length === 1, name + ' has one button with data-sound');
-      check(buttons.length !== 1 || (/>🔊 Sound<\/button>$/.test(buttons[0]) && /\baria-pressed="true"/.test(buttons[0])),
-        name + ' labels it "🔊 Sound", pressed');
-      check((page.match(/\bSound\.attach\(/g) || []).length === 1, name + ' calls Sound.attach once');
+      hasSwitch(p);
     }
   }
 }

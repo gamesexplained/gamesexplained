@@ -14,30 +14,37 @@ const LIB = path.join(ROOT, 'site', 'lib', 'crt.js');
 let failed = 0;
 const check = (ok, what) => { if (!ok) { failed++; console.log('FAIL ' + what); } };
 
-// --- every Play page with a canvas offers the CRT screen
+// --- every Play page with a canvas offers the CRT screen, and so does the kit's template for one
+const TEMPLATE = path.join(ROOT, 'kit', 'skills', 'core', '70-minisite', 'play-page.html');   // what a new Play page starts from
+function offersCRT(p) {
+  const page = fs.readFileSync(p, 'utf8'), name = path.relative(ROOT, p);
+  if (!/<canvas\b/.test(page)) return;
+  check(page.includes('<script src="../../lib/crt.js"></script>'), name + ' loads ../../lib/crt.js');
+  check((page.match(/<button\b[^>]*\bdata-crt\b[^>]*>📺 CRT screen<\/button>/g) || []).length === 1, name + ' has one "📺 CRT screen" button with data-crt');
+  check(/\bCRT\.attach\(/.test(page), name + ' calls CRT.attach');
+}
+offersCRT(TEMPLATE);
 const games = path.join(ROOT, 'games');
 for (const platform of fs.readdirSync(games)) {
   const dir = path.join(games, platform);
   if (!fs.statSync(dir).isDirectory()) continue;
   for (const slug of fs.readdirSync(dir)) {
     const p = path.join(dir, slug, 'play.html');
-    if (!fs.existsSync(p)) continue;
-    const page = fs.readFileSync(p, 'utf8'), name = `games/${platform}/${slug}/play.html`;
-    if (!/<canvas\b/.test(page)) continue;
-    check(page.includes('<script src="../../lib/crt.js"></script>'), name + ' loads ../../lib/crt.js');
-    check((page.match(/<button\b[^>]*\bdata-crt\b[^>]*>📺 CRT screen<\/button>/g) || []).length === 1, name + ' has one "📺 CRT screen" button with data-crt');
-    check(/\bCRT\.attach\(/.test(page), name + ' calls CRT.attach');
+    if (fs.existsSync(p)) offersCRT(p);
   }
 }
 
 // --- every CRT button on any page, a port's template included, starts pressed, as the screen does
+function startsPressed(p) {
+  for (const b of fs.readFileSync(p, 'utf8').match(/<button\b[^>]*\bdata-crt\b[^>]*>/g) || [])
+    check(/\baria-pressed="true"/.test(b), path.relative(ROOT, p) + ': the CRT button starts pressed (aria-pressed="true")');
+}
+startsPressed(TEMPLATE);
 (function walk(dir) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
     if (e.isDirectory()) { if (e.name !== 'work' && e.name !== 'node_modules') walk(p); continue; }
-    if (!e.name.endsWith('.html')) continue;
-    for (const b of fs.readFileSync(p, 'utf8').match(/<button\b[^>]*\bdata-crt\b[^>]*>/g) || [])
-      check(/\baria-pressed="true"/.test(b), path.relative(ROOT, p) + ': the CRT button starts pressed (aria-pressed="true")');
+    if (e.name.endsWith('.html')) startsPressed(p);
   }
 })(games);
 
