@@ -67,6 +67,8 @@ KIT_LIB), status.html (from site/status.html +
 site/status.json: which kits work on which computers, and who has contributed),
 activity.html (from site/activity.html: what landed on main each day, from git
 history and the issues GitHub has closed as completed; site/lib/activity.js draws it),
+feed.xml (an RSS feed of new games and of changes that show readers something new,
+from git history: feed_items; every page's head names it),
 about.html (from site/about-site.html: who runs the site and the
 principles it follows; static) and accuracy.html (from site/accuracy.html: how a
 listing's comments are checked, which every About tab's table of those steps
@@ -102,7 +104,7 @@ unlinked, and the activity page says the issues were not counted.
 Preview: python3 -m http.server -d _site 8000   (8000, or any free port)
 No dependencies. The markdown converter handles the subset the templates use.
 """
-import datetime, glob, html, html.parser, json, os, re, shutil, subprocess, sys, urllib.error, urllib.request
+import datetime, email.utils, glob, html, html.parser, json, os, re, shutil, subprocess, sys, urllib.error, urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from parts import parts, load_game, started, under, above, ranges, left_out   # noqa: E402  a game of several loads
@@ -1847,6 +1849,7 @@ PWA_HEAD = """<link rel="manifest" href="{root}manifest.webmanifest">
 <link rel="icon" href="{root}icons/icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="{root}icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{root}icons/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="Games Explained" href="{root}feed.xml">
 <script>
 if ("serviceWorker" in navigator && (location.hostname === "{domain}" || location.hostname === "www.{domain}"))
   addEventListener("load", function () { navigator.serviceWorker.register("{root}sw.js"); });
@@ -1856,7 +1859,8 @@ if ("serviceWorker" in navigator && (location.hostname === "{domain}" || locatio
 
 def add_pwa(out_root):
     """Make the site installable as an app: the manifest, the icons and the service worker at
-    the root, and the lines in every page's head that point at them, relative to the page.
+    the root, and the lines in every page's head that point at them and at the RSS feed (which
+    is how a feed reader given any page finds it), relative to the page.
 
     The service worker sits at the root because it can only answer for pages at or below its
     own folder. It goes to the network first (site/sw.js), so a deploy shows at once. Its
@@ -2265,13 +2269,16 @@ PUBLISHED = re.compile(r"(index|levels|play)\.html|features\.md|(game|listing|sy
                        r"|parts/[^/]+/(part|listing|symbols)\.json")
 
 
-def change_title(subject):
+def change_title(subject, game=""):
     """What a change did, from its commit or pull request title, for a card that already names the
-    game: the area before the colon ("Gunship (C64): ", "c64: ") and the pull request's number
-    dropped. "" for a title that is a bare branch name ("Game/c64/<slug>", a pull request opened
-    with its branch for a title), which says nothing."""
+    game: the area before the colon ("Gunship (C64): ", "c64: ", or the title of game alone,
+    "Gunship: ") and the pull request's number dropped. "" for a title that is a bare branch name
+    ("Game/c64/<slug>", a pull request opened with its branch for a title), which says nothing."""
     s = SQUASHED.sub("", subject).strip()
-    s = re.sub(r"^(?:[^:()]+ \([^()]*\)|[a-z0-9-]+):\s+", "", s, count=1)
+    if game and s.lower().startswith(game.lower() + ": "):
+        s = s[len(game) + 2:].strip()
+    else:
+        s = re.sub(r"^(?:[^:()]+ \([^()]*\)|[a-z0-9-]+):\s+", "", s, count=1)
     if not s or re.fullmatch(r"(?:game|kit|site)/\S.*", s, re.I):
         return ""
     return s[:1].upper() + s[1:]
@@ -2333,9 +2340,9 @@ def recent_changes(games, n=20):
         row = rows.setdefault(key + (date,), {"game": by_key[key], "date": date, "kind": "updated", "who": {}, "what": ""})
         if key in added:
             row["kind"] = "contributed"
-            row["newest"] = row["what"] = change_title(subject)
+            row["newest"] = row["what"] = change_title(subject, by_key[key].get("title", ""))
         elif "newest" not in row:   # the log runs newest first
-            row["newest"] = row["what"] = change_title(subject)
+            row["newest"] = row["what"] = change_title(subject, by_key[key].get("title", ""))
         for who, _ in sorted(counts.items(), key=lambda kv: -kv[1]):
             row["who"].setdefault(who[1] or who[0], who)
     for row in rows.values():
@@ -2363,7 +2370,7 @@ def recent_html(rows):
         else:
             cards.append(tile_html(r["game"], "", r["kind"] + (f" by {who}" if who else ""), when))
     return (f'<div class="recent"><div class="cathead"><h2>New and updated</h2>'
-            f'<a href="{html.escape(repo)}/commits/main/games">All changes</a></div>'
+            f'<span><a href="feed.xml">RSS feed</a> · <a href="{html.escape(repo)}/commits/main/games">All changes</a></span></div>'
             f'<div class="cards" tabindex="0" aria-label="New and updated games">{"".join(cards)}</div>'
             f'<div class="dots" aria-label="Pages"></div></div>')
 
@@ -2518,6 +2525,76 @@ def activity_page(games, landed_=None):
     data = json.dumps(activity_data(games, landed_=landed_), separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
     return fill(read(os.path.join(SITE, "activity.html")), site_title="Activity · Games Explained", lib="lib",
                 data=data, repo=html.escape(json.load(open(os.path.join(SITE, "config.json")))["repo"].rstrip("/")))
+
+
+# --- the RSS feed: new games, and the changes that show readers something new
+FEED_ITEMS = 50
+# Areas before a title's colon that are not a game, and first words of a title that repairs or tidies
+# what a page already says: neither is news to someone who follows the site for its games.
+NOT_NEWS_AREA = re.compile(r"(?:kit|site|ci|admin|games)\b[^:]*:", re.I)
+NOT_NEWS = re.compile(r"^(?:fix|stop|correct|move|rename|remove|cut|replace|reword|rewrite|record|restore|tidy|trim|update"
+                      r"|merge|revert|mark|source|test|shorten|simplify|split|clean|drop|limit|keep|put)\b"
+                      r"|\bcopy pass\b", re.I)
+
+
+def feed_items(games, changes, n=FEED_ITEMS):
+    """The newest n items of the RSS feed, newest first: {game, new, what, page, t, id, who}.
+
+    changes is landed's. A change that adds a game is an item for that game. Any other is one
+    when it changes a page of exactly one game and its title says what is new there: its area is
+    not the kit's or the site's, and its first word is not one for a repair (NOT_NEWS). page is
+    the tab it changed when it changed one alone, else "" for the game's first page."""
+    by_key = {f'{g["platform"]}/{g["slug"]}': g for g in games}
+    items = []
+    for c in reversed(changes):
+        if len(items) >= n:
+            break
+        base = {"t": c["t"], "id": c["sha"], "who": c.get("who", [])}
+        added = [k for k in c.get("added", []) if k in by_key]
+        for k in added:
+            items.append({**base, "game": by_key[k], "new": True, "what": "", "page": ""})
+        touched = c.get("games", [])
+        if added or len(touched) != 1 or touched[0] not in by_key:
+            continue
+        what = change_title(c["title"], by_key[touched[0]].get("title", ""))
+        if not what or NOT_NEWS_AREA.match(c["title"]) or NOT_NEWS.search(what):
+            continue
+        files = subprocess.run(["git", "show", "-m", "--first-parent", "--format=", "--name-only", c["sha"]], cwd=ROOT,
+                               capture_output=True, text=True).stdout.splitlines()
+        pages = [m.group(1) for m in (re.fullmatch(rf"games/{re.escape(touched[0])}/({PAGE_NAME.pattern})", f) for f in files)
+                 if m and m.group(1) not in LAYOUTS]
+        if pages:
+            tab = pages[0] if len(pages) == 1 and pages[0] != "index.html" else ""
+            items.append({**base, "game": by_key[touched[0]], "new": False, "what": what, "page": tab})
+    return items[:n]
+
+
+def feed_xml(items, out_root):
+    """feed.xml, RSS 2.0: each item's title, link and time, and for a body the game's title screen,
+    its one line (hook) when it is new, and who made the change. An item's guid is its commit
+    and game, so a reader is shown it once."""
+    top = f'https://{json.load(open(os.path.join(SITE, "config.json")))["domain"]}/'
+    x = html.escape
+    out = []
+    for i in items:
+        g = i["game"]
+        key = f'{g["platform"]}/{g["slug"]}'
+        page = i["page"] if os.path.isfile(os.path.join(out_root, key, i["page"])) else ""   # a tab renamed since
+        name = f'{g.get("title", g["slug"])} ({PLATFORM_NAMES.get(g["platform"], g["platform"])})'
+        title = f"New game: {name}" if i["new"] else f'{name}: {i["what"]}'
+        body = shot_html(g, root=top) if title_image(g) else ""
+        body += f"<p>{x(html.unescape(hook(g)) if i['new'] else i['what'])}</p>"
+        who = names([person_html(nm, login) for nm, login in i["who"]])
+        body += f"<p>By {who}</p>" if who else ""
+        when = email.utils.formatdate(i["t"], usegmt=True)
+        out.append(f'<item><title>{x(title)}</title><link>{x(top + key + "/" + page)}</link>'
+                   f'<guid isPermaLink="false">{i["id"]}:{x(key)}</guid><pubDate>{when}</pubDate>'
+                   f'<description>{x(body)}</description></item>\n')
+    return ('<?xml version="1.0" encoding="utf-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>\n'
+            f'<title>Games Explained</title><link>{top}</link>\n'
+            f'<atom:link href="{top}feed.xml" rel="self" type="application/rss+xml"/>\n'
+            '<description>New games, and new things to see in the games already here.</description><language>en</language>\n'
+            + "".join(out) + "</channel></rss>\n")
 
 
 # --- the status page: which kits work on which computers, and who has contributed
@@ -2959,6 +3036,8 @@ def main():
     history = landed(games)   # read once: the status page's contributors and the activity page
     open(os.path.join(out_root, "status.html"), "w").write(status_page(games, history[0]))
     open(os.path.join(out_root, "activity.html"), "w").write(activity_page(games, history))
+    with open(os.path.join(out_root, "feed.xml"), "w", encoding="utf-8") as f:
+        f.write(feed_xml(feed_items(games, history[0]), out_root))
     # the site's About page; site/about.html is the About tab of a game
     repo = html.escape(json.load(open(os.path.join(SITE, "config.json")))["repo"].rstrip("/"))
     open(os.path.join(out_root, "about.html"), "w").write(
