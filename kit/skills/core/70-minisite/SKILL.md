@@ -193,7 +193,9 @@ points below are what a demonstration needs, not a recipe.
   site's sound switch as a widget's (`site/lib/sound.js`), written
   unpressed: it starts off and only its own button turns it on, because
   a widget that runs as it scrolls into view would otherwise start its
-  sound unasked. Only the Play tab's switch starts on
+  sound unasked. Only two switches start on: the Play tab's, and a tape
+  load's (`site/lib/spectrum-tape.js`), which is there to be heard and
+  is silent until the reader presses Load
   (`kit/scripts/test_sound_switch.js`).
 - **Choose a useful view of a collection.** Show related moving figures
   together when comparison is the point. Use a picker for a large set
