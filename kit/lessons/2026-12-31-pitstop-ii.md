@@ -1,4 +1,4 @@
-## next · 31 December 2026 · Pitstop II (C64) · Aaron Bell and Claude
+## 0.0.435 · 31 December 2026 · Pitstop II (C64) · Aaron Bell and Claude
 
 **A demonstration built on chance can contradict its own heading.** The
 page said that the final standings put the last race's winner above the
