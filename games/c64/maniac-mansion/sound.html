@@ -89,8 +89,10 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 // come from the listing over MM_DRIVER_RANGES; the music's own code is sound 2, D.player, from the
 // listing of the part music, put at $A000; each tune or effect is its sound resource as it lies on
 // the disk, D.tunes[t].b, put at $9000, with their entries in the sound address tables ($790B low,
-// $78C5 high) pointing there. init(t) does first what the restart does to the three sounds built
-// into the program that the music plays its voices with ($04C3-$04F2). Then a tune starts as
+// $78C5 high) pointing there. init(t) runs the start-up's reset_sid ($48D8, called from
+// $832B), which turns the chip's volume up: a sound that leaves the volume alone needs it. The three
+// sounds built into the program that the music plays its voices with are as the restart sets them
+// ($04C3-$04F2). Then a tune starts as
 // op_start_music ($65C8) starts it: the player's address at $FEA1/$FEA2, music_moved ($4C76), and
 // the chips banked in with the tune's number in A at the player's first routine. An effect starts as
 // play_sound ($662E) starts it: stop_waiting_sound ($5093) and start_sound ($4D0A), and the flag that
@@ -131,6 +133,7 @@ function createDriver(D, C64Cpu) {
       m[LO + n] = AT & 0xFF; m[HI + n] = AT >> 8;
       cpu = new C64Cpu.CPU(m, { port: { dir: 0x2F, data: 0x24 }, io });
       sid.fill(0); writes = [];
+      bank(0x25); run(0x48D8); bank(0x24);
       if (cur.music) {
         m[0xFEA1] = PLAYER >> 8; m[0xFEA2] = PLAYER & 0xFF;
         run(0x4C76); bank(0x25); run(PLAYER + 4, n); bank(0x24);

@@ -4,7 +4,7 @@
 // alone, with the music's code (sound 2, from the listing of the part music) at $A000 and each tune
 // or effect at $9000. Here the same code runs over the listing's whole memory, with the player and
 // the resource put somewhere else in the heap and the sound tables pointing there, started as the
-// game starts it: the restart's setting of the built-in sounds 3, 4 and 5 ($04C3-$04F2), then
+// game starts it: the start-up's reset_sid ($48D8, called from $832B), the restart's setting of the built-in sounds 3, 4 and 5 ($04C3-$04F2), then
 // op_start_music's calls ($65C8) for a tune or play_sound's ($662E) for an effect, and
 // play_sound_frame ($481B) once a frame as the frame interrupt calls it. For every button of the
 // players, both must make the same writes to the SID in the same order every frame, for up to
@@ -46,6 +46,7 @@ function reference(c) {
   const cpu = new CPU(m, { port: { dir: 0x2F, data: 0x24 }, io });
   const call = (a, A) => cpu.call(a, { a: A || 0, x: 0, y: 0 }, { maxSteps: 200000 });
   const port = (v) => cpu.portWrite(1, v);
+  port(0x25); call(0x48D8); port(0x24);
   if (c.music) { m[0xFEA1] = PLAYER >> 8; m[0xFEA2] = PLAYER & 255; m[0xFEA3] = 2; call(0x4C76); port(0x25); call(PLAYER + 4, c.n); port(0x24); }
   else { port(0x25); call(0x5093, c.n); call(0x4D0A, c.n); port(0x24); m[0xFE71] = 1; }
   return {
@@ -63,6 +64,7 @@ for (const [list, set] of [[S.tunes, 'tune'], [S.effects, 'effect'], [S.unused, 
   drv.init(t);
   buttons++;
   if (drv.writes.join() !== ref.w.join()) { fail(set, c.n, 'start', drv.writes.join(), '|', ref.w.join()); return; }
+  if (!(drv.sid[24] & 15)) { fail(set, c.n, 'starts with the chip at volume 0, so nothing is heard'); return; }
   let f = 0;
   for (; f < FRAMES; f++) {
     ref.frame(); drv.play(); frames++;

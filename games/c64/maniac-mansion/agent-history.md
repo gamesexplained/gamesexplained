@@ -63,3 +63,12 @@ goes back to his machine every four minutes: he goes once for each of four
 events. The Edsel ending's steps had left out the countdown. One lead became a
 ninth section on Discoveries, the batteries. The leads that were left off are in
 `TODO.md`.
+
+**The silent players.** The pull request's browser check found 40 of the Sound
+tab's 56 buttons silent, the title tune among them. The game turns the chip's
+volume up once, at start-up (reset_sid, `$48D8`, called from `$832B`), and
+the page's driver left that step out. `test_music.js` had passed because its
+own copy of the game's code left it out as well. Both now run it, and the test
+fails a button that starts at volume 0. `kit/skills/c64/steps`, "sound", gives
+this rule and the command that finds it, `node kit/c64/sid_check.js _site`; the
+run had not used the command.
