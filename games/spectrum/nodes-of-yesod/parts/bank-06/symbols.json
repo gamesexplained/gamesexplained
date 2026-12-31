@@ -791,7 +791,7 @@
   {
    "address": 49152,
    "type": "line",
-   "text": "Bank 6 jump table (music, SFX, title starfield and marquee). Twenty-four 3-byte JP entries paged in by main via bank_call_trampoline ($99EA) with bank 6: music selectors ($C000-$C006), music tick ($C009), noise/sweep SFX triggers and tick ($C00C-$C03C), starfield init/update ($C03F-$C042), and the 128K title screen driver ($C045)."
+   "text": "Bank 6 jump table: 24 three-byte JP entries, which main reaches through bank_call_trampoline ($99EA). Tunes $C000-$C006, music tick $C009, noise burst $C00C-$C012, sound-effect tick $C015, sweeps 1 to 5 $C018-$C024, digging noise $C027, stop channel B $C02A, sweep 6 $C02D, channel C vibrato $C030, mute and unmute $C033-$C036, sweep 7 $C039, music key and tick $C03C, starfield $C03F-$C042, title screen $C045. Main never calls $C000, $C00F, $C012, $C021, $C024, $C03F or $C042."
   },
   {
    "address": 49224,
@@ -846,7 +846,7 @@
   {
    "address": 49471,
    "type": "line",
-   "text": "Noise SFX decay counter. Countdown from $80 to 0 controlling the decaying noise burst on AY channel B; top 4 bits set channel B volume every 8 frames."
+   "text": "Noise SFX decay counter. Countdown from $80 to 0 controlling the decaying noise burst on AY channel B; bits 6..3 set channel B volume every 8 frames."
   },
   {
    "address": 49472,
@@ -861,7 +861,7 @@
   {
    "address": 49526,
    "type": "line",
-   "text": "Start AY channel B pitch-sweep sound effects (7 presets). Seven entry points ($C176, $C180, $C18A, $C194, $C19E, $C1A8, $C1B2) loading preset duration A, start period HL, and signed step BC for channel B pitch sweeps (jump, collect, dig, hit, teleport, etc.), then converging at $C1BA to store sweep_sfx_state, cancel any noise burst, and set tone-only AY mixer ($38)."
+   "text": "Preset 1: duration $FF, start period 0, step +2 (falling pitch). Played when Charlie takes an alchiem and when the spaceman steals one. The first of seven entry points ($C176, $C180, $C18A, $C194, $C19E, $C1A8, $C1B2) that load a duration in A, a start period in HL and a signed step in BC for channel B, then meet at $C1BA, which stores them in sweep_sfx_state, cancels any noise burst and sets the tone-only AY mixer ($38). Preset 2 is the cloud's stun, 3 an extra life, 6 the touch of a path creature, 7 the Monolith moving; 4 and 5 have no caller."
   },
   {
    "address": 49536,
@@ -881,7 +881,7 @@
   {
    "address": 49566,
    "type": "line",
-   "text": "Preset 5: duration $DE, start period $0B46, step +$000D (descending sweep)."
+   "text": "Preset 5: duration $DE, start period $0B46, step +$000D (falling pitch that wraps past the chip's 12-bit period to a high note and falls again). No caller."
   },
   {
    "address": 49576,
@@ -911,7 +911,7 @@
   {
    "address": 49699,
    "type": "line",
-   "text": "Toggle channel B noise burst with random pitch. Toggles bit 4 (channel B noise) in AY mixer register 7, writes (R & $1F) to noise period register 6, and sets channel B volume to 15. Used for continuous rumble/digging audio."
+   "text": "Noise for one bite of the digging mole (called from dig_right and dig_left). Toggles bit 4 (channel B noise) in AY mixer register 7, writes (R & $1F) to noise period register 6 and sets channel B volume to 15. The next interrupt's tick_channel_b_sfx silences it again when no other effect is active."
   },
   {
    "address": 49733,
@@ -941,22 +941,22 @@
   {
    "address": 49844,
    "type": "line",
-   "text": "Poll DELETE music toggle and tick in-game music. Called once per game tick via bank 6 entry $C03C. Decrements delete_key_debounce ($C2B3), checks Caps Shift (port $FEFE bit 0) plus key 0 (port $EFFE bit 0) for Spectrum DELETE; on a fresh press sets a 50-frame debounce and toggles music_muted_flag ($C2B2), either restarting start_ingame_music or muting channels A and C. When unmuted, calls tick_ay_music."
+   "text": "Poll DELETE music toggle and tick in-game music. Called once a frame by the interrupt through $C03C. Decrements delete_key_debounce ($C2B3), checks Caps Shift (port $FEFE bit 0) plus key 0 (port $EFFE bit 0) for Spectrum DELETE; if they are down and the count is 0, sets it to 50 and toggles music_muted_flag ($C2B2), either restarting start_ingame_music or muting channels A and C. Held down, the keys toggle again every 50 frames. When unmuted, calls tick_ay_music."
   },
   {
    "address": 49906,
    "type": "line",
-   "text": "AY-3-8912 60-note period lookup table. 60 little-endian 12-bit AY tone periods (120 bytes, $03BC down to $0020) spanning 5 chromatic octaves, indexed by 1-based note bytes in the three music tracks."
+   "text": "AY-3-8912 60-note period lookup table. 60 little-endian 12-bit AY tone periods (120 bytes, $03BC down to $0020) spanning 5 chromatic octaves, indexed from 0 by the note bytes of the three tunes; byte 0 is no note, so the first entry is never played."
   },
   {
    "address": 50026,
    "type": "line",
-   "text": "Title music (tune 1) main loop — channel A. Channel A looping body of the title screen music: 204-step main section ($C36A-$C436, $FF jumps to $C43B) plus 60-step bridge ($C43B-$C477, $FF loops back to $C36A)."
+   "text": "Title music (tune 1) main loop \u2014 channel A. Channel A looping body of the title screen music: 204-step main section ($C36A-$C436, $FF jumps to $C43B) plus 60-step bridge ($C43B-$C477, $FF loops back to $C36A)."
   },
   {
    "address": 50300,
    "type": "line",
-   "text": "Title music (tune 1) main loop — channel C. Channel C looping harmony of the title screen music: 204-step main section ($C47C-$C548, $FF jumps to $C54B) plus 60-step bridge ($C54B-$C587, $FF loops back to $C47C)."
+   "text": "Title music (tune 1) main loop \u2014 channel C. Channel C looping harmony of the title screen music: 204-step main section ($C47C-$C548, $FF jumps to $C54B) plus 60-step bridge ($C54B-$C587, $FF loops back to $C47C)."
   },
   {
    "address": 50573,
@@ -966,17 +966,17 @@
   {
    "address": 50686,
    "type": "line",
-   "text": "Secondary AY music (tune 2) — channels A and C. 96-step channel A melody for tune 2 (loops via $FF at $C65F back to $C5FF)."
+   "text": "Tune 2, channel A: a 96-step bass line of notes 8 to 10, from $C5FF. The $FF at $C65F loops back to $C5FF. The player moves on before it reads, so the start address is one byte early; that byte is the high half of the intro's loop address."
   },
   {
    "address": 50787,
    "type": "line",
-   "text": "192-step channel C bass/harmony for tune 2 (loops via $FF at $C724 back to $C664)."
+   "text": "Tune 2, channel C: the 192-step melody, from $C664. The $FF at $C724 loops back to $C664. The byte at the label is the high half of channel A's loop address."
   },
   {
    "address": 50982,
    "type": "line",
-   "text": "In-game AY music (tune 3) — channels A and C. 240-step channel A lead for the in-game soundtrack (loops via $FF at $C817 back to $C727)."
+   "text": "In-game AY music (tune 3), channel A: the 240-step lead, from $C727 (loops via $FF at $C817 back to $C727). The byte at the label is the high half of tune 2's channel C loop address."
   },
   {
    "address": 51227,
@@ -991,12 +991,12 @@
   {
    "address": 51476,
    "type": "line",
-   "text": "Initialize title screen 3D starfield. Seeds starfield_rng_seed ($CA2D) to $8800 and calls init_all_stars ($C9EE) to spawn 12 perspective stars around the title logo."
+   "text": "Start the title screen's starfield: set starfield_rng_seed ($CA2D) to $8800 and call init_all_stars ($C9EE) to place 12 stars round the middle of the screen."
   },
   {
    "address": 51486,
    "type": "line",
-   "text": "Update and draw 12-star 3D perspective starfield. Iterates over the 12 3-byte records in star_table ($CA2F: X, Y, depth). Erases each star via XOR plot, expands its offset from center ($7F, $58) inversely proportional to depth via scale_star_delta ($C994), respawns it via spawn_star ($C966) if it crosses screen bounds (X wraps or Y >= $B0), and XOR-plots the new pixel."
+   "text": "Update and draw 12-star 3D perspective starfield. Iterates over the 12 3-byte records in star_table ($CA2F: X, Y, depth). Erases each star via XOR plot, moves it out from the centre ($7F, $58) by 1/8 (depth 1) or 1/16 (depth 2) of its offset, and at least 1 pixel, via scale_star_delta ($C994), respawns it via spawn_star ($C966) if it crosses screen bounds (X wraps or Y >= $B0), and XOR-plots the new pixel."
   },
   {
    "address": 51558,
@@ -1011,17 +1011,17 @@
   {
    "address": 51604,
    "type": "line",
-   "text": "Scale star displacement by depth. Shifts signed displacement A right by (2 + depth) bits, clamping non-zero motion to at least +/-1 pixel so stars always drift outward from the vanishing point."
+   "text": "Scale star displacement by depth. Shifts signed displacement A right by (2 + depth) bits, giving at least 1 pixel (+1 for a displacement of 0) so stars always drift outward from the vanishing point."
   },
   {
    "address": 51646,
    "type": "line",
-   "text": "Multiplicative PRNG for starfield (0..A-1). Returns a pseudo-random byte in [0, A-1] by scaling A against starfield_rng_seed ($CA2D), then advances the seed via the classic ZX Spectrum ROM formula: seed = (seed * 75 + 74) mod 257."
+   "text": "Multiplicative PRNG for starfield (0..A-1). Returns a pseudo-random byte in [0, A-1] by scaling A against starfield_rng_seed ($CA2D), then advances the seed from its low byte: seed = (seed * 75 + 74) mod 257, the ROM's RND formula with 257 in place of 65537."
   },
   {
    "address": 51681,
    "type": "line",
-   "text": "8x8 unsigned multiply (H * E -> HL). Computes A * E into HL using an 8-bit shift-and-add loop."
+   "text": "8x8 unsigned multiply (A * E -> HL), an 8-step shift-and-add loop."
   },
   {
    "address": 51694,
@@ -1061,17 +1061,17 @@
   {
    "address": 52229,
    "type": "line",
-   "text": "128K title screen driver (intro speech, starfield, music, scrolling marquee). Entry point for the 128K title screen (bank 6 slot $C045). Switches to a local stack at $D584, plays the 6,400-byte intro speech via play_intro_speech ($D594), initializes the 3D starfield and title music, sets up a minimal IM2 HALT sync at $FFFF/$FFF4, and scrolls the bottom-row marquee 1 pixel per frame while ticking AY music and starfield. Starts with the copyright line ($D2EB), then loops normal_marquee_text ($CEA0) 255 times before unlocking secret_marquee_text ($CCA5) after ~12.8 hours. Exits when any key in row 1-5 ($F7FE bits 0..3: keys 1-4) is pressed."
+   "text": "128K title screen driver (intro speech, starfield, music, scrolling marquee). Entry point for the 128K title screen (bank 6 slot $C045). Switches to a local stack at $D584, plays the 6,400-byte intro speech via play_intro_speech ($D594), initializes the 3D starfield and title music, sets up a minimal IM2 HALT sync at $FFFF/$FFF4, and scrolls the marquee along character row 22 ($50C0-$50DF), the last but one, 1 pixel per frame while ticking AY music and starfield. Starts with the copyright line ($D2EB), then loops normal_marquee_text ($CEA0) 255 times before unlocking secret_marquee_text ($CCA5) after ~12.8 hours. Leaves when one of keys 1 to 4 is down ($F7FE bits 0..3), read once a character."
   },
   {
    "address": 52367,
    "type": "line",
-   "text": "Copy one marquee character glyph to bottom-right offscreen column. Multiplies ASCII code A by 8, adds base $D20B (mapping space $20 to marquee_font at $D30B), and copies the 8 glyph scanlines to screen column $50E0..$57E0 ready to shift left across the bottom character row."
+   "text": "Copy one marquee character to the leftmost cell of the bottom row, hidden by black attribute $5AE0. Multiplies ASCII code A by 8, adds base $D20B (so that space, $20, is marquee_font at $D30B) and copies the 8 lines to $50E0-$57E0. From there the scroller shifts them left into $50DF, the right end of the row above."
   },
   {
    "address": 52389,
    "type": "line",
-   "text": "Secret 256-loop title marquee credits text. 507-byte hidden Easter-egg message reached only when title_saved_state counter ($CC04) decrements to 0 after 255 complete passes of normal_marquee_text (~12 hours 48 minutes at 50 Hz): rewards the patient viewer with the full Odin team credits (\"STOO, COL, ROBBY, WONGA, SPONGE-HEAD, KEITH, LAURIE, PHETTY, TOMMY (SP), STEVE (PLONKER), AND MAX COUNT. ASSISTED BY ANDEEEEEEEEEEEEEEEEEEEEEEEEEEEEE (SPEECH + MUSIC)... P. THE B. (PAUL THE BOSS!)\"). Flows directly into normal_marquee_text ($CEA0)."
+   "text": "Secret title marquee credits text. 507-byte hidden Easter-egg message reached only when title_saved_state counter ($CC04) decrements to 0 after 255 complete passes of normal_marquee_text (~12 hours 48 minutes at 50 Hz): rewards the patient viewer with the full Odin team credits (\"STOO, COL, ROBBY, WONGA, SPONGE-HEAD, KEITH, LAURIE, PHETTY, TOMMY (SP), STEVE (PLONKER), AND MAX COUNT. ASSISTED BY ANDEEEEEEEEEEEEEEEEEEEEEEEEEEEEE (SPEECH + MUSIC)... P. THE B. (PAUL THE BOSS!)\"). Flows directly into normal_marquee_text ($CEA0)."
   },
   {
    "address": 52896,
@@ -1086,7 +1086,7 @@
   {
    "address": 53995,
    "type": "line",
-   "text": "\"(C) 1986 ODIN COMPUTER GRAPHICS\" — the tail of normal_marquee_text also used as the initial startup marquee string by title_screen_driver ($CC33)."
+   "text": "\"(C) 1986 ODIN COMPUTER GRAPHICS\" \u2014 the tail of normal_marquee_text also used as the initial startup marquee string by title_screen_driver ($CC33)."
   },
   {
    "address": 54027,
@@ -1096,7 +1096,7 @@
   {
    "address": 54499,
    "type": "line",
-   "text": "Unused Odin tape-mastering saver stub. Unreachable development utility left in bank 6: waits for any keypress, pages 48K ROM ($7FFD=$10), and calls ROM SA-BYTES ($04C6) to save the 16 KB bank ($C000, length $4000, flag $FF) to tape. Identical to the stubs in main ($B39B) and bank 4 ($F51B)."
+   "text": "Unused tape saver left by the makers; nothing calls it. Waits for any key, writes $10 to port $7FFD (48K ROM, and RAM bank 0 at $C000), then jumps to $04C6, four bytes into the ROM's SA-BYTES ($04C2), to save $4000 bytes from $C000 with flag $FF. Run from bank 6 in the window at $C000 it would page itself out. Bank 4 has an identical copy at $F51B; the one in main ($B39A) saves $9000 bytes from $5B00."
   },
   {
    "address": 54532,
@@ -1111,7 +1111,7 @@
   {
    "address": 54676,
    "type": "line",
-   "text": "Play the title screen's speech through the beeper. Plays the 6,400 bytes ($1900) of 1-bit PCM at $D728 with the 100-byte envelope at $D6C1 at the fast speed (delay 1), as play_speech_pcm does in bank 4. Its writes to port $BFFD go to AY register 0, a pitch register, with every volume at 0, so the AY chip stays silent. The AY registers $0D..$00 are saved at $D65E and put back at $D687."
+   "text": "Play the title screen's speech through the beeper. Plays the 6,400 bytes ($1900) of 1-bit PCM at $D728, and one more, silent, with the 100-byte envelope at $D6C1 at the fast speed (delay 1), as play_speech_pcm does in bank 4. Its writes to port $BFFD go to AY register 0, a pitch register, with every volume at 0, so the AY chip stays silent. The AY registers $0D..$00 are saved at $D65E and put back at $D687."
   },
   {
    "address": 54761,
@@ -1131,7 +1131,7 @@
   {
    "address": 54977,
    "type": "line",
-   "text": "Intro speech amplitude envelope and 1-bit PCM waveform. 100-byte 4-bit amplitude envelope table ($D6C1-$D724, one byte per 64 PCM bytes) plus 3 padding bytes ($D725-$D727)."
+   "text": "Intro speech loudness table: 100 six-bit values ($D6C1-$D724), one per 64 PCM bytes, then 3 padding bytes ($D725-$D727). Bits 5..4 set the beeper's level at port $FE; bits 3..0 go to the AY too, but not to a volume register, so they are not heard. The extra byte that the player reads at the end uses the first padding byte, 0."
   },
   {
    "address": 55080,

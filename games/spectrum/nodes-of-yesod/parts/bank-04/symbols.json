@@ -483,12 +483,12 @@
   {
    "address": 49302,
    "type": "line",
-   "text": "Play speech clip 7. Loads 1,100-byte 1-bit PCM clip 7 ($F0B3) with its 18-byte envelope ($F503) and delay factor 3, then falls through to play_speech_pcm."
+   "text": "Play speech clip 7. Loads 1,100-byte 1-bit PCM clip 7 ($F0B3) with its 18-byte envelope ($F503) and delay factor 3, then jumps to play_speech_pcm, the next instruction."
   },
   {
    "address": 49316,
    "type": "line",
-   "text": "Play 1-bit PCM speech through the beeper. Plays DE bytes at IX, one bit at a time, each 1 bit replaced by the envelope byte at HL, which moves on every 64 bytes. Bits 5..4 of it set the beeper's level (port $FE, bits 4..3). Bits 3..0 are written to port $BFFD, but save_and_mute_ay leaves register 1 selected, a pitch register, with every volume at 0, so the AY chip stays silent. A is the delay between bits, patched in at $C154. Interrupts are off while it plays."
+   "text": "Play 1-bit PCM speech through the beeper. Plays DE+1 bytes at IX (it stops when DE passes zero), one bit at a time, each 1 bit replaced by the envelope byte at HL, which moves on every 64 bytes. Bits 5..4 of it set the beeper's level (port $FE, bits 4..3). Bits 3..0 are written to port $BFFD, but save_and_mute_ay leaves register 1 selected, a pitch register, with every volume at 0, so the AY chip stays silent. A is the delay between bits, patched in at $C154. Interrupts are off while it plays."
   },
   {
    "address": 49390,
@@ -523,12 +523,12 @@
   {
    "address": 49589,
    "type": "line",
-   "text": "Settings for the AY chip while speech plays: 14 bytes, meant for registers $0E down to $01. save_and_mute_ay reads only the first, 0, so the $3E in the seventh, a mixer value, never reaches the chip."
+   "text": "Settings for the AY chip while speech plays: 14 bytes, laid out for registers $0D down to $00, though save_and_mute_ay counts from $0E to $01. save_and_mute_ay reads only the first, 0, so the $3E in the seventh, a mixer value for register 7, never reaches the chip."
   },
   {
    "address": 49603,
    "type": "line",
-   "text": "Speech clip 1 PCM data (followed by 4 padding bytes before the separate envelope table). 1,300 bytes ($0514) of 1-bit digitized speech PCM played by play_speech_clip_1 at delay factor 1, followed by 4 padding bytes ($C6D7-$C6DA)."
+   "text": "Speech clip 1 PCM data. 1,300 bytes ($0514) of 1-bit digitized speech PCM played by play_speech_clip_1 at delay factor 1, then 4 padding bytes ($C6D7-$C6DA) before the envelope table. The player reads one byte more than the length, so the first padding byte is played too."
   },
   {
    "address": 50627,
@@ -543,7 +543,7 @@
   {
    "address": 50931,
    "type": "line",
-   "text": "Speech clip 2 PCM data (followed by 4 padding bytes before the separate envelope table). 4,500 bytes ($1194) of 1-bit digitized speech PCM played by play_speech_clip_2 at delay factor 3 (longest in-game phrase), followed by 4 padding bytes ($D887-$D88A)."
+   "text": "Speech clip 2 PCM data. 4,500 bytes ($1194) of 1-bit digitized speech PCM played by play_speech_clip_2 at delay factor 3 (longest in-game phrase), then 4 padding bytes ($D887-$D88A) before the envelope table. The player reads one byte more than the length, so the first padding byte is played too."
   },
   {
    "address": 51955,
@@ -573,7 +573,7 @@
   {
    "address": 55515,
    "type": "line",
-   "text": "Speech clip 3 PCM data (followed by 4 padding bytes before the separate envelope table). 1,500 bytes ($05DC) of 1-bit digitized speech PCM played by play_speech_clip_3 at delay factor 3, followed by 4 padding bytes ($DEB7-$DEBA)."
+   "text": "Speech clip 3 PCM data. 1,500 bytes ($05DC) of 1-bit digitized speech PCM played by play_speech_clip_3 at delay factor 3, then 4 padding bytes ($DEB7-$DEBA) before the envelope table. The player reads one byte more than the length, so the first padding byte is played too."
   },
   {
    "address": 56539,
@@ -588,7 +588,7 @@
   {
    "address": 57043,
    "type": "line",
-   "text": "Speech clip 4 PCM data. 2,000 bytes ($07D0) of 1-bit digitized speech PCM played by play_speech_clip_4 at delay factor 3."
+   "text": "Speech clip 4 PCM data. 2,000 bytes ($07D0) of 1-bit digitized speech PCM played by play_speech_clip_4 at delay factor 3. The player reads one byte more than the length, so the envelope table's first byte ($E6A3) is played as sound too."
   },
   {
    "address": 58067,
@@ -603,7 +603,7 @@
   {
    "address": 59075,
    "type": "line",
-   "text": "Speech clip 5 PCM data (followed by 4 padding bytes before the separate envelope table). 1,500 bytes ($05DC) of 1-bit digitized speech PCM played by play_speech_clip_5 at delay factor 3, followed by 4 padding bytes ($EC9F-$ECA2)."
+   "text": "Speech clip 5 PCM data. 1,500 bytes ($05DC) of 1-bit digitized speech PCM played by play_speech_clip_5 at delay factor 3, then 4 padding bytes ($EC9F-$ECA2) before the envelope table. The player reads one byte more than the length, so the first padding byte is played too."
   },
   {
    "address": 60099,
@@ -618,7 +618,7 @@
   {
    "address": 60603,
    "type": "line",
-   "text": "Speech clip 6 PCM data. 1,000 bytes ($03E8) of 1-bit digitized speech PCM played by play_speech_clip_6 (delay 3) and play_speech_clip_6_fast (delay 1)."
+   "text": "Speech clip 6 PCM data. 1,000 bytes ($03E8) of 1-bit digitized speech PCM played by play_speech_clip_6 (delay 3) and play_speech_clip_6_fast (delay 1). The player reads one byte more than the length, so the envelope table's first byte ($F0A3) is played as sound too."
   },
   {
    "address": 61603,
@@ -628,7 +628,7 @@
   {
    "address": 61619,
    "type": "line",
-   "text": "Speech clip 7 PCM data (followed by 4 padding bytes before the separate envelope table). 1,100 bytes ($044C) of 1-bit digitized speech PCM played by play_speech_clip_7 at delay factor 3, followed by 4 padding bytes ($F4FF-$F502)."
+   "text": "Speech clip 7 PCM data. 1,100 bytes ($044C) of 1-bit digitized speech PCM played by play_speech_clip_7 at delay factor 3, then 4 padding bytes ($F4FF-$F502) before the envelope table. The player reads one byte more than the length, so the first padding byte is played too."
   },
   {
    "address": 62643,
@@ -643,7 +643,7 @@
   {
    "address": 62747,
    "type": "line",
-   "text": "Unused Odin tape-mastering saver stub. Unreachable development utility left in bank 4. Polls all keyboard half-rows until any key is pressed, switches $7FFD to $10 (48K ROM), and jumps to ROM SA-BYTES ($04C6) to save the entire 16 KB bank ($C000, length $4000, flag $FF) to cassette. Identical stubs remain in main ($B39B) and bank 6 ($D4E3)."
+   "text": "Unused tape saver left by the makers; nothing calls it. Waits for any key, writes $10 to port $7FFD (48K ROM, and RAM bank 0 at $C000), then jumps to $04C6, four bytes into the ROM's SA-BYTES ($04C2), to save $4000 bytes from $C000 with flag $FF. Run from bank 4 in the window at $C000 it would page itself out. Bank 6 has an identical copy at $D4E3; the one in main ($B39A) saves $9000 bytes from $5B00."
   }
  ]
 }

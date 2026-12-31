@@ -723,11 +723,11 @@
   },
   {
    "start": 34338,
-   "end": 34401,
+   "end": 34405,
    "type": "Code"
   },
   {
-   "start": 34402,
+   "start": 34406,
    "end": 34478,
    "type": "Code"
   },
@@ -2849,7 +2849,7 @@
   },
   {
    "address": 33662,
-   "name": "cat_height_note",
+   "name": "bear_height_note",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -2986,7 +2986,7 @@
    "kind": "user"
   },
   {
-   "address": 34402,
+   "address": 34406,
    "name": "place_room_item",
    "type": "UserDefined",
    "kind": "user"
@@ -3833,7 +3833,7 @@
   },
   {
    "address": 39161,
-   "name": "dig_or_wait",
+   "name": "dig_and_read_controls",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -4295,7 +4295,7 @@
   },
   {
    "address": 44193,
-   "name": "flyer_scripts",
+   "name": "cockroach_and_bird_scripts",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -4595,7 +4595,7 @@
   },
   {
    "address": 55564,
-   "name": "cat_sprites",
+   "name": "bear_sprites",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -4717,7 +4717,7 @@
   {
    "address": 23305,
    "type": "line",
-   "text": "The new game's random choices, R & $0F ($83BC). Bits 0-1 pick the Monolith's room and bits 2-3 the wanted alchiem colour. Bit 4 is set while Charlie stands on an alchiem, so that one touch counts once ($A190)."
+   "text": "The new game's random choices, R & $0F, stored at $83BA. Bits 0-1 pick the Monolith's room and bits 2-3 the wanted alchiem colour. Bit 4 is set at $A190 when Charlie touches an alchiem, so that one touch counts once, and cleared at $A178 on a step when he is clear of the room's item."
   },
   {
    "address": 23306,
@@ -4737,7 +4737,7 @@
   {
    "address": 23310,
    "type": "line",
-   "text": "Address in room_flags of the room to the left, whose edible wall is this room's left-hand wall ($8570). Nothing reads the two bytes at $5B10 by address."
+   "text": "Address in room_flags of the room to the left, whose edible wall is this room's left-hand wall (written at $856F). Nothing reads the two bytes at $5B10 by address."
   },
   {
    "address": 23314,
@@ -4752,7 +4752,7 @@
   {
    "address": 23316,
    "type": "line",
-   "text": "The controls as bits: 0 right, 1 left, 2 down (gravity stick), 3 up (mole), 4 fire (jump). Until the first read it holds $80 plus the menu choice, which picks the reading routine."
+   "text": "The controls as bits: 0 right, 1 left, 2 down (gravity stick), 3 up (mole), 4 fire (jump). Until the first read it holds $80 to $83 for menu keys 1 to 4, which picks the reading routine."
   },
   {
    "address": 23317,
@@ -4767,7 +4767,7 @@
   {
    "address": 23319,
    "type": "line",
-   "text": "Seconds of play in BCD. Bits 0 and 1 also help decide when and where the mole pops up on the surface ($5FD0, $5FEC)."
+   "text": "Seconds of play in BCD. Bits 0 and 1 also help decide when and where the mole pops up on the surface ($5FCE, $5FEC)."
   },
   {
    "address": 23320,
@@ -4782,7 +4782,7 @@
   {
    "address": 23322,
    "type": "line",
-   "text": "Steps left in the mole's meal: starts at $C0, one for each 2 by 2 pixel bite."
+   "text": "Countdown for the mole's meal: starts at $C0 and drops by one with each 2 by 2 pixel bite. The meal ends when it goes below zero, one step after the last of the 192 bites."
   },
   {
    "address": 23323,
@@ -4817,7 +4817,7 @@
   {
    "address": 23407,
    "type": "line",
-   "text": "Each step of play. If the mole is out and touches Charlie he puts it back in his pocket: its left edge less than 16 pixels left of his or less than 22 right of it, and its top 8 to 19 pixels below his (0 to 19 on the surface). Then goes on to float_charlie_up or step_charlie. Skipped while the mole is eating a wall."
+   "text": "Reached on most steps of play. It is passed over while Charlie is knocked back, while he drops with his energy below zero, on the step when a fall begins, and while he is dying unless the mole is out. If the mole is out and touches Charlie he puts it in his pocket: its left edge less than 16 pixels left of his or less than 22 right of it, and its top 8 to 19 pixels below his (0 to 19 on the surface). Then goes on to float_charlie_up or step_charlie. The test for a touch is skipped while the mole is eating a wall."
   },
   {
    "address": 23489,
@@ -4857,17 +4857,17 @@
   {
    "address": 23952,
    "type": "line",
-   "text": "Test the mole's box against the three drifting monsters. Skips one that is already bursting and the red spaceman (frames $49 and $4A), who cannot be killed."
+   "text": "Test the mole's box against the three drifting monsters. Skips one that is already bursting and one in frame $49 or $4A, the red spaceman once he has appeared. In his four appearing frames he is tested like the others."
   },
   {
    "address": 24016,
    "type": "line",
-   "text": "If the monster at IX overlaps the box HL-DE, take one from monsters_left and set its bit 1, which makes it burst."
+   "text": "If the monster at IX overlaps the box HL-DE, take one from monsters_left and set its bit 1, which makes it burst. In the first three frames of its appearance ($55, $54, $53) it does not burst, but each step of the touch still takes one from monsters_left."
   },
   {
    "address": 24048,
    "type": "line",
-   "text": "While charlie_flags bit 2 is set, show the next frame of the mole's burst. After the last one the mole is gone and Charlie loses a point of energy, so every recall of the mole costs one."
+   "text": "While charlie_flags bit 2 is set, show the next frame of the mole's burst. After the last one the mole is gone and Charlie loses a point of energy, the price of recalling it. Leaving the room before the burst ends avoids the cost."
   },
   {
    "address": 24061,
@@ -4877,12 +4877,12 @@
   {
    "address": 24123,
    "type": "line",
-   "text": "Let the mole out beside Charlie: not on the surface, not without the mole, not while stunned, and not when he is partly off the screen. The test at $5E45 looks meant to refuse while a gravity stick is working, but it jumps on carry, which the OR before it has just cleared, so it does nothing. Draws the mole's picture on the panel."
+   "text": "Let the mole out at Charlie's own position: not on the surface, not without the mole, not while stunned, and not when he is partly off the screen. The test at $5E45 looks meant to refuse while a gravity stick is working, but it jumps on carry, which the OR before it has just cleared, so it does nothing. Draws the mole's picture on the panel."
   },
   {
    "address": 24263,
    "type": "line",
-   "text": "Move the mole 4 pixels a step the way the controls point. Fire recalls it, once fire has been let go since it came out. While it eats a wall its script runs instead."
+   "text": "Move the mole 4 pixels a step the way the controls point. Fire recalls it, once the controls have shown anything but fire alone since it came out. While it eats a wall its script runs instead."
   },
   {
    "address": 24406,
@@ -4897,7 +4897,7 @@
   {
    "address": 24636,
    "type": "line",
-   "text": "The six surface rooms where the mole pops up ($02, $06, $08, $09, $0C and $0F), five bytes each: room, then x and y of two burrows."
+   "text": "The six surface rooms where the mole pops up ($02, $06, $08, $09, $0C and $0F), five bytes each: room, then x and y of two burrows. The two of room $09 are the same place."
   },
   {
    "address": 24666,
@@ -4927,7 +4927,7 @@
   {
    "address": 24727,
    "type": "line",
-   "text": "The order in which the mole eats a wall: 192 bites of 2 by 2 pixels. Bits 0-4 are the pair of pixel lines from the top, bits 5-7 the pair of pixels from the outer edge of the two-character column. The last byte is the first corner."
+   "text": "The order in which the mole eats a wall: 192 bites of 2 by 2 pixels, all different. Bits 0-4 are the pair of pixel lines from the top, bits 5-7 the pair of pixels from the outer edge of the two-character column. The last byte, 0, is the top corner at the outer edge."
   },
   {
    "address": 24919,
@@ -5012,17 +5012,17 @@
   {
    "address": 31632,
    "type": "line",
-   "text": "On leaving for room A, remember the three drifting monsters of the room being left (position and kind, ten bytes a room, five rooms deep, the oldest dropped) and make A the current room. Then clear the drawing slots and, below ground, bring back the monsters of the new room if it is one of the five. Refills monsters_left to 3 and allows one theft again."
+   "text": "On leaving for room A, remember the drifting monsters of the room being left, except any still appearing or bursting: position and kind, ten bytes a room, five rooms deep. A room already in the list keeps its place; otherwise the oldest is dropped. Make A the current room, clear the drawing slots and, below ground, bring back the monsters of the new room if it is one of the five. Refills monsters_left to 3 and allows one theft again."
   },
   {
    "address": 31821,
    "type": "line",
-   "text": "Give the monster at IX its kind A. 1 flames along the floor, 2 the hopping creature, 3 the cat on a spring, 4 the cloud that stuns, 5 the whirlwind that teleports; any other value is the red spaceman, who faces Charlie. Loads its speed, script and frame delay from monster_kinds. BC skips the four appearing frames when a monster is brought back."
+   "text": "Give the monster at IX its kind A. 1 flames along the floor, 2 the hopping creature, 3 the bear on a spring, 4 the cloud that stuns, 5 the whirlwind that teleports; any other value is the red spaceman, who faces Charlie. Loads its speed, script and frame delay from monster_kinds. BC is how far into its script it starts: 4 when a monster is brought back, past the appearing frames."
   },
   {
    "address": 31954,
    "type": "line",
-   "text": "Choose a random place and kind for a new monster. Kind 5 in the six rooms of whirlwind_rooms; elsewhere a byte read from address $RRRR (R the refresh register) decides between flames, hopper, cat and cloud, with a small chance of the red spaceman."
+   "text": "Choose a random place and kind for a new monster. Kind 5 in the six rooms of whirlwind_rooms; elsewhere a byte read from address $RRRR (R the refresh register) decides between flames, hopper, bear and cloud, with a small chance of the red spaceman."
   },
   {
    "address": 32021,
@@ -5067,7 +5067,7 @@
   {
    "address": 32444,
    "type": "line",
-   "text": "Two things burst a drifting monster: touching Charlie, which costs him 1 energy and for a cloud or whirlwind sets monster_effect, and reaching the floor while a gravity stick is working."
+   "text": "Three things burst a drifting monster: touching Charlie, which costs him 1 energy and for a cloud or whirlwind sets monster_effect; reaching the floor while a gravity stick is working; and the mole, which has already set its bit 1 ($5DEB). None works during the first three appearing frames."
   },
   {
    "address": 32506,
@@ -5097,12 +5097,12 @@
   {
    "address": 32660,
    "type": "line",
-   "text": "Flames ignore Charlie and change direction at random, one step in 16. The hopper heads for him one step in 32 and keeps on in between. The cat bounces on a counter, up and down and side to side, and stays above line $90. The cloud and the whirlwind always make for him."
+   "text": "Flames ignore Charlie and pick left or right at random, one move in 16. The hopper heads for him one move in 32 and keeps on in between. The bear bounces on a counter, up and down and side to side, and stays above line $90. The cloud and the whirlwind always make for him. A monster moves when its delay runs out, not at every step."
   },
   {
    "address": 32774,
    "type": "line",
-   "text": "The red spaceman also makes for Charlie. When his touch has set him bursting he takes the newest alchiem, once in each visit to a room, and hides it in the lowest-numbered item room that holds nothing and is not this one."
+   "text": "The red spaceman also makes for Charlie. Once he is bursting, normally from touching Charlie, he takes the newest alchiem, once in each visit to a room, and hides it in the lowest-numbered item room that holds nothing and is not this one. The code tests only that he is bursting, so the mole catching him as he appears also costs an alchiem."
   },
   {
    "address": 32856,
@@ -5252,7 +5252,7 @@
   {
    "address": 33544,
    "type": "line",
-   "text": "Frame lists for the drifting monsters: flames $8308, hopper $8312, cat $831D, cloud $8328, whirlwind $8333, spaceman turning and walking $833E-$835B, and the burst at $835C. A monster appears through four frames, $55, $54, $53 and $4F or its first own frame, before its loop."
+   "text": "Frame lists for the drifting monsters: flames $8308, hopper $8312, bear $831D, cloud $8328, whirlwind $8333, spaceman turning and walking $833E-$835B, and the burst at $835C. A monster appears through four frames, $55, $54, $53 and $4F or its first own frame, before its loop."
   },
   {
    "address": 33634,
@@ -5272,7 +5272,7 @@
   {
    "address": 33660,
    "type": "line",
-   "text": "How many more monsters the mole may kill before they stop coming: 3 on entering a room, and none appear once it is below zero, after the fourth kill."
+   "text": "Counts down as the mole touches monsters: 3 on entering a room, and no new ones appear once it is below zero, normally after the fourth kill. Touching one in its first three appearing frames takes one at each step."
   },
   {
    "address": 33661,
@@ -5282,7 +5282,7 @@
   {
    "address": 33662,
    "type": "line",
-   "text": "Written by the cat's move with its height and cleared each step; it changes nothing."
+   "text": "Written by the bear's move with its height and cleared each step; it changes nothing."
   },
   {
    "address": 33663,
@@ -5292,7 +5292,7 @@
   {
    "address": 33669,
    "type": "line",
-   "text": "Start a new game. Puts back the uneaten walls and hides the pickups: 32 alchiems, eight of each colour, and then six extra lives, all in the 48 item rooms."
+   "text": "Start a new game. Makes the eaten walls whole and hides the pickups: 32 alchiems, eight of each colour, and then six extra lives, all in the 48 item rooms."
   },
   {
    "address": 33720,
@@ -5307,7 +5307,7 @@
   {
    "address": 33872,
    "type": "line",
-   "text": "Run the title screen's music, stars and scrolling message in bank 6 until a key is pressed."
+   "text": "Run the title screen's music, stars and scrolling message in bank 6 until one of the keys 1 to 4 is pressed."
   },
   {
    "address": 33875,
@@ -5317,7 +5317,7 @@
   {
    "address": 33878,
    "type": "line",
-   "text": "Take the control method from keys 1 to 4; no key means the keyboard. Stores $80 plus the choice in control_input, picks a random surface room and clears the clock and the flags."
+   "text": "Take the control method from keys 1 to 4; no key means the keyboard. Stores $80 to $83 in control_input for keys 1 to 4, picks a random surface room and clears the clock, the flags and the alchiems held."
   },
   {
    "address": 33927,
@@ -5395,9 +5395,9 @@
    "text": "Set the height at which sprites are cut off (the surface picture is 144 lines, a cavern 168), then copy the finished room from the buffer to the screen, colours first."
   },
   {
-   "address": 34402,
+   "address": 34406,
    "type": "line",
-   "text": "Put the room's alchiem or extra life in its drawing slot, at the place item_positions gives, and draw it."
+   "text": "Draw the room's item: if room_flags has an alchiem (bit 6) or an extra life (bit 3) here, put it in its drawing slot at the place item_positions gives and draw it."
   },
   {
    "address": 34479,
@@ -5547,12 +5547,12 @@
   {
    "address": 35617,
    "type": "line",
-   "text": "See whether Charlie has gone off an edge of the room, put him at the opposite edge and enter the next room. The floor is at $97 below ground and $7F on the surface."
+   "text": "See whether Charlie has gone off an edge of the room, put him at the opposite edge and enter the next room. He leaves at the bottom once his top is at line $97, or $7F on the surface. In the top two rows of rooms, going up in a jump puts him at line $6F instead of $80; otherwise, while he is being knocked back, he is only pushed down 3 pixels and stays."
   },
   {
    "address": 35742,
    "type": "line",
-   "text": "Tidy up and change rooms: forget a vanishing or popped-up mole, stop the gravity stick, end a dig, put the mole's panel picture back, call enter_next_room with A and then nudge Charlie into view by DE."
+   "text": "Tidy up and change rooms: forget a vanishing or popped-up mole, stop the gravity stick, end a dig, put Charlie's head back on the panel and call enter_next_room with A. Then call move_sprite with DE. Every caller gives a distance of 0, so this only pushes Charlie out of any rock in the directions in D."
   },
   {
    "address": 35785,
@@ -5562,7 +5562,7 @@
   {
    "address": 35809,
    "type": "line",
-   "text": "While the row under the sprite is rock right across the room, move it up."
+   "text": "While every square of the sprite's bottom row across the whole room is rock, move it up."
   },
   {
    "address": 35840,
@@ -5592,7 +5592,7 @@
   {
    "address": 36039,
    "type": "line",
-   "text": "Try to put the sprite at y = A, E pixels down. Rock under its bottom row pushes it back up. Charlie, when free and alive, is first pushed sideways out of rock."
+   "text": "Try to put the sprite at y = A, E pixels down. Rock in any square of its bottom row pushes it back up. A sprite with flag bit 4 set (Charlie, his splat and the drifting monsters) is first pushed sideways out of rock, provided Charlie is free and alive. The mole is kept above line $97."
   },
   {
    "address": 36125,
@@ -5617,7 +5617,7 @@
   {
    "address": 36298,
    "type": "line",
-   "text": "Work out the squares the sprite covers and how much is cut off at the left or right edge."
+   "text": "Work out which columns the sprite covers and how many are cut off at the left or right edge. Returns at once, drawing nothing new, when the sprite is switched off."
   },
   {
    "address": 36397,
@@ -5642,7 +5642,7 @@
   {
    "address": 36592,
    "type": "line",
-   "text": "Area to copy for a sprite that moved: the rectangle that holds both the old and the new place."
+   "text": "Area to copy for a sprite that was already on the screen: the rectangle that holds both the old and the new place."
   },
   {
    "address": 36680,
@@ -5777,7 +5777,7 @@
   {
    "address": 37568,
    "type": "line",
-   "text": "The place for the last sliver of a 4-byte picture going off the left edge. Its first two instructions are wasted: a jump to $92D0 looks to be missing, so it runs on into the mirrored version and draws that sliver reversed."
+   "text": "The place for the last sliver of a 4-byte picture going off the left edge. Its first two instructions are wasted: a jump to $92D0 looks to be missing, so it runs on into the mirrored version and draws the last sliver of the mirrored picture, made from the first byte of each row instead of the fourth."
   },
   {
    "address": 37573,
@@ -5832,7 +5832,7 @@
   {
    "address": 37709,
    "type": "line",
-   "text": "A RET for the mirrored pictures 1 byte wide; there are none."
+   "text": "A RET for mirrored pictures 1 byte wide. The only pictures that narrow are creature frames $28 and $29, one pixel each, which no creature's script shows."
   },
   {
    "address": 37710,
@@ -5907,12 +5907,12 @@
   {
    "address": 38126,
    "type": "line",
-   "text": "Clear and colour the screen and work out the percentage: one point for every 4 rooms visited (with fewer than 16 visited, a random 0 to 3 instead), 2 for each matching alchiem or 26 for the Monolith, and one for each life left."
+   "text": "Clear and colour the screen and count the first part of the percentage: one point for every 4 rooms visited (with fewer than 16 visited, a random 0 to 3 instead). print_ending adds the rest."
   },
   {
    "address": 38212,
    "type": "line",
-   "text": "Print the message for the way the game ended, the clock and the percentage."
+   "text": "Print the message for the way the game ended and the clock. Then add to the percentage 2 for each matching alchiem, or 26 instead for the Monolith, and one for each life left, and print it."
   },
   {
    "address": 38320,
@@ -5977,7 +5977,7 @@
   {
    "address": 38804,
    "type": "line",
-   "text": "Interrupts until the heartbeat moves on a pixel: 0 at full energy, 7 when it is nearly gone."
+   "text": "Interrupts to skip before the heartbeat moves on a pixel: 0 at full energy, up to 7 when it is below 8, and 8 when it is below zero."
   },
   {
    "address": 38805,
@@ -5987,7 +5987,7 @@
   {
    "address": 38812,
    "type": "line",
-   "text": "What dig_or_wait runs while no wall is being eaten: when start_eating_wall has set a digging bit, load dig_steps_left and point dig_or_wait at the routine for that side."
+   "text": "What dig_and_read_controls runs while no wall is being eaten. Sets dig_steps_left to $C0 every time. When start_eating_wall has set a digging bit, it also points the dig routine for that side at the start of wall_bite_order and makes dig_and_read_controls call it."
   },
   {
    "address": 38851,
@@ -6042,7 +6042,7 @@
   {
    "address": 39073,
    "type": "line",
-   "text": "Speech clip 1, on getting through the wall."
+   "text": "Speech clip 1, whenever a dig ends: the wall is eaten through, or Charlie changes room while the mole is still at it."
   },
   {
    "address": 39076,
@@ -6127,7 +6127,7 @@
   {
    "address": 39402,
    "type": "line",
-   "text": "Call a routine in another memory bank. The three bytes after the CALL are its address and bank. Pages the bank in through port $7FFD, calls it, pages the old bank back and returns past the three bytes with every register pair but HL' group kept and interrupts on."
+   "text": "Call a routine in another memory bank. The three bytes after the CALL are its address and bank. Pages the bank in through port $7FFD, calls it, pages the old bank back and returns past the three bytes. AF, BC, DE, HL, IX and IY are kept, the shadow registers are not saved, and interrupts are on afterwards."
   },
   {
    "address": 39464,
@@ -6187,7 +6187,7 @@
   {
    "address": 40244,
    "type": "line",
-   "text": "Sit Charlie down, wait for ENTER to be let go, then for a key and for its release, and stand him up again."
+   "text": "Sit Charlie down, wait a moment, then wait for a key and for its release, and stand him up again. The wait for the release scans with A left over from the scan before, so a few keys, such as CAPS SHIFT, are not seen as held and end the pause at once. The first loop looks meant to wait for ENTER to be let go, but A is $47 there, the sprite colour, and that skips the half-row with ENTER: if ENTER is still down after the delay, letting it go ends the pause."
   },
   {
    "address": 40309,
@@ -6232,7 +6232,7 @@
   {
    "address": 40519,
    "type": "line",
-   "text": "Deal with what has touched Charlie: the stun, the Monolith, the cloud and the whirlwind."
+   "text": "Deal with what has touched Charlie: the stun, the Monolith, the cloud, the whirlwind, and the path creatures, which knock him back."
   },
   {
    "address": 40604,
@@ -6242,12 +6242,12 @@
   {
    "address": 40645,
    "type": "line",
-   "text": "One step of being knocked back: the somersault frames in reverse, 3 pixels across until a wall stops him and 3 down, twice round. The mole can still be moved meanwhile."
+   "text": "One step of being knocked back: the somersault frames in reverse, 3 pixels across until a wall stops him and 3 up until rock does, twice round. The mole can still be moved meanwhile."
   },
   {
    "address": 40781,
    "type": "line",
-   "text": "With no energy left Charlie drops: he falls at full speed and dies wherever he lands."
+   "text": "When his energy is below zero Charlie drops: he falls at full speed and dies wherever he lands."
   },
   {
    "address": 40817,
@@ -6257,7 +6257,7 @@
   {
    "address": 40890,
    "type": "line",
-   "text": "See whether Charlie has floor under him, using a box 12 pixels narrower than he is. If not he starts to fall: 6 pixels a step, or 3 in rooms $16 and $26, with a count of $20 steps in the operand at $A030."
+   "text": "See whether Charlie has floor under him, using a box 12 pixels narrower than he is. If not he starts to fall: 6 pixels a step, or 3 in rooms $16 and $26 unless mole_flags bit 6 is set, with a count of $20 steps in the operand at $A030."
   },
   {
    "address": 41007,
@@ -6317,7 +6317,7 @@
   {
    "address": 41447,
    "type": "line",
-   "text": "Colour the eight squares of the ALCHIEMS box from the alchiems held; empty ones are black."
+   "text": "Colour the eight squares of the ALCHIEMS box from the alchiems held; empty ones are bright yellow."
   },
   {
    "address": 41486,
@@ -6372,7 +6372,7 @@
   {
    "address": 41696,
    "type": "line",
-   "text": "The cloud stuns Charlie. He is not caught while jumping, falling, rising or dead. He sits down and stays so for $E0 steps."
+   "text": "The cloud stuns Charlie. If he is turning, jumping or falling, it waits until he stands or walks; rising up the shaft or out of energy, he escapes it. He sits down and stays so for $E0 steps."
   },
   {
    "address": 41796,
@@ -6412,7 +6412,7 @@
   {
    "address": 41942,
    "type": "line",
-   "text": "The creatures that follow scripts, 94 records of 8 bytes: script address (2), room, speed and step delay, x, y, and the address to return to (2), whose top bit marks one near Charlie. First nine horned demons ($A3D6), five caterpillars ($A41E) and nine birds ($A446)."
+   "text": "The creatures that follow scripts, 94 records of 8 bytes: script address (2), room, speed and step delay, x, y, and the address to return to (2), whose top bit marks one that was near when Charlie last changed room. First nine horned demons ($A3D6), five caterpillars ($A41E) and nine birds ($A446)."
   },
   {
    "address": 42126,
@@ -6427,7 +6427,7 @@
   {
    "address": 42670,
    "type": "line",
-   "text": "Path creature 91: a rocket that starts in room 0 and flies right for ever, round all sixteen surface rooms."
+   "text": "Path creature 91: a rocket that starts in room 0 and flies right, round all sixteen surface rooms. Like the others it stands still if it is not near when Charlie changes room."
   },
   {
    "address": 42678,
@@ -6457,12 +6457,12 @@
   {
    "address": 42707,
    "type": "line",
-   "text": "Animation lists in another format, three bytes and an address back, for frames $49 to $51 and others. No instruction and no other table holds an address in here: left over."
+   "text": "Animation lists in another format, for frames $49 to $51: some are three bytes and an address to go on from, others a run of frames, the last with bit 7 set, and the address. From $A706 come lists of two-byte entries that end the same way. No instruction and no other table holds an address in here: left over."
   },
   {
    "address": 42856,
    "type": "line",
-   "text": "Scripts of the horned demon: to the right and back over a stretch of 32 steps ($A768) or four times that ($A783). The strides themselves are the subscripts right at $A7AE and left at $A80E, and the turns at $A86E and $A880."
+   "text": "Scripts of the horned demon: to the right and back over a stretch of 64 steps ($A768) or 128 ($A783). The strides themselves, 32 steps each, are the subscripts right at $A7AE and left at $A80E, and the turns at $A86E and $A880."
   },
   {
    "address": 43154,
@@ -6497,7 +6497,7 @@
   {
    "address": 44522,
    "type": "line",
-   "text": "The direction the mole last moved, or $10 from the moment it is let out until fire is let go."
+   "text": "The way the mole last went sideways, 1 right or 2 left; or $10 from the moment it is let out until the controls are anything but fire alone."
   },
   {
    "address": 44523,
@@ -6512,12 +6512,12 @@
   {
    "address": 44559,
    "type": "line",
-   "text": "Thirty-two bytes, one for each value of the five control bits: a direction from 1 to 8 clockwise from right, plus 8 with fire. No instruction or table holds its address."
+   "text": "Thirty-two bytes, one for each value of the five control bits: a direction from 1 to 7 clockwise from right to up, and 0 for up with right, plus 8 with fire. No direction is 0 too. No instruction or table holds its address."
   },
   {
    "address": 44591,
    "type": "line",
-   "text": "The way Charlie last set off: 1 right, 2 left, 0 after a control he could not act on."
+   "text": "The way Charlie last set off: 1 right, 2 left, plus $10 for a somersault; 0 after a control he could not act on."
   },
   {
    "address": 44592,
@@ -6577,17 +6577,17 @@
   {
    "address": 45238,
    "type": "line",
-   "text": "Thirteen floors with gaps in them, two bytes each, read two bits at a time by draw_floor_pieces."
+   "text": "An empty entry and then twelve floors with gaps in them, two bytes each, read two bits at a time by draw_floor_pieces."
   },
   {
    "address": 45264,
    "type": "line",
-   "text": "An empty layout that the search steps over, then the 64 cavern layouts, 1 to 7 bytes each. The header byte says which parts follow: bit 0 ceiling, 1 left wall, 2 right wall, 3 plain floor; the high nibble picks a floor from floor_patterns."
+   "text": "An empty layout that the search steps over, then the 64 cavern layouts, 3 to 7 bytes each. The header byte says which parts follow: bit 0 ceiling, 1 left wall, 2 right wall, 3 a byte that picks the floor pieces. The high nibble picks a floor from floor_patterns; 0 with bit 3 is a floor with no gaps."
   },
   {
    "address": 45607,
    "type": "line",
-   "text": "The 16 surface rooms. First byte: length in the low nibble, the kind of the four ground pieces in the high one. Then two bytes for the eight mountains, and one for each crater or heap of rocks."
+   "text": "An empty entry that the search steps over, then the 16 surface rooms. First byte of each: length in the low nibble, the kind of the four ground pieces in the high one. Then two bytes for the eight mountains, and one for each crater or heap of rocks."
   },
   {
    "address": 45690,
@@ -6597,7 +6597,7 @@
   {
    "address": 45865,
    "type": "line",
-   "text": "The first 13 bytes of Charlie's drawing slot for a new game: x $6F, y 0."
+   "text": "The first 13 bytes of Charlie's drawing slot for a new game: x $05, y $6F."
   },
   {
    "address": 45878,
@@ -6667,7 +6667,7 @@
   {
    "address": 50846,
    "type": "line",
-   "text": "Ninety-eight bytes of some other program's code between the two sets of pictures. Nothing here is run or read."
+   "text": "The rest of a 99-byte scrap of some other program's code between the two sets of pictures; its first byte is $C69D. Nothing here is run or read."
   },
   {
    "address": 50944,
@@ -6737,7 +6737,7 @@
   {
    "address": 55564,
    "type": "line",
-   "text": "The cat on a spring, frames $5D to $60."
+   "text": "The bear on a spring (the manual's spring teddy bear), frames $5D to $60."
   },
   {
    "address": 55864,

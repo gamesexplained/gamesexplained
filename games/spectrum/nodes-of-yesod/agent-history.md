@@ -15,3 +15,5 @@
   - A separate checker (`claude-opus-5-6`, seed 1433) sampled 60 of the 543 comments and found 6 wrong; all corrected, with their siblings.
   - The new listing disproved page text, now corrected: the speech never reaches the sound chip; the Graphics tab had several sprites under the wrong names (a caterpillar as the mole) and drew the panel's squares in the wrong format; gravity sticks do not freeze monsters.
   - Recorded the sound effects again from bank 6's driver. The first recordings had started from leftover values in RAM, so two of them were sounds the game never makes.
+  - Four fresh checkers audited every comment (94 of 543 corrected) and `facts.md` (10 claims corrected). A fifth, who had written and audited none of it, sampled 60 with seed 7741 and found 4 wrong; all corrected.
+  - The audit showed that the mole's digging noise is cut off by the next interrupt, so that effect was recorded again with four samples to a frame.
