@@ -3,9 +3,21 @@
 Current tier and what is missing for the next one. Coverage gaps from
 `coverage.py`. Article ideas.
 
-Tier: Platinum (Silver met; the Play tab is the whole game, ported and
-held in lockstep). Next: Diamond, which needs Gold: a human's pass over
-every section's copy (`copy` is `agent-draft`).
+Tier: Diamond (31 December 2026): Gold and Platinum both. The Play tab
+is the whole game, ported and held in lockstep. The steward, air, curated
+the pages: `copy` is `human-edited`.
+
+## Labels to carry into a control file
+
+These labels were added to `symbols.json` by hand on 31 December 2026,
+and `listing.json` was rebuilt with them. A control file kept from the
+run needs them before its next export: `flight_loop`, `view_address`,
+`kind_start`, `approach_lines`, `target_symbols`, `choose_target`,
+`hit_noise`, `missile_noise`, `cannon_noise`, `enemy_extra_growth`,
+`land_move_costs`, `sea_move_costs`, `land_force_cells`,
+`sea_force_cells`, `land_force_picture_list`, `sea_force_picture_list`,
+`tune_flags`, `tune_order`, `check_code`, `pilot_rating`,
+`effects_asked`, `aircraft_left`.
 
 ## Leads that stay open
 

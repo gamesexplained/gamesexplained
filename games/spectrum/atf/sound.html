@@ -74,24 +74,24 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
   <p class="lede">The game has one tune. On a 128K it plays on the sound chip in three parts, and on a 48K the beeper plays the melody alone.</p>
   <div class="plate">
     <div class="at-row"><button type="button" id="tuneChip">▶ 128K sound chip</button><button type="button" id="tuneBeep">▶ 48K beeper</button><span class="at-count" id="tuneStat" aria-live="polite"></span></div>
-    <p class="cap">Each button plays the tune once through, from the game's own notes, with the game's routines (<code>$E26B</code> and <code>$ED2F</code>) and the site's model of the two sound sources. In the game the tune repeats until a key is pressed.</p>
+    <p class="cap">Each button plays the tune once through, from the game's own notes, with the game's routines (<code>ay_frame</code> and <code>beeper_tune_once</code>) and the site's model of the two sound sources. In the game the tune repeats until a key is pressed.</p>
   </div>
-  <p>On the sound chip the routine at <code>$E26B</code> runs once a frame. Each of the three channels steps through its own list of notes: the melody, a bass line, and drums made from the chip's noise. An order list at <code>$E4BE</code> says which notes each channel plays next. A note's byte holds its pitch in five bits and its length in three, from 8 to 64 frames.</p>
+  <p>On the sound chip <code>ay_frame</code> runs once a frame. Each of the three channels steps through its own list of notes: the melody, a bass line, and drums made from the chip's noise. An order list (<code>tune_order</code>) says which notes each channel plays next. A note's byte holds its pitch in five bits and its length in three, from 8 to 64 frames.</p>
   <p>The beeper version (<code>play_beeper_tune</code>) reads the melody's notes from the same bytes and plays each one as a square wave, with the interrupts off. After every note it checks the keyboard, so a key press stops the tune at the end of a note.</p>
   <p>The tune plays while the title menu waits (<code>title_wait</code>). The game sets a byte at <code>$FF05</code> after the first time, so after a game the title menu is silent.</p>
-  <p>On a 128K a key stops the tune (<code>play_ay_tune</code>), and the routine that silences the chip (<code>stop_ay_tune</code>) also tries to clear the tune's flags at <code>$E4BD</code>. At that moment a register still holds the keyboard's rows, so the byte goes into the ROM, where a write changes nothing. The mistake does no harm, because the tune never plays again: from the first sortie on, the view's buffer and the war's working bytes take over the memory that holds the tune and its player.</p>
+  <p>On a 128K a key stops the tune (<code>play_ay_tune</code>), and the routine that silences the chip (<code>stop_ay_tune</code>) also tries to clear the tune's flags (<code>tune_flags</code>). At that moment a register still holds the keyboard's rows, so the byte goes into the ROM, where a write changes nothing. The mistake does no harm, because the tune never plays again: from the first sortie on, the view's buffer and the war's working bytes take over the memory that holds the tune and its player.</p>
 </section>
 
 <section id="sound">
   <p class="fig">02 · Sound</p>
   <h2 class="t">Sound: the cannon and a hit play their own code as noise</h2>
-  <p class="lede">The game asks for an effect by setting a bit in one byte, <code>$FF58</code>. The interrupt plays the highest one asked for, 50 times a second, on the beeper or on the sound chip.</p>
+  <p class="lede">The game asks for an effect by setting a bit in one byte, <code>effects_asked</code>. The interrupt plays the highest one asked for, 50 times a second, on the beeper or on the sound chip.</p>
   <div class="plate">
     <div class="at-fx" id="fx"></div>
     <p class="cap">Each effect played by the game's routines a frame at a time, from the interrupt (<code>beeper_effects</code> for the beeper, <code>sound_effects</code> for the sound chip). The engine is heard only on the sound chip.</p>
   </div>
   <p>The beeper makes its sounds by switching the speaker on and off in timed loops, inside the interrupt. While a loop runs, the game stops. The missile's sound takes about two frames, so every launch holds up the flight loop for that long.</p>
-  <p>Three of the beeper's noises come from bytes that were never meant as sound. The cannon (<code>$CA65</code>) sends bit 4 of 48 bytes to the speaker, starting at its own first instruction, so the noise is the routine's own code. The rasp of a hit (<code>$C9FB</code>) does the same with 24 bytes of its own code, every other frame for 16 frames. The missile (<code>$CA34</code>) mixes the bytes of the Spectrum's ROM into a running value and sends one bit of it to the speaker. Each launch carries on through the ROM from where the last one stopped.</p>
+  <p>Three of the beeper's noises come from bytes that were never meant as sound. The cannon (<code>cannon_noise</code>) sends bit 4 of 48 bytes to the speaker, starting at its own first instruction, so the noise is the routine's own code. The rasp of a hit (<code>hit_noise</code>) does the same with 24 bytes of its own code, every other frame for 16 frames. The missile (<code>missile_noise</code>) mixes the bytes of the Spectrum's ROM into a running value and sends one bit of it to the speaker. Each launch carries on through the ROM from where the last one stopped.</p>
 </section>
 
 </main>

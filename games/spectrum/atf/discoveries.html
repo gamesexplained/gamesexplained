@@ -41,6 +41,9 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .at-key{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 0;padding:0;list-style:none;font-size:14px;color:var(--ink-soft)}
 .at-key li{display:flex;align-items:center;gap:6px}
 .at-key canvas{width:18px;height:18px}
+.at-kinds{display:flex;flex-wrap:wrap;gap:12px 24px;margin:0 0 26px;padding:0;list-style:none}
+.at-kinds li{display:flex;align-items:center;gap:10px}
+.at-kinds canvas{width:48px;height:24px;image-rendering:pixelated}
 .at-sizes{display:flex;flex-direction:column;gap:14px}
 .at-sizes div{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}
 .at-sizes span{font-size:13px;color:var(--ink-soft);width:100%}
@@ -68,7 +71,8 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
 <section id="enemy-half">
   <p class="fig">01 · The war's first move</p>
   <h2 class="t">Bug: the enemy gets the eight bases farthest from the player's first base</h2>
-  <p class="lede">At the start of a war the game hands half of each kind of object to the enemy. It was written to give the enemy the objects that lie farthest out. Because of a bug, it gives the enemy the half that lies farthest from one object of each kind: the first one placed.</p>
+  <p class="lede">Every war has 16 bases, 16 land forces, 16 sea forces, 8 communications bases and 8 factories, scattered over the islands and the sea. At the start the game hands half of each kind to the enemy. It was written to give the enemy the ones that lie farthest out, the most remote bases for example. Because of a bug, the enemy gets the bases that lie farthest from the first base placed, the factories farthest from the first factory, and so on.</p>
+  <ul class="at-kinds" id="kinds" aria-label="The five kinds, with the symbols the game's own screens draw them with"></ul>
   <div class="plate">
     <div class="at-row">
       <button type="button" id="roll">New war</button>
@@ -76,28 +80,28 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
       <button type="button" id="asMeant" aria-pressed="false">What the code meant</button>
       <label>Lines from the first <select id="kind"></select></label>
     </div>
-    <div class="at-scroll"><canvas class="at-map" id="map" width="768" height="384" role="img" aria-label="A war's world, with the two sides' objects"></canvas></div>
+    <div class="at-scroll"><canvas class="at-map" id="map" width="768" height="384" role="img" aria-label="A war's world, with the two sides' bases, forces and factories"></canvas></div>
     <ul class="at-key" id="key"></ul>
     <p class="at-count" id="count" aria-live="polite"></p>
-    <p class="cap" id="cap">A war built by the game's own routines (<code>new_war</code>), white for the player's side and red for the enemy's. The chosen kind is drawn large, with its first object ringed in yellow and a line from it to each of the others, the short way round the world. What the code meant shows the sides that the totals would have given if each had been measured from its own object, and the orange rings mark the objects that change sides between the two.</p>
+    <p class="cap" id="cap">A war built by the game's own routines (<code>new_war</code>), white for the player's side and red for the enemy's. The chosen kind is drawn large, with the first one placed ringed in yellow and a line from it to each of the others, the short way round the world. What the code meant shows the sides that the totals would have given if each had been measured from the right place, and the orange rings mark the ones that change sides between the two.</p>
   </div>
-  <p>The routine at <code>$89A0</code> works on one kind at a time: 16 bases, 16 land forces, 16 sea forces, 8 communications bases, and 8 factories. For each object it adds up the distances from that object to every object of its kind. Then it gives the enemy the half with the largest totals, the objects that lie farthest out from the rest.</p>
-  <p>The distances come from <code>$B976</code>. That routine takes its four coordinates from the stack, so it first takes its own return address off the stack and keeps it in the IX register, and it returns with a jump through IX. The loop at <code>$89A0</code> also keeps the object whose total it is adding up in IX. After the first distance, IX holds the return address <code>$89E3</code>, and the loop reads the object's coordinates from the bytes of code there: a point at Y 33,115 and X 6,538, far outside a world 2,048 units wide and 1,024 deep. The world wraps round, and the distance routine folds a difference round it by testing a single bit, which works for any two points inside the world. For this point it fails, so the point stays far from everything.</p>
-  <p>Each total therefore has one true distance in it, from the object to the first object of its kind. The rest of the total is the same for every object: the distances from that point in the code to the other objects. The enemy gets the half farthest from the kind's first object, and the first object itself, at a distance of 0, stays with the player. The ATF takes off from the player's first base, which is the first base placed. The enemy's eight bases are the eight farthest from where the player starts, so the two sides' bases face each other across the map. The other kinds are split the same way round their own first objects, which can lie anywhere, so the player's land forces, for example, gather round some other point.</p>
+  <p><code>hand_half_to_enemy</code> works on one kind at a time. Take the bases. For each base it adds up the distances from that base to all 16. Then it gives the enemy the eight with the largest totals, the bases that lie farthest out from the rest. The land forces, sea forces, communications bases and factories are shared out the same way.</p>
+  <p>The distances come from the routine <code>distance</code>. It takes its four coordinates from the stack, so it first takes its own return address off the stack and keeps it in the IX register, and it returns with a jump through IX. <code>hand_half_to_enemy</code> also uses IX, to point at the base whose total it is adding up. After the first distance, IX holds the return address <code>$89E3</code>, and the loop reads the base's coordinates from the bytes of code there: a point at Y 33,115 and X 6,538, far outside a world 2,048 units wide and 1,024 deep. The world wraps round, and the distance routine folds a difference round it by testing a single bit, which works for any two points inside the world. For this point it fails, so the point stays far from everything.</p>
+  <p>Each total therefore has one true distance in it, from the base to the first base placed. The rest of the total is the same for every base: the distances from that point in the code to the other 15. The enemy gets the eight bases farthest from the first one, and the first base itself, at a distance of 0, stays with the player. The ATF takes off from that first base, so the enemy's eight bases are the eight farthest from where the player starts, and the two sides' bases face each other across the map. The other kinds are split round the first of their own to be placed, which can lie anywhere, so the player's land forces, for example, gather round some other point.</p>
   <p>The totals are 16-bit numbers, and the distances from the point in the code are large, so a total can pass 65,535 and start again from 0, which changes the order. About one war in 140 splits its bases another way, and about one in 500 gives the first base to the enemy. The ATF then takes off from the first of the player's bases in the table instead.</p>
 </section>
 <section id="factories">
   <p class="fig">02 · Factories</p>
   <h2 class="t">Secret: every war starts with its factories at least 100 units from the comms bases</h2>
-  <p class="lede">Each object goes at least 100 units from the others of its kind. The factories also keep 100 units from every communications base, so the two kinds never stand together at the start of a war.</p>
+  <p class="lede">The game puts each base at least 100 units from the other bases, each land force 100 units from the other land forces, and so on. The factories also keep 100 units from every communications base, so the two kinds never stand together at the start of a war.</p>
   <div class="plate">
     <div class="at-row"><button type="button" id="facRoll">New war</button></div>
     <div class="at-scroll"><canvas class="at-map" id="facMap" width="768" height="384" role="img" aria-label="A war's factories and communications bases, with the area within 100 units of each factory outlined"></canvas></div>
     <p class="at-count" id="facCount" aria-live="polite"></p>
-    <p class="cap">The factories (crosses) and communications bases (circles) of a war built by the game's own routines. The light area round each factory is within 100 units of it, by the game's measure of distance (<code>$B976</code>).</p>
+    <p class="cap">The factories (crosses) and communications bases (circles) of a war built by the game's own routines. The light area round each factory is within 100 units of it, by the game's own measure (<code>distance</code>).</p>
   </div>
-  <p>Before it places a kind, <code>$876C</code> stores the address of the kind's first slot at <code>$8947</code>, and <code>$8900</code> then checks the 16 slots from there. It skips the store for the factories, the last kind. Their check starts at the communications bases' first slot, and its 16 slots hold the 8 communications bases and the 8 factories. A factory needs to be 100 units from all of them. Had the store been made, the check would have read 8 slots past the end of the table, where the war's counts and the game's code lie.</p>
-  <p>Factories built later in the war are placed by another routine (<code>build_installations</code>), which keeps every new object 8 units from any other.</p>
+  <p>The game keeps all 64 bases, forces and factories in a table, a slot for each, one kind after another. Before it places a kind, <code>new_war</code> stores the address of the kind's first slot in <code>kind_start</code>, and <code>too_close_to_kind</code> then checks the 16 slots from there. It skips the store for the factories, the last kind. Their check starts at the communications bases' first slot, and its 16 slots hold the 8 communications bases and the 8 factories. A factory needs to be 100 units from all of them. Had the store been made, the check would have read 8 slots past the end of the table, where the war's counts and the game's code lie.</p>
+  <p>Factories built later in the war are placed by another routine (<code>build_installations</code>), which only keeps whatever it builds 8 units from everything else.</p>
 </section>
 <section id="wipe">
   <p class="fig">03 · The security check</p>
@@ -116,13 +120,13 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
   <p class="fig">04 · Keys</p>
   <h2 class="t">Secret: H holds the game, a key the instructions leave out</h2>
   <p class="lede">Pressing H in flight shows HOLD MODE ENGAGED and stops the game until H is pressed again.</p>
-  <p>The routine at <code>$8702</code> silences the sound, prints the message, and waits for H to be let go, pressed, and let go again. It then clears the message and starts the engine's sound again. The flight loop checks for H once each time round.</p>
+  <p><code>hold_mode</code> silences the sound, prints the message, and waits for H to be let go, pressed, and let go again. It then clears the message and starts the engine's sound again. The flight loop checks for H once each time round.</p>
 </section>
 <section id="restart">
   <p class="fig">05 · Keys</p>
   <h2 class="t">Secret: twelve keys held together start the program again</h2>
   <p class="lede">Holding CAPS SHIFT, SPACE and all ten digit keys for about half a second takes the game back to its start, whatever it was doing.</p>
-  <p>The interrupt that runs 50 times a second (<code>$831F</code>) reads those twelve keys every time. When all twelve are down it counts, and after 24 interrupts in a row it puts the stack back at its start and jumps to the program's first instruction at <code>$8000</code>. The Play tab does the same, on a keyboard that can report twelve keys held at once. Many computer keyboards cannot.</p>
+  <p>The interrupt that runs 50 times a second (<code>interrupt</code>) reads those twelve keys every time. When all twelve are down it counts, and after 24 interrupts in a row it puts the stack back at its start and jumps to the program's first instruction at <code>$8000</code>. The Play tab does the same, on a keyboard that can report twelve keys held at once. Many computer keyboards cannot.</p>
 </section>
 <section id="noise">
   <p class="fig">06 · Sound</p>
@@ -130,9 +134,9 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
   <p class="lede">The game keeps a sound routine that it never calls. It sends one bit of each of the first 4,096 bytes of the Spectrum's ROM to the speaker.</p>
   <div class="plate">
     <div class="at-row"><button type="button" id="playNoise">▶ Play the unused noise</button><span class="at-count" id="noiseLen"></span></div>
-    <p class="cap">The routine at <code>$CA9A</code>, played through the site's model of the beeper. The bits are bit 0 of the first 4,096 bytes of the original Sinclair 48K ROM, <code>$0000</code>-<code>$0FFF</code>.</p>
+    <p class="cap">The routine <code>unused_noise</code>, played through the site's model of the beeper. The bits are bit 0 of the first 4,096 bytes of the original Sinclair 48K ROM, <code>$0000</code>-<code>$0FFF</code>.</p>
   </div>
-  <p>The routine at <code>$CA9A</code> walks through the ROM from address 0, and each byte's lowest bit sets the speaker. Between two bytes it waits four times the address's high byte turns of a loop. The first 256 bytes have a high byte of 0, which the loop counts as 256, so they play slowest, at about a thousand bits a second. The next 256 bytes play fastest, and each block of 256 after that is a little slower. The whole sound lasts about four fifths of a second.</p>
+  <p><code>unused_noise</code> walks through the ROM from address 0, and each byte's lowest bit sets the speaker. Between two bytes it waits four times the address's high byte turns of a loop. The first 256 bytes have a high byte of 0, which the loop counts as 256, so they play slowest, at about a thousand bits a second. The next 256 bytes play fastest, and each block of 256 after that is a little slower. The whole sound lasts about four fifths of a second.</p>
   <p>The sound of a missile's launch is made from the same 4 KB of the ROM. That routine mixes each byte into a running value and sends one bit of the value to the speaker (<a href="sound.html#sound">Sound</a>).</p>
 </section>
 <section id="unused">
@@ -140,19 +144,19 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
   <h2 class="t">Secret: routines and a picture that the game never uses</h2>
   <p class="lede">Six routines, some pieces of code and one small picture are in the game's memory, and the game never reaches any of them. Every call and jump in the program goes elsewhere, and every table of pictures passes over the picture.</p>
   <table class="at-t">
-    <tr><th>Where</th><th>What it is</th></tr>
-    <tr><td><code>$81CA</code></td><td>A routine that works out the address in the view's buffer of a line and a pixel column.</td></tr>
-    <tr><td><code>$B4DD</code></td><td>A routine that would make an object the database's target and test whether the player knows about it.</td></tr>
-    <tr><td><code>$C933</code></td><td>A way into the routine that counts the war's losses, which would count a gain instead, in the byte beside each loss.</td></tr>
-    <tr><td><code>$EA70</code></td><td>Two routines that fill memory 32 bytes at a time by pushing with the stack, from the library the security check was built with.</td></tr>
-    <tr><td><code>$EAFA</code></td><td>A routine from the same library that prints a line of text with a solid line above and below it.</td></tr>
-    <tr><td><code>$EF00</code></td><td>A routine of 29 bytes that sets the stack, calls <code>$19F4</code>, copies eight lines of 9 bytes from <code>$3A00</code> to the bottom left of the screen, and jumps to <code>$3900</code>. On a Spectrum all three addresses are in the ROM.</td></tr>
-    <tr><td><code>$DFCA</code></td><td>54 bytes of pieces of code like the loader's checksum at <code>$E0EA</code>.</td></tr>
-    <tr><td><code>$DB3C</code></td><td>A picture one byte wide and four lines high, which every table of pictures passes over. It lies just before the sea force's pictures, and it fits their list as its farthest size (below).</td></tr>
+    <tr><th>Name</th><th>What it is</th></tr>
+    <tr><td><code>view_address</code></td><td>A routine that works out the address in the view's buffer of a line and a pixel column.</td></tr>
+    <tr><td><code>choose_target</code></td><td>A routine that would make one of the 64 bases, forces and factories the database's target and test whether the player knows about it.</td></tr>
+    <tr><td><code>count_gain</code></td><td>A way into the routine that counts the war's losses, which would count a gain instead, in the byte beside each loss.</td></tr>
+    <tr><td><code>fill_screen</code></td><td>Two routines that fill memory 32 bytes at a time by pushing with the stack, from the library the security check was built with.</td></tr>
+    <tr><td><code>print_boxed_line</code></td><td>A routine from the same library that prints a line of text with a solid line above and below it.</td></tr>
+    <tr><td><code>leftover_routine</code></td><td>A routine of 29 bytes that sets the stack, calls <code>$19F4</code>, copies eight lines of 9 bytes from <code>$3A00</code> to the bottom left of the screen, and jumps to <code>$3900</code>. On a Spectrum all three addresses are in the ROM.</td></tr>
+    <tr><td><code>leftover_code</code></td><td>54 bytes of pieces of code like the loader's own <code>checksum</code>.</td></tr>
+    <tr><td><code>unused_picture</code></td><td>A picture one byte wide and four lines high, which every table of pictures passes over. It lies just before the sea force's pictures, and it fits their list as its farthest size (below).</td></tr>
   </table>
   <div class="plate">
     <div class="at-sizes" id="sizes"></div>
-    <p class="cap">The pictures for six distances, far to near, as the tables at <code>$D995</code> and <code>$D9A1</code> list them, drawn at the same scale. The land force's list, like every other kind's, has five sizes with the nearest in the last two places. The sea force's has four, with the nearest in the last three. With <code>unused_picture</code> in front, the sea force's list follows the same pattern as the others.</p>
+    <p class="cap">The pictures for six distances, far to near, as <code>land_force_picture_list</code> and <code>sea_force_picture_list</code> hold them, drawn at the same scale. The land force's list, like every other kind's, has five sizes with the nearest in the last two places. The sea force's has four, with the nearest in the last three. With <code>unused_picture</code> in front, the sea force's list follows the same pattern as the others.</p>
   </div>
 </section>
 </main>
@@ -3278,7 +3282,7 @@ root.ATPages = { machine, seeded, drawBuffer, sprite, CELL, cell, drawMap, drawP
   A.KINDS.forEach((k, i) => keyItem(x => { x.fillStyle = A.FRIEND; x.strokeStyle = '#000'; A.mark(x, i, 18, 18, 11); }, k));
   keyItem(x => { x.fillStyle = A.FRIEND; x.fillRect(4, 4, 28, 28); x.strokeRect(4, 4, 28, 28); }, 'the player\'s side');
   keyItem(x => { x.fillStyle = A.FOE; x.fillRect(4, 4, 28, 28); x.strokeRect(4, 4, 28, 28); }, 'the enemy\'s side');
-  keyItem(x => A.ring(x, 18, 18, 13, '#ffd700', 4), 'the kind\'s first object');
+  keyItem(x => A.ring(x, 18, 18, 13, '#ffd700', 4), 'the first of the kind to be placed');
   keyItem(x => A.ring(x, 18, 18, 13, CHANGES, 4), 'changes sides as meant');
   function roll(seed) {
     m = A.machine(L);
@@ -3286,6 +3290,15 @@ root.ATPages = { machine, seeded, drawBuffer, sprite, CELL, cell, drawMap, drawP
     m.P.new_war({});
     meant = A.meantSides(m);
     draw();
+  }
+
+  // the five kinds, by the symbols the game's own screens give them (target_symbols)
+  function kinds() {
+    [16, 16, 16, 8, 8].forEach((n, i) => {
+      const li = document.createElement('li'), c = document.createElement('canvas'); c.width = 64; c.height = 32;
+      A.drawSymbol(c.getContext('2d'), L.ram, i, 0, 0, 4, '#2f3136');
+      li.append(c, n + ' ' + A.PLURAL[i]); document.getElementById('kinds').appendChild(li);
+    });
   }
 
   // ---- 02: the factories and the communications bases, with 100 units round each factory
@@ -3374,12 +3387,12 @@ root.ATPages = { machine, seeded, drawBuffer, sprite, CELL, cell, drawMap, drawP
       box.appendChild(d);
     };
     const list = at => [0, 1, 2, 3, 4, 5].map(k => w(at + 2 * k));
-    row('A land force, from its list at $D995', list(0xD995), '#00d700');
-    row('A sea force, from its list at $D9A1', list(0xD9A1), '#0000d7');
-    row('A sea force with $DB3C in front', [0xDB3C].concat(list(0xD9A1).slice(0, 5)), '#0000d7');
+    row('A land force', list(0xD995), '#00d700');
+    row('A sea force', list(0xD9A1), '#0000d7');
+    row('A sea force with the unused picture in front', [0xDB3C].concat(list(0xD9A1).slice(0, 5)), '#0000d7');
   }
 
-  Spectrum.load('listing.json').then(got => { L = got; roll(0x2A17); facRoll(0x2A17); wipe(); sizes(); })
+  Spectrum.load('listing.json').then(got => { L = got; kinds(); roll(0x2A17); facRoll(0x2A17); wipe(); sizes(); })
     .catch(e => { document.getElementById('cap').textContent = 'The listing did not load: ' + e.message; });
 })();
 </script>
