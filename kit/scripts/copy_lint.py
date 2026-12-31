@@ -28,7 +28,7 @@ games print them), and not the strings a widget writes from script, which the ed
 reads by eye. It prints file:line, the rule and the sentence, and a count for each rule. It exits 0
 whatever it finds, so a run can keep a line it has a reason for; --strict exits 1 on any finding.
 
-  python3 kit/scripts/copy_lint.py games/<platform>/<slug> [--page index.html ...] [--strict]
+  python3 kit/scripts/copy_lint.py games/<platform>/<slug> [--page index.html ...] [--rule pay ...] [--strict]
 """
 import argparse
 import html.parser
@@ -247,6 +247,8 @@ def main(argv=None):
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("game", help="the game's folder, games/<platform>/<slug>")
     ap.add_argument("--page", action="append", help="lint only this page (repeatable), e.g. index.html")
+    ap.add_argument("--rule", action="append", choices=[name for name, _ in RULES],
+                    help="report only this rule (repeatable), e.g. pay")
     ap.add_argument("--strict", action="store_true", help="exit 1 when anything is found")
     a = ap.parse_args(argv)
     folder = Path(a.game)
@@ -256,6 +258,8 @@ def main(argv=None):
     for f in pages(folder, a.page):
         for line, rule, s in lint_text(f.read_text(encoding="utf-8")):
             key = rule.split(" ")[0]
+            if a.rule and key not in a.rule:
+                continue
             counts[key] = counts.get(key, 0) + 1
             shown = s if len(s) <= 160 else s[:157] + "..."
             print(f"{f}:{line}  {rule}  {shown}")

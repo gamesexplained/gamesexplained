@@ -34,7 +34,7 @@ Sources:
 | Final battle: ten targets, one white and vulnerable at a time, 2,000 each | confirmed | check_fortress_target_hit $88F2; seen in the demo |
 | The fortress cannon never misses once it has the range | traced | step_fortress_cannon $87AF: a fixed countdown, not aimed fire |
 | Each tank that reaches the fortress makes the next run harder | traced | the cannon's shot ends the tank; the next restarts the beach with spawn_skip_reload one lower (wait_lower_spawn_reload $9513) |
-| Destroying the fortress scores 20,000 | differs | award_fortress_bonus $6684 pays 10,000 × (skill + 1): 20,000 at skill 1, up to 50,000 at skill 4 |
+| Destroying the fortress scores 20,000 | differs | award_fortress_bonus $6684 gives 10,000 × (skill + 1): 20,000 at skill 1, up to 50,000 at skill 4 |
 | Four skill levels, one or two players | confirmed | BASIC lines 110-200 poke $9600/$9601; skill tables $BED8-$BF1B applied by $2D68 |
 | Commodore key pauses, CTRL aborts | traced | check_pause_key $37E2, check_abort_keys $380C/$381E |
 | F, B and T keys at the menu: filter, border colour, top ten | traced | BASIC lines 94-98, 2000, 2600, 575 |

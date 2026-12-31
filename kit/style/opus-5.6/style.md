@@ -1,6 +1,6 @@
 # Style guide for Opus 5.6
 
-There is one rule here on how to write, below. The reader is the one
+There are two rules here on how to write, below. The reader is the one
 `kit/skills/core/70-minisite` describes, and the voice, the sentences and
 the headings are yours. The skills still say what goes on each page and
 how it is laid out.
@@ -22,6 +22,18 @@ verb say "never" or "not".
 | A bout in which nobody touches the joystick | A bout in which the player never touches the joystick |
 
 "There is no music in this game" is fine: it states the absence plainly.
+
+## Points are scored
+
+A game scores points. A thing scores 500, is worth 500, or gives an extra
+life. It never "pays" them, because a reader hears money changing hands.
+Keep "pay" for money and costs inside the game (gold, a shop, action
+points) and for people paid in the real world.
+
+| Instead of | Write |
+|---|---|
+| A 500 gate pays 340 | A 500 gate scores only 340 |
+| The bonus screen pays for each leg | The bonus screen adds points for each leg |
 
 ## Declare provenance
 

@@ -59,8 +59,8 @@ S.owed = {
   after(st, v) {
     const { M } = st;
     if (M[N.score_tens_to_add] > 3 && !this.gate) { this.gate = st.frames; this.first = st.score - 500 + 10 * M[N.score_tens_to_add]; }
-    v.say(this.lost !== null ? 'The flag came with <b>' + this.lost + '</b> points still to pay. ' + (this.lost ? 'They are gone: gate and flag together paid <b>' + (530 - this.lost) + '</b> and not 530.' : 'The gate had paid in full: <b>530</b> with the flag.')
-      : this.gate ? 'The gate owes <b>' + 10 * M[N.score_tens_to_add] + '</b>, and pays ten a frame.' : 'A gate worth 500, and a flag worth 30.');
+    v.say(this.lost !== null ? 'The flag came with <b>' + this.lost + '</b> of the 500 still to add. ' + (this.lost ? 'They are gone: gate and flag together scored <b>' + (530 - this.lost) + '</b> and not 530.' : 'The gate had added all 500: <b>530</b> with the flag.')
+      : this.gate ? 'The gate has <b>' + 10 * M[N.score_tens_to_add] + '</b> points still to add, ten a frame.' : 'A gate worth 500, and a flag worth 30.');
   },
   over(st) { return this.lost !== null && !st.M[N.score_tens_to_add]; }, wait: 130,
 };

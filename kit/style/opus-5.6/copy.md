@@ -14,3 +14,13 @@ name in place of its address.
 When the pages are written, search them for "no", "none", "nobody" and
 "nothing", headings and captions included, and check each one against
 the rule in `style.md`.
+
+Then look for "pay" used of points:
+
+```
+python3 kit/scripts/copy_lint.py games/<platform>/<slug> --rule pay
+```
+
+Rewrite each sentence it prints, unless the sentence is about money or a
+cost. The script does not see the text a demonstration writes from
+script, so read those strings for the same slip.
