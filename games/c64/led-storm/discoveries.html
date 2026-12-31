@@ -1,0 +1,420 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LED Storm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.led-stage{background:#15171c;border-radius:var(--r);padding:14px;color:#d9dbe0}
+.led-stage canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:4px}
+.led-row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:14px 0 0}
+.led-row label{display:flex;align-items:center;gap:8px;font-size:15px}
+.led-row input[type=range]{width:190px}
+.led-out{font-family:var(--fm);font-size:14px;line-height:1.5}
+.led-two{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.led-say{font-weight:700;font-size:18px;line-height:1.4;margin:14px 0 0;min-height:2.8em}
+.led-table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45}
+.led-table th,.led-table td{text-align:left;vertical-align:middle;padding:8px 10px 8px 0;border-bottom:1px solid var(--line-soft)}
+.led-table canvas{display:block;image-rendering:pixelated}
+.led-shot{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:6px}
+.led-scroll{overflow-x:auto}
+a{color:var(--link)}
+@media(max-width:760px){:root{--gx:20px;--pp:14px}.led-two{grid-template-columns:1fr}}
+.led-deep{position:relative;height:0;padding-bottom:62%;perspective:1100px;overflow:hidden;--v:.7}
+.led-deep canvas{position:absolute;left:9%;top:4%;width:82%;transform-origin:50% 50%;transform:rotateX(calc(var(--v)*56deg)) rotateZ(calc(var(--v)*-26deg)) translateZ(calc(var(--v)*var(--z)))}
+.led-deep canvas:nth-child(1){--z:-130px;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.led-deep canvas:nth-child(2){--z:10px;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+.led-deep canvas:nth-child(3){--z:120px;box-shadow:0 0 0 1px rgba(255,255,255,.2)}
+[data-own-look] .led-key{width:52px;height:46px;border-radius:7px;border:1px solid #1c1a17;background:#4b3f33;color:#f4efe4;font:700 19px var(--fb);cursor:pointer;box-shadow:0 4px 0 #1c1a17}
+[data-own-look] .led-key[aria-pressed=true]{transform:translateY(3px);box-shadow:0 1px 0 #1c1a17;background:#7a5a30}
+[data-own-look] .led-key[data-ghost=true]{background:#d9a62e;color:#241c08;box-shadow:0 0 14px #ffcf4d}
+.led-lv{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;align-items:start;margin-top:14px}
+.led-nine{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.led-nine figure{margin:0}
+.led-nine canvas{width:100%;height:auto;display:block;image-rendering:pixelated;border-radius:6px}
+.led-nine .cap{margin-top:6px}
+@media(max-width:760px){.led-lv{grid-template-columns:1fr}.led-nine{grid-template-columns:repeat(2,1fr);gap:10px}}
+.led-cast{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 16px}
+.led-cast figure{margin:0}
+.led-cast canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:6px}
+.led-cast figcaption{font-size:14px;line-height:1.4;margin-top:7px;color:var(--ink-soft)}
+.led-cast b{color:var(--ink)}
+@media(max-width:760px){.led-cast{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){#tr-tab{font-size:13px}#tr-tab th,#tr-tab td{padding:6px 3px;text-align:center}#tr-tab canvas{width:40px;height:auto}#tr-tab td:nth-child(2){text-align:left;line-height:1.2}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1989 · GO!</p>
+  <h1>LED Storm</h1>
+  <p class="sub">A shield that makes three things on the road deadly, a last race that is decided in its final second, and a tip in the instructions that destroys your car.</p>
+</header>
+<main class="wrap">
+<section id="barrier">
+  <p class="fig">01 · Protection</p>
+  <h2 class="t">Bug: the protective barrier turns a harmless spin into a wreck</h2>
+  <p class="lede">The flying saucer drops a B capsule, and for eight seconds your car turns into a green ball that destroys most of the traffic it touches. The juggernaut, the convoy and the TNT lorries wreck you with or without it. Three more things destroy the ball, although they only spin a car that has no protection.</p>
+  <div class="plate"><div class="led-two"><div class="led-stage"><canvas id="ba-cv" width="200" height="150"></canvas></div><div>
+    <div class="led-row" style="margin-top:0"><label>You meet <select id="ba-what"><option value="stone">a stone, stage 2</option><option value="craft">a stingray craft, stage 3</option><option value="dropper">the mine dropper, stage 6</option><option value="car">an ordinary car</option></select></label></div>
+    <div class="led-row" id="ba-how"><button data-h="drive">Without protection</button><button data-h="shield">With the B capsule</button><button data-h="jump">Jump on it</button></div>
+    <p class="led-say" id="ba-say"></p></div></div>
+  <p class="cap">Each meeting is the game's own movement of both vehicles, step by step.</p></div>
+  <p>The cause is a shortcut. The game has one table for a car that drives into something, <code>contact_while_driving</code>, and one for a car that lands on something, <code>contact_while_jumping</code>. A protected car has no table of its own. <code>check_contact</code> takes the one for landing, since landing destroys most things and leaves the car whole. But a stone, a stingray craft and the mine dropper wreck a car that lands on them, so they wreck the protected car too.</p>
+  <div class="plate"><div class="led-stage"><canvas id="bs-cv" width="320" height="176"></canvas></div><p class="cap">Stage 2, Netwood Forest. The car takes the red B from the saucer, reaches a stone with the protection still on, and is gone.</p></div>
+  <p>Stage 2 has 19 of these stones, and its saucers come just before some of them, so this is where most players would have met the bug. The instructions promise a barrier and leave out the exceptions.</p>
+</section>
+<section id="ending">
+  <p class="fig">02 · The last finish line</p>
+  <h2 class="t">Secret: the last second of the last stage decides whether you win</h2>
+  <p class="lede">LED Storm has two endings. One says you are a winner. The other congratulates you, and then says you have lost. Which one you see depends on when the blue car last drove off the top of the screen.</p>
+  <div class="plate"><div class="led-two"><div class="led-stage"><canvas id="en-cv" width="200" height="176"></canvas></div><div class="led-stage"><img id="en-img" class="led-shot" src="reference/winner.png" alt="The ending" width="384" height="272"></div></div>
+  <div class="led-row"><label>When you cross the line, the rival <input type="range" id="en-t" min="-60" max="70" value="-30" style="width:260px"></label></div>
+  <p class="led-say" id="en-say"></p>
+  <p class="cap">He stays out of sight for between 16 and 47 steps, by chance. The picture uses 30.</p></div>
+  <p>When he pulls away over the top edge, <code>rival_leaves_top</code> gives him a state of his own, “just gone ahead”, for between two thirds of a second and just under two seconds. Then he goes back to waiting for his next turn. At the end of stage 9, <code>pick_ending_message</code> looks for that one state. If he is in it, he has beaten you.</p>
+  <p>In every other case you win. You win when he waits out of sight, when he has crashed, and even when he crosses the line in front of you in plain view. The eight stages before it do not count, and neither does the score.</p>
+  <p>The loser goes straight back to the title. The winner gets one more page, <a href="graphics.html#ending">with a car that drives across it</a>.</p>
+</section>
+<section id="dropper">
+  <p class="fig">03 · The mine dropper</p>
+  <h2 class="t">Secret: the instructions tell you to jump on the mine dropper, and it destroys you</h2>
+  <p class="lede">“Dodge the mines and overtake him or jump on him,” says the inlay. In the C64 version the first half is good advice.</p>
+  <div class="plate"><div class="led-two"><div class="led-stage"><canvas id="dr-cv" width="200" height="150"></canvas></div><div><div class="led-row" style="margin-top:0" id="dr-how"><button data-h="drive">Drive into it</button><button data-h="jump">Jump on it</button></div><p class="led-say" id="dr-say"></p></div></div><p class="cap">Choose what the driver does.</p></div>
+  <p>Its entry in <code>contact_while_jumping</code> is the same as the TNT lorry's: your car is destroyed. If you only drive into it, you spin. You have one chance to try either, because the machine appears once in the whole game, in the last quarter of stage 6. It weaves at the top of the screen, drops a mine every ten steps, and leaves.</p>
+</section>
+<section id="ball">
+  <p class="fig">04 · Left out</p>
+  <h2 class="t">Secret: a great ball that the game never rolls out</h2>
+  <p class="lede">Among the pictures is a ball four sprites large, with three smaller sizes and a splash. The game never draws any of them.</p>
+  <div class="plate"><div class="led-stage"><canvas id="bl-cv" width="320" height="130"></canvas></div><p class="cap">The unused pictures: the large ball, then its smaller sizes and the splash, as something might look that rolls off the road and falls. On the right, a pose of the motorbike that is never used either. The movement is made up for this page.</p></div>
+  <p>The large ball has a full description, picture number <code data-nolink>$46</code>, ready for use like every other. The boulders that fly over stage 2 are drawn with pictures of their own. The pieces after it look like a thing that shrinks as it falls and hits water, much as your car does when it leaves the road. Which stage it was meant for, the disk does not say.</p>
+</section>
+<section id="version">
+  <p class="fig">05 · Six keys</p>
+  <h2 class="t">Secret: hold down S, O, F, T, E and K on the title</h2>
+  <p class="lede">The line PRESS FIRE TO PLAY gives way to a message for the people who made and tested the game: which version this is, and its date.</p>
+  <div class="plate"><div class="led-row" id="ve-keys" data-own-look style="margin:0 0 14px"></div><div class="led-stage" style="max-width:560px"><img id="ve-img" class="led-shot" src="reference/title.png" alt="The title screen" width="384" height="272"></div><p class="led-say" id="ve-say"></p>
+  <p class="cap">Press the keys to hold them. A key the C64 believes to be down, though you have not pressed it, glows.</p></div>
+  <p>The message is “VERSION 04 US GOLD 13:12:1988”. That is a Tuesday in December, three months before Zzap!64 reviewed the game. <code>show_version</code> checks for the six letters of SOFTEK. Softek was a London software house, later called The Edge. What the word has to do with this game is a mystery.</p>
+  <p>Four fingers are enough. The C64's keyboard is a grid of wires, and when three keys at the corners of a rectangle in the grid are down, the fourth corner looks pressed as well. S, E, F and K are enough for the machine to see T and O too.</p>
+</section>
+<section id="valley">
+  <p class="fig">06 · The map</p>
+  <h2 class="t">Secret: Million Valley is missing from the map</h2>
+  <p class="lede">Between stages MAX shows your route across the land. The stage that follows Ruins Desert is not on it.</p>
+  <div class="plate"><div class="led-stage" style="max-width:560px"><img class="led-shot" src="reference/map.png" alt="The route map" width="384" height="272"></div><p class="cap">The map after stage 5. Eight places have a name. Stage 6 has a mark on the route and no name.</p></div>
+  <p>When you get there, the panel calls it MILLION VALLEY, and it is a full stage with <a href="levels.html">a road of its own</a>.</p>
+</section>
+<section id="bike">
+  <p class="fig">07 · Car and motorbike</p>
+  <h2 class="t">Secret: the motorbike is exactly as fast as the car</h2>
+  <p class="lede">Hold the stick back and press fire, and the car turns into a motorbike. The speedometer goes up at once.</p>
+  <div class="plate"><div class="led-stage"><canvas id="bi-cv" width="320" height="120"></canvas></div><p class="cap">Both at full speed on the same road. The numbers are what the speedometer would show, wobble and all.</p></div>
+  <p>The number is all that changes. <code>show_speed</code> multiplies the speed by 32 and adds 8 for a motorbike. The game never asks which vehicle you drive when it moves the road, tests what you touch or lets you jump. The motorbike's one real effect is on the rival, who sees it and changes too.</p>
+</section>
+<section id="gate">
+  <p class="fig">08 · Flag gates</p>
+  <h2 class="t">Bug: miss a flag gate on the right and you still score 5,000</h2>
+  <p class="lede">On the first two stages 15 pairs of flags make gates to drive through. Choose where your car passes.</p>
+  <div class="plate"><div class="led-stage"><canvas id="ga-cv" width="320" height="130"></canvas></div><div class="led-row"><label>Left <input type="range" id="ga-x" min="0" max="100" value="88" aria-label="Where the car drives"> right</label></div><p class="led-say" id="ga-say"></p><p class="cap">The answer comes as the flags go by the car.</p></div>
+  <p>A gate is one object in the game, and its position is that of its left flag. <code>check_flag_passed</code> was written for single flags and asks one question: is the car level with the flag, or to the right of it? The right flag of a gate is only a picture.</p>
+</section>
+<section id="bag">
+  <p class="fig">09 · Luck</p>
+  <h2 class="t">Secret: one points sign in 128 is a bag worth 10,000</h2>
+  <p class="lede">Whenever a number is about to float up from your car, for a flag, a can, a pod or a wreck, the game rolls a die with 128 sides.</p>
+  <div class="plate"><div class="led-stage"><canvas id="bg-cv" width="320" height="110"></canvas></div><div class="led-row"><button id="bg-one">Win something</button><button id="bg-many">Win 128 things</button><span class="led-out" id="bg-out"></span></div><p class="cap">The page rolls the same odds.</p></div>
+  <p>On a hit, <code>show_points</code> swaps the number for a small red bag with a tune of its own, and the bag is worth twice as much as the biggest number. Since it takes the number's place, you lose the points you had just won and get 10,000 instead. The instructions do not mention it.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script>
+/* led-core */
+// The road, the background and the sprites of LED Storm, drawn from the listing's bytes. m is the
+// game's 64 KB (C64.load). A stage is 512 rows of 20 tiles; a tile is 4 by 4 characters of the
+// stage's set, a character 4 by 8 double-width pixels, and characters 0 to 15 are the 32 by 32
+// pixels of the background that moves by itself.
+function Led(m, PAL) {
+  const w = (a) => m[a] | m[a + 1] << 8;
+  const RGB = PAL.map((h) => [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16)));
+  const NAMES = ['Capital', 'Netwood Forest', 'Coral Sea', 'Big Cave Tunnel', 'Ruins Desert', 'Million Valley', 'Thunder Road', 'Marine Snowy Pipe', 'Sky City 009'];
+  // unpack_road: the road program of a stage gives 512 strips, each with its place across the road
+  function road(st) {
+    let pc = m[0x53AB + st] | m[0x53B4 + st] << 8, x = 0; const loops = [], rows = [];
+    while (rows.length < 512) {
+      const op = m[pc], v = m[pc + 1];
+      if (op === 0) { x = v; pc += 2; } else if (op === 2) { rows.push([v, x]); pc += 2; }
+      else if (op === 4) { const to = w(pc + 2); loops.push({ back: pc + 4, n: v, to }); pc = to; }
+      else if (op === 6) { const l = loops[loops.length - 1]; if (--l.n) pc = l.to; else { loops.pop(); pc = l.back; } }
+      else if (op === 8) { x = (x + v) % 20; pc += 2; } else if (op === 10) { x = (x + 20 - v) % 20; pc += 2; }
+      else throw new Error('road command ' + op);
+    }
+    return rows;
+  }
+  function tiles(st) {
+    const strips = m[0x53BD + st] | m[0x53C6 + st] << 8, under = m[0x1B7A + st];
+    return road(st).map(([s, x]) => {
+      const t = new Uint8Array(20).fill(under);
+      if (s < 128) { const q = w(strips + 2 * s); for (let k = 0; k < m[q]; k++) t[(x + k) % 20] = m[q + 1 + k]; }
+      return t;
+    });
+  }
+  const chr = (id, ry, cx) => m[0xB000 + ry * 0x400 + cx * 0x100 + id];
+  // One stage: px holds 320 double-width pixels a line, 16,384 lines, each 0 to 3 for one of the
+  // stage's four colours, or 4 + (across + 16 * down) for a pixel of the moving background.
+  const cache = new Map();
+  function stage(st) {
+    if (cache.has(st)) return cache.get(st);
+    const set = m[0x1B5F + st] === 0x10 ? 0xA000 : 0xA800, grid = tiles(st), moves = m[0x1B7A + st] === 0;
+    const px = new Uint16Array(320 * 16384);
+    for (let r = 0; r < 512; r++) for (let t = 0; t < 20; t++) for (let cy = 0; cy < 4; cy++) for (let cx = 0; cx < 4; cx++) {
+      const c = chr(grid[r][t], cy, cx);
+      for (let y = 0; y < 8; y++) {
+        const o = (r * 32 + cy * 8 + y) * 320 + t * 16 + cx * 4, b = m[set + c * 8 + y];
+        for (let k = 0; k < 4; k++) px[o + k] = moves && c < 16 ? 4 + (c >> 2) * 4 + k + 16 * ((c & 3) * 8 + y) : b >> (6 - 2 * k) & 3;
+      }
+    }
+    const pat = new Uint8Array(512), at = moves ? w(0x0C76 + m[0x1B8C + st]) : 0;
+    if (moves) for (let c = 0; c < 4; c++) for (let y = 0; y < 32; y++) for (let k = 0; k < 4; k++) pat[c * 4 + k + 16 * y] = m[at + c * 32 + y] >> (6 - 2 * k) & 3;
+    const s = { st, name: NAMES[st], grid, px, pat, moves, cols: [0, m[0x1B29 + st], m[0x1B32 + st], m[0x1B3B + st] & 7] };
+    if (cache.size > 3) cache.delete(cache.keys().next().value);
+    cache.set(st, s);
+    return s;
+  }
+  // The colour number of the pixel at (x, y) of a stage, x in double-width pixels, with the
+  // background moved by (bx, by).
+  function pixel(s, x, y, bx, by) {
+    const v = s.px[(y & 16383) * 320 + ((x % 320) + 320) % 320];
+    if (v < 4) return s.cols[v];
+    const q = v - 4;
+    return s.cols[s.pat[((q & 15) + bx & 15) + 16 * ((q >> 4) + by & 31)]];
+  }
+  // Part of a stage into an ImageData of double-width pixels. what: 'all', 'road' (the moving
+  // background left clear) or 'under' (the background alone, everywhere).
+  function view(img, s, x0, y0, bx, by, what) {
+    const d = img.data, W = img.width, H = img.height;
+    for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i += 4) {
+      const X = (((x0 + x) % 320) + 320) % 320, v = s.px[((y0 + y) & 16383) * 320 + X];
+      let c = v < 4 ? v : -1;
+      if (what === 'under') c = s.pat[((X & 15) + bx & 15) + 16 * ((y0 + y & 31) + by & 31)];
+      else if (c < 0) { if (what === 'road') { d[i + 3] = 0; continue; } const q = v - 4; c = s.pat[((q & 15) + bx & 15) + 16 * ((q >> 4) + by & 31)]; }
+      const p = RGB[s.cols[c]]; d[i] = p[0]; d[i + 1] = p[1]; d[i + 2] = p[2]; d[i + 3] = 255;
+    }
+    return img;
+  }
+  // The pieces of picture i of the game's 106: sprite number, right and down in pixels.
+  function shape(i) {
+    const p = m[0x0F82 + i] | m[0x0FEC + i] << 8, out = [], sg = (v) => v > 127 ? v - 256 : v;
+    for (let k = 0; k < m[p]; k++) out.push([m[p + 1 + 3 * k], sg(m[p + 2 + 3 * k]) * 2, sg(m[p + 3 + 3 * k])]);
+    return out;
+  }
+  const spriteCache = new Map();
+  function sprite(q, colour) {                       // a 24 by 21 canvas of sprite q in a colour
+    const key = q * 16 + (colour & 15);
+    if (spriteCache.has(key)) return spriteCache.get(key);
+    const c = document.createElement('canvas'); c.width = 24; c.height = 21;
+    C64.drawSpriteMC(c.getContext('2d'), m.subarray(0xC000 + q * 64, 0xC000 + q * 64 + 64), 0, 0, 1, PAL[colour & 15], PAL[7], PAL[0]);
+    spriteCache.set(key, c);
+    return c;
+  }
+  // list: [x, y, sprite, colour] with x and y in pixels, the first in front
+  function sprites(ctx, list, dx, dy) { for (let i = list.length - 1; i >= 0; i--) ctx.drawImage(sprite(list[i][2], list[i][3]), list[i][0] + dx, list[i][1] + dy); }
+  function picture(ctx, i, x, y, colour) { sprites(ctx, shape(i).map(([q, a, b]) => [x + a, y + b, q, colour]), 0, 0); }
+  // unzip: bytes from base64 of a raw deflate stream
+  async function unzip(b64) {
+    const z = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    return new Uint8Array(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+  }
+  // A recorded drive: the number of steps, then ten bytes a step (the row and the column of the
+  // road, the background's place, the speed and how many sprites the car has, the fuel, the joystick, the number of sprites) and
+  // four a sprite, each kept in a column of its own as the difference from the step before.
+  function rides(b) {
+    const N = b[0] | b[1] << 8, out = [], h = new Uint8Array(10), last = [[], [], [], []];
+    let total = 0, c = 0;
+    for (let i = 0; i < N; i++) total += c = c + b[2 + 9 * N + i] & 255;
+    for (let i = 0, q = 0; i < N; i++) {
+      for (let k = 0; k < 10; k++) h[k] += b[2 + k * N + i];
+      const s = { fine: h[2], col: h[3], fc: h[4] & 7, bx: h[4] >> 4, by: h[5], v: h[6] & 15, own: h[6] >> 4, fuel: h[7], joy: h[8], sp: [] };
+      for (let j = 0; j < h[9]; j++, q++) {
+        for (let f = 0; f < 4; f++) last[f][j] = (last[f][j] || 0) + b[2 + 10 * N + f * total + q] & 255;
+        s.sp.push([last[0][j] * 2, last[1][j], last[2][j], last[3][j]]);
+      }
+      // the place on the stage of the top left corner of the 320 by 200 screen, in double pixels and lines
+      s.x0 = (s.col * 8 - s.fc) / 2; s.y0 = ((h[0] | h[1] << 8) * 4 + 4 + (s.fine & 3)) * 8 - 21 - [4, 6, 0, 2][s.fine >> 2];
+      out.push(s);
+    }
+    return out;
+  }
+  return { m, RGB, NAMES, road, tiles, stage, pixel, view, shape, sprite, sprites, picture, unzip, rides };
+}
+// end of led-core
+</script>
+<script>
+/* led-draw */
+// A road picture of LED Storm in a canvas: the stage from led-core, then the sprites. The road
+// starts 24 lines down the screen, under the panel, and the pictures here leave the panel out.
+const ledTmp = {};
+function ledRoad(L, s, w, h, x0, y0, bx, by, what) {
+  const key = w + 'x' + h + (what || 'all'), T = ledTmp[key] = ledTmp[key] || (() => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); return { c, g, img: g.createImageData(w, h) }; })();
+  L.view(T.img, s, x0, y0, bx, by, what || 'all'); T.g.putImageData(T.img, 0, 0);
+  return T.c;
+}
+// a step of a recorded drive, into a 320 by 176 context
+function ledStep(g, L, s, st) {
+  g.imageSmoothingEnabled = false;
+  g.drawImage(ledRoad(L, s, 160, 176, st.x0, st.y0 + 24, st.bx, st.by), 0, 0, 320, 176);
+  L.sprites(g, st.sp, -24, -74);
+}
+// runs fn at the game's 25 steps a second while el is on the screen; fn gets the step number
+function ledClock(el, fn) {
+  let seen = false, last = 0, n = 0; const c = { on: true, speed: 1 };
+  new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; }).observe(el);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches; if (still) c.on = false;
+  fn(n);
+  const tick = (t) => { requestAnimationFrame(tick); if (!seen || !c.on) { last = t; return; } if (t - last > 400) last = t - 40; while (t - last >= 40) { last += 40; for (let i = 0; i < c.speed; i++) fn(++n); } };
+  requestAnimationFrame(tick);
+  return c;
+}
+const $ = (id) => document.getElementById(id);
+// end of led-draw
+</script>
+<script>
+const MEET = {"idx":[["meet_car_drive",0],["meet_car_shield",1410],["meet_car_jump",2916],["meet_stone_drive",4238],["meet_stone_shield",5956],["meet_stone_jump",7994],["meet_craft_drive",9952],["meet_craft_shield",12142],["meet_craft_jump",14596],["meet_dropper_drive",16970],["meet_dropper_shield",20168],["meet_dropper_jump",23750]],"z":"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"}, BUG = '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';
+C64.load('listing.json').then(async (g) => {
+  const L = Led(g.ram, C64.PAL);
+  const raw = await L.unzip(MEET.z), M = {}; MEET.idx.forEach(([k, a], i) => { M[k] = L.rides(raw.subarray(a, i + 1 < MEET.idx.length ? MEET.idx[i + 1][1] : raw.length)); });
+  meeting(L, M, 'ba', () => $('ba-what').value); $('ba-what').addEventListener('change', () => $('ba-how').querySelector('[aria-pressed=true]').click());
+  meeting(L, M, 'dr', () => 'dropper');
+  ending(L); ball(L); version(); bike(L); gate(L); bag(L);
+  const ride = L.rides(await L.unzip(BUG)), s = L.stage(1), c = $('bs-cv').getContext('2d');
+  ledClock($('bs-cv'), (n) => ledStep(c, L, s, ride[n % ride.length]));
+});
+const PLACE = { stone: 1, craft: 2, dropper: 5, car: 0 };
+function meeting(L, M, id, what) {
+  const g = $(id + '-cv').getContext('2d'), W = 200, H = 150; let how = id === 'ba' ? 'shield' : 'jump', t = 0, y = 0;
+  const SAY = { drive: 'You spin, and drive on.', shield: 'The protected car is destroyed.', jump: 'The car that lands on it is destroyed.' };
+  const press = (h) => { how = h; t = 0; for (const b of $(id + '-how').children) b.setAttribute('aria-pressed', b.dataset.h === h);
+    const k = what(); $(id + '-say').textContent = k === 'car' && h === 'shield' ? 'The other car is destroyed. This is what the capsule is for.' : k === 'car' && h === 'jump' ? 'The other car is destroyed, for 400 points.' : SAY[h]; };
+  for (const b of $(id + '-how').children) b.addEventListener('click', () => press(b.dataset.h)); press(how);
+  ledClock($(id + '-cv'), () => {
+    const k = what(), sc = M['meet_' + k + '_' + how], i = Math.min(t, sc.length - 1), st = PLACE[k]; t++; if (t > sc.length + 20) t = 0;
+    const s = L.stage(st), per = LED_FLAT[st];
+    y += 12; g.imageSmoothingEnabled = false;
+    g.drawImage(ledRoad(L, s, W / 2, H, per.x, per.top - y % per.len, 0, (y >> 1) & 31), 0, 0, W, H);
+    L.sprites(g, sc[i].sp, -86, -74 - 4);
+  });
+}
+// straight pieces of road, to run over and over: the left edge, the top line and the length
+const LED_FLAT = { 0: { x: 62, top: 5024, len: 64 }, 1: { x: 10, top: 384, len: 32 }, 2: { x: 78, top: 4800, len: 64 }, 5: { x: -2, top: 3520, len: 64 } };
+function ending(L) {
+  const g = $('en-cv').getContext('2d'), s = L.stage(8); g.imageSmoothingEnabled = false;
+  const read = () => { const t = +$('en-t').value, lost = t > 0 && t <= 30;
+    $('en-img').src = lost ? 'reference/loser.png' : 'reference/winner.png'; $('en-img').alt = lost ? 'BUT YOU HAVE LOST' : 'AND YOU ARE A WINNER';
+    $('en-say').textContent = t <= 0 ? (t > -14 ? 'He is about to leave the screen, well ahead of you. You win.' : 'He is ahead of you on the screen. You win.') : lost ? `He left the screen ${(t / 25).toFixed(1)} seconds ago. You lose.` : `He left the screen ${(t / 25).toFixed(1)} seconds ago, too long for the game to remember. You win.`; };
+  $('en-t').addEventListener('input', read); read();
+  ledClock($('en-cv'), (n) => {
+    const t = +$('en-t').value, w = Math.sin(n / 3) * .8;
+    g.drawImage(ledRoad(L, s, 100, 176, LED_END.x, LED_END.top - n * 12 % LED_END.len, 0, n * 6 & 31), 0, 0, 200, 176);
+    L.picture(g, 4, 84 + w, 128, 2);
+    if (t < 8) L.picture(g, 4, 120 - w, 100 - (t + 60) * 2, 6);
+  });
+}
+const LED_END = { x: 30, top: 2624, len: 64 };
+function ball(L) {
+  const g = $('bl-cv').getContext('2d'); g.imageSmoothingEnabled = false; const s = L.stage(0);
+  ledClock($('bl-cv'), (n) => {
+    g.drawImage(ledRoad(L, s, 160, 130, 32, 5024, 0, 0), 0, 0, 320, 130);
+    const t = n % 90, hop = Math.abs(Math.sin(t / 9)) * 34;
+    if (t < 56) L.picture(g, 0x46, 40 + t * 2, 74 - hop, 11);
+    else if (t < 76) L.sprites(g, [[165 + (t - 56), 78 + (t - 56), 0xC9 + Math.min(3, (t - 56) >> 2), 11]], 0, 0);
+    L.sprites(g, [[232, 44, 0x6E, 2], [232, 65, 0x6F, 2]], 0, 0);
+  });
+}
+/* led-softek */
+// What the C64 sees with some of the six keys down. Each key joins a line of port A to one of port
+// B; keys that share a line join lines together, and every key between joined lines looks pressed.
+const SOFTEK = { S: [1, 5], O: [4, 6], F: [2, 5], T: [2, 6], E: [1, 6], K: [4, 5] };
+function seenKeys(down) {
+  const seen = new Set(down); let more = true;
+  while (more) { more = false; for (const k in SOFTEK) if (!seen.has(k)) { const [a, b] = SOFTEK[k];
+    for (const p of seen) for (const q of seen) if (SOFTEK[p][0] === a && SOFTEK[q][1] === b && seen.has(Object.keys(SOFTEK).find((z) => SOFTEK[z][0] === SOFTEK[q][0] && SOFTEK[z][1] === SOFTEK[p][1]))) { if (!seen.has(k)) { seen.add(k); more = true; } } } }
+  return seen;
+}
+// end of led-softek
+function version() {
+  const down = new Set(['S', 'E', 'F']), box = $('ve-keys');
+  const draw = () => { const seen = seenKeys(down), all = seen.size === 6;
+    for (const b of box.children) { const k = b.textContent; b.setAttribute('aria-pressed', down.has(k)); b.dataset.ghost = seen.has(k) && !down.has(k); }
+    $('ve-img').src = all ? 'reference/version.png' : 'reference/title.png'; $('ve-img').alt = all ? 'The title screen with the version message' : 'The title screen';
+    $('ve-say').textContent = all ? `The message appears, with ${down.size} ${down.size === 1 ? 'key' : 'keys'} held.` : `The C64 sees ${[...'SOFTEK'].filter((k) => seen.has(k)).join(', ') || 'none of the keys'}. Hold one more.`; };
+  for (const k of 'SOFTEK') { const b = document.createElement('button'); b.textContent = k; b.className = 'led-key'; b.addEventListener('click', () => { if (down.has(k)) down.delete(k); else down.add(k); draw(); }); box.append(b); }
+  draw();
+}
+function bike(L) {
+  const g = $('bi-cv').getContext('2d'); g.imageSmoothingEnabled = false; const s = L.stage(0); let a = 192, b = 200;
+  ledClock($('bi-cv'), (n) => {
+    g.drawImage(ledRoad(L, s, 160, 120, 32, 5024 - n * 12 % 64, 0, n * 6 & 31), 0, 0, 320, 120);
+    const pose = [0, 0, 1, 0, 0, 2][(n >> 4) % 6];
+    L.picture(g, L.m[0x256C + pose], 100, 58, 2); L.picture(g, L.m[0x2585 + pose], 190, 58, 2);
+    if (n % 8 === 0) { const r = () => { const v = L.m[0x1CF2 + (Math.random() * 16 | 0)]; return v > 127 ? v - 256 : v; }; a = 192 + r(); b = 200 + r(); }
+    g.font = "bold 13px 'IBM Plex Mono',monospace"; g.textAlign = 'center'; for (const [x, v] of [[112, a], [202, b]]) { g.fillStyle = '#15171c'; g.fillRect(x - 38, 18, 76, 20); g.fillStyle = '#edf171'; g.fillText(v + ' KM/H', x, 33); }
+  });
+}
+/* led-gate */
+// check_flag_passed: car and flag are places across the screen, down is the flag's height
+function flagScores(car, flag, down) { return car >= flag && down >= 0xC0; }
+// end of led-gate
+function gate(L) {
+  const g = $('ga-cv').getContext('2d'); g.imageSmoothingEnabled = false; const s = L.stage(0), FLAG = 122; let y = -30, won = null, up = 0;
+  $('ga-say').textContent = 'A gate comes down the road.';
+  ledClock($('ga-cv'), (n) => {
+    const x = 88 + +$('ga-x').value * 1.2; y += 6; if (y > 190) { y = -30; won = null; up = 0; }
+    if (won === null && y >= 92) { won = flagScores(x, FLAG, 0xC0); const through = x >= FLAG && x < FLAG + 46;
+      $('ga-say').textContent = won ? (through ? 'Through the gate: 5,000 points.' : 'Past the gate on the right: 5,000 points all the same.') : 'Past the gate on the left: no points.'; }
+    g.drawImage(ledRoad(L, s, 160, 130, 32, 5024 - n * 6 % 64, 0, n * 3 & 31), 0, 0, 320, 130);
+    L.picture(g, 0x3C + (n >> 2 & 3), FLAG, y, 7); L.picture(g, 4, x, 84, 2);
+    if (won && up < 30) { up++; g.font = "bold 14px 'IBM Plex Mono',monospace"; g.textAlign = 'center'; g.fillStyle = '#15171c'; g.fillRect(x - 6, 62 - up, 44, 17); g.fillStyle = '#edf171'; g.fillText('5000', x + 16, 75 - up); }
+  });
+}
+function bag(L) {
+  const g = $('bg-cv').getContext('2d'); g.imageSmoothingEnabled = false; const s = L.stage(1); let fly = [], won = 0, bags = 0, queue = 0;
+  const one = () => { won++; const hit = Math.random() * 128 < 1; if (hit) bags++; fly.push({ x: 20 + Math.random() * 230, y: 70, i: hit ? 3 : Math.random() * 3 | 0, t: 0 }); $('bg-out').textContent = `${won} won, ${bags} ${bags === 1 ? 'bag' : 'bags'}`; };
+  $('bg-one').addEventListener('click', one); $('bg-many').addEventListener('click', () => { queue += 128; });
+  fly.push({ x: 118, y: 60, i: 3, t: -200 }); 
+  ledClock($('bg-cv'), (n) => {
+    for (let k = 0; k < 2 && queue; k++) { queue--; one(); }
+    g.drawImage(ledRoad(L, s, 160, 110, -20, LED_FLAT[1].top - n * 8 % 32, 0, 0), 0, 0, 320, 110);
+    L.picture(g, 4, 118, 82, 2);
+    fly = fly.filter((f) => f.t < 40); for (const f of fly) { f.t++; if (f.t > 0) f.y -= 2; L.picture(g, L.m[0x2C0D + f.i], f.x, f.y, L.m[0x2C09 + f.i]); }
+  });
+}
+</script>

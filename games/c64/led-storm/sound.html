@@ -1,0 +1,166 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LED Storm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.led-stage{background:#15171c;border-radius:var(--r);padding:14px;color:#d9dbe0}
+.led-stage canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:4px}
+.led-row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:14px 0 0}
+.led-row label{display:flex;align-items:center;gap:8px;font-size:15px}
+.led-row input[type=range]{width:190px}
+.led-out{font-family:var(--fm);font-size:14px;line-height:1.5}
+.led-two{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.led-say{font-weight:700;font-size:18px;line-height:1.4;margin:14px 0 0;min-height:2.8em}
+.led-table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45}
+.led-table th,.led-table td{text-align:left;vertical-align:middle;padding:8px 10px 8px 0;border-bottom:1px solid var(--line-soft)}
+.led-table canvas{display:block;image-rendering:pixelated}
+.led-shot{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:6px}
+.led-scroll{overflow-x:auto}
+a{color:var(--link)}
+@media(max-width:760px){:root{--gx:20px;--pp:14px}.led-two{grid-template-columns:1fr}}
+.led-deep{position:relative;height:0;padding-bottom:62%;perspective:1100px;overflow:hidden;--v:.7}
+.led-deep canvas{position:absolute;left:9%;top:4%;width:82%;transform-origin:50% 50%;transform:rotateX(calc(var(--v)*56deg)) rotateZ(calc(var(--v)*-26deg)) translateZ(calc(var(--v)*var(--z)))}
+.led-deep canvas:nth-child(1){--z:-130px;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.led-deep canvas:nth-child(2){--z:10px;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+.led-deep canvas:nth-child(3){--z:120px;box-shadow:0 0 0 1px rgba(255,255,255,.2)}
+[data-own-look] .led-key{width:52px;height:46px;border-radius:7px;border:1px solid #1c1a17;background:#4b3f33;color:#f4efe4;font:700 19px var(--fb);cursor:pointer;box-shadow:0 4px 0 #1c1a17}
+[data-own-look] .led-key[aria-pressed=true]{transform:translateY(3px);box-shadow:0 1px 0 #1c1a17;background:#7a5a30}
+[data-own-look] .led-key[data-ghost=true]{background:#d9a62e;color:#241c08;box-shadow:0 0 14px #ffcf4d}
+.led-lv{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;align-items:start;margin-top:14px}
+.led-nine{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.led-nine figure{margin:0}
+.led-nine canvas{width:100%;height:auto;display:block;image-rendering:pixelated;border-radius:6px}
+.led-nine .cap{margin-top:6px}
+@media(max-width:760px){.led-lv{grid-template-columns:1fr}.led-nine{grid-template-columns:repeat(2,1fr);gap:10px}}
+.led-cast{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 16px}
+.led-cast figure{margin:0}
+.led-cast canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:6px}
+.led-cast figcaption{font-size:14px;line-height:1.4;margin-top:7px;color:var(--ink-soft)}
+.led-cast b{color:var(--ink)}
+@media(max-width:760px){.led-cast{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){#tr-tab{font-size:13px}#tr-tab th,#tr-tab td{padding:6px 3px;text-align:center}#tr-tab canvas{width:40px;height:auto}#tr-tab td:nth-child(2){text-align:left;line-height:1.2}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1989 · GO!</p>
+  <h1>LED Storm</h1>
+  <p class="sub">Tim Follin wrote seven tunes for LED Storm. While you drive, two of the sound chip's three voices play the music and the third waits for the crashes.</p>
+</header>
+<main class="wrap">
+<section id="music">
+  <p class="fig">01 · The tunes</p>
+  <h2 class="t">Music: Tim Follin's seven tunes</h2>
+  <p class="lede">The title tune uses the whole chip. The three driving tunes take turns through the nine stages and use two voices, because the first voice belongs to the sound effects during a race.</p>
+  <div class="plate"><div id="led-music"></div><span class="load-late">The player has not loaded.</span>
+  <p class="cap">The game's own music, played by its own driver, <code>play_music</code>. The model of the chip's filter follows one particular C64: on another, the same tune sounds brighter or duller. The lowest notes are too deep for most phones and laptops, so use headphones.</p></div>
+  <p>Stages 1, 4 and 7 play driving tune 3, stages 2, 5 and 8 play tune 2, and stages 3, 6 and 9 play tune 1. The map tune plays between stages while MAX, the on-board computer, talks to you.</p>
+  <p>The disk also holds <code>unused_phrase</code>, eight quick notes in the style of driving tune 2 that no tune ever calls. The last button plays them four times.</p>
+  <p>A drum in these tunes is a trick with a normal voice: for its first frames a note plays noise at a pitch of its own, then changes to its real sound. That gives Follin a drum kit without a voice for it, which matters when only two are free.</p>
+  <p>The table of notes, <code>note_pitch_low</code>, was worked out for the American C64, whose chip runs a little faster. On a European machine, the one this version was sold for, every note comes out about two thirds of a semitone low. The tune stays in tune with itself, so only somebody playing along would notice.</p>
+</section>
+<section id="filter">
+  <p class="fig">02 · The hidden filter keys</p>
+  <h2 class="t">Secret: + and − on the title change how the music sounds</h2>
+  <p class="lede">C64 sound chips differ, and a filter setting that sings on one machine is dull on the next. The title screen has a hidden control for that: press + or − and a number appears at the bottom of the screen.</p>
+  <div class="plate"><div id="led-filter"></div><span class="load-late">The player has not loaded.</span>
+  <p class="cap">The title tune with the number the game starts with, B7, and after holding each key for a while. The game adds the number to every filter setting in the music, so the change lasts for the whole session.</p></div>
+  <figure style="margin:22px 0 0;max-width:460px"><img class="led-shot" src="reference/filter.png" alt="The title screen with the letters BB at the bottom left" width="384" height="272"><figcaption class="cap">The title after four presses of +. The number at the bottom left, in hexadecimal, has gone from B7 to BB.</figcaption></figure>
+  <p>The routine is <code>adjust_filter</code>. The instructions never mention it.</p>
+</section>
+<section id="effects">
+  <p class="fig">03 · The sound effects</p>
+  <h2 class="t">Sound: fifteen effects, two of them never used</h2>
+  <p class="lede">Every effect plays on voice 1, and a new one cuts off the one before.</p>
+  <div class="plate"><div id="led-effects"></div><span class="load-late">The player has not loaded.</span>
+  <p class="cap">All fifteen effects. The carrier's tone repeats until another effect takes the voice, so stop it when you have heard enough.</p></div>
+  <p>The game never plays the falling bomb, <code>effect_unused_2</code>, a whistle that sinks and ends in a blast. Nor does it play <code>effect_unused_8</code>, a short tone that climbs six semitones. The bomb would have suited the machine that drops mines on stage 6, which works in silence.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script>
+/* led-sound */
+// createDriver for C64Sid: runs LED Storm's own driver on the kit's 6502 (C64Cpu). init(t) calls
+// start_tune for a tune, or asks for an effect through effect_request as the game's routines do.
+// The first frame of a driving tune sets the volume and the filter for it, and its voices then end. play() is one call of play_music, once a frame. start_tune first waits for
+// a frame through wait_frame; an RTS stands there, since the player keeps the time, and in
+// release_keyboard, which only sets the joystick's port.
+const LED_TUNES = [{ name: 'Title', tune: 0 }, { name: 'Driving tune 1', tune: 1 }, { name: 'Driving tune 2', tune: 2 }, { name: 'Driving tune 3', tune: 3 },
+  { name: 'The map, with MAX', tune: 5 }, { name: 'High score', tune: 4 }, { name: 'Out of fuel', tune: 6 }, { name: 'Phrase left out of tune 2', tune: 2, phrase: 0x89A9 }];
+const LED_FILTER = [{ name: 'As the game starts it: B7', tune: 0, base: 0xB7 }, { name: 'Minus held down: 60', tune: 0, base: 0x60 }, { name: 'Plus held down: F0', tune: 0, base: 0xF0 }];
+const LED_EFFECTS = ['Jump', 'Hit', 'Falling bomb (never used)', 'Countdown', 'Explosion', 'Falling off the road', 'Against a wall', 'Fuel at a quarter of the stage',
+  'Rising tone (never used)', 'Energy pod', 'The carrier', 'Fuel can', 'Ramp', 'Car to motorbike', 'The bag of 10,000'].map((name, effect) => ({ name, effect }));
+function createDriver(D, C64Cpu) {
+  const base = new Uint8Array(0x10000);
+  for (const [ad, bytes] of D.mem) base.set(bytes, ad);
+  base[0x4999] = 0x60; base[0x4B22] = 0x60;
+  const sid = new Uint8Array(25);
+  let m, cpu, on = false, writes = [], times = [], t0 = 0;
+  const io = {
+    read() { return 0; },
+    write(ad, val) { if (ad >= 0xD400 && ad < 0xD419) { sid[ad - 0xD400] = val; writes.push(ad - 0xD400, val); times.push(cpu.cycles - t0); } },
+  };
+  const Z = { a: 0, x: 0, y: 0, n: 0, v: 0, d: 0, z: 0, c: 0 };
+  const call = (ad, r) => cpu.call(ad, Object.assign({}, Z, r), { maxSteps: 200000 });
+  const fresh = () => { writes = []; times = []; t0 = cpu ? cpu.cycles : 0; };
+  return {
+    sid,
+    get writes() { return writes; }, get times() { return times; },
+    init(t) {
+      const u = D.tunes[t];
+      m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x35, io }); sid.fill(0); fresh();
+      m[0x3DC5] = u.base == null ? 0xB7 : u.base; call(0x3DAA);
+      if (u.phrase) { // unused_phrase on voice 3, as tune 2 calls its phrases: four times, then the voice ends
+        call(0x6809, { x: u.tune }); call(0x68C4); m[0xD0] = m[0xD1] = 0; sid.fill(0, 0, 14); m[0x7A] = 0; m[0x7B] = 0x9C;
+        for (let i = 0; i < 4; i++) m.set([0x8A, u.phrase & 255, u.phrase >> 8], 0x9C00 + 3 * i); m[0x9C0C] = 0x86; m[0x7E] = 1;
+      } else if (u.effect == null) call(0x6809, { x: u.tune });
+      else { call(0x6809, { x: 1 }); call(0x68C4); m[0xD0] = m[0xD1] = m[0xD2] = 0; sid.fill(0, 7, 21); m[0x6899] = u.effect; }
+      on = true;
+    },
+    stop() { fresh(); if (cpu) call(0x688C); on = false; },
+    play() { fresh(); call(0x68C4); on = cpu.a !== 0; },
+    playing() { return on; },
+  };
+}
+// end of led-sound
+C64.load('listing.json').then((g) => {
+  const mem = [[0x3DAA, g.bytes(0x3DAA, 0x1C)], [0x6809, g.bytes(0x6809, 0x26C7)]].map(([a, b]) => [a, b.slice()]);
+  const mount = (id, tunes, message) => C64Sid.mount(document.getElementById(id), { message, driver: createDriver, data: { mem, tunes }, tunes: tunes.map((t) => t.name), filter: '6581' });
+  mount('led-music', LED_TUNES, 'Choose a tune.');
+  mount('led-filter', LED_FILTER, 'Choose a setting.');
+  mount('led-effects', LED_EFFECTS, 'Choose an effect.');
+});
+</script>
