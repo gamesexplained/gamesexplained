@@ -13582,7 +13582,7 @@
   {
    "address": 17144,
    "type": "line",
-   "text": "Moves player_prev_x ($08BB/$08BC) right by move_step ($0A), with carry into the high byte, unless bit 7 of fire_flags ($08C6) is set, in which case it does nothing. Called for a step to the right by player_jump_right and walk_right_move (mode 0), by mode2_step_right, mode2_up_right and mode2_down_right, and by mode1_right."
+   "text": "Moves player_try_x ($08BB/$08BC) right by move_step ($0A), with carry into the high byte, unless bit 7 of fire_flags ($08C6) is set, in which case it does nothing. Called for a step to the right by player_jump_right and walk_right_move (mode 0), by mode2_step_right, mode2_up_right and mode2_down_right, and by mode1_right."
   },
   {
    "address": 17167,
@@ -15682,7 +15682,7 @@
   {
    "address": 35567,
    "type": "line",
-   "text": "Decide what the blocks under an airborne player do, then commit or adjust player_prev_y. It calls $9D3C. If bit 5 is set in all three of $E1, $E2, and $E3, it sets $0905 to 5, $0B and player_mode ($09) to 1, ORs 3 into $18, copies $18 to move_dir ($0D), and goes to land_and_snap (mode 1 is entered). Otherwise it merges the three: with bit 1 set it goes to air_hit_hazard. If $0291 has bit 2 or bit 3 set it goes to $8C0B. When stand_obj ($1A) is not negative it goes to air_on_object. Otherwise bit 0 (solid) goes to air_land_solid. With bit 0 clear and bit 6 set it sets player_mode to 2, jump_state to $FF, jump_counter to $30, and $0905 to 7. In both bit 0 clear cases it then commits the new Y with restore_player_y ($4256)."
+   "text": "Decide what the blocks under an airborne player do, then commit or adjust player_try_y. It calls $9D3C. If bit 5 is set in all three of $E1, $E2, and $E3, it sets $0905 to 5, $0B and player_mode ($09) to 1, ORs 3 into $18, copies $18 to move_dir ($0D), and goes to land_and_snap (mode 1 is entered). Otherwise it merges the three: with bit 1 set it goes to air_hit_hazard. If $0291 has bit 2 or bit 3 set it goes to $8C0B. When stand_obj ($1A) is not negative it goes to air_on_object. Otherwise bit 0 (solid) goes to air_land_solid. With bit 0 clear and bit 6 set it sets player_mode to 2, jump_state to $FF, jump_counter to $30, and $0905 to 7. In both bit 0 clear cases it then commits the new Y with restore_player_y ($4256)."
   },
   {
    "address": 35662,
@@ -15782,7 +15782,7 @@
   {
    "address": 36199,
    "type": "line",
-   "text": "Carry the player along with the object it stands on; player_move calls it when stand_obj ($1A) is not negative (with X = stand_obj). It acts on ride_dir ($19): $0E goes to ride_up, $0D to ride_down, $0B to ride_left, $07 to ride_right, and any other value returns. ride_up places the player on the object and commits Y; ride_down does the same after a block test (a harmful block goes to ride_hit, a fast object to player_leave_object); ride_left and ride_right move player_prev_x by obj_speed and commit it unless a block is solid. Most paths end in ride_finish."
+   "text": "Carry the player along with the object it stands on; player_move calls it when stand_obj ($1A) is not negative (with X = stand_obj). It acts on ride_dir ($19): $0E goes to ride_up, $0D to ride_down, $0B to ride_left, $07 to ride_right, and any other value returns. ride_up places the player on the object and commits Y; ride_down does the same after a block test (a harmful block goes to ride_hit, a fast object to player_leave_object); ride_left and ride_right move player_try_x by obj_speed and commit it unless a block is solid. Most paths end in ride_finish."
   },
   {
    "address": 36218,
@@ -16132,7 +16132,7 @@
   {
    "address": 40252,
    "type": "line",
-   "text": "Probes the tile attribute bytes around the player's previous position (player_try_x $08BB/$08BC, player_try_y $08BD/$08BE plus offsets $031A-$031D) and then checks the object list. Y sum goes to $EA/$EB and $EE/$EF, X to $E5/$E6; a negative high byte jumps to $9D30 (outside this stretch, which zeroes $E1-$E3 and $0291). Tile row pointers come from ($2A) and ($2C) indexed by row, tile ids from the row, attribute bytes from table ($30): left column to $E1, second column to $E2 (only when $031B is above $10), column at prev_x+$1F to $0291, right edge column to $E3. Sets $F0 to 0 here; the sibling entry at $9D17 sets it to $FF and joins at $9D61. Callers are not shown."
+   "text": "Probes the tile attribute bytes around the player's previous position (player_try_x $08BB/$08BC, player_try_y $08BD/$08BE plus offsets $031A-$031D) and then checks the object list. Y sum goes to $EA/$EB and $EE/$EF, X to $E5/$E6; a negative high byte jumps to $9D30 (outside this stretch, which zeroes $E1-$E3 and $0291). Tile row pointers come from ($2A) and ($2C) indexed by row, tile ids from the row, attribute bytes from table ($30): left column to $E1, second column to $E2 (only when $031B is above $10), column at player_try_x+$1F to $0291, right edge column to $E3. Sets $F0 to 0 here; the sibling entry at $9D17 sets it to $FF and joins at $9D61. Callers are not shown."
   },
   {
    "address": 40289,
@@ -16777,7 +16777,7 @@
   {
    "address": 52216,
    "type": "line",
-   "text": "The eight sprite pointers of the screen at $C800 (screen base + $3F8): copy_sprite_shadows ($4D47) copies the shadow pointers from $07E7 here and to sprite_pointers_cc00, so both screens show the same sprites. The loop at $81E5 sets both screens' pointers to $F4-$FB (sprites 0 to 7) with sprite colour 1. The saved state holds $C7, $5D, $5B, $FC, $FD, $5C, $FF, $00."
+   "text": "The eight sprite pointers of the screen at $C800 (screen base + $3F8): copy_sprite_shadows ($4D47) copies the shadow pointers from $07E7 here and to the same place on the screen at $CC00 ($CFF8), so both screens show the same sprites. The loop at $81E5 sets both screens' pointers to $F4-$FB (sprites 0 to 7) with sprite colour 1. The saved state holds $C7, $5D, $5B, $FC, $FD, $5C, $FF, $00."
   },
   {
    "address": 52224,

@@ -7415,7 +7415,7 @@
   {
    "address": 5,
    "type": "line",
-   "text": "Low byte of a 16-bit screen-RAM pointer ($05/$06). build_screen_ptr at $5800 loads it with $0400 + 40*Y + X (Y in .Y, X in .X) and the matching colour-RAM address into $07/$08; the AAM and bomb drawing at $5840/$58A0/$5960/$59C0 then stores through ($05),Y. The high-score name entry at $4C51-$4CBD reuses the same pair for its own screen pointer."
+   "text": "Low byte of a 16-bit screen-RAM pointer ($05/$06). screen_ptr_from_cell at $5800 loads it with $0400 + 40*Y + X (Y in .Y, X in .X) and the matching colour-RAM address into $07/$08; the AAM and bomb drawing at $5840/$58A0/$5960/$59C0 then stores through ($05),Y. The high-score name entry at $4C51-$4CBD reuses the same pair for its own screen pointer."
   },
   {
    "address": 6,
@@ -7470,7 +7470,7 @@
   {
    "address": 16,
    "type": "line",
-   "text": "General one-byte scratch. Most often the saved X register: $584A, $58AB, $5968 and $59C8 park X here while they call build_screen_ptr ($5800), which needs X for the column, and reload it at $5858/$58C6/$5976. Also holds the wave's spawn column at $4511 and the chosen enemy's slot index at $5C29."
+   "text": "General one-byte scratch. Most often the saved X register: $584A, $58AB, $5968 and $59C8 park X here while they call screen_ptr_from_cell ($5800), which needs X for the column, and reload it at $5858/$58C6/$5976. Also holds the wave's spawn column at $4511 and the chosen enemy's slot index at $5C29."
   },
   {
    "address": 17,
@@ -8175,7 +8175,7 @@
   {
    "address": 3008,
    "type": "line",
-   "text": "Row 24: the 40-character credit line '(c)VIRGIN GAMES 1983  WRITTEN BY STEVE LEE', stamped here from copyright_string at $2F80 by $44A5 in colour $0F."
+   "text": "Row 24: the 40-character credit line '(c)VIRGIN GAMES 1983  WRITTEN BY STEVE LEE', stamped here from str_copyright at $2F80 by $44A5 in colour $0F."
   },
   {
    "address": 3048,
@@ -8325,7 +8325,7 @@
   {
    "address": 6400,
    "type": "line",
-   "text": "The Remember crack's boot menu - not Steve Lee's code. Entered before the game and never returned to; it ends with JMP $4100, the game's cold start. Sequence: clear the screen ($E544), $D018 = $16 so the VIC shows screen $0400 with the ROM character set (the RAM at $1800-$1FFF is invisible to the VIC in bank 0, which is why the crack parks its text there), border and background black, colour RAM all $0F, then copy documents_screen $1C00-$1FFF onto $0400-$07FF and wait at $1948 for $DC01 = $EF - fire on port 1, which is also SPACE, the key the screen at $1FC0 asks for. Then it paints three colour bars, prints crack_banner ($1A80, three rows) and asks 'Highscore or Trainers?' via GETIN ($FFE4): 'H' skips to $1A18, 'T' first pokes $AD over the JSR opcode at $4D73 so the high-score save is disabled, then asks five trainer questions in turn, each printed at screen row 2 from $1AF8, $1B20, $1B48, $1B70 and $1B98 and each answered Y/N; a 'Y' pokes a single byte into the game: $417C -> $A5 (DEC lives becomes LDA, unlimited lives), $555E -> $A5 (unlimited GAS), $57DB -> $A5 (unlimited AAMs), $5F71 -> $4D (the BEQ after CMP #$16 jumps to the already-destroyed path, so bases are indestructible) and $420F/$424C -> $AD (both JSR player_hit become LDA, no collisions). Finally it prints $1BC0, zeroes music_note_index, and waits for 'R' or 'L': 'R' jumps to $2918 to SAVE a fresh high-score file, 'L' does SETLFS 1,8,1 / SETNAM 'F.PATROL HI /REM' / LOAD to $2800 and then JMP $4100. Inputs: keyboard via GETIN and $DC01. Side effects: it writes $D018, $D020, $D021, $D011, $D800-$DBFF, all of screen RAM, and up to seven bytes of the game's own code."
+   "text": "The Remember crack's boot menu - not Steve Lee's code. Entered before the game and never returned to; it ends with JMP $4100, the game's cold start. Sequence: clear the screen ($E544), $D018 = $16 so the VIC shows screen $0400 with the ROM character set (the RAM at $1800-$1FFF is invisible to the VIC in bank 0, which is why the crack parks its text there), border and background black, colour RAM all $0F, then copy documents_row00 $1C00-$1FFF onto $0400-$07FF and wait at $1948 for $DC01 = $EF - fire on port 1, which is also SPACE, the key the screen at $1FC0 asks for. Then it paints three colour bars, prints crack_banner ($1A80, three rows) and asks 'Highscore or Trainers?' via GETIN ($FFE4): 'H' skips to $1A18, 'T' first pokes $AD over the JSR opcode at $4D73 so the high-score save is disabled, then asks five trainer questions in turn, each printed at screen row 2 from $1AF8, $1B20, $1B48, $1B70 and $1B98 and each answered Y/N; a 'Y' pokes a single byte into the game: $417C -> $A5 (DEC lives becomes LDA, unlimited lives), $555E -> $A5 (unlimited GAS), $57DB -> $A5 (unlimited AAMs), $5F71 -> $4D (the BEQ after CMP #$16 jumps to the already-destroyed path, so bases are indestructible) and $420F/$424C -> $AD (both JSR player_hit become LDA, no collisions). Finally it prints $1BC0, zeroes music_note_index, and waits for 'R' or 'L': 'R' jumps to $2918 to SAVE a fresh high-score file, 'L' does SETLFS 1,8,1 / SETNAM 'F.PATROL HI /REM' / LOAD to $2800 and then JMP $4100. Inputs: keyboard via GETIN and $DC01. Side effects: it writes $D018, $D020, $D021, $D011, $D800-$DBFF, all of screen RAM, and up to seven bytes of the game's own code."
   },
   {
    "address": 6753,
@@ -8420,7 +8420,7 @@
   {
    "address": 7424,
    "type": "line",
-   "text": "Page boundary inside documents_screen, at row 6 column 16 of the instruction screen: \"                        \". No separate meaning - the 1024 bytes $1C00-$1FFF are one screen image, copied to $0400 by $1928."
+   "text": "Page boundary inside documents_row00, at row 6 column 16 of the instruction screen: \"                        \". No separate meaning - the 1024 bytes $1C00-$1FFF are one screen image, copied to $0400 by $1928."
   },
   {
    "address": 7448,
@@ -8455,7 +8455,7 @@
   {
    "address": 7680,
    "type": "line",
-   "text": "Page boundary inside documents_screen, at row 12 column 32 of the instruction screen: \"nemy    will relish the \". No separate meaning - the 1024 bytes $1C00-$1FFF are one screen image, copied to $0400 by $1928."
+   "text": "Page boundary inside documents_row00, at row 12 column 32 of the instruction screen: \"nemy    will relish the \". No separate meaning - the 1024 bytes $1C00-$1FFF are one screen image, copied to $0400 by $1928."
   },
   {
    "address": 7688,
@@ -8495,7 +8495,7 @@
   {
    "address": 7936,
    "type": "line",
-   "text": "Page boundary inside documents_screen, at row 19 column 8 of the instruction screen: \"                        \". No separate meaning - the 1024 bytes $1C00-$1FFF are one screen image, copied to $0400 by $1928."
+   "text": "Page boundary inside documents_row00, at row 19 column 8 of the instruction screen: \"                        \". No separate meaning - the 1024 bytes $1C00-$1FFF are one screen image, copied to $0400 by $1928."
   },
   {
    "address": 7968,

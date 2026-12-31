@@ -131,7 +131,7 @@ cursor and fire writes. Activation fully solved: entering ASSISTANCE as the high
   demonstration would need the creature's patrol state frozen, or a
   different monster.
 - The slot display itself is solved: $41 icons drawn from the queue by
-  `s_1FC5` (8 = empty socket, 0-7 = fire-power icons), colours animated
+  `fire_slots_draw` (8 = empty socket, 0-7 = fire-power icons), colours animated
   by `panel_update` $1FF3 — the ZZAP phases (dark hexagons, blue flame,
   yellow) are phases of that cycle (`facts.md`, The bottom panel). The
   queue refill is solved too (2026-12-22): the four walk-into fire

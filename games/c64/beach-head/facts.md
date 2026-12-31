@@ -20,7 +20,7 @@ TOPTEN and FILTER (sequential files MAIN reads and writes).
 | MAIN, the BASIC menu, top ten and filter screens | $0801-$196B |
 | Panel and menu text screen | $0400-$07E7 |
 | LOCODE: sound, interrupt, sprite mover, timers, panel, shared routines | $1E00-$3BFF |
-| Filter cutoff settings (8 bytes, one per stage plus explosions) | filter_settings $2040-$2047 |
+| Filter cutoff settings (8 bytes, one per stage plus explosions) | filter_cutoffs $2040-$2047 |
 | Colour buffer, copied to colour RAM by the interrupt | $3C00-$3F1F |
 | Stage character set, screen, sprite pointers, sprite shapes (VIC bank 1) | $4000-$47FF, $4800-$4BE7, $4BF8-$4BFF, $5000-$657F |
 | HICODE: title, the six stages, patches | $6580-$95F1 |
@@ -105,7 +105,7 @@ $D0) and DIRECT HIT ($D6) are never printed.
 ## Sound
 
 No music. Sound effects only, made by LOCODE routines ($1E00-$2400),
-each stage setting the SID filter from filter_settings $2040+X via
+each stage setting the SID filter from filter_cutoffs $2040+X via
 $35C2. The hidden F menu changes the cutoffs and saves them to FILTER.
 
 ## The listing's error rate

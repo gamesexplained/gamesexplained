@@ -7895,7 +7895,7 @@
   {
    "address": 44989,
    "type": "line",
-   "text": "The main loop, one pass for every picture: copies the pass counter's low byte into the object parity counter (obj_parity) and runs every object record from $5C08 to $6107, 40 records of 32 bytes, through its type's handler. The handler is reached through the table handler_table by the record's type byte (+0), with the return address set to next_object. Each record's last drawn rectangle (+$18 to +$1B) is kept in +$1C to +$1F first (save_old_rect), so the drawing can clear what moved. The stack is reset for each record because some handlers leave by dropping their return address."
+   "text": "The main loop, one pass for every picture: copies the pass counter's low byte into the object parity counter (obj_counter) and runs every object record from $5C08 to $6107, 40 records of 32 bytes, through its type's handler. The handler is reached through the table handler_table by the record's type byte (+0), with the return address set to next_object. Each record's last drawn rectangle (+$18 to +$1B) is kept in +$1C to +$1F first (save_old_rect), so the drawing can clear what moved. The stack is reset for each record because some handlers leave by dropping their return address."
   },
   {
    "address": 45013,
@@ -7915,7 +7915,7 @@
   {
    "address": 45056,
    "type": "line",
-   "text": "After every record has run: adds one to the 16-bit pass counter (pass_count), stirs the random byte with the byte at the address the counter now holds and with both halves of the counter, marks that a room has been played, and then: waits while the game is paused (pause), starts the magic over the cauldron when Sabreman is in its room (spawn_cauldron_magic), lists the objects to draw (build_draw_list) and draws them (draw_objects), makes the sound one handler asked for (the Z in snd_bump), and waits a while when few objects were drawn. On a pass that entered a room it also colours the screen, draws the whole panel and copies the picture to the screen. When both of Sabreman's records are empty (he died) it starts the next life; otherwise it starts the next pass."
+   "text": "After every record has run: adds one to the 16-bit pass counter (pass_count), stirs the random byte with the byte at the address the counter now holds and with both halves of the counter, marks that a room has been played, and then: waits while the game is paused (pause), starts the magic over the cauldron when Sabreman is in its room (spawn_cauldron_magic), lists the objects to draw (build_draw_list) and draws them (draw_picture), makes the sound one handler asked for (the Z in snd_bump), and waits a while when few objects were drawn. On a pass that entered a room it also colours the screen, draws the whole panel and copies the picture to the screen. When both of Sabreman's records are empty (he died) it starts the next life; otherwise it starts the next pass."
   },
   {
    "address": 45096,
@@ -8005,7 +8005,7 @@
   {
    "address": 46083,
    "type": "line",
-   "text": "The sound of a sparkle shrinking or growing (sparkle_step): as many cycles as the record's type inverted (its low five bits), each of two clicks at a pitch read from the ROM, starting at $1234, as a source of irregular numbers."
+   "text": "The sound of a sparkle shrinking or growing: as many cycles as the record's type inverted (its low five bits), each of two clicks at a pitch read from the ROM, starting at $1234, as a source of irregular numbers."
   },
   {
    "address": 46105,
@@ -8240,7 +8240,7 @@
   {
    "address": 47017,
    "type": "line",
-   "text": "Handler for type 63, a spiked ball that drops from the ceiling: always harmful. Nothing happens in a room whose number is odd (no_drop). Otherwise, when no ball in the room is falling (ball_falling), it starts to fall on a pass where the random byte is below $10; falling, it clicks at its height and lands, freeing ball_falling for the next."
+   "text": "Handler for type 63, a spiked ball that drops from the ceiling: always harmful. Nothing happens in a room whose number is odd (balls_held). Otherwise, when no ball in the room is falling (ball_falling), it starts to fall on a pass where the random byte is below $10; falling, it clicks at its height and lands, freeing ball_falling for the next."
   },
   {
    "address": 47079,
@@ -8270,7 +8270,7 @@
   {
    "address": 47167,
    "type": "line",
-   "text": "Handler for types 176 and 177, a fire that stays put: on every other pass (obj_parity's bit 0) it mirrors at random (the random byte's bit 6) and changes frame, harmful to touch."
+   "text": "Handler for types 176 and 177, a fire that stays put: on every other pass (obj_counter's bit 0) it mirrors at random (the random byte's bit 6) and changes frame, harmful to touch."
   },
   {
    "address": 47190,
@@ -8730,7 +8730,7 @@
   {
    "address": 49579,
    "type": "line",
-   "text": "Handler for type 103, the little Sabreman that gives an extra life. When Sabreman, his half-sizes widened by one, is within reach (within_reach), it turns into a vanishing sparkle (type bit 3 set), empties its entry in the table of movable objects, adds a life, clears no_drop, blips and redraws the lives on the panel. Either way it then goes on as anything pushable does (pushable, $C4C6): moved, its X and Y speeds stopped, and shown."
+   "text": "Handler for type 103, the little Sabreman that gives an extra life. When Sabreman, his half-sizes widened by one, is within reach (within_reach), it turns into a vanishing sparkle (type bit 3 set), empties its entry in the table of movable objects, adds a life, clears balls_held, blips and redraws the lives on the panel. Either way it then goes on as anything pushable does (pushable, $C4C6): moved, its X and Y speeds stopped, and shown."
   },
   {
    "address": 49649,
@@ -8870,7 +8870,7 @@
   {
    "address": 50387,
    "type": "line",
-   "text": "Sets the drawing offset (sprite_offset, +$12 and +$13) to X -8, Y -2: the trunks that make the forest's walls (types 128 to 130)."
+   "text": "Sets the drawing offset (set_offset, +$12 and +$13) to X -8, Y -2: the trunks that make the forest's walls (types 128 to 130)."
   },
   {
    "address": 50392,

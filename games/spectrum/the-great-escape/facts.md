@@ -82,7 +82,7 @@ down, and no instruction names it.
 - The menu (`menu_screen`, `$F4B7`) offers `1 KEYBOARD`, `2 KEMPSTON`,
   `3 SINCLAIR`, `4 PROTEK`; `0` selects. Its table of input routines at
   `$F43D` holds `$FE00`, `$FE7E`, `$FECD`, `$FE47`; the chosen one is
-  copied to `$F075`, where `read_input` calls it.
+  copied to `$F075`, where `read_controls` calls it.
 - The keyboard routine (`$FE00`) reads the five keys the player chose,
   stored at `$F06B` as half-row and bit. Protek (`$FE47`) reads 5, 8, 7,
   6 and 0; Sinclair (`$FECD`) 6, 7, 9, 8 and 0; Kempston (`$FE7E`) port
