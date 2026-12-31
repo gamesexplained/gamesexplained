@@ -8,7 +8,9 @@ usage: names.py [--write] [--report] [game dir ...]     default: every game
 
 Without --write it changes nothing, lists what it would change and exits 1 when there is any.
 After words that say it is code, the "at" goes with the address: "the routine at $1CAD" becomes
-"the routine choose_way".
+"the routine choose_way". The same goes for "the table at" and "the list at", and for "the tables
+at $1C4D and $1C53" when each has a name; "the tables at $1C4D" alone stays, since a name would
+cover only the first.
 A chip stays an address when the sentence is about memory: a range, a layout, "at", "from",
 a list of addresses, arithmetic, a chip register, a value, a figure caption that starts with
 one. A label changes only if it reads as a name (two or more words, snake_case or camelCase,
@@ -41,7 +43,10 @@ LIST_EARLIER = re.compile(r'\$[0-9A-Fa-f]{4}\b(?:(?:[^.;:<>$|]|\$[0-9A-Fa-f]{1,2
 # "the routine at $94BF": the words before the address say it is code, so the sentence is about what the
 # code does, and "at" goes with the address
 CODE_AT = re.compile(r"(?i)\b(?P<art>the|an?|its|their|this|that|[\w-]+(?:'|’)s)\s+(?P<mid>(?:(?!(?:the|an?|its|by|loads?|loaded|arrives?|matches|from|into|to|of|for|with|puts?)\b)[\w'’-]+\s+){0,4}?)"
-                     r'(?P<noun>routine|subroutine|code|loop|check|handler|interrupt|driver|player)(?P<at>\s+at\s+)$')
+                     r'(?P<noun>routine|subroutine|code|loop|check|handler|interrupt|driver|player|tables?|lists?)(?P<at>\s+at\s+)$')
+# after "the table at $94BF": a range, a sum or a run of rows is about memory; "holds" is about the table
+TABLE_AFTER = re.compile(r'^\s*(?:[-–/+=×*]|\)\s*[-+]\s*\d|plus\b|minus\b|times\b|to\s+<code>|through\s+(?:<code>|\$)|\.\.|(?:onwards?|upwards?)\b)')
+TABLE_MORE = re.compile(r'(?:,\s*(?:and\s+)?|\s+and\s+)<code>(\$[0-9A-Fa-f]{4})</code>')
 CELL_HEAD = re.compile(r'(?i)where|routine|code|source|handler|function|caller|called|\bby\b')
 
 
@@ -58,7 +63,7 @@ def allowed(pre, pre_raw, header):
 
 def code_at(pre_raw):
     """For an address after "the routine at": (how many characters of pre_raw the name replaces, the
-    text before the name, the text after it), or None. "The routine at $A reads" becomes "The routine
+    text before the name, the text after it, the noun), or None. "The routine at $A reads" becomes "The routine
     name reads", "the code at $A reads" becomes "name reads", and the rest goes "the raster handler
     (name) selects"."""
     m = CODE_AT.search(re.sub(r'<[^>]+>', lambda t: '\0' * len(t.group(0)), pre_raw))
@@ -67,11 +72,27 @@ def code_at(pre_raw):
     space = '\n' if '\n' in m['at'] else ' '
     noun, article = m['noun'].lower(), m['art'].lower() in ('a', 'an')
     if noun == 'code' and not m['mid'] and m['art'].lower() == 'the':
-        return len(pre_raw) - m.start(), '', ''
+        return len(pre_raw) - m.start(), '', '', noun
     text = pre_raw[:m.start('at')]
-    if noun == 'routine' and not article or text.rfind('(') > text.rfind(')'):   # or in brackets already
-        return len(m['at']), space, ''
-    return len(m['at']), space + '(', ')'
+    if noun in ('routine', 'table', 'tables', 'list', 'lists') and not article or text.rfind('(') > text.rfind(')'):   # or in brackets already
+        return len(m['at']), space, '', noun
+    return len(m['at']), space + '(', ')', noun
+
+
+def tables_after(page, end, resolve, ok):
+    """After "the tables at $A": (where the rest of the list ends, the list with names) for " and $B" or
+    ", $B and $C" when every address has a good name of its own, or None."""
+    out, pos = '', end
+    while m := TABLE_MORE.match(page, pos):
+        a = int(m[1][1:], 16)
+        r = resolve(a)
+        if not r or not good(r[1]) or re.search(r'_(?:lo|hi)(?:_|$)', r[1]) or not ok(r[1], r[0], a):
+            return None
+        out += m[0].replace(m[1], r[1])
+        pos = m.end()
+    if not out or TABLE_AFTER.match(page[pos:pos + 40]):
+        return None
+    return pos, out
 
 
 class Chips(html.parser.HTMLParser):
@@ -308,6 +329,17 @@ def convert(gdir, write=False):
                 needs[c['start']] = nbs
             nospan = lambda h: re.sub(r'</?span\b[^>]*>', '', h)   # "<span data-part=..><code>$A912</code></span>, <span ..>"
             at = code_at(pre_raw)
+            if at and at[3] in ('table', 'list'):
+                if not TABLE_AFTER.match(post_raw) and not AFTER_LIST.match(nospan(page[c['end']:c['end'] + 120])):
+                    edits.append((c['start'] - at[0], c['end'], f'{at[1]}<code>{word}</code>{at[2]}', 'chip', word, pre[-60:]))
+                continue
+            if at and at[3] in ('tables', 'lists'):
+                more = tables_after(page, c['end'], lambda x: resolve_addr(chips, pages, c['part'], x),
+                                    lambda w, g, x: name_ok(chips, c['part'], w, g, x))
+                if more:
+                    needs.pop(c['start'], None)
+                    edits.append((c['start'] - at[0], more[0], f'{at[1]}<code>{word}</code>{more[1]}{at[2]}', 'chip', word, pre[-60:]))
+                continue
             if at and not (AFTER.match(post_raw) or re.match(r'\s+and beyond\b', post_raw) or AFTER_LIST.match(nospan(page[c['end']:c['end'] + 120]))):
                 edits.append((c['start'] - at[0], c['end'], f'{at[1]}<code>{word}</code>{at[2]}', 'chip', word, pre[-60:]))
                 continue
@@ -362,9 +394,16 @@ def convert(gdir, write=False):
                 continue   # "at $77C3 going down and $77D9 going up": one of a pair of addresses
             if re.search(r'_(?:lo|hi)(?:_|$)', word) or about_addresses(page, m.start(), m.end()):
                 continue
+            t = f'${a:04X}' if a < 0x10000 else f'${a:05X}'
+            at = code_at(pre_raw)
+            if at and at[3] in ('tables', 'lists'):
+                continue
+            if at and not (TABLE_AFTER if at[3] in ('table', 'list') else AFTER).match(post_raw) \
+                    and not re.match(r'^\s*(?:,|and|or|to|through|-|–|/)\s*<(?:a href="source[^>]*><)?code>\$', page[m.end():m.end() + 120]):
+                edits.append((m.start() - at[0], m.end(), f'{at[1]}<a href="{pg}#{word}" title="{t}"><code>{word}</code></a>{at[2]}', 'link', word, pre[-60:]))
+                continue
             if not allowed(pre, pre_raw, '') or BEFORE.search(pre) or AFTER.match(post_raw) or re.search(r'</code></a>\s*(?:,|and|or|to|-|–|/)\s*$', pre_raw) or re.match(r'^\s*(?:,|and|or|to|-|–|/)\s*<a href="source', post_raw):
                 continue
-            t = f'${a:04X}' if a < 0x10000 else f'${a:05X}'
             edits.append((m.start(), m.end(), f'<a href="{pg}#{word}" title="{t}"><code>{word}</code></a>', 'link', word, pre[-60:]))
         # one address, one way, in a paragraph or cell: a name changes only if every chip of its address there does
         bounds = [0] + [x.start() for x in BLOCK.finditer(page)] + [len(page)]
