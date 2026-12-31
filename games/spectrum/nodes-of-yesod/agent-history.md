@@ -11,3 +11,7 @@
   - Corrected nine labels in `parts/main` and the page text that rested on them, the number of gravity sticks at the start (none), how the mole is caught, and what speech clips 1, 2, 6 and 7 are played for.
   - Took out a count of possible layouts that was a thousand times too small, and a "Jump to Loop #255" button that only restarted the message.
   - Restored the addresses in `media.json` that a shell had swallowed.
+  - Annotated `parts/main` afresh: 424 comments where there were 131, with about 300 more names, and corrected 15 comments in the two banks. The first run had met 100 % by cutting long routines at the longest stretch one comment may cover.
+  - A separate checker (`claude-opus-5-6`, seed 1433) sampled 60 of the 543 comments and found 6 wrong; all corrected, with their siblings.
+  - The new listing disproved page text, now corrected: the speech never reaches the sound chip; the Graphics tab had several sprites under the wrong names (a caterpillar as the mole) and drew the panel's squares in the wrong format; gravity sticks do not freeze monsters.
+  - Recorded the sound effects again from bank 6's driver. The first recordings had started from leftover values in RAM, so two of them were sounds the game never makes.

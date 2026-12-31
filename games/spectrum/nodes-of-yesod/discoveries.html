@@ -55,7 +55,7 @@ canvas{image-rendering:pixelated;max-width:100%;height:auto;display:block}
 <header class="hero">
   <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
   <h1>{{title}}</h1>
-  <p class="sub">A title-screen credits Easter egg locked behind 12 hours and 48 minutes of waiting, a completion score mathematically capped at 99%, three forgotten tape-saver stubs, and a love note copied into two RAM banks.</p>
+  <p class="sub">A title-screen credits Easter egg locked behind 12 hours and 48 minutes of waiting, a completion score mathematically capped at 99%, three small bugs, two sounds the game never plays, and a love note hidden in two places.</p>
 </header>
 <main class="wrap">
 
@@ -76,7 +76,7 @@ canvas{image-rendering:pixelated;max-width:100%;height:auto;display:block}
 <section id="cap99">
   <p class="fig">02 · Scoring Bug</p>
   <h2 class="t">Why 100% completion is mathematically impossible</h2>
-  <p class="lede"><code>game_over_and_score</code> adds three independent terms: <code>floor(visited_rooms / 4)</code> from the 256-bit visited mask in <code>game_state_vars</code> (maximum 256 ÷ 4 = 64%), either <code>2 × matching_alchiems</code> or <code>26</code> if you reached the Monolith, and your remaining lives (explicitly capped at 9 by the extra-life pickup routine). Even a perfect run tops out at <b>64 + 26 + 9 = 99%</b>.</p>
+  <p class="lede"><code>game_over_and_score</code> adds three independent terms: <code>floor(visited_rooms / 4)</code> from the 256 bits of <code>visited_rooms</code> (maximum 256 ÷ 4 = 64%), either <code>2 × matching_alchiems</code> or <code>26</code> if you reached the Monolith, and your remaining lives (explicitly capped at 9 by the extra-life pickup routine). Even a perfect run tops out at <b>64 + 26 + 9 = 99%</b>.</p>
   <div class="plate">
     <div class="bar" style="margin-top:0">
       <label>Visited rooms: <input type="range" id="c99-r" min="1" max="256" value="256"> <b id="c99-rv">256</b></label>
@@ -90,7 +90,7 @@ canvas{image-rendering:pixelated;max-width:100%;height:auto;display:block}
 
 <section id="remnants">
   <p class="fig">03 · Hidden Text &amp; Forgotten Code</p>
-  <h2 class="t">Developer signatures, three saver stubs, and an orphaned hex printer</h2>
+  <h2 class="t">Messages, unused sounds and tools left on the tape</h2>
   <div class="plate">
     <table class="data">
       <thead><tr><th>Location</th><th>Label</th><th>What was found</th></tr></thead>
@@ -98,22 +98,40 @@ canvas{image-rendering:pixelated;max-width:100%;height:auto;display:block}
         <tr><td>Bank 4 <code data-address>$C0EE</code> &amp; Bank 6 <code data-address>$D5E9</code></td><td>Hidden message</td><td>Two identical copies of Max B. Count's personal note: <em>" I LOVE HEATHER - MAX X X X! Welcome to Nodes of Yesod, from :- MAX B. COUNT - and everyone else! "</em></td></tr>
         <tr><td>Main <code data-address>$8A20</code></td><td><code>copyright_string</code></td><td>Null-terminated <code>{1986 o|c|g| all rights reserved</code> embedded between routines and never printed on screen.</td></tr>
         <tr><td>Bank 6 <code data-address>$D584</code></td><td>Hidden string</td><td>16-byte string <code>KING OF THE PILE</code> sitting at the base of the title screen's local stack, next to Z80 assembler register fragments.</td></tr>
-        <tr><td>Main <code data-address>$B39A</code>, Bank 4 <code data-address>$F51B</code>, Bank 6 <code data-address>$D4E3</code></td><td><code>dev_tape_saver_main</code></td><td>Three unreferenced 33-byte ROM <code>SA-BYTES</code> (<code data-nolink>$04C2</code>) saver stubs left behind in RAM by Odin's build toolchain.</td></tr>
-        <tr><td>Main <code data-address>$8538</code></td><td><code>debug_print_hex</code></td><td>21-byte orphaned debug routine that prints register A as two hex digits via the custom font renderer; zero callers in the shipped game.</td></tr>
+        <tr><td>Main <code data-address>$B39A</code>, Bank 4 <code data-address>$F51B</code>, Bank 6 <code data-address>$D4E3</code></td><td><code>tape_saver</code></td><td>A 33-byte routine that saves a block of memory to tape. Each of the three parts has its own, and the game never calls them.</td></tr>
+        <tr><td>Main <code data-address>$8538</code></td><td><code>print_byte_as_letters</code></td><td>A routine that prints a byte as two letters from A to P, one for each half. The game never calls it.</td></tr>
+        <tr><td>Main <code data-address>$DB96</code></td><td>Scrap of a symbol table</td><td>Seven of the programmer's own names, <code data-nolink>AST12</code> to <code data-nolink>AST18</code>, each with the address of a frame of Charlie's animation.</td></tr>
+        <tr><td>Main <code data-address>$A8CA</code></td><td>Unused path</td><td>A second route for a fish to swim. None of the game's 15 fish uses it.</td></tr>
+        <tr><td>Bank 6 <code data-address>$C194</code> &amp; <code data-address>$C19E</code></td><td>Unused sounds</td><td>Two sliding effects that the game never plays. You can hear them on the <a href="sound.html#sfx">Sound tab</a>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="slips">
+  <p class="fig">04 · Bugs</p>
+  <h2 class="t">Bug: three slips in the code</h2>
+  <div class="plate">
+    <table class="data">
+      <thead><tr><th>Where</th><th>What was meant</th><th>What happens</th></tr></thead>
+      <tbody>
+        <tr><td><code>play_speech_pcm</code></td><td>The sound chip plays the speech along with the beeper.</td><td>The player never selects a volume register, so the chip stays silent. Hear both on the <a href="sound.html#speech">Sound tab</a>.</td></tr>
+        <tr><td><code data-address>$5E42</code></td><td>It looks as if the mole should stay in while a gravity stick is standing.</td><td>The code tests the stick's timer and then checks the wrong flag, one that the test always clears. The mole comes out anyway.</td></tr>
+        <tr><td><code>blit_4_cut_left_4</code></td><td>Draw the last sliver of a wide sprite as it leaves the left edge of the screen.</td><td>A jump is missing at the end of the setup, so the code runs on into the next routine, which draws the sliver mirrored.</td></tr>
       </tbody>
     </table>
   </div>
 </section>
 
 <section id="pokes">
-  <p class="fig">04 · Verified Cheats &amp; Built-In Shortcuts</p>
+  <p class="fig">05 · Verified Cheats &amp; Built-In Shortcuts</p>
   <h2 class="t">Verified 128K POKEs and hidden keys</h2>
   <div class="plate">
     <table class="data">
       <thead><tr><th>Effect</th><th>POKE / Key</th><th>Code verified</th></tr></thead>
       <tbody>
         <tr><td><b>Infinite lives</b></td><td><code>POKE 40513, 0</code></td><td>NOPs <code data-nolink>DEC (HL)</code> at <code data-address>$9E41</code> acting on lives counter <code data-address>$5B12</code>.</td></tr>
-        <tr><td><b>Infinite gravity sticks</b></td><td><code>POKE 40113, 0</code></td><td>NOPs <code data-nolink>DEC (HL)</code> at <code data-address>$9CB1</code> acting on <code>gstick_count</code>. Charlie starts with no sticks, so collect an extra life first: it brings four.</td></tr>
+        <tr><td><b>Infinite gravity sticks</b></td><td><code>POKE 40113, 0</code></td><td>NOPs <code data-nolink>DEC (HL)</code> at <code data-address>$9CB1</code> acting on <code>gravity_sticks</code>. Charlie starts with no sticks, so collect an extra life first: it brings four.</td></tr>
         <tr><td><b>Freeze 10-hour clock</b></td><td><code>POKE 38583, 0 : POKE 38584, 0 : POKE 38585, 0</code></td><td>NOPs the BCD-seconds increment call at <code data-address>$96B7</code>.</td></tr>
         <tr><td><b>Toggle 128K AY music</b></td><td>Press <b>DELETE</b> (Caps Shift + 0)</td><td>Handled in bank 6 with a 50-frame debounce.</td></tr>
         <tr><td><b>Crouch-pause</b></td><td>Press <b>ENTER</b></td><td>Charlie crouches, and the music stops until the next key.</td></tr>

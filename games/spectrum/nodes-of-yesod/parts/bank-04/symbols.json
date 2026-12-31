@@ -488,7 +488,7 @@
   {
    "address": 49316,
    "type": "line",
-   "text": "Play 1-bit PCM speech through beeper and AY chip. Plays a 1-bit PCM speech sample pointed to by IX (DE bytes) modulated by a amplitude envelope table (bits 5..4 drive the beeper at port $FE, bits 3..0 drive 4-bit AY volume at $BFFD) at HL (stepping one byte per 64 PCM bytes) at sample delay A. Disables interrupts, patches the DJNZ count at $C154, saves and silences AY registers via save_and_mute_ay, then shifts each bit out simultaneously to the Spectrum beeper port ($FE, bits 3..4) and AY channel A volume ($BFFD, bits 0..3). Restores AY state via restore_ay_registers before returning."
+   "text": "Play 1-bit PCM speech through the beeper. Plays DE bytes at IX, one bit at a time, each 1 bit replaced by the envelope byte at HL, which moves on every 64 bytes. Bits 5..4 of it set the beeper's level (port $FE, bits 4..3). Bits 3..0 are written to port $BFFD, but save_and_mute_ay leaves register 1 selected, a pitch register, with every volume at 0, so the AY chip stays silent. A is the delay between bits, patched in at $C154. Interrupts are off while it plays."
   },
   {
    "address": 49390,
@@ -508,7 +508,7 @@
   {
    "address": 49507,
    "type": "line",
-   "text": "Save AY registers and configure for speech DAC. Reads AY registers $0E down to $01 into ay_saved_regs_b4 ($C1A7), then loads the 14-byte speech-DAC register profile from ay_speech_init_b4 ($C1B5) to disable tone/noise outputs while leaving AY channel A volume ready for 4-bit DAC writes."
+   "text": "Save the AY registers and silence the chip. Reads registers $0E down to $01 into ay_saved_regs_b4 ($C1A7). Then it goes through the same registers with the table ay_speech_init_b4 ($C1B5), but the loop never moves its pointer on, so all of them get the table's first byte, 0. Register 1 is left selected."
   },
   {
    "address": 49546,
@@ -523,7 +523,7 @@
   {
    "address": 49589,
    "type": "line",
-   "text": "AY speech-mode initialization table. 14-byte table written to AY registers $0E down to $01 by save_and_mute_ay (setting mixer register 7 to $3E so tone/noise channels are silenced for direct volume-DAC speech output)."
+   "text": "Settings for the AY chip while speech plays: 14 bytes, meant for registers $0E down to $01. save_and_mute_ay reads only the first, 0, so the $3E in the seventh, a mixer value, never reaches the chip."
   },
   {
    "address": 49603,
@@ -538,7 +538,7 @@
   {
    "address": 50907,
    "type": "line",
-   "text": "21-byte amplitude envelope table (bits 5..4 drive the beeper at port $FE, bits 3..0 drive 4-bit AY volume at $BFFD) for speech clip 1 (one byte per 64 PCM bytes) plus 3 trailing padding bytes ($C6F0-$C6F2)."
+   "text": "21-byte amplitude envelope table (bits 5..4 set the beeper's level at port $FE; bits 3..0 are sent to the AY too, but not to a volume register, so they are not heard) for speech clip 1 (one byte per 64 PCM bytes) plus 3 trailing padding bytes ($C6F0-$C6F2)."
   },
   {
    "address": 50931,
@@ -568,7 +568,7 @@
   {
    "address": 55435,
    "type": "line",
-   "text": "71-byte amplitude envelope table (bits 5..4 drive the beeper at port $FE, bits 3..0 drive 4-bit AY volume at $BFFD) for speech clip 2 plus 9 trailing padding bytes ($D8D2-$D8DA)."
+   "text": "71-byte amplitude envelope table (bits 5..4 set the beeper's level at port $FE; bits 3..0 are sent to the AY too, but not to a volume register, so they are not heard) for speech clip 2 plus 9 trailing padding bytes ($D8D2-$D8DA)."
   },
   {
    "address": 55515,
@@ -583,12 +583,12 @@
   {
    "address": 57019,
    "type": "line",
-   "text": "24-byte amplitude envelope table (bits 5..4 drive the beeper at port $FE, bits 3..0 drive 4-bit AY volume at $BFFD) for speech clip 3."
+   "text": "24-byte amplitude envelope table (bits 5..4 set the beeper's level at port $FE; bits 3..0 are sent to the AY too, but not to a volume register, so they are not heard) for speech clip 3."
   },
   {
    "address": 57043,
    "type": "line",
-   "text": "Speech clip 4 PCM data (followed by 4 padding bytes before the separate envelope table). 2,000 bytes ($07D0) of 1-bit digitized speech PCM played by play_speech_clip_4 at delay factor 3."
+   "text": "Speech clip 4 PCM data. 2,000 bytes ($07D0) of 1-bit digitized speech PCM played by play_speech_clip_4 at delay factor 3."
   },
   {
    "address": 58067,
@@ -598,7 +598,7 @@
   {
    "address": 59043,
    "type": "line",
-   "text": "32-byte amplitude envelope table (bits 5..4 drive the beeper at port $FE, bits 3..0 drive 4-bit AY volume at $BFFD) for speech clip 4."
+   "text": "32-byte amplitude envelope table (bits 5..4 set the beeper's level at port $FE; bits 3..0 are sent to the AY too, but not to a volume register, so they are not heard) for speech clip 4."
   },
   {
    "address": 59075,
@@ -613,17 +613,17 @@
   {
    "address": 60579,
    "type": "line",
-   "text": "24-byte amplitude envelope table (bits 5..4 drive the beeper at port $FE, bits 3..0 drive 4-bit AY volume at $BFFD) for speech clip 5."
+   "text": "24-byte amplitude envelope table (bits 5..4 set the beeper's level at port $FE; bits 3..0 are sent to the AY too, but not to a volume register, so they are not heard) for speech clip 5."
   },
   {
    "address": 60603,
    "type": "line",
-   "text": "Speech clip 6 PCM data (followed by 4 padding bytes before the separate envelope table). 1,000 bytes ($03E8) of 1-bit digitized speech PCM played by play_speech_clip_6 (delay 3) and play_speech_clip_6_fast (delay 1)."
+   "text": "Speech clip 6 PCM data. 1,000 bytes ($03E8) of 1-bit digitized speech PCM played by play_speech_clip_6 (delay 3) and play_speech_clip_6_fast (delay 1)."
   },
   {
    "address": 61603,
    "type": "line",
-   "text": "16-byte amplitude envelope table (bits 5..4 drive the beeper at port $FE, bits 3..0 drive 4-bit AY volume at $BFFD) for speech clip 6."
+   "text": "16-byte amplitude envelope table (bits 5..4 set the beeper's level at port $FE; bits 3..0 are sent to the AY too, but not to a volume register, so they are not heard) for speech clip 6."
   },
   {
    "address": 61619,
@@ -638,7 +638,7 @@
   {
    "address": 62723,
    "type": "line",
-   "text": "18-byte amplitude envelope table (bits 5..4 drive the beeper at port $FE, bits 3..0 drive 4-bit AY volume at $BFFD) for speech clip 7 plus 6 trailing padding bytes ($F515-$F51A)."
+   "text": "18-byte amplitude envelope table (bits 5..4 set the beeper's level at port $FE; bits 3..0 are sent to the AY too, but not to a volume register, so they are not heard) for speech clip 7 plus 6 trailing padding bytes ($F515-$F51A)."
   },
   {
    "address": 62747,
