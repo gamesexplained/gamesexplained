@@ -219,11 +219,33 @@ globalThis.Pit2 = (function () {
     }
     status(m, (x, y, c) => set(x, y, c), { fuel: s[35], ...v });
   }
+  // One frame of driving (step_controls_ready to apply_drag): the speed, 256 to six miles an hour, after
+  // the frame. c: accelerate, brake, turbo, empty (the tank).
+  function speedStep(s, c) {
+    let hi = s >> 8, lo = s & 255;
+    const push = !c.empty && (c.accelerate || c.turbo || hi >= 0x22);
+    if (push) { lo += 0x12; if (lo > 255) { lo &= 255; if (++hi >= 0x2A) { hi = 0x29; lo = 255; } } }
+    if (c.brake && !c.empty) { lo -= 0x40; if (lo < 0) { lo &= 255; if (--hi < 0) hi = lo = 0; } }
+    if (c.turbo && !c.empty) { lo += 9; if (lo > 255) { lo &= 255; if (++hi >= 0x2A) { hi = 0x29; lo = 255; } } }
+    if (push || c.empty) { const v = hi ^ 255; lo += (v >> 1 | 0x80) + (v & 1); if (lo > 255) lo &= 255; else hi = hi - 1 & 255; }
+    return hi << 8 | lo;
+  }
+  // The engine's note for a speed, as one frame's writes to voice 1 (set_engine_note): two gear changes.
+  function engineNote(s) {
+    if (s < 1) return [4, 0x20];
+    let hi = s >> 8; if (hi >= 0x10) { hi -= 8; if (hi >= 0x14) hi -= 8; }
+    hi += 4; return [5, 0, 6, 0x70, 1, hi >> 1, 0, (s & 255) >> 1 | (hi & 1) << 7, 24, 15, 4, 0x21];
+  }
+  // The fuel one frame takes, 32,768 to a unit of the gauge (burn_fuel). level: 0 Rookie, 1 Semi-Pro, 2 Pro.
+  function fuelStep(s, turbo, level) {
+    const n = (s >> 7) * 2 + (turbo ? 0x48 : 0) + 12, half = level < 2;
+    return 256 - ((half ? n >> 1 : n) ^ 0xFE) - (half ? n & 1 : 1);
+  }
   // A canvas of w by h game pixels, with render's target attached.
   function surface(cv, w = W, h = H) {
     cv.width = w; cv.height = h; cv.style.imageRendering = 'pixelated';
     const ctx = cv.getContext('2d'), img = ctx.createImageData(w, h);
     return { ctx, data32: new Uint32Array(img.data.buffer), width: w, height: h, flush() { ctx.putImageData(img, 0, 0); } };
   }
-  return { T, RGB, CSS, W, H, X0, lap, headings, angle, mapDots, road, render, car, sprite, surface, s8, pit, pitState };
+  return { T, RGB, CSS, W, H, X0, lap, headings, angle, mapDots, road, render, car, sprite, surface, s8, pit, pitState, speedStep, fuelStep, engineNote };
 })();

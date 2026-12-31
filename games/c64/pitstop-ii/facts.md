@@ -97,17 +97,34 @@ Circuit included (*live*: 5 points above 10). After it the menu returns.
 ## What the disk file remembers
 
 The file was saved from memory after a race: nine laps at Sebring
-(`$61AB`), driver 1 in 12:15 and driver 2 in 12:33 (`$61AF`). Driver 1's
-last pit stop was with eight laps done. The last straight's length, worked
-out when a track is first raced, is filled in for Brands Hatch and Sebring
-only. At the cap of 251 mph nine laps of Sebring take 15:36, so those
-clocks come from a build with another speed.
+(`$61AB`), driver 1 in 18:15 and driver 2 in 18:33 (`$61AF`, minutes in
+binary: `$12` is 18). That averages about 215 mph, within the cap of 251.
+Both cars stand at the start (`$619B`, `$618F`). The last lap number was
+drawn for a car leaving the pits with eight laps done (`$4C12`). The last
+straight's length, worked out when a track is first raced, is filled in
+for Brands Hatch and Sebring only.
+
+## Distances
+
+By the speedometer a segment is 0.0569 miles, so the laps are 6.49, 4.89,
+5.58, 7.28, 4.78 and 6.03 miles. The manual gives 2.65, 4.8, 4.36, 5.2,
+1.65 and 3.38: only Hockenheim agrees. The bends of every track add up to
+720 degrees a lap.
+
+## Pedals and drag
+
+Drag is applied only with the accelerator held, so a coasting car keeps
+its speed. From 204 mph the program holds the accelerator itself, and the
+car settles at 210 (`speedStep` in `src/pit2.js`, checked against the
+game's code by `test_sounds.js`).
 
 ## Sound
 
-No music in play. Voices 1 and 2 are the engines of the two cars and voice
-3 is noise for skids, bursts, the wheel gun and the finish. The standings
-play a fanfare of thirteen notes.
+No music in play, and no sound for a skid or a collision. Voices 1 and 2
+are the engines of the two cars; in the pits each carries its own driver's
+wheel gun, pump and tyre sounds. Voice 3 is the burst tyre's noise, the
+three beeps of the finish and the fanfare of thirteen notes on the
+standings. The engine's note drops at 96 and at 168 mph.
 
 ## The listing's error rate
 

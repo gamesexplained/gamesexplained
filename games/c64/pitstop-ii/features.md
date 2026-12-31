@@ -50,7 +50,7 @@ Sources, all read on 31 December 2026:
 
 ## Open questions
 
-- Who was at the joysticks for the nine laps of Sebring whose clocks (12:15 and 12:33) are stored on the disk?
+- Who was at the joysticks for the nine laps of Sebring whose clocks (18:15 and 18:33) are stored on the disk?
 - What did the game that preceded the released one look like? The remains of an earlier build from `$61E4` have no row for PRESS YOUR BUTTON and store the race's variables in other places.
 - Was the plus-shaped dot at `$54C8` ever shown on a map in a released version, on this or another machine?
 - Why does the European disk call the computer's driver MISTER NIKE where the North American one has EPYX ROBODRIVER?
