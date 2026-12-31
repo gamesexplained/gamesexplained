@@ -136,14 +136,14 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 <section id="tyres">
   <p class="fig">06 · Tyres</p>
-  <h2 class="t">Two seconds against the kerb can burst a new tyre</h2>
+  <h2 class="t">Leaning on the kerb bursts a new tyre in under four seconds</h2>
   <p class="lede">Each tyre goes through eight colours: black, blue, purple, green, cyan, red, yellow and white. White is the burst, and the race is over for that car. Drag the car into the kerb, or into the car beside it.</p>
   <div class="plate">
     <canvas class="ps2-cv ps2-drag" id="ps2-kerb" width="304" height="96" tabindex="0" aria-label="Your car on the road. Left and right arrows steer."></canvas>
     <div class="ps2-tyres" id="ps2-tyres"></div>
-    <div class="ps2-ctl"><label>Level <select id="ps2-level"><option>Rookie</option><option>Semi-Pro</option><option selected>Pro</option></select></label><button type="button" id="ps2-new">New tyres</button><button type="button" data-sound id="ps2-kerbsnd" aria-pressed="false">🔊 Sound</button></div>
+    <div class="ps2-ctl"><label>Level <select id="ps2-level"><option>Rookie</option><option>Semi-Pro</option><option selected>Pro</option></select></label><label>Other car <select id="ps2-otherside"><option selected>on the right</option><option>on the left</option><option>away</option></select></label><button type="button" id="ps2-new">New tyres</button><button type="button" data-sound id="ps2-kerbsnd" aria-pressed="false">🔊 Sound</button></div>
     <p class="ps2-say" id="ps2-kerbsay"></p>
-    <p class="cap">The kerb wears the front tyre on its side. The other car here keeps level with you, and rubbing against it wears a rear tyre.</p>
+    <p class="cap">The kerb wears the front tyre on its side. The other car keeps level with you, and leaning on it wears a rear tyre. Two cars touch when their wheels meet. If both keep leaning, they overlap by up to about a wheel. The other car is always drawn in front, so steer away to see your own tyre.</p>
   </div>
   <p>The manual says hard cornering wears the tyres too. The program never does that. Five places add wear, two for the kerbs and three for touching another car, and a bend can only hurt a tyre by pushing you into one of them. A frame against the kerb costs as much speed as a frame of braking.</p>
 </section>
@@ -260,7 +260,9 @@ globalThis.Pit2 = (function () {
     }
   }
   // A car as place_car builds it: row is its height above the driver's own line, across from the middle.
-  // Two or three sprites, the ones with the lower numbers in front. wheels are the two tyres' colours.
+  // Two or three sprites, the ones with the lower numbers in front. wheels are the tyres' colours, left and
+  // right: the front pair, and the rear pair if it differs, which the game gives the same two sprites
+  // a few lines further down (set_tyre_colours).
   function car(put, m, { colour, row = 0, across = 0, turned = 0, phase = 0, own = false, traffic = false, wheels, line = 114 }) {
     const f = row < 0 || row > 0x7F ? 0 : row;
     const y = (m[0x53A0 + f] || (traffic ? 3 : 0)) + turned;   // the traffic is never drawn at the nearest size
@@ -268,11 +270,11 @@ globalThis.Pit2 = (function () {
     const at = line - row, x = across + 0x84;
     const col = [colour, colour, colour];
     if (y < 3) col[0] = col[1] = 14; else { if (black & 1) col[0] = 0; if (black & 2) col[1] = 0; }
-    if (wheels && y < 3) { col[0] = wheels[0]; col[1] = wheels[1]; }
     const A = [0x5AD3, 0x5AF1, 0x5B09], D = [0x5B0C, 0x5B2D, 0x5B4E], S = [phase ? 0x5B6F : 0x5B8D, phase ? 0x5BAB : 0x5BC3, 0x5BDB];
     for (let i = traffic ? 1 : 2; i >= 0; i--) {
       if (!(used >> i & 1)) continue;
-      sprite(put, m, m[S[i] + y], x + m[A[i] + y], at + s8(m[D[i] + y]), col[i], multi >> i & 1);
+      const tyre = wheels && y < 3 && i < 2, draw = tyre ? (px, py, k) => put(px, py, k < 0x40 ? k : wheels[(py - at > 6 && wheels.length > 2 ? 2 : 0) + i]) : put;
+      sprite(draw, m, m[S[i] + y], x + m[A[i] + y], at + s8(m[D[i] + y]), tyre ? 0x40 : col[i], multi >> i & 1);
     }
   }
 
@@ -478,7 +480,7 @@ globalThis.Ride = class {
   }
   view() {
     const P = Pit2, m = this.m, cars = [], line = 114;
-    if (this.rival) { const q = this.place(this.rival.d, this.rival.side); if (q) cars.push({ colour: this.rival.colour ?? 10, ...q, line, phase: this.pos & 16 }); }
+    if (this.rival) { const q = this.place(this.rival.d, this.rival.side); if (q) cars.push({ colour: this.rival.colour ?? 10, ...q, turned: this.rival.turned, line, phase: this.pos & 16 }); }
     cars.push({ colour: this.own, row: 0, own: true, across: Math.floor(this.side * 72 / 128), turned: this.turned, wheels: this.wheels, line, phase: this.pos & 16 });
     if (this.traffic) {
       const a = this.ahead(), [side, turned] = this.lane(a.slot), q = this.place(a.d, side);
@@ -547,6 +549,19 @@ globalThis.Robo = {
     if (left) { if (hi <= 0 && hi >= -3) hi--; const v = (hi * 256 + lo) - 0xC0; hi = v >> 8; lo = v & 255; if (v < -17 * 256) { hi = -17; lo = 0; } }
     if (right) { if ((hi & 255) < 4) hi++; const v = (hi * 256 + lo) + 0xC0; hi = v >> 8; lo = v & 255; if (v >= 17 * 256) { hi = 17; lo = 0; } }
     return hi * 256 + lo;
+  },
+  // Two drivers' cars, test_car_crash: gap is how far the one in front is to the right of the other, in
+  // dots of the front one's view, row how far down the screen the other is (19 when they are level), front
+  // and behind how the two are turned (0, 1 right, 2 left). Null when they do not touch. Otherwise which
+  // side of the front car was hit, and how far each is pushed away, nothing when they overlap too far.
+  touch(m, { gap, row = 19, front = 0, behind = 0 }) {
+    const flip = gap < 0; let a = Math.abs(gap); if (a > 127) return null;
+    if (flip) { front = [0, 2, 1][front]; behind = [0, 2, 1][behind]; }
+    if (behind) a = a + m[(behind === 1 ? 0x5116 : 0x50F2) + row] & 255;
+    if (front) a = a + m[(front === 1 ? 0x50CE : 0x50AA) + row] & 255;
+    if (a < 0xC0 && a >= m[0x5086 + row]) return null;
+    const over = a < 0xC0 ? m[0x5086 + row] - a : 0;
+    return { side: flip ? 'right' : 'left', over, push: over && over <= 16 ? over + 2 : 0 };
   },
   centre(s) { return s < 0 ? Math.min(0, s + 0x80) : Math.max(0, s - 0x80); },
 };
@@ -693,23 +708,36 @@ const PITSTOP = {"start":[130,80,190,15,222,72,154,1,222,93,155,1,214,93,163,0,2
 
   { // 06, tyres
     const cv = $('ps2-kerb'), out = P.surface(cv), R = new Ride(m, 5, { traffic: false, own: RED }), snd = Stage.sound($('ps2-kerbsnd')), wear = [0, 0, 0, 0], names = ['Front left', 'Front right', 'Rear left', 'Rear right'];
-    let want = 0, burst = -1, off = 0, touch = ''; const [from, to] = straight(R); R.pos = from; R.speed = 0x1E00; R.rival = { d: 0, side: 92, colour: BLUE };
+    let want = 0, burst = -1, off = 0, touch = '', seen = 0, home = 104; const mine = { side: 0, s: 0 }, his = { side: 0, s: 0 }; const [from, to] = straight(R), dots = (side) => Math.floor(side * 72 / 128); R.pos = from; R.speed = 0x1E00;
     const held = drag(cv, () => 0, (x) => { want = near(x, 170); }, (d) => { want = near(want + d * 40, 170); });
     const box = $('ps2-tyres'); names.forEach((n) => { const d = document.createElement('div'); d.innerHTML = '<i></i>' + n + '<span><b></b></span>'; box.append(d); });
-    const fresh = () => { wear.fill(0); burst = -1; want = 0; R.side = 0; off = 0; R.speed = 0x1E00; }; $('ps2-new').addEventListener('click', fresh);
+    const place = () => { Object.assign(mine, { side: 0, s: 0, away: 0 }); Object.assign(his, { side: home, s: 0, away: 0 }); want = 0; R.side = 0; R.turned = 0; R.rival = home ? { d: 0, side: home, colour: BLUE } : null; };
+    const fresh = () => { wear.fill(0); burst = -1; off = 0; seen = 0; touch = ''; R.speed = 0x1E00; place(); }; $('ps2-new').addEventListener('click', fresh);
+    $('ps2-otherside').addEventListener('change', (e) => { home = [104, -104, 0][e.target.selectedIndex]; place(); }); fresh();
+    // One frame of a driver who wants to be at to: the game's steering, with the push away from the last touch
+    // held for a frame on top of the stick, and the kerb, which puts the car back 9 units.
+    const drive = (q, to) => {
+      const v = q.s / 256, e = to - q.side - v * Math.abs(v) / 1.5;
+      q.s = Robo.steer(q.s, e < -3 || q.away < 0, e > 3 || q.away > 0); q.away = 0; q.side += q.s / 256;
+      const at = q.side >= 128 ? 1 : q.side < -128 ? -1 : 0; if (at) { q.side = 119 * at; q.away = -at; }
+      q.s = Robo.centre(q.s); q.turned = q.s >= 512 ? 1 : q.s < -768 ? 2 : 0; return at;
+    };
     const step = () => {
-      const level = $('ps2-level').selectedIndex, kerb = m[0x505C + level], rub = m[0x5059 + level]; touch = ''; let v = P.speedStep(R.speed, { accelerate: 1 }); const w = [];
+      const level = $('ps2-level').selectedIndex, kerb = m[0x505C + level], rub = m[0x5059 + level], q = R.rival; let v = P.speedStep(R.speed, { accelerate: 1 }); const w = [];
+      if (seen && !--seen) touch = '';
       if (burst < 0) {
-        R.side += near(want - R.side, 11); R.rival.side = 92 + 6 * Math.sin(R.frame / 90);
-        if (R.side >= 128) { R.side = 119; wear[1] += kerb; v -= 64; touch = 'the right kerb'; } else if (R.side <= -128) { R.side = -119; wear[0] += kerb; v -= 64; touch = 'the left kerb'; }
-        else if (R.side > R.rival.side - 62 && R.side < R.rival.side + 62) { R.side = R.rival.side - 64; wear[3] += rub; touch = 'the other car'; }
+        const at = drive(mine, want); drive(his, home + 6 * Math.sin(R.frame / 90));
+        if (at) { wear[at > 0 ? 1 : 0] += kerb + (at > 0); v -= 64; touch = at > 0 ? 'the right kerb' : 'the left kerb'; seen = 12; }
+        R.side = Math.floor(mine.side); R.turned = mine.turned; if (home) { R.rival.side = Math.floor(his.side); R.rival.turned = his.turned; }   // drawn as they stand before the push
+        const t = home && Robo.touch(m, { gap: dots(R.side) - dots(R.rival.side), front: mine.turned, behind: his.turned });
+        if (t) { const way = t.side === 'left' ? 1 : -1; wear[way > 0 ? 2 : 3] += rub; if (t.push) { mine.side += way * t.push; his.side -= way * t.push; mine.away = way; his.away = -way; } touch = 'the other car'; seen = 12; }
         const b = wear.findIndex((x) => x >= 7 * 256); if (b >= 0) { burst = b; w.push(18, 0x88, 14, 0x15, 15, 0x15, 19, 0x3D, 20, 0x59, 18, 0x81); }
       } else { off++; R.side -= 5; v = Math.max(0, v - 60); if (off === 6) w.push(18, 0x80); if (off > 200) fresh(); }
       R.speed = Math.max(0, v); R.step(); if (R.pos >= to || R.pos < from) R.pos = from;           // one straight, for ever
       snd.push([...w, ...P.engineNote(R.speed)]);
     };
     const paint = () => {
-      const st = wear.map((x) => Math.min(7, x >> 8)); R.wheels = [SHADE[st[0]], SHADE[st[1]]]; P.render(m, out, R.view()); out.flush();
+      const st = wear.map((x) => Math.min(7, x >> 8)); R.wheels = st.map((x) => SHADE[x]); P.render(m, out, R.view()); out.flush();
       [...box.children].forEach((d, i) => { d.firstChild.style.background = P.CSS[SHADE[st[i]]]; d.querySelector('b').style.width = (st[i] > 6 ? 100 : (wear[i] & 255) / 2.56) + '%'; });
       $('ps2-kerbsay').textContent = burst >= 0 ? 'The ' + names[burst].toLowerCase() + ' tyre has burst. The car ignores the stick and leaves the road, always to the left.' : touch ? 'Against ' + touch + '.' : 'Drag the car, or press the left and right arrows.';
     };

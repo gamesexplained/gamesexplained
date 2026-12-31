@@ -78,7 +78,9 @@ globalThis.Pit2 = (function () {
     }
   }
   // A car as place_car builds it: row is its height above the driver's own line, across from the middle.
-  // Two or three sprites, the ones with the lower numbers in front. wheels are the two tyres' colours.
+  // Two or three sprites, the ones with the lower numbers in front. wheels are the tyres' colours, left and
+  // right: the front pair, and the rear pair if it differs, which the game gives the same two sprites
+  // a few lines further down (set_tyre_colours).
   function car(put, m, { colour, row = 0, across = 0, turned = 0, phase = 0, own = false, traffic = false, wheels, line = 114 }) {
     const f = row < 0 || row > 0x7F ? 0 : row;
     const y = (m[0x53A0 + f] || (traffic ? 3 : 0)) + turned;   // the traffic is never drawn at the nearest size
@@ -86,11 +88,11 @@ globalThis.Pit2 = (function () {
     const at = line - row, x = across + 0x84;
     const col = [colour, colour, colour];
     if (y < 3) col[0] = col[1] = 14; else { if (black & 1) col[0] = 0; if (black & 2) col[1] = 0; }
-    if (wheels && y < 3) { col[0] = wheels[0]; col[1] = wheels[1]; }
     const A = [0x5AD3, 0x5AF1, 0x5B09], D = [0x5B0C, 0x5B2D, 0x5B4E], S = [phase ? 0x5B6F : 0x5B8D, phase ? 0x5BAB : 0x5BC3, 0x5BDB];
     for (let i = traffic ? 1 : 2; i >= 0; i--) {
       if (!(used >> i & 1)) continue;
-      sprite(put, m, m[S[i] + y], x + m[A[i] + y], at + s8(m[D[i] + y]), col[i], multi >> i & 1);
+      const tyre = wheels && y < 3 && i < 2, draw = tyre ? (px, py, k) => put(px, py, k < 0x40 ? k : wheels[(py - at > 6 && wheels.length > 2 ? 2 : 0) + i]) : put;
+      sprite(draw, m, m[S[i] + y], x + m[A[i] + y], at + s8(m[D[i] + y]), tyre ? 0x40 : col[i], multi >> i & 1);
     }
   }
 

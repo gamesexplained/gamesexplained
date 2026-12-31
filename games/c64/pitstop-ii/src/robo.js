@@ -28,5 +28,18 @@ globalThis.Robo = {
     if (right) { if ((hi & 255) < 4) hi++; const v = (hi * 256 + lo) + 0xC0; hi = v >> 8; lo = v & 255; if (v >= 17 * 256) { hi = 17; lo = 0; } }
     return hi * 256 + lo;
   },
+  // Two drivers' cars, test_car_crash: gap is how far the one in front is to the right of the other, in
+  // dots of the front one's view, row how far down the screen the other is (19 when they are level), front
+  // and behind how the two are turned (0, 1 right, 2 left). Null when they do not touch. Otherwise which
+  // side of the front car was hit, and how far each is pushed away, nothing when they overlap too far.
+  touch(m, { gap, row = 19, front = 0, behind = 0 }) {
+    const flip = gap < 0; let a = Math.abs(gap); if (a > 127) return null;
+    if (flip) { front = [0, 2, 1][front]; behind = [0, 2, 1][behind]; }
+    if (behind) a = a + m[(behind === 1 ? 0x5116 : 0x50F2) + row] & 255;
+    if (front) a = a + m[(front === 1 ? 0x50CE : 0x50AA) + row] & 255;
+    if (a < 0xC0 && a >= m[0x5086 + row]) return null;
+    const over = a < 0xC0 ? m[0x5086 + row] - a : 0;
+    return { side: flip ? 'right' : 'left', over, push: over && over <= 16 ? over + 2 : 0 };
+  },
   centre(s) { return s < 0 ? Math.min(0, s + 0x80) : Math.max(0, s - 0x80); },
 };

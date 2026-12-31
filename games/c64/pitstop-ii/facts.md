@@ -61,7 +61,11 @@ side by 8, 12 or 16 256ths of a stage by level.
 white. The change to stage 7 is the burst. A knock wears 8, 16 or 32
 256ths each frame of contact. Five places add wear, `$3A58`, `$3ACF`,
 `$4AF5`, `$4DAE` and `$4DBE`: two for the verge, three for cars. Cornering
-adds none.
+adds none. On the race view the driver's own car shows the front tyres'
+colours on its front wheels and the rear tyres' on the rear ones: the same
+two sprites, recoloured on the way down (`set_tyre_colours`, `$3735`).
+Leaning on the kerb is a touch every second frame, since the car is put
+back 9 units: a new tyre on Pro burst after 3.5 seconds (*live*).
 
 **Fuel** (`burn_fuel`). Each frame takes 4`v` + 12, plus 72 with the turbo,
 off a tank where one unit of the gauge is 32,768; half that on Rookie and
@@ -78,6 +82,10 @@ one weaves.
 **Car against car** (`test_car_crash`). A rear tyre of the car in front
 and a front tyre of the one behind wear. Both take the average speed, the
 front one 6 mph more; the rear one loses 6 mph and stands two frames.
+
+Level and straight, two cars touch at 54 dots between their middles, the
+width of one car, and are pushed apart when they overlap by 16 dots or
+less. Leaning on each other they stood 37 to 49 dots apart (*live*).
 
 **Pits**. One visit a lap. Tyre and fuel work go on together. A worn tyre
 put back stays worn (*live*).
