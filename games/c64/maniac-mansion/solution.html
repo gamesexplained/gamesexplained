@@ -1,0 +1,542 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maniac Mansion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.mm-tab{border-collapse:collapse;width:100%;font-size:14px;margin-top:16px}
+.mm-tab th,.mm-tab td{border-bottom:1px solid var(--line-soft);padding:6px 8px;text-align:left;vertical-align:top}
+.mm-tab td{overflow-wrap:break-word}
+.mm-tab th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);font-weight:500}
+.mm-wide{overflow-x:auto}
+.mm-num{font-family:var(--fm);font-size:12.5px;white-space:nowrap}
+@media (max-width:760px){:root{--gx:20px;--h1:34px;--pp:16px}}
+.mm-st{display:block;width:100%;image-rendering:pixelated;background:#000;border-radius:4px}
+.mm-faces{display:flex;gap:4px;align-items:flex-end;margin:0 0 6px}
+.mm-faces canvas{image-rendering:pixelated;background:#8b8f98;border-radius:4px;padding:4px 6px}
+.mm-tab td:first-child{min-width:8.5em}
+.mm-team{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.mm-routes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 0}
+.mm-routes>div{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.45;color:var(--ink-mute)}
+.mm-routes>div b{display:block;font-size:15px}
+.mm-routes>div.yes{background:#e6f4ea;border-color:#2a8a4a;color:var(--ink)}
+.mm-ends{grid-template-columns:repeat(3,1fr)}
+@media (max-width:760px){.mm-routes,.mm-ends{grid-template-columns:1fr 1fr}}
+.mm-lab{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);margin:18px 0 -8px}
+.mm-fold{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin:0 0 10px;box-shadow:var(--plate-shadow)}
+.mm-fold>summary{cursor:pointer;padding:12px var(--pp);font-weight:700;list-style:none}
+.mm-fold>summary::-webkit-details-marker{display:none}
+.mm-fold>summary::before{content:'\25B8';display:inline-block;width:1.2em;color:var(--ink-mute)}
+.mm-fold[open]>summary::before{content:'\25BE'}
+.mm-steps{margin:0;padding:0 var(--pp) 16px calc(var(--pp) + 1.2em)}
+.mm-steps li{margin:0 0 .55em}
+.mm-endpics{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.mm-endpics figure{margin:0}.mm-endpics figcaption{font-size:14px;color:var(--ink-soft);margin-top:8px;line-height:1.5}
+@media (max-width:760px){.mm-endpics{grid-template-columns:1fr}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1987 · Lucasfilm Games</p>
+  <h1>Maniac Mansion</h1>
+  <p class="sub">Who lives in the mansion, who can go in, how each team gets past Purple Tentacle, and three ways to save Sandy. The answers are folded away, so open only the ones you want.</p>
+</header>
+<main class="wrap">
+<section id="cast">
+  <p class="fig">01 · The cast</p>
+  <h2 class="t">Dave picks two of six friends to help him against a family ruled by a meteor</h2>
+  <p class="lede">Twenty years ago a meteor crashed beside the house of Dr. Fred. It took over his mind, and now he drains people's brains in the lab below the basement. Tonight he has Dave's girlfriend, Sandy.</p>
+  <div class="plate">
+    <div class="mm-wide"><table class="mm-tab">
+      <thead><tr><th>Kid</th><th>Who they are</th><th>What only they can do</th></tr></thead>
+      <tbody>
+        <tr data-face="3"><td><b>Dave</b></td><td>Sandy's boyfriend, always on the team</td><td>Nothing of his own. If he dies, <a href="discoveries.html#talk-show">the last scene changes</a></td></tr>
+        <tr data-face="1"><td><b>Syd</b></td><td>A musician who is trying to start a new-wave band</td><td>Plays the piano. Puts the hamster in the microwave</td></tr>
+        <tr data-face="2"><td><b>Razor</b></td><td>Lead singer of Razor and the Scummettes</td><td>The same two things as Syd</td></tr>
+        <tr data-face="4"><td><b>Michael</b></td><td>An award-winning photographer for the college newspaper</td><td>Develops film</td></tr>
+        <tr data-face="5"><td><b>Bernard</b></td><td>President of the physics club, and winner of the college's Geek Award</td><td>Takes the radio tube, mends Dr. Fred's radio and the phone. Runs from Green Tentacle</td></tr>
+        <tr data-face="6"><td><b>Wendy</b></td><td>A writer who wants to be a famous novelist</td><td>Makes the meteor's memoirs readable</td></tr>
+        <tr data-face="7"><td><b>Jeff</b></td><td>He hangs out on the beach, and answers to Surfer Dude</td><td>Mends the phone, as Bernard can, and that's all</td></tr>
+      </tbody>
+    </table></div>
+    <div class="mm-wide"><table class="mm-tab" style="margin-top:26px">
+      <thead><tr><th>In the house</th><th>Who they are</th><th>What they want</th></tr></thead>
+      <tbody>
+        <tr data-face="9"><td><b>Dr. Fred</b></td><td>The scientist, under the meteor's control</td><td>To beat his high score, and to take over the world</td></tr>
+        <tr data-face="10"><td><b>Nurse Edna</b></td><td>His wife, who hasn't seen him at dinner for five years</td><td>Company. She locks the kids she catches in the dungeon</td></tr>
+        <tr data-face="11"><td><b>Weird Ed</b></td><td>Their son, a commando without an army</td><td>His package, his plans, and for people to leave his hamster alone</td></tr>
+        <tr data-face="12"><td><b>Dead Cousin Ted</b></td><td>A mummy in the bathtub, with a gym in his bedroom</td><td>Nothing, by now</td></tr>
+        <tr data-face="14"><td><b>Green Tentacle</b></td><td>A pet with a stereo and a demo tape</td><td>Food, a drink, and a recording contract</td></tr>
+        <tr data-face="13"><td><b>Purple Tentacle</b></td><td>Dr. Fred's helper, on guard outside the lab</td><td>To please the meteor</td></tr>
+        <tr data-face="16"><td><b>The meteor</b></td><td>Wanted for terrible acts of violence</td><td>Power, or failing that, fame</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section id="teams">
+  <p class="fig">02 · The teams</p>
+  <h2 class="t">Every pair of friends has a way past Purple Tentacle</h2>
+  <p class="lede">Purple Tentacle stands between the dungeon and the lab, and four different things move him. Each is the work of one or two of the kids. Pick two friends to see what their team can do.</p>
+  <div class="plate">
+    <div class="mm-team" id="mm-pick" role="group" aria-label="Pick two friends for Dave"></div>
+    <p class="mm-lab">Ways past Purple Tentacle</p>
+    <div class="mm-routes" id="mm-routes">
+      <div data-need="5"><b>The badge</b>Call the Meteor Police on the mended radio, and show him the badge that the officer drops.</div>
+      <div data-need="1 2"><b>A friend's contract</b>Record a hit on the piano, swap tapes with Green Tentacle, and post his demo. The grateful star throws Purple Tentacle out.</div>
+      <div data-need="4"><b>Ed's raid</b>Develop the plans that Weird Ed photographed. He storms the basement and takes Purple Tentacle with him.</div>
+      <div data-need="6"><b>The meteor's contract</b>Get its memoirs published. A guard doesn't stop whoever brings his master a book deal.</div>
+    </div>
+    <p class="mm-lab">Endings</p>
+    <div class="mm-routes mm-ends" id="mm-ends">
+      <div data-need="5"><b>The arrest</b>The police take the meteor away.</div>
+      <div data-need="any"><b>The Edsel</b>The meteor flies back into space in the trunk of a car.</div>
+      <div data-need="6"><b>The talk show</b>The meteor becomes an author.</div>
+    </div>
+    <p class="cap" id="mm-team-cap" aria-live="polite"></p>
+  </div>
+  <p>Fifteen pairs are possible. The only friend who can't move Purple Tentacle at all is Jeff, and since Dave brings two friends, somebody else is always there who can. The <a href="https://archive.org/details/hint_book">official hint book</a> puts it the same way: any team can finish the game.</p>
+</section>
+
+<section id="walkthrough">
+  <p class="fig">03 · The solution</p>
+  <h2 class="t">One team's night in the mansion, from the door mat to the lab</h2>
+  <p class="lede">This route is for Dave, Bernard and Razor, and it works for the arrest and for the Edsel. The phone number, the safe, the police number and the lab's code change from game to game, so the steps say where to find them.</p>
+  <details class="mm-fold"><summary>Into the house</summary><ol class="mm-steps">
+    <li>Pull the door mat, take the key and unlock the front door. Bring all three kids into the hall. A few minutes later Edna goes up to her room from the kitchen, so stay out of there until then.</li>
+    <li>One kid pushes the gargoyle at the foot of the stairs, which opens the door to the basement as long as they hold it. Another goes down for the silver key and comes back.</li>
+    <li>Bernard opens the old radio in the living room and takes the tube. In the library, open the loose panel for a cassette tape.</li>
+    <li>Upstairs, in the painter's room, take the bowl of wax fruit and the paint remover.</li>
+  </ol></details>
+  <details class="mm-fold"><summary>Green Tentacle, and the rooms above him</summary><ol class="mm-steps">
+    <li>Once Edna has left, take the flashlight from the kitchen and the fruit drinks from the pantry. Unlock the pantry's far door with the silver key.</li>
+    <li>Give Green Tentacle the wax fruit and then the fruit drinks. He lets everyone pass from now on.</li>
+    <li>Use the Hunk-O-Matic in Dead Cousin Ted's room. That kid can now open the garage door and the grating by the front steps.</li>
+    <li>In the plant's room, use the paint remover on the blotch: there is a door under it. In Dr. Fred's room, take the dime, read the poster for the police number, and climb the ladder for the yellow key.</li>
+  </ol></details>
+  <details class="mm-fold"><summary>Weird Ed's package</summary><ol class="mm-steps">
+    <li>Five minutes after a kid first gets past Green Tentacle, the doorbell rings and Weird Ed comes down for his package. Keep the kids out of his way: the entrance hall is on it.</li>
+    <li>While he is out, a kid who has been waiting next door goes into his room. Take the hamster and the card key under it, and open the piggy bank for three dimes. Leave before he is back.</li>
+  </ol></details>
+  <details class="mm-fold"><summary>The garage, the pool and the plant</summary><ol class="mm-steps">
+    <li>The strong kid opens the garage, takes the faucet handle, unlocks the car's trunk with the yellow key and takes the tools. Fill the glass jar at the pool.</li>
+    <li>Send one kid to the pool. The strong kid opens the grating under the bushes, puts the handle on the valve and opens it. The pool drains.</li>
+    <li>The kid at the pool climbs down and takes the glowing key and the radio, whose batteries fit the flashlight. Don't read the red button's label aloud, and don't press it. As soon as the kid is out, close the valve: without water the reactor blows up in about two minutes.</li>
+    <li>Take the can of Pepsi from the refrigerator. Pour the jar of pool water into the plant's pot, then the Pepsi. The plant grows to the ceiling, burps, and can be climbed.</li>
+  </ol></details>
+  <details class="mm-fold"><summary>The safe above Edna's room</summary><ol class="mm-steps">
+    <li>Bernard mends the library phone with the tools. Edna's number is on the bathroom wall upstairs, under the grime: open the shower curtain, use the faucet handle on the faucet and turn the water on. Dead Cousin Ted won't mind.</li>
+    <li>One kid phones Edna. While she talks, another runs through her room and up the ladder, turns on the light and opens the painting. The safe is behind it.</li>
+    <li>The kid in the observatory puts a dime in the slot and pushes the right button, twice, and looks through the telescope. The number on the wall is the safe's.</li>
+    <li>Take the envelope from the safe and open it: there is a quarter inside. Phone Edna again to get out.</li>
+  </ol></details>
+  <details class="mm-fold"><summary>The lab's code</summary><ol class="mm-steps">
+    <li>A kid climbs from the plant's room to the attic with the bad wires, with the flashlight and the tools. Another holds the gargoyle, and the third turns off the circuit breakers in the basement. Mend the wires, and turn the power on again at once.</li>
+    <li>Keep every kid out of the arcade, the hall with the statue, Edna's room and Ed's room. After about four minutes Dr. Fred goes to play Meteor Mess. When he has left, turn the machine on and put the quarter in. The top score is the code for the lab's door. If something sends him to the machine again, <a href="discoveries.html#lab-code">the code changes</a>.</li>
+    <li>Bernard fits the tube in Dr. Fred's radio and turns it on.</li>
+    <li>A kid with the glowing key and the card key lets Edna catch them. In the dungeon, the glowing key opens both padlocks on the outer door, and the code opens the inner one.</li>
+  </ol></details>
+</section>
+
+<section id="endings">
+  <p class="fig">04 · The endings</p>
+  <h2 class="t">Three ways to be rid of a meteor</h2>
+  <p class="lede">Each starts from the route above, with the lab's code in hand. The talk show also needs a few errands on the way.</p>
+  <details class="mm-fold"><summary>The arrest, with Bernard</summary><ol class="mm-steps">
+    <li>With the inner door open, Bernard calls the number on the poster. The officer comes after about five minutes, pushes everyone aside and arrests the meteor.</li>
+    <li>In the dungeon, take the badge that he has dropped. Go through the inner door and give the badge to Purple Tentacle, who runs.</li>
+    <li>In the lab, use the card key in the slot, go in, and turn off the switch before Dr. Fred's two minutes are up.</li>
+  </ol></details>
+  <details class="mm-fold"><summary>The Edsel, with anyone</summary><ol class="mm-steps">
+    <li>Get past Purple Tentacle in any of the four ways. A call to the police while the inner door is still shut works too: the officer can't get in, but he drops his badge.</li>
+    <li>Open the locker in the lab and put on the radiation suit. Without it, a kid who comes near the meteor sets off the explosion.</li>
+    <li>When a kid walks into the lab, Dr. Fred starts a countdown of two minutes. Use the card key, turn off the switch and take the meteor. Dr. Fred is himself again, and finds that he can't stop the clock. The far door leads to the garage.</li>
+    <li>Put the meteor in the car's trunk, close the trunk, and use the yellow key on the car. The clock stops when the car takes off.</li>
+  </ol></details>
+  <details class="mm-fold"><summary>The talk show, with Wendy</summary><ol class="mm-steps">
+    <li>When Ed's package comes, take it before he does, and pull the stamps off it. They were never cancelled.</li>
+    <li>Don't tear the envelope from the safe open. Fill the jar at the kitchen tap, put it in the microwave with the envelope, and steam the envelope open. Tap water matters: water from the pool turns to radioactive steam.</li>
+    <li>Turn on the lamp in the office, open the desk and take the manuscript. Wendy watches the television in the music room for the publisher's address.</li>
+    <li>Wendy uses the manuscript on the typewriter in the plant's room, and then the envelope, which gets the address. Put the manuscript in it and stick on the stamps.</li>
+    <li>Put it in the mailbox and pull up the flag. The answer takes nine and a half minutes, or eleven on a European machine: a contract for the meteor.</li>
+    <li>The contract gets its owner past Purple Tentacle. In the suit, give it to the meteor before the two minutes are up. That stops the clock.</li>
+  </ol></details>
+  <div class="plate" style="margin-top:20px">
+    <div class="mm-endpics">
+      <figure><canvas class="mm-st" id="mm-end-a" role="img" aria-label="The officer arrests the meteor"></canvas><figcaption><b>The arrest.</b> "You're coming with me crater-head!"</figcaption></figure>
+      <figure><canvas class="mm-st" id="mm-end-b" role="img" aria-label="The Edsel flies through space"></canvas><figcaption><b>The Edsel.</b> "Wheeeee!" The car leaves through the roof and passes the camera in space.</figcaption></figure>
+      <figure><canvas class="mm-st" id="mm-end-c" role="img" aria-label="The meteor on the talk show"></canvas><figcaption><b>The talk show.</b> The whole scene, with its hidden second half, plays on <a href="discoveries.html#talk-show">Discoveries</a>.</figcaption></figure>
+      <figure><canvas class="mm-st" id="mm-end-d" role="img" aria-label="Dr. Fred thanks the kids in front of the house"></canvas><figcaption><b>The farewell.</b> It closes the arrest and the Edsel ending. The kid's idea of a reward: "Cash would be nice!!"</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="lose">
+  <p class="fig">05 · Ways to lose</p>
+  <h2 class="t">Three kids can die, and the house can take them all at once</h2>
+  <p class="lede">A dead kid gets a tombstone by the drive, and the other kids can read it: "And good riddance!" The game goes on until the third.</p>
+  <div class="plate">
+    <div class="mm-wide"><table class="mm-tab">
+      <thead><tr><th>What the game says</th><th>How to get there</th><th>Who dies</th></tr></thead>
+      <tbody>
+        <tr><td>"Oh no! Radioactive steam!"</td><td>Heat a jar of pool water in the microwave, and open the door before it has cooled for a minute</td><td>That kid</td></tr>
+        <tr><td>"Glug! Glug! Glug! Glug!"</td><td>Stay at the bottom of the pool while somebody closes the valve</td><td>That kid</td></tr>
+        <tr><td>"Oh no!!! What did you do!!! Argh!!!"</td><td>Give Weird Ed what is left of his hamster</td><td>That kid</td></tr>
+        <tr><td>"THE TENTACLE MATING CALL!!"</td><td>Record Green Tentacle's favourite record and play it to him</td><td>That kid</td></tr>
+        <tr><td>"You're on IT'S side! GRRRR."</td><td>Show Green Tentacle the meteor's contract</td><td>That kid</td></tr>
+        <tr><td>"YOWL!"</td><td>Go near the meteor without the radiation suit</td><td>Everyone</td></tr>
+        <tr><td>"0 seconds, self-destruct commencing."</td><td>Walk into the lab, and don't finish the ending within two minutes. The switch alone stops the clock only if the police have taken the meteor</td><td>Everyone</td></tr>
+        <tr><td>The house and everyone within a 5 mile radius have been destroyed</td><td>Press the red button, leave the pool empty, or leave the power off</td><td>Everyone, and the neighbours</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">The script has one more way for a kid to die, and <a href="discoveries.html#plant">it can never happen</a>.</p>
+  </div>
+  <p>A kid can also be caught, but that costs only time. When Edna does the catching, Razor and Wendy hear "You're lucky you're not a boy, or you'd be in BIG trouble now!" Everyone else hears "How silly of me! I should have tied you to my bed!" The dungeon has a loose brick that opens the door for three seconds, long enough for one kid to walk out while another pushes, and the old rusty key from the living room's chandelier opens it from the inside.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script type="application/json" id="mm-cast-data">[{"n":1,"name":"Syd","colour":7,"mouth":6,"b":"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/wAA////BP//AAD///+C//8AAP///wL//wAA////A///AAD///8E//8A","words":7},{"n":2,"name":"Razor","colour":2,"mouth":6,"b":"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","words":2},{"n":3,"name":"Dave","colour":6,"mouth":6,"b":"TQcAIB8RBqQGEQZgZrTTIWy6+ECL0+oyg47fKnKLprTo8kNhfsnX9AAAAAABAQEBAgICAgMDAwMEBAQEBAQEBQUFBQUFAAYEBwgJGQsPEBQAAQMFFwIADgwWAA0aExUAGBscABIKEQAAAAAAAAAAAxgALwAAAKoAAqrAAqrACqrACqrACqrACurAKurAK6rAK6rAK6rAK6rAK6rAK6rFK6r1Kur1Kur0KurAC1rABVrAAVrAAV/AAaqAAKqAARkBLwAAVKqqqqqqqqqqqqqqqqqqqqqqqqqqqv+qqgMYAC8AAACqAACqwAKqwAK6wAKuwAKuwAKuwAKrwAKrwAOrwAOrwALqwALqwAK6gAK6gAKuoACusACr1ACpVACqVACqUACvwAD6gACqgAMXABcAAACqgACqgACqgACqgACqgACigACigACigACigACigACigAKigAKigAKigAqCgAqCoAqCoDoCj/4CP/8A/z/D/A/D8APAwAMYAC8AAACqAACqwAKqwAK6wAK6wAK6wAK6wAK6wAK6wAK6wAK6wAK6wAK6wAK6wAK6wAK6wAK6wAK6wAP6wAFawAFawAFfwABagACqgAIcARwAAKqAqoCqgKqAqoAqgCqAKoAqgCqAKoAqgCqAKoAqgCqAKoAqgCqAKoAqgCqAKoAqgCgAPwA/wD/AAxYAFgD/AKqAAKqAAKqAAKqAAKqAAKKAAKKAAKKAAKKAAKKAAKKAAKKA8KKA+qKA+qKA+qqA+oqA8AqAwAqAAA/AAA/wAA/wAxcAFwAAAKqAAKqAAKqAAKqAACqAACqAACqAACqADyqADyqAPqoAPqoA+qoA+qoAwAoAwCoAACoAACoAACoAACoAAD8AAD/AAD/AAxYAFgD/AKqgAKqoACqoACqqACqqACoqACoqACoqACoqACoqACoqACooACioACivAKj/AKj8AKjwAqAAAqAAA/AAA/wAA/wAARECLAAAgICgoKCoKCgoKCgoIGBgQEADFgAXAP8CigACigACigACigACigACigACigACioACioACioACioACioACioACioACgoACgoACgoADwrwPwvwPw/wPA/AAA8ADGQBIAAAA/AAD/wAP/8AP/8A///A///A///A93fA1VXA1VXA333A1VXAXV1AXV1AVVVAVVVAVdVAFVUAFVUAFVUAFVUABVQABVQAAVAAA/AABBQE2AAAw/PwAMAMZAEgAAAP/AA//wD//8D//8P//8P//8P//8P/90P/1UP/18P/1UP110P111P1VVP1VVP1VVP1VUD9VUD9VUA9VUANVUABVUABVUABVUABUAAMXABcAAAKKAAKKAAKKAAKKAAKKAAKKAAKKAAKKAAKKAAKKAAKKAAKKAAKKAAKKAAKKgAD6gAP6gAP6gAP6gAP/wAPP8AAP8AAD8AMWABcA/wKKAAKKAAKKAAKKAAKKAAKKAAqKAAqKAAqKAAqKAAqKAAoKAAoKAAoKAAoKAAoKAAoKAPoPAP4PwP8PwD8DwA8AAAETAiwAAICgoKCg6Dg4ODg4ODg4ODwUFBABFQIsAACAgKCg4ODg4ODg4ODg4ODg8FBQUEACBAE2AAADAADwAAAAMAIXABcAAAKKAooCigKKAooCigKKAooCigKKAooCigKKAooCigK6Ar8CvwK/D/8//D/APwABBAI1AADw8AAwAxkASAAAAPwAA/8AD//AD//AP//wP//wP//wP//wP//wP//wP//wP//wH//QH//QH//QH//QH//QD//AD//AB/9AB/9AAVUAAVUAAFQAAFQAARgBLwAAVP7+/v7+/v7+/v7+/v7+/v7+/v7+/quqARcALgAAAgIKCioqLi4uLi4uLi4uLi4uPhYWFwYDFwAXAAACqgACqgACqgACigACigACigACigACigACigACigACigACigACigACigACigACigACigACigACigACigAPz8A/z/A/z/ACBAA2AAADAwD8AAAAMAEXAC4AAAICCgoqKiqqoqKioqKiIiYmBgYCAgMCARcALgAAAgIKKioqKq6ysrKysrKysrLyUlISAwIIECs+UF91iw4ODg4ODjz/FhsgJScpPj9AQf9DREVG/0ZFQ0T/Qv89/0L/MTQ2ODo8SEn/S/9M/0v/Sv9M/0RGSEpMTk7/T/9Q/0//Tv9Q/1VXWVtdVf9S/1T/U/9W/2Vna29xc1r/V1hZ/1lYV/9X/1r/V/97fYGFh4le/11cW/9bXF3/W/9e/1v/kZGRkZGRX/8AgICAggAAAAAAAAACAAAAAAEBAQMBAQAAAgICBAICAACEhISCAAAAAAQEBAIAAAAAAwMDAwMDAAAFBQUEBQUAAP//gIL//wAA//8AAv//AAD//wED//8AAP//AgT//wAA////gP//AAD///8A//8AAP///wH//wAA////BP//AAD///+C//8AAP///wL//wAA////A///AAD///8E//8A","words":14},{"n":4,"name":"Michael","colour":9,"mouth":6,"b":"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AAD///8A//8AAP///wH//wAA////BP//AAD///+C//8AAP///wL//wAA////A///AAD///8E//8A","words":8},{"n":5,"name":"Bernard","colour":1,"mouth":6,"b":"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//8AAP///4D//wAA////AP//AAD///8B//8AAP///wT//wAA////gv//AAD///8C//8AAP///wP//wAA////BP//AA==","words":15},{"n":6,"name":"Wendy","colour":3,"mouth":6,"b":"/AYAtx7ABVMGwAVdY7HQHma07jB1vcUHVV6s8TNKZoDFzhw5foajAAAAAAEBAQECAgICAwMDAwMEBAQEBAQFBQUFBQAGBAcICRgLDxAUAAEDBQIADgwWAA0ZChUAFxobABIREwAAAAAAAAAAAxgALwAAAFQAAFQAApUACqUACqoACqqACrqACrqAAWqAAWqAAWoAAWoAAWoAAWoUAWrUAWrUAX/UAX8AAF8AAFcAAFcAANcAAP8AAP8AARkBLwAAVFVVVaqqqqqqqqqqqqqqqv/////////PzwMYAC8AAABUAABUAAKVAAqlAAqqAAqqAAq6gAq6gAJ6gAFqgAFqAAFqAAFaAABWAABVAACVQAD1UAD9UAD9UAD/UAD/AAD/AAD/AAD/AAMWABgAAAD/wAD/wAD/wAD/wAD/wADzwADzwADzwADzwADzwAPzwAPzwAPzwA/DwA/D8A/D8C8DyqsDKqoAqiqCqAqCoAKAgAMYAC8AAACUAAKUAAqVAAqlAAqqAAq6AAK6gAFqgAFqgAFqgAFqAAFqAAFqAAFqAAFqAAFqAAF/AAF/AAF/AAFfAAFfAAFfAABfAAD/AAIaARwAAD8APwA/AD8APwA/AD8APwA/AD8APwA/AD8APwA/AD8APwA/AD8APwA/AD8APAAqACqAKoADFAAWAP8A/8AA/8AA/8AA/8AA88AA88AA88AA88AA88AA88Cg88Cv88Cv88Cv/8Cvz8CgD8CAD8AACoAACqAACqADFQAXAAAA/8AA/8AAP8AAP8AAP8AAP8AKP8AKP8Ar/wAr/wCv/wCv/wCADwCAPwAAPwAAPwAAPwAAPwAAKgAAKoAAKoADFgAYAP8A/8AA//AAP/wAP/wAP/8AP/8APz8APz8APz8APzwAPzwAP/wAPPwAPPoA/KoA/KgA/KAD8AAD8AACoAACqAACqAABAgI1AADAMAMUABcA/w/PwA/PwA/PwA/PwA/PwA/PwA/PwA/PwA/PwAPPwAPPwAPDwAPDwAPDwAPDwAKD6AqDqAqCqAoCoAACgAMYAEcAAAPwAA//AD//wD//wD//8P/38P/V/P9V/PVVfPdXfPVVfPdXfPdXfPVVfOV1bDVVcAVVQAVVQAVVQAFVAAFVAABUAAD8AABUAAEDATYAADAwMAMYAEYAAA//wA//8D///P///P///P//3P//0P//UP/1UP/10P/VUP/V0P/V0P/VVP+VVP/VUD/VUA/VUABVUABVUABVUABVQABUAABUAAMVABcAAA/PwA/PwA/PwA/PwA/PwA/PwA/PwA/PwA/PwA/PwAPPwAPPwAPPwACvwAKvwAKvwAKvwAKqgAKKoAAKoAACoAMUABcA/w/PwA/PwA/PwA/PwA/PwA/PwA/PwA/PwA/PwA/PAA8PAA8PAA8PAA8PAA8PAK8KAKsKgKoKgCoCgAoAAAERAiwAAICA4ODQ0NDQ0NDQ0NBQUEBAARYCLQAAgKDg4ODg0NDQ0NDQ0NDQ0NDQUFBQQAEUAi0AAICg4ODg0BQUFBQ0NDQ0NDQ0FBQQAxUAFwAAD8/AD8/AD8/AD8/AD8/AD8/AD8/AD8/AD8/AD8/AD88AD88AD88AD+8AD+oAD+oAD+oACqoAKqgAKoAAKgAAAQMCNQAAMDAwAxgARwAAA/AAD/8AP//AP//AP//w///w///8///8///8///8///8///8///8///8///8P//wP//wD//AD//AA/8AAf0AAFQAAFQAAFQAARcALgAAAQkpLi4uLh4eHh4eHh4eHx8fHxcXFwcDFQAXAAADzwADzwADzwADzwADzwADzwADzwADzwADzwADzwADzwADzwADzwADzwADzwADzwADzwADzwAKioAqiqAqiqABAgE2AADMMAEXAC4AAAEBCQouLh4eHh4eHh4eHh8XBwcDAwMDARcALgAAAQkpLi4uHlJSUlJycnJyc3NzU1MTAwMIECs+UF91iw4ODg4ODjr/FhsgJScpPD0+P/9BQkNE/0RDQUL/QP87/0D/MTQ2ODo8Rkf/Sf9J/0n/SP9J/0RGSEpMTkv/TP9N/0z/S/9N/1VXWVtdUv9P/1H/UP9T/2Vna29xc1f/VFVW/1ZVVP9U/1f/VP97fYGFh4lb/1pZWP9YWVr/WP9b/1j/kZGRkZGRXP8AgICAggAAAAAAAAACAAAAAAEBAQMBAQAAAgICBAICAACEhISCAAAAAAQEBAIAAAAAAwMDAwMDAAAFBQUEBQUAAP//gIL//wAA//8AAv//AAD//wED//8AAP//AgT//wAA////gP//AAD///8A//8AAP///wH//wAA////BP//AAD///+C//8AAP///wL//wAA////A///AAD///8E//8A","words":3},{"n":7,"name":"Jeff","colour":7,"mouth":0,"b":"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AP///4L//wAA////Av//AAD///8D//8AAP///wT//wA=","words":7},{"n":8,"name":"The radiation suit","colour":7,"mouth":70,"b":"iwcAsxxUBuIGVAZXXav5R5LgHmax+UeP4Ct2vtf0D0OUss8aNwAAAAABAQECAgICAwMDBAQEBAQFBQUFBQYGAAYEBwgJFwsODxMAAQMFFQIKAA0MFAAAFhgZABEQEgAAAAAAAAAAAxgAMAAAAKoAA6qAAuqgCrqgCq6gCqvwCuqAKuqAK6qAK6qAK6qAK6qAK6qAK6qPK6q/K+q/L+q8P+qAD+qAD/qAA/qAA/qAA+qAAKqAAxgAMAAAqqqoqqqo6qqsOqqwLqrgq/+oo1fopVVovdX4tVVYn1dYlXXYtVV4v1d4tdd4rd3or1foL3fgP1fwP//wD//AA+8AAqoAAqoAAxgAMAAAAKoAAKqAA+qgArqgAq6gAq/wAq6AAquAAquAAquAA6uAAurAAurAArqAArqAAq6wAK7wAKv8AKv8AKr8AKrwAKqAAKqAAKqAAxcAGAAAAKqAAKqAAKqAAKqAAKqAAKKAAKKAAKKAAKKAAKKAAKKAAqKAAqKAAqLAD8PAD8PwD8PwPwP//wP//wP/P8P8D8PwA8DAAxgAMAAAAKoAAKqAAuqgArqgAr6gArvwArqAArqAArqAArqAArqAArqAArqAArqAArqAArqAA/qAA/qAA/qAA/qAA/qAA/qAAPqAAKqAAhwBHQAAqoCqgKqAqoCqgCqAKoAqgCqAKoAqgCqAKoAqgCqAKoAqgCqAPwA/AD8APwA/AD8APwA/AD/AP/ADFgAXAP8AqoAAqoAAqoAAqoAAqoAAooAAooAAooAAooAAooAAooAAooDwooD/ooD/88D//8D/z8DwD8DAD8AAD8AAD/AAD/wDFwAYAAAAqoAAqoAAqoAAqoAAKoAAKoAAKoAAKoAPKoAPKoA/6gA/+gD/+gD/+gDADwDAPwAAPwAAPwAAPwAAPwAAPwAAP8AAP/ADFgAXAP8AqqAAqqgAKqgAKqoAKqoAKioAKioAKioAKioAKioAKj8AKjwAKPwAKP8A/P8A/PwA/PAD8AAD8AAD8AAD/AAD/wADGAAwAAAAqgAAqoAD6qACuqACr/AK//Aq9Vwr1VQrV3WrVVerVVWrXVeq1V0qtfcqr106q/cMq/cDq/8A//wAv/wAqvAAqoAAqoAAqoADFgAXAP8CigACigACigACigACigACigACigACioACioACioACioACioACioADy8ADw8ADw8ADw8ADw/wPw/wPw/wPA/AAA8ADGQBHAAAAqAACqgACqgAKqoAKqoAKqoAqqqAqqqAr/6Av/+Av/+Av/+Av/+Ar76AqqqAqqqAquqAq3qAq3qAq3qAquqAqqqCqqqiqqqiqqqgDFwBGAAACqgAKqoAKqoAKqqAqqqAqqqAqqqgqqvwqq/wqq/wqq/wqq/gqqvgqqqgqqqAqqqMKqq8Kqq8Kqq8KqqMKqqAKqoAKqoADFwAYAAACigACigACigACigACigACigACigACigACigACigACigACigACigADygADzsAA/8AD/8AD/8AD/8AD/8ADz/AAD/AAA/ADFgAXAP8CigACigACigACigACigACigAKigAKigAKigAKigAKigAKCgAKCgAPCgAPDwAPDwAPDwD/DwD/D8D/D8A/A8APAAABEwIvAAAgrLjoqKioqCgoKCgoKDzw8MDAARcCLwAAoKyw4KCg4ODg4ODg4ODg4PDw8PDw8MABFQIvAAAgrLDgoKCoKCgoKCgoKCg8PDw8PDACFwAYAAACigKKAooCigKKAooCigKKAooCigKKAooCigPKA88D/wP/A/8D/w//P/w/wD8AAxkARwAAAKgAAqoAAqoACqqACqqACqqAKqqgKqqgKqqgKqqgKqqgKqqgKqqgKqqgKqqgKqqgKqqgKqqgKqqgKqqgKqqgKqqgqqqoqqqoqqqoARgBMAABqKqqqqr/qqqqqqqqqqqqqqqqqqqqqqqqARcALwAAKuo6LisqLi4uLi4uLi4uLj4+Pj4+Pg4DFwAYAAACqgACqgACqgACigACigACigACigACigACigACigACigACigACigACigADzwADzwADzwADzwADzwADzwAPz8A/z/A/z/ABFwAvAAAq6jouKyoqqqKioqKiojL+Pg4OAgICAgEXAC8AACrqOi4rKiqioqKioqKiovLy8vLyMgICCBArRFZZcosODg4ODg42/xYbICUnKTg5Ojv/PT4/QP9APz0+/zz/N/88/zM2ODo8PkBCQkP/Rf9F/0X/RP9F/0b/R/9KTE5QUlRJ/0r/S/9K/0n/S/9XTf9gYmZqbG5wUf9OT1D/UE9O/07/Uf9O/0//eXt/g4WHiVX/VFNS/1JTVP9S/1X/Uv9T/4xW/wCAgIAAAAAAAAAAAAAAAAAAAQEBAAEBAAACAgIAAgIAAISEhAAAAAAABAQEAAAAAAADAwMAAwMAAAUFBQAFBQAA//+AAP//AAD//wAA//8AAP//AQD//wAA//8CAP//AAD/h/8AAAAAAP8H/wAAAAAA/wb/AAAAAAD/////BgYAAP///wD//wAA////AP//AAD///8A//8AAP///wD//wA=","words":7},{"n":9,"name":"Dr. Fred","colour":1,"mouth":6,"b":"xAYA2SCIBRsGiAVjabc1g6HvBSNHZZ65EB51k67F4PkPGXCA/ho4Vm4AAAABAQEBAgICAgICAwMDAwMDAwMEBAQEBAUFBQUKAAYEBwgJGgsPEBQAAQMFGAIADgwWAA0bFRcAGRwdABIREwAAAAAAAAAAAxgALwAAAKgAAqgAAqgACqgACqgACqoACuoAKuoAK6oAK6qAK6qAK6qAK6qAK6qFK6q1Kuq1Kuq0KuqACvqACV6AAVqAAXqAA+qAAqqAAygALwAAALgAAKgAAKgAAKqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqAD//AAxgALwAAAKgAAKgAAqgAArgAArgAAr4AAq4AAq4AAq4AA6+AA6uAA+uAAuvAAvrAArrAArqwAr/wAq1UAq1UAqtUAqtQAqqAAqqAAKqAAwgACAAAD8PwD8PwLwPKqwMqqgCqKoKoCoKgAoCAAxgALwAAAKgAAKgAAqgAArgAArgAAroAAroAAroAAroAArqAArqAArqAArqAArqAArqAArqAArqAArqAA/qAAV6AAV6AAV6AAPqAAKqAAggBCAAAP8A/wD/AP8A8ACoAKoAqoAMIAAgA/6/zwK//wK/PwKAPwIAPwAAKgAAKoAAKoAMKAAoAACAAAKAAAKA/AIA/AAA/AAA/AAA/AAAqAAAqgAAqgAMIAAgA/wD8qgD8qAD8oAPwAAPwAAKgAAKoAAKoAAMRABgAAAKqgAKqgAKqgAKqgAKqgAKqgAKqgAKqgAKqgAKqgAKqgAKqgAKqgAKqgAKqgAKqgAP/wAMHAAgA/w/zwAPjyAKj6AqDqAoCqCgCoAACgAMbAEkAAAIAAAqUACqlACulQCqvwDq/wB7VUBdVUBVVUBffUP66/H669FVVVFVVVFV1VBV1UBVVUBVVUBVVUAVVQAVVQAVVQAFVAAFVAAFVAABUAAD8AAIEADcAAAMAAPwAAwAwAxsASQAAAAAIAVUIBVVIFVVIP//4///4VVVYVVVQVVVQVVXwX/+gV/+gXdVwXVVVXVVVXVVVV1VQFVVQFVVQBVVQBVVQAVVUAFVUAFVUAFRUAFQAAPwAAwgACAAAAK/wAq/wAq/AAo/AAAqAAAqgAAqgAAKgAwcACAD/Dz/Ajy8AryoAqwqAqgKAKgCgCgAAARECLAAAgICgoKCo6Ojo6Ojo4GBgQEABFQIsAACgoKCg4ODg4ODg4ODg4ODg8FBQUMABEwIsAACAoKCgoOjoODg4ODg4ODg8FBQQAggACAAAP+g/6g/qD8oKgCqAKoAqAAICATcAAAMAAPADGwBJAAAAAgAAVIABVSAFVWAP/+AP/8AVVVAVVVAVVVAVVVDVVVxVVVRVVVRVVVRVVVQVVVAVVVAVVVAVVVAFVUAFVUAFVUABVQABVQABVQAAVAAA/AACBQE5AAADAAAAAIAAMADgAygALwAAALgAALgAALgAAKqACqqACu6ACqqACqqACq6ACqqACqqACq6ACqqACqqACq6ACqqACqqACq6ACqqACqqACq6ACqqACqqACq6ACqqACqqACq6ACqqACqqACq6ACqqACqqACq6ACqqACqqACq6ACqqACqqACqqAD//AARYALQAAAioqKiouLi4uLi4uLi4uLi4+FhYWDAMIAAgAAAPPAAPPAAPPAAPPAAPPAAqKgCqKoCqKoAMIADkAAAwAwAMDAAO7AAP/AAC8AAAwAAAAAAAwAAESAC0AAAIKCioqKqqurq6urq4uJycHBwEUAC0AAAIKKioqKq6usrKysrKysrLyUlIQCBArPlBfdYsODg4ODg4+/xYbICUnKUFCQ0T/RkdISf9JSEZH/0X/QP9F/zE0Njg6PEtM/07/T/9O/03/T/9ERkhKTE5R/1L/U/9S/1H/U/9VV1lbXVj/Vv9X/1X/Wf9lZ2tvcXNd/1pbXP9cW1r/Wv9d/1r/e32BhYeJYf9gX17/Xl9g/17/Yf9e/5GRkZGRkWL/AICAgIIAAAAAAAAAAgAAAAABAQEDAQEAAAICAgQCAgAAhISEggAAAAAEBAQCAAAAAAMDAwMDAwAABQUFBAUFAAD//4CC//8AAP//AAL//wAA//8BA///AAD//wIE//8AAP///4D//wAA////AP//AAD///8B//8AAP///wT//wAA////gv//AAD///8C//8AAP///wP//wAA////BP//AA==","words":15},{"n":10,"name":"Nurse Edna","colour":1,"mouth":6,"b":"vQYAqiCBBRQGgQVjabc1g6HvBSNKaKG8FiB6mLPK5f4UHHZ//Rk3T2cAAAABAQEBAgICAgICAwMDAwMDAwMEBAQEBAUFBQUKAAYEBwgJGgsPEBQAAQMFGAIADgwWAA0bFRcAGRwdABIREwAAAAAAAAAAAxgALwAAAKgAAqgAAqgACqgACqgACqoACuoAKuoAK6oAK6qAK6qAK6qAK7qAK76FK6/1Kv/1Kv/0KuqACvqACV6AAVqAAXqAA+qAAqqAAygALwAAALgAAKgAAKgAAKqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqAD//AD//ACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqACqqAD//AAxgALwAAAKgAAKgAAqgAArgAArgAAr4AAq4AAq4AAq4AA6+AA6uAA+uAAuvAAvrAArrAA/qwA//wAq1UAq1UAqtUAqtQAqqAAqqAAKqAAwgACAAABUFQBUFQJQFKqQEqqgCqKoKoCoKgAoCAAxgALwAAAKgAAKgAAqgAArgAArgAAroAAroAAroAAroAArqAArqAArqAArqAArqAAr6AAr/AAr/AArqAA/qAAV6AAV6AAV6AAPqAAKqAAggBCAAAFAAUABQAFAAUACoAKoAqoAMIAAgA/6VRQKVVQKVFQKAFQIAFQAAKgAAKoAAKoAMLAAsAACAAACAAAKAAAKAUAIAUAAAUAAAUAAAUAAAqAAAqgAAqgAMIAAgA/wBUqgBUqABUoAFQAAFQAAKgAAKoAAKoAAMRABgAAAKqgAKqgAKqgAKqgAKqgAKqgAKqgAKqgAKqgAKqgAKqgAKqgAKqgAKqgAKqgAKqgAP/wAMHAAgA/wVRQAFhSAKhaAqBqAoCqCgCoAACgAMcAEoAAACoAAK6AAK6AAL+AAK6AAK6ACaqYIv/iCpWoKlVqKlVqKlVqKvfqK666K666CXdYCVVYCV1YAV1QAVVQAVVQAVVQAFVAAFVAAFVAAFVAABUAAD8AAICADYAAAMDALgDHABKAAAACoAAKoAA6sAA6sAAOoAIuoAir8AKqkAKqVCqpVAqpVCqpVCqpfCqv6Cqn6CqlXGqlVWqpVUqlVAqlVAqVVCJlVAiVVEAVVQAVVQAVFAAVAAA/AADCAAIAAAApVACpVACpUAChUAACoAACqAACqAAAqADBwAIAP8FFUCFJQClKgCpCoCqAoAqAKAKAAABEQIsAACAgKCgoKjo6Ojo6OjgYGBAQAEVAiwAAKCgoKDg4ODg4ODg4ODg4ODwUFBQwAETAiwAAICgoKCg6Og4ODg4ODg4ODwUFBACCAAIAAAVaBVqBWoFSgqAKoAqgCoAAQICNwAA4CADHABKAAAAqAAC7gACugACugACugACugAmumCL/4gqqqCqqqiqqqiqqqiqqqiqqqiqqqgqqqAqqqAqqqAKqoAqqqAKqoAmqmACZgABVQABVQABVQAAVAAA/AABAwI3AADg8DADKAAvAAAAuAAAuAAAuAAAqoAKqoAKqoAKqoAKqoAOqsAOqsAOqsAOqsAOusAOusAPu8AP/8AP/8AKqoAKqoAKqoAKqoAKqoAKqoAKqoAKqoAKqoAKqoAKqoAKqoAKqoAKqoAKqoAKqoAKqoAKqoAKqoAKqoAKqoAKqoAP/8ABFgAtAAACKioqKi4uLi4uLi4vLy8uLj4WFhYMAwgACAAAAUUAAUUAAUUAAUUAAUUACoqAKoqgKoqgAwYAOAAADADAAwMAA7sAA/8AALwAADAAARIALQAAAgoKKioqqq6urq6ury8nJwcHARQALQAAAgoqKioqrq6+vr6+s7OzsvJSUhAIECs+UF91iw4ODg4ODj7/FhsgJScpQUJDRP9GR0hJ/0lIRkf/Rf9A/0X/MTQ2ODo8S0z/Tv9P/07/Tf9P/0RGSEpMTlH/Uv9T/1L/Uf9T/1VXWVtdWP9W/1f/Vf9Z/2Vna29xc13/Wltc/1xbWv9a/13/Wv97fYGFh4lh/2BfXv9eX2D/Xv9h/17/kZGRkZGRYv8AgICAggAAAAAAAAACAAAAAAEBAQMBAQAAAgICBAICAACEhISCAAAAAAQEBAIAAAAAAwMDAwMDAAAFBQUEBQUAAP//gIL//wAA//8AAv//AAD//wED//8AAP//AgT//wAA////gP//AAD///8A//8AAP///wH//wAA////BP//AAD///+C//8AAP///wL//wAA////A///AAD///8E//8A","words":1},{"n":11,"name":"Weird Ed","colour":9,"mouth":6,"b":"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","words":13},{"n":12,"name":"Dead Cousin Ted","colour":1,"mouth":6,"b":"3gEAuwcMATUBDAEYGB4YBQAAAAABAAQAAQMAAgAAAAAAAAAAAAAAA0sASwAAAqAAC/gAPq8AKqoAKqoAq/qAvq+A6qrAr76A+uvA+uvAr76Av/+A6qrAqqqAq/6ArquAuquAKqoAKqoAK/4ADqgACqgACqgAArAAAuAAA6AACqwAProA6+qA6v6A6+ug76rw/urgurrgrq7gq67wquvg+u/g7r6w6/6AP//AP//APv8AOq8AOqsAPqsAO/sAKq8AOqsALqoAK+oAKr4AOqsAL6oAKuoACrwACqgAD6gACugACrwACqgACqgAD6gACvwACqgACqgAD6gACvwACqgACqgADqsAK74AquqAqiqAAQEBEQD/gAgQFxodICMmDg4ODg4ODP8SFA7/DQ7/GA//GxL/HhT/IRX/JBb/Jxf/AAEAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/////////////////////////////////////////////////////////////////////////////////////w==","words":1},{"n":13,"name":"Purple Tentacle","colour":4,"mouth":255,"b":"/AMAewcrA1MDKwMYHhEzJgAAAQECAAAAAQMEAAIAAAAAAAAAAAAAA08ATwAACqoAKqqAKqqgqqqgqqqoqCqooAqooAqooAKooAKooAOoKAeoADeoADegANegAF6gAvqgCqqACqoAKqoAKqgAOqgAXqAAXqAA3qAA3qAA3qgA3qoA3qoAXqqAOqqAKqqAKqqgKqqgCqqoCqqoAv6oA1eoAHeqAHeqAHeqAHeqAHeqAHeqAFeqAL6qAqqqCqqqCqqqCqqoP6qoP6qoFeqoHeqgXXqgXXqAXXqAXXqAXXqgXXqgXXqgHeqoFeqoP6qoP6qqCqqqCqqqCqqqAqqqAKqqAqqqAqqqA6qoBf/8BVVUFVVVNVVVDVVXA//8Ag4AHAAAP8AVAFVwX1xfXF9cX1xfXF9cXVwVcBUAP8A/AANPAE8AAAqqACqqgCqqoKqqoKqqqKgqqKAKqKAKqKACqKACqKADqCgHqAA3qAA3oADXoABeoAL6oAqqgAqqACqqACqoADqoAF6gKF6gqN6qqt6qqt6qqt6qqt6qql6qqjqq6iqq6iqrqgKiqgACqgf6qh96qh1qqh3qqpeqqr6qqKqqqKqqgKqqgKqqgCqqoAv+oA1eqA3XqA3XqA3XqA3XqA3XqA3XqA3XqA3XqA1eqAP+qAKqqAKqqAqqoA//6BVVfBVVVFVVVVVVVV//1R//9AVVUAAAAAAAAAAAAAAAAAP/AD///P///////z///A//8ANVAFUAAAAqAACKgAACgAACgAACoAACoAACoAAKoAAKoAAKoAAKoAAKoAAqoAAl4AAd4AAd4AAd4AAd4ACV4ACX4AC/oACqgAKqgAKqgAKqgAKqgAKqgAL+gANXgAt3oAt3oAt3oAt3oAt3oAt3oAtXoAr+qAqqqAqqqAqqqAqqqAqqqAv6qA1eqA3eqg3eqg3eqg3eqg3eqg3eqg1eqgv6qgqqqgqqqgqqqgqqqA/qqA/qqAV6qBd6oBdeoBdeoBdeoBdeoBdeoBdeqBdeqAV6qAV6qA/qqA/qqAKqqAqqqAqqqAqqqAqqqAqqqAKqqAOqqAX//AVVVBVVVTVVVQ1VVwP//wgLDhEZHyIlCQz/DA3/Dw7/ExcPEBH/Ef8bHRT/FP8gFf8jFv8mF/8AAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIEAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAEAAAAAAP8AgQD//wAA/wABAP//AAD/AAEA//8AAP8AAQD//wAA////gf//AAD///8B//8AAP///wH//wAA////Af//AAD///8A//8AAP///wD//wAA////AP//AAD///8A//8A","words":4},{"n":14,"name":"Green Tentacle","colour":5,"mouth":255,"b":"/AMAewcrA1MDKwMYHhEzJgAAAQECAAAAAQMEAAIAAAAAAAAAAAAAA08ATwAACqoAKqqAKqqgqqqgqqqoqCqooAqooAqooAKooAKooAOoKAeoADeoADegANegAF6gAvqgCqqACqoAKqoAKqgAOqgAXqAAXqAA3qAA3qAA3qgA3qoA3qoAXqqAOqqAKqqAKqqgKqqgCqqoCqqoAv6oA1eoAHeqAHeqAHeqAHeqAHeqAHeqAFeqAL6qAqqqCqqqCqqqCqqoP6qoP6qoFeqoHeqgXXqgXXqAXXqAXXqAXXqgXXqgXXqgHeqoFeqoP6qoP6qqCqqqCqqqCqqqAqqqAKqqAqqqAqqqA6qoBf/8BVVUFVVVNVVVDVVXA//8Ag4AHAAAP8AVAFVwX1xfXF9cX1xfXF9cXVwVcBUAP8A/AANPAE8AAAqqACqqgCqqoKqqoKqqqKgqqKAKqKAKqKACqKACqKADqCgHqAA3qAA3oADXoABeoAL6oAqqgAqqACqqACqoADqoAF6gKF6gqN6qqt6qqt6qqt6qqt6qql6qqjqq6iqq6iqrqgKiqgACqgf6qh96qh1qqh3qqpeqqr6qqKqqqKqqgKqqgKqqgCqqoAv+oA1eqA3XqA3XqA3XqA3XqA3XqA3XqA3XqA3XqA1eqAP+qAKqqAKqqAqqoA//6BVVfBVVVFVVVVVVVV//1R//9AVVUAAAAAAAAAAAAAAAAAP/AD///P///////z///A//8ANVAFUAAAAqAACKgAACgAACgAACoAACoAACoAAKoAAKoAAKoAAKoAAKoAAqoAAl4AAd4AAd4AAd4AAd4ACV4ACX4AC/oACqgAKqgAKqgAKqgAKqgAKqgAL+gANXgAt3oAt3oAt3oAt3oAt3oAt3oAtXoAr+qAqqqAqqqAqqqAqqqAqqqAv6qA1eqA3eqg3eqg3eqg3eqg3eqg3eqg1eqgv6qgqqqgqqqgqqqgqqqA/qqA/qqAV6qBd6oBdeoBdeoBdeoBdeoBdeoBdeqBdeqAV6qAV6qA/qqA/qqAKqqAqqqAqqqAqqqAqqqAqqqAKqqAOqqAX//AVVVBVVVTVVVQ1VVwP//wgLDhEZHyIlCQz/DA3/Dw7/ExcPEBH/Ef8bHRT/FP8gFf8jFv8mF/8AAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIEAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAEAAAAAAP8AgQD//wAA/wABAP//AAD/AAEA//8AAP8AAQD//wAA////gf//AAD///8B//8AAP///wH//wAA////Af//AAD///8A//8AAP///wD//wAA////AP//AAD///8A//8A","words":5},{"n":15,"name":"The Meteor Police","colour":5,"mouth":6,"b":"bQYAoh8xBcQFMQVgZpam0P0tTXqt4OwZoLI5aZaovdsLKbC+zuMQHwAAAAAAAAEBAQEBAQICAgMDAwMDAwQEBAQEBAUFAAYEBwgJGgsPEBQAAQMFGAIADgwWAA0bChcAGRwVABESEwAAAAAAAAAAAw4AGAAABUAAFVVAFVVAFdVAF1VKF1V6F1V6FdV4FdVABdVABqVAAqAAAqAAAqAAAQoBFwAAVVVVVVVVVVVVVQMMABcAAAFVQAVVQAXVQAV1QAV1QAVdQA1dQAFXQANXoADVoAA1oAANoAMNAA0AAAP/wAP/wAP/wAP/wA/PwA/P8A/P8D8D//8D//8A/z/A/A/A8APAAAMOABgAAAVAAAVVQAVVQAV1QAV1QAV1QAXVQAXVQAXVQAXVQASpQAKoAAKoAACoAAINAQ0AAP/A/8D/AP8A/wD/AD8APwA/ADwAPwA/wD/wAw0ADQD/A//AA//AA//A8P/A//PA//PA///A/8/A8A/AwA/AAA/AAA/wAA/8Aw8ADwAADz/ADz/AP/8AP/8A//8A//8A8A8AwD8AAD8AAD8AAD8AAD8AAD8AAD/AAD/wAw8ADwD/AP/8AP//AP//AP//AP88APz8ADz/APz/APz8APzwA/AAA/AAA/AAA/wAA/8AAgMBGQAADAAPwAAwAw0ADgD/D//wD//wD//wD//wD8PwD8PwD/PAA/PPA/P/D8P8DwP8PAPwAAPAAysAPgAAADAAANwAADAAAVUAADAAAVUAADAAAVUAADAAADAAADAAADAAAPwADwPAMAAwwAAMwAAMwAAMyACM3QHc3QHcxABMyACMwgIMwgIMwooMwqoMwqoMyqqMyqqMju7Ip2dop2do6ams6qqs6qqs6qqsqqqoqqqo6qqsOqqwDqrAA/8AAwQAGQAAA88AD//AA/8AAPwAAysAPgAAADAAANwAADAAAVUAADAAAVUAADAAAVUAADAAADAAADAAADAAAPwADwPAMAAwwAAMwAAMwAAMwCwMwKMMwKMMwKQMwCAMwCAMwCgMwCgMwKoMwKoMwqqMzqqM+6u8+6nc+unc+qpM+qqM76qs6qqs6qqs6qqs6qqsOqqsDqqsA//wAw4ADgAAD//wD//wD8/wD8PwA/PwA/PwAP/wA//wA//AA8/AAA/AAA/wAA/wAAPwAw0ADgD/D//AD//AD8PAD8/AD8/ADw/ADz/Azz8A/z8A/w/A/wPAPwDwDwAAAQwCFgAABBxcdHR0dHToKCggAQ8CFgAABBRUVHTU1NT8qKiooKAgAgwBFgAAAAQAFABUAFQAdADUANQA1KtUK1ArUAtAAw4ADgAAP//AP//APw/APw/APz8APz8AP/wAP/8AD/8AD88AD8AAP8AAP8AAPwAAAgwAFgAAQABQAFQAVQB1AF0AXQBXAFegF6AXoASAAysAPgAAADAAANwAADAAAVUAADAAAVUAADAAAVUAADAAADAAADAAADAAAPwADwPAMAAwwAAMwAAMwAAMyACM6gKs6gKsyACMyACMwgIMwgIMwooMwqoMwqoMyqqMyqqMiqqIqqqoqqqo6qqs6qqs6qqs6qqsqqqoqqqo6qqsOqqwDqrAA/8AAgQBGQAAD8AD8APwADABCgEXAABVVVVVVV1dVVVVAQ8AFgAAQFBUVXVdXV39qKioKCggAw0ADQAAD//AD//AD//AD//AD//AD//AD8/AA88AA88AA88AD8/AP8/w/8/8AwMAGQAADADAD8/ADDDAAQwAFgAAQNDUdXV1dXWtoKAgCBArPlBfdYsODg4ODg48/xYbICUnKT4/QEH/Q0RFRv9GRUNE/0L/Pf9C/zE0Njg6PEhJ/0v/TP9L/0r/TP9ERkhKTE5O/0//UP9P/07/UP9VV1lbXVX/Uv9U/1P/Vv9lZ2tvcXNa/1dYWf9ZWFf/V/9a/1f/e32BhYeJXv9bXVz/XF1b/1z/Xv9c/5GRkZGRkV//AICAgIIAAAAAAAAAAgAAAAABAQEDAQEAAAICAgQCAgAAhISEggAAAAAEBAQCAAAAAAMDAwMDAwAABQUFBAUFAAD//4CC//8AAP//AAL//wAA//8BA///AAD//wIE//8AAP///4D//wAA////AP//AAD///8B//8AAP///wT//wAA////gv//AAD///8C//8AAP///wP//wAA////BP//AA==","words":5},{"n":16,"name":"The meteor","colour":4,"mouth":192,"b":"SAEAPgi5AN8AuQAbIWNxf5gAAAAAAAAAAAABAAIDBAUAAAAAAAAAAAAAAxQAMAAAACgAAu6AB6qwF6rUFbuUVXpVV19dVV2lVV1l1Xl1VXnXdeVV171XV6dXPlV8HXVcN1fwDd9wA3fAAP8AAQgBHQAAAiIiIiICAAIBCAEaAAAgIgIAAgICAgETARwAAAIgIAAAAAAAAAAAIAACAgICAgIBGwEcAAACIiICAAAAAAAAAAAAAAAAAAAAAAAAAAICAgIICw4RFB0gIwkO/wwP/w8Q/xIR/xYYF/8TFBUW/x4Y/yEZ/yQa/wAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==","words":4},{"n":17,"name":"Mark Eteer","colour":1,"mouth":6,"b":"LAcAXh/wBYMG8AVgZrTTIWy6+ECL09wkbHfCDVVsh6DU3ydFYq220wAAAAABAQEBAgICAgMDAwMEBAQEBAQEBQUFBQUFAAYEBwgJGQsPEBQAAQMFFwIADgwWAA0aChUAGBscABIREwAAAAAAAAAAAxgALwAAAPwAA/7AA/7AD/6AD/7AD/7AD37AP37APf7APf7APf7APf7APf7APf7FPf71P371P370P36AD36ADV/AAV/AAX/AAf/AAP/AARkBLwAAVP///////////////////////////////wMYAC8AAAD8AAD+wAP+wAP+gAPewAPewAP2wAP2wAP+wAP+wAH/wAN/wAN/wAPfwAPfwAP38AD38AD9VAD9VAD/VAD/UAD/wAD/wAD/wAMXABcAAAD/wAD/wAD/wAD/wAD/wADzwADzwADzwADzwADzwADzwAPzwAPzwAPzwA/DwA/DwA/D8D8D//8D//8D/z/D/A/A8APAwAMYAC8AAAD8AAD+wAP+wAPegAPewAPewAPewAPewAPewAPewAPewAPewAPewAPewAPewAPewAPewAPegAPegAFfwAFfwAFfwABfwAD/wAIcARwAAP/A/8D/wP/A/8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wDwAPwA/wD/wAxYAFgD/AP/AAP/AAP/AAP/AAP/AAPPAAPPAAPPAAPPAAPPAAPPAAPPA8PPA//PA//PA///A/8/A8A/AwA/AAA/AAA/wAA/8AxcAFwAAAP/AAP/AAP/AAP/AAD/AAD/AAD/AAD/ADz/ADz/AP/8AP/8A//8A//8AwA8AwD8AAD8AAD8AAD8AAD8AAD8AAD/AAD/wAxYAFgD/AP/wAP/8AD/8AD//AD//AD8/AD8/AD8/AD8/AD8/AD8/AD88ADz8ADz/APz/APz8APzwA/AAA/AAA/AAA/wAA/8AAQMCNQAA8AAwAxYAFwD/A88AA88AA88AA88AA88AA88AA88AA8/AA8/AA8/AA8/AA8/AA8/AA8/AA8PAA8PAA8PAA8P8D8P8D8P8DwPwAAPAAxYARQAAAVUABVVABVVAFVVQNVVwNVVwN11wNVVwN99wHrrQFppQF99QFVVQFXVQBVVABVVABVVAAVUAAVUAAFQAAFQAAPwAAQUBNgAA/PwwADADFwBFAAAFVQAVVUAVVUBVVVBVVVD/9VD/9VD/9VD/9fD/X6D/VaT/VfQ/VVQV1VQVVVAFVVABVVAAVVAAVVAAVVAAVVAAVAAAVAADFwAXAAADzwADzwADzwADzwADzwADzwADzwADzwADzwADzwADzwADzwADzwADzwADz8AA/8AD/8AD/8AD/8AD/8ADz/AAD/AAA/ADFgAXAP8DzwADzwADzwADzwADzwADzwAPzwAPzwAPzwAPzwAPzwAPDwAPDwAPDwAPDwAPDwAPDwD/DwD/D8D/D8A/A8APAAABEQIsAADAwPDw8Pw8PDw8PDwwcHBAQAEVAiwAAMDA8PDw8PDw8PDw8PDw8PDwUFBQQAETAiwAAMDw8PDwPDw8PDw8PDw8PDwUFBACFwAXAAADzwPPA88DzwPPA88DzwPPA88DzwPPA88DzwPPA88D/wP/A/8D/w//P/w/wD8AAQUCNgAAMPDwADADFgBFAAABVQAFVUAFVUAVVVA1VXA///A///A///A///A///Af/9Af/9AX/1AVVVAFVUAFVUAFVUABVQABVQAAVAAAVAAA/AABGAEvAAC4q7u7u7u7u7u7u7u7u7u7u6ur//////8BFwAuAAADAw8PPz8/Pz8/Pz8/Pz8/Pz8/FxcXBwMXABcAAAP/AAP/AAP/AAPPAAPPAAPPAAPPAAPPAAPPAAPPAAPPAAPPAAPPAAPPAAPPAAPPAAPPAAPPAAPPAAPPAA/PwD/P8D/P8AEDATUAAPwAMAEXAC4AAAMDDw8/Pz//8/Pz8/PzMzc3BwcDAwMDARcALgAAAwMPPz8/P/Pz8/Pz8/Pz8/PzU1MTAwMIECs+UF91iw4ODg4ODjz/FhsgJScpPj9AQf9DREVG/0ZFQ0T/Qv89/0L/MTQ2ODo8SEn/S/9M/0v/Sv9M/0RGSEpMTk7/T/9Q/0//Tv9Q/1VXWVtdVf9S/1T/U/9W/2Vna29xc1r/V1hZ/1lYV/9X/1r/V/97fYGFh4le/11cW/9bXF3/W/9e/1v/kZGRkZGRX/8AgICAggAAAAAAAAACAAAAAAEBAQMBAQAAAgICBAICAACEhISCAAAAAAQEBAIAAAAAAwMDAwMDAAAFBQUEBQUAAP//gIL//wAA//8AAv//AAD//wED//8AAP//AgT//wAA////gP//AAD///8A//8AAP///wH//wAA////BP//AAD///+C//8AAP///wL//wAA////A///AAD///8E//8A","words":3},{"n":18,"name":"The talk show host","colour":0,"mouth":6,"b":"BgIAAQosAV0BLAEhJzWAkN7uHgAAAAAAAAABAAAGAAQCAAUHAQMAAAAAAAAAAAAAAgQBNgAAAwAA8AAAADADFwBGAAAPzMA///D///D///D///D//dD/9VD/9fD/9VD/9dD9ddD9VVT9VVT9VVT9VVQ/VVA/VVAPVVADVVAAVVAAVVAAVVAAVUACBQE2AAADAACgACAAAAAwAxgARgAAAz8AD//AD//wP//wP//wPVVwNVVwN99wNVVwN1dwF1dQFVVQFVVQFVVQFXVQBVVABVVABVVABVVABVVAAVUAAVUAAVUAAPwAAgUANgAAAwMAqAAgAAAAMAMOAC8AAAC4AAOrAAO7AA+7wA+7wA+7wD+78D+78P+7/P+7/PO7PP/X/P9X/D/X8AIEADYAAAMDAPwAAAAwCAsOERcjJikJEv8ME/8PFP8TFRf/Fv8bHR8hHP8b/xn/Gv8kHv8nH/8vLy8vLy8g/wAAAICBAAAAAAAAAAEAAAAAAAABAgAAAAAAAAAAAAAAAAAAgIEAAAAAAAAAAQAAAAAAAAECAAAAAAAAAAAAAAAAAACAgQAAAAAAAAABAAAAAAAAAQIAAAAAAAAAAAAAAAD///+A//8AAP///wD//wAA////Av//AAD///8A//8AAP///4H//wAA////Af//AAD///8D//8AAP///wD//wA=","words":1},{"n":19,"name":"The man-eating plant","colour":5,"mouth":0,"b":"XAQArA1zA7MDcwMqMGyo5x1urTSw8gAAAAAAAQEBAgICAAEJCgcIAAIDAAQGBQAAAAAAAAAAAAAAAxIAEgAAABUAANVQAtdQAhfAAgVQAoAAAKAAACAAACAAACAAAqAACqgAK7oALI6A8IPAAIAAAIAAAIAAAxIAJAAACgoAKw6ArguAug7guw7guw7guw7guw7guw7gqw6gqw6gqw6gqw6gKw6gKw6ALAOAIACAIACAAxMANAAAIAAIKAAoKAAoKAAoqAAquAAquACuuACuuACuuAK6uAK6uALrLAOrLAOsKAOwCgKwAALAAArAAA8AAxAARgAAAFVUFVVUFVVVnVVVh1VVt3VXsc99rF3dK1VVCPVXCg/8AoAAAoAAAKAAAKAAAKAAAxkAUAAAAABUAAVVABVVAFVVAVV1AVV/AVVfBVf/BVf8FVf8FX/MlX/Ah/8At//wtU/ArF//L3/8C1X8C1ffAtVdAtVdALVVAL1VAK9XAAP8AxMASwAAABUAAFVQAFVUBVVVFVVVFVVVlVX3h3f/t//zsQ/9rF3dK1VVCNVVCjVVAo/cAoAwAKAAAKAAAKAAAysAKwAAAAFUAAVVABVdAFXfA1f8C1/MC18ACMcACBfzCoX/AoV9AoBUAoAAAoAAAqAAAKAAgKAgoKCgoKCgoKCgoKCgqKKgKKIwOqjAD68AA6wAAKAAAKAAAKAAAKAAAKAAAKAAAKAAAKAAAKAAAKAAAKAAAKAAAKAAAKAAAKAAAKAAAKAAAjsAOwAAAIAAgACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAoACgAKAAoACgAKAAoACgAMUABQAAAABEAAFUAAVcADX/ALf8AIXAAIHwAKF8AChMAAgQAAgACggAAqqAA6rAAO8AACAAACAAACAAACAAACAAAMpACkAAAAVUABVVANVVAtVVQvd3QhHdwgVUAqAAAKAAAKAAAKAAAKAAAKgAACgAACgAACgAACgAACgAACgAACgAACgAAKoAAiiACuuACuugCuugCuugCuugCuugCuugCuugCyjgCCggACgAACgAACgAACgAACgAACgAACgAACgAAgQIis0Nzo9Dg4ODg4OGP8WGBocHiAZ/xr/G/8c/x3/Hv8lJykh/x//IP8uMDIl/yL/JP81Jv84J/87KP8+Kf+AgICAgICAgICCgICAgICAgISCgoCAgICAhYKDgICAgICAgICAgICAgIKAgICAgICAhIKCgICAgICFgoOAgICAgICAgICAgICAgoCAgICAgICEgoKAgICAgIWCg4CAgICAgYCAgICAgICDgICAgICAgISCgoCAgICAhYCAgICAgICAgICAgICAgIKAgICAgICAhIGBgICAgICAgICAgICA","words":5},{"n":20,"name":"Radiation","colour":4,"mouth":192,"b":"YgIA1waVAbkBlQEVG7c7AAAAAQADAgEAAAAAAAAAAAAAAAAAAzIAMgAAAAgAACAAACQAAIgAACAAABIAACgAAKgAAiQAAaCAAigAAKoAACgAAqIAIKggAaiACqoAAqgBApoAipmgaVaBCpioAmYAAqigSKIAIKSAAmAACqIAAigAAKkAAiAAAKoACCgAAKgAAiAAAGAAAiAAAJAAAIAAAIAAAGAAAIAAACAAAAAAAAgAAAAAAAAAAAAAAAAAAIAAAyoAMgAAACAAAIAAACAAAQAAACAAAEAAACAAAJAAACgAAKAAACgAASAAACQAAKAAAKgACKiAApoAAqAEAlUAQpmgKlaACpgEEmYAAKgAAKIAACSAAKAACJkAACgAABoAAigAAKAAACIAACgAABoAACgAACAAAKAAAAAAAAgAAAAAAIgAAxwALAAAACAAAJAAACAAACgAACAAAGAAAKAAAJgAAKgAAaAAAGUAAqgAAFRACZgAAKoAAGgAACIAAiQAABAAAKgAACgAAGAAACAAACAAACAAAAgAAAAAAAgACAsSFRgbHiEJCv8NEAsN/w//Ew//FhD/GRH/HBL/HxP/IhT/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==","words":1},{"n":21,"name":"The Edsel","colour":2,"mouth":192,"b":"yAEA/Af6AB8B+gAYHr3O5AAAAAAAAAABAAIEAwAAAAAAAAAAAAAAAzMARAAAEAAAeVAAeqAAeqAAaqAAamAAamAAqmAAOmAAPqAAP6AAH6AAV6AAd6AAH6QAP6EAPqBAOmCgqmCgqmKgqmogqmAgqmAgqmAgqmAgq2Agq2AgqmqgqmAgqmAgqmAgqmAgqmAgqmAgOqCgPqogP2ggH2AAV2AAd2AAE2AAD2UAPmUAOmUAqnXAqnXAqrXQarXUVAXVUAXVAAXBAQsBEAAABCYqJioqKCoICAgBEAEQAAAEJiYmJiYqKioqKgoqCAgIARABEQAACAgmJiYqKioqCioICAgACAgLDhEZHB8iCQz/DA3/Dw7/ExUT/xAREv8aFP8dFf8gFv8jF/8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAD/////////////////////////////////////////////////////////////////////////////////////","words":1},{"n":22,"name":"The meteor, falling","colour":2,"mouth":0,"b":"VgIAwAl9Aa0BfQEeJDxMqSFpAAAAAAABAQABAgMEBQYAAAAAAAAAAAAAAAAAAwYABgAAAIgAKqCiVIqgVqiAViAAEAAAAgUABQAAIghWqlagVgAQAAMdAB0AACCAAAiAAACECAgAAAAAgAYCIIIQgBAABIaAACCKAAEIgAAQEAYCABCACAkgIAIJgAAAAAEiAACIABYAgAGEgABCAAEoAACgEAKEAABoAAAQAACIQAERAAMmACYAAAAgAAAAAAAIAIAAggCACIACAIAACIIhIggAAEIIIAgggBgCAQCCACgEAECKAgggiBiAgAAoAAEIiBCCAQgQACEIgACiEgAICBIggAAIABAIgAEgIAAAhAhGAAAAgAAiIAGIgAAEAABAQAEiAAAIAAAZAAMWABYAAACAAAAAAAAAAAICAAAgAABECACKgAYCAAASAACIAAEIkAoCAAIRIAQAAACISAASAAEAgAAkAACIQAAKAACQAAAhAAIHAQcAACEAACASACJABIAAABkACAseISQnKi0JEP8NEBES/xYVFBMUFBMTFRUWFhf/Hxj/Ihn/JRr/KBv/Kxz/Lh3/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAABAAAAAAAA/////////////////////////////////////////////////////////////////////////////////////w==","words":1},{"n":23,"name":"Sandy, tied up","colour":7,"mouth":6,"b":"3AIAWA/+ATMC/gEwNpa1AwwjPVd1usLgAAAAAAEBAQEBAQEBAQAJAAIAAwAECgAICwwABgUHAAEAAAAAAAAAAx4AJQAA///8v//4///8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//wL//gP//wARkBLwAAVFVVVXW6qqqaVVVVVVVVVf//////////zwMYAEYAAACoAAqqgAqqgCqqoCqqoKqaqKpWqKVVaKdXaKVVaKdXaKdXaKVVaKV1aKVVaKVVaKVVaKVVaKVVaK1V6KtXqCr+oABUAAD8AAEDATYAADAwMAERAi0AAEBQUNDQ0BAQEBAQENBQUEBAARQCLQAAQFBQ0NDQEBAQEBAQEBAQ0FBQUEABFAItAABAUFDQ0NAUFBQUBAQEBAQEBBQUEAEYAC4AAAEFFRUeHh4SERERERERERMfFxcXBwMDAwMVABcAAAFFAAFFAAFFAAFFAAFFAAFFAAFFAAFFAAFFAAFFAAFFAAFFAAFFAAFFAAFFAAFFAAFFAAFFAAqKgCqKoCqKoAECATYAAMwwARgALgAAAQUVFR4eHhIRERERER0VFQcHAwMDAwMDARgALgAAAQUVFR4eHlJRUVFBQUFBQ0NTU1MTAwMDCBATFhkfJy8ODg4ODg4c/xEd/xQf/xch/xsdI/8k/yEjJv8mJyj/KSsq/yosK/8xMy7/L/8AAAAAAAAAAAAAAAAAAQEAAAAAAAEAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAQAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAAAAAABAAABAAAAAAAAAAAA////AP///wD///8A////AP///wD///8A////AP///wD///8B////AP///wH///8A////Af///wD///8B////","words":1},{"n":24,"name":"Sandy","colour":7,"mouth":6,"b":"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//8AAP///wD//wAA////Af//AAD///8E//8AAP///4L//wAA////Av//AAD///8D//8AAP///wT//wA=","words":7}]</script>
+<script type="application/json" id="mm-sol-rooms">[{"n":1,"side":2,"size":6263,"w":160,"h":17,"cols":[0,9,12,5],"cs":"AKpV/4fHp+eFAggIV4EBFFfC4MOCRxdA1ENUgkKgoQEAqoOhAQCqgQGCAKECAKoAQgqhAwCqABdDFYJHV4QCAgIIwkBWQ1nCoMZApUNZR2HCQFpDZcJAlUNlhAKAgCBHBqbApQGggKUBAP+lAQoCpQGppkeoR1nEAlRUUMKBAoIAKMQCFRUFR2VHKkeQgUCAgUI8R2ABVarGQKlFVkWmAoaGA0IPQgyARZoCkpLAhkBaxqDGQKXGRYUBigDFAaoAwwNUVKICQzwDAAoqAMIEVFBYUlpDVgMWlhaWR4ZHkgVB/8PD/0HFA33V7vxFYg2iAqoCAqoCAqoCqgICqoEKogKKiioqqqiooqqGoIQJAgKKCioqqqiookdWRYYBhIaEoeBFkgISkldDXwNcU19ZRNkCGdllRGcTZGfV9TU19TXF9bWPt7+Hx7s/0lJC0g7y8v8CqgICquowPAKqAgKhIczMAqoCAqqoAsACqgICqAKqAAqKKiqqqKiiooqKKiiooKCFATA8hQHMzIUBAsCECgKqAAoKKiqqqKiigkAPQwwEFwCClhdCFQRfU1BcV8ID2RkZ2UNZA2dkZGdDZQT1xQU11cJC8kT8Q6JDoAGAgIhCA4FDdUD1QnUDFwCClkMXBwgIKioiIqKqhQKAgHXGBDxXV1UUgkAqRgiBQICIQ/5EF0IVxgGqKkUIQAqEAQoqhaGCQCqkAQICRKhAosMDFABVAEIVBFUUghUApkaoAaIiwoKhQmGCoUUqAYqIpkIqRAgCCgCghaGFAQICRQgBoqJFCKYBAKilgMIEfV1X+jCGxAOlWlUVRVYBplqBowGoAoGkAioACEUgCPJSUlRUAAICAKMOqKiiAIqKCgqKgoKLr79V4QFVAOLA4QFVAOLA4QV1AOL6/lXhCnUAAqKioKCigoIAow8qKooPhYUVFQCAgAMPPDwwQvIByiqjAYCIpQOIiICgQqgCqgqKRQIBCgpHAoZAgEcIAmFgYYKhAlUAVYKhAkEAVYKhAlYVQYKhQ69AoKEBAOhC6kAqoYBFIECAgUQBgcIE1zcdjY9FhQGKw8MNVFSi8kpKKiqqqKiigoKFoYChgROqiqKiqCgqCgqhoaioqioqioWFxUKFAov/AERAgUfyA4iCiIiiQIBCiICiBACKCqqKokAKRSADqKigoEUIRSADKCgKCkUIoUUIhAIwwMOGQDDDIH3X7vyqAgKqAv/u/KoDAr8PD78/ug8/vwzPvz+6z7//v0I/Aavz4Qs8/PLyysoqKqqoqKKCoYFCKoChgQOqqKgAoYGggqGBAqgCAoUIo6OoqKoqKor34Qz8Mz+Pj7WPt7+Pz78/wQdd/dXVqgCqgKFAgKECgKoAoYChAqiqCqFACqFACkcMA/33/VXhA3UAf/3B4QV1AP1fV1fhAVUAwQTV1dZaaoGhA6CooqqBB6qiCKIqqgAipQIAzMzlgeOBAczM44ND/YFDhQOHh4vD5AL88vDjA/wCqgDjBD+AqgDX4ww/jw+1j/0/t7e/M0FBQ/0D/vwMfEN/AT//RfICMgDL5qHlQAJF8gP6KirA5AKPv69ELwHz8+UBIyNFLwHIyEXLAQjIRctAyEbLR+qiwUJ/okRFAq+rqsRDikMKQ49DP+WBRcsBCACixALK4uhD6kD+wYDEAkVFAERFAioqAOQCoKAP5IHloYDkAqioAOQCCgrw5ICln5A=","pic":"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","col":"Dw0JDkwIr0AKr0AKkb+ijr+/v7+/v7+8gqqGqYaphqmGqYaphqmGqYahjqGOoY6hjqGOoYLBgMGGoYHCiaGOoY6hjqGNooLBgMGFooHCiKKMo4ukjKOLpILBgMGEo4HChqSLpIukj6CPoI+rhKuEpIuliqWKq4SliqWKq4SrhKuEoI+gj6CPoIukgsGAwYOkgcKHo4yjjaKOoY2igsGAwYahgcKIoo6hjqGOoY6hgsGAwYahgcKJoY6hjqGOoY6hjqGOqYaphqmGqYaphqmGqYaphqyCv7+/s+Os47+/v7LjrOO/v7+y46zjv7+/v7+/v7+/v7+/v7+/v7+/v7+n","mask":"AwAIBZsBFACOQBykigEcAI4BHSKBAS4xjqGOoY4BLwCfn5+fn5+fh6CMAwwIFgCMoIGgjAMACBYAjKCBoIwDAAgWAIyggaCMAwAIFgCMoIGghEAEpMEDAAgWAITghqCBoITghgMACBYAhOCGoIGghOCGAwAIFgCE4IaggaCE4IYDAAgWAITghqCBoITghgMACBYAhOCGoIGghOCGAwAIFgCE4IaggaCE4IYDAAgWAITghqCBoISlwQMACBYAhOCGoIGghOCGAwAIFgCE4IaggaCE4IYDAAgWAITghqCBoITghgMACBYAhOCGoIGghKXBoQEWAJ+fn5+fn5+BpcGhARYAhOCGoIGghOCGAwAIFgCE4IaggaCE4IYDAAgWAITghqCBoITghgMACBYAhOCGoIGghKXBAwAIFgCE4IaggaCE4IYDAAgWAITghqCBoITghgMACBYAhOCGoIGghOCGAwAIFgCE4IaggaCE4IYDAAgWAITghqCBoITghgMACBYAhOCGoIGghOCGAwAIFgCE4IaggaCEpcEDAAgWAIyggaCMAwAIFgCMoIGgjAMACBYAjKCBoIwDAAgWAIyggaCMAw0IFgCPoJ+fn5+fn5+fn5+fn5+fn5+bAwkKER6NBQsDCyMfKI9AGY8BKTCHBAkKDhcfjAYLAxgLJCEqjwErMJgECQoOER+MBQsDGSAlH4xAGYIBLDCXCQkKDhEaISYhLTCHQAuBAhkDGY0CGQMZiQkJCg4RGyEbIS0wh0ALgQIZAxmNAhkDGYkJCQoOERshGyEtMIdAC4ECGQMZjQIZAxmJCQkKDhEbIRshLTCHQAuBAhkDGY0CGQMZiQkJCg4RGyEbIS0wh0ALgQIZAxmNAhkDGYkJCQoOERshGyEtMIdAC4ECGQMZjQIZAxmJCgkKDhEbISchLTAD","mch":"AP/zD4dHVUeqp4BCwIikQj+GQD+EAcPDg6XDQ8CBpQI/P8OCAcDAgUDDhkDAxqFFP6ODQMDFQPBEP4KkgqFAwIQB/PyKQMOBAcDAxALw/w+lgaUB/PzFgcWhhQH/8+VF/AHw8Ef8pkA/x+UBPz9FzwEDA+HFRc8Dw8Pw8MUBAgLGpoFF8ELApAE/P+3BRcNHwAEPA4VGw6ADAAgFmwEUAI4=","mn":400,"boxes":[[0,7,58,67,3],[8,18,58,67,0],[19,44,61,67,0],[23,93,45,45,3],[55,62,46,66,0],[45,71,67,67,0],[72,97,61,67,0],[98,126,61,67,0],[127,157,58,62,3],[127,157,65,67,0]],"objs":[[386,"doorbell",56,4,1,1,0,0,0,""],[28,"front door",54,1,11,10,0,0,0,"Aw0AD0AQQhEBEibCBycoHh8gIR4mwgc0NR4tLi8eJsIHAUEeATgBHibCBwFBHgEBRUYmwQhfYEEeAQFYWSbCAmRBHkIBAR4mwgIBQR5CAQEeJsICAUEeQmoBHiZCgAGBgkR0QJhCmQGam7jgp+Wh4KPjoOGj4aPgqeCu4LGfn5+N"],[22,"key",62,11,2,1,4,1,0,"Aw35AMGhgQ=="],[21,"door mat",54,11,11,1,0,0,0,"Aw8NikCJ4QeLycrLzM3Oz6jBig=="],[132,"stamps",5,15,1,1,6,0,0,"AA/vAQLvDwA="],[24,"package",4,15,4,2,0,0,1,"Aw0AAYenhw=="],[25,"envelope",4,11,1,2,10,1,0,"DwYHJQElM4EBBgc="],[27,"contract",4,11,1,2,10,1,0,"CgYHJQElM4EBBgc="],[18,"flag",1,10,2,3,0,0,0,"DQAKAwUAaG5vfX7BgwMDEBQVoQ=="],[17,"mailbox",4,11,2,2,0,0,0,"DQADDwNnAGxtgwMPAxIT"],[263,"mailbox",1,11,3,2,0,0,0,""],[20,"grating",43,12,8,4,13,1,0,"Aw0wPgkwMTAxMDEwMjk64wk/QElKUVJTVFVQgwNcAl1ev58="],[19,"bushes",43,12,8,4,0,0,0,"Aw0wOwkwMTAxMDEwMjk64wk8PUlKS0xNTk9QgwNcAl1ev58="],[23,"undeveloped film",73,14,1,1,0,0,1,"Aw1/AAJ/DQM="],[264,"bushes",69,13,4,2,0,0,0,""],[29,"tombstone",102,11,6,4,0,0,1,"Aw0A0MsGtLSzALMA9eS3lw=="],[30,"tombstone",110,11,6,4,0,0,1,"Aw0A0MsFtACzALMA4UD14reX"],[31,"tombstone",118,11,6,4,0,0,1,"Aw0A0M0DswCztORA9beX"],[240,"",158,0,2,17,0,0,0,""]],"name":"The front of the house","bg":0,"c1":9,"c2":12},{"n":42,"side":1,"size":2357,"w":70,"h":17,"cols":[0,9,14,52],"cs":"VQD/qqeH58dAVIYEFQVBUFSCQFSCCBUFQVBVFUVRVIcCFUVRTFACEEBQR1xHVEU/AT4/Rf7BR/5H+IIE1fX1/f+DQ1cBVX/DAf3xgQL99dWCoIShBRUFQVBUVaFDVAEUBKJEUKFDUEAQokAMRFwCDAwARFShRz4E/+/u/+9C7sIX9dVff/9fz0VFxcXDAMEDT19///AA1fX9wQL1FRWDQNWCRxSAQ1QEUEBAUABCFQQBICBVAUNBAykAEABCFAIAICBH7gf//PzDP/zwwKEPMPEBAQMAEBcPT3//9VUV/cICwABAgQHV9YEBFRWDQFBCUYOggUBAg6CBoIOggUAQgwMAVFQUpAgCQEAggIAgIKChAg8/P8QBFdVF9QM+Pj8/Qz5D70PuDUBPP/8/V/z/FFT0/PDAoYEBX3/BAw8AVPXEBBQFRVX9wQHBAYMB1f2BR1FHT0fThAJUQEyCAUUBooUDFQVQUIWiQFCDwgE/P4ID9fXV1YOiQBBDFMEKDwDA8Pz9BNT08BNCUKEBU3/BBA8zFT39xATB/X19XULVRE+BQEDEgaBE04FAEEQUAlRUFENAA0RERUWlCQNDAQ09Pf319dXDQPChAwFQ0PCjAQw8wgU/DwMD/x9D1UP1Af1dg0VUAVBQhQEVFUdFQFOGCMH9/PDwwMBED0Q/A//1DT/DGcAP9XVV1fX9/V9SSkJKQkpCShWFBYUFhQWFQ0+BAUBPw4EBAP9D04FAEETTgQEQ30MUA1RUFBRFXAFfVEZcBPHU1PT0QvwDUAUBAaEHQEBQP39fX1eCA0JKUlSDAgWFFYTApkDfRhDEQvxE0wITExDGBT9QU1NDA6ICVFX1Qv0B/39CT4ECQE9PwoGgwULTgQIQ09OigaICEAoq5KDmAgOgqORC0wQVFRATEMKBAgD/AELTgQIQ0xNC/IECAPz8QhCBQhBCP4ECAD8/QhQBVFRCFEAQRlACX19XiQJQAAKEAgC//4SgwYQCAfz/hkAVhkBUgwNQAAICgwEAv8GDoMKDAQH8wUdARxBDE0MQQ/yjAT8/pUcCRxVGVEBQRgKgxqDGQA9GFaCGAgBVUERTCANRAPz//Pz//EJABNXVwMAVooGhA1XT0xCBoYCiAVRUoYDlAQBVQhABFRWhgEIQgaGAQhCBAgBVBaKBoIFCFAJUVACBocGhA1X/AQDBoQRV/VAACkQLoUX8oUCvRL8BDwNF/KFFAqFAv8QBVQVF8QFASkVLoEb8AQCvRb9AA0b8xgH7AEYCAQC/xUAFRvECVEEAQxUDABBVAIOhAVUAg6CBoIMDAFBVAIMDAFUFAENUoEZFoEZUoEcLR/xHvwL/qgDBBQCq//uvAMECAKr/ogTw/wCq/0MCA8ICovJG8UDwRksCC6oAwQEAqsEBrwDBAQCqwaED8P8AqsFCAgTCAqLy8qHFoEUVoIMDVFFFFUJFBQFERVFRAIbEoOHDAfwC4UMLQ4vDoQGq/0LyA8ICAqJI8keLwqHgwQfy8sICAqLy8keoRypFPgVOQouLo6jjQ/wDPIygqEa/oEb8oMKg40LyBAICgqCqxQEAqkXyBAKqi6Oo5EL8BDyMoKiqRb8BAKpF/AEAqsGg5AXy8gICgqDhRPJAAuEDUFBUVIPBQD+hB1paau7DACCo4kL+Aj4AAuED8vLKKuZAq+MD66v++uMC+/+/5ED7wUDq5AHquuRAqOZAKuaEQlYBamrlpw==","pic":"AQMCCwEBFYlAnoRAFYkBntODQBWBAUJTRV0BwtSCAQQVgQJDVF6EAZ4IggEFFYEBRFWFQJ6DAQYViUCegwEHFolAnoMBCBdKI0DVg0AViUCehAMVJDNFhkCegwQJGCU0RoZAnoQDFSY1R4ZAnoMEBBUBNkiGQJ6DAQUViUCegwEGFYlAnoMEBxYkM0WGQJ6DBAoZJzRJRyNA1YMDFSY1R4ZAnoQDFQE2SIZAnoMBCxrkQGqDQJ6DAQsa5EBrg0CegwELGugBap6DAQsa6AFrnoRAFYlAnoMBDBtJDEDDgwMNHBw3SRwC4fH9rgXy/g4dKDhKKAHzAk4PAfQCThAP9QIRHik5SlZfbHaGCasD1sINEh8qOktXYG13hwGsA9fCBxMgKztMWGFugQQMrcTY4sEGFCEsPE1ZYoEFiJeuxcXjwQUBIi09TlqCBYkDr8bG5MGCQD6EBYoDsMXF5cGIQIqhAsfZ5sGIQIuhAsjZ5sGIBYyYAMnZ5sGKA7HK2ufBikCyoUDowYoDs8vb6cGIBY2ZtMzc6sGIBY6atcXF68GIBY+btsbG7MGIB5Cct8XF7fYCiECQoQTN3e73AkQMC1tjbwGRA7jO3e74AoQLXGRwAVydAM/d7vkCiQaeudDe7/oCiQGeuqFA1sGKA7vL2/DBigW8w9/f+wKJAp+90aEBfQKBQC5GPwKgvtGhAX0CgQovQE9AZUB4kqG/0aEBfQKBCjADUANmA3kAor/RoQF9AoEKMUFRQWdBekGjv9GhAX0CgQowA1ADZnF7AKS/0aEBfQKBCjFBUUFocnwCpb/RoQF9AoEKMANQA2YDfQKlv9GhAX0CgQoxQVFBZ0F9AqW/0aEBfQKBCjADUANmA34Cpb/RoQF9AoEKMUFRQWdBf5Omv9GhAX0CgQowA1ADZgOAAKK/0aEBfQKBCjFBUUFnQYGUp7/RoQF9AoEKMANQA2ZzgpWiv9GhAX0CgQoxQVFBZ3SDk6jA0aEBfQKBDjADUANmdYSWqcHS4OD8AoEKMiNSI2kjhSOqAZ7D","col":"CQsOD2UIn5+fn5+fn5+c////5b+/tEoN5UoN5UoNpUoNpkcNqkUNv7+/v7+vSgylSgylTQyiTQyiTAy/seGu4afG4afIp8inyKfIp8inyKfIp8inyKfIp8inyKfe","mask":"AwAHC5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn55ACeSJQASliUAFpYlABqWJwKWJwKWJwKWJwKWJwKWJwKWJwKWJwKWJwKWJwKWJwKWJQAiligEKDEMNkA==","mch":"AP8//IdHVUeqqEXwAQD/hqLDgKaApgIP/MCFAf8PheeAxgMABwufnw==","mn":112,"boxes":[[30,67,52,59,0],[30,67,60,68,0],[0,29,52,67,0]],"objs":[],"name":"The talk show","bg":0,"c1":9,"c2":14},{"n":48,"side":1,"size":2006,"w":40,"h":17,"cols":[0,15,6,5],"cs":"AP9VqofH56eGQECCCQMPPz79AAbV1ZXCAqpqv0J/A2+qAKDhA+bq+qqCBICgaJimhQENNYNACkJfgwOgqubqhQGAYIQCAQAEhkAPhAIP//CCCA//8AQEAA//8IEEEFAP/MCBQAOBAf8DgkLwBQDwPAwDA4cUwMAAAwIKCgUFCfqrr69rv6+vVeb6owK/uv6hAf7+oQWqurr//v6hBKqpmaqp4iAAgECgYGBQYAADAw4KCikW+eWpr7+/r/9fWlqe7//+/vrhDLq6//7+mKaqqZmqqaqCBIBAgEBghkADgggDDzzwwAAP//CDAf/whkMBggQUUVVUQIICUFBAiQcBBBDw8AAFUIFAA4IJQBAHFdXAMDAPP6IKAAM//f/D/P8D/1WiAz/D/1WmDFf/8MHFFBHA//AAQVHBgQQUVUUVFYRDQAMaJhYWQxXlAZqqoUS/Ba///vv/76LiAubp6uEImFhYVJSUZJgWQhpDFkC/RKsGaqr//vv/76FA/kNQA5CQYJCEBAEEFA8PRTyEAgM//4IBAz+iAhADP6RAP6MK/PDx9/MD/MAFUAChAsAFUIFAFKIFP08PDA/8ogL8wz+hAz/Pwz+iBRAQFQXB8KEQBVRUUEA///0FVRQA//3FRUCBBcDAQEBQJUMFCgEBAGpqqmqqWmpWQ68Bq6vhpAK/7++hAf76QuoW/6mq6uqpqq+/UJBQkJDAgAAlBgUJAQKB4QZqqlpalSr/Qr8Hr2urqv776+qhDeqqqamqr7///PBAgMCAg0AVQwVCAQIPDDxDA0APQsCERTwBPz+CAQM/oQNXAAM/owHwP6MD8AUV8KMEPw9DD/CkQPyhBT/P8/zDP0XEAvHxAUUFBQEDw8NDQ0JzpAL91ReiJP3VV3zR//3VV33VBEDVV33VVEABFVHRUEABFVVUUEABFVVUQRWBCkBQUBBAQJYlKgYCggGaauEFapoJAKur4wNaVv/q4Qirq6AA//z88MCCAQkChQKqViWEAqurYIRAwIZCAYEGBRUVUFABAUNFBAAVVVBAggQPQ1MTFEIEAQADpUA/oUT8QP2nAvDxxULEGsUAUFQVVQEVVVFFQEFVFQUDU1MTU1NDP//DP6sD/dXx8UL8BMxMQwEBQkECQEAQR3MTHRUUwMP//PBFRAQExBRRUUFRVRRDFQNVVEEVwwFBFcsHVEBQVFRQUECBxAoVFQVFRUFRUVRUVYIEQFBVFEBCBAQQQAMD86MI8MXX3/z88Ax8QvwC/8A/pALB8PykAlRQD6IC/cUPogP91Vd9oR391Vd91VT91Vd91FRAAFd9wBRUVRUFU1NDAwAQFQFCEELEAgBRVUIVQgWAQ3MEQ0MDA8FDxQXB8PxFRRXCAlQUFcIBVECBwQdUQAVVUABUQIYEEAMXAASBAQM/pEA/QvyhAs/Dw6JCPwHPz0L8pwbDw8DAwf3Vwh8UAAFHRVFQQAEVVdVUQAEVVVRBQAEVVVRBFVUUVVRBFcIFBQUBQVFRwUVFQBXBDFRXV1NTQEAAQFAF8P+BBQcPH3w88IEB/MCHEQEOOSrqqgpXV19aWp7voObq+uEBurqBBYBgmKCkZIENAQ4pKjqrAOp+fvpa3u6BBoBgkKCo5D9Cf4MXwMDExQUAAQHP8/MzPAxPT8HBxfXx8fD8wQFUQcMCVEEVxEAVygFUQIHBAVRAhEACRQEEq6trbqvhA2r//v6hQr8R//7+//77//6oqaqpqaWpqqurQ2oBKiqjQr4Dq+TkpEKoA6TYQ0eFoUAPhEL8hAcVAVBUFBQEBMFAFIEDQFVQAoYNampaqhYWBQq/v6+rq2rhEf767urq+u+rqaqoqKTw8MAKBoUCqmprhAHgwIoCFp5+hQOAgGolhQGrYIUEv2+uqxuCA0BAgICDBAIKDwsCg0KAn5+fn5+fn4M=","pic":"AAQOJJ+DoIXAk6CEoJOgn4QCFzZPh8CDBAUYN1BwgaCCoIQEBhk4UXGLBAcaA1JyiwQIGzlTc4iggQQJHDpUdIKggaCFAh07VZoDQFx5kI0DNXqRpoGgigN7kqe+igUkXXyTqL+DwIUGJV59lKnAz4SgggckQV9+laoD0IgHJQBCf5arwdGIByYAYICXrMLShwgPJwBhgZitw9OHCBAoJGKCma7EpYcHESlCY4Oar46IBxIqQ2SEm7DFhaCBBxMrRGWFnLHGiAkULEVmhp2ypQAEhgYVLUZnh56ziAcEFi5HAQGftIeggQcvSGiIoLUADoYHBAAwSWmJobaKBDFKaoqihKCFBDJLa4ujiwQzTGyMpIsENE1tjaWCoIOgggM1Tm6OjgFvj5g=","col":"CA0KAJ+fn5+Av7+/v7jf39/f39/f39/f39/N","mask":"AwAVGJ+fn5+fn5+fn5+fmgMMAxgAiwQEDQMVAIsEBQ4WGgCLAgYPF6GLAgcQGKGLAggRGaGLAgkSGqGLAQoToosBCxSijMCin5+fn48=","mch":"/wD8D6dHVUeqjkDwhALwAA+CCPAAA/Pw//AAD4EEzw/wAz+EAQD8hgIPw/PBhwU/P//wAA+DAQAPhsOCQMChAQM/guFAP4kC/PPPggHwD4HAggk/z8DAAD/Pz/DAogL//MCkhsCEAvzAAIIB/MCiAs/MwKQDABUYn58=","mn":216,"boxes":[[0,37,0,69,3]],"objs":[],"name":"The Edsel in space","bg":0,"c1":15,"c2":6},{"n":51,"side":1,"size":2517,"w":60,"h":17,"cols":[0,15,12,1],"cs":"VQCqVKeHx0f/50IoBCAgACgoRyGA4kJRAUAVhUAVhghUACgAKAAgCAFHFYNAUEJRg6CGQAFCUYDlCFUFRUVQVUAVFUJFQBWBARUVhAJRAPzhCVBSQCAIiIEhIQVChUAVR1FAQEZKAwCqGgrDoMYDAKqGgsNHEQUUACoqABThBVEAo6IAUYEHASGhoSEBISHiCFBBEREUFUBVBUJRAQUVhgvMzPz8AVFVUYiBJRWDoEYqoEaoR0CgRgKgRiBHSgGggEWPoUX/QCpGCgcVFURRQURFRIEHFUVFFVUVUVSGAkVRVIcDFVVFVUcqR6hHAkcgR49HCgRVAIqKAIOgwaCCBVFBREVRVIECRUUVgQIFAEqD4QFQAEMowQGCAIMDFRUFAIQHUAChRVVFVRWCQKDGQCrG5kAUhOEoVUpIUEo//6oAPzDwqv//qgD/PDyq//+qAPwMD6r//6oAoSEFofz/qgCEARUVgUBQQlJAUIEBIQDCBAABASEIQqgCAQUFxAKooILDoMFAgsQJKiqKAE8AFBQAT6EB/wCBAQD/oQHKAIEEAMoAIaFDIQGhIaFFPEcFR4JCFKBCKKBHigIAKipEKKDBBQCqmoqqAMGgw6DBBwCqpqKqAKioRChAQYsCUFJSRCGgwUQFAgGhoUOCA4CgoKhCFECCwaFEigMqKqoU5UAURyjBRYIBUlCFAqoAAUQhAaEBhQQqKgoCCkIqoULwAgAUVKFC8KCBwUWoA4KCVUBDaMFFaqEBCgqjgQYVhaEhIQFV44IBIABCoKCBASAAQqCg4Q4A///Pz///AFUREQARERWDQBWGQECDEVQTEwMTE1NUAPz8zMz8/AAhCEIoQAGBQqgEoKChoKpCaARAVFUAqkJqQkoBCqqB4QNAKCSYgQUBoKBSUaGCAgCoqOFCIQQgIgIhIYEFUAKioVFSgQUFhYBCSoWEAhUVhYUBABWFAQVFwgSgoqGgqMIEAKpVQGjCQApCSgNqAPwA4QIA/ABHogGoqEWiCSIgIiKKqiKqoqJFIg+Ag4CFhYCDgAD/ABQVAP8AR0VGqMBEaAJAVYJGagGqFOaGoMQBmorFBaaiqigoQOGBBQCioqCgAIEBAKjBoYGhwaGBoEKiAQIAgQUAioKAgQWBAgAVFYQCABQAhAIARQWEoEaCx0CGRhFAEIQCUEUVgQJUQRWCAVEFhQMoKioAg6DBoIMDKKioAIMDAAEFFYMBRVCHAhVBVIcCBVFURlFAEUdSxAEaCsUHoIUVgqqogRWCAREFhgJXf/+BAl//X0P/A1//fdVE/0DVggP1//9XgwR////1X4MG9fVVdVVBUIVCKgFCVIJEqAIIUFRCIUBBg0RRB1BFFUpKSEEVggGgBYxAFUNFQBWCv7+/v7+/v7+/v7+/v7+v","pic":"AVEVBo9AqI4DCakBDMxAwYEBDRZLKEDCgQcNFyk1QE1WYkQCAbPDgQcNGCoDGE5XY0QCQLSCBw0ZKzZBT1hkQwIBpbWCQA5KGgGmto5Ap49AqIINBAQbBBtCUFBlbEJQl6mEAxwBNwGhBAFtAVGYhQMcATgBoQQBbQFRmIUDHAE4AaEEAW0BUZiFAxwBOAGhBAFtAVGYhQUcATgBUVlEZkCqhAscATgBUVoCbn0CmauECxwBOAFRW2dvfgICq4JGBQZcAnB/ApqrhAUcATgBUV1EZkCshAccATgBUQAAcUIAQK2EAxwBOAGhBAE3AVGYhQMcATgBoQQBNwFRmIUDHAE4AaEEATcBUZiFAxwBOAGhBAE3CYyYhQMcATgBoQQBN4Aym4UDHAE4AaEEATeBjZyFAxwBOAGhBAE3go6dhQMcATgBoQQBcoOPnoUDHAE4AaGBAoSQn4UDHAE4AaGBAoVYoIUDHAE4AaGBAoaRoYUDHAE4AaGCAVGYhQMcATgBoYIBUZiFAxwBOAGhggFRmIUKHAE3AVJSAXMBUZiD4QodBh0GU1MGdAFRmIPoA3UBUZiEBA8eLDlDggN2AVGYgwUHEB8tOkSCBXcBUZgBt4EFCBEgATtFggV4AVGYAbiBQwUDPEZUXoIDUZgBuYIEEiEuPUeEA1GYAbqBBQkTIi8+SIIFeQFRmAG7gQUKFAEwP0mCBXoBUZgBvIYHSgFfaHsBUZiD5AdLBmBpfAFRmIPkB0xVYWoBh5KijQKIk6ODTAtAro9Ar49AsINADMoBsb2CAQ0jRDFAa0QxQL6CAQ0kSjJAv4JADssBsb2PQK+PQLCPAcSuj0Cv","col":"CQwICt/fxp+fn4ii4aeDouGng6Lhp4Oi4aeDouGng6yDrIO9g6yDrIOsg6yDrIOsg6yDrIOsg6yDrIOsg6yDrIOsg6yDv7UBDw+qhaqFqoCriaqFrgEPD64BDw+/v7+/v7+/sw==","mask":"AwABAp+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+b","mch":"AFWqAYenxwMAAQKfnw==","mn":32,"boxes":[[0,10,53,66,136],[11,45,53,66,0],[46,57,53,66,140]],"objs":[[143,"switch",16,8,3,6,0,0,0,"AwwCq8UIiYqLlJWWmaSa4qsCCgwKopE="],[144,"door",52,1,4,15,0,0,0,"AwwVDaDhAw4VJwDBATQAwQE0AMEBNADBATQAwQE0AMEBNADBATQAwQE0AMEBNADBCjQAFbEGBBW9wASxQgEBvQxCD6gIDQwPDA0MDwwNouCiDA0MDwwNDA8MDQwPDA2i4KLhQA+hAQ8Po5+b"],[251,"door",2,1,6,15,0,0,0,"AwwPDaDjPw4VJQAAJhoVJQAAMxoVJQAAMxoVJQAAMxoVJQAAMxoVJQAAMxoVJQAAMxoVJQAAMxoVJQAAMxoVJQAAMxoVJQAQADMaFZMBAbKmFZMBAWi2wcVDAcWswuHD4aHB4aHB4cPhw+HD4aHB4aEBDwzho+Grn5+Z"],[252,"meteor",40,8,4,3,0,0,0,""],[353,"purple slime",39,14,6,1,0,0,0,""]],"name":"The meteor’s room","bg":0,"c1":15,"c2":12}]</script>
+<script type="application/json" id="mm-font">"AAAAAAAAAAABAwYMGD4DAIDAYDAYfMAAAAM+GAwGAwEAwHwYMGDAgAMDAwMDAwMDAwMDBwcPH3/ggAAAAACA4AcBAAAAAAEHAAAAAQMGDBgAAACAwGAwGBgwYMCAAAAAGAwGAwEAAAAAAAAfHxgYGAAAAPj4GBgYGBgY+PgAAAAYGBgfHwAAAAAAAAMHDBgYAAAAwOAwGBgYGDDgwAAAABgYDAcDAAAAGBgYHx8YGBgYGBj4+BgYGBgYGP//AAAAAAAA//8YGBgYGBj//xgYGBgYGBgYGBgYAAAA//8AAAAYPGbDw2Y8GBg8fv//fjwYGGbD29vDZhgAAAAAAP///wAAAAAAAAAAGBgYGAAAGABmZmYAAAAAAGZm/2b/ZmYAEJja3/tbGQgAAAAAAElJADxmPDhnZj8ABgwYAAAAAAAMGDAwMBgMADAYDAwMGDAAAGY8/zxmAAAAGBh+GBgAAAAAAAAAGBgwAAAAfgAAAAAAAAAAABgYAAADBgwYMGAAPGZmZmZmPAAYGDgYGBh+ADxmBgwwYH4APGYGHAZmPAAGDh5mfwYGAH5gfAYGZjwAPGZgfGZmPAB+ZgwYGBgYADxmZjxmZjwAPGZmPgZmPAAAABgAABgAAAAAGAAAGBgwDhgwYDAYDgB8grqiuoJ8AHAYDAYMGHAAPGYGDBgAGAAAAAD//wAAABg8Zn5mZmYAfGZmfGZmfAA8ZmBgYGY8AHhsZmZmbHgAfmBgeGBgfgB+YGB4YGBgADxmYG5mZjwAZmZmfmZmZgA8GBgYGBg8AB4MDAwMbDgAZmx4cHhsZgBgYGBgYGB+AGN3f2tjY2MAZnZ+fm5mZgA8ZmZmZmY8AHxmZnxgYGAAPGZmZmY8DgB8ZmZ8eGxmADxmYDwGZjwAfhgYGBgYGABmZmZmZmY8AGZmZmZmPBgAY2Nja393YwBmZjwYPGZmAGZmZjwYGBgAfgYMGDBgfgA8MDAwMDA8AAwSMHwwYvwAPAwMDAwMPAAAGDx+GBgYGAAQMH9/MBAAZmZmAAAAAAAAADwGPmY+AABgYHxmZnwAAAA8YGBgPAAABgY+ZmY+AAAAPGZ+YDwAAA4YPhgYGAAAAD5mZj4GfABgYHxmZmYAABgAOBgYPAAABgAGBgYGPABgYGx4bGYAADgYGBgYPAAAAGZ/f2tjAAAAfGZmZmYAAAA8ZmZmPAAAAHxmZnxgYAAAPmZmPgYGAAB8ZmBgYAAAAD5gPAZ8AAAYfhgYGA4AAABmZmZmPgAAAGZmZjwYAAAAY2t/PjYAAABmPBg8ZgAAAGZmZj4MeAAAfgwYMH4AAQMGbHhwYAAYPH7/GBgYGBgYGBj/fjwYEDBw//9wMBAIDA7//w4MCA=="</script>
+<script src="../../lib/c64.js"></script>
+<script>
+/* mm-room */
+// A room as the game builds it on the screen, ported from the game's own code and checked against
+// it by test_rooms.js.
+//
+// mmBytes(s): the bytes of a base64 string, as a Uint8Array.
+// mmDecoder(b, p): decode_start ($0104) and decode_byte ($0122) on the bytes b from index p. The
+//   stream's first four bytes are its commonest; the function returned gives the next byte each
+//   call. A code byte below $40 is followed by that many bytes plus one, copied; $40 to $7F repeat
+//   the byte after it (code & $3F) + 1 times; $80 and over repeat common byte (code >> 5) & 3,
+//   (code & $1F) + 1 times.
+// mmRoomCells(room, drawn): the room's screen. room is one entry of the page's mm-rooms list (its
+//   streams in base64, as they lie in its resource); drawn[i] says whether object i has bit 7 of its
+//   state set. Returns { w, h, cs, chr, col, mask, mch, shown }: the character set (2,048 bytes, as
+//   setup_room_graphics decodes it), the character, colour and mask character of each cell row by
+//   row (w * h each; the streams hold them a column at a time), the mask characters (after the
+//   stream's two-byte size), and shown[i], true for each object whose picture was drawn. Objects are
+//   drawn as draw_room_objects draws them: from the last to the first, each one whose state has bit 7
+//   set and whose parent, and the parent's parent, are in the states they need; each picture is
+//   decoded a row at a time, its characters, then its colours, then its mask (draw_object), and every
+//   cell it covers is replaced.
+// mmRoomPixels(c, room): the picture, 8 pixels to a column and a row: { w, h, px } with a colour
+//   number from 0 to 15 for each pixel. Multicolour text mode, as the game sets the chip: a cell
+//   whose colour has bit 3 set is four double-wide pixels to a byte, 00 the background ($D021),
+//   01 and 10 the room's two shared colours ($D022, $D023) and 11 the cell's colour less 8; any
+//   other cell is eight pixels, 1 in the cell's colour and 0 the background.
+function mmBytes(s) {
+  const t = atob(s), b = new Uint8Array(t.length);
+  for (let i = 0; i < t.length; i++) b[i] = t.charCodeAt(i);
+  return b;
+}
+function mmDecoder(b, p) {
+  const common = [b[p], b[p + 1], b[p + 2], b[p + 3]];
+  let at = p + 4, left = 0, repeat = false, value = 0;
+  return function next() {
+    if (left) left--;
+    else {
+      const c = b[at++];
+      if (c < 0x40) { left = c; repeat = false; }
+      else if (c < 0x80) { left = c & 0x3F; value = b[at++]; repeat = true; }
+      else { left = c & 0x1F; value = common[(c >> 5) & 3]; repeat = true; }
+    }
+    return repeat ? value : b[at++];
+  };
+}
+function mmRoomCells(room, drawn) {
+  const w = room.w, h = room.h, n = w * h;
+  const take = (s, len, from) => { const d = mmDecoder(mmBytes(s), from || 0), o = new Uint8Array(len); for (let i = 0; i < len; i++) o[i] = d(); return o; };
+  const byColumn = (s) => { const c = take(s, n), o = new Uint8Array(n); for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) o[y * w + x] = c[x * h + y]; return o; };
+  const cs = take(room.cs, 2048), chr = byColumn(room.pic), col = byColumn(room.col), mask = byColumn(room.mask);
+  const mch = take(room.mch, room.mn, 2), shown = room.objs.map(() => false);
+  for (let i = room.objs.length - 1; i >= 0; i--) {
+    if (!drawn[i]) continue;
+    let k = i, ok = true;
+    while (room.objs[k][6]) {
+      const parent = room.objs[k][6] - 1;
+      if (!!drawn[parent] !== !!room.objs[k][7]) { ok = false; break; }
+      k = parent;
+    }
+    if (!ok) continue;
+    const [, , ox, oy, ow, oh] = room.objs[i];
+    if (!ow || !oh) continue;
+    const d = mmDecoder(mmBytes(room.objs[i][9]), 0);
+    for (const layer of [chr, col, mask])
+      for (let y = 0; y < oh; y++) for (let x = 0; x < ow; x++) {
+        const v = d();
+        if (ox + x < w && oy + y < h) layer[(oy + y) * w + ox + x] = v;
+      }
+    shown[i] = true;
+  }
+  return { w, h, cs, chr, col, mask, mch, shown };
+}
+function mmRoomPixels(c, room) {
+  const W = c.w * 8, H = c.h * 8, px = new Uint8Array(W * H);
+  for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) {
+    const ch = c.chr[y * c.w + x], co = c.col[y * c.w + x] & 15;
+    for (let r = 0; r < 8; r++) {
+      const b = c.cs[ch * 8 + r], o = (y * 8 + r) * W + x * 8;
+      if (co & 8) {
+        const pal = [room.bg & 15, room.c1 & 15, room.c2 & 15, co & 7];
+        for (let p = 0; p < 4; p++) px[o + 2 * p] = px[o + 2 * p + 1] = pal[(b >> (6 - 2 * p)) & 3];
+      } else for (let p = 0; p < 8; p++) px[o + p] = (b >> (7 - p)) & 1 ? co & 7 : room.bg & 15;
+    }
+  }
+  return { w: W, h: H, px };
+}
+// end of mm-room
+/* mm-costume */
+// An actor's costume as the game draws it, ported from the game's own code and checked against it,
+// frame by frame, by test_costumes.js. D is the costume resource with its four-byte header; its parts
+// are counted from B = byte 9: a word at 5 the limbs' commands, a word at 7 the animations, eight
+// bytes each, and byte 4 how far the high bytes of the pictures' addresses lie from the start of B
+// (the low bytes start at 2).
+//
+// mmActorState(): a sprite slot as set_up_actor ($3927) leaves it: for each of the eight limbs its
+//   frame, where its run of pictures starts in the commands, the animation it plays, the one it is
+//   asked for, the times left to play it, the times asked for, and whether it is mirrored.
+// mmSetAnimation(D, st, n, repeats): set_limb_animations ($25FF): animation n for the actor. Its byte
+//   for a limb is $FF to leave the limb alone, or the limb's own animation, with bit 7 for a picture
+//   drawn mirrored.
+// mmAnimate(D, st): one pass of animate_actor ($2504) without the mouth: each limb starts the
+//   animation it is asked for (start_limb_animation, $258E), then goes on to its next picture
+//   (step_limb, $2526), back to the first at the end of the run for as many times as were asked for
+//   ($FF: for ever), and holds the last after that.
+// mmDrawLimbs(D, st, foot): draw_limbs ($2356): the eight limbs drawn in order into a cleared sprite
+//   column. Returns 256 rows of three bytes, of which the game draws rows up to $90.
+// mmDrawPicture(D, p, foot, col, mirror): draw_limb_picture ($1E91): the picture at D + p: width in
+//   bytes, height, X offset, Y offset, a byte that is never used, how far up the next limb starts,
+//   and its rows. Returns how far up the next limb starts, or null when the picture lies off the column.
+const MM_MIRROR = new Uint8Array(256), MM_KEEP = new Uint8Array(256);
+for (let b = 0; b < 256; b++) {
+  let m = 0, k = 0;
+  for (let q = 0; q < 4; q++) { const p = (b >> (2 * q)) & 3; m |= p << (6 - 2 * q); if (!p) k |= 3 << (2 * q); }
+  MM_MIRROR[b] = m; MM_KEEP[b] = k;
+}
+const mmWord = (D, i) => D[i] | D[i + 1] << 8;
+function mmActorState() {
+  const f = (v) => new Uint8Array(8).fill(v);
+  return { frame: f(0), start: f(0), anim: f(0xFF), wanted: f(0xFF), left: f(0), repeats: f(0), mirror: f(0), current: 0xFF };
+}
+function mmSetAnimation(D, st, n, repeats) {
+  if (n === st.current) return;
+  st.current = n;
+  const at = 9 + mmWord(D, 7) + ((n << 3) & 0xFF);
+  for (let l = 0; l < 8; l++) {
+    const a = D[at + l];
+    if (a === 0xFF) continue;
+    const m = a & 0x80;
+    st.wanted[l] = a & 0x7F;
+    if (st.mirror[l] !== m) st.anim[l] = 0xFF;
+    st.mirror[l] = m; st.repeats[l] = repeats;
+  }
+}
+function mmAnimate(D, st) {
+  const cmds = 9 + mmWord(D, 5);
+  for (let l = 0; l < 8; l++) {
+    if (st.wanted[l] !== 0xFF && st.wanted[l] !== st.anim[l]) {
+      st.anim[l] = st.wanted[l]; st.left[l] = st.repeats[l];
+      st.start[l] = D[cmds + ((D[cmds + l] + st.anim[l]) & 0xFF)];
+      st.frame[l] = 0;
+    }
+    st.frame[l]++;
+    if (D[cmds + ((st.start[l] + st.frame[l]) & 0xFF)] !== 0xFF) continue;
+    if (st.left[l]) { if (st.left[l] !== 0xFF) st.left[l]--; st.frame[l] = 0; }
+    else { st.frame[l]--; st.wanted[l] = st.anim[l] = 0xFF; st.current = 0xFF; }
+  }
+}
+function mmPicture(D, st, l) {
+  const cmds = 9 + mmWord(D, 5), t = D[9 + D[cmds + ((st.start[l] + st.frame[l]) & 0xFF)]];
+  return 9 + (D[9 + t + 2] | D[9 + t + D[4]] << 8);
+}
+function mmDrawPicture(D, p, foot, col, mirror) {
+  const w = D[p], h = D[p + 1], xo = D[p + 2], END = 0x91;
+  if (w + xo > 3) throw new Error('fatal error 4: a picture ' + w + ' wide at ' + xo);
+  let row = (foot - D[p + 3]) & 0xFF, last = (row + h) & 0xFF, at = p + 6;
+  if (last > END) { if (row > END) return null; last = END; }
+  else if (row > END) { at += w * (257 - row); row = 1; if (last < row) return null; }
+  for (; row !== last; row = (row + 1) & 0xFF) for (let x = 0; x < w; x++) {
+    const v = mirror ? MM_MIRROR[D[at++]] : D[at++], i = row * 3 + (mirror ? 2 - xo - x : xo + x);
+    col[i] = (col[i] & MM_KEEP[v]) | v;
+  }
+  return D[p + 5];
+}
+function mmDrawLimbs(D, st, foot) {
+  const col = new Uint8Array(256 * 3);
+  let up = 0;
+  for (let l = 0; l < 8; l++) {
+    foot = (foot - up) & 0xFF;
+    const u = mmDrawPicture(D, mmPicture(D, st, l), foot, col, st.mirror[l]);
+    if (u !== null) up = u;
+  }
+  return col;
+}
+// end of mm-costume
+/* mm-stage */
+// A room on the page with the game's actors and its message line: drawn with mm-room and mm-costume.
+// mmStage(canvas, room, opts): opts.cam the left column shown, opts.w how many columns, opts.scale.
+//   .on: which objects are drawn; .actors: { i (index in mm-cast), x, y (columns, pairs of lines), dir,
+//   st }; .say(text, colour, passes): the message, in the game's own letters; .draw(); .step(): one
+//   pass of the actors' limbs; .reset(room).
+const mmCast = JSON.parse(document.getElementById('mm-cast-data').textContent), mmD = mmCast.map((c) => mmBytes(c.b));
+const mmFont = mmBytes(JSON.parse(document.getElementById('mm-font').textContent));
+const mmWho = (n) => mmCast.findIndex((c) => c.n === n);
+const mmRGB = C64.PAL.map((h) => [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16)));
+const mmStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function mmActor(n, x, y, dir, talks) {
+  const i = mmWho(n), st = mmActorState(), a = { n, i, x, y, dir: dir || 0, st, talks: talks !== false, open: false };
+  a.anims = (mmD[i].length - 9 - mmWord(mmD[i], 7)) >> 3;
+  mmSetAnimation(mmD[i], st, Math.min(4 + a.dir, a.anims - 1), 255); mmAnimate(mmD[i], st);
+  if (a.anims > 16) { mmSetAnimation(mmD[i], st, 16 + a.dir, 255); mmAnimate(mmD[i], st); }
+  a.play = (k, times) => { if (k < a.anims) { st.current = 0xFF; mmSetAnimation(mmD[i], st, k, times === undefined ? 255 : times); } };
+  return a;
+}
+function mmStage(cv, room, o) {
+  const s = o.scale || 2, w = o.w || 40, me = { cam: o.cam || 0, actors: [], text: '', colour: 1, left: 0, speaker: null, w };
+  cv.width = w * 8 * s; cv.height = 144 * s;
+  const ctx = cv.getContext('2d'), back = document.createElement('canvas');
+  let cells;
+  me.reset = (r) => { me.room = r; me.on = r.objs.map((x) => !!x[8]); me.paint(); };
+  me.paint = () => {
+    const r = me.room; cells = mmRoomCells(r, me.on);
+    const p = mmRoomPixels(cells, r); back.width = p.w; back.height = p.h;
+    const c = back.getContext('2d'), im = c.createImageData(p.w, p.h);
+    for (let i = 0; i < p.px.length; i++) { const q = mmRGB[p.px[i]]; im.data[i * 4] = q[0]; im.data[i * 4 + 1] = q[1]; im.data[i * 4 + 2] = q[2]; im.data[i * 4 + 3] = 255; }
+    c.putImageData(im, 0, 0);
+  };
+  me.set = (num, v) => { const k = me.room.objs.findIndex((x) => x[0] === num); me.on[k] = v; me.paint(); };
+  me.get = (num) => me.on[me.room.objs.findIndex((x) => x[0] === num)];
+  me.say = (t, colour, passes, speaker) => { me.hush(); me.text = t; me.colour = colour; me.left = passes || 30 + t.length; me.speaker = speaker || null; };
+  me.hush = () => { me.text = ''; if (me.speaker) { me.speaker.open = false; me.speaker = null; } };
+  me.step = () => {
+    if (me.text && --me.left <= 0) me.hush();
+    for (const a of me.actors) {
+      if (a.tx !== undefined && (a.x !== a.tx || a.y !== a.ty)) {
+        const dx = a.tx - a.x, dy = a.ty - a.y, d = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 0) : dy > 0 ? 2 : 3;
+        if (a.leg !== d) { a.leg = a.dir = d; a.play(d); }
+        a.x += Math.sign(dx); a.y += Math.sign(dy);
+      } else if (a.leg !== undefined) { a.leg = undefined; if (a.dir === 3 && !a.up) a.dir = 2; a.play(4 + a.dir); if (a.then) { const f = a.then; a.then = null; f(); } }
+      if (me.speaker === a) { a.open = !a.open; if (a.anims > 16) mmSetAnimation(mmD[a.i], a.st, (a.open ? 12 : 16) + a.dir, 255); }
+      else if (a.anims > 16 && a.talks) mmSetAnimation(mmD[a.i], a.st, 16 + a.dir, 255);
+      mmAnimate(mmD[a.i], a.st);
+    }
+  };
+  me.line = (t, y, colour, x0) => {
+    ctx.fillStyle = C64.PAL[colour];
+    const x = x0 === undefined ? 0 : x0;
+    for (let k = 0; k < t.length; k++) { const g = (typeof t === 'string' ? t.charCodeAt(k) : t[k]) * 8; for (let r = 0; r < 8; r++) for (let b = 0; b < 8; b++) if (mmFont[g + r] >> (7 - b) & 1) ctx.fillRect((x + k * 8 + b) * s, (y + r) * s, s, s); }
+  };
+  me.draw = () => {
+    ctx.imageSmoothingEnabled = false; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.drawImage(back, me.cam * 8, 0, w * 8, 136, 0, 8 * s, w * 8 * s, 136 * s);
+    for (const a of [...me.actors].sort((p, q) => p.y - q.y)) {
+      const col = mmDrawLimbs(mmD[a.i], a.st, 2 * a.y + 2), pal = [null, C64.PAL[10], C64.PAL[mmCast[a.i].colour & 15], C64.PAL[0]];
+      for (let r = 1; r <= 136; r++) for (let b = 0; b < 3; b++) {
+        const v = col[r * 3 + b]; if (!v) continue;
+        for (let q = 0; q < 4; q++) {
+          const p = (v >> (6 - 2 * q)) & 3; if (!p) continue;
+          const x = a.x * 8 + b * 8 + q * 2;
+          if (a.behind && x >= 0 && x < cells.w * 8) { const m = cells.mask[((r - 1) >> 3) * cells.w + (x >> 3)]; if (!((cells.mch[m * 8 + ((r - 1) & 7)] >> (7 - (x & 7))) & 1)) continue; }
+          ctx.fillStyle = pal[p]; ctx.fillRect((x - me.cam * 8) * s, (r + 7) * s, 2 * s, s);
+        }
+      }
+    }
+    if (me.text) me.line(me.text, 0, me.colour);
+  };
+  me.at = (e) => { const b = cv.getBoundingClientRect(); return { x: (e.clientX - b.left) / b.width * w + me.cam, y: (e.clientY - b.top) / b.height * 18 - 1 }; };
+  me.hit = (e) => { const p = me.at(e); return me.room.objs.findIndex((r) => r[4] && p.x >= r[2] && p.x < r[2] + r[4] && p.y >= r[3] && p.y < r[3] + r[5]); };
+  me.reset(room);
+  return me;
+}
+// the room as the game shows it in the dark: everyone in dark grey, and with the flashlight on a patch
+// of six characters by four round at (columns and rows on the screen); every pointer is a white cross
+const mmDim = document.createElement('canvas');
+function mmDark(cv, g, kid, at, lamp) {
+  const s = cv.height / 144, c = cv.getContext('2d'), x = Math.max(0, Math.min(g.w - 6, Math.floor(at.x) - 3)), y = Math.max(0, Math.min(13, Math.floor(at.y) - 2)), text = g.text;
+  mmDim.width = 48 * s; mmDim.height = 32 * s;
+  g.actors = []; g.text = ''; g.draw(); mmDim.getContext('2d').drawImage(cv, x * 8 * s, (y + 1) * 8 * s, 48 * s, 32 * s, 0, 0, 48 * s, 32 * s);
+  c.fillStyle = '#000'; c.fillRect(0, 0, cv.width, cv.height); if (lamp) c.drawImage(mmDim, x * 8 * s, (y + 1) * 8 * s);
+  const col = mmDrawLimbs(mmD[kid.i], kid.st, 2 * kid.y + 2); c.fillStyle = C64.PAL[11];
+  for (let r = 1; r <= 136; r++) for (let b = 0; b < 3; b++) for (let q = 0; q < 4; q++) if ((col[r * 3 + b] >> (6 - 2 * q)) & 3) c.fillRect(((kid.x - g.cam) * 8 + b * 8 + q * 2) * s, (r + 7) * s, 2 * s, s);
+  c.strokeStyle = '#fff'; c.lineWidth = 2; const px = at.x * 8 * s, py = (at.y + 1) * 8 * s; c.beginPath(); c.moveTo(px - 9, py); c.lineTo(px + 9, py); c.moveTo(px, py - 9); c.lineTo(px, py + 9); c.stroke();
+  g.actors = [kid]; g.text = text; if (text) g.line(text, 0, g.colour);
+}
+// runs f every 80 ms while el is on the screen
+function mmLoop(el, f) {
+  let t = 0, seen = false;
+  new IntersectionObserver((v) => { seen = v[0].isIntersecting; }).observe(el);
+  const go = (now) => { if (seen && now - t >= 80) { t = now - (now - t) % 80; f(); } requestAnimationFrame(go); };
+  requestAnimationFrame(go);
+}
+// end of mm-stage
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id), ROOMS = JSON.parse($('mm-sol-rooms').textContent), room = (n) => ROOMS.find((r) => r.n === n);
+  // an actor standing, facing the reader; the canvas is as tall as the actor
+  function face(n, S) {
+    const a = mmActor(n, 0, 0, 2), cv = document.createElement('canvas');
+    if (n === 19) a.play(6);
+    if (n === 16) a.play(0);
+    for (let k = 0; k < 2; k++) mmAnimate(mmD[a.i], a.st);
+    const col = mmDrawLimbs(mmD[a.i], a.st, 0x80); let lo = 256, hi = -1;
+    for (let r = 0; r < 0x91; r++) if (col[r * 3] | col[r * 3 + 1] | col[r * 3 + 2]) { if (r < lo) lo = r; hi = r; }
+    if (hi < lo) return null;
+    cv.width = 24 * S; cv.height = (hi - lo + 1) * S; cv.setAttribute('aria-hidden', 'true');
+    const c = cv.getContext('2d'), pal = [null, C64.PAL[10], C64.PAL[mmCast[a.i].colour & 15], C64.PAL[0]];
+    for (let r = lo; r <= hi; r++) for (let b = 0; b < 3; b++) for (let q = 0; q < 4; q++) { const p = (col[r * 3 + b] >> (6 - 2 * q)) & 3; if (p) { c.fillStyle = pal[p]; c.fillRect((b * 8 + q * 2) * S, (r - lo) * S, 2 * S, S); } }
+    return cv;
+  }
+  document.querySelectorAll('tr[data-face]').forEach((tr) => { const cv = face(+tr.dataset.face, 2), s = document.createElement('span'); s.className = 'mm-faces'; if (cv) { cv.style.height = Math.min(84, cv.height * 0.75) + 'px'; s.append(cv); } tr.cells[0].prepend(s); });
+
+  // ---- the teams
+  const KIDS = { 1: 'Syd', 2: 'Razor', 4: 'Michael', 5: 'Bernard', 6: 'Wendy', 7: 'Jeff' }, team = [5, 2], btn = {};
+  for (const k of Object.keys(KIDS)) { const b = document.createElement('button'); b.type = 'button'; b.textContent = KIDS[k]; b.onclick = () => { const i = team.indexOf(+k); if (i < 0) { team.push(+k); if (team.length > 2) team.shift(); } show(); }; $('mm-pick').append(b); btn[k] = b; }
+  function show() {
+    for (const k of Object.keys(KIDS)) { const y = team.includes(+k); btn[k].classList.toggle('on', y); btn[k].setAttribute('aria-pressed', y); }
+    const can = (d) => d.dataset.need === 'any' || d.dataset.need.split(' ').some((n) => team.includes(+n));
+    let ways = 0, ends = 0;
+    for (const d of $('mm-routes').children) { const y = can(d); d.classList.toggle('yes', y); ways += y; }
+    for (const d of $('mm-ends').children) { const y = can(d); d.classList.toggle('yes', y); ends += y; }
+    const N = ['no', 'one', 'two', 'three', 'four'];
+    $('mm-team-cap').innerHTML = `<b>Dave, ${KIDS[team[0]]} and ${KIDS[team[1]]}</b> have ${N[ways]} ${ways === 1 ? 'way' : 'ways'} past Purple Tentacle, and ${N[ends]} ${ends === 1 ? 'ending' : 'endings'}. Green marks what the team can do.`;
+  }
+  show();
+
+  // ---- the endings
+  const A = mmStage($('mm-end-a'), room(51), { cam: 18, w: 40 });
+  A.actors = [mmActor(15, 36, 54, 1), mmActor(16, 40, 50, 0, false)]; A.say('You\'re coming with me crater-head!', mmCast[mmWho(15)].words, 1e9);
+  const B = mmStage($('mm-end-b'), room(48), {}); B.actors = [mmActor(16, 24, 42, 0, false)]; B.actors[0].play(0); B.say('Wheeeee!', 14, 1e9);
+  const C = mmStage($('mm-end-c'), room(42), { cam: 30 }); C.actors = [mmActor(18, 59, 61, 0), mmActor(16, 46, 62, 0, false)]; C.actors[1].play(0); C.say('So, Mr. Meteor, how does it feel%', mmCast[mmWho(18)].words, 1e9);
+  const E = mmStage($('mm-end-d'), room(1), { cam: 74, w: 40 }); E.actors = [mmActor(9, 86, 60, 1), mmActor(24, 94, 62, 0), mmActor(3, 98, 64, 0)]; E.say('Cash would be nice!!', mmCast[mmWho(3)].words, 1e9, E.actors[2]);
+  for (const s of [A, B, C, E]) { for (let k = 0; k < 3; k++) s.step(); s.draw(); }
+  let n = 0;
+  mmLoop($('mm-end-c'), () => { n++; if (n % 2) return; for (const s of [A, B, C, E]) { s.step(); s.draw(); } });
+})();
+</script>

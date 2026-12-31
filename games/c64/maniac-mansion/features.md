@@ -52,7 +52,7 @@ Sources:
 | The meteor's book contract | live | s101, s113 |
 | A recording contract, for a kid or for Green Tentacle | confirmed | s101, s105, s127 |
 | Sending the meteor into space in the Edsel | live | r16 o330, s125 |
-| "You can win the game with any team" | open | won with Dave, Bernard and Razor (police, and the Edsel) and with Dave, Bernard and Wendy (the book); the other pairs were read, not played |
+| "You can win the game with any team" | traced | won with Dave, Bernard and Razor (police, and the Edsel) and with Dave, Bernard and Wendy (the book). In the scripts each of Bernard (badge), Syd or Razor (Green Tentacle's contract), Michael (Ed's raid) and Wendy (the meteor's contract) has a way past Purple Tentacle (s43, s101, s105, s127), Jeff alone has not, and Dave brings two friends, so all 15 pairs can reach the Edsel ending |
 | The codes change from game to game | confirmed | s1 picks one of five for Edna's phone, the safe and the police; s97 picks one of four for the lab each time Dr. Fred plays Meteor Mess |
 | The chainsaw has no fuel | confirmed | r7 o61; Syd alone says "Let's go find some gas!" |
 | The staircase in the library is out of order | confirmed | r5 o318, o440; no script ever clears it |
@@ -75,4 +75,8 @@ Sources:
 
 ## Open questions
 
-- Which of the kids' pairs can reach which ending, played rather than read.
+- Which of the 15 pairs can reach which ending, played rather than read:
+  two pairs were played.
+- Whether the player can carry 45 objects at once: 49 can be picked up
+  altogether, but some are used up to get others (main `facts.md`,
+  "Mechanics").

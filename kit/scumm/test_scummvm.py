@@ -11,7 +11,8 @@ with a trace, and checks:
     says, so the conditions' text is ScummVM's, not only their length;
   - every handler ran but the ones testgame.NOT_RUN names, and every script, room script and object
     script, one from the inventory among them; restart started the game again;
-  - the opcode table is ScummVM's: each opcode names the handler engines/scumm/script_v2.cpp gives it;
+  - the opcode tables are ScummVM's: each opcode names the handler engines/scumm/script_v2.cpp gives
+    it, and in version 0 script_v0.cpp;
   - a run repeats: the same input gives the same trace, and a screenshot is the screen's size;
   - the input's until, verb, object and sentence lines: each until held, and each click hit what
     it named, as the test game's input script saw it.
@@ -128,6 +129,16 @@ class ScummVM(unittest.TestCase):
         self.assertEqual(len(table), 256)
         wrong = [(f"${op:02X}", scode.OPCODES_V12[op], table[op]) for op in range(256)
                  if scode.OPCODES_V12[op] != table[op]]
+        self.assertEqual(wrong, [], "opcodes the kit names differently from ScummVM")
+
+    def test_opcode_table_v0(self):
+        """The same for version 0, whose handlers are o_, o2_, o4_ and o5_ ones."""
+        with open(os.path.join(scummvm.SRC, "engines", "scumm", "script_v0.cpp"), encoding="utf-8") as f:
+            text = f.read()
+        table = {int(op, 16): name for op, name in re.findall(r"OPCODE\(0x([0-9a-fA-F]{2}), o\d?_(\w+)\)", text)}
+        self.assertEqual(len(table), 256)
+        wrong = [(f"${op:02X}", scode.OPCODES_V0[op], table[op]) for op in range(256)
+                 if scode.OPCODES_V0[op] != table[op]]
         self.assertEqual(wrong, [], "opcodes the kit names differently from ScummVM")
 
     def test_repeats_and_screenshot(self):

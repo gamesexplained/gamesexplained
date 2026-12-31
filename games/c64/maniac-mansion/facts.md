@@ -36,8 +36,8 @@ NTSC machine and 50 on a PAL one; the minutes below are NTSC.
   remains out (r7 o54) and play the piano for the recorder (s95). Dave,
   or anybody else who has used the Hunk-O-Matic: `ActorBit` 1, strong enough for
   the garage door (r16 o111), the grating (r1 o20) and the weights.
-- Bernard runs from Green Tentacle unless he stands within ten columns
-  when they meet (s45): "AAAAAAAAAAAAAAAAAAAEEEEEEEEEEEEEEE!".
+- Bernard runs from Green Tentacle when they come within ten columns
+  (s45): "AAAAAAAAAAAAAAAAAAAEEEEEEEEEEEEEEE!".
 - Only Syd says "Let's go find some gas!" about the chainsaw (r7 o61).
 - Edna's line in the dungeon (s31): Wendy and Razor hear "You're lucky
   you're not a boy, or you'd be in BIG trouble now!", the others "How
@@ -52,10 +52,13 @@ NTSC machine and 50 on a PAL one; the minutes below are NTSC.
 - The lab's keypad (`Var[40..43]`): `Var[40]` is 100 until Dr. Fred has
   played Meteor Mess, and no key gives 100, so the inner door cannot be
   opened before. Each time he plays, s97 picks one of 7572, 5858, 3301 and
-  8640, shown as the high score. s96 starts when the wires in the attic
-  are mended (r15 o204), and by s43, s138 and s140, and goes on playing
-  every four minutes or so while no kid is in rooms 18, 13, 19 or 26. A
-  kid left in the arcade keeps the code as it is (*live*).
+  8640, shown as the high score. s96 is one visit: it waits 14,400 ticks,
+  four minutes, and then until every kid is out of rooms 18, 13, 19 and 26,
+  plays and ends. Four things start it: the mended wires (r15 o204), Purple
+  Tentacle's catch with the inner door open (s43), the end of Dr. Fred's
+  own power cut (s138) and Ed's hamster scene (s140). With the wires still
+  broken he only says "I guess the power's out." A kid left in the arcade
+  keeps him waiting (*live*). Entering the lab stops it.
 - A kid whom Purple Tentacle catches with the inner door open hears "And
   this time I'll make sure you won't get out!" and s96 starts: a new code.
 
@@ -86,7 +89,10 @@ NTSC machine and 50 on a PAL one; the minutes below are NTSC.
 - Police called (s36, s131): there in 18,600 ticks (s37).
 - Switch in the meteor's room (r51 o143, s121): unless the police have
   the meteor, s118's two minutes to the end.
-- Radio's own old batteries in the flashlight last 60 seconds in the attic (s145).
+- The old batteries (o100, in the refrigerator) last 60 seconds of light
+  (s145, `Var[126]`), and 0 as soon as the flashlight is in room 15, the
+  attic with the wires (*live*: `side.py batteries`, "Looks like the
+  batteries went dead."). The pool radio's (o134) are not counted.
 - Water left running in the shower: the hamster and card key scenes, s139,
   s140, 36,000 ticks.
 
@@ -141,9 +147,69 @@ drive (r1 o29-o31).
   microwave already holds something else (s54) are a stray character or two
   each (*live* for `<`: Razor, a hamster, a jar already inside).
 - The lab's four buttons say only "Button N pushed." under a panel that
-  asks for them "in proper order" (r30 o418-o421).
+  asks for them "in proper order" (r30 o418-o421). Dr. Fred uses the
+  same panel (s120, s121): twelve beeps and the clock (s118), and his
+  buttons are never read either.
 - Telescope position 0 (s17) shows something alive, once.
 - The staircase in the library is out of order and has no script to mend
   it (r5 o318, o440).
 
 ## Checks behind the pages
+
+How the pages' scenes, pictures and sounds were checked against the game.
+The pages themselves say only what the reader is looking at.
+
+### index.html
+
+- The two pictures of play are VICE's own frames (PAL), and the porch is
+  the frame that `test_rooms.js` rebuilds pixel by pixel.
+- The quotations were read on the pages linked: the 1986 proposal and the
+  magazines off the scans by eye, the interviews off the articles' text.
+- "Staircase out of order." is r5 o318; the two tuna heads are Dr. Fred's
+  in s58 and Dave's in s126.
+
+### how-it-works.html
+
+- The replayed night is the trace of the police win (`work/play/police.py`,
+  seed 1): each person's room and place whenever a script or a door set
+  them, and the camera's room, taken from the 133,092 traced instructions.
+  The captions' minutes are the trace's own ticks at 60 to the second.
+- The timers are "Timers" above; the European column is the same number
+  of ticks at 50 to the second.
+- The porch's scripts are r1 o28, o21 and o22 and the global scripts that
+  they start, in words. The flashlight's window is flashlight_patch.
+- The sizes are the resources' own, off the disk: 217,288 bytes in all
+  (rooms 145,173, costumes 32,592, scripts 24,106, sounds 15,417) against
+  a heap of 19,589.
+
+### discoveries.html
+
+- The microwave: "<" seen live for a hamster with the jar inside, "+" for
+  the jar with the hamster inside (*live*, `work/play/side.py stray`), and
+  "£" from the message code, which puts a character straight on the
+  screen.
+- The German release's scripts are the English ones instruction for
+  instruction, but for script 44, which is gone, and one more credit
+  ("Deutsche Übersetzung von Boris Schneider"). In the three microwave
+  lines it has "I", "^" and `$18`.
+- The plant: s48 waits 360,000 ticks and jumps back to the wait. The
+  portraits' second pictures: a search of every script for the state of
+  objects 150 and 151.
+- The flashlight's batteries follow s145, played live in the attic.
+- The telescope, the talk show, the keypad and the panel follow s17, s119,
+  s97 with s38, and r30 o418-o421.
+
+### solution.html
+
+- The route is `work/play/police.txt` and `edsel.txt`; the talk show is
+  `book.txt`. The four ending pictures are drawn from the rooms and the
+  costumes the scripts put in them.
+
+### levels.html, graphics.html, sound.html
+
+- `test_rooms.js`, `test_costumes.js` and `test_music.js` beside the pages
+  run the game's own decoder, limb drawing and sound code on the listing's
+  memory and compare every byte.
+- The frame on Graphics is one frame of the porch recorded in VICE and
+  drawn again from the bytes the video chip read.
+- `pages-browser.js` clicks through every scene in Chromium.

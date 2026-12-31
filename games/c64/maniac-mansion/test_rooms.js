@@ -24,6 +24,21 @@ const ROOMS = data('levels.html', 'mm-rooms');
 if (ROOMS.length !== 52) throw new Error(`levels.html carries ${ROOMS.length} rooms, not 52`);
 if (JSON.stringify(ROOMS.find((r) => r.n === 10)) !== JSON.stringify(data('graphics.html', 'mm-hall-data'))) throw new Error('the hall on graphics.html is not the one on levels.html');
 
+// The scenes on the other pages carry copies of these rooms and of the costumes: each stream is one
+// that is checked here or in test_costumes.js.
+const COST = data('graphics.html', 'mm-costumes');
+for (const [page, id] of [['discoveries.html', 'mm-disc-rooms'], ['solution.html', 'mm-sol-rooms'], ['how-it-works.html', 'mm-map-rooms']]) {
+  for (const r of data(page, id)) {
+    const R = ROOMS.find((q) => q.n === r.n);
+    for (const k of Object.keys(r)) if (k !== 'objs' && JSON.stringify(r[k]) !== JSON.stringify(R[k])) throw new Error(`${page}: room ${r.n} differs from levels.html in ${k}`);
+    for (const o of r.objs) {
+      const O = R.objs.find((q) => q[0] === o[0]);
+      if (!O || (o[9] && o[9] !== O[9])) throw new Error(`${page}: room ${r.n} has an object ${o[0]} that levels.html lacks`);
+    }
+  }
+  for (const c of data(page, 'mm-cast-data')) if (!COST.some((q) => q.b === c.b)) throw new Error(`${page}: costume ${c.n} differs from the one on graphics.html`);
+}
+
 const AT = 0x8000;                       // where the stream is put: RAM, clear of the decoder's page and zero page
 let streams = 0, bytes = 0;
 function check(what, s, n, from) {

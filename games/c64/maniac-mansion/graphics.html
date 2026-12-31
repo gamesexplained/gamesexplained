@@ -33,6 +33,7 @@ h2.t{font-size:var(--h2);margin-bottom:12px}
 code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .mm-tab{border-collapse:collapse;width:100%;font-size:14px;margin-top:16px}
 .mm-tab th,.mm-tab td{border-bottom:1px solid var(--line-soft);padding:6px 8px;text-align:left;vertical-align:top}
+.mm-tab td{overflow-wrap:break-word}
 .mm-tab th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);font-weight:500}
 .mm-wide{overflow-x:auto}
 .mm-num{font-family:var(--fm);font-size:12.5px;white-space:nowrap}
@@ -44,6 +45,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .mm-cast[data-own-look] button.on{border-color:#1f5fa8;box-shadow:0 0 0 2px #1f5fa8}
 .mm-cast[data-own-look] button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .mm-cast canvas{image-rendering:pixelated}
+@media (max-width:600px){.mm-cast{gap:6px}.mm-cast[data-own-look] button{width:calc(25% - 5px);box-sizing:border-box;padding:6px 1px 5px;font-size:10.5px}.mm-stage{position:sticky;top:88px;z-index:2}}
 .mm-viewer{display:flex;gap:28px;flex-wrap:wrap;margin-top:16px}
 .mm-body{background:#8b8f98;border-radius:6px;width:270px;flex:0 0 270px;display:flex;align-items:center;justify-content:center;min-height:470px}
 .mm-body canvas{image-rendering:pixelated;max-width:100%}
@@ -74,7 +76,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <div class="mm-cast" id="mm-cast" data-own-look></div>
     <p class="cap">The hall holds four at a time, because the game does. When a fifth comes in, the first one leaves; in the game, a fifth actor in view stops the machine with fatal error 13. They walk a column of 8 pixels a step, 12.5 steps a second, the most the game manages on a European C64. The words come from the scripts, in the colour the game gives each speaker.</p>
   </div>
-  <p>All 24 are actors to the engine, whatever they are: the Edsel, the plant, the falling meteor and its radiation are each a costume that a script moves about like a person. Costume 23 is Sandy tied to the Zom-B-Matic, and costume 24 is Sandy free.</p>
+  <p>All 24 are actors to the engine, whatever they are: the Edsel, the plant, the falling meteor and its radiation are each a costume that a script moves about like a person. Costume 23 is Sandy tied to the Zom-B-Matic, ropes and all, and costume 24 is Sandy free.</p>
   <p>The two tentacles are the same drawings. Their costumes are 1,020 bytes each, and only the actor's colour tells Green Tentacle from Purple Tentacle.</p>
 </section>
 
@@ -105,7 +107,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 
 <section id="screen">
   <p class="fig">03 · The screen</p>
-  <h2 class="t">Four people out of seven sprites</h2>
+  <h2 class="t">Four sprites, each moved seven times, make four people</h2>
   <p class="lede">One frame of the game, drawn again from the bytes the video chip read. Turn on the lines to see where the game changes the chip on the way down.</p>
   <div class="plate mm-frame">
     <canvas id="mm-frame" width="768" height="544" aria-label="Dave on the porch of the mansion"></canvas>
@@ -394,7 +396,7 @@ function mmDrawLimbs(D, st, foot) {
   const cast = $('mm-cast'), chip = [];
   COST.forEach((c, i) => {
     const b = document.createElement('button'), cv = document.createElement('canvas'); b.type = 'button';
-    const st = begin(i, 2); if (c.n === 19) set(i, st, 6); if (c.n === 22) set(i, st, 4); mmAnimate(D[i], st);
+    const st = begin(i, c.n === 23 ? 0 : 2); if (c.n === 19) set(i, st, 6); if (c.n === 22) set(i, st, 4); mmAnimate(D[i], st);
     let col = mmDrawLimbs(D[i], st, 0x80), [lo, hi] = bounds(col); if (hi < 0) { lo = 100; hi = 128; }
     cv.width = 48; cv.height = (hi - lo + 1) * 2; cv.style.width = '48px'; paint(cv.getContext('2d'), col, i, 0, 0, lo, hi, 2);
     b.append(cv, document.createTextNode(c.name)); b.onclick = () => enter(i); cast.appendChild(b); chip.push(b);

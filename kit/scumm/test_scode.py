@@ -8,6 +8,9 @@ runs is checked by test_scummvm.py.
   - instructions whose bytes are fixed here by what ScummVM's handlers read decode to the lengths,
     targets and text worked out by hand, $AB among them: switchCostumeSet reads a byte on the C64
     and the NES only;
+  - version 0's instructions, whose table and reads are its own, decode to the lengths and text
+    worked out by hand from script_v0.cpp, and every opcode of it decodes;
+  - a version 0 disk made here, one room with one object, reads back under any name;
   - the test game's disks read back: the index, both rooms, their objects and scripts, and every
     byte of every script is reached by scode.listing.
 """
@@ -19,6 +22,7 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import game  # noqa: E402
 import scode  # noqa: E402
 import testgame  # noqa: E402
 from game import Game, HEADER  # noqa: E402
@@ -142,6 +146,81 @@ class Decoder(unittest.TestCase):
         code = bytes.fromhex("13 01 06 02 09 80")
         self.assertEqual(scode.decode(code, 0, version=1).end, 4)
         self.assertEqual(scode.decode(code, 0, version=2).end, 5)
+
+
+class Version0(unittest.TestCase):
+    """Maniac Mansion on the C64 and the Apple II: no game of the kit's own runs it in ScummVM, so
+    these cases are worked out from script_v0.cpp; strace.py check on a game's trace is the oracle."""
+
+    def test_every_opcode_decodes(self):
+        for op in range(256):
+            code = bytes([op, 1, 1, 1, 0, 1, 0, 0, 0]) + bytes(16)
+            if scode.OPCODES_V0[op] == "beginOverride":
+                continue
+            with self.subTest(opcode=f"${op:02X}"):
+                self.assertEqual(scode.decode(code, 0, version=0).name, scode.OPCODES_V0[op])
+
+    def test_known_bytes(self):
+        cases = [
+            # an object is a byte; bit $80 (first) or $40 (second) makes it the scenery's, 256 more
+            ("43 0b 05 06", 4, "doSentence(11, 5, 262)"),
+            ("83 0b 05 06", 4, "doSentence(11, 261, 6)"),
+            # $FE and $FF are the sentence's own two objects
+            ("03 0b fe ff", 4, "doSentence(11, activeObject, activeObject2)"),
+            ("76 01 05", 3, "walkActorToObject(1, 261)"),
+            # a state handler with bit $40 takes the sentence's object and reads no byte for it
+            ("0f 05", 2, "clearState(5, Untouchable)"),
+            ("4f", 1, "clearState(activeObject, Untouchable)"),
+            # a value is a byte where versions 1 and 2 read a word, and Var[14] does not point
+            ("48 14 07 03 00", 5, "unless (Var[20] == 7) goto 0008"),
+            ("c8 14 0e 03 00", 5, "unless (Var[20] == Var[14]) goto 0008"),
+            ("60 02", 2, "setMode(no new kid)"),
+            ("05", 1, "stopCurrentScript()"),
+            # a message has no codes that take a byte; / starts a new line
+            ("14 01 48 04 2f 69 00", 7, None),
+        ]
+        for text_bytes, end, text in cases:
+            with self.subTest(code=text_bytes):
+                ins = scode.decode(bytes.fromhex(text_bytes), 0, version=0)
+                self.assertEqual(ins.end, end)
+                if text:
+                    self.assertEqual(ins.text, text)
+
+    def test_disk(self):
+        """A side with version 0's index, a room and an object whose header lacks the class byte."""
+        _, version, _, objects, rooms, costumes, scripts, sounds, _ = game.GAMES["maniac"]
+        self.assertEqual(version, 0)
+        obj = bytearray(20)
+        obj[4], obj[6], obj[7], obj[8], obj[10], obj[11], obj[12] = 9, 3, 5, 2, 4, 7, 16
+        obj[13] = 17                                    # its name
+        obj[14:17] = bytes([1, 22, 0])                  # verb 1's script
+        obj = obj[:17] + b"LAMP\0" + bytes([0x46, 0x14, 0x00])         # Var[20]++, end
+        obj[0] = len(obj)
+        room = bytearray(32) + obj
+        room[0], room[20], room[30] = len(room), 1, 32
+        script = bytes([7, 0, 0, 0, 0x46, 0x15, 0x00])
+        index = bytearray(b"\x31\x0a") + bytes(objects)
+        index += bytes([0, ord("1")] + [0] * (rooms - 2)) + bytes([0, 0, 0, 2]) + bytes(2 * (rooms - 2))
+        for count in (costumes, scripts, sounds):
+            mine = count == scripts
+            index += bytes([0, 1 if mine else 0] + [0] * (count - 2))
+            index += bytes([0, 0]) + (len(room) if mine else 0).to_bytes(2, "little") + bytes(2 * (count - 2))
+        disk = bytearray(testgame.D64_SIZE)
+        disk[:len(index)] = index
+        at = testgame.sector_at(2, 0)
+        disk[at:at + len(room) + len(script)] = room + script
+        with tempfile.TemporaryDirectory(prefix="scumm-v0-") as folder:
+            path = os.path.join(folder, "any name.d64")
+            with open(path, "wb") as f:
+                f.write(disk)
+            g, side = game.identify(path)
+            self.assertEqual((g.id, g.version, side), ("maniac", 0, 1))
+            lamp, = g.objects(1)
+            self.assertEqual((lamp.number, lamp.name, lamp.verbs), (9, "LAMP", {1: 22}))
+            self.assertEqual((lamp.x, lamp.y, lamp.width, lamp.height), (24, 40, 16, 16))
+            self.assertEqual((lamp.walk_x, lamp.walk_y), (32, 56))
+            self.assertEqual([i.text for i in scode.listing(g.script(1), HEADER, version=0)][:1], ["Var[21]++"])
+            self.assertEqual([label for _, _, label in g.layout(1)], ["index", "room 1", "script 1"])
 
 
 class TestGame(unittest.TestCase):

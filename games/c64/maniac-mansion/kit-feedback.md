@@ -7,35 +7,43 @@ time, operating system and tool versions.
 
 ## Skill text that changed what I did
 
-<up to five lines, the one that mattered most first, each written as
-- `<skill folder>`: "<words copied exactly from the passage>": what you did, or did not do, because of it
-or the one line "None." (80-retro, step 1). check_docs.py fails while this placeholder is here,
-once game.json has a tier (80-retro, step 7) and on any pull request.>
+- `scumm`: "Check before you read.": the version 0 decoder was run against three finished games before any script was read for the pages, and 357,669 instructions agreed.
+- `75-review`: "An author reads past the gaps in their own pages": the reader found 13 wrong facts that I had read past, the four-minute visits to the arcade among them.
+- `60-verify`: "is a negative result too. A search over a model": the plant's death message was called unreachable only after every script that could end the burping had been read.
+- `60-verify`: "Correct every comment the sample found": a search for what each wrong comment believed turned 14 corrections into 48.
 
 ## What was changed in the kit
 
-<one line per change: the file and what it now says. For a change that
-carries a lesson, name its file in `kit/lessons/` and stop there: the
-lesson is told once, in that file. Any other change (a script, a path,
-the site) says why here. Text added to a core skill also names the other
-game folder where it would have mattered, as games/<platform>/<slug>
-(80-retro, step 3).>
+- `kit/scumm/scode.py`, `game.py` and `world.py` read SCUMM version 0, which only this game uses: its instructions, its objects and its disks.
+- `kit/scumm/test_scode.py` and `test_scummvm.py` test version 0: hand-worked instructions, a disk made in the test, and the table of instructions against ScummVM's.
+- `kit/scumm/game.py` (`identify`) and `kit/c64/media.py` list a SCUMM game's rooms, costumes, scripts and sounds in `media.json`, whatever the images are called; `kit/scumm/test_scumm_media.py` tests it.
+- `kit/scumm/scummvm.py` gives ScummVM no standard input, because its debugger waited on it for ever after an error.
+- `kit/scumm/scummvm_kit_engine.cpp` asks for no owner of a piece of scenery and knows version 0's mark for an actor that has arrived.
+- `kit/skills/cpu/scumm/SKILL.md` and `reference.md` say what version 0 does otherwise, and that its only check against the engine is the game's own trace.
+- `kit/skills/c64/steps/SKILL.md` says in its `media` row that a SCUMM game's disks are listed by their index.
+- `kit/c64/INSTALL.md` and `site/status.json` have vice-mcp v4.1.1 on Linux x86_64: 57 of 57 on 31 December 2026.
+- `kit/lessons/2026-12-31-maniac-mansion.md` has the lessons.
 
 ## Candidates
 
-<a silent failure no other game could be named for (80-retro, step 3),
-one paragraph each: what went wrong unnoticed, how it was caught, and
-what the skill would say. The next run that meets it makes the edit.
-"None." if there were none.>
+- **A loop read as a habit.** A script that waits, tests and jumps back was
+  described as something a character does again and again, when the loop runs
+  only until its test passes once. The reader caught it by counting the
+  script's starts in a trace. The skill would say: before writing how often
+  something happens, find what starts the script and what ends it, and count
+  the starts in a trace. No other game's notes show the same mistake.
 
 ## Maintainer asks
 
-<one bullet per ask. Filed: "- #123: the ask in one line". Not filed (no
-yes, or no way to reach the repository): "- **The ask, in one line.** The
-problem, what it cost, what to change and where", which the repository
-files when the pull request merges. Prose around the bullets is free;
-check_docs.py checks the bullets.>
+- #1483: Share one SCUMM room and costume renderer between the games.
+- #1484: Add a SCUMM version 0 test game so CI runs its decoder in ScummVM.
 
 ## What cost the most time
 
-<one sentence: the single change to the kit that would have saved the most time>
+A decoder for SCUMM version 0, which the kit now has, would have saved the most.
+
+## Operating system and tools
+
+Linux x86_64 cloud container with no display; vice-mcp v4.1.1 (x64sc, PAL);
+regenerator2000 0.9.20; ScummVM 2026.4.0 with the kit's trace; Python 3.13;
+Node 22. The install notes needed nothing beyond the new row.
