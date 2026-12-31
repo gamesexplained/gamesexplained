@@ -694,10 +694,9 @@ Only Platinum needs the Play tab (`AGENTS.md`, "Definition of done"),
 so it never blocks Silver or Gold.
 
 Every Play tab has the site's own switches and controls, so a reader
-meets them in the same place on every game. Start from the switches and
-attach calls of an existing Play page on the same platform rather than
-writing your own. Each script's header says how to attach it, and a kit
-test fails a Play page that leaves one out or works against it:
+meets them in the same place on every game. Each script's header says
+how to attach it, and a kit test fails a Play page that leaves one out
+or works against it:
 
 - **The CRT screen**, `site/lib/crt.js`, on by default on a tab that
   draws on a canvas (`kit/scripts/test_crt_screen.js`).
