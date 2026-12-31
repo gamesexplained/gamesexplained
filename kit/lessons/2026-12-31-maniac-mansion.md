@@ -1,4 +1,4 @@
-## next · 2026-12-31 · Maniac Mansion (Commodore 64) · Aaron Bell with Claude
+## 0.0.437 · 2026-12-31 · Maniac Mansion (Commodore 64) · Aaron Bell with Claude
 
 - **A loop in a script is not a routine a character repeats.** Dr. Fred's
   script waits, checks four rooms and jumps back, so the notes and two pages

@@ -1,4 +1,4 @@
-## next · 2026-12-31 · Spy vs Spy (Commodore 64), the tabs beside Play · chunkypixel with Claude
+## 0.0.437 · 2026-12-31 · Spy vs Spy (Commodore 64), the tabs beside Play · chunkypixel with Claude
 
 - **Stage a claim before republishing it.** The Levels tab said what the
   computer does when the last item is in the player's hand. It came from a table
