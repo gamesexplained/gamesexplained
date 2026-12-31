@@ -13,7 +13,7 @@ to use it is `kit/skills/cpu/scumm`.
 | Need | Capability | Recommended tool |
 |---|---|---|
 | An interpreter that traces | run a game from a file of clicks and keys, the same each run, and write every instruction it runs with the script it is in, its parameters and where the script went on | ScummVM 2026.4.0 (https://www.scummvm.org), its SCUMM engine alone, built from its release with the kit's trace, `kit/scumm/scummvm_kit.cpp` |
-| A reader and a decoder | the game's index, rooms, objects and scripts from its disks, and SCUMM versions 1 and 2's instructions | the kit's own `kit/scumm/game.py` and `scode.py`, Python alone |
+| A reader and a decoder | the game's index, rooms, objects and scripts from its disks, and SCUMM versions 0, 1 and 2's instructions | the kit's own `kit/scumm/game.py` and `scode.py`, Python alone |
 
 ScummVM was chosen because it runs every SCUMM game on every machine
 they were sold for from the game's own files, with nothing beyond

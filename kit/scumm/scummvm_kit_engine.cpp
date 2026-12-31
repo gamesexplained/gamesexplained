@@ -74,7 +74,9 @@ public:
 				}
 			return middle(n, xs, ys, px, py);
 		}
-		if (kind == 'o' && vm->_game.version <= 2 && vm->getOwner(number) == vm->VAR(vm->VAR_EGO) &&
+		// (version 0 numbers the scenery from 256 up: it has no owner, and getOwner stops the game on it)
+		if (kind == 'o' && vm->_game.version <= 2 && number < vm->_numGlobalObjects &&
+		    vm->getOwner(number) == vm->VAR(vm->VAR_EGO) &&
 		    vm->_game.platform != Common::kPlatformNES) {
 			// In the inventory: its line if it shows, otherwise the arrow that scrolls towards it
 			ScummEngine_v2 *v2 = (ScummEngine_v2 *)vm;
@@ -191,7 +193,9 @@ public:
 			if (vm->_userPut <= 0 || vm->_sentenceNum || vm->_haveMsg)
 				return 0;
 			int ego = vm->VAR(vm->VAR_EGO);
-			if (ego > 0 && ego < vm->_numActors && vm->_actors[ego]->_moving)
+			// (version 0 writes 2, arrived, where the later versions write 0)
+			if (ego > 0 && ego < vm->_numActors && vm->_actors[ego]->_moving &&
+			    !(vm->_game.version == 0 && vm->_actors[ego]->_moving == 2))
 				return 0;
 			return 1;
 		}

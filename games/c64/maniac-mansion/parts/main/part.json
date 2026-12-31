@@ -1,0 +1,31 @@
+{
+  "title": "The game",
+  "order": 1,
+  "video": {"screen": "$CC00", "charset": "$F800"},
+  "coverage": {
+    "include": [
+      ["$0100", "$019A", "the start-up copies a routine of the game's into the bottom of the stack page (from $95E0)"],
+      ["$D000", "$D7FF", "the RAM under the I/O chips: the script interpreter's opcode table and code, copied there at start-up (from $86A4)"]
+    ],
+    "exclude": [
+      ["$0000", "$00FF", "runtime: zero page, the game's pointers and variables (named in the listing), written as it runs"],
+      ["$019B", "$03FF", "runtime: the rest of the stack page, the message buffer at $0200, where each message is put together before it is shown, and the KERNAL's vectors, which the start-up sets for the KERNAL's own use while it talks to the drive"],
+      ["$6ADE", "$7FFE", "runtime: the game's variables and tables (named in the listing), zero in the file, and copy sources: the start-up copies $7B7F-$7BFE to $F040 and $7BFF-$7FFE to $F800 (the character set), where they are described; the heap clear then wipes them"],
+      ["$8121", "$82F0", "the disk drive's own program: the start-up sends it to the 1541's RAM at $0500 with M-W commands and starts it with U3; coverage counts the computer's memory"],
+      ["$85E4", "$C7FF", "copy sources: the start-up copies $85E4-$86A3 to $CAD0, $86A4-$8EA3 to $D000, $8EA0-$95DE to $F0C0 and $95E0-$967A to $0100, where they are described; the rest of the program file to $9AFF, and the resource heap above, which rooms, scripts, costumes and sounds from the disk fill during play; the music's player among them is the part music"],
+      ["$C800", "$CFFF", "runtime: the two screens with their sprite pointers, and the work area between them at $CAD0 (named in the listing), zero in the file"],
+      ["$E000", "$F03F", "runtime: the two buffers of the actors' sprites and a blank sprite, zero after the start-up and drawn in play"],
+      ["$FC00", "$FFF9", "runtime: the game's variables under the KERNAL (named in the listing), set by the start-up and written as it runs"]
+    ],
+    "extra": [],
+    "virtual": [[48016, "the SCUMM scripts the interpreter reads from the two disk sides: 156 global scripts (24,106 bytes), the 434 object records with their names, verb tables and verb scripts (23,145 bytes) and the rooms' entry and exit scripts (765 bytes)"]]
+  },
+  "io": [
+    ["$1F58", "$1F7C", "ram", "draw_limb_picture reads the sprite column's and the mask screen's row tables with the chips banked out"],
+    ["$1FC7", "$202C", "ram", "the unrolled row code reads the mirror and keep-mask tables ($D300, $D200) and the row tables with the chips banked out"],
+    ["$240C", "$241A", "ram", "row_address reads the row tables with the chips banked out"],
+    ["$2808", "$280A", "ram", "message_colour reads the message colours with the chips banked out"],
+    ["$3130", "$315F", "ram", "mask_actor_sprite reads the row tables with the chips banked out"],
+    ["$5D9E", "$5DA6", "ram", "run_script_loop reads the opcode handler tables at $D000 and $D100 with the chips banked out"]
+  ]
+}

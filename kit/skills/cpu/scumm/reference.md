@@ -1,8 +1,10 @@
-# SCUMM versions 1 and 2: reference
+# SCUMM versions 0, 1 and 2: reference
 
 What `kit/scumm/` reads, and where each fact comes from: ScummVM 2026.4.0's
 SCUMM engine (`engines/scumm/`, file named with each section), checked by
-`kit/scumm/test_scummvm.py` where a run can show it. Consult this and the
+`kit/scumm/test_scummvm.py` where a run can show it. The sections up to
+"The trace" are about versions 1 and 2; what version 0 does otherwise is
+in a section of its own. Consult this and the
 source; do not recall them.
 
 ## The C64 disks (`file.cpp`, `resource_v2.cpp`)
@@ -89,6 +91,43 @@ the script goes on (`state of 100 lacks Pickupable`), not the name.
 
 So a global script nothing else starts can still run: look in the trace
 before calling one dead.
+
+## Version 0 (`script_v0.cpp`, `object.cpp`, `script.cpp`)
+
+The disks, the index and the room's header are as above. The rest
+differs, and most of it reads as sense when it is read the wrong way:
+
+- **Objects.** There are 256 of them, numbered by a byte, and the
+  room's scenery has numbers of its own, a second set of 256: ScummVM's
+  trace, `game.py` and `scode.py` write scenery as 256 and up. An
+  instruction says which set it means with a bit of its opcode. Scenery
+  has no state and no owner.
+- **An object's code block** has no class byte: x, y, width, the parent
+  and the walk-to point are at +6 to +11, the height at +12, the name's
+  offset at +13, and the verbs from +14. Verb 15 is the one any other
+  falls back on.
+- **Parameters** are bytes, never words, and no variable points at
+  another.
+- **The sentence's own objects.** `setState` and `ifState` with bit
+  `$40` take the object of the sentence being carried out and read no
+  byte for it; `doSentence` names the two as `$FE` and `$FF`. A handler
+  shared by several verbs or objects is often written this way, so read
+  a script that names `activeObject` with what starts it.
+- **The verbs belong to the interpreter**, with their text and their
+  places on the screen, and `VAR_ACTIVE_VERB` (9) and
+  `VAR_ACTIVE_OBJECT2` (5) say what a script was called for.
+- **What the interpreter starts.** Script 1 at the start; script 3 for a
+  verb that the object has no script for; a room's entry and exit
+  scripts. Script 2 for the save key
+  (F2 on the C64, F5 in ScummVM). Versions 1 and 2's scripts for a
+  sentence, a click and a room entered do not exist here.
+- **Bit variables** are bytes with a mask: `setBitVar` reads the byte's
+  number, the bit's and the value.
+- **A message** has no codes that take a byte; `/` starts a new line.
+
+In the kit's input files, `ready` can hold while a kid is still on the
+way to the object a sentence named. Wait for what the sentence changes
+(`until state`, `until owner`), as `explore.md` says for every wait.
 
 ## The trace (`kit/scumm/scummvm_kit.cpp`, `kit/scumm/strace.py`)
 

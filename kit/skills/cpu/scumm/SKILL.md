@@ -1,6 +1,6 @@
 ---
 name: scumm
-description: Lucasfilm Games' SCUMM, the system its adventures were written in, on every machine they were sold for - reading a game's index, rooms, objects and scripts from its disks, the kit's decoder for SCUMM versions 1 and 2, ScummVM with the kit's trace, and checking the decoder against what ran. For any game whose code is SCUMM scripts, whatever its platform.
+description: Lucasfilm Games' SCUMM, the system its adventures were written in, on every machine they were sold for - reading a game's index, rooms, objects and scripts from its disks, the kit's decoder for SCUMM versions 0, 1 and 2, ScummVM with the kit's trace, and checking the decoder against what ran. For any game whose code is SCUMM scripts, whatever its platform.
 ---
 
 # SCUMM
@@ -18,7 +18,7 @@ are never committed.
 | File | What it does |
 |---|---|
 | `kit/scumm/game.py` | the game's resources from its disks: the index, rooms, objects with their names and verbs, global scripts, and the script a trace names |
-| `kit/scumm/scode.py` | the instructions of versions 1 and 2: the opcode table, what each handler reads, decoding, the text of an instruction, a script's listing |
+| `kit/scumm/scode.py` | the instructions of versions 0, 1 and 2: the opcode tables, what each handler reads, decoding, the text of an instruction, a script's listing |
 | `kit/scumm/scummvm.py` | ScummVM, the interpreter: installs its SCUMM engine into `tools/` with the kit's trace and runs a game from a file of clicks and keys |
 | `kit/scumm/strace.py` | reads ScummVM's trace: shows it with the instructions' text, checks the decoder against it, sums it up script by script |
 | `kit/scumm/world.py` | what every script holds, for a reader: the verbs, the actors, the rooms and the ways between them, each object's verbs and what they do, every line of text, the sounds, and where a variable or an object is used |
@@ -26,9 +26,9 @@ are never committed.
 | [reference.md](reference.md) | the disk layout, the resources' headers, the parameters, and what the interpreter does without being asked |
 | [explore.md](explore.md) | how to explore a game for its page: its characters, places, puzzles, the solution played from the start, its secrets, names for its numbers, and what came in its box |
 
-What each handler reads is ScummVM's (`engines/scumm/script_v2.cpp` and
-the version 5, 4 and 3 handlers it shares), and the test checks the kit's
-table against ScummVM's, opcode by opcode. Consult
+What each handler reads is ScummVM's (`engines/scumm/script_v0.cpp`,
+`script_v2.cpp` and the version 5, 4 and 3 handlers they share), and the
+test checks the kit's tables against ScummVM's, opcode by opcode. Consult
 [reference.md](reference.md) and ScummVM's source; do not recall them.
 
 ## The disks
@@ -49,6 +49,11 @@ python3 kit/scumm/game.py work/scummvm objects 1       # room 1's objects: numbe
 python3 kit/scumm/scode.py work/scummvm script 1       # global script 1, decoded
 python3 kit/scumm/scode.py work/scummvm all            # every script of the game
 ```
+
+The images can keep any name when the media ledger reads them:
+`game.py`'s `identify` knows a side by its index, and
+`kit/scripts/media.py scan` then lists every room, costume, script and
+sound the index names as an item of its own.
 
 An index entry the game never uses can point at bytes that are not a
 resource, in another room's file: `game.py scripts` names each one it
@@ -120,12 +125,16 @@ with the decoder, and the opcode table with ScummVM's. Run it after any
 change to `scode.py`, and run `strace.py check` on a game's traces after
 a change that game could feel.
 
+Version 0 has no test game: its instructions are checked by hand-worked
+cases and its table against ScummVM's, so for a version 0 game
+`strace.py check` on that game's own traces is the only check against the
+engine. Run it on a trace of every scene a page talks about.
+
 ## Where the kit stops
 
-`scode.py` decodes versions 1 and 2. Version 0, which the C64 and Apple
-II releases of the first SCUMM game use, has its own opcode table and
-object numbering, which nothing in the kit decodes; `game.py` has its
-disks' counts from ScummVM, and no test has read such a disk.
-Versions 3 and later, and the disk layouts of machines other than the
-C64, are not read either: the next game that needs one adds it, with
+`scode.py` decodes versions 0, 1 and 2. Version 0 is the first SCUMM
+game's on the C64 and the Apple II; what sets it apart is in
+[reference.md](reference.md), "Version 0". `game.py` reads its C64 disks
+only. Versions 3 and later, and the disk layouts of machines other than
+the C64, are not read either: the next game that needs one adds it, with
 its test.

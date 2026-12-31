@@ -384,7 +384,9 @@ def run(game, input_text=None, input_dir=None, trace=None, stop=None, seed=1, ti
         args = [EXE, "-c", ini, f"--savepath={work}", f"--random-seed={int(seed)}"] + \
             (["--copy-protection"] if copy_protection else []) + \
             [f"--path={os.path.abspath(game)}", "--auto-detect"]
-        r = subprocess.run(args, env=env, cwd=work, capture_output=True, text=True, timeout=timeout)
+        # no standard input: on an error the engine opens its debugger, which would wait on it
+        r = subprocess.run(args, env=env, cwd=work, stdin=subprocess.DEVNULL, capture_output=True,
+                           text=True, timeout=timeout)
         global last_status
         last_status = r.returncode
         for dest in shots:

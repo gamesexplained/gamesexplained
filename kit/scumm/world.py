@@ -10,7 +10,8 @@ says about a script is what the script says, not what a player sees, until a run
   world.handlers           [Handler]: a global script, a room's entry or exit, or an object's
                            script for one verb (or for several, when they share it), each with
                            its instructions
-  world.verbs()            {verb: [names]} from the game's verbOps, the @ padding taken off
+  world.verbs()            {verb: [names]} from the game's verbOps, the @ padding taken off; version 0's
+                           are the interpreter's own, VERBS_V0
   world.actors()           {actor: Actor}: names, costumes, rooms, talk colours, and where each
                            was set
   world.pseudo()           {pseudo room: room}: room numbers 128 and up that the game maps to a
@@ -52,6 +53,9 @@ from game import Game  # noqa: E402
 EFFECTS = {"pickupObject", "setOwnerOf", "setObjectName", "loadRoom", "loadRoomWithEgo", "startScript",
            "chainScript", "startSound", "startMusic", "putActorInRoom", "doSentence", "drawObject",
            "setBitVar", "putActor", "putActorAtObject", "walkActorToObject", "cutscene"}
+# Version 0's verbs are the interpreter's own, as no script makes them (ScummVM's verbs.cpp)
+VERBS_V0 = {1: "Open", 2: "Close", 3: "Give", 4: "Turn on", 5: "Turn off", 6: "Fix", 7: "New Kid", 8: "Unlock",
+            9: "Push", 10: "Pull", 11: "Use", 12: "Read", 13: "Walk to", 14: "Pick up", 15: "What is"}
 TEXTS = {"print", "printEgo", "setObjectName"}
 
 
@@ -135,6 +139,8 @@ class World:
     def verbs(self):
         if self._verbs is None:
             out = collections.defaultdict(list)
+            if self.game.version == 0:
+                out.update({v: [name] for v, name in VERBS_V0.items()})
             for h in self.handlers:
                 for i in h.ins:
                     if i.name == "verbOps" and i.sub not in (None, 0, 0xFF):
@@ -206,8 +212,8 @@ class World:
                         who = "the kid the player moves"
                     elif i.name == "print":
                         a = i.operands[0]
-                        who = ("narrator" if a.value == 255 else f"actor {a.value}") if a.kind == "byte" \
-                            else scode.var_name(a.value)
+                        who = ("narrator" if a.value == 255 else f"actor {a.value}") if a.kind in ("byte", "raw") \
+                            else a.text()
                     else:
                         who = f"new name of object {i.operands[0].value}"
                     out.append((h, who, s[0]))
@@ -231,7 +237,7 @@ class World:
                         hit = True
                     elif kind == "var" and o is not i.operands[0] and _const(o) == n and points(i):
                         hit = True          # Var[14] = n: the array at n, read through Var[14]
-                    elif kind == "object" and o.kind == "word" and o.value == n:
+                    elif kind == "object" and o.kind in ("word", "object") and o.value == n:
                         hit = True          # objects are words in versions 1 and 2; a byte is something else
                     elif kind == "actor" and o is i.operands[0] and o.kind == "byte" and o.value == n and \
                             ("Actor" in i.name or i.name in ("actorOps", "animateActor", "faceActor")):
