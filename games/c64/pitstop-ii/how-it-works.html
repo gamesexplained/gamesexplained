@@ -1,0 +1,748 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pitstop II</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.ps2-cv{display:block;width:100%;height:auto;image-rendering:pixelated;background:#000;border-radius:6px}
+.ps2-ctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:14px;font-size:14px}
+.ps2-ctl button{font-size:14px;padding:7px 12px}
+.ps2-ctl label{display:flex;gap:8px;align-items:center}
+.ps2-ctl input[type=range]{width:190px;max-width:46vw}
+.ps2-num{font-family:var(--fm);font-size:13px;min-width:7ch}
+.ps2-two{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:18px;align-items:start}
+@media (max-width:720px){.ps2-two{grid-template-columns:minmax(0,1fr)}}
+.ps2-say{margin:12px 0 0;font-size:15px;min-height:3.1em}
+.ps2-t{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+.ps2-t th,.ps2-t td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+.ps2-t th{font-size:13px;color:var(--ink-soft)}
+.ps2-over{overflow-x:auto}
+.ps2-line{display:block;width:100%;height:auto;margin-top:8px}
+.ps2-race{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center}
+.ps2-run{display:grid;grid-template-columns:1fr 90px;gap:2px 12px;align-items:center;border-left:8px solid;padding:8px 14px;margin:0 0 14px;background:var(--surface-2);border-radius:6px;font-size:16px}
+.ps2-run small{grid-column:1/3;font-size:14px;color:var(--ink-soft)}
+.ps2-run>span:nth-of-type(2){grid-column:1/3;font-variant-numeric:tabular-nums}
+.ps2-tank{height:14px;background:#4a4a4a;border-radius:3px;overflow:hidden}
+.ps2-tank i{display:block;height:100%}
+@media (max-width:640px){.ps2-race{grid-template-columns:1fr}.ps2-race canvas{max-width:300px;margin:0 auto}}
+.ps2-smooth{image-rendering:auto;background:#56ac4d}
+.ps2-drag{touch-action:pan-y;cursor:grab}
+.ps2-drag:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ps2-stick{position:relative;display:inline-block;width:44px;height:44px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line)}
+.ps2-stick i{position:absolute;left:14px;top:14px;width:16px;height:16px;border-radius:50%;background:var(--ink-soft)}
+.ps2-stick i.ps2-fire{background:var(--coral)}
+.ps2-tyres{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px;font-size:13px;text-align:center}
+.ps2-tyres div{border:1px solid var(--line);border-radius:8px;padding:8px 6px}
+.ps2-tyres i{display:block;height:34px;border-radius:7px;margin-bottom:6px;border:1px solid rgba(0,0,0,.35)}
+.ps2-tyres span{display:block;height:4px;background:var(--surface-2);border-radius:2px;margin-top:5px;overflow:hidden}
+.ps2-tyres b{display:block;height:100%;background:var(--ink-mute)}
+.ps2-t canvas{display:block;width:128px;height:48px;image-rendering:pixelated;background:#4a4a4a;border-radius:5px}
+@media (max-width:640px){#traffic .ps2-t tr{display:grid;grid-template-columns:auto 1fr;align-items:center}}</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1984 · Epyx</p>
+  <h1>Pitstop II</h1>
+  <p class="sub">Two drivers, two views and one processor. The road is a set of ready-made drawings, the pit stop is worked by hand, and your computer opponent plays by your rules.</p>
+</header>
+<main class="wrap">
+<section id="pitstop">
+  <p class="fig">01 · The pit stop</p>
+  <h2 class="t">Watch the computer change four tyres in half a minute</h2>
+  <p class="lede">You have one joystick and two mechanics. The man in white holds the fuel hose, the man in blue carries the tyres, and you steer one of them at a time. The computer, driving the second car, has the same two men and the same cursor.</p>
+  <div class="plate">
+    <canvas class="ps2-cv" id="ps2-pit" width="304" height="96" aria-label="The computer's pit stop"></canvas>
+    <canvas class="ps2-line" id="ps2-line" width="1200" height="150" aria-label="What each man is doing, from start to finish"></canvas>
+    <div class="ps2-ctl"><button type="button" id="ps2-play" aria-pressed="true">Playing</button><label>Move through it <input type="range" id="ps2-at" min="0" max="1838" value="0"></label><button type="button" data-sound id="ps2-pitsnd" aria-pressed="false">🔊 Sound</button></div>
+    <p class="ps2-say" id="ps2-pitsay"></p>
+    <p class="cap">The blue bars are the four wheels: rear, front, rear, front. This is a pit stop the computer drove, picture by picture, with 13 units of fuel left and all four tyres worn: two yellow, one cyan and one blue.</p>
+  </div>
+  <p>The trick is in the first second. The hose keeps filling after the cursor has let go of the man who holds it, so the computer plugs him in and goes straight to the tyres. Fuel runs in at under four units a second, and a tank from nearly empty takes 15 seconds, which is long enough to change two tyres and start on the third.</p>
+  <p>The computer comes in when any tyre has turned cyan or worse, or when the tank is under half full. It stops the pump at 69 or 70 units of the 74 the tank holds, and changes every tyre that shows any wear at all. It gets one visit a lap, as you do. It cannot fall for one trap: if you put a worn tyre back on, it is still worn.</p>
+</section>
+<section id="hose">
+  <p class="fig">02 · The fuel hose</p>
+  <h2 class="t">Fill the tank to the brim, and one more click empties it</h2>
+  <p class="lede">The pump counts in units, one every 16 frames. The tank holds 74. The 75th sets the gauge back to zero, with a hiss, and you start again.</p>
+  <div class="plate">
+    <canvas class="ps2-cv" id="ps2-hose" width="304" height="96" aria-label="The car in the pits, with the fuel man"></canvas>
+    <div class="ps2-ctl"><button type="button" id="ps2-pump">Hold to pump</button><span class="ps2-num" id="ps2-units"></span><button type="button" data-sound id="ps2-hosesnd" aria-pressed="false">🔊 Sound</button></div>
+    <p class="ps2-say" id="ps2-hosesay"></p>
+  </div>
+</section>
+<section id="fuel">
+  <p class="fig">03 · Fuel</p>
+  <h2 class="t">Driving slowly uses more fuel, and the turbo wins the race</h2>
+  <p class="lede">The manual says a slower pace means fewer pit stops. The engine burns a little every frame just by running, so a slow lap, which lasts longer, costs more than a quick one.</p>
+  <div class="plate">
+    <div class="ps2-race"><canvas class="ps2-cv ps2-smooth" id="ps2-race" width="530" height="700" aria-label="Four cars on Brands Hatch at four speeds"></canvas><div id="ps2-runs"></div></div>
+    <div class="ps2-ctl"><label>Laps <select id="ps2-laps"><option>3</option><option>6</option><option selected>9</option></select></label><button type="button" id="ps2-again">Race again</button></div>
+    <p class="cap">Brands Hatch on Pro, sixty times faster than the game. Each car keeps one speed for the whole race and stops for as much fuel as it needs. A stop here is the pumping plus ten seconds to get in and out, which is our own round figure. The bends are left out: at 246 mph the sharp ones push a car on Pro into the kerb.</p>
+  </div>
+  <p>From 48 mph up to 210 a lap gets cheaper with every step. The turbo breaks the pattern. It adds six times what an engine burns ticking over, at any speed, so a lap at 246 mph takes 43 units in place of 31. The pump puts the extra twelve back in three seconds, and the turbo has saved sixteen. On Rookie and Semi-Pro every car burns half as much.</p>
+</section>
+<section id="robodriver">
+  <p class="fig">04 · Your opponent</p>
+  <h2 class="t">Try to block the Epyx Robodriver</h2>
+  <p class="lede">With one player, the computer drives the lower half of the screen. It holds a pretend joystick: same steering, same push from the bends, same fuel and tyres. Drag the red car across the road in front of it.</p>
+  <div class="plate">
+    <canvas class="ps2-cv ps2-drag" id="ps2-robo" width="304" height="96" tabindex="0" aria-label="The Robodriver's view, with your car ahead. Left and right arrows move your car."></canvas>
+    <div class="ps2-ctl"><label>Your car is <select id="ps2-far"><option value="56" selected>close</option><option value="110">a little ahead</option><option value="600">far away</option></select></label><span class="ps2-stick" id="ps2-stick" aria-hidden="true"></span><button type="button" data-sound id="ps2-robosnd" aria-pressed="false">🔊 Sound</button></div>
+    <p class="ps2-say" id="ps2-robosay"></p>
+    <p class="cap">Watkins Glen on Pro. The small stick shows what the Robodriver is holding. Your car keeps its distance here whatever the speed, so the two never touch.</p>
+  </div>
+  <p><code>computer_driver</code> looks for the nearest car ahead, yours or the traffic's. With one close by, it only asks which half of the road that car is on, and steers for the other half. With the road clear it takes the inside of the bend. A strong push from a bend makes it lift off the turbo, and a stronger one makes it brake. On Pro that takes it down to about 126 mph in the sharpest bends, and round every track without touching a kerb.</p>
+</section>
+<section id="shunt">
+  <p class="fig">05 · Ramming</p>
+  <h2 class="t">Hit the car in front, and it drives away faster</h2>
+  <p class="lede">When one driver runs into the back of the other, both cars take the average of their speeds. Then the car in front gets 6 mph more, and the car behind gets 6 mph less and stands still for two frames.</p>
+  <div class="plate">
+    <canvas class="ps2-cv" id="ps2-ram" width="304" height="96" aria-label="The view from the car behind"></canvas>
+    <div class="ps2-ctl"><label>Red, behind <input type="range" id="ps2-rs" min="10" max="41" value="35"></label><span class="ps2-num" id="ps2-rn"></span></div>
+    <div class="ps2-ctl"><label>Blue, in front <input type="range" id="ps2-fs" min="5" max="41" value="25"></label><span class="ps2-num" id="ps2-fn"></span><button type="button" id="ps2-ramgo">Ram it</button><button type="button" data-sound id="ps2-ramsnd" aria-pressed="false">🔊 Sound</button></div>
+    <p class="ps2-say" id="ps2-ramsay"></p>
+  </div>
+  <p>So the fast car gives half its advantage away, and a slow car on the road ahead can earn a push by staying in the way. The bill comes in rubber: the car in front wears a rear tyre and the car behind wears a front one, on the side where they met.</p>
+</section>
+<section id="tyres">
+  <p class="fig">06 · Tyres</p>
+  <h2 class="t">Two seconds against the kerb can burst a new tyre</h2>
+  <p class="lede">Each tyre goes through eight colours: black, blue, purple, green, cyan, red, yellow and white. White is the burst, and the race is over for that car. Drag the car into the kerb, or into the car beside it.</p>
+  <div class="plate">
+    <canvas class="ps2-cv ps2-drag" id="ps2-kerb" width="304" height="96" tabindex="0" aria-label="Your car on the road. Left and right arrows steer."></canvas>
+    <div class="ps2-tyres" id="ps2-tyres"></div>
+    <div class="ps2-ctl"><label>Level <select id="ps2-level"><option>Rookie</option><option>Semi-Pro</option><option selected>Pro</option></select></label><button type="button" id="ps2-new">New tyres</button><button type="button" data-sound id="ps2-kerbsnd" aria-pressed="false">🔊 Sound</button></div>
+    <p class="ps2-say" id="ps2-kerbsay"></p>
+    <p class="cap">The kerb wears the front tyre on its side. The other car here keeps level with you, and rubbing against it wears a rear tyre.</p>
+  </div>
+  <p>The manual says hard cornering wears the tyres too. The program never does that. Five places add wear, two for the kerbs and three for touching another car, and a bend can only hurt a tyre by pushing you into one of them. A frame against the kerb costs as much speed as a frame of braking.</p>
+</section>
+<section id="traffic">
+  <p class="fig">07 · Traffic</p>
+  <h2 class="t">A fast opponent sends the traffic past you</h2>
+  <p class="lede">The other cars on the road have one speed between them: half the average of the two drivers, plus 48 mph. The faster your opponent goes, the harder the traffic is to pass, even when the two of you are half a lap apart.</p>
+  <div class="plate">
+    <canvas class="ps2-cv" id="ps2-road" width="304" height="96" aria-label="The driver's view, with traffic"></canvas>
+    <div class="ps2-ctl"><label>Your speed <input type="range" id="ps2-tspeed" min="0" max="41" value="35"></label><span class="ps2-num" id="ps2-tmph"></span></div>
+    <div class="ps2-ctl"><label>The other driver <input type="range" id="ps2-ospeed" min="0" max="41" value="35"></label><span class="ps2-num" id="ps2-omph"></span></div>
+    <p class="ps2-say" id="ps2-tsay"></p>
+    <div class="ps2-over"><table class="ps2-t" id="ps2-cast"></table></div>
+    <p class="cap">Every car of the traffic at the size it has beside you, on the line it keeps.</p>
+  </div>
+  <p>With an opponent flat out at 210 mph, anything below 134 lets the traffic by. If the other car is out of the race or in the pits, only your own speed counts, and the figure is 96.</p>
+  <p>A car's place in the queue decides its colour and its line. Every second one swings from side to side by the clock, four seconds each way, and never looks at you. When one of them runs into the back of you, all of them stand still for three frames, right round the track.</p>
+</section>
+<section id="road">
+  <p class="fig">08 · The road</p>
+  <h2 class="t">The road stands still, and only its colours move</h2>
+  <p class="lede">Each bend is one finished drawing. The program swaps drawings as the bend changes, and the drive forward is two colours trading places down the kerbs.</p>
+  <div class="plate">
+    <canvas class="ps2-cv" id="ps2-bend" width="304" height="96" aria-label="The road at the chosen bend"></canvas>
+    <div class="ps2-ctl"><label>Bend <input type="range" id="ps2-b" min="-18" max="18" value="11"></label><span class="ps2-num" id="ps2-bn"></span><label>Speed <input type="range" id="ps2-bs" min="0" max="41" value="12"></label><label><input type="checkbox" id="ps2-stripes" checked> Swap the colours</label></div>
+    <p class="cap">Clear the box and the car still does the same speed. Only the kerbs and the hills had shown it.</p>
+  </div>
+  <p>The drawings are stored for the straight, eighteen bends to the right and the pit lane. A bend to the left is one to the right, read backwards. While each picture is being drawn the program changes the two kerb colours up to a dozen times, once for each stripe, and moving forward means starting the pattern one of fifteen places further on. It does all of this twice, once for each driver.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
+<script>
+/* src/pit2.js */
+// Pitstop II's road view, bend lists and cars, drawn from the bytes of the listing (C64.load).
+// Every name in the comments is the listing's label for the table it reads.
+globalThis.Pit2 = (function () {
+  const T = {
+    names: ['Brands Hatch', 'Hockenheim', 'Rouen les Essarts', 'Sebring', 'Vallelunga', 'Watkins Glen'],
+    length: [114, 86, 98, 128, 84, 106],
+    bends: [0x5531, 0x560D, 0x56D1, 0x57BF, 0x5894, 0x5950],
+    path: [0x54F8, 0x55E2, 0x56A0, 0x577F, 0x586A, 0x591B],
+  };
+  const TOP = 60;                                          // view_lines: first raster line of a view
+  const RGB = ['000000', 'ffffff', '813338', '75cec8', '8e3c97', '56ac4d', '2e2c9b', 'edf171',
+               '8e5029', '553800', 'c46c71', '4a4a4a', '7b7b7b', 'a9ff9f', '706deb', 'b2b2b2']
+    .map(h => 0xFF000000 | parseInt(h.slice(4), 16) << 16 | parseInt(h.slice(2, 4), 16) << 8 | parseInt(h.slice(0, 2), 16));
+  const CSS = RGB.map(v => 'rgb(' + (v & 255) + ',' + (v >> 8 & 255) + ',' + (v >> 16 & 255) + ')');
+  const s8 = v => v << 24 >> 24;
+
+  // One lap as a list of eighths of a segment: the bend in each (next_curve_step).
+  function lap(m, t) {
+    const out = [], total = T.length[t] * 8;
+    for (let a = T.bends[t]; out.length < total; a += 3) {
+      let bend = m[a], n = m[a + 2];
+      if (!n || out.length + n > total || m[a + 3] === undefined) n = total - out.length;
+      if (a - T.bends[t] === m[0x5A25 + t] - 3) n = total - out.length;    // the last straight closes the lap
+      for (let i = 0; i < n; i++) { out.push(bend); bend = bend + m[a + 1] & 255; }
+    }
+    return out;
+  }
+  // How far a bend turns the car in an eighth of a segment, in 256ths of a character of the hills.
+  const angle = (m, b) => (b < 0x1F ? m[0x5FDC + b] : -m[0x5FBD + b]) * 8;
+  // The heading at the start of each eighth, in characters of the 168 round the horizon.
+  function headings(m, list) {
+    const h = [0]; for (const b of list) h.push(h[h.length - 1] + angle(m, b) / 256); return h;
+  }
+  // The track map's dot for every segment (build_race_tables).
+  function mapDots(m, t) {
+    let x = m[0x59E3 + t], y = m[0x59E9 + t]; const out = [];
+    for (let i = 0; i < T.length[t]; i++) {
+      out.push([x, y]);
+      const v = m[T.path[t] + (i >> 1)], d = i & 1 ? v & 15 : v >> 4;
+      x += s8(m[0x548E + d]); y += s8(m[0x5497 + d]);
+    }
+    return out;
+  }
+
+  const mirror = v => (v & 3) << 6 | (v & 12) << 2 | (v & 48) >> 2 | v >> 6;
+  // The 9 rows of 40 characters of the road for a bend, and its character set (draw_road_curve).
+  function road(m, bend) {
+    const scr = new Uint8Array(360), left = bend >= 0x1F;
+    const at = b => m[0x60F7 + b] | m[0x6116 + b] << 8;   // a left-hand bend is a right-hand layout read backwards
+    const base = at(left ? bend - 0x1F : bend);
+    if (bend >= 0x14 && !left) {                         // the pit entrance: only the cells on the left change
+      plain(at(0x13), false); let s = 0, a = base;
+      for (let r = 0; r < 9; r++) {
+        s += m[0x5A4F + r]; a += m[0x5A58 + r];
+        for (let i = m[0x5A61 + r]; i >= 0; i--) scr[s + i] = m[a + i];
+      }
+    } else plain(base, left);
+    function plain(a, back) {
+      let s = 0;
+      for (let r = 0; r < 9; r++) {
+        s += m[(back ? 0x5A34 : 0x5A2B) + r]; a += m[0x5A3D + r];
+        const w = m[0x5A46 + r];
+        for (let i = 0; i <= w; i++) scr[s + (back ? w - i : i)] = m[a + i];
+      }
+    }
+    const group = m[0x6152 + bend], page = m[0x6184 + group] << 8;
+    return { scr, chars: page - 8, back: group >= 5, group };
+  }
+
+  function sprite(put, m, shape, x, y, colour, multi, wide) {
+    const a = 0xC000 + (0x30 + shape & 255) * 64;
+    for (let r = 0; r < 21; r++) for (let c = 0; c < 24; c++) {
+      const b = m[a + r * 3 + (c >> 3)];
+      let k;
+      if (multi) { const v = b >> (6 - (c & 6)) & 3; k = v ? [0, 0, colour, 14][v] : -1; }
+      else k = b >> (7 - (c & 7)) & 1 ? colour : -1;
+      if (k >= 0) put(x + c, y + r, k);
+    }
+  }
+  // A car as place_car builds it: row is its height above the driver's own line, across from the middle.
+  // Two or three sprites, the ones with the lower numbers in front. wheels are the two tyres' colours.
+  function car(put, m, { colour, row = 0, across = 0, turned = 0, phase = 0, own = false, traffic = false, wheels, line = 114 }) {
+    const f = row < 0 || row > 0x7F ? 0 : row;
+    const y = (m[0x53A0 + f] || (traffic ? 3 : 0)) + turned;   // the traffic is never drawn at the nearest size
+    const used = m[0x5A76 + y], multi = m[0x5A97 + y], black = m[0x5AB5 + y];
+    const at = line - row, x = across + 0x84;
+    const col = [colour, colour, colour];
+    if (y < 3) col[0] = col[1] = 14; else { if (black & 1) col[0] = 0; if (black & 2) col[1] = 0; }
+    if (wheels && y < 3) { col[0] = wheels[0]; col[1] = wheels[1]; }
+    const A = [0x5AD3, 0x5AF1, 0x5B09], D = [0x5B0C, 0x5B2D, 0x5B4E], S = [phase ? 0x5B6F : 0x5B8D, phase ? 0x5BAB : 0x5BC3, 0x5BDB];
+    for (let i = traffic ? 1 : 2; i >= 0; i--) {
+      if (!(used >> i & 1)) continue;
+      sprite(put, m, m[S[i] + y], x + m[A[i] + y], at + s8(m[D[i] + y]), col[i], multi >> i & 1);
+    }
+  }
+
+  // A view, 304 by 96 pixels, into an ImageData-like {data32, width}: the part of the screen
+  // between the side borders. v: bend, heading (characters, may have a fraction), stripe (0 to 14),
+  // swap (kerb colours swapped), track, lap, dots [[x, y]], cars, speed, time, fuel.
+  const W = 304, H = 96, X0 = 7;
+  const cache = new Map();
+  function render(m, out, v, oy = 0, w = W) {
+    const px = out.data32, cols = 40;
+    const set = (x, y, c) => { x -= X0; if (x >= 0 && x < W && y >= 0 && y < H) px[(y + oy) * w + x] = RGB[c]; };
+    // the hills: 40 of the panorama's 168 characters
+    const head = ((v.heading % 168) + 168) % 168, h = head | 0, fine = 7 - ((head - h) * 8 | 0);
+    for (let y = 0; y < 16; y++) for (let x = 0; x < W; x++) px[(y + oy) * w + x] = RGB[3];
+    for (let r = 0; r < 2; r++) for (let c = 0; c < cols; c++) {
+      const ch = m[(r ? 0x5222 : 0x5152) + h + c], mc = r && ch >= 0x28;
+      for (let j = 0; j < 8; j++) {
+        const b = m[0xC800 + ch * 8 + j];
+        for (let i = 0; i < 8; i++) {
+          let k;
+          if (mc) { const q = b >> (6 - (i & 6)) & 3; k = q ? [0, 9, 11, 1][q] : -1; }
+          else k = b >> (7 - i) & 1 ? 1 : -1;
+          if (k >= 0) set(c * 8 + i + fine, r * 8 + j, k);
+        }
+      }
+    }
+    // the kerb colours of each line of road (top_kerb_interrupt, kerb_stripe_interrupt)
+    const lo = m[0x60AC + v.stripe] | m[0x60BB + v.stripe] << 8, n = m[0x60CA + v.stripe];
+    let a = v.swap ? 11 : 1, b = v.swap ? 1 : 2;
+    const ca = new Uint8Array(H), cb = new Uint8Array(H);
+    let i = n, next = m[lo + i];
+    for (let y = 16; y < 88; y++) {
+      while (y - 9 >= next + 2) { a ^= 10; b ^= 3; next = --i > 0 ? m[lo + i] : 999; }
+      ca[y] = y === 16 ? 9 : a; cb[y] = y === 16 ? 11 : b;   // the first line still has the colours of the hills
+    }
+    const R = road(m, v.bend), map = v.track === undefined ? -1 : 0xA988 + 200 * v.track;
+    for (let r = 0; r < 9; r++) for (let c = 0; c < cols; c++) {
+      const code = R.scr[r * 40 + c], inMap = map >= 0 && c >= 33 && c < 38 && r >= 1 && r < 7;
+      for (let j = 0; j < 8; j++) {
+        const y = 16 + r * 8 + j;
+        let bits;
+        if (inMap) {
+          const k = c - 33;
+          bits = r === 6 ? m[0x54A0 + k * 8 + j] : m[map + (k * 5 + r - 1) * 8 + j];
+          if (r === 6 && k === 4) bits = lapDigit(m, v.lap || 1, j);
+        } else { bits = code ? m[R.chars + code * 8 + j] : 255; if (R.back && code) bits = mirror(bits); }
+        for (let i = 0; i < 8; i++) {
+          const k = inMap ? (bits >> (7 - i) & 1 ? 1 : 11) : [11, ca[y], cb[y], 5][bits >> (6 - (i & 6)) & 3];
+          set(c * 8 + i + 3, y, k);
+        }
+      }
+    }
+    // a driver on the map is a gap of three pixels in the line (write_map_dot)
+    if (map >= 0) for (const [x, y] of v.dots || []) {
+      const gap = ~m[0x54F0 + (x & 7)];
+      for (let j = 0; j < 3; j++) for (let i = 0; i < 8; i++)
+        if (gap >> (7 - i) & 1) set(33 * 8 + 3 + (x & 0xF8) + i, 24 + y + j, 11);
+    }
+    // the cars, on the lines of the screen: line 51 is the view's first
+    const put = (x, y, c) => { if (y - 50 < 88) set(x - 24, y - 50, c); };
+    const order = (v.cars || []).slice().reverse();
+    for (const q of order) car(put, m, q);
+    status(m, set, v);
+  }
+  const lapDigit = (m, n, j) => n < 2 ? m[0x54C0 + j] : m[0x5C2B + n * 8 + j];
+  // The status line (status_row, with the characters at status_letters).
+  function status(m, set, v) {
+    const row = m.slice(0x5F64, 0x5F64 + 40);
+    const digit = (p, n) => { row[p] = 0x69 + n; };
+    const sp = Math.min(999, v.speed | 0), t = Math.max(0, v.time || 0) | 0;
+    digit(7, sp / 100 | 0); digit(8, (sp / 10 | 0) % 10); digit(9, sp % 10);
+    digit(17, (t / 600 | 0) % 10); digit(18, (t / 60 | 0) % 10); digit(20, (t % 60) / 10 | 0); digit(21, t % 10);
+    const f = v.fuel === undefined ? 72 : Math.max(0, v.fuel | 0);
+    for (let i = 0; i < 9; i++) row[29 + i] = i < f >> 3 ? 0x68 : i === f >> 3 ? 0x60 + (f & 7) : 0x80;
+    for (let c = 0; c < 40; c++) for (let j = 0; j < 8; j++) {
+      const code = row[c], bits = code === 0x80 ? 0 : m[0x5BE2 + (code - 0x60) * 8 + j], col = m[0x5E24 + c] & 7;
+      for (let i = 0; i < 8; i++) set(c * 8 + i + 3, 88 + j, bits >> (7 - i) & 1 ? col : 0);
+    }
+  }
+  // The pits, 304 by 96 like a race view. s holds the seven sprites (across, down, shape, colour each),
+  // the masks of those shown, double width, multicolour and behind the picture, the tyre man's step,
+  // whether he faces the other way and whether he carries a tyre, the fuel, the crew member held, and then
+  // the 440 characters and 440 colours of the picture.
+  function pitState(m, player) {
+    const s = new Array(37).fill(0);
+    for (let i = 0; i < 440; i++) { s.push(m[0x9000 + i]); }
+    for (let i = 0; i < 440; i++) { const c = m[0x9200 + i]; s.push(c >= 0x80 ? m[0x7AD1 + player] & 15 : c & 15); }
+    s[35] = 72;
+    return s;
+  }
+  function pitShape(m, n, s, own) {                       // the 63 bytes of a crew sprite
+    const turned = n >= 0xB0 && n <= 0xBB, b = m.slice(0x8000 + ((turned ? n - 12 : n) - 0x80) * 64, 0x8000 + ((turned ? n - 12 : n) - 0x80) * 64 + 63);
+    if (turned) for (let r = 0; r < 63; r += 3) { const a = b[r]; b[r] = mirror(b[r + 2]); b[r + 1] = mirror(b[r + 1]); b[r + 2] = mirror(a); }
+    if (n === 0xA7 + (s[32] & 7) + (s[33] ? 12 : 0)) {    // the top six rows are his arms (show_pit_sprites)
+      const a = 0x7DB9 + (s[32] & 7) * 18 + (s[33] ? 0x90 : 0) + (s[34] ? 0 : 0x120);
+      for (let i = 0; i < 18; i++) b[i] = m[a + i];
+    }
+    return b;
+  }
+  function pit(m, out, s, v = {}, oy = 0, w = W) {
+    const px = out.data32, solid = new Uint8Array(W * H);
+    const set = (x, y, c) => { x -= X0; if (x >= 0 && x < W && y >= 0 && y < H) px[(y + oy) * w + x] = RGB[c]; };
+    for (let i = 0; i < 440; i++) {
+      const code = s[37 + i], col = s[477 + i], c = i % 40, r = i / 40 | 0, mc = col & 8;
+      for (let j = 0; j < 8; j++) {
+        const b = m[0x8000 + code * 8 + j];
+        for (let k = 0; k < 8; k++) {
+          const q = mc ? b >> (6 - (k & 6)) & 3 : b >> (7 - k) & 1 ? 3 : 0, x = c * 8 + k, y = r * 8 + j;
+          set(x, y, mc ? [11, 0, 3, col & 7][q] : q ? col : 11);
+          if (q > 1 && x >= X0 && x < X0 + W) solid[y * W + x - X0] = 1;
+        }
+      }
+    }
+    for (let n = 6; n >= 0; n--) {
+      if (!(s[28] >> n & 1)) continue;
+      const b = pitShape(m, s[n * 4 + 2], s), wide = s[29] >> n & 1 ? 2 : 1, multi = s[30] >> n & 1, behind = s[31] >> n & 1, col = s[n * 4 + 3];
+      for (let y = 0; y < 21; y++) for (let x = 0; x < 24; x++) {
+        const v = b[y * 3 + (x >> 3)], k = multi ? [-1, 0, col, 10][v >> (6 - (x & 6)) & 3] : v >> (7 - (x & 7)) & 1 ? col : -1;
+        if (k < 0) continue;
+        for (let e = 0; e < wide; e++) {
+          const X = s[n * 4] - 24 + x * wide + e, Y = s[n * 4 + 1] - 50 + y;
+          if (Y >= 88 || behind && solid[Y * W + X - X0]) continue;
+          set(X, Y, k);
+        }
+      }
+    }
+    status(m, (x, y, c) => set(x, y, c), { fuel: s[35], ...v });
+  }
+  // One frame of driving (step_controls_ready to apply_drag): the speed, 256 to six miles an hour, after
+  // the frame. c: accelerate, brake, turbo, empty (the tank).
+  function speedStep(s, c) {
+    let hi = s >> 8, lo = s & 255;
+    const push = !c.empty && (c.accelerate || c.turbo || hi >= 0x22);
+    if (push) { lo += 0x12; if (lo > 255) { lo &= 255; if (++hi >= 0x2A) { hi = 0x29; lo = 255; } } }
+    if (c.brake && !c.empty) { lo -= 0x40; if (lo < 0) { lo &= 255; if (--hi < 0) hi = lo = 0; } }
+    if (c.turbo && !c.empty) { lo += 9; if (lo > 255) { lo &= 255; if (++hi >= 0x2A) { hi = 0x29; lo = 255; } } }
+    if (push || c.empty) { const v = hi ^ 255; lo += (v >> 1 | 0x80) + (v & 1); if (lo > 255) lo &= 255; else hi = hi - 1 & 255; }
+    return hi << 8 | lo;
+  }
+  // The engine's note for a speed, as one frame's writes to voice 1 (set_engine_note): two gear changes.
+  function engineNote(s) {
+    if (s < 1) return [4, 0x20];
+    let hi = s >> 8; if (hi >= 0x10) { hi -= 8; if (hi >= 0x14) hi -= 8; }
+    hi += 4; return [5, 0, 6, 0x70, 1, hi >> 1, 0, (s & 255) >> 1 | (hi & 1) << 7, 24, 15, 4, 0x21];
+  }
+  // The fuel one frame takes, 32,768 to a unit of the gauge (burn_fuel). level: 0 Rookie, 1 Semi-Pro, 2 Pro.
+  function fuelStep(s, turbo, level) {
+    const n = (s >> 7) * 2 + (turbo ? 0x48 : 0) + 12, half = level < 2;
+    return 256 - ((half ? n >> 1 : n) ^ 0xFE) - (half ? n & 1 : 1);
+  }
+  // A canvas of w by h game pixels, with render's target attached.
+  function surface(cv, w = W, h = H) {
+    cv.width = w; cv.height = h; cv.style.imageRendering = 'pixelated';
+    const ctx = cv.getContext('2d'), img = ctx.createImageData(w, h);
+    return { ctx, data32: new Uint32Array(img.data.buffer), width: w, height: h, flush() { ctx.putImageData(img, 0, 0); } };
+  }
+  return { T, RGB, CSS, W, H, X0, lap, headings, angle, mapDots, road, render, car, sprite, surface, s8, pit, pitState, speedStep, fuelStep, engineNote };
+})();
+</script>
+<script>
+/* src/ride.js */
+// A car going round one of Pitstop II's tracks among the traffic, a frame at a time, by the rules of
+// advance_car, place_nearest_traffic and place_other_car, and the widgets' loop and sound. Needs Pit2.
+globalThis.Ride = class {
+  constructor(m, track, o = {}) {
+    this.m = m; this.set(track); this.speed = 0; this.side = 0; this.turned = 0; this.traffic = o.traffic !== false; this.fuel = 72;
+    this.own = o.own ?? 14; this.rival = null; this.frame = 0; this.wheels = [0, 0]; this.gap = 0; this.other = null;
+  }
+  set(track) {
+    const P = Pit2, m = this.m; this.track = track; this.length = P.T.length[track] * 256;
+    this.bends = P.lap(m, track); this.head = P.headings(m, this.bends); this.dots = P.mapDots(m, track);
+    this.pos = 0; this.cars = 384; this.shift = 0; this.lap = 1; this.stripe = 0; this.swap = false; this.passed = 0;
+  }
+  bendAt(pos) { return this.bends[(pos >> 5) % this.bends.length]; }
+  heading(pos) { const i = pos >> 5; return this.head[i] + (this.head[i + 1] - this.head[i]) * (pos % 32) / 32; }
+  step(d = this.speed / 2048) {                              // d: how far, in 256ths of a segment
+    this.frame++;
+    const count = this.m[0x60CA + (this.stripe | 0)];
+    this.stripe += d; if (this.stripe >= 15) { this.stripe -= 15; this.swap = !this.swap; }
+    if (this.m[0x60CA + (this.stripe | 0)] !== count) this.swap = !this.swap;
+    const was = this.ahead();
+    this.pos += d; if (this.pos >= this.length) { this.pos -= this.length; this.lap++; }
+    if (this.traffic) {                                      // half the drivers' average plus 48 mph, one car every two segments
+      this.cars += ((this.speed + (this.other ?? this.speed)) / 4 + 0x800) / 2048;
+      if (this.cars >= 512) { this.cars -= 512; this.shift = (this.shift + 1) % (this.length / 512); }
+    }
+  }
+  // the traffic car nearest ahead or alongside: its distance from this car and its number
+  ahead() {
+    const near = Math.round((this.pos - this.cars) / 512) * 512 + this.cars, n = this.length / 512;
+    let k = near; if (k - this.pos < -0x15) k += 512;
+    return { d: k - this.pos, slot: ((Math.round((k - this.cars) / 512) - this.shift) % n + n) % n };
+  }
+  lane(slot) {                                               // where it is across the road, and how it is turned
+    if (slot & 1) { const f = this.frame & 511, a = f & 128 ? 127 : f & 127, up = !(f & 256); return [(up ? a : 127 - a) - 63, f & 128 ? 0 : up ? 1 : 2]; }
+    const y = (slot & 15) >> 1; return [Pit2.s8(this.m[0x5142 + y]), 0];
+  }
+  place(d, side) {
+    const m = this.m, i = Math.floor(d + 0x15); if (i < 0 || i >= 0xAB) return null;
+    const row = Pit2.s8(m[0x53E2 + i]), b = this.bendAt(this.pos), k = m[0x5320 + (72 - row & 255)];
+    const pull = b >= 0x1F ? -(b - 0x1F) * k / 32 : b < 0x13 ? b * k / 32 : 0;
+    return { row, across: Math.floor(side * (72 - row) / 128 + pull) };
+  }
+  view() {
+    const P = Pit2, m = this.m, cars = [], line = 114;
+    if (this.rival) { const q = this.place(this.rival.d, this.rival.side); if (q) cars.push({ colour: this.rival.colour ?? 10, ...q, line, phase: this.pos & 16 }); }
+    cars.push({ colour: this.own, row: 0, own: true, across: Math.floor(this.side * 72 / 128), turned: this.turned, wheels: this.wheels, line, phase: this.pos & 16 });
+    if (this.traffic) {
+      const a = this.ahead(), [side, turned] = this.lane(a.slot), q = this.place(a.d, side);
+      if (q) cars.push({ colour: m[0x513A + (a.slot & 7)], ...q, turned, traffic: true, line, phase: this.cars & 16 });
+    }
+    return { bend: this.bendAt(this.pos), heading: this.heading(this.pos), stripe: this.stripe | 0, swap: this.swap, track: this.track,
+      lap: Math.min(9, this.lap), dots: [this.dots[this.pos >> 8]], cars, speed: (this.speed >> 8) * 6, time: this.frame / 60, fuel: this.fuel };
+  }
+};
+globalThis.Stage = {
+  // tick(frames) while the element is on the screen, 60 frames a second however fast the screen is
+  loop(el, tick) {
+    let seen = false, last = 0, raf = 0, owe = 0;
+    const go = (t) => { raf = 0; if (!seen) return; owe += last ? Math.min(6, (t - last) * 0.06) : 1; last = t; const n = Math.floor(owe); owe -= n; tick(n); raf = requestAnimationFrame(go); };
+    new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; last = 0; if (seen && !raf) raf = requestAnimationFrame(go); }).observe(el);
+  },
+  // a sound switch for a widget; push(writes) hands the chip one frame's writes
+  sound(button) {
+    let host = null, on = false, q = [];
+    if (typeof Sound === 'undefined' || typeof C64Sid === 'undefined') return { push() {} };
+    Sound.attach(button, async (want) => {
+      on = want;
+      if (on && !host) { try { host = await C64Sid.host({ live: true, ntsc: true, gain: 0.45 }); host.push([Array.from({ length: 25 }, (v, r) => [r, r === 24 ? 15 : 0]).flat()]); } catch (e) { host = null; on = false; } }
+      if (host) { if (on) await host.ctx.resume(); else { host.push([[4, 0, 11, 0, 18, 0]]); await host.ctx.suspend(); } }
+      return on;
+    }, { widget: true });
+    return { push(...w) { if (on && host) host.push(w); } };
+  },
+  pick(box, change) {
+    const s = box.querySelector('select'), [a, b] = box.querySelectorAll('.step'), n = () => s.options.length;
+    const go = (d) => { s.selectedIndex = (s.selectedIndex + d + n()) % n(); change(s.selectedIndex); };
+    a.addEventListener('click', () => go(-1)); b.addEventListener('click', () => go(1)); s.addEventListener('change', () => change(s.selectedIndex));
+  },
+  hold(button, down) { const set = (v) => (e) => { e.preventDefault(); down(v); }; button.addEventListener('pointerdown', set(true)); for (const e of ['pointerup', 'pointerleave', 'pointercancel']) button.addEventListener(e, set(false));
+    button.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') down(true); }); button.addEventListener('keyup', () => down(false)); button.addEventListener('blur', () => down(false)); },
+};
+</script>
+<script>
+/* src/robo.js */
+// The computer's driver (computer_driver) and the steering every car obeys (step_controls_ready to
+// step_steering_centres), as the game works them out. Needs nothing.
+globalThis.Robo = {
+  // The stick it holds, one bit each, 0 for pressed: accelerate, brake, left, right, turbo.
+  // q: used (it has been in the pits this lap), bend, worst (the worst tyre's stage; the game joins the
+  // four stages' bits), fuel, side (its place across the road), push (the bend's, 16 bits, signed),
+  // speed (six miles an hour each), other and traffic {row, side}.
+  stick(q) {
+    if (!q.used && q.bend >= 0x19 && q.bend < 0x1F && (q.worst >= 4 || q.fuel < 0x24)) return 0x0A;
+    const t = q.other.row - q.traffic.row < 0 ? q.other : q.traffic, low = q.side & 255, left = q.side < 0;
+    let a;
+    if (t.row >= 0x30) {
+      if (q.bend >= 0x1F) a = !left || low >= 0xD0 ? 0x0A : low >= 0xB0 ? 0x0E : 0x06;
+      else a = left || low < 0x30 ? 0x06 : low < 0x50 ? 0x0E : 0x0A;
+    } else if (!left && low >= 0x58) a = 0x1A;
+    else if (left && low < 0xA8) a = 0x16;
+    else if (t.side >= 0) a = !left || low >= 0xB4 ? 0x1A : 0x1E;
+    else a = left || low < 0x4C ? 0x16 : 0x1E;
+    const hi = q.push >> 8, lo = q.push & 255;
+    if (hi >= 0) { if (lo >= 0x10) { a |= 0x18; if (lo >= 0x40) a = (a | 0x11) & 0xFD; } }
+    else if (lo < 0xF0) { a |= 0x14; if (lo < 0xC0) a = (a | 0x11) & 0xFD; }
+    return q.speed >= 0x28 ? a | 0x10 : a;
+  },
+  // One frame of steering: s is the speed across the road, 256 to a unit, signed
+  steer(s, left, right) {
+    let hi = s >> 8, lo = s & 255;
+    if (left) { if (hi <= 0 && hi >= -3) hi--; const v = (hi * 256 + lo) - 0xC0; hi = v >> 8; lo = v & 255; if (v < -17 * 256) { hi = -17; lo = 0; } }
+    if (right) { if ((hi & 255) < 4) hi++; const v = (hi * 256 + lo) + 0xC0; hi = v >> 8; lo = v & 255; if (v >= 17 * 256) { hi = 17; lo = 0; } }
+    return hi * 256 + lo;
+  },
+  centre(s) { return s < 0 ? Math.min(0, s + 0x80) : Math.max(0, s - 0x80); },
+};
+</script>
+<script>
+/* pitstop */
+const PITSTOP = {"start":[130,80,190,15,222,72,154,1,222,93,155,1,214,93,163,0,240,60,166,14,246,81,167,14,0,-104,189,5,63,8,118,0,0,0,0,13,0],"diff":[692,11,698,15,769,14,776,15],"ev":[1,2,0,132,1,79,1,2,0,134,1,78,1,2,0,136,1,77,1,2,0,138,1,76,1,2,0,140,1,75,1,2,0,142,1,74,1,2,0,144,1,73,1,2,0,146,1,72,1,1,0,148,1,1,0,150,1,1,0,152,1,1,0,154,1,1,0,156,1,1,0,158,1,1,0,160,1,1,0,162,1,1,0,164,1,1,0,166,1,1,0,168,1,1,0,170,1,1,0,172,1,1,0,174,1,1,0,176,1,1,0,178,1,1,0,180,1,1,0,182,1,1,0,184,1,1,0,186,1,1,0,188,1,1,0,190,1,1,0,192,1,1,0,194,1,1,0,196,1,1,0,198,1,1,0,200,1,1,0,202,1,1,0,204,1,1,0,206,1,1,0,208,1,1,0,210,1,1,0,212,1,1,0,214,1,1,0,216,1,1,0,218,1,1,0,220,1,1,0,222,1,2,28,62,36,1,1,5,4,218,8,218,10,156,12,210,345,33,4,4,4,214,8,214,10,157,12,206,4,5,4,210,8,210,10,158,12,202,344,33,4,4,4,206,8,206,10,159,12,198,4,5,4,202,8,202,10,160,12,194,343,33,4,4,4,198,8,198,10,161,12,190,4,5,4,194,8,194,10,162,12,186,342,33,4,4,4,190,8,190,10,155,12,182,4,5,4,186,8,186,10,156,12,178,341,33,4,6,4,182,6,151,8,182,10,152,12,174,14,153,1,3,0,182,28,63,36,0,1,2,0,184,1,71,1,2,0,186,1,70,1,2,0,188,1,69,1,2,0,190,1,68,1,2,0,192,1,67,1,1,0,194,1,1,0,196,1,1,0,198,1,1,0,200,1,1,0,202,1,2,0,204,35,14,1,1,0,206,1,1,0,208,1,1,0,210,1,1,0,212,1,1,0,214,1,1,0,216,1,1,0,218,1,1,0,220,1,1,0,222,1,1,0,224,1,1,0,226,1,1,0,228,1,1,0,230,1,1,0,232,1,1,0,234,1,2,0,236,35,15,1,1,0,238,1,1,0,240,1,1,0,242,1,1,0,244,1,1,0,246,1,2,28,62,36,2,4,8,16,238,17,61,20,244,21,82,22,168,24,234,25,70,32,1,4,8,16,236,17,62,20,242,21,83,22,169,24,232,25,71,32,2,2,1,35,16,2,8,16,234,17,63,20,240,21,84,22,170,24,230,25,72,32,3,4,8,16,232,17,64,20,238,21,85,22,171,24,228,25,73,32,4,4,8,16,230,17,65,20,236,21,86,22,172,24,226,25,74,32,5,4,8,16,228,17,66,20,234,21,87,22,173,24,224,25,75,32,6,2,1,35,17,2,8,16,226,17,67,20,232,21,88,22,174,24,222,25,76,32,7,4,5,16,222,20,228,22,167,24,218,32,0,4,5,16,218,20,224,22,168,24,214,32,1,4,5,16,214,20,220,22,169,24,210,32,2,2,1,35,18,2,5,16,210,20,216,22,170,24,206,32,3,4,10,16,198,17,84,18,164,20,210,21,89,22,165,24,202,32,4,34,1,36,3,10,1,35,19,16,1,35,20,9,19,17,67,18,175,20,204,21,88,22,171,24,194,27,7,28,126,36,2,257,64,258,65,259,66,260,0,298,105,299,106,300,0,338,145,339,0,698,14,4,7,16,218,18,187,20,212,22,184,24,230,32,5,33,1,3,1,35,21,1,8,16,222,17,66,20,216,21,87,22,185,24,234,25,75,32,6,4,8,16,226,17,65,20,220,21,86,22,186,24,238,25,74,32,7,4,8,16,230,17,64,20,224,21,85,22,179,24,242,25,73,32,0,4,8,16,234,17,63,20,228,21,84,22,180,24,246,25,72,32,1,3,1,35,22,1,8,16,238,17,62,20,232,21,83,22,181,24,250,25,71,32,2,4,8,16,242,17,61,20,236,21,82,22,182,24,254,25,70,32,3,4,5,17,60,21,81,22,183,25,69,32,4,4,5,17,59,21,80,22,184,25,68,32,5,3,1,35,23,1,5,17,58,21,79,22,185,25,67,32,6,4,6,17,57,21,78,22,186,25,66,31,112,32,7,4,6,17,56,21,77,22,179,25,65,27,0,32,0,4,6,16,230,18,175,22,168,24,226,32,1,33,0,3,1,35,24,1,8,16,228,17,57,20,234,21,78,22,169,24,224,25,66,32,2,4,9,16,226,17,58,20,232,21,79,22,170,24,222,25,67,31,0,32,3,4,8,16,224,17,59,20,230,21,80,22,171,24,220,25,68,32,4,4,8,16,222,17,60,20,228,21,81,22,172,24,218,25,69,32,5,3,1,35,25,1,8,16,220,17,61,20,226,21,82,22,173,24,216,25,70,32,6,4,8,16,218,17,62,20,224,21,83,22,174,24,214,25,71,32,7,4,8,16,216,17,63,20,222,21,84,22,167,24,212,25,72,32,0,4,8,16,214,17,64,20,220,21,85,22,168,24,210,25,73,32,1,3,1,35,26,1,8,16,212,17,65,20,218,21,86,22,169,24,208,25,74,32,2,4,8,16,210,17,66,20,216,21,87,22,170,24,206,25,75,32,3,4,8,16,208,17,67,20,214,21,88,22,171,24,204,25,76,32,4,4,22,16,198,17,84,18,164,20,210,21,89,22,165,24,202,25,77,28,62,32,5,34,0,36,3,257,48,258,49,259,50,260,51,298,89,299,90,300,91,338,129,339,130,698,8,3,1,35,27,16,1,35,28,16,1,35,29,1,8,17,67,18,166,20,204,21,88,22,172,24,194,25,76,36,2,4,7,16,218,18,178,20,212,22,185,24,230,32,6,33,1,4,5,16,222,20,216,22,186,24,234,32,7,4,5,16,226,20,220,22,179,24,238,32,0,3,1,35,30,1,8,16,230,17,68,20,224,21,89,22,180,24,242,25,77,32,1,4,6,16,218,18,166,22,169,24,214,32,2,33,0,4,8,16,216,17,69,20,222,21,90,22,170,24,212,25,78,32,3,4,8,16,214,17,70,20,220,21,91,22,171,24,210,25,79,32,4,3,1,35,31,1,8,16,212,17,71,20,218,21,92,22,172,24,208,25,80,32,5,4,8,16,210,17,72,20,216,21,93,22,173,24,206,25,81,32,6,4,24,4,208,5,73,6,166,7,14,8,214,9,94,10,174,11,14,12,204,13,82,14,189,16,182,18,151,19,1,20,182,22,152,23,1,24,174,25,93,26,153,28,118,29,64,30,62,32,7,4,8,4,206,5,74,8,212,9,95,10,167,12,202,13,83,32,0,3,1,35,32,1,8,4,204,5,75,8,210,9,96,10,168,12,200,13,84,32,1,4,8,4,202,5,76,8,208,9,97,10,169,12,198,13,85,32,2,4,8,4,200,5,77,8,206,9,98,10,170,12,196,13,86,32,3,4,8,4,198,5,78,8,204,9,99,10,171,12,194,13,87,32,4,3,1,35,33,1,8,4,196,5,79,8,202,9,100,10,172,12,192,13,88,32,5,4,5,4,192,8,198,10,173,12,188,32,6,4,5,4,188,8,194,10,174,12,184,32,7,4,5,4,184,8,190,10,167,12,180,32,0,3,1,35,34,1,11,4,174,5,96,6,164,8,186,9,101,10,165,12,176,14,188,32,1,34,1,36,3,15,1,35,35,16,1,35,36,5,18,5,79,6,175,8,180,9,100,10,168,12,170,15,7,28,126,36,2,296,61,297,62,335,100,336,101,337,102,375,140,376,141,377,142,776,14,4,7,4,194,6,187,8,188,10,181,12,206,32,2,33,1,4,8,4,198,5,80,8,192,9,101,10,182,12,210,13,89,32,3,3,1,35,37,1,8,4,202,5,81,8,196,9,102,10,183,12,214,13,90,32,4,4,8,4,206,5,82,8,200,9,103,10,184,12,218,13,91,32,5,4,8,4,210,5,83,8,204,9,104,10,185,12,222,13,92,32,6,3,1,32,7,1,8,4,214,5,84,8,208,9,105,10,186,12,226,13,93,15,0,2,1,35,38,1,1,32,0,1,6,4,200,6,175,8,206,10,167,12,196,33,0,3,1,32,1,1,7,4,196,5,83,8,202,9,104,10,168,12,192,13,92,3,7,4,192,5,82,8,198,9,103,12,188,13,91,32,2,1,1,10,169,3,8,4,188,5,81,8,194,9,102,10,170,12,184,13,90,32,3,3,1,35,39,1,8,4,184,5,80,8,190,9,101,10,171,12,180,13,89,32,4,4,10,4,174,5,96,6,164,8,186,10,165,12,176,13,88,28,118,32,5,34,0,1,10,36,3,296,87,297,88,335,126,336,127,337,128,375,166,376,167,377,168,776,8,10,1,35,40,16,1,35,41,9,7,5,79,6,166,8,180,9,100,10,172,12,170,36,2,4,7,4,194,6,178,8,188,10,185,12,206,32,6,33,1,3,1,35,42,1,8,4,198,5,78,8,192,9,99,10,186,12,210,13,87,32,7,4,8,4,200,5,77,8,194,9,98,10,179,12,212,13,86,32,0,4,8,4,202,5,76,8,196,9,97,10,180,12,214,13,85,32,1,4,8,4,204,5,75,8,198,9,96,10,181,12,216,13,84,32,2,3,1,35,43,1,8,4,206,5,74,8,200,9,95,10,182,12,218,13,83,32,3,4,8,4,208,5,73,8,202,9,94,10,183,12,220,13,82,32,4,4,24,4,182,5,72,6,151,7,1,8,182,9,93,10,152,11,1,12,174,13,93,14,153,16,210,18,178,19,14,20,204,22,184,23,14,24,222,25,81,26,188,28,62,29,8,30,118,32,5,4,8,16,212,17,71,20,206,21,92,22,185,24,224,25,80,32,6,3,1,35,44,1,8,16,214,17,70,20,208,21,91,22,186,24,226,25,79,32,7,4,8,16,216,17,69,20,210,21,90,22,179,24,228,25,78,32,0,4,8,16,218,17,68,20,212,21,89,22,180,24,230,25,77,32,1,4,8,16,220,17,67,20,214,21,88,22,181,24,232,25,76,32,2,3,1,35,45,1,8,16,222,17,66,20,216,21,87,22,182,24,234,25,75,32,3,4,8,16,224,17,65,20,218,21,86,22,183,24,236,25,74,32,4,4,8,16,226,17,64,20,220,21,85,22,184,24,238,25,73,32,5,4,8,16,228,17,63,20,222,21,84,22,185,24,240,25,72,32,6,3,1,35,46,1,8,16,230,17,62,20,224,21,83,22,186,24,242,25,71,32,7,4,8,16,232,17,61,20,226,21,82,22,179,24,244,25,70,32,0,4,8,16,234,17,60,20,228,21,81,22,180,24,246,25,69,32,1,4,8,16,236,17,59,20,230,21,80,22,181,24,248,25,68,32,2,3,1,35,47,1,8,16,238,17,58,20,232,21,79,22,182,24,250,25,67,32,3,4,9,16,240,17,57,20,234,21,78,22,183,24,252,25,66,31,112,32,4,4,8,16,242,17,56,20,236,21,77,22,184,24,254,25,65,32,5,4,8,16,244,17,55,20,238,21,76,22,185,24,0,25,64,32,6,3,1,35,48,1,8,16,246,17,54,20,240,21,75,22,186,24,2,25,63,32,7,4,8,16,248,17,53,20,242,21,74,22,179,24,4,25,62,32,0,4,5,17,52,21,73,22,180,25,61,32,1,4,5,17,51,21,72,22,181,25,60,32,2,3,1,35,49,1,5,17,50,21,71,22,182,25,59,32,3,4,7,16,234,18,166,20,240,22,171,24,230,32,4,33,0,4,5,16,230,20,236,22,172,24,226,32,5,4,5,16,226,20,232,22,173,24,222,32,6,3,1,35,50,1,5,16,222,20,228,22,174,24,218,32,7,4,5,16,218,20,224,22,167,24,214,32,0,4,5,16,214,20,220,22,168,24,210,32,1,4,5,16,210,20,216,22,169,24,206,32,2,3,1,35,51,1,5,16,206,20,212,22,170,24,202,32,3,4,5,16,202,20,208,22,171,24,198,32,4,4,5,16,198,20,204,22,172,24,194,32,5,4,5,16,194,20,200,22,173,24,190,32,6,3,1,35,52,1,5,16,190,20,196,22,174,24,186,32,7,4,5,16,186,20,192,22,167,24,182,32,0,4,5,16,182,20,188,22,168,24,178,32,1,4,5,16,178,20,184,22,169,24,174,32,2,3,1,35,53,1,5,16,174,20,180,22,170,24,170,32,3,4,5,16,170,20,176,22,171,24,166,32,4,4,5,16,166,20,172,22,172,24,162,32,5,4,5,16,162,20,168,22,173,24,158,32,6,3,1,35,54,1,5,16,158,20,164,22,174,24,154,32,7,4,5,16,154,20,160,22,167,24,150,32,0,4,5,16,150,20,156,22,168,24,146,32,1,4,5,16,146,20,152,22,169,24,142,32,2,3,1,35,55,1,5,16,142,20,148,22,170,24,138,32,3,4,5,16,138,20,144,22,171,24,134,32,4,4,5,16,134,20,140,22,172,24,130,32,5,4,5,16,130,20,136,22,173,24,126,32,6,3,1,35,56,1,5,16,126,20,132,22,174,24,122,32,7,4,5,16,122,20,128,22,167,24,118,32,0,4,5,16,118,20,124,22,168,24,114,32,1,4,5,16,116,20,122,22,169,24,112,32,2,3,1,35,57,1,5,16,114,20,120,22,170,24,110,32,3,4,5,16,112,20,118,22,171,24,108,32,4,4,8,16,110,17,51,20,116,21,72,22,172,24,106,25,60,32,5,4,8,16,108,17,52,20,114,21,73,22,173,24,104,25,61,32,6,3,1,35,58,1,8,16,106,17,53,20,112,21,74,22,174,24,102,25,62,32,7,4,8,16,104,17,54,20,110,21,75,22,167,24,100,25,63,32,0,4,8,16,102,17,55,20,108,21,76,22,168,24,98,25,64,32,1,4,8,16,100,17,56,20,106,21,77,22,169,24,96,25,65,32,2,3,1,35,59,1,8,16,98,17,57,20,104,21,78,22,170,24,94,25,66,32,3,4,9,16,96,17,58,20,102,21,79,22,171,24,92,25,67,31,0,32,4,4,8,16,94,17,59,20,100,21,80,22,172,24,90,25,68,32,5,4,8,16,92,17,60,20,98,21,81,22,173,24,88,25,69,32,6,3,1,35,60,1,8,16,90,17,61,20,96,21,82,22,174,24,86,25,70,32,7,4,8,16,88,17,62,20,94,21,83,22,167,24,84,25,71,32,0,4,8,16,86,17,63,20,92,21,84,22,168,24,82,25,72,32,1,4,7,16,100,18,178,20,94,22,181,24,112,32,2,33,1,3,1,35,61,1,5,16,104,20,98,22,182,24,116,32,3,4,5,16,108,20,102,22,183,24,120,32,4,4,6,16,112,20,106,22,184,24,124,31,112,32,5,4,5,16,116,20,110,22,185,24,128,32,6,3,1,35,62,1,5,16,120,20,114,22,186,24,132,32,7,4,11,16,130,17,78,18,176,20,118,21,83,22,177,24,136,26,189,32,0,34,1,36,3,11,1,35,63,16,1,35,64,9,16,16,120,17,61,18,187,20,114,21,82,22,179,24,132,25,70,27,3,28,126,36,2,251,0,252,0,253,41,291,40,692,14,4,8,16,124,17,60,20,118,21,81,22,180,24,136,25,69,32,1,3,1,35,65,1,5,17,58,21,79,22,181,25,67,32,2,4,5,17,56,21,77,22,182,25,65,32,3,4,5,17,54,21,75,22,183,25,63,32,4,4,5,17,52,21,73,22,184,25,61,32,5,3,1,35,66,1,5,17,50,21,71,22,185,25,59,32,6,4,5,16,128,20,122,22,186,24,140,32,7,4,5,16,132,20,126,22,179,24,144,32,0,4,5,16,136,20,130,22,180,24,148,32,1,3,1,35,67,1,5,16,140,20,134,22,181,24,152,32,2,4,5,16,144,20,138,22,182,24,156,32,3,4,5,16,148,20,142,22,183,24,160,32,4,4,5,16,152,20,146,22,184,24,164,32,5,3,1,35,68,1,5,16,156,20,150,22,185,24,168,32,6,4,5,16,160,20,154,22,186,24,172,32,7,4,5,16,164,20,158,22,179,24,176,32,0,4,5,16,168,20,162,22,180,24,180,32,1,3,1,35,69,1,4,0,168,1,55,28,127,36,0,1,2,0,170,1,56,1,2,0,172,1,57,1,2,0,174,1,58,1,2,0,176,1,59,1,2,0,178,1,60,1,2,0,180,1,61,1,2,0,182,1,62,1,1,1,63,1,1,1,64,1,1,1,65,1,1,1,66,1,1,1,67,1,1,1,68,1,1,1,69,1,2,1,70,35,70,1,1,1,71,1,1,1,72,1,2,28,126,36,1,1,6,4,186,6,154,8,186,10,156,12,178,14,163,4,5,4,190,8,190,10,155,12,182,341,0,4,4,4,194,8,194,10,162,12,186,4,5,4,198,8,198,10,161,12,190,342,0,4,4,4,202,8,202,10,160,12,194,4,5,4,206,8,206,10,159,12,198,343,0,4,4,4,210,8,210,10,158,12,202,4,5,4,214,8,214,10,157,12,206,344,0,4,4,4,218,8,218,10,156,12,210,4,5,4,222,8,222,10,155,12,214,345,0,1,3,0,222,28,127,36,0,1,2,0,220,1,71,1,2,0,218,1,70,1,2,0,216,1,69,1,2,0,214,1,68,1,2,0,212,1,67,1,2,0,210,1,66,1,2,0,208,1,65,1,2,0,206,1,64,1,2,0,204,1,63,1,2,0,202,1,62,1,2,0,200,1,61,1,2,0,198,1,60,1,2,0,196,1,59,1,2,0,194,1,58,1,2,0,192,1,57,1,1,0,190,1,1,0,188,1,1,0,186,1,1,0,184,1,1,0,182,1,1,0,180,1,1,0,178,1,1,0,176,1,1,0,174,1,2,28,126,36,2,4,5,16,172,20,166,22,181,24,184,32,2,4,5,16,176,20,170,22,182,24,188,32,3,4,5,16,180,20,174,22,183,24,192,32,4,4,5,16,184,20,178,22,184,24,196,32,5,4,5,16,188,20,182,22,185,24,200,32,6,4,5,16,192,20,186,22,186,24,204,32,7,4,5,16,196,20,190,22,179,24,208,32,0,4,5,16,200,20,194,22,180,24,212,32,1,4,5,16,204,20,198,22,181,24,216,32,2,4,5,16,208,20,202,22,182,24,220,32,3,4,5,16,212,20,206,22,183,24,224,32,4,4,5,16,216,20,210,22,184,24,228,32,5,4,5,16,220,20,214,22,185,24,232,32,6,4,5,16,224,20,218,22,186,24,236,32,7,4,5,16,228,20,222,22,179,24,240,32,0,3,1,32,1,1,5,16,232,20,226,22,180,24,244,27,0,3,1,32,2,1,6,16,218,18,175,20,224,22,169,24,214,33,0,3,4,16,214,20,220,24,210,32,3,1,1,22,170,3,5,16,210,20,216,22,171,24,206,32,4,4,5,16,206,20,212,22,172,24,202,32,5,4,5,16,202,20,208,22,173,24,198,32,6,4,5,16,198,20,204,22,174,24,194,32,7,4,5,16,194,20,200,22,167,24,190,32,0,4,5,16,190,20,196,22,168,24,186,32,1,4,5,16,186,20,192,22,169,24,182,32,2,4,5,16,182,20,188,22,170,24,178,32,3,4,5,16,178,20,184,22,171,24,174,32,4,4,5,16,174,20,180,22,172,24,170,32,5,4,5,16,170,20,176,22,173,24,166,32,6,4,5,16,166,20,172,22,174,24,162,32,7,4,5,16,162,20,168,22,167,24,158,32,0,4,5,16,158,20,164,22,168,24,154,32,1,4,5,16,154,20,160,22,169,24,150,32,2,4,5,16,150,20,156,22,170,24,146,32,3,4,5,16,146,20,152,22,171,24,142,32,4,4,5,16,142,20,148,22,172,24,138,32,5,4,5,16,138,20,144,22,173,24,134,32,6,4,5,16,134,20,140,22,174,24,130,32,7,4,5,16,130,20,136,22,167,24,126,32,0,4,5,16,126,20,132,22,168,24,122,32,1,4,5,16,122,20,128,22,169,24,118,32,2,4,5,16,120,20,126,22,170,24,116,32,3,4,5,16,118,20,124,22,171,24,114,32,4,4,5,16,116,20,122,22,172,24,112,32,5,4,5,16,114,20,120,22,173,24,110,32,6,4,5,16,112,20,118,22,174,24,108,32,7,4,8,16,110,17,51,20,116,21,72,22,167,24,106,25,60,32,0,4,8,16,108,17,52,20,114,21,73,22,168,24,104,25,61,32,1,4,8,16,106,17,53,20,112,21,74,22,169,24,102,25,62,32,2,4,8,16,104,17,54,20,110,21,75,22,170,24,100,25,63,32,3,4,8,16,102,17,55,20,108,21,76,22,171,24,98,25,64,32,4,4,8,16,100,17,56,20,106,21,77,22,172,24,96,25,65,32,5,4,8,16,98,17,57,20,104,21,78,22,173,24,94,25,66,32,6,4,9,16,96,17,58,20,102,21,79,22,174,24,92,25,67,31,0,32,7,4,8,16,94,17,59,20,100,21,80,22,167,24,90,25,68,32,0,4,8,16,92,17,60,20,98,21,81,22,168,24,88,25,69,32,1,4,8,16,90,17,61,20,96,21,82,22,169,24,86,25,70,32,2,4,8,16,88,17,62,20,94,21,83,22,170,24,84,25,71,32,3,4,8,16,86,17,63,20,92,21,84,22,171,24,82,25,72,32,4,4,7,16,100,18,187,20,94,22,184,24,112,32,5,33,1,4,5,16,104,20,98,22,185,24,116,32,6,4,5,16,108,20,102,22,186,24,120,32,7,4,6,16,112,20,106,22,179,24,124,31,112,32,0,4,5,16,116,20,110,22,180,24,128,32,1,4,5,16,120,20,114,22,181,24,132,32,2,4,16,16,130,17,78,18,176,20,118,21,83,22,177,24,136,28,62,32,3,34,0,36,3,251,42,252,43,253,44,291,82,692,8,35,9,16,120,17,61,18,178,20,114,21,82,22,182,24,132,25,70,36,2,4,7,16,108,18,166,22,171,24,104,31,0,32,4,33,0,4,8,16,106,17,62,20,112,21,83,22,172,24,102,25,71,32,5,4,8,16,104,17,63,20,110,21,84,22,173,24,100,25,72,32,6,4,8,16,102,17,64,20,108,21,85,22,174,24,98,25,73,32,7,4,5,16,100,20,106,22,167,24,96,32,0,4,5,16,98,20,104,22,168,24,94,32,1,4,5,16,96,20,102,22,169,24,92,32,2,4,5,16,94,20,100,22,170,24,90,32,3,4,5,16,92,20,98,22,171,24,88,32,4,4,5,16,90,20,96,22,172,24,86,32,5,4,5,16,88,20,94,22,173,24,84,32,6,4,8,16,86,17,65,20,92,21,86,22,174,24,82,25,74,32,7,4,8,16,84,17,66,20,90,21,87,22,167,24,80,25,75,32,0,4,8,16,82,17,67,20,88,21,88,22,168,24,78,25,76,32,1,4,8,16,80,17,68,20,86,21,89,22,169,24,76,25,77,32,2,4,8,16,78,17,69,20,84,21,90,22,170,24,74,25,78,32,3,4,8,16,76,17,70,20,82,21,91,22,171,24,72,25,79,32,4,4,8,16,74,17,71,20,80,21,92,22,172,24,70,25,80,32,5,4,8,16,72,17,72,20,78,21,93,22,173,24,68,25,81,32,6,4,24,4,70,5,73,6,166,7,14,8,76,9,94,10,174,11,14,12,66,13,82,14,189,16,222,18,154,19,1,20,222,22,155,23,1,24,214,25,93,26,163,28,118,29,64,30,62,32,7,4,8,4,68,5,74,8,74,9,95,10,167,12,64,13,83,32,0,4,8,4,66,5,75,8,72,9,96,10,168,12,62,13,84,32,1,4,8,4,64,5,76,8,70,9,97,10,169,12,60,13,85,32,2,4,8,4,62,5,77,8,68,9,98,10,170,12,58,13,86,32,3,4,8,4,60,5,78,8,66,9,99,10,171,12,56,13,87,32,4,4,8,4,58,5,79,8,64,9,100,10,172,12,54,13,88,32,5,4,7,4,72,6,178,8,66,10,185,12,84,32,6,33,1,4,5,4,76,8,70,10,186,12,88,32,7,4,5,4,80,8,74,10,179,12,92,32,0,4,5,4,84,8,78,10,180,12,96,32,1,4,5,4,88,8,82,10,181,12,100,32,2,4,5,4,92,8,86,10,182,12,104,32,3,4,5,4,96,8,90,10,183,12,108,32,4,4,11,4,106,5,96,6,176,8,94,9,101,10,177,12,112,14,188,32,5,34,1,36,3,36,16,4,96,5,79,6,187,8,90,9,100,10,184,12,108,15,6,28,126,36,2,289,0,290,0,329,0,330,59,369,98,370,99,4,6,4,84,6,175,10,173,12,80,32,6,33,0,4,8,4,82,5,80,8,88,9,101,10,174,12,78,13,89,32,7,4,8,4,80,5,81,8,86,9,102,10,167,12,76,13,90,32,0,4,8,4,78,5,82,8,84,9,103,10,168,12,74,13,91,32,1,4,8,4,76,5,83,8,82,9,104,10,169,12,72,13,92,32,2,4,8,4,74,5,84,8,80,9,105,10,170,12,70,13,93,32,3,4,7,4,88,6,187,8,82,10,183,12,100,32,4,33,1,4,5,4,92,8,86,10,184,12,104,32,5,4,5,4,96,8,90,10,185,12,108,32,6,4,5,4,100,8,94,10,186,12,112,32,7,4,5,4,104,8,98,10,179,12,116,32,0,4,5,4,108,8,102,10,180,12,120,32,1,4,5,4,112,8,106,10,181,12,124,32,2,4,5,4,116,8,110,10,182,12,128,32,3,4,5,4,120,8,114,10,183,12,132,32,4,4,5,4,124,8,118,10,184,12,136,32,5,4,5,4,128,8,122,10,185,12,140,32,6,4,5,4,132,8,126,10,186,12,144,32,7,4,5,4,136,8,130,10,179,12,148,32,0,4,5,4,140,8,134,10,180,12,152,32,1,4,5,4,144,8,138,10,181,12,156,32,2,4,5,4,148,8,142,10,182,12,160,32,3,4,5,4,152,8,146,10,183,12,164,32,4,4,5,4,156,8,150,10,184,12,168,32,5,4,5,4,160,8,154,10,185,12,172,32,6,4,5,4,164,8,158,10,186,12,176,32,7,4,5,4,168,8,162,10,179,12,180,32,0,4,5,4,172,8,166,10,180,12,184,32,1,4,5,4,176,8,170,10,181,12,188,32,2,4,5,4,180,8,174,10,182,12,192,32,3,4,5,4,184,8,178,10,183,12,196,32,4,4,5,4,188,8,182,10,184,12,200,32,5,4,6,4,192,8,186,10,185,12,204,15,0,32,6,4,7,4,176,6,175,8,182,10,174,12,172,32,7,33,0,4,5,4,172,8,178,10,167,12,168,32,0,4,5,4,168,8,174,10,168,12,164,32,1,4,5,4,164,8,170,10,169,12,160,32,2,4,5,4,160,8,166,10,170,12,156,32,3,4,5,4,156,8,162,10,171,12,152,32,4,3,1,32,5,1,4,4,152,8,158,10,172,12,148,3,2,4,148,32,6,1,3,8,154,10,173,12,144,3,4,4,144,8,150,12,140,32,7,1,1,10,174,3,5,4,140,8,146,10,167,12,136,32,0,4,5,4,136,8,142,10,168,12,132,32,1,4,5,4,132,8,138,10,169,12,128,32,2,4,5,4,128,8,134,10,170,12,124,32,3,4,5,4,124,8,130,10,171,12,120,32,4,4,5,4,120,8,126,10,172,12,116,32,5,4,5,4,116,8,122,10,173,12,112,32,6,4,5,4,112,8,118,10,174,12,108,32,7,4,5,4,108,8,114,10,167,12,104,32,0,4,5,4,104,8,110,10,168,12,100,32,1,4,5,4,100,8,106,10,169,12,96,32,2,4,5,4,96,8,102,10,170,12,92,32,3,4,5,4,92,8,98,10,171,12,88,32,4,4,5,4,88,8,94,10,172,12,84,32,5,4,5,4,84,8,90,10,173,12,80,32,6,4,5,4,80,8,86,10,174,12,76,32,7,4,5,4,76,8,82,10,167,12,72,32,0,4,5,4,72,8,78,10,168,12,68,32,1,4,8,4,68,5,83,8,74,9,104,10,169,12,64,13,92,32,2,4,6,4,80,6,187,10,182,12,92,32,3,33,1,4,8,4,82,5,82,8,76,9,103,10,183,12,94,13,91,32,4,4,8,4,84,5,81,8,78,9,102,10,184,12,96,13,90,32,5,4,8,4,86,5,80,8,80,9,101,10,185,12,98,13,89,32,6,4,8,4,88,5,79,8,82,9,100,10,186,12,100,13,88,32,7,4,5,4,92,8,86,10,179,12,104,32,0,4,5,4,96,8,90,10,180,12,108,32,1,4,18,4,106,5,96,6,176,8,94,9,101,10,177,12,112,28,118,32,2,34,0,36,3,289,80,290,81,329,120,330,121,369,160,370,161,769,8,36,8,4,96,5,79,6,178,8,90,9,100,10,181,12,108,36,2,1,4,0,96,1,79,28,119,36,0,1,2,0,98,1,80,1,2,0,100,1,81,1,2,0,102,1,82,1,2,0,104,1,83,1,2,0,106,1,84,1,2,0,108,1,85,1,2,0,110,1,86,1,1,0,112,1,1,0,114,1,1,0,116,1,1,0,118,1,1,0,120,1,1,0,122,1,1,0,124,1,1,0,126,1,1,0,128,1,1,0,130,1,1,0,132,1,1,0,134,1,1,0,136,1,1,0,138,1,1,0,140,1,1,0,142,1,1,0,144,1,1,0,146,1,1,0,148,1,1,0,150],"snd":[96,1,128,1,160,1,166,0,224,1,249,2,256,1,288,1,301,0,352,1,384,1,416,1,417,0,477,2,479,1,481,2,501,0,543,1,575,1,607,1,639,1,671,1,703,1,735,1,767,1,799,1,831,1,863,1,868,0,927,1,959,1,991,1,1121,2,1320,0,1491,0,1659,2,1802,0]};
+// end of pitstop
+(async () => {
+  const m = (await C64.load('listing.json')).ram, $ = (id) => document.getElementById(id), P = Pit2, SHADE = [0, 6, 4, 5, 3, 2, 7, 1];
+  const RED = m[0x5BE0] & 15, BLUE = m[0x5BE1] & 15, V = (o) => o.flat();
+  // the pits' sounds, a frame at a time, on voice 1
+  const gunNote = (k) => k & 1 ? [4, 0x81] : (() => { const t = 15 - k / 2, v = t < 8 ? t : 15 - t; return [1, v << 3, 0, 0, 5, 0, 6, 0xF0, 24, 15, 4, 0x21]; })();
+  const PUMP = [4, 8, 5, 9, 6, 0, 1, 0xC8, 0, 0xF3, 3, 8, 24, 15, 4, 0x41], TYRE = [4, 8, 5, 0x44, 6, 0, 24, 15, 0, 0xC3, 1, 0x10, 4, 0x11], SPILL = [4, 8, 5, 0x4A, 6, 0, 24, 15, 4, 0x81];
+
+  { // 01, the pit stop: its state at every frame, from what changed since the last
+    const S0 = P.pitState(m, 1), N = 1839, states = [], held = [], fuel = []; PITSTOP.start.forEach((v, i) => { S0[i] = v; });
+    for (let i = 0; i < PITSTOP.diff.length; i += 2) S0[PITSTOP.diff[i]] = PITSTOP.diff[i + 1];
+    const list = []; { const e = PITSTOP.ev; let f = 0; for (let i = 0; i < e.length;) { f += e[i++]; let n = e[i++]; const w = []; while (n--) w.push(e[i++], e[i++]); list.push([f, w]); } }
+    const s = S0.slice(); let li = 0, now = 0;
+    { const q = S0.slice(); let j = 0; for (let f = 0; f <= N; f++) { while (j < list.length && list[j][0] <= f) { const w = list[j++][1]; for (let k = 0; k < w.length; k += 2) q[w[k]] = w[k + 1]; } held.push(q[36]); fuel.push(q[35]); } }
+    const seek = (f) => { if (f < now) { for (let i = 0; i < s.length; i++) s[i] = S0[i]; li = 0; } while (li < list.length && list[li][0] <= f) { const w = list[li++][1]; for (let k = 0; k < w.length; k += 2) s[w[k]] = w[k + 1]; } now = f; };
+    const out = P.surface($('ps2-pit')), cv = $('ps2-line'), c = cv.getContext('2d'), X = (f) => 120 + f / N * 1070;
+    const chart = () => {
+      const px = Math.round(20 * Math.max(1, Math.min(2, 700 / (cv.clientWidth || 700)))); c.clearRect(0, 0, 1200, 150); c.font = px + 'px IBM Plex Mono, monospace'; c.textBaseline = 'middle'; c.fillStyle = '#55585f'; c.fillText('Fuel', 0, 42); c.fillText('Tyres', 0, 98);
+      const row = (a, b, y, col, t, ink) => { c.fillStyle = col; c.beginPath(); c.roundRect(X(a), y, X(b) - X(a) - 3, 40, 6); c.fill(); if (t) { c.fillStyle = ink; const w = c.measureText(t).width, room = X(b) - X(a) - 3; if (w < room) c.fillText(t, X(a) + Math.min(12, (room - w) / 2), y + 21); } };
+      row(85, 992, 22, '#d9c94a', '13 to 70 units', '#2f3136');
+      for (const [a, b, t] of WORK) row(a, b, 78, '#706deb', t, '#fff');
+      c.strokeStyle = '#2f3136'; c.lineWidth = 3; c.beginPath(); c.moveTo(X(now), 8); c.lineTo(X(now), 132); c.stroke();
+    };
+    const WORK = [[166, 337, 'rear'], [417, 536, 'front'], [868, 1355, 'rear'], [1491, 1838, 'front']];
+    const snd = Stage.sound($('ps2-pitsnd')); let play = true, gun = -1;
+    const paint = () => {
+      P.pit(m, out, s, { time: 95 + now / 60 }); out.flush(); chart(); $('ps2-at').value = now;
+      $('ps2-pitsay').textContent = SAY.filter((q) => q[0] <= now).pop()[1];
+    };
+    const SAY = [[0, "The cursor, a small steering wheel, looks for the fuel man."], [47, "It takes hold of the fuel man and walks him to the car."], [85, "The nozzle is in, and the cursor leaves him there. The fuel runs in by itself."], [118, "Now the tyre man."], [166, "Off comes the yellow tyre at the back."], [201, "He puts it down at the wall, and a new one is in his hands."], [301, "The new tyre goes on."], [337, "Next, the yellow tyre at the front."], [501, "A new front tyre, from the front stack."], [536, "The other two are on the far side of the car, a long walk round."], [868, "The cyan tyre comes off."], [976, "The gauge says 69. The tyre man has to stand still while the hose comes out."], [1057, "Back to the tyre man."], [1320, "A new one goes on."], [1355, "One to go."], [1491, "The last tyre is only blue, one step from new. The computer changes it all the same."], [1802, "Four new tyres."], [1839, "The cursor goes to the driver, and the car leaves."]];
+    $('ps2-play').addEventListener('click', () => { play = !play; $('ps2-play').textContent = play ? 'Playing' : 'Paused'; $('ps2-play').setAttribute('aria-pressed', play); });
+    $('ps2-at').addEventListener('input', (e) => { seek(+e.target.value); gun = -1; snd.push([4, 8]); paint(); });
+    paint();
+    Stage.loop($('ps2-pit'), (n) => {
+      if (!play) return;
+      while (n--) {
+        seek(now >= N + 90 ? 0 : now + 1); const w = [];
+        for (let i = 0; i < PITSTOP.snd.length; i += 2) if (PITSTOP.snd[i] === now) { const k = PITSTOP.snd[i + 1]; if (k) { gun = -1; w.push(...(k === 1 ? PUMP : TYRE)); } else { gun = 0; w.push(4, 8); } }
+        if (gun >= 0) { if (gun < 32) w.push(...gunNote(gun ^ 1)); else { w.push(4, 8); gun = -2; } gun++; }
+        snd.push(w);
+      }
+      paint();
+    });
+  }
+
+  { // 02, the hose
+    const s = P.pitState(m, 0), out = P.surface($('ps2-hose')), base = PITSTOP.start; base.forEach((v, i) => { s[i] = v; }); s[28] &= ~1; for (const c of [215, 221, 292, 299]) s[477 + c] = 8;
+    const away = s.slice(), at = s.slice(); { const e = PITSTOP.ev; let f = 0; for (let i = 0; i < e.length;) { f += e[i++]; let n = e[i++]; if (f > 90) break; while (n--) at[e[i++]] = e[i++]; } for (let i = 477; i < 917; i++) at[i] = s[i]; for (const k of [0, 1, 2, 3, 28, 36]) at[k] = away[k]; }
+    let down = false, units = 52, t = 0, spilt = 0; const snd = Stage.sound($('ps2-hosesnd'));
+    Stage.hold($('ps2-pump'), (v) => { down = v; if (v) spilt = 0; });
+    const paint = () => { const q = down ? at : away; q[35] = units; P.pit(m, out, q, { time: 40 }); out.flush(); $('ps2-units').textContent = units + ' units';
+      $('ps2-hosesay').textContent = spilt ? 'The 75th unit: the tank is empty again, and so are the last twenty seconds.' : units >= 70 ? 'Stop now. The gauge is full at 72, so the last two units are a guess.' : 'Hold the button and let go as close to the end of the gauge as you dare.'; };
+    paint();
+    Stage.loop($('ps2-hose'), (n) => { while (n--) { let w = []; if (down && !(++t & 15)) { if (++units >= 75) { units = 0; spilt = 1; w = SPILL; } else if (!(units & 1)) w = PUMP; } snd.push(w); } paint(); });
+  }
+
+  { // 03, four cars at four speeds: the fuel of each from fuelStep, frame by frame
+    const cv = $('ps2-race'), c = cv.getContext('2d'), dots = P.mapDots(m, 0), SEG = 114 * 256;
+    const CARS = [[8, 0, 14], [16, 0, 10], [35, 0, 7], [41, 1, 1]].map(([v, turbo, col]) => {
+      const frames = SEG / (v / 8), burn = P.fuelStep(v << 8, turbo, 2) / 32768; return { v, turbo, col, lap: frames, use: burn * frames };
+    });
+    const xs = dots.map((d) => d[0]), ys = dots.map((d) => d[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), k = Math.min(430 / (Math.max(...xs) - x0), 600 / (Math.max(...ys) - y0));
+    const at = (p) => { const i = Math.floor(p) % 114, f = p % 1, a = dots[i], b = dots[(i + 1) % 114]; return [50 + (a[0] + (b[0] - a[0]) * f - x0) * k, 50 + (a[1] + (b[1] - a[1]) * f - y0) * k]; };
+    const cards = CARS.map((q) => { const d = document.createElement('div'); d.className = 'ps2-run'; d.style.borderColor = P.CSS[q.col === 1 ? 15 : q.col]; d.innerHTML = '<b>' + q.v * 6 + ' mph' + (q.turbo ? ' with turbo' : '') + '</b><span class="ps2-tank"><i></i></span><span></span><small></small>'; $('ps2-runs').append(d); return [d.children[2], d.children[3], d.querySelector('i')]; });
+    let t = 0, wait = 0, laps = 9, run = [];
+    const plan = () => { // stop at the end of a lap when the next cannot be done, for as much as the race still needs
+      laps = +$('ps2-laps').value; t = 0; wait = 0;
+      run = CARS.map((q) => { const legs = []; let tank = 72, time = 0, stops = 0; for (let l = 0; l < laps; l++) { if (tank < q.use) { const add = Math.min(74 - tank, (laps - l) * q.use - tank), d = add * 16 + 600; legs.push([time, time + d, l, l, tank, tank + add]); time += d; tank += add; stops++; } legs.push([time, time + q.lap, l, l + 1, tank, tank - q.use]); time += q.lap; tank -= q.use; } return { q, legs, time, stops }; });
+    };
+    const clock = (f) => Math.floor(f / 3600) + ':' + String(Math.floor(f / 60) % 60).padStart(2, '0');
+    const paint = () => {
+      c.fillStyle = P.CSS[5]; c.fillRect(0, 0, 530, 700); c.lineJoin = 'round';
+      const path = () => { c.beginPath(); dots.forEach((d, i) => c.lineTo(...at(i))); c.closePath(); };
+      path(); c.strokeStyle = P.CSS[1]; c.lineWidth = 46; c.stroke(); c.setLineDash([18, 18]); c.strokeStyle = P.CSS[2]; c.stroke(); c.setLineDash([]); c.strokeStyle = P.CSS[11]; c.lineWidth = 34; c.stroke();
+      const best = Math.min(...run.map((r) => r.time));
+      run.forEach((r, i) => {
+        const l = r.legs.find((g) => t < g[1]) || r.legs[r.legs.length - 1], u = Math.max(0, Math.min(1, (t - l[0]) / (l[1] - l[0]))), pos = l[2] + (l[3] - l[2]) * u, tank = l[4] + (l[5] - l[4]) * u, done = t >= r.time, pit = !done && l[2] === l[3];
+        const [state, use, bar] = cards[i]; state.textContent = done ? clock(r.time) + (r.time === best ? ', the winner' : '') : pit ? 'in the pits' : 'lap ' + Math.min(laps, Math.floor(pos) + 1);
+        use.textContent = r.q.use.toFixed(0) + ' units a lap, ' + r.stops + (r.stops === 1 ? ' stop' : ' stops'); bar.style.width = 100 * Math.max(0, tank) / 74 + '%'; bar.style.background = tank < 16 ? P.CSS[2] : P.CSS[7];
+        const [px, py] = at((pos * 114) % 114); c.fillStyle = '#000'; c.beginPath(); c.arc(px, py, 17, 0, 7); c.fill(); c.fillStyle = P.CSS[r.q.col]; c.beginPath(); c.arc(px, py, 13, 0, 7); c.fill();
+      });
+    };
+    plan(); paint(); $('ps2-again').addEventListener('click', plan); $('ps2-laps').addEventListener('change', plan);
+    Stage.loop(cv, (n) => { t += n * 60; const end = Math.max(...run.map((r) => r.time)); if (t > end + 14400) plan(); paint(); });
+  }
+
+  // a pointer's place on a view, as a place on the road, and the arrow keys
+  const drag = (cv, row, set, nudge) => {
+    let on = false; const at = (e) => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 304 + 7; set((x - 143) * 128 / (72 - row())); };
+    cv.addEventListener('pointerdown', (e) => { on = true; cv.setPointerCapture(e.pointerId); at(e); }); cv.addEventListener('pointermove', (e) => { if (on) at(e); });
+    for (const k of ['pointerup', 'pointercancel']) cv.addEventListener(k, () => { on = false; });
+    cv.addEventListener('keydown', (e) => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); nudge(d); } });
+    return () => on;
+  };
+  const near = (v, a) => Math.max(-a, Math.min(a, v));
+
+  { // 04, the Robodriver
+    const cv = $('ps2-robo'), out = P.surface(cv), R = new Ride(m, 5, { traffic: false, own: BLUE }), snd = Stage.sound($('ps2-robosnd')); let s = 0, push = 0, mine = 40, want = 40, stick = 0x1F, idle = 0, k = 0;
+    R.speed = 0x2000; R.rival = { d: 56, side: 40, colour: RED }; const row = () => { const q = R.place(R.rival.d, 0); return q ? q.row : 40; };
+    const held = drag(cv, row, (x) => { want = near(x, 96); idle = 0; }, (d) => { want = near(want + d * 24, 96); idle = 0; });
+    $('ps2-far').addEventListener('change', (e) => { R.rival.d = +e.target.value; });
+    const knob = document.createElement('i'); $('ps2-stick').append(knob);
+    const step = () => {
+      k++; if (!held() && ++idle > 240) want = 70 * Math.sin(k / 150);                      // until the reader takes the car, it wanders
+      mine += near(want - mine, 3); R.rival.side = mine;
+      const h = R.heading(R.pos); R.step(); let turn = h - R.heading(R.pos); if (Math.abs(turn) > 84) turn -= Math.round(turn / 168) * 168; push = Math.round(turn * 192);
+      const q = R.place(R.rival.d, mine), far = { row: 0x50, side: 0 };
+      stick = Robo.stick({ used: true, bend: R.bendAt(R.pos), worst: 0, fuel: 72, side: Math.floor(R.side), push, speed: R.speed >> 8, other: q ? { row: q.row, side: Math.floor(mine) } : far, traffic: far });
+      const on = (b) => !(stick >> b & 1);
+      s = Robo.steer(s, on(2), on(3)); R.speed = P.speedStep(R.speed, { accelerate: on(0), brake: on(1), turbo: on(4) }); R.side += s / 256 + push / 8; R.turned = s >> 8 >= 2 ? 1 : s >> 8 < -3 ? 2 : 0; s = Robo.centre(s);
+      if (Math.abs(R.side) >= 128) { R.side = Math.sign(R.side) * 119; R.speed = Math.max(0, R.speed - 64); }
+      if (R.lap > 9) R.lap = 1; snd.push(P.engineNote(R.speed));
+    };
+    const paint = () => {
+      const v = R.view(); v.dots = v.dots; P.render(m, out, v); out.flush();
+      const on = (b) => !(stick >> b & 1); knob.style.transform = 'translate(' + ((on(3) ? 11 : 0) - (on(2) ? 11 : 0)) + 'px,' + (on(1) ? 11 : on(0) ? -11 : 0) + 'px)'; knob.className = on(4) ? 'ps2-fire' : '';
+      const q = R.place(R.rival.d, mine), b = R.bendAt(R.pos), bend = b >= 0x1F ? 'left' : 'right';
+      $('ps2-robosay').textContent = on(1) ? 'The bend to the ' + bend + ' is pushing hard, so it brakes.' : q && q.row < 0x30 ? 'You are on the ' + (mine < 0 ? 'left' : 'right') + ' half, so it goes ' + (mine < 0 ? 'right' : 'left') + ', without the turbo.' : P.angle(m, b) ? 'Your car is too far ahead to matter. It takes the inside of the bend to the ' + bend + (on(4) ? ', turbo on.' : '.') : 'Your car is too far ahead to matter. It keeps to the right of the middle, turbo on.';
+    };
+    paint(); Stage.loop(cv, (n) => { while (n--) step(); paint(); });
+  }
+
+  const straight = (R) => { let best = [0, 0], a = 0; for (let i = 0; i <= R.bends.length; i++) if (R.bends[i]) { if (i - a > best[1] - best[0]) best = [a, i]; a = i + 1; } return best.map((i) => i * 32); };
+  { // 05, one car into the back of the other (test_car_crash, share_speeds)
+    const out = P.surface($('ps2-ram')), R = new Ride(m, 1, { own: RED, traffic: false }), snd = Stage.sound($('ps2-ramsnd')); let front, d, held, hit, t, go = false;
+    const mph = (s) => (s >> 8) * 6, reset = () => { R.speed = +$('ps2-rs').value << 8; front = +$('ps2-fs').value << 8; d = 70; held = 0; hit = null; t = 0; R.pos = 200; $('ps2-rn').textContent = mph(R.speed) + ' mph'; $('ps2-fn').textContent = mph(front) + ' mph'; };
+    const paint = () => { R.rival = { d, side: 0, colour: BLUE }; R.frame = 0; P.render(m, out, R.view()); out.flush();
+      $('ps2-ramsay').textContent = hit ? 'Before: red ' + hit[0] + ', blue ' + hit[1] + '. After: red ' + hit[2] + ', blue ' + hit[3] + ' mph. ' + (hit[3] > hit[2] ? 'Blue pulls away.' : '') : R.speed <= front ? 'Red has to be the faster one to catch blue.' : go ? 'Red is closing in.' : 'Set the two speeds and press the button.'; };
+    for (const id of ['ps2-rs', 'ps2-fs']) $(id).addEventListener('input', () => { go = false; reset(); paint(); });
+    $('ps2-ramgo').addEventListener('click', () => { reset(); go = R.speed > front; paint(); }); reset(); paint();
+    Stage.loop($('ps2-ram'), (n) => { while (n-- && go) {
+      if (held) held--; else { R.step(R.speed / 2048); d -= R.speed / 2048; } d += front / 2048;
+      if (!hit && d <= 19) { const was = [mph(R.speed), mph(front)], v = (R.speed + front) >> 1; front = v + 256; R.speed = Math.max(0, v - 256); held = 2; hit = [...was, mph(R.speed), mph(front)]; }
+      snd.push(P.engineNote(R.speed)); if (hit && ++t > 150) { go = false; snd.push([4, 0x20]); }
+    } paint(); });
+  }
+
+  { // 06, tyres
+    const cv = $('ps2-kerb'), out = P.surface(cv), R = new Ride(m, 5, { traffic: false, own: RED }), snd = Stage.sound($('ps2-kerbsnd')), wear = [0, 0, 0, 0], names = ['Front left', 'Front right', 'Rear left', 'Rear right'];
+    let want = 0, burst = -1, off = 0, touch = ''; const [from, to] = straight(R); R.pos = from; R.speed = 0x1E00; R.rival = { d: 0, side: 92, colour: BLUE };
+    const held = drag(cv, () => 0, (x) => { want = near(x, 170); }, (d) => { want = near(want + d * 40, 170); });
+    const box = $('ps2-tyres'); names.forEach((n) => { const d = document.createElement('div'); d.innerHTML = '<i></i>' + n + '<span><b></b></span>'; box.append(d); });
+    const fresh = () => { wear.fill(0); burst = -1; want = 0; R.side = 0; off = 0; R.speed = 0x1E00; }; $('ps2-new').addEventListener('click', fresh);
+    const step = () => {
+      const level = $('ps2-level').selectedIndex, kerb = m[0x505C + level], rub = m[0x5059 + level]; touch = ''; let v = P.speedStep(R.speed, { accelerate: 1 }); const w = [];
+      if (burst < 0) {
+        R.side += near(want - R.side, 11); R.rival.side = 92 + 6 * Math.sin(R.frame / 90);
+        if (R.side >= 128) { R.side = 119; wear[1] += kerb; v -= 64; touch = 'the right kerb'; } else if (R.side <= -128) { R.side = -119; wear[0] += kerb; v -= 64; touch = 'the left kerb'; }
+        else if (R.side > R.rival.side - 62 && R.side < R.rival.side + 62) { R.side = R.rival.side - 64; wear[3] += rub; touch = 'the other car'; }
+        const b = wear.findIndex((x) => x >= 7 * 256); if (b >= 0) { burst = b; w.push(18, 0x88, 14, 0x15, 15, 0x15, 19, 0x3D, 20, 0x59, 18, 0x81); }
+      } else { off++; R.side -= 5; v = Math.max(0, v - 60); if (off === 6) w.push(18, 0x80); if (off > 200) fresh(); }
+      R.speed = Math.max(0, v); R.step(); if (R.pos >= to || R.pos < from) R.pos = from;           // one straight, for ever
+      snd.push([...w, ...P.engineNote(R.speed)]);
+    };
+    const paint = () => {
+      const st = wear.map((x) => Math.min(7, x >> 8)); R.wheels = [SHADE[st[0]], SHADE[st[1]]]; P.render(m, out, R.view()); out.flush();
+      [...box.children].forEach((d, i) => { d.firstChild.style.background = P.CSS[SHADE[st[i]]]; d.querySelector('b').style.width = (st[i] > 6 ? 100 : (wear[i] & 255) / 2.56) + '%'; });
+      $('ps2-kerbsay').textContent = burst >= 0 ? 'The ' + names[burst].toLowerCase() + ' tyre has burst. The car ignores the stick and leaves the road, always to the left.' : touch ? 'Against ' + touch + '.' : 'Drag the car, or press the left and right arrows.';
+    };
+    paint(); Stage.loop(cv, (n) => { while (n--) step(); paint(); });
+  }
+
+  { // 07, traffic
+    const out = P.surface($('ps2-road')), R = new Ride(m, 3, { own: RED });
+    const set = () => { R.speed = +$('ps2-tspeed').value << 8; R.other = +$('ps2-ospeed').value << 8; const mine = (R.speed >> 8) * 6, his = (R.other >> 8) * 6, t = (mine + his) / 4 + 48, gap = mine - t; $('ps2-tmph').textContent = mine + ' mph'; $('ps2-omph').textContent = his + ' mph';
+      const every = (512 * 2048 / 60 / Math.abs(gap / 6 * 256)).toFixed(1);
+      $('ps2-tsay').textContent = 'The traffic does ' + Math.round(t) + ' mph. ' + (Math.abs(gap) < 1 ? 'So do you, and the car ahead never gets any closer.' : gap > 0 ? 'You pass a car every ' + every + ' seconds.' : 'A car passes you every ' + every + ' seconds.'); };
+    $('ps2-tspeed').addEventListener('input', set); $('ps2-ospeed').addEventListener('input', set); set();
+    const T = $('ps2-cast'), cars = [], put = (s) => (x, y, c) => { x -= 138; y -= 98; if (x >= 0 && x < 64 && y >= 0 && y < 24) s.data32[y * 64 + x] = P.RGB[c]; };
+    const what = [['green', 'keeps to one edge of the road'], ['yellow', 'swings from side to side'], ['cyan', 'keeps between the edge and the middle'], ['purple', 'swings from side to side'], ['grey', 'sits in the middle of the road'], ['orange', 'swings from side to side'], ['light grey', 'keeps just off the middle'], ['light green', 'swings from side to side']];
+    for (let r = 0; r < 4; r++) { const tr = T.insertRow(); for (const i of [r * 2, r * 2 + 1]) { const cell = tr.insertCell(), cn = document.createElement('canvas'); cell.append(cn); tr.insertCell().innerHTML = '<b>' + what[i][0][0].toUpperCase() + what[i][0].slice(1) + '</b><br>' + what[i][1]; cars.push([P.surface(cn, 64, 24), i]); } }
+    let f = 0;
+    const cast = () => cars.forEach(([s, i]) => { s.data32.fill(P.RGB[11]); const w = f + i * 40 & 511, turned = i & 1 ? (w & 128 ? 0 : w & 256 ? 2 : 1) : 0; P.car(put(s), m, { colour: m[0x513A + i], row: 0, across: 0, turned, traffic: true, phase: f >> 3 & 1, line: 100 }); s.flush(); });
+    const paint = () => { P.render(m, out, R.view()); out.flush(); cast(); };
+    paint(); Stage.loop($('ps2-road'), (n) => { while (n--) { R.step(); f++; } if (R.lap > 9) R.lap = 1; paint(); });
+  }
+
+  { // 08, the road
+    const out = P.surface($('ps2-bend')); let stripe = 0, swap = false, head = 20;
+    const paint = () => { const b = +$('ps2-b').value, bend = b < 0 ? 0x1F - b : b; $('ps2-bn').textContent = b ? Math.abs(b) + (b < 0 ? ' left' : ' right') : 'straight';
+      const v = { bend, heading: head, stripe: stripe | 0, swap, track: 0, lap: 1, dots: [], cars: [{ colour: RED, row: 0, own: true, across: 0, turned: b > 6 ? 1 : b < -6 ? 2 : 0, wheels: [0, 0], line: 114, phase: stripe & 1 }], speed: $('ps2-bs').value * 6, time: 0, fuel: 60 };
+      P.render(m, out, v); out.flush(); };
+    paint();
+    Stage.loop($('ps2-bend'), (n) => {
+      if (!$('ps2-stripes').checked) { paint(); return; }
+      const d = $('ps2-bs').value / 8, b = +$('ps2-b').value, bend = b < 0 ? 0x1F - b : b;
+      while (n--) { const c = m[0x60CA + (stripe | 0)]; stripe += d; if (stripe >= 15) { stripe -= 15; swap = !swap; } if (m[0x60CA + (stripe | 0)] !== c) swap = !swap; head += P.angle(m, bend) / 256 * d / 32; }
+      paint();
+    });
+  }
+})();
+</script>

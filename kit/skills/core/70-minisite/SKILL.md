@@ -805,7 +805,10 @@ slowed, to show which kind it is.
 A click or a changed button label alone does not establish that a
 demonstration works. Assert the relevant
 visible result: a different rendered state, an object reaching the
-expected place, or the displayed calculation. For sound, check the page's
+expected place, or the displayed calculation. Where a widget can end more
+than one way, or draws on chance, assert every ending it can report, and
+that the case the heading names comes up each time the page promises it,
+since a demonstration can run without a fault and show the opposite. For sound, check the page's
 actual selected input produces non-silent output as well as exercising
 playback in the browser. A switch needs a scene its effect shows on,
 or nothing changes for the check to see. To see a picture move, count
