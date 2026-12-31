@@ -21,12 +21,12 @@ sector image. `kit/c64/disk.py` reads it as a normal directory, disk name
 | `.4` | 146 | 36,867 | `$4000` |
 | `.5` | 57 | 14,258 | `$0850` |
 
-This is a cracked release, not the original Elite disk: `FIRSTFILE`,
-`1.0` and `2.0` are a fast loader and its start-up, and `2.0` carries a
-greeting text (`AAAACK WILFA #0`). The game files themselves (`.3`, `.4`,
+`FIRSTFILE`, `1.0` and `2.0` are a fast loader and its start-up. `2.0`
+holds the text `AAAACK WILFA #0`, which points to Elite's own loader:
+Elite's Bomb Jack and 1942 disks hold `WILFA #0` and `KOKOTONI` too, and
+Kokotoni Wilf is an Elite game of 1984. The game files themselves (`.3`, `.4`,
 `.5`) land in memory byte for byte, so the game's code is what the
-loader is handed, unpacked. No trainer menu appears. Whether the crackers
-changed any byte of the game cannot be told from this image alone; no
+loader is handed, unpacked. No crack intro or trainer menu appears. No
 second release was compared (see `TODO.md`).
 
 ## From power-on to play
@@ -84,5 +84,5 @@ A one-block boot (`FIRSTFILE`) overwrites the BASIC error vector so that
 it runs on load, then loads `1.0` with the KERNAL. `1.0` sends a fast
 loader to the drive, and its stub at `$0208` names each file in turn
 (`.1` to `.5`) and loads it with the fast loader, showing the loading
-picture while the rest loads. It is the crackers' wrapper around the game
+picture while the rest loads. It is the disk's loader, not the game,
 and is not annotated.
