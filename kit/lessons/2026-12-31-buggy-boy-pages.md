@@ -1,4 +1,4 @@
-## next · 2026-12-31 · Buggy Boy (Commodore 64), pages · chunkypixel with Claude
+## 0.0.434 · 2026-12-31 · Buggy Boy (Commodore 64), pages · chunkypixel with Claude
 
 - **Draw every object on every level before naming it.** Buggy Boy swaps
   part of its sprites for each course. Named from the first course's code,
