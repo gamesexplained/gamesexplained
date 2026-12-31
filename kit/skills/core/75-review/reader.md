@@ -33,6 +33,20 @@ phone from Playwright's `devices`): a narrow desktop window is not a
 phone, because some controls appear only on a touch screen. Bring a
 section into view before judging its canvas or animation.
 
+Run a quick runtime and playable sanity pass across the tabs:
+
+- **Play (`play.html`):** with the CRT screen on, confirm frames advance
+  and keyboard/touch input moves the player rather than freezing on the
+  opening frame.
+- **Sound (`sound.html` & `play.html`):** click every audio control to
+  confirm it plays without console errors, and verify every tune, sound
+  effect, and digitized speech or voice sample in the game's tables has
+  a working button rather than one representative sample.
+- **Graphics (`graphics.html`):** confirm sprites the game animates are
+  playing in place at game rate rather than laid out on static sheets.
+- **Levels / Map (`levels.html`):** confirm connected world or overview
+  maps render actual room pixels rather than abstract coloured boxes.
+
 For each section, answer from the page itself:
 
 | Question | What a strong section provides |
