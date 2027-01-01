@@ -124,14 +124,14 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.04em;text-transform:uppe
 <section id="prizes" data-part="">
   <p class="fig">03 · Hidden prizes</p>
   <h2 class="t">Secret: some creatures are guarding prizes you can't see</h2>
-  <p>In stage 1.1, under the waterfall, a round stone sits against the wall of the cave. It has a face, if you look closely. Keep shooting it and three potion creatures appear in the empty air above it.</p>
+  <p>In stage 1.1, under the waterfall, a <a href="graphics.html#creatures">Disc</a> sits against the wall of the cave. It stays put, so it is easy to run past. Keep shooting it and three potion creatures appear in the empty air above it.</p>
   <div class="plate">
-    <div class="cr-room"><canvas id="hp-cv" role="img" aria-label="Clyde in the cave under the waterfall in stage 1.1, facing a round stone"></canvas></div>
-    <div class="cr-row" style="margin:12px 0 0"><button type="button" class="cr-btn" id="hp-throw" aria-pressed="false">Shoot the stone</button><button type="button" class="cr-btn" id="hp-flame">Breathe fire</button><button type="button" class="cr-btn" id="hp-show" aria-pressed="false">Show where the prizes are</button><button type="button" class="cr-btn" id="hp-again">Start again</button></div>
+    <div class="cr-room"><canvas id="hp-cv" role="img" aria-label="Clyde in the cave under the waterfall in stage 1.1, facing the Disc"></canvas></div>
+    <div class="cr-row" style="margin:12px 0 0"><button type="button" class="cr-btn" id="hp-throw" aria-pressed="false">Shoot the Disc</button><button type="button" class="cr-btn" id="hp-flame">Breathe fire</button><button type="button" class="cr-btn" id="hp-show" aria-pressed="false">Show where the prizes are</button><button type="button" class="cr-btn" id="hp-again">Start again</button></div>
     <p class="cr-say" id="hp-say" aria-live="polite" style="margin:10px 0 0"></p>
     <p class="cap">This is the real place in stage 1.1, run on <b>the game's own code</b>.</p>
   </div>
-  <p>The three prizes were there all along, drawn with a blank picture. Clyde walks straight through them and his shots do too. What frees them is the stone. The game ties some creatures together in a group, and when one of a group dies, the rest die with it (<a href="source-engine.html#3E26"><code>object_kill_linked</code></a>). A dead creature usually turns into a puff of smoke. These turn into potion creatures instead.</p>
+  <p>The three prizes were there all along, drawn with a blank picture. Clyde walks straight through them and his shots do too. What frees them is the Disc. The game ties some creatures together in a group, and when one of a group dies, the rest die with it (<a href="source-engine.html#3E26"><code>object_kill_linked</code></a>). A dead creature usually turns into a puff of smoke. These turn into potion creatures instead.</p>
   <p>The six stages hide nineteen prizes this way: ten potion creatures and nine extra lives. The <a href="levels.html">Maps</a> tab draws every one of them, faded, in its dashed box. Two more hidden creatures are blanks. One in stage 1.1 leaves only a puff of smoke, and one in stage 3.1 belongs to no group, so Clyde can never set it free.</p>
 </section>
 
@@ -327,7 +327,7 @@ function crWalker(m, CPU) {
   m[0x1280] = 0x45; m[0x128A] = 10; m[0x1286] = 7; m[0x128D] = 0x0F; m[0x128F] = 0x0F; m[0x122D] = 0;
   return (air) => {
     m[0x1227] = 1; m[0x122A] = air ? 1 : 0;
-    call(0x1CE1); call(0x2E82);
+    call(0x2E82);                                         // crScenery's step has moved frame_divider's flags on
     return { ptr: m[0x1287], colour: 10, mc: 1 };
   };
 }
@@ -478,33 +478,33 @@ function missing(el, what) {
     crLoop($('rs-cv').closest('.plate'), frame, draw);
   }
 
-  // ---- the hidden prizes: spawn records 46 to 49 of stage 1.1, three of type 55 and the stone
+  // ---- the hidden prizes: spawn records 46 to 49 of stage 1.1, three of type 55 and the Disc
   if (typeof C64Cpu === 'undefined') { missing(rooms[1], 'The page could not load the processor that runs this scene.'); return; }
   {
     const W = 320, LEFT = 2440, FIRST = 46, stage = crStage(base), show = crShow($('hp-cv'), W), say = $('hp-say');
-    const HIDDEN = [10, 11, 12], STONE = 13;              // their object slots
+    const HIDDEN = [10, 11, 12], DISC = 13;              // their object slots
     let g, x, near, t = 0, flame = 0, on = false, mark = false, free = false, hits = 0, hp = 0;
     function scene() {
       g = crPlay(base.slice(), C64Cpu.CPU, stage, LEFT);
       const o = stage.objs[FIRST];
       g.spawn(o.a, LEFT - (o.S - 312)); g.arm(0, 0); x = near = 130; g.stand(x, 139);
-      t = 0; flame = 0; on = false; free = false; hits = 0; hp = g.m[0xC1F2 + STONE];
+      t = 0; flame = 0; on = false; free = false; hits = 0; hp = g.m[0xC1F2 + DISC];
       tell();
     }
     function tell() {
       const b = $('hp-throw');
-      b.textContent = on ? 'Stop shooting' : 'Shoot the stone'; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+      b.textContent = on ? 'Stop shooting' : 'Shoot the Disc'; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
       $('hp-show').classList.toggle('on', mark); $('hp-show').setAttribute('aria-pressed', mark);
-      say.textContent = free ? 'The stone is gone, and the three potion creatures it was guarding are free to catch.'
-        : hits ? `${hits} hit${hits > 1 ? 's' : ''}. The stone flashes white each time, so it can be killed.`
-        : 'The stone takes seventeen hits from Clyde\'s first weapon, or one breath of fire from close up.';
+      say.textContent = free ? 'The Disc is gone, and the three potion creatures it was guarding are free to catch.'
+        : hits ? `${hits} hit${hits > 1 ? 's' : ''}. The Disc flashes white each time, so it can be killed.`
+        : 'The Disc takes seventeen hits from Clyde\'s first weapon, or one breath of fire from close up.';
     }
     function frame() {
       let fire = false;
-      if (x !== near) { x += Math.sign(near - x) * 2; g.stand(x, 139); g.frame(false); return; }   // the shot arcs onto the stone from 130, the flame reaches from 150
+      if (x !== near) { x += Math.sign(near - x) * 2; g.stand(x, 139); g.frame(false); return; }   // the shot arcs onto the Disc from 130, the flame reaches from 150
       if (flame) { fire = flame-- > 30; } else if (on || t % 24) { fire = t % 24 > 0 && t % 24 < 7; t++; }
       g.frame(fire);
-      const now = g.m[0xC1F2 + STONE], was = free;
+      const now = g.m[0xC1F2 + DISC], was = free;
       free = HIDDEN.every((i) => g.m[0xC16A + i] !== 0x0F);
       if (free && !was) { on = false; tell(); }
       else if (now !== hp && !free) { hits++; tell(); }

@@ -89,7 +89,7 @@ function crWalker(m, CPU) {
   m[0x1280] = 0x45; m[0x128A] = 10; m[0x1286] = 7; m[0x128D] = 0x0F; m[0x128F] = 0x0F; m[0x122D] = 0;
   return (air) => {
     m[0x1227] = 1; m[0x122A] = air ? 1 : 0;
-    call(0x1CE1); call(0x2E82);
+    call(0x2E82);                                         // crScenery's step has moved frame_divider's flags on
     return { ptr: m[0x1287], colour: 10, mc: 1 };
   };
 }
