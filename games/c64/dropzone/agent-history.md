@@ -470,3 +470,366 @@ keeps the reviewer model and access limit but omits that unavailable local
 path. Temporary About before/after viewport evidence is committed for an
 immutable PR link and removed in the next commit; the full review and
 settlement remain in the run records above.
+
+## Graphics follow-up and third reader review (30 December 2026)
+
+A fresh branch, `game/c64/dropzone-graphics-followup`, was based on
+`79421780`; neither merged Graphics branch was reused. The Discord claim was
+reclaimed first as Teme and remains held until the contributor explicitly
+approves release. The established lead model is `Mistral 5 Flash (Preview)`,
+which is unproven, so tier remains `bronze` and copy `agent-draft`.
+
+The contributor's twelve Graphics comments were mapped to an eight-section
+page. The hero, MAN and reserve-life artwork lead; nine title entries are
+pictures with names and printed values; four selected MAN stills replace the
+old rescue player; terrain is four tile sheets; the title has an on-demand
+build-up; the exact bottom strip introduces status and minimap; font evidence
+and shared-screen construction follow. The leaked-prompt sentence, prominent
+proof aside, unidentified-creature section, pickup-cell family, old shape and
+sprite-construction widgets, even-valued title-frame control, “this run” and
+vague “different times” wording were removed. Static galleries and the MAN
+sequence work without JavaScript; only the title film needs it and does not
+autoplay.
+
+The contributor clarified that carried MAN stays underneath the hero. The
+published sequence therefore uses an earlier wide view, contact at `$1D88`,
+and stopped-reload frames 2 and 9 with every input released. It does not
+claim a continuous approach, playback order/rate or delivery. Full source and
+crop SHA-256 hashes and crop rectangles are in
+`work/graphics-followup/sequence-evidence.json`; mechanics checks the actual
+committed PNG hashes. `clean-01.png` equals sequential frame 2 and
+`clean-08.png` equals sequential frame 9, each with zero differing pixels;
+their filenames are not frame numbers. At raster line 40 in both clean
+captures only hardware sprite 4 is enabled (`$D015=$10`), X=170, Y=168,
+pointer `$7A`/shape `$5E80`, multicolour register `$1F`, and line-40 pointers
+`52 52 52 00 7a 6c 6c 6c`. Lower sprite rows change after pickup. No exact
+`$6C` hardware-sprite shape match or similarity metric is claimed.
+
+Two attempted approach recordings were rejected rather than published. The
+wall-clock probe reached pickup at 43.555 s, input `$18`, after 86 captures,
+but the target was not visibly beside the hero; its OUT/IN panel values were
+not delivery proof. The frame-stepped probe using `input_bits(frame/50)`
+passed 45 s without the expected branch and was stopped. An earlier spoken
+5.586 s pickup note was wrong: the authoritative original `pickup-state.json`
+is 44.016 s, input 17 (`$11`), and 5.586 s belonged to a separate counter
+event. The verified type-`$0A` branch at `$1D88` remains a pickup, not a shot:
+input 0, FIRE and UP|FIRE take it. Delivery is verified only on UP|FIRE, with
+OUT/IN `[5,1]→[4,1]` between `$9F0A` and `$9F0D` and `$B8F2=0` at both
+endpoints; other delivery paths remain untested.
+
+The first emulator-checklist attempt failed because VICE was paused, with no
+READY prompt within 30 s. After reading the C64 workaround notes, VICE was
+restarted through `tools.py`; the rerun passed 57/57 with none failed.
+`orientation.md` records both outcomes. No further emulator probe was started
+for this copy/widget pass.
+
+A fresh independent `75-review` reader, model `unknown`, wrote none of the
+pages and reported static/content findings only; it exercised no controls and
+could not write its report, so the complete text was recovered from its
+session log to `work/reports/reader-review-followup.md`. It found seven
+weaknesses, stale generated About metadata and registered outcomes that no
+longer matched the page. All were settled in
+`work/reports/reader-review-followup-settlement.md`; it confirmed no extra
+settled game finding missing from the lead register.
+
+The repairs went beyond the Graphics tab where the reader found real
+cross-page defects. Six links still promised three removed widgets. Overview
+now targets the creature gallery and recorded title build-up. How it works
+has static eight-row X-conversion and two-path stride-3 destination examples;
+the unrelated OR-mask card no longer promises a copy demo. Title-icon copy
+links to its real Source routine and the recorded build-up. No historical
+widget was restored. Graphics §08 now distinguishes active `$F000`
+title/primary-HoF memory, `$4400` play memory, `$B800` panel memory and the
+secondary HoF entries 1–8 copy at `$4400-$47FF`. Graphics §07 limits the font
+relationship to three copied pages, `$B000-$B3FF` → `$FC00-$FEFF`, 768/768
+bytes; all 25 differences at `$B5C9-$B7C2` lie outside those pages. The bottom
+strip promises only the recorded status/minimap view, not unverified scanner
+rules. Rescue copy attributes the general mission to the manual, labels MAN's
+representative colours and shows only what the selected stills establish.
+Process wording was removed across the authored tabs, PDF/download provenance
+moved into generated About through `game.json`, and the unresolved sound-byte
+tour became a short honest note linking Source/About without claiming “no
+music”.
+
+The silent dead-link failure generalized beyond this game: The Last Ninja
+also redirected old index anchors and Wasteland found broken Source links.
+`kit/skills/core/70-minisite` now requires old-id promise reconciliation after
+section removal, static-fragment browser checks, and Source address audit
+plus live navigation. `kit/lessons/2026-12-30-dropzone.md` records the six-link
+case; no other lesson or `kit/VERSION` changed. Existing issues #1454/#1455
+were not refiled and no new maintainer ask was made.
+
+After repairs, all authored inline scripts and the two Node test scripts
+passed `node --check`. `test_mechanics.js` passed **35,894 assertions**.
+`build.py` built **201 games**, and `build.py --addresses` returned zero
+Dropzone warnings after runtime addresses in the new memory captions were
+marked `data-nolink`. Chromium passed **nine groups**: Overview, How it works,
+Discoveries, Graphics, About, load failure, recording failure, no JavaScript
+and phone. The suite now follows every static local HTML fragment, opens
+`copy_title_creature_icons`, `select_sound_voice` and `main_loop` live in
+Source, checks all five title-page copies at 256/256 bytes with zero stale
+cells, and rechecks exact MAN/panel/terrain/title pixels and 390 px touch
+layouts. Desktop and phone captures were inspected, including the new How it
+works tables, sound note and generated About. Tall element PNGs retain the
+known capture-only edge artifact; viewport captures and live geometry were
+used to distinguish it from a page defect.
+
+Canonical files were not regenerated. `listing.json` remains SHA-256
+`8c02f901bc415f4dceead70a5a6fed359b4b31d1541477a0375ab8ea78ef9845` and
+`symbols.json` remains
+`09b94d7ab1e954dcc6dad1c01ee6041b8f629a2ad5f141ecc1095623c841a5ca`;
+`git diff --exit-code` confirmed neither changed. The required checks then
+passed: no game binaries, documentation knowledge checks, all **871**
+listing/symbol matches, and **70 passed, 1 skipped, 0 failed** across **71
+affected kit tests**, with **1,298 left to CI**. The skip was Spectrum media
+because SkoolKit is not installed locally. These checks are not a new listing
+sample. Fresh PR captures use a detached `origin/main` worktree at `79421780`
+and section-sized viewport images, not the older `/tmp/dropzone-before`
+captures. Temporary PR images are isolated in `pr-followup/` for immutable
+links and removed in the following commit, so a squash merge leaves them out.
+
+## Sound tab and verified recordings (31 December 2026)
+
+The contributor asked for work closer to Silver and said explicitly that
+Dropzone is not silent and needs a Sound tab. The exact lead model supplied
+for this pass is `Mistral 5 Flash (Preview)`; `models.py is-proven` rejected
+it, the contributor received the untested-model warning, and `tier` remains
+`bronze` pending the maintainer check. No Silver claim is made.
+
+The emulator was restarted through `tools.py` before the live work.
+`check-emulator` passed 57/57 in 58 seconds, with PAL, VIC-II `6569`, SID
+`8580` and CIA `6526A`; the host measured 50 passes/s normally and 252 in
+warp. `orientation.md` records the configuration and result.
+
+A 90.048-second ordinary-play probe (`work/sound_event_probe.py`) logged 72
+events with no unexpected stop and 4,142 hits at its positive-control
+checkpoint. It observed three life-loss sequences, MAN pickup and delivery,
+Android/type-5 paths, and several column, counter and score-award paths.
+Slots 1, 6, 9 and 13 and the state-2 init were not reached. Several
+checkpoints intentionally stopped at ten hits, and slot 15 at four, so the
+page labels those counts as caps rather than totals. This is why the players
+use code-event names and why forced isolated playback is not presented as
+proof of ordinary-play reachability or species identity.
+
+The first simulator renders produced false silence in several short effects:
+the measurement skipped their first 0.25 seconds. Measuring the whole render
+and adding a 180-frame release tail fixed that instrument error. Answering
+every SID read with zero then made slot 13 look silent; its frequency comes
+from `$D41A/$D41B`, so the corrected probe uses the kit SID bus/oscillator
+models, paddle reads of `$FF`, and the recorded voice-3 state. Slot 7 could
+not be treated as a standalone endless tone: its caller decrements the
+counter externally, so the recording follows `$1F` through `$00`, including
+the zero-path silence. Normal no-input idle uses `$B929=$0F`; an earlier
+zero input added an unrelated voice-2 tone and was rejected. A direct-call
+VICE probe also initially used the stack bytes in the wrong order and timed
+out at PC `$000A`; the corrected high/low sentinel layout made the comparison
+run.
+
+The most important generation check compared `listing.json` with
+`work/play-round1.vsf` over the driver, tables and runtime state. Listing-only
+generation made slots 2 and 4 silent and changed writes in slots 0 and 9.
+Read tracing identified three omitted data areas, not missing instructions:
+`$3D65-$3D7F`, `$3DF8-$3E6A` and `$B8FA`. Embedding exactly those 143 bytes
+from the verified play capture made all nineteen listing-based recordings
+match the snapshot-derived writes exactly. The committed test asserts that
+every added byte is a listing gap, regenerates all calls and checks their
+counts, so a future listing or excerpt change cannot pass by merely trusting
+`reference/dropzone-sounds.js`.
+
+Direct VICE comparison then covered every player, not only a sample.
+`work/sound_vice_compare_all.py` used the listing-plus-excerpts recordings
+and compared store order, post-store PC and all 25 SID registers against
+original routine calls in VICE. All **3,384 writes** in the sixteen slots,
+life, state 2 and idle had **zero mismatches**. Slot 13 alone excluded its
+oscillator-derived high frequency byte because the snapshot does not preserve
+the internal noise state; its store PCs/counts and other registers still
+compared. The result is `work/sound-vice-compare-all-result.json`.
+
+`sound.html` now has three players in four sections: sixteen channels, life
+loss plus the explicitly bounded 128-frame state-2 excerpt, and idle background
+noise, followed by evidence and open questions. It uses the unchanged
+`kit/c64/sid_record.js` driver, defaults to the 6581 filter, and never
+autoplays. `test_sounds.js` passed 120 checks covering regeneration, exact
+frame/write counts, both filter models, natural ends and Stop.
+`sound-browser.js` passed six groups: static content and no autoplay, seven
+selected actual AudioWorklet output/Stop cases, reader-started controls and
+filter selection, recording failure, no JavaScript, and all four sections at
+390 px. `kit/c64/sid_check.js` independently passed all nineteen buttons for
+two seconds each and confirmed Stop. The existing nine-group site browser
+suite also passed with the new tab and six phone pages.
+
+The first phone captures exposed clipped canvas instructions that DOM
+overflow checks could not see. The canvas messages were shortened and the
+captures inspected again. Speaker warnings are beside channels 07/15, life
+loss and idle. Their percentages were recomputed from the committed page
+recordings, not copied from an earlier probe: `work/sound_page_render.js`
+renders the reference data at 44,100 Hz and `work/sound_spectra.py` applies
+8,192-sample Hann windows with 4,096-sample hops, normalized over 20-10,000
+Hz. `work/sound-spectra-result.json` reproduces every published figure and
+the exactly flat idle/8580 case.
+
+The old “no tune or effect is identified” copy was corrected in place in
+How it works, facts, features and TODO. A complete state-2 transition, the
+ordinary-play paths for slots 1/6/9/13, species names for type-only channels,
+and whether any separate tuned music exists remain open. The wiki's “no
+music” wording is still not treated as a verified negative.
+
+### Independent Sound review and transport repairs (31 December 2026)
+
+The 120-check/six-group totals above describe the first implementation, not
+the final result. Adding the idle filter-bypass oracle raised `test_sounds.js`
+to **121 checks**, and the completed browser suite reached **seven groups**
+with **eight actual AudioWorklet output/Stop cases**. Direct VICE comparison
+also replaced the earlier sampled totals with the authoritative full scope:
+**3,384 writes across all nineteen recordings, zero mismatches**. The obsolete
+1,598 and 1,651 figures are not used in the published evidence.
+
+A fresh independent `75-review` reader, model `unknown`, wrote none of the
+pages and had static/content access only. Its nine initial findings covered
+stale built links and warnings, conflicting comparison counts, unclear replay
+and starting-register wording, missing event context, the slot-05 rule,
+transport coordination, filter-bypass meaning, link destinations and three
+outcomes missing from the lead register. Repairs rebuilt the pages from their
+authored sources, published the full comparison and spectral method, added the
+verified Android/MAN and `150 → 160` context beside the controls, and split
+the How it works links between `#channels` and `#evidence`. The original
+report is `work/reports/reader-review-sound.md`; every outcome is recorded in
+`work/reports/reader-review-sound-settlement.md` and the Sound section of
+`work/minisite-plan.md`.
+
+The first follow-up found a real asynchronous start race: the aria-gated
+handler could not stop a recording whose `addModule()` was still pending.
+The replacement added **Enable sound**, which initializes three silent shared
+audio promises while all nineteen real buttons remain disabled, plus request
+generations that invalidate deferred starts when a newer recording or Stop
+arrives. The second follow-up then found that the shared seek `change` handler
+calls `start()` directly, bypassing that click generation, and that Stop left
+the silent initialization selection available through seek. The final
+page-local repair detaches the listener-bearing seek input and leaves only a
+disabled hidden clone, cancels dispatched `input`/`change` in capture phase,
+clears pressed/seek state and removes each silent button after use. Shared
+`site/lib/sid.js` was not changed. The reports are preserved as
+`reader-review-sound-followup-1.md` and `reader-review-sound-followup-2.md` in
+`work/reports/`.
+
+The new tests exposed one further lead error: re-clicking the same root Stop
+button from its capture handler was suppressed by Chromium as a nested click.
+Root Stop now increments the generation but lets the original event reach
+mount; Stop all continues to use guarded clicks on the different root buttons.
+The suite now covers a real root Stop, delayed module loads, same-task A→B,
+A→Stop all and A→root Stop, cross-player seek restart, seek→root Stop and
+seek→Stop all. `check_docs.py` also caught custom colours and borders on the
+new Enable/Stop class; the rule now keeps only size and placement so the site
+control tokens supply its look.
+
+The same reviewer returned **CLOSED** on the final authored control flow. It
+confirmed that the detached seek and removed silent button have no public DOM
+or accessibility-tree path and that only the nineteen real recordings are
+exposed. Its closure is `work/reports/reader-review-sound-followup-3-closure.md`.
+This was static/content review, not independent Chromium, touch or audio
+execution; the lead's runs supply those checks. Final lead results were 121
+recording checks, seven Sound browser groups, nine site browser groups,
+35,894 mechanics assertions, all nineteen SID-check buttons for two seconds
+each, and 201 games built with zero Dropzone address warnings. The required
+checks passed: no game binaries, documentation knowledge checks, all 871
+listing/symbol matches, and **71 passed, 1 skipped, 0 failed** across 72
+affected kit tests with 1,298 left to CI. The skip was Spectrum media because
+SkoolKit is not installed. Sound checks used system Node.js v22.22.1,
+Playwright Core 1.66.1 and Chromium 159.0.8154.112 snap; no tool was downloaded.
+
+Canonical `listing.json` and `symbols.json` were not regenerated and retain
+SHA-256 `8c02f901bc415f4dceead70a5a6fed359b4b31d1541477a0375ab8ea78ef9845`
+and `09b94d7ab1e954dcc6dad1c01ee6041b8f629a2ad5f141ecc1095623c841a5ca`.
+No listing comment changed and no new sample was drawn. Tier remains `bronze`
+because `Mistral 5 Flash (Preview)` is unproven and the maintainer check in
+`kit/CHECKING.md` is still required. The complete state-2 transition,
+ordinary-play reachability of slots 1/6/9/13, type-only species names and
+whether a separate tune exists remain explicit open questions.
+
+### Enabled-view visual follow-up (31 December 2026)
+
+The transport closure did not include an enabled visual capture. The first such
+390 px capture showed the silent tune's filter note and a blank roll instead of
+the initial prompt. Detaching the shared canvas and leaving a bitmap-identical
+prompt clone fixed that view, and the first valid real start swapped the shared
+canvas back. The reviewer then inspected the new capture and returned **NOT
+CLOSED** on a remaining residue: silent frames had also replaced the initial
+`Volume -` and `Frequency -` readouts with artificial zero measurements. Its
+report is `work/reports/reader-review-sound-followup-4-visual.md`.
+
+Restoring text alone would have been fragile because queued silent frames could
+arrive afterwards. The final repair therefore detaches the shared stat and
+voice containers as well as the canvas. Public clones preserve the actual
+mount-time volume text and bar classes, every voice row and envelope
+class/width. `restoreReadouts()` restores those captured values after silent
+Stop, at readiness and on failure, and `activatePlayerView()` restores them
+again immediately before a valid real start reattaches the originals. Cancelled
+starts activate nothing. Prompt Mute buttons are disabled and their events are
+rejected; the first real activation enables only that root's original Mute
+buttons, avoiding a clone/muted-state mismatch. Filter restoration and all
+seek/root-Stop generation repairs remain unchanged, and `site/lib/sid.js` was
+not edited.
+
+`playerView()` now compares canvas data URLs, volume text and bars, every voice
+row, envelope class/width and Mute state before and after Enable, including the
+delayed-module case. Real checks wait for canvas and frequency changes and
+operate the original Mute button on and off. The updated capture
+`work/pr-screenshots/after-phone-sound-enabled-ready.png` shows `Volume -`,
+`Frequency -`, unlit bars, disabled prompt Mute buttons, `Choose a channel.`
+and the restored filter controls. The seven Sound browser groups passed with
+these assertions. The reviewer returned **CLOSED** on the final visual state in
+`work/reports/reader-review-sound-followup-5-visual-closure.md`, explicitly
+leaving the settled transport repairs intact. This was static/content/image
+review; the lead's browser operation and captures remain the interaction proof.
+
+### Contributor player-first follow-up (31 December 2026)
+
+The contributor reported that the draft's recording buttons were mostly grey
+and unclickable, and that the copy read like a technical report. A fresh lead
+Chromium run reproduced the interaction exactly: all **19 of 19** public
+recording buttons were disabled, a direct slot-11 click timed out, and the
+separate Enable workflow then worked. This was a real gate, not merely a grey
+style.
+
+The replacement removes the Enable element and leaves every recording button
+enabled on arrival. The first recording click synchronously starts a hidden
+silent initialization only in that root, waits for its shared audio promise,
+cleans up the silent selection, and only then starts the requested public
+recording through the resolved promise. Per-player pending/ready/failure state
+and the existing global generation let a newer choice, root Stop, Stop all or
+seek invalidate an older request. Ready starts add no module load. Prompt
+canvas/stat/voice clones and captured readouts still prevent silent frames from
+leaking into the public initial view; an audio failure disables only the failed
+root. `site/lib/sid.js` remains unchanged.
+
+The players now precede the event cards. Situation-led copy names Android
+removal, MAN pickup/delivery and life loss; other labels use plainer code-event
+wording without assigning species. Four native technical disclosures start
+collapsed, with registers, probe counts, regeneration and spectral methods
+inside them. Small-speaker warnings remain beside the sounds, while exact
+percentages moved into the disclosures. The disclosures work without
+JavaScript and were checked open at 390 px.
+
+The independent reader, model `unknown` with static/content/image access only,
+found no concrete async path that starts an older public recording after a
+newer choice or Stop. Its first follow-up returned **NOT CLOSED** on one copy
+regression: the MAN-delivery card had dropped the verified UP|FIRE input limit.
+The card now names the recorded delivery made while holding UP and FIRE, gives
+the OUT/IN `[5,1]` → `[4,1]` transition and says other delivery inputs remain
+untested. The reviewer returned **CLOSED** on that repair and found no new
+regression. The lead preserved both responses as
+`work/reports/reader-review-sound-player-first.md` and
+`reader-review-sound-player-first-closure.md`; they are not independent
+Chromium, touch or audio execution.
+
+Final lead evidence for the replacement is seven revised Sound browser groups,
+121 recording checks, 35,894 mechanics assertions, nine site browser groups,
+all 19 shared SID-check buttons for two seconds each, and 201 games built.
+The follow-up commit's required repository-check totals are recorded in the
+pull request description. Canonical `listing.json` and `symbols.json` retain
+SHA-256 `8c02f901bc415f4dceead70a5a6fed359b4b31d1541477a0375ab8ea78ef9845`
+and `09b94d7ab1e954dcc6dad1c01ee6041b8f629a2ad5f141ecc1095623c841a5ca`.
+No listing comment or new sample changed. Tier remains `bronze`; the
+proven-model maintainer check, complete state-2 transition, ordinary-play
+reachability of slots 1/6/9/13, type-only species names and any separate tune
+remain open.

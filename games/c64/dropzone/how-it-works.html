@@ -144,7 +144,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <p class="cap"><code>add_score_award</code> preserves X and Y. X=<code data-nolink>$00-$0B</code> selects interleaved pairs in <code>$3968-$397F</code>; X=<code data-nolink>$0C-$7F</code> returns without a score change; X=<code data-nolink>$80-$FF</code> uses the caller’s pair in <code>$B8D4-$B8D5</code>. Addition runs in decimal mode across <code>$B829-$B82C</code>, then rewrites seven panel digits. On a carry from the low two score bytes, the routine can increment the lives and bombs bytes when their high bits are clear. This sandbox shows those byte changes but returns immediately from the two sprite-pointer subroutines, so it does not show their side effects.</p>
   </div>
   <div class="dz-tablewrap"><table class="dz-table" id="dz-score-table">
-    <thead><tr><th>Code</th><th>Stored bytes</th><th>Value</th><th>Event established in this run</th></tr></thead><tbody></tbody>
+    <thead><tr><th>Code</th><th>Stored bytes</th><th>Value</th><th>Recorded event</th></tr></thead><tbody></tbody>
   </table></div>
   <p class="cap">Observed mappings are Android 50, Planter 150, Nemesite 100+150=250 and life loss +10. Code 6 occurs in both the observed Planter event and the second Nemesite event; that does not identify every animation frame using the shared path. The manual’s remaining men awards and the other table consumers stay unknown.</p>
 </section>
@@ -211,16 +211,44 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section id="shared-work">
   <p class="fig">04 · Sprites, shared work and memory</p>
   <h2 class="t">One byte is not always one variable</h2>
-  <p class="lede">The same <code>$B914</code> storage has four traced roles at different times. These cards connect each role to its routine and demonstration; they do not imply four simultaneous values.</p>
+  <p class="lede">The same <code>$B914</code> storage has four traced roles at different times. These cards connect each role to its routine; the worked X and copy examples are below. They do not imply four simultaneous values.</p>
   <div class="dz-flow">
-    <div class="dz-flow-card"><h3>Sprite-X MSB accumulation</h3><p>Sprite position work <span class="dz-flow-arrow">→</span> <code data-nolink>$B914</code> <span class="dz-flow-arrow">→</span> <code data-nolink>$D010</code>.</p><p><code data-address>$1391</code> and <code data-address>$86EE</code>. <a href="graphics.html#sprite-construction">See the recorded X sequence</a>.</p></div>
+    <div class="dz-flow-card"><h3>Sprite-X MSB accumulation</h3><p>Sprite position work <span class="dz-flow-arrow">→</span> <code data-nolink>$B914</code> <span class="dz-flow-arrow">→</span> <code data-nolink>$D010</code>.</p><p><code data-address>$1391</code> and <code data-address>$86EE</code>. <a href="#sprite-x-example">See the recorded X sequence</a>.</p></div>
     <div class="dz-flow-card"><h3>Title raster and delay</h3><p>Title/HoF timing work <span class="dz-flow-arrow">→</span> <code data-nolink>$B914</code> <span class="dz-flow-arrow">→</span> raster, delay and temporary values.</p><p><code data-address>$8BC0</code> through <code data-address>$8CA5</code>. <a href="#split-frame">See the raster bands</a>.</p></div>
     <div class="dz-flow-card"><h3>Bar arithmetic</h3><p>Bar-stream arithmetic <span class="dz-flow-arrow">→</span> <code data-nolink>$B914</code> <span class="dz-flow-arrow">→</span> a temporary byte.</p><p><code data-address>$8D12</code> and <code data-address>$8D20</code>. <a href="#screen-construction">See the copy construction</a>.</p></div>
-    <div class="dz-flow-card"><h3>Sprite-bitmap OR mask</h3><p>Shape-construction work <span class="dz-flow-arrow">→</span> <code data-nolink>$B914</code> <span class="dz-flow-arrow">→</span> an OR mask for the bitmap.</p><p><code data-address>$92AF</code> and <code data-address>$92F4</code>. <a href="graphics.html#sprite-construction">Step the shape writes</a>.</p></div>
+    <div class="dz-flow-card"><h3>Sprite-bitmap OR mask</h3><p>Shape-construction work <span class="dz-flow-arrow">→</span> <code data-nolink>$B914</code> <span class="dz-flow-arrow">→</span> an OR mask for the bitmap.</p><p><code data-address>$92AF</code> and <code data-address>$92F4</code>.</p></div>
   </div>
   <div class="plate">
-    <p>Sprite X positions in <code>sprite_x_two_pixel_units</code> use two-pixel units, while <code data-nolink>$FF</code> is an out-of-range sentinel rather than a coordinate. The shape-copy loops write seven single bytes at stride 3, not seven three-byte blocks. <a href="graphics.html#sprite-construction">Move the recorded sprite positions and step both copy paths on Graphics</a>.</p>
+    <p>Sprite X positions in <code>sprite_x_two_pixel_units</code> use two-pixel units, while <code data-nolink>$FF</code> is an out-of-range sentinel rather than a coordinate. The shape-copy loops write seven single bytes at stride 3, not seven three-byte blocks. See the <a href="#sprite-x-example">eight recorded X conversions</a> and <a href="#sprite-copy-example">both seven-write paths</a>.</p>
     <p class="cap">The same caution applies to the zero-page work area: <code>$41-$54</code> contains shared pointers, indices, counters and saved state. Wrapping and indexed paths, the page-2/3 buffers and the per-column arrays belong to this shared-work explanation; their detailed maps remain in Source rather than becoming separate discoveries.</p>
+  </div>
+  <div id="sprite-x-example">
+    <h3>Recorded X sequence: double the software value, compare the low byte</h3>
+    <div class="dz-tablewrap"><table class="dz-table">
+      <thead><tr><th>Software X</th><th>Doubled full X</th><th>Recorded hardware low</th><th>Derived MSB</th></tr></thead>
+      <tbody>
+        <tr><td><code>$00</code></td><td><code>$000</code> (0)</td><td><code>$00</code></td><td>0</td></tr>
+        <tr><td><code>$18</code></td><td><code>$030</code> (48)</td><td><code>$30</code></td><td>0</td></tr>
+        <tr><td><code>$30</code></td><td><code>$060</code> (96)</td><td><code>$60</code></td><td>0</td></tr>
+        <tr><td><code>$48</code></td><td><code>$090</code> (144)</td><td><code>$90</code></td><td>0</td></tr>
+        <tr><td><code>$60</code></td><td><code>$0C0</code> (192)</td><td><code>$C0</code></td><td>0</td></tr>
+        <tr><td><code>$78</code></td><td><code>$0F0</code> (240)</td><td><code>$F0</code></td><td>0</td></tr>
+        <tr><td><code>$90</code></td><td><code>$120</code> (288)</td><td><code>$20</code></td><td>1</td></tr>
+        <tr><td><code>$A8</code></td><td><code>$150</code> (336)</td><td><code>$50</code></td><td>1</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">Software positions are the initial values in <code>sprite_x_two_pixel_units</code>; hardware lows are the recorded IRQ result. Full X and MSB are arithmetic derivations from doubling the software value, not a separate MSB trace. <code data-nolink>$FF</code>, written by <code data-address>$9B14</code>–<code data-address>$9B19</code>, is an out-of-range sentinel, not coordinate 255. The horizontal-move wrap logic is not portrayed here.</p>
+  </div>
+  <div id="sprite-copy-example">
+    <h3>Both copy paths write seven single bytes at stride 3</h3>
+    <div class="dz-tablewrap"><table class="dz-table">
+      <thead><tr><th>Path</th><th>X offsets</th><th>Seven destinations</th></tr></thead>
+      <tbody>
+        <tr><td><code data-nolink>$B822</code> nonzero · <code data-address>$9C42</code></td><td><code>$06, $09, $0C, $0F, $12, $15, $18</code></td><td><code>$50C6, $50C9, $50CC, $50CF, $50D2, $50D5, $50D8</code></td></tr>
+        <tr><td><code data-nolink>$B822</code> zero · <code data-address>$9C56</code></td><td><code>$08, $0B, $0E, $11, $14, $17, $1A</code></td><td><code>$5248, $524B, $524E, $5251, $5254, $5257, $525A</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">Each destination receives one byte from a seven-byte chunk of the 56-byte stream at <code>gfx_copy_stream_9cc4</code>. Its eight chunks match hand-over <code>$8C32-$8C69</code>. These are seven single-byte writes at stride 3, not seven three-byte blocks.</p>
   </div>
   <h3>Vectors are data, and the boot text stays put</h3>
   <div class="dz-state-flow">
@@ -266,28 +294,15 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
       </div>
       <div class="dz-byte-grid" id="dz-transpose-bytes"></div>
     </div>
-    <p class="cap"><code>build_title_charset</code> clears the destination, runs <code>transpose_graphics_columns</code> at <code data-address>$845D</code>, then copies the five pages at <code data-address>$8483</code>. The transpose reads <code>$AA00-$AAC6</code> as 40 eight-pixel column slices of the title bitmap and writes five bytes at each eight-byte destination step from <code data-nolink>$F940</code>; the clear supplies the other three rows. These slices are bitmap columns, not one letter per code. Title row 8 displays them high-resolution white-on-black, so these two previews use that same bit rendering rather than the multicolour glyph renderer. The verified copied stretch <code>$AA40-$AAC6</code> came from hand-over <code>$994E-$99D4</code> (135/135 bytes). During play, <code>$F800-$FFFF</code> holds play-state data instead. <a href="graphics.html#title-icons">See the separate title-icon copy routine</a>.</p>
+    <p class="cap"><code>build_title_charset</code> clears the destination, runs <code>transpose_graphics_columns</code> at <code data-address>$845D</code>, then copies the five pages at <code data-address>$8483</code>. The transpose reads <code>$AA00-$AAC6</code> as 40 eight-pixel column slices of the title bitmap and writes five bytes at each eight-byte destination step from <code data-nolink>$F940</code>; the clear supplies the other three rows. These slices are bitmap columns, not one letter per code. Title row 8 displays them high-resolution white-on-black, so these two previews use that same bit rendering rather than the multicolour glyph renderer. The verified copied stretch <code>$AA40-$AAC6</code> came from hand-over <code>$994E-$99D4</code> (135/135 bytes). During play, <code>$F800-$FFFF</code> holds play-state data instead. <a href="source.html#copy_title_creature_icons">Source traces the separate title-icon copy routine</a>; <a href="graphics.html#title-buildup">the recorded build-up shows the result</a>.</p>
   </div>
 </section>
 <section id="sound-data">
-  <p class="fig">06 · Sound data and event paths</p>
-  <h2 class="t">The copies are visible; the tunes and effects are not yet identified</h2>
-  <p class="lede">Four verified hand-over sources and their play destinations are shown as data flow. There are no sound buttons: no verified recordings exist.</p>
-  <div class="dz-flow" id="dz-sound-flow"></div>
-  <p class="cap">Each diagram pair matched every copied byte: 42/42, 40/40, 33/33 and 78/78. The old source addresses hold relocated code in the play layout, so the comparison uses the hand-over source bytes and play destination bytes. <code>$42C1-$42FF</code> ← <code>$41E8-$4226</code> is title-font data, not sound. The X=<code data-nolink>$05</code> voice-1/voice-2 path and nonzero-<code data-nolink>$B8A4</code> branch are named only as limits; their detailed instruction paths and possible later-byte reads remain in Source, and no effect or tune identification is inferred.</p>
-  <details id="dz-sound-bytes">
-    <summary><b>Inspect the exact copied bytes</b></summary>
-    <div class="dz-actions"><label>Copy <select id="dz-sound-copy"></select></label><button type="button" id="dz-sound-side" aria-pressed="false">Show destination</button></div>
-    <div class="dz-byte-grid dz-long" id="dz-sound-grid"></div>
-    <p class="dz-readout" id="dz-sound-out" aria-live="polite"></p>
-  </details>
-  <h3>The busy flag is a path-dependent state machine</h3>
-  <div class="dz-state-flow">
-    <div>Main loop <code data-address>$08BF</code>: while <code data-nolink>$B909</code> is nonzero, jump back and wait; when it is zero, continue.</div>
-    <div>States 0 and 2 take the clear at <code data-address>$0DB2</code>. In other states, an initially zero flag is set to 1 at <code data-address>$0D75</code>–<code data-address>$0D77</code> only when <code data-nolink>$B92D=$1C</code>.</div>
-    <div>An already nonzero flag with <code data-nolink>$B92D=$1C</code> takes the clear at <code data-address>$0DB2</code>. With <code data-nolink>$B92D=$FF</code>, <code data-nolink>($B929&amp;$0F)=$0F</code> can exit through <code data-address>$0D98</code> without clearing; every other low nibble takes the clear.</div>
-  </div>
-  <p class="cap"><code>select_sound_voice</code> starts at <code data-address>$411A</code>; <code data-address>$4241</code> is fall-through on its zero-<code data-nolink>$B8A4</code> path, not a standalone routine. In the 28 December 2026 probe session only, slot 5 at <code data-nolink>$B89A</code> took values <code data-nolink>$00-$08</code> then <code data-nolink>$F0</code> with Y=<code data-nolink>$00-$10</code>; slot 15 at <code data-nolink>$B8A4</code> took <code data-nolink>$00-$27</code> then <code data-nolink>$F0</code> with Y=<code data-nolink>$00-$4E</code>. These observations are not static reachability bounds. The wiki’s “no music” claim remains open because stored tunes and effects have not all been identified.</p>
+  <p class="fig">06 · Sound</p>
+  <h2 class="t">Sixteen event channels and life loss are recorded; a complete tune is still open</h2>
+  <p class="lede"><a href="sound.html">The Sound tab</a> replays recordings of every driver slot, the sixteen-step life-loss effect, a bounded state-2 excerpt and chip-dependent idle noise. These verified SID writings do not settle the wiki’s “no music” wording.</p>
+  <p>A 90.048-second live probe on 31 December 2026 logged 72 events with no unexpected emulator stop. It reached Android removal, MAN pickup and delivery, life loss and several column/counter channels; slots 1, 6, 9 and 13 were not reached in that run. The complete state-2 transition, those channels’ ordinary-play reachability and species names for type-only paths remain open.</p>
+  <p class="cap">Technical readers can follow <a href="source.html#select_sound_voice">select_sound_voice</a> and <a href="source.html#main_loop">main_loop</a> in Source. The Sound tab links the <a href="sound.html#channels">per-channel ledger and player warnings</a> separately from <a href="sound.html#evidence">regeneration, direct comparison and the measurement method</a>; <a href="about.html">About’s Open questions</a> retains the unidentified music and event paths.</p>
 </section>
 <section id="progression">
   <p class="fig">07 · Progression and ending</p>
@@ -500,7 +515,7 @@ function dzScoreAward(mem, x, table) {
     { name: 'Nemesite, second award', code: 6, before: 260, after: 410, note: 'The same observed path then added 150: 100+150=250 in total.' },
     { name: 'Life loss', code: 8, before: 150, after: 160, note: 'State 3 used award code 8. The score increased by 10; it did not decrease.' }
   ];
-  const names = ['unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'Android (observed)', 'Planter; second Nemesite award (observed)', 'unknown', 'life loss +10 (observed)', 'first Nemesite award (observed)', 'unknown', 'unknown'];
+  const names = ['Not observed', 'Not observed', 'Not observed', 'Not observed', 'Not observed', 'Android', 'Planter; second Nemesite award', 'Not observed', 'Life loss +10', 'First Nemesite award', 'Not observed', 'Not observed'];
   const select = $('dz-score-code');
   for (const [label, first, last] of [['Table pairs', 0, 11], ['No-score-change path', 12, 127], ['Caller-preset pair', 128, 255]]) {
     const group = document.createElement('optgroup'); group.label = label;
@@ -816,34 +831,4 @@ function dzCopyTitlePages(mem) {
   document.querySelectorAll('[data-title-page]').forEach(button => button.onclick = () => showTitlePage(Number(button.dataset.titlePage)).catch(error => { $('dz-title-page-out').textContent = 'The title construction viewer could not load: ' + error.message; }));
 })();
 // end of dz-construction-ui
-</script>
-<script>
-/* dz-sound-ui */
-(() => {
-  const $ = id => document.getElementById(id), select = $('dz-sound-copy'), flow = $('dz-sound-flow');
-  DZ_MECH.soundCopies.forEach((copy, index) => {
-    const option = document.createElement('option'); option.value = index;
-    option.textContent = dzHex(copy.source) + ' → ' + dzHex(copy.destination) + ' · ' + copy.bytes.length + ' bytes'; select.appendChild(option);
-    const card = document.createElement('div'); card.className = 'dz-flow-card';
-    const heading = document.createElement('h3'); heading.textContent = copy.bytes.length + ' bytes · ' + copy.bytes.length + '/' + copy.bytes.length + ' matched'; card.appendChild(heading);
-    const path = document.createElement('p'); path.innerHTML = 'Hand-over <code>' + dzHex(copy.source) + '</code> <span class="dz-flow-arrow">→</span> play <code>' + dzHex(copy.destination) + '</code>'; card.appendChild(path);
-    const button = document.createElement('button'); button.type = 'button'; button.textContent = 'Inspect bytes'; button.onclick = () => { select.value = String(index); $('dz-sound-bytes').open = true; drawCopy(); };
-    card.appendChild(button); flow.appendChild(card);
-  });
-  function drawCopy() {
-    const index = Number(select.value), copy = DZ_MECH.soundCopies[index], destination = $('dz-sound-side').getAttribute('aria-pressed') === 'true';
-    const address = destination ? copy.destination : copy.source, grid = $('dz-sound-grid'); grid.innerHTML = '';
-    copy.bytes.forEach((value, i) => {
-      const cell = document.createElement('div'); cell.className = 'dz-byte';
-      cell.innerHTML = dzHex(value, 2) + '<span class="dz-byte-small">+' + dzHex(i, 2) + '</span>';
-      cell.title = dzHex(address + i); grid.appendChild(cell);
-    });
-    $('dz-sound-side').textContent = destination ? 'Show hand-over source' : 'Show play destination';
-    $('dz-sound-out').textContent = (destination ? 'Play destination ' : 'Hand-over source ') + dzHex(address) + '. The other side holds the same ' + copy.bytes.length + ' bytes; verified ' + copy.bytes.length + '/' + copy.bytes.length + ' matches.';
-  }
-  select.onchange = drawCopy;
-  $('dz-sound-side').onclick = () => { const button = $('dz-sound-side'); button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true')); drawCopy(); };
-  drawCopy();
-})();
-// end of dz-sound-ui
 </script>

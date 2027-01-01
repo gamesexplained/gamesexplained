@@ -51,6 +51,14 @@ A section moved to another tab keeps its old link the same way,
 section are passed around: the page it left sends the link on, and the
 build fails if the section is still there or the target is not.
 Check an old bookmark as well as the new tab links in the browser.
+When a section is removed rather than moved, search every authored tab for
+its old id and remove or replace each promise that pointed to it, because a
+live page with a dead promise still fails the reader. In the browser check,
+follow every static local HTML fragment and assert that its target id exists.
+Source rows are rendered from `listing.json`, so audit those links with
+`build.py --addresses` and open each changed Source link live. A retargeted
+link must lead to the demonstration its text promises, not merely an existing
+section.
 
 Write a routine, table or variable by its label, `<code>choose_way</code>`,
 not by its address: a reader follows a name through the text, and an

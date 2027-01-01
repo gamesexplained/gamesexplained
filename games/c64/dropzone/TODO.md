@@ -54,14 +54,16 @@ Current tier and what is missing for the next one. Coverage gaps from
 
 ## What Silver still needs
 
-- The full Overview, How it works, Discoveries and Graphics minisite is
-  built, with generated Source and About. No Levels tab is published because
-  verified play is one continuously scrolling arena and no separately
+- The full Overview, How it works, Discoveries, Graphics and Sound minisite
+  is built, with generated Source and About. No Levels tab is published
+  because verified play is one continuously scrolling arena and no separately
   drawable wave maps have been established; this does not settle whether
-  waves are identical. The bounded sound-data explanation stays on How it
-  works; no `sound.html` is published for this `bronze` record, and the game
-  is not claimed to be silent.
-- On 30 December 2026, the Graphics quality pass and its independent
+  waves are identical. `sound.html` has three players with nineteen regenerated recordings and a
+  collapsed per-channel evidence ledger. Its independent `75-review` reader returned
+  **CLOSED** after the repairs and follow-ups recorded below; the game is not
+  claimed to be silent or to have a verified complete tune. Tier remains
+  `bronze` pending the proven-model maintainer check.
+- On 30 December 2026, the earlier Graphics quality pass and its independent
   reader review were settled. `test_mechanics.js` passed 35,861 assertions.
   Chromium passed ten browser groups, including exact title-opening pixel
   counts, static/no-JavaScript evidence, failure fallbacks, and all 11
@@ -72,7 +74,27 @@ Current tier and what is missing for the next one. Coverage gaps from
   `work/reports/reader-review-graphics-settlement.md`. The recorded pickup
   is fire-independent; only UP|FIRE has verified delivery, and the other
   delivery paths remain open below. Tier remains `bronze`.
-- Final checks for the Graphics pass on 30 December 2026: `check_binaries.py`
+- On 30 December 2026, the Graphics follow-up and a fresh independent
+  reader review were settled. The tab has eight player-first sections;
+  `test_mechanics.js` passed **35,894 assertions**. Chromium passed **nine
+  groups**, including static local-anchor validation, three live Source
+  routine targets, all five title-page copies, exact artwork crops,
+  failure/no-JavaScript fallbacks and all eight sections at 390 px. The
+  address audit reported zero Dropzone warnings. The reader's model was
+  `unknown`; it performed static/content review and exercised no controls,
+  so the lead's browser run supplies the interaction checks. Its seven
+  weaknesses, the generated-About freshness note and stale registered
+  outcomes are settled in
+  `work/reports/reader-review-followup-settlement.md`. Tier remains `bronze`.
+- Final checks for the Graphics follow-up on 30 December 2026:
+  `check_binaries.py` and `check_docs.py` passed; `check_listing.py` matched
+  all **871 listings**. `test_kit.py --changed` reported **70 passed, 1
+  skipped, 0 failed** across **71 affected tests**, with **1,298 left to CI**.
+  The skip was Spectrum media because SkoolKit is not installed locally.
+  `build.py` built **201 games**, the address audit reported zero Dropzone
+  warnings, mechanics passed **35,894 assertions**, and Chromium passed
+  **nine groups**. These checks do not constitute a new listing sample.
+- Final checks for the earlier Graphics pass on 30 December 2026: `check_binaries.py`
   and `check_docs.py` passed; `check_listing.py` matched all 871 listings;
   `test_kit.py --changed` reported **63 passed, 1 skipped, 0 failed** across
   64 affected tests, with 1,305 left to CI. The skip was Spectrum media
@@ -97,11 +119,49 @@ Current tier and what is missing for the next one. Coverage gaps from
   `kit/CHECKING.md`** (or apply the known-contributor path) before this
   unproven-model run can be Silver. The 2/60 fresh sample estimates the
   listing's error rate; it does not prove that the checker found every error.
-- **Sound-tab work under kit 0.0.423:** current `main` requires `sound.html`
-  with verified players at every tier above Bronze. This run is explicitly
-  `bronze`, so that clause does not require a tab now, but Silver needs the
-  tab and its verified tune/effect players or a maintainer's decision. No
-  unrecorded effect or unidentified tune has been given a fabricated button.
+- **Sound-tab work and independent review under kit 0.0.423 (31 December
+  2026):** `sound.html` has sixteen event channels, life loss, a bounded
+  state-2 excerpt and chip-dependent idle noise. `test_sounds.js` passed
+  **121 checks** regenerating every recording from `listing.json` plus three
+  verified data excerpts totalling 143 bytes. `sound-browser.js` passed
+  **seven groups**, including eight actual AudioWorklet output/Stop cases,
+  delayed `addModule()`, coordinated root Stop/Stop all and seek cancellation
+  on desktop and at 390 px. `kit/c64/sid_check.js` passed all nineteen public
+  buttons for two seconds each. Direct VICE comparisons checked all **3,384
+  writes** across the nineteen recordings with zero mismatches. The independent
+  reader, model `unknown` with static/content access only, returned **CLOSED**
+  after nine initial weaknesses and three follow-up transport findings were
+  settled; the lead also fixed a nested-click root Stop regression. A final
+  visual follow-up preserved the initial prompt canvas, filter and volume/voice
+  readouts until real activation and received **CLOSED** confirmation. Reports
+  and the item-by-item settlement are in `work/reports/`.
+  The lead's browser runs, not the static review, supply the interaction and
+  audio checks. Slots 1, 6, 9 and 13 were not reached in ordinary play, the
+  complete state-2 transition is open, type-only species names remain unknown,
+  and no unrecorded tune has been given a fabricated button.
+- Final checks for the Sound pass on 31 December 2026: `check_binaries.py`,
+  `check_docs.py` and `check_listing.py` passed, the last matching all **871
+  listings**. `test_kit.py --changed` reported **71 passed, 1 skipped, 0
+  failed** across **72 affected tests**, with **1,298 left to CI**; the skip
+  was Spectrum media because SkoolKit is not installed locally. `build.py`
+  built **201 games**, the address audit reported zero Dropzone warnings,
+  `test_mechanics.js` passed **35,894 assertions**, `site-browser.js` passed
+  **nine groups**, and `sound-browser.js` passed **seven groups**. These
+  checks do not constitute a new listing sample.
+- **Contributor player-first follow-up on 31 December 2026:** a fresh lead
+  Chromium run reproduced all **19/19 recording buttons disabled** and a
+  direct-click timeout before the fix. The replacement removes the Enable gate,
+  enables every recording on arrival and initializes only the clicked player
+  before starting the requested recording through its resolved audio promise.
+  Players now precede situation-led cards, and four native technical
+  disclosures start collapsed. The MAN-delivery card retains the recorded
+  holding UP and FIRE path and says other delivery inputs remain untested. The
+  independent reader, model `unknown` with static/content/image access only,
+  found no concrete older-public-recording async path; it returned NOT CLOSED
+  on the dropped delivery limit and CLOSED after that limit was restored. Seven
+  revised Sound groups, 121 recording checks, 35,894 mechanics assertions, nine
+  site groups and all 19 shared SID-check buttons passed on the lead's runs.
+  Tier and the open questions below are unchanged.
 - **Shortcut checks added under kit 0.0.423:** every route into the ending
   and simultaneous left+right / up+down behavior remain unmeasured. The new
   checklist reached this run after the contributor's 15:00 Europe/Helsinki
@@ -142,8 +202,17 @@ Current tier and what is missing for the next one. Coverage gaps from
 - Which input paths other than the verified UP|FIRE path deliver a picked-up
   man? Pickup succeeded with no input, FIRE and UP|FIRE. Delivery was checked
   only on UP|FIRE, with `$B8F2`=0 at both `$9F0A` and `$9F0D`; the 16
-  released-input frames do not test delivery. No negative claim is made about
-  the untested paths.
+  released-input frames and the follow-up's selected stopped stills do not
+  test delivery. No negative claim is made about the untested paths.
+- What continuous approach and playback order or rate connect MAN's contact
+  and carried stills? The selected stopped reloads show MAN beside and then
+  underneath the hero, not the path or rate between them. Other pickup-cell
+  consumers remain unknown, and no exact `$6C` hardware-sprite shape match
+  was established.
+- Which minimap symbols and colour key identify each cast member and the
+  landing pad, and what play decision follows from each? The recorded bottom
+  strip establishes their presence and position, not those rules; the manual
+  and wiki descriptions have not been verified against this C64 image.
 - Which events use the remaining score-table codes, including the
   zero-award type-`$0A` path and the 100–500 men awards? The observed
   Android 50, Planter 150, Nemesite 250 and life-loss +10 mappings are in
@@ -152,8 +221,11 @@ Current tier and what is missing for the next one. Coverage gaps from
   what bounds? The verified 31-call/1,240-store pattern belongs to the
   `$828B` caller and must not be generalised to `$8E50`.
 - Which stored tunes and sound effects actually play, and in which states?
-  The wiki's “no music” claim is unverified; four data-copy paths and the
-  `$B909` state paths do not identify a tune or effect.
+  The wiki's “no music” claim is unverified. Nineteen isolated recordings are
+  tested on `sound.html`, but slots 1, 6, 9 and 13 were not reached in the
+  90.048-second live probe, several other probe counts hit caps, and state 2
+  is only a 128-frame excerpt. Forced playback does not settle ordinary-play
+  reachability or the existence of a complete tune.
 - What differs between this 2010 crack and a clean original, who wrote the
   `HALL OF 2010` / `SUPPLIED BY 2010` banners, and who entered the nine ADM
   defaults? Wikipedia corroborates Archer Donald Maclean's name and initials,

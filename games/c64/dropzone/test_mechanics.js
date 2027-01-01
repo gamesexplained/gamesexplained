@@ -6,7 +6,7 @@
 // from the page's verified excerpt. Panel: all 256 inputs and all 84 stores per input. Title construction:
 // every transpose and page-copy write, in order, against the original routines and title snapshot.
 // Run: node games/c64/dropzone/test_mechanics.js
-const path = require('path'), crypto = require('crypto'), ROOT = path.resolve(__dirname, '../../..');
+const path = require('path'), crypto = require('crypto'), fs = require('fs'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const g = game(__dirname);
 g.lib('cpu6502');
@@ -277,6 +277,28 @@ equal(rescue.contextFrames.join(','), Array.from({ length: 16 }, (_, index) => i
 equal(rescue.contextColumns, 4, 'context sheet columns');
 equal(rescue.contextInterval, 100, 'context playback interval');
 equal(rescue.contextWidth, 384, 'context frame width'); equal(rescue.contextHeight, 272, 'context frame height');
+
+const manSequence = DZ_GRAPHICS.manSequence;
+equal(manSequence.frames.length, 4, 'four player-facing MAN sequence frames');
+equal(manSequence.frames.map(frame => frame.label).join('|'), 'Earlier|At pickup|Frame 2|Frame 9', 'MAN sequence labels');
+equal(manSequence.frames.map(frame => frame.caption).join('|'), 'The recording starts with the hero elsewhere in the world.|MAN is beside the hero.|MAN is carried underneath the hero.|MAN is still underneath the hero.', 'player-facing MAN captions');
+equal(manSequence.frames[0].crop.join(','), '40,40,300,160', 'wide earlier-frame crop');
+for (const frame of manSequence.frames.slice(1)) equal(frame.crop.join(','), '145,135,80,65', `${frame.label} close-up crop`);
+equal(manSequence.cleanCaptureMatches.map(match => match.sequentialFrame).join(','), '2,9', 'clean captures match sequential frames 2 and 9');
+ok(manSequence.cleanCaptureMatches.every(match => match.differentPixels === 0), 'clean and sequential frames have zero differing pixels');
+equal(manSequence.rasterLine, 40, 'MAN sequence raster line');
+equal(manSequence.sprite, 4, 'MAN sequence hardware sprite');
+equal(manSequence.x, 170, 'MAN sequence sprite X'); equal(manSequence.y, 168, 'MAN sequence sprite Y');
+equal(manSequence.pointer, 0x7A, 'MAN sequence line-40 sprite pointer');
+equal(manSequence.shapeAddress, 0x5E80, 'MAN sequence line-40 shape address');
+equal(manSequence.onlyEnabledSprite, true, 'only sprite 4 is enabled at line 40');
+ok(manSequence.note.includes('not a continuous input recording'), 'MAN sequence does not claim continuous input');
+for (const frame of manSequence.frames) {
+  equal(frame.sourceSha256.length, 64, `${frame.label} full-frame SHA-256 length`);
+  equal(frame.imageSha256.length, 64, `${frame.label} crop SHA-256 length`);
+  equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(__dirname, frame.sourceImage))).digest('hex'), frame.sourceSha256, `${frame.label} full-frame hash`);
+  equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(__dirname, frame.image))).digest('hex'), frame.imageSha256, `${frame.label} crop hash`);
+}
 
 const titleBuild = DZ_GRAPHICS.titleBuild;
 equal(titleBuild.frames.length, 86, 'title build sample count');
