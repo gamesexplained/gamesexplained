@@ -50,6 +50,9 @@ section table{margin:6px 0 18px}
 .pl-over button{font-size:16px}
 .pl-bar .pl-sep{width:1px;height:26px;background:var(--line);margin:0 4px}
 .pl-status{font-family:var(--fm);font-size:12px;color:var(--ink-mute);margin-left:auto}
+.pl-levels{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:14px}
+.pl-levels span{font-size:14px;color:var(--ink-soft);margin-right:4px}
+.pl-levels button{font-size:13px;padding:6px 10px;min-width:38px}
 .pl-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 18px;margin:16px 0 0;padding:0;list-style:none;font-size:14px;color:var(--ink-soft)}
 .pl-keys li{margin:0}
 .pl-keys b{color:var(--ink)}
@@ -72,7 +75,7 @@ section table{margin:6px 0 18px}
 <main class="wrap">
 <section class="pl-first" id="game">
   <div class="plate pl-plate">
-    <div class="pl-screen" id="pl-screen" tabindex="0" aria-label="The game's screen. Click it, then play with the arrow keys and Alt.">
+    <div class="pl-screen" id="pl-screen" tabindex="0" aria-label="The game's screen. Click it, then play with the arrow keys, and Z or Space for fire.">
       <canvas id="pl-cv" width="384" height="272" role="img" aria-label="The Commodore 64 screen of Samurai Warrior"></canvas>
       <div class="pl-over" id="pl-over"><span id="pl-over-msg">Loading the game's data…</span></div>
     </div>
@@ -81,15 +84,17 @@ section table{margin:6px 0 18px}
       <button type="button" data-crt aria-pressed="true" title="Draw the picture as a CRT monitor did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button>
       <span class="pl-status" id="pl-status" aria-live="polite"></span>
     </div>
+    <div class="pl-levels" id="pl-levels" role="group" aria-label="Go to an area"><span>Go to area</span></div>
+    <p class="cap">Usagi goes to the area at once, with at least 50 karma and full health. The <a href="levels.html#road">Maps</a> tab shows how the areas join up.</p>
     <ul class="pl-keys" id="pl-keys">
       <li class="pl-keys-tap pl-wide">Tap a key in this list to press it in the game.</li>
       <li><kbd data-key="F7">F7</kbd> in play stops the game, and F7 again lets it go on. On the title page it starts a game.</li>
       <li><kbd data-key="F1">F1</kbd> in play ends the game and goes back to the title page. On the title page it chooses PRACTICE or GAME.</li>
       <li><kbd data-key="F3">F3</kbd> on the title page chooses JOYSTICK or KEYBOARD.</li>
       <li class="pl-wide">A place in the top five: type your name<form class="pl-type" id="pl-type"> here <input type="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="enter" maxlength="9" aria-label="A name to type into the game's table"></form>, <kbd data-key="DEL">Backspace</kbd> rubs out a letter, <kbd data-key="RETURN">Enter</kbd> ends it.</li>
-      <li class="pl-keys-pad pl-wide"><b>Joystick</b>: the arrow keys, and <kbd>Alt</kbd> is fire. Fire on the title page starts a game.</li>
+      <li class="pl-keys-pad pl-wide"><b>Joystick</b>: the arrow keys, and <kbd>Z</kbd> or <kbd>Space</kbd> is fire. Fire on the title page starts a game.</li>
       <li class="pl-wide"><b>Sword in its sheath</b>: forward walks, back turns him round, up jumps (with forward or back, he jumps that way). Down and fire bows. Forward or back with fire offers a ryo. Up and fire draws the sword.</li>
-      <li class="pl-wide"><b>Sword drawn</b>: forward and back run. Fire makes a stroke when you let it go: a quick press parries, a longer one cuts at the side, the longest cuts from above. Down, back and fire puts the sword away.</li>
+      <li class="pl-wide"><b>Sword drawn</b>: forward and back run. Fire makes a stroke when you let it go: a quick press parries, a longer one strikes from the side, the longest from above. Down, back and fire puts the sword away.</li>
       <li class="pl-keys-pad pl-wide">With KEYBOARD chosen, the C64's own keys move him as well: <kbd>Q</kbd> up, <kbd>Z</kbd> down, <kbd>I</kbd> left, <kbd>P</kbd> right, <kbd>Space</kbd> fire.</li>
     </ul>
     <p class="cap" id="pl-cap">The game's own screen, drawn from the port's memory each frame as the video chip would draw it, at the C64's own pace. Forward is the way Usagi faces.</p>
@@ -171,8 +176,16 @@ Sound.attach(document.querySelector('[data-sound]'), sound.set);   // the sound 
 
 // --- the loop: one frame of C64 time per frame of real time
 let acc = 0, last = 0;
+let naming = false, inPlay = false, paused = false;   // a name is being typed for the table; a real game is under way; F7 has stopped it
 function boot() {
   rt = SWPage.create({ data, cost: window.SW_COST });
+  const P = rt.P, enter = P.name_enter;
+  naming = inPlay = paused = false;
+  P.name_enter = function* (r) { naming = true; try { return yield* enter.call(P, r); } finally { naming = false; } };
+  const area = P.area_enter, over = P.game_over, pause = P.game_pause;
+  P.game_pause = function* (r) { paused = true; try { return yield* pause.call(P, r); } finally { paused = false; } };
+  P.area_enter = function* () { inPlay = false; const go = yield* area.call(P); inPlay = go === 'main_loop' && !rt.M[0xDC] && !rt.M[0xDE]; return go; };
+  P.game_over = function* () { inPlay = false; return yield* over.call(P); };
   sound.attach(); input();
 }
 function stop(msg) { running = false; sound.hold(); overMsg.textContent = msg; over.hidden = false; }
@@ -188,10 +201,11 @@ function tick(now) {
   if (n) present();
 }
 
-// --- input: the arrows and Alt as the joystick in port 2, the keyboard as the C64's. The game
+// --- input: the arrows and Z or Space as the joystick in port 2, the keyboard as the C64's (Z and
+// Space too, while a name is typed or the title's KEYBOARD is chosen). The game
 // reads the keys and the stick once a pass of its main loop, so a key is held for at least HOLD
 // frames and until the game has read the controls since it was pressed (site/lib/play-controls.js, hold)
-const JOY = { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 8, AltLeft: 16, AltRight: 16 };
+const JOY = { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 8, KeyZ: 16, Space: 16 };
 const CODE = { Space: 'SPACE', Enter: 'RETURN', NumpadEnter: 'RETURN', Backspace: 'DEL', ShiftLeft: 'LSHIFT', ShiftRight: 'RSHIFT',
   F1: 'F1', F3: 'F3', F5: 'F5', F7: 'F7', Minus: '-', Equal: '=', Period: '.', Comma: ',', Slash: '/', Semicolon: ';', Quote: ':' };
 const HOLD = 2;
@@ -213,7 +227,8 @@ function c64Key(e) {
 }
 function onKey(e, down) {
   if (!running || e.metaKey || e.ctrlKey) return;
-  const k = JOY[e.code] !== undefined ? JOY[e.code] : c64Key(e);
+  const typed = (e.code === 'KeyZ' || e.code === 'Space') && (naming || !rt.M[0xC2]);   // $C2: 0 with KEYBOARD chosen
+  const k = JOY[e.code] !== undefined && !typed ? JOY[e.code] : c64Key(e);
   if (k === null) return;
   e.preventDefault();
   if (down) held.down(e.code, k); else held.up(e.code);
@@ -281,10 +296,28 @@ function start() {
   sound.hold();
   screen.focus();
 }
+// Go to an area. In a game, the one under way is left as the game leaves it ($AC the next area, $AE
+// leave now). From the title, the practice field, the demo or the table, a new game starts there: the
+// title's wait is passed over once, as fire ends it, with GAME chosen. Usagi has at least 50 karma and the
+// health of a new game.
+function goArea(n) {
+  const ready = M => { if (!M[0xCB] && !M[0xCA] && M[0xC9] < 0x50) M[0xC9] = 0x50; M[0x2714] = Math.max(M[0x2714], 9); };
+  const M = rt && running ? rt.M : null;
+  if (M && inPlay) { ready(M); M[0xAC] = n; M[0xAE] = 1; if (paused) { press('F7'); lift('F7'); } screen.focus(); return; }
+  start();
+  const P = rt.P, menu = P.title_menu, setup = P.game_setup;
+  P.title_menu = function* () { P.title_menu = menu; rt.M[0xDC] = 0; rt.M[0xDE] = 0; return {}; };
+  P.game_setup = function () { P.game_setup = setup; const r = setup.call(P); ready(rt.M); rt.M[0xAC] = n; return r; };
+}
+for (let n = 1; n <= 17; n++) {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = n === 17 ? 'The ending' : String(n);
+  b.addEventListener('click', () => { if (data) goArea(n); });
+  $('pl-levels').appendChild(b);
+}
 screen.addEventListener('click', () => { if (!running && data) start(); });
 try {
   data = JSON.parse(document.getElementById('sw-data').textContent);
-  overMsg.textContent = 'Samurai Warrior from the moment it starts: the title page and its tune. F1 there chooses PRACTICE or GAME, and fire (Alt) starts.';
+  overMsg.textContent = 'Samurai Warrior from the moment it starts: the title page and its tune. F1 there chooses PRACTICE or GAME, and fire (Z or Space) starts.';
   const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = 'Start';
   bt.onclick = ev => { ev.stopPropagation(); bt.remove(); start(); };
   over.appendChild(bt);

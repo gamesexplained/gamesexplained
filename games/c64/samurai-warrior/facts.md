@@ -142,8 +142,8 @@ from reading the code in the snapshot named in `orientation.md`.
   (`$5139`/`$5167`); `$66` removes the figure (`figure_step`, `$4916`).
 - Usagi's moves, checked on the game's own code (`test_graphics.js`): with
   the sword drawn, fire alone starts the swing (`$689D`); released after
-  its first two poses it parries (`$68F2`), after four a side cut
-  (`$6908`), after six an overhead cut (`$692F`); held longer, he keeps
+  its first two poses it parries (`$68F2`), after four a side strike
+  (`$6908`), after six an overhead strike (`$692F`); held longer, he keeps
   the raised pose until it is let go (`fire_released`, `$51FC`). Fire
   with up draws the sword, fire with down bows, fire with back and down
   sheathes it. Usagi stands at height 20; a jump at peace rises 6 lines,
@@ -172,8 +172,8 @@ from reading the code in the snapshot named in `orientation.md`.
 - Karma commands: 29 in the figures' scripts (16 `cmd_karma_up`, 13
   `cmd_karma_down`), each listed with its figure and amount on How it works
   (`test_how.js` walks every figure's scripts and finds the same 29).
-  Amounts are BCD: a struck spider +2 (`$7892`), a struck lizard −5
-  (`$7815`), a cut peasant or monk −10 (`$6C14`, `$75A8`), the duellist
+  Amounts are BCD: a struck or parried stalactite +2 (`$7892`), a struck lizard −5
+  (`$7815`), a struck peasant or monk −10 (`$6C14`, `$75A8`), the duellist
   passed by −10 (`$7178`), the innkeeper struck and the head on a cloud
   passed by −20 (`$7687`, `$78AA`), a hooded guard who dies −5 (`$74B4`),
   a step into a stream −5 (`$69F2`), the child's thanks +50 (`$7744`).
@@ -226,6 +226,18 @@ from reading the code in the snapshot named in `orientation.md`.
   `cmd_if_random` picks `cmd_ryo_up` (message 5) or `cmd_pay` (message 6).
   *Live* from a cold start: eight bets, karma 2 to 10, ryo 3 to 3 by way of
   5 (`test_discoveries.js`).
+- A fallen figure's ryo (`$779E`) is a small pile of coins on the ground
+  where he fell, for about 4 seconds; Usagi takes it by walking onto it,
+  +1 ryo and -1 karma (event 17, above). The gambler, villagers, monks,
+  the lord and the demon always leave one; samurai, guards, bounty hunters,
+  toll keepers and the duellist half the time (`$775B`, `cmd_if_random`);
+  a peasant only when Usagi had given him a ryo; ninja never
+  (`test_how.js`).
+- The quickest 50 karma found from a new game: bow to the first peasant
+  (+1), give him all three ryo (+10 each), walk on until he is off the
+  screen, draw, strike down the first two ninja (+10 each). *Live* on the
+  game's own code (`test_fifty.js`, four seeds): 2 to 53 karma in 46 to 54
+  seconds. Drawing while the peasant is in view takes 2.
 - `ryo_print` (`$5FCD`) writes the tens at `$2408` and the units at `$2409`
   as text codes; 20 or more prints 1 and the code after 9, so 20 shows a
   solid block, 21 an exclamation mark and 27 an A (`test_discoveries.js`).
@@ -237,7 +249,7 @@ from reading the code in the snapshot named in `orientation.md`.
   left, `$DBD6` for the enemy from the right); `health_regain` (`$53BC`)
   adds 3 plus a random 0-3 with no cap; `cmd_hurt` floors at 0
   (`test_how.js`).
-- A parry is `cmd_strike` with damage 0 and event 1 (`$68F8`); cuts give
+- A parry is `cmd_strike` with damage 0 and event 1 (`$68F8`); strikes give
   event 0. Each figure's action table decides what event 1 does (a peasant
   flees, `$6C00`). Whether a parry also protects Usagi from a blow is open.
 

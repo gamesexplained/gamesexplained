@@ -11,7 +11,8 @@
 //   message's time ($EA);
 // - the tables: SW_KARMA lists every karma command the figures' scripts can reach and no other;
 //   SW_SAYS who can say each message; SW_STROKES Usagi's three strokes, each where the swing goes when
-//   fire is let go; SW_LINES each raster line where the game's code writes it.
+//   fire is let go; SW_FIFTY, the quickest 50 karma, adds up to 53 (test_fifty.js plays it).
+// - what a fallen figure leaves: which kinds' scripts end at the ryo on the ground ($779E).
 //   node games/c64/samurai-warrior/test_how.js
 'use strict';
 const path = require('path');
@@ -21,7 +22,7 @@ const g = game(__dirname);
 g.lib('cpu6502');
 const { CPU } = C64Cpu;
 const R = g.run('how-it-works.html', 'sw-rules', 'swRebirth', 'swBar', 'swHurt', 'swMeal', 'swMessage');
-const D = g.run('how-it-works.html', 'sw-data', 'SW_KARMA', 'SW_SAYS', 'SW_STROKES', 'SW_LINES', 'SW_NAMES');
+const D = g.run('how-it-works.html', 'sw-data', 'SW_KARMA', 'SW_SAYS', 'SW_STROKES', 'SW_FIFTY', 'SW_NAMES');
 const L = g.listing();
 let bad = 0;
 const fail = (...w) => { if (bad++ < 20) console.log('FAIL', ...w); };
@@ -185,14 +186,26 @@ D.SW_STROKES.forEach(([name, , at, reachAt, strikeAt], i) => {
   if (M[c] !== 0x53 || w(c + 1) !== 0x51FC || w(c + 3) !== at) fail(`${name}: the swing's test at ${hex(c)} does not go to ${hex(at)}`);
   if (M[reachAt] !== 0x5B || M[strikeAt] !== 0x5C || !byType[0].has(reachAt) || !byType[0].has(strikeAt)) fail(`${name}: no cmd_reach at ${hex(reachAt)} or cmd_strike at ${hex(strikeAt)} in Usagi's scripts`);
 });
-// the raster lines: each a lda # whose value a sta $D012 stores next
-for (const [name, at] of D.SW_LINES) {
-  if (!at) continue;
-  if (M[at - 1] !== 0xA9 || M[at + 1] !== 0x8D || w(at + 2) !== 0xD012) fail(`${name}: ${hex(at)} is not the operand of lda # before sta $D012`);
+// the quickest 50: from the karma a new game starts with, each step a command that gives karma
+{
+  let k = M[0x3CFF] >> 4 || M[0x3CFF] & 15;
+  for (const [, what, at, n] of D.SW_FIFTY) { if (M[at] !== 0x6C || !karmaAt.has(at)) fail(`the quickest 50, ${what}: ${hex(at)} gives no karma`); k += n * ((M[at + 1] >> 4) * 10 + (M[at + 1] & 15)); }
+  if (k !== 53) fail(`the quickest 50 adds up to ${k}`);
 }
-if (M[0x4521] !== 0xA5 || M[0x4522] !== 0xE8 || M[0x4523] !== 0x8D || w(0x4524) !== 0xD012) fail('the playfield\'s line is not $E8 at $4521');
+// who leaves a ryo ($779E, whose stroke of event 17 is Usagi's): the scripts that a blow or a death
+// starts go there always, at a random number ($775B), or only with the flag a gift sets (state $40)
+{
+  const go = a => M[a] === 0x50 ? w(a + 1) : 0;
+  const always = { 'the lord': 0x6CC2, 'the demon': 0x6DBF, 'a monk': 0x75AA }, half = { 'samurai and guards': 0x72AF }, never = { 'a ninja': 0x6FFB, 'a hooded figure': 0x74B6, 'the innkeeper': 0x7689, 'a lizard': 0x7817 };
+  for (const [n, a] of Object.entries(always)) if (go(a) !== 0x779E) fail(`${n} does not always leave a ryo`);
+  for (const [n, a] of Object.entries(half)) if (go(a) !== 0x775B || M[0x775B] !== 0x65 || M[0x775C] !== 1 || w(0x775D) !== 0x779E) fail(`${n} do not leave a ryo half the time`);
+  for (const [n, a] of Object.entries(never)) if (![0x775F, 0x777E, 0x7781].includes(go(a))) fail(`${n} can leave a ryo`);
+  if (M[0x6C16] !== 0x70 || M[0x6C17] !== 0x40 || w(0x6C18) !== 0x779E || M[0x6BC7] !== 0x6F || M[0x6BC8] !== 0x40) fail('a peasant does not leave the ryo he was given');
+  for (const [n, a] of [['the gambler', 0x6B73], ['a villager', 0x6B90]]) if (M[a] !== 0x6F || M[a + 1] !== 0x40) fail(`${n} does not start with a ryo`);
+  if (M[0x77A8] !== 0x5C || M[0x77AB] !== 0x11) fail('the ryo on the ground does not give Usagi event 17');
+}
 
-// the events table (section 04), read from Usagi's two control tables: with the sword away, fire with
+// the events table (section 02), read from Usagi's two control tables: with the sword away, fire with
 // up (draw) reaches cmd_call_near with event 5 and fire with down (bow) cmd_call_close with event 3;
 // with it drawn, the strokes give event 0 (cuts) and 1 (the parry). And Usagi's health at the start
 // of a game, as the fight section and its widget give it: game_setup's lda #$09.
@@ -210,4 +223,4 @@ if (M[0x4521] !== 0xA5 || M[0x4522] !== 0xE8 || M[0x4523] !== 0x8D || w(0x4524) 
 }
 
 if (bad) { console.log(`test_how: ${bad} failed`); process.exit(1); }
-console.log(`ok - the How it works tab: ${cases} cases of karma_rebirth, health_bar, cmd_hurt, health_regain and message_show the same as the game's code (messages take up to ${rowsMax} rows); ${karmaAt.size} karma commands, who says each of the 42 messages, the three strokes, the events Usagi gives and the raster lines read from the scripts and the code`);
+console.log(`ok - the How it works tab: ${cases} cases of karma_rebirth, health_bar, cmd_hurt, health_regain and message_show the same as the game's code (messages take up to ${rowsMax} rows); ${karmaAt.size} karma commands, who says each of the 42 messages, the three strokes; the quickest 50; who leaves a ryo; the events Usagi gives, read from the scripts and the code`);
