@@ -30,6 +30,8 @@ window.missionPuzzlePage = function (M) {
   let mine = [], practice = null, practiceSaved = [];
   const saved = () => (practice ? practiceSaved : mine);
   const hasDots = (q, dots = piece.dots) => DOTS[q].some((d) => dots[d]);
+  // Copied whole, or settled: a few pieces look the same cut in two ways, and no more squares can tell.
+  const settled = (p) => p.ways.length === 1 || p.ways.length > 1 && p.known.every(Boolean);
   const copiedSquares = () => piece.known.filter((k, q) => k && hasDots(q)).length;
 
   const squares = Array.from({ length: SQUARES }, (_, q) => {
@@ -136,7 +138,10 @@ window.missionPuzzlePage = function (M) {
     let red = [], ready = false;
     if (!copied) say.textContent = piece.known.some(Boolean) ? 'Now copy the dots of one of the fullest squares.' : 'Mark the empty squares first, then copy the dots of two or three of the fullest.';
     else if (!ways.length) say.textContent = 'The game cannot have cut this piece. Check the empty squares and the dots against your screen.';
-    else if (ways.length > 1) say.textContent = `${ways[0].wrong ? 'Something is copied wrong, or the' : 'The'} game can have cut this piece in ${ways.length} ways. Copy one more square.`;
+    else if (ways.length > 1 && settled(piece) && !ways[0].wrong) {
+      ready = true;
+      say.textContent = `Every square is copied, and this piece looks the same cut in ${ways.length === 2 ? 'two' : ways.length} ways. Add it to your pieces: the rest of its puzzle can show which way is right.`;
+    } else if (ways.length > 1) say.textContent = `${ways[0].wrong ? 'Something is copied wrong, or the' : 'The'} game can have cut this piece in ${ways.length} ways. Copy one more square.`;
     else {
       const way = ways[0], d = solver.redraw(piece, way);
       red = d.wrong; ready = true;
@@ -192,12 +197,12 @@ window.missionPuzzlePage = function (M) {
     $('pz-mine').hidden = !list.length;
     $('pz-clear').hidden = !!practice;
     list.forEach((p, m) => {
-      const sure = p.ways.length === 1, set = sets.find((s) => s.pieces.includes(m)), twin = twins.find((t) => t.pieces.includes(m));
+      const sure = settled(p), set = sets.find((s) => s.pieces.includes(m)), twin = twins.find((t) => t.pieces.includes(m));
       const text = set ? (set.sure ? 'its puzzle is complete' : 'may be part of a puzzle') : twin ? `${twin.sure ? 'twin of' : 'may be the twin of'} piece ${twin.pieces.find((x) => x !== m) + 1}` : 'no match yet';
       at.append(make('figure', { className: editing === m ? 'on' : '' }, canvas(`piece ${m + 1}`, solver.redraw(p, p.ways[0]).dots), make('figcaption', {}, make('b', { textContent: `Piece ${m + 1}` }), ` ${sure ? text : 'needs one more square'}`),
         make('div', { className: 'ctl' }, make('button', { type: 'button', textContent: 'Edit', onclick: () => edit(m) }), make('button', { type: 'button', textContent: 'Remove', onclick: () => remove([m]) }))));
     });
-    const step = (m, way) => make('li', { textContent: `Piece ${m + 1}: ${FLIP_KEYS[way.flip]}` });
+    const step = (m, ...flips) => make('li', { textContent: `Piece ${m + 1}: ${flips.map((f) => FLIP_KEYS[f]).join(', or if that does not fit, ')}` });
     for (const s of sets) {
       const { patterns } = solver.picture(s.pieces.map((m, i) => ({ piece: list[m], way: s.ways[i] })));
       const whole = solver.fill(patterns);
@@ -205,7 +210,7 @@ window.missionPuzzlePage = function (M) {
       found.append(make('div', { className: 'pz-set' }, make('div', {}, canvas('the finished puzzle', whole)),
         make('div', {}, make('h4', { textContent: s.sure ? `A puzzle: ${names(s.pieces)}` : `Maybe a puzzle: ${names(s.pieces)}` }),
           make('p', { textContent: s.sure ? 'Make the four pieces the same colour. Flip each one as listed, and drop all four into one slot.' : 'Another answer claims one of these pieces. Copy one more square of each.' }),
-          make('ul', {}, ...s.pieces.map((m, i) => [m, s.ways[i]]).sort((a, b) => a[0] - b[0]).map((x) => step(...x))),
+          make('ul', {}, ...s.pieces.map((m, i) => [m, ...s.flips[i]]).sort((a, b) => a[0] - b[0]).map((x) => step(...x))),
           make('div', { className: 'ctl' }, make('button', { type: 'button', textContent: 'Solved: remove these four', onclick: () => remove(s.pieces) })))));
     }
     for (const h of halves.filter((x) => x.sure && x.options.length === 1)) {
@@ -213,7 +218,7 @@ window.missionPuzzlePage = function (M) {
       found.append(make('div', { className: 'pz-set' }, make('div', {}, canvas('the half of the puzzle that is missing', solver.otherHalf(o.side))),
         make('div', {}, make('h4', { textContent: `Half a puzzle: ${names(h.pieces)}` }),
           make('p', { textContent: `The other two pieces fill the blue part.${h.others.length ? ` ${names(h.others).replace(/^p/, 'P')} may be ${h.others.length > 1 ? 'among them' : 'one of them'}.` : ''}` }),
-          make('ul', {}, ...h.pieces.map((m, i) => step(m, o.ways[i]))))));
+          make('ul', {}, ...h.pieces.map((m, i) => step(m, o.ways[i].flip))))));
     }
   }
   let sureClear = false;
