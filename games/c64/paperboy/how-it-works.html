@@ -52,6 +52,10 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .pb-shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
 .pb-shots figure{margin:0;font-size:14px;color:var(--ink-soft);line-height:1.45}
 .pb-shots img{width:100%;image-rendering:pixelated;display:block;border-radius:6px;margin-bottom:8px}
+.pb-keys{cursor:pointer}
+.pb-keys:focus{outline:3px solid var(--amber);outline-offset:3px}
+.pb-key .pb-shade{background:rgba(190,30,30,.55);border-color:#ff8f80}
+.pb-key .pb-dash{border:0;border-top:3px dashed #c33;height:0;width:22px;background:none;box-shadow:none;vertical-align:4px}
 .pb-drag{touch-action:none;cursor:grab}
 .pb-weeks{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;font-size:14px;align-items:center}
 .pb-weeks i{display:block;height:18px;border-radius:3px;background:var(--amber)}
@@ -67,15 +71,17 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section id="throws">
   <p class="fig">01 · Throwing a paper</p>
   <h2 class="t">A throw counts when it crosses the right square</h2>
-  <p class="lede">The bike rides past by itself. Throw papers at the house, and watch the marked squares: they are the only parts of it that the game looks for.</p>
+  <p class="lede">The bike rides past by itself. Throw papers at the house with the button or the space bar, and watch the marked squares: they are the only parts of it that the game looks for.</p>
   <div class="plate" id="pb-throw">
-    <div class="pb-view"><canvas width="320" height="256" role="img" aria-label="The bike riding past a house"></canvas><canvas class="pb-over" width="640" height="512" aria-hidden="true"></canvas></div>
+    <div class="pb-view pb-keys" tabindex="0" role="group" aria-label="The street. Press Space to throw a paper."><canvas width="320" height="256" role="img" aria-label="The bike riding past a house"></canvas><canvas class="pb-over" width="640" height="512" aria-hidden="true"></canvas></div>
     <div class="pb-bar"><button type="button" id="pb-fire">Throw a paper</button><div class="pick" id="pb-house"><button type="button" class="step" data-step="-1" aria-label="The house before">‹</button><select aria-label="House"></select><button type="button" class="step" data-step="1" aria-label="The next house">›</button></div></div>
-    <div class="pb-bar"><button type="button" data-go="90" aria-pressed="false">Slow</button><button type="button" data-go="200" aria-pressed="false">Medium</button><button type="button" data-go="400" aria-pressed="false">Fast</button><button type="button" id="pb-marks" aria-pressed="true">Show the squares</button><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div>
+    <div class="pb-bar"><button type="button" data-go="512" aria-pressed="false">100% speed</button><button type="button" data-go="256" aria-pressed="false">50% speed</button><button type="button" data-go="128" aria-pressed="false">25% speed</button><button type="button" id="pb-marks" aria-pressed="true">Show the squares</button><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div>
     <p class="pb-stat" aria-live="polite">Loading the game…</p>
-    <ul class="pb-key"><li><i style="border-color:#fff"></i>mailbox</li><li><i style="border-color:#5ee6ff"></i>doorstep</li><li><i style="border-color:#ff5a4a"></i>customer's window</li><li><i style="border-color:#ffb000"></i>worth a breakage bonus</li></ul>
-    <p class="cap">The game's own code, with the obstacles taken off the street and the bike held at one speed and one distance from the houses. Your papers are above the picture and the breakage bonus is below it. The squares are a character of the picture each, 8 pixels by 8.</p>
+    <ul class="pb-key"><li><i style="border-color:#fff"></i>mailbox</li><li><i style="border-color:#5ee6ff"></i>doorstep</li><li><i style="border-color:#ff5a4a"></i>customer's window</li><li><i style="border-color:#ffb000"></i>worth a breakage bonus</li><li><i class="pb-shade"></i>out of reach</li><li><i class="pb-dash"></i>the same, if you brake</li></ul>
+    <p class="cap">The game's own code, with the obstacles taken off the street and the bike held at one speed and one distance from the houses. 100% is as fast as the bike goes. Your papers are above the picture and the breakage bonus is below it. The squares are a character of the picture each, 8 pixels by 8.</p>
   </div>
+  <p>The shaded part of the house is out of reach. A paper flies level with the bike, straight to the left, and it is gone when it gets to the edge of the picture. The street slides past along its own slant, so each part of a house always crosses the paper's path at the same distance from the edge. For everything in the shade that crossing is outside the picture. Riding faster or slower does not change it, and neither does riding nearer to the houses. Braking does: it <a href="#flight">lifts the paper up the screen</a>, where more of the house is in view. The dashes are as far as the brakes can stretch it. Past them are squares that a paper can never hit, whatever you do.</p>
+  <p>So why does the game look for them? It doesn't know that it does. The game has a list of small pictures, such as a pane of glass or a piece of doorstep, and looks for those wherever a paper happens to be. It never asks which house it is over or how far back the window is. The artist drew the far windows out of the same pieces as the near ones, and with the pieces came the points.</p>
   <p><code>check_tiles</code> checks one of the two papers each frame. They usually take turns. When one hits something, the game checks its empty slot again before moving on to the other paper. <code>check_paper_street</code> compares the character under a flying paper and the one below it with a list. A character of a wall or a roof ends the flight. A character of a doorstep is a delivery. Most of a window is just picture, and one square of it is the glass, which is why a paper can sail through a frame and leave it whole. A few windows have no such square at all, and nothing you throw will break them.</p>
   <p>The mailboxes are the green ones with <i>sun</i> on them, and the square is at the end where the paper goes in. A customer's window costs you bonus points, and if the house has not had its paper yet, it now refuses it and cancels. At the houses that do not take the paper, breaking things is the point of the visit. Everything marked in orange adds to the bonus, and each point left at the end of the day scores 100.</p>
 </section>
@@ -346,8 +352,10 @@ const HOUSES = [[1, 'A customer, with a mailbox on a post'], [2, 'A customer, wi
 // The bike passing one design of house at one speed, from a few rows short of it to a few rows past.
 // throwing.make gives the machine there; m.toss set to 2 throws a paper; m.landed is what the last
 // paper did, as an address in LANDS.
+// reach: the first column of a strip, counted from its left end, that a paper gets to before it leaves
+// the picture, at a steady speed and with the hardest braking; the columns before it are never hit.
 const throwing = {
-  from: 35, to: 66,
+  from: 35, to: 66, reach: { steady: 17, brake: 11 },
   make(ram, type, speed) {
     const m = pb.start(ram, 0, { empty: true, street: [type, 0, 2, 0, 11] });
     pb.ghost(m); m.toss = 0; m.thrown = 0; m.landed = 0;
@@ -369,26 +377,41 @@ LISTING.then((L) => {
   const st = pbStreet(L), sel = $('pb-house').querySelector('select');
   HOUSES.forEach(([t, n]) => sel.add(new Option(n, t)));
   let type = 1, marks = true, list = [];
-  const S = stage('pb-throw', { first: '90', make: (ram, go) => { st.build([type, 0, 2, 0, 11]); list = spots(st, L.ram, 85); return throwing.make(ram, type, +go); },
+  const S = stage('pb-throw', { first: '128', make: (ram, go) => { st.build([type, 0, 2, 0, 11]); list = spots(st, L.ram, 85); return throwing.make(ram, type, +go); },
     tell: (m, n, go) => {
       if (pb.row(m) >= throwing.to) setTimeout(() => { if (S.view.machine === m) S.play(S.go); }, 0);
+      for (let i = 0; i < 2; i++) if (m.ram[0x36F4 + i]) m.paperX = m.ram[0x36F7 + i * 2] | m.ram[0x36F8 + i * 2] << 8;
       if (m.landed) m.said = LANDS[m.landed];
-      else if (m.thrown && !(m.ram[0x36F4] || m.ram[0x36F5])) m.said = 'Lost: that one did not reach anything.';
+      else if (m.thrown && !(m.ram[0x36F4] || m.ram[0x36F5])) m.said = m.paperX < 48 ? 'Lost: it flew off the edge of the picture.' : 'Lost: it came down where it does not count.';
       else if (m.thrown && m.said && m.said.startsWith('Lost')) m.said = '';
       return m.said || (m.thrown ? 'In the air…' : 'Eight papers in the bag. Throw when the bike is level with what you want to hit.');
     },
     over: (c, m) => {
       if (!marks) return;
       const cx = m.ram[0x35CB] | m.ram[0x35CC] << 8, cy = m.ram[0x35C8] | m.ram[0x35C9] << 8;
+      const at = (g, col) => [(35 + (col - 32 + g) * 8 - (cx - 584) - CROP[0]) * 2, (36 + (32 - g) * 8 + 0xFCE9 - cy - CROP[1]) * 2];
+      const edge = (col) => { const [x, y] = at(0, col), s = x + y + 8; c.moveTo(s - 420, 420); c.lineTo(s - 60, 60); };   // along the slant, through the left sides of a column
+      c.save(); c.beginPath(); c.rect(16, 68, 608, 358); c.clip();
+      c.beginPath(); edge(throwing.reach.steady); c.lineTo(-900, 60); c.lineTo(-900, 420); c.fillStyle = 'rgba(190,30,30,.3)'; c.fill();
+      c.lineWidth = 3; c.strokeStyle = '#ff8f80'; c.beginPath(); edge(throwing.reach.steady); c.stroke();
+      c.setLineDash([10, 8]); c.beginPath(); edge(throwing.reach.brake); c.stroke(); c.restore();
       c.lineWidth = 2;
       for (const [g, col, k] of list) {
-        const x = 35 + (col - 32 + g) * 8 - (cx - 584) - CROP[0], y = 36 + (32 - g) * 8 + 0xFCE9 - cy - CROP[1];
-        if (x < 7 || x > 303 || y < 34 || y > 208) continue;
-        c.strokeStyle = SPOT_COLOUR[k]; c.strokeRect(x * 2 + 1, y * 2 + 1, 14, 14);
+        const [x, y] = at(g, col);
+        if (x < 14 || x > 606 || y < 68 || y > 416) continue;
+        c.strokeStyle = SPOT_COLOUR[k]; c.strokeRect(x + 1, y + 1, 14, 14);
+        if (col < throwing.reach.brake) { c.beginPath(); c.moveTo(x + 1, y + 1); c.lineTo(x + 15, y + 15); c.moveTo(x + 15, y + 1); c.lineTo(x + 1, y + 15); c.stroke(); }
       }
     } });
+  const box = $('pb-throw'), view = box.querySelector('.pb-view'), toss = () => { if (S.view && S.view.machine) S.view.machine.toss = 2; };
   steps($('pb-house'), (t) => { type = t; if (S.view) S.play(S.go); });
-  $('pb-fire').addEventListener('click', () => { if (S.view && S.view.machine) S.view.machine.toss = 2; });
+  $('pb-fire').addEventListener('click', toss);
+  view.addEventListener('pointerdown', () => view.focus({ preventScroll: true }));
+  // Space throws wherever the focus is in the widget, except in the list of houses, where it opens the list
+  const space = (e) => e.key === ' ' && e.target.tagName !== 'SELECT' && (e.preventDefault(), true);
+  box.addEventListener('keydown', (e) => { if (space(e) && !e.repeat) toss(); });
+  box.addEventListener('keyup', space);
+  $('pb-house').querySelector('select').addEventListener('change', () => view.focus({ preventScroll: true }));
   $('pb-marks').addEventListener('click', (e) => { marks = !marks; e.currentTarget.setAttribute('aria-pressed', String(marks)); });
 }).catch(failed($('pb-throw')));
 /* pb-paths */
@@ -431,7 +454,7 @@ const crashes = (dx, dy) => dx >= -11 && dx <= 8 && dy >= 6 && dy <= 20;
 near($('pb-crash'), () => LISTING.then((L) => {
   const st = pbStreet(L), cv = $('pb-crash').querySelector('canvas'), stat = $('pb-crash').querySelector('.pb-stat'), W = 160, H = 120, RX = 68, RY = 38;
   // name, [shape, x, y] of each picture from the lowest one, colour, and two places to show
-  const FOES = [['Dog', [[0x42, 0, 0]], 10], ['Man with a drill', [[0x38, 0, 0], [0x3A, 0, -21]], 9], ['Jogger', [[0x48, 0, 0], [0x4A, 0, -21]], 10], ['Woman in heels', [[0x3E, 0, 0], [0x40, 0, -21]], 10],
+  const FOES = [['Dog', [[0x42, 0, 0]], 10], ['Man with a drill', [[0x38, 0, 0], [0x3A, 0, -21]], 9], ['Jogger', [[0x48, 0, 0], [0x4A, 0, -21]], 10], ['Woman on roller skates', [[0x3E, 0, 0], [0x40, 0, -21]], 10],
     ['Skateboarder', [[0x3C, 0, 0], [0x3D, 0, -21]], 7], ['Man in a hat', [[0x34, 0, 0], [0x36, 0, -21]], 10], ['Rolling tyre', [[0x44, 0, 0]], 14]];
   const sel = $('pb-foe').querySelector('select'); FOES.forEach((f, i) => sel.add(new Option(f[0], i)));
   let foe = FOES[0], x = 30, y = -12, grab = null;

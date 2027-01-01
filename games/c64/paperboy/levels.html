@@ -56,6 +56,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .pb-ten figure,.pb-who figure{margin:0;font-size:14px;line-height:1.4;color:var(--ink-soft)}
 .pb-ten canvas,.pb-who canvas{width:100%;image-rendering:pixelated;border-radius:6px;display:block;margin-bottom:8px}
 .pb-ten b,.pb-who b{color:var(--ink)}
+.pb-found canvas{outline:3px solid var(--amber);outline-offset:2px}
 .pb-day{display:grid;grid-template-columns:92px 1fr;gap:14px;padding:14px 0;border-bottom:1px solid var(--line-soft)}
 .pb-day:last-child{border:0}
 .pb-day h3{font-size:16px}
@@ -90,7 +91,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <div class="pb-bar" style="margin:0 0 18px"><button type="button" id="pb-squares" aria-pressed="true">Show what a paper can hit</button></div>
     <div class="pb-ten" id="pb-ten"></div>
     <ul class="pb-key"><li><i style="border-color:#fff"></i>mailbox</li><li><i style="border-color:#5ee6ff"></i>doorstep</li><li><i style="border-color:#ff5a4a"></i>customer's window</li><li><i style="border-color:#ffb000"></i>worth a breakage bonus</li></ul>
-    <p class="cap">Every square that the game looks for, on every house. <a href="how-it-works.html#throws">Throw papers at them here.</a></p>
+    <p class="cap">Every square that the game looks for, on every house. <a href="how-it-works.html#throws">Throw papers at them here</a>, and see which are too far from the road to hit.</p>
   </div>
   <p>The dark houses' attic windows never break, whatever you throw at them, and neither do the upper windows of most of the bright ones. The game has no square for them. It even has a routine to break a window marked <code>$63</code>, but none of the ten houses uses that square.</p>
 </section>
@@ -98,7 +99,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="fig">03 · The obstacles</p>
   <h2 class="t">Who joins the street on which morning</h2>
   <p class="lede">Death himself is out for a stroll on Saturday. Commodore User warned its readers that he "will run out of the end house".</p>
-  <div class="plate" id="pb-days"></div>
+  <div class="plate" id="pb-days"><span id="death"></span></div>
 </section>
 <section id="course">
   <p class="fig">04 · The training course</p>
@@ -196,9 +197,9 @@ function pbCast(L, C64Cpu) {
 // end of pb-street
 /* pb-cast */
 // Who is who among the game's 42 actors (piece_actor), and which of them go by which name
-const WHO = [['A strong man', [0, 31]], ['A man who staggers', [1, 2]], ['A car', [3]], ['A Sinclair C5', [4, 5, 28, 29]], ['Tyres that roll by themselves', [6, 8, 17, 22, 23, 24, 25]],
+const WHO = [['A strong man', [0, 31]], ['A burglar', [1, 2]], ['A car', [3]], ['A Sinclair C5', [4, 5, 28, 29]], ['Tyres that roll by themselves', [6, 8, 17, 22, 23, 24, 25]],
   ['Men with a pneumatic drill', [7, 19]], ['Skateboarders', [9, 10, 26]], ['Toy cars', [11, 12, 13]], ['Black dogs', [14, 15, 33, 34, 35, 36]], ['A man in a hat', [16]],
-  ['A mower that mows alone', [18]], ['Two women in high heels', [20]], ['A motorbike', [21]], ['A woman waving her arm', [27]], ['A whirlwind', [30]], ['A jogger', [32]], ['Death', [37]], ['A barrier on the training course, one more each day', [38, 39, 40, 41]]];
+  ['A mower that mows alone', [18]], ['Two women on roller skates', [20]], ['A motorbike', [21]], ['A woman waving her arm', [27]], ['A whirlwind', [30]], ['A jogger', [32]], ['Death', [37]], ['A barrier on the training course, one more each day', [38, 39, 40, 41]]];
 const whoIs = (actor) => WHO.findIndex(([, a]) => a.includes(actor));
 // end of pb-cast
 /* pb-spots */
@@ -353,7 +354,7 @@ near($('pb-ten'), () => LISTING.then((L) => {
   paint();
 }));
 near($('pb-days'), () => LISTING.then((L) => {
-  const st = pbStreet(L), cast = pbCast(L, C64Cpu);
+  const st = pbStreet(L), cast = pbCast(L, C64Cpu); let death = null;
   DAYS.forEach((name, d) => {
     const row = document.createElement('div'), who = document.createElement('div'), h = document.createElement('h3'), seen = new Map();
     row.className = 'pb-day'; who.className = 'pb-who'; h.textContent = name; row.append(h, who); $('pb-days').append(row);
@@ -366,6 +367,7 @@ near($('pb-days'), () => LISTING.then((L) => {
       const f = document.createElement('figure'), cv = document.createElement('canvas'), cap = document.createElement('figcaption');
       cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', WHO[w][0]);
       cap.innerHTML = WHO[w][0]; f.append(cv, cap); who.append(f);
+      if (WHO[w][0] === 'Death') { f.prepend($('death')); death = f; }
       const off = body.map((p) => [p, p.x - x0, p.y - y0]), dx = Math.round(44 - (x1 - x0) / 2), dy = Math.round(30 - (y1 - y0) / 2);
       reel(cv, 88, 60, (b, n) => {
         b.fill(st.PAL[15]); own.tick(body, 0);
@@ -373,6 +375,9 @@ near($('pb-days'), () => LISTING.then((L) => {
       });
     }
   });
+  // a link to Death: he is drawn only now, and the sections above him may still be growing
+  const show = () => { if (location.hash !== '#death' || !death) return; death.classList.add('pb-found'); let left = 60; const on = () => { if (left-- <= 0) return; death.scrollIntoView({ block: 'center' }); requestAnimationFrame(on); }; for (const e of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(e, () => { left = 0; }, { once: true, passive: true }); on(); };
+  addEventListener('hashchange', show); show();
 }));
 near($('pb-course'), () => LISTING.then((L) => {
   const cv = $('pb-course').querySelector('canvas'), stat = $('pb-course').querySelector('.pb-stat'), LONG = 2408;             // from row $299, where the clock starts, to row $3C6, the finish

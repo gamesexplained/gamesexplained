@@ -54,6 +54,28 @@ run('sound.html', 'pb-sound', 'createDriver'); run('sound.html', 'pb-tunes', 'TU
   assert(seen.size >= 5, 'kinds of landing: ' + [...seen].map((a) => a.toString(16)));
   assert(seen.has(0x2068) && seen.has(0x225A));
 }
+{ // the line of reach: the leftmost column of the street that check_paper_street ever looks at under a paper
+  const leftmost = (type, speed, brake) => {
+    const m = throwing.make(ram, type, speed), st = pbStreet(L); let min = 99, n = 0, since = 99;
+    st.build([type, 0, 2, 0, 11]);
+    m.hooks[0x1BE3] = () => {                                   // as throwing.make has it, with the brakes on after each throw
+      if (n++ % 30 === 0) since = 0;
+      if (!brake || since < 2) { m.ram[0x35C1] = speed & 255; m.ram[0x35C2] = speed >> 8; }
+      pb.stick(m, since < 2 ? 16 : brake ? 2 : 0); since++; return false;
+    };
+    m.hooks[0x2035] = () => {                                   // the character under a paper is in X, its place on the screen in $FB
+      const a = (m.ram[0xFB] | m.ram[0xFC] << 8) & 0x3FF, cx = m.ram[0x35CB] | m.ram[0x35CC] << 8, cy = m.ram[0x35C8] | m.ram[0x35C9] << 8;
+      for (let r = 0; r < 80; r++) if (((36 + (32 - r) * 8 + 0xFCE9 - cy) >> 3) - 4 === (a / 40 | 0)) for (let c = 0; c < min; c++)
+        if (((35 + (c - 32 + r) * 8 - (cx - 584)) >> 3) - 4 === a % 40 && ram[st.rows[r].at + c] === m.cpu.x) min = c;
+      return false;
+    };
+    for (let f = 0; f < 900 && pb.row(m) < throwing.to; f++) { m.ram[0x35AB] = 0; m.runFrames(1); }
+    return min;
+  };
+  for (const [type, speed] of [[1, 128], [2, 256], [4, 512], [8, 256]]) assert.strictEqual(leftmost(type, speed, false), throwing.reach.steady, `house ${type} at a steady ${speed}`);
+  const braked = [1, 4, 8].map((t) => leftmost(t, 512, true));
+  assert(Math.min(...braked) >= throwing.reach.brake && Math.min(...braked) < throwing.reach.steady, 'with the brakes: ' + braked);
+}
 { // the box of a crash, over every place from well outside it to well outside it
   const X = 150, Y = 160;
   for (let dy = -4; dy < 30; dy++) for (let dx = -20; dx < 18; dx++) {

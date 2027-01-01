@@ -79,3 +79,13 @@ drives the touch stick as well as the fire button.
 The reader also found a pause when changing opponents in the crash
 example. It now draws each shape once and counts the offsets that make
 pairs of pixels coincide instead of repainting thousands of pictures.
+
+## 1 January 2027: an edit pass by Aaron Bell, and Diamond
+
+Aaron read the pages and asked for changes: a link from the magazine's
+line about Death to the place that shows him, speeds in per cent and the
+space bar in the throwing widget, and a picture of why some marked
+squares are never hit. He named the man in sprites `$10` to `$13` as a
+burglar, and saw that the two women are on roller skates.
+claude-opus-5-6 measured the line of reach by throwing papers in the
+simulator and reading which column `check_paper_street` was looking at.

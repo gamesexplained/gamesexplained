@@ -1,8 +1,6 @@
 # Paperboy — TODO
 
-## For the next tier
-
-Diamond needs a person to go through each section and change, cut or keep it.
+Tier: **diamond** (1 January 2027): Gold and Platinum both.
 
 - An audit of the listing's comments is recommended. The sample found 13
   of 60 wrong in a detail, against a mark of 2 (`facts.md`, "The listing's
