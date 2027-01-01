@@ -69,8 +69,9 @@ finds it when the line's time comes, so that a recording does not depend on wher
                           one would take the actor through it
 If the thing is nowhere on the screen, the run stops with exit status 3 and says which line.
 
-  +0 until ready          wait until the game takes clicks, the actor the player moves stands
-                          still, no sentence waits and nothing is being said, for two seconds
+  +0 until ready          wait until the game takes clicks, the room's picture is up, the actor
+                          the player moves stands still, no sentence waits (or, in version 0,
+                          walks them to its object) and nothing is being said, for two seconds
                           running (a verb's script may pause between two of its steps); `until
                           ready 500`: for 500 ms
   +0 until room 5         or until the room is 5 (VAR_ROOM: a pseudo room keeps its own number),
@@ -86,7 +87,7 @@ If the thing is nowhere on the screen, the run stops with exit status 3 and says
 The lines after an until are timed from the moment it held, so every line after the first until
 is "+N". The trace has a note for each line, where each click landed, and when each until held.
 """
-import hashlib, os, re, shutil, subprocess, sys, tarfile, tempfile, zlib, struct
+import hashlib, http.client, os, re, shutil, subprocess, sys, tarfile, tempfile, time, zlib, struct
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -176,6 +177,8 @@ EDITS = (
     ("engines/scumm/scumm.h", "\tfriend class ScummEditor;\n", "\tfriend class ScummEditor;\n\tfriend class KitScumm;\n"),
     ("engines/scumm/scumm_v2.h", "class ScummEngine_v2 : public ScummEngine_v3old {\nprotected:\n",
      "class ScummEngine_v2 : public ScummEngine_v3old {\n\tfriend class KitScumm;\nprotected:\n"),
+    ("engines/scumm/scumm_v0.h", "class ScummEngine_v0 : public ScummEngine_v2 {\nprotected:\n",
+     "class ScummEngine_v0 : public ScummEngine_v2 {\n\tfriend class KitScumm;\nprotected:\n"),
     ("engines/scumm/scumm.cpp", '#include "scumm/object.h"\n', '#include "scumm/object.h"\n#include "kit_scumm.h"\n'),
     ("engines/scumm/scumm.cpp", "\tsetTotalPlayTime();\n\n\t_lastWaitTime = _system->getMillis();\n",
      "\tsetTotalPlayTime();\n\tkitEngineStart(this);\n\n\t_lastWaitTime = _system->getMillis();\n"),
@@ -221,13 +224,24 @@ def available():
     return os.path.isfile(EXE) and os.path.isfile(STAMP) and _read(STAMP).strip() == stamp()
 
 
-def download():
+def download(tries=4, wait=10):
+    """The release's source, its SHA-256 checked. The network can drop out for a moment, so a
+    download that fails is tried again, after a wait that doubles each time."""
     import urllib.request
     os.makedirs(DIR, exist_ok=True)
     path = os.path.join(DIR, os.path.basename(URL))
     print(f"downloading ScummVM {VERSION}'s source (the ScummVM team, GPLv3) from its own site:\n  {URL}")
-    with urllib.request.urlopen(URL, timeout=120) as r, open(path + ".part", "wb") as f:
-        shutil.copyfileobj(r, f, 1 << 20)
+    for left in range(tries - 1, -1, -1):
+        try:
+            with urllib.request.urlopen(URL, timeout=120) as r, open(path + ".part", "wb") as f:
+                shutil.copyfileobj(r, f, 1 << 20)
+            break
+        except (OSError, http.client.HTTPException) as e:
+            if not left:
+                raise
+            print(f"the download stopped ({e}); trying again in {wait} seconds", flush=True)
+            time.sleep(wait)
+            wait *= 2
     got = _sha256(path + ".part")
     if got != SHA256:
         os.remove(path + ".part")

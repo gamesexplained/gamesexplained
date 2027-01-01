@@ -1,21 +1,18 @@
 'use strict';
-// Holds the Graphics tab's actor drawing (the zk-costume block of graphics.html) against the game's
-// own code, run in the kit's 6502 simulator on the listing's memory. For every costume the page
-// carries and every animation the costume has, it does what the page does: an actor facing the
-// animation's direction starts the three animations the game starts when an actor enters a room
-// (its direction plus 4, 8 and 16) and then the one asked for, all through start_animation ($208A);
-// then twelve frames are drawn by load_anim_state, draw_limbs ($1DFE) and save_anim_state, as
-// draw_actor ($1D8C) draws them. After each frame the sprite column, read back through the game's
-// row tables ($D3B1, $D311), the 32 bytes of animation state, the count of limbs still changing
-// ($2088) and the sound requests ($FD52) must be what the page's port gives. solution.html draws
-// its cast with a copy of the block, which must be the same.
+// Holds the actor drawing the pages use (Scumm.v1 in site/lib/scumm.js) against the game's own
+// code, run in the kit's 6502 simulator on the listing's memory. For every costume the page carries
+// and every animation the costume has, it does what the page does: an actor facing the animation's
+// direction starts the three animations the game starts when an actor enters a room (its direction
+// plus 4, 8 and 16) and then the one asked for, all through start_animation ($208A); then twelve
+// frames are drawn by load_anim_state, draw_limbs ($1DFE) and save_anim_state, as draw_actor
+// ($1D8C) draws them. After each frame the sprite column, read back through the game's row tables
+// ($D3B1, $D311), the 32 bytes of animation state, the count of limbs still changing ($2088) and
+// the sound requests ($FD52) must be what the page's port gives.
 const path = require('path');
 const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_check.js'));
 const g = game(__dirname);
-g.sameBlock('zk-costume');
-const P = g.run('graphics.html', 'zk-costume', 'zkLimbState', 'zkStartAnimation', 'zkDrawLimbs');
-g.lib('cpu6502');
-const C64Cpu = globalThis.C64Cpu;
+g.lib('scumm', 'cpu6502');
+const { Scumm, C64Cpu } = globalThis;
 const L = g.listing('parts/main/listing.json');
 const page = g.read('graphics.html');
 const m = /<script type="application\/json" id="zk-costumes">([\s\S]*?)<\/script>/.exec(page);
@@ -38,17 +35,17 @@ for (const c of COST) {
     mem.fill(0xFF, 0xFC5A, 0xFCDA);                    // take_walk_slot's $FF in every limb ($2A01)
     mem[0xE5] = ACTOR; mem[0xC5] = SLOT;
     const cpu = new C64Cpu.CPU(mem, { port: { dir: 0x2F, data: 0x24 } });
-    const st = P.zkLimbState();
+    const st = Scumm.v1.state();
     for (const a of [4 + dir, 8 + dir, 16 + dir, anim]) {
       mem[0xFC1B] = a;
       cpu.call(0x208A, {}, { maxSteps: 5000 });
-      P.zkStartAnimation(D, st, a);
+      Scumm.v1.start(D, st, a);
     }
     for (let f = 0; f < FRAMES; f++) {
       mem.fill(0, 0xE000, 0xF000);
       mem[0xFC03] = 0x00; mem[0xFC04] = 0xE0; mem[0xFD52 + SLOT] = 0;
       let mine, theirs = 'ok';
-      try { mine = P.zkDrawLimbs(D, st, FOOT, mirror); } catch (e) { mine = e; }
+      try { mine = Scumm.v1.drawLimbs(D, st, FOOT, mirror); } catch (e) { mine = e; }
       cpu.call(0x1F30, {}, { maxSteps: 100 });           // costume_pointer
       cpu.call(0x1F4C, {}, { maxSteps: 1000 });          // load_anim_state
       try { cpu.call(0x1DFE, {}, { maxSteps: 200000 }); } catch (e) { theirs = e; }
@@ -78,4 +75,4 @@ for (const c of COST) {
     cases++;
   }
 }
-console.log(`zk-costume: ${COST.length} costumes, ${cases} animations, ${frames} frames drawn as the game draws them` + (fatal ? `; ${fatal} stop at fatal error 7 in both` : ''));
+console.log(`costumes: ${COST.length} costumes, ${cases} animations, ${frames} frames drawn as the game draws them` + (fatal ? `; ${fatal} stop at fatal error 7 in both` : ''));
