@@ -39,7 +39,7 @@ Sources (all read on 15 December 2026):
 | Practice: sword strokes on nine sheaves of wheat; finishing returns to the title (Zzap!64) | open | area 0 (`reference/practice.png`) |
 | Two modes, peaceful and fighting; drawing or sheathing the sword switches them | live | control tables `$6A67` (peaceful) and `$6AA7` (fighting); drawing asks for sound 11 and then tune 6, sheathing sound 12 and then tune 1 (`test_music.js`) |
 | The portrait at the top left shows the mode, as normal, angry and despairing faces (Zzap!64) | traced | `cmd_portrait` is given frames `$21`-`$24` only (Graphics `#portrait`) |
-| Three strokes by the length of the press: parry (quick), side-swipe (longer), overhead cut (longest); the sword moves on release | confirmed | `$689D`, `fire_released` `$51FC`; strokes `$68F2`, `$6908`, `$692F` (`test_graphics.js`, `test_how.js`) |
+| Three strokes by the length of the press: parry (quick), side strike (longer), overhead strike (longest); the sword moves on release | confirmed | `$689D`, `fire_released` `$51FC`; strokes `$68F2`, `$6908`, `$692F` (`test_graphics.js`, `test_how.js`) |
 | Jumps back, up and forward; turn; walk; run in fighting mode | open | |
 | Bow (fire and down); must bow to higher status, should to equal status; an insulted lord sets his guards on Usagi | open | |
 | A passer-by may speak after a bow: a clue or a saying at the top of the screen | live | messages `$605A`, words `$6172` |
@@ -47,7 +47,7 @@ Sources (all read on 15 December 2026):
 | Food at an inn: bow, offer money, the innkeeper brings a meal, Usagi eats and recovers | traced | the meal's script calls `health_regain` (`$53BC`, 3 plus a random 0-3, at `$69A5`); not played live |
 | Gambling: pay the gambler, win or lose ryo | live | `$6BF0`: +1 karma, then `cmd_if_random`: `cmd_ryo_up` or `cmd_pay`; eight bets from a cold start in area 7 (`test_discoveries.js`) |
 | Alms to monks and beggars raise karma | traced | `cmd_karma_up` at `$75F2` (monks) and `$6BC9` (peasants) after a ryo is taken; not played live |
-| Karma rises for good acts and falls for striking the helpless, hassling animals, killing priests | confirmed | 29 karma commands in the scripts (How it works `#karma`, `test_how.js`); a falling stalactite cut or parried gives +2 (`$7892`) |
+| Karma rises for good acts and falls for striking the helpless, hassling animals, killing priests | confirmed | 29 karma commands in the scripts (How it works `#karma`, `test_how.js`); a falling stalactite struck or parried gives +2 (`$7892`) |
 | Karma at zero: Usagi takes his own life (hara-kiri) and the game ends | live | `cmd_karma_down` gives Usagi event 15 (`$69AD`: message `$15`, then the game ends); two exceptions, the first stream and the child's thanks (Discoveries `#stream`, `#child`, `test_discoveries.js`) |
 | Karma is carried forward to future lives | live | `karma_rebirth` (`$3CC7`): five bands of the last game's karma pick the first area and the starting karma (`work/scripts/rebirth.py`, facts.md) |
 | A ten-unit energy bar each for the player and the enemy; falling down a hole empties it | live (bars) | `$5FE4` |

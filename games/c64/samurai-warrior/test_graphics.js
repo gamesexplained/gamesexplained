@@ -106,8 +106,8 @@ const PLAY = {
   'Walking, sword drawn': [...DRAW, ['from'], [J(R), 60]],
   'Jumping, sword drawn': [...DRAW, ['from'], [J(U), 4], [0x1F, 70]],
   'Parry: fire tapped': [...DRAW, ['from'], [J(F), 4], [0x1F, 70]],
-  'Side cut: fire held': [...DRAW, ['from'], [J(F), 10], [0x1F, 70]],
-  'Overhead cut: held longest': [...DRAW, ['from'], [J(F), 14], [0x1F, 70]],
+  'Side strike: fire held': [...DRAW, ['from'], [J(F), 10], [0x1F, 70]],
+  'Overhead strike: held longest': [...DRAW, ['from'], [J(F), 14], [0x1F, 70]],
   'Sheathing the sword': [...DRAW, ['from'], [J(F | B | D), 8], [0x1F, 70]],
 };
 let moves = 0;
