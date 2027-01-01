@@ -49,6 +49,24 @@ kit's machine (`kit/gnw/sm5a.js`), held to MAME's.
   the searches always find a hole. *Live*, and by count: a mole needs
   three steps to come out and is hit or walks home in the fourth.
 
+## The stretched step
+
+One move begun at each tick of a step, at ten scores (`test_stretch.js`):
+at 150 points (39 ticks) a move at tick 37 or 38 stretches the step, at
+200 (38) at 37, at 700 (29) at 27 or 28, at 800 (28) at 27. At 50, 100,
+250, 300, 500 and 900 points a move at any tick leaves it as it is.
+*Live.*
+
+## How the pages' demonstrations were checked
+
+- `test_rules.js`: the step's ticks at every score in both games, 184
+  choices of a hole, the steps in which 400 moles start in each game,
+  1,341 gardens and 28 scores drawn, and the hammers for each place and
+  hole, all against the game's own code.
+- `test_films.js`: every film is recorded again from power on by button
+  presses and compared picture for picture.
+- `test_sound.js`: the buzzer's edges of the four sound routines.
+
 ## Shortcuts the code allows
 
 - **The ending.** A game ends only at misses_left 0 (last_miss_made).

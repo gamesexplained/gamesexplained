@@ -7,35 +7,24 @@ time, operating system and tool versions.
 
 ## Skill text that changed what I did
 
-<up to five lines, the one that mattered most first, each written as
-- `<skill folder>`: "<words copied exactly from the passage>": what you did, or did not do, because of it
-or the one line "None." (80-retro, step 1). check_docs.py fails while this placeholder is here,
-once game.json has a tier (80-retro, step 7) and on any pull request.>
+- `70-minisite`: "is shown happening in a state normal play reaches": the wrap past 999 and the stretched step had been shown with cells written by hand; a player that only presses Left and Right was written, and both were filmed in its games.
+- `70-minisite`: "Sweep the whole input space, not a few plausible values.": the stretched step, found at 150 points, was run at ten scores, and it turned up again at 700 to 899.
+- `70-minisite`: "Show the thing the widget is about.": the speeds are films of the garden at each score, where the plan had only a chart.
 
 ## What was changed in the kit
 
-<one line per change: the file and what it now says. For a change that
-carries a lesson, name its file in `kit/lessons/` and stop there: the
-lesson is told once, in that file. Any other change (a script, a path,
-the site) says why here. Text added to a core skill also names the other
-game folder where it would have mattered, as games/<platform>/<slug>
-(80-retro, step 3).>
+None.
 
 ## Candidates
 
-<a silent failure no other game could be named for (80-retro, step 3),
-one paragraph each: what went wrong unnoticed, how it was caught, and
-what the skill would say. The next run that meets it makes the edit.
-"None." if there were none.>
+- **A test player that writes the game's memory proves the wrong thing.** The first player here put the man under each mole by writing his place, and its runs past 999 read as proof that a game gets there. Only a player limited to button presses shows that: with presses of 40 ms it lost at 917 to 973, with 20 ms it got past 999. The verify skill would say: for a claim about what play reaches, drive the buttons and write no cell. No other game's notes show the mistake yet.
 
 ## Maintainer asks
 
-<one bullet per ask. Filed: "- #123: the ask in one line". Not filed (no
-yes, or no way to reach the repository): "- **The ask, in one line.** The
-problem, what it cost, what to change and where", which the repository
-files when the pull request merges. Prose around the bullets is free;
-check_docs.py checks the bullets.>
+None.
 
 ## What cost the most time
 
-<one sentence: the single change to the kit that would have saved the most time>
+Correcting one mistaken name (the man's places) through the listing, which a test that draws each place and compares it with the name would have caught at once.
+
+macOS 27.0 on Apple silicon, Python 3.9.6, Node 24.18.0; the kit's SM5A, MAME 0.289 for the ROM set's checksums; the Mac's Chrome, driven over its debugging port, since Playwright is not installed here.

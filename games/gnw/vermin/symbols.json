@@ -2,7 +2,7 @@
  "schema": 1,
  "platform": "gnw",
  "game": "vermin",
- "build": "",
+ "build": "MAME's ROM set gnw_vermin: mt-03, the Sharp SM5A's mask ROM of Vermin (MT-03), 1,856 bytes, CRC32 f8493177, SHA-1 d629432ef8e9fbd7bbdc3fbeb45d9bd70d9d571b, as MAME 0.289 lists it",
  "source": "regen2000proj",
  "regions": {
   "exclude": [
@@ -350,7 +350,7 @@
   },
   {
    "address": 226,
-   "name": "draw_man_middle",
+   "name": "draw_man_left",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -2359,17 +2359,17 @@
   {
    "address": 201,
    "type": "line",
-   "text": "draw_man: the man at man_place with both hammers raised. Place 2 (right) here; place 0 (left) at $00D9; place 1 (middle) at draw_man_middle. After a hit, the code that found it changes a raised hammer into a struck one in the same cells."
+   "text": "draw_man: the man at man_place with both hammers raised. Place 2 (right) here; place 1 (middle) at $00D9; place 0 (left) at draw_man_left. After a hit, the code that found it changes a raised hammer into a struck one in the same cells."
   },
   {
    "address": 215,
    "type": "line",
-   "text": "draw_man_not_right: man_place 1 goes to draw_man_middle. Here place 0: the man at the left (5.1.0) with his hammers raised over moles 1 and 3."
+   "text": "draw_man_not_right: man_place 0 goes to draw_man_left. Here place 1: the man in the middle (6.2.0), his arms and his hammers raised over moles 2 and 4."
   },
   {
    "address": 226,
    "type": "line",
-   "text": "draw_man_middle: the man in the middle (6.2.0), his arms and his hammers raised over moles 2 and 4."
+   "text": "draw_man_left: the man at the left (5.1.0) with his hammers raised over moles 1 and 3."
   },
   {
    "address": 233,
@@ -2389,7 +2389,7 @@
   {
    "address": 256,
    "type": "line",
-   "text": "escape_tune: a call (SSR 4, TRS $00). The long buzz when a mole gets away: about 820 Hz for 0.31 s, 256 waves counted in ticks_tens and ticks_units as one number of 8 bits. The jump at $010C and the one at $011A keep both ways through the count the same length, so the note holds steady."
+   "text": "escape_tune: a call (SSR 4, TRS $00). The long buzz when a mole gets away: about 820 Hz for 0.31 s, 256 waves counted in ticks_tens and ticks_units as one number of 8 bits. Two SKIPs and the jumps at $010C and $011D pad the usual way through the count almost to the length of the way with a carry: one wave in sixteen is a cycle longer."
   },
   {
    "address": 263,
@@ -2404,7 +2404,7 @@
   {
    "address": 283,
    "type": "line",
-   "text": "escape_even_out: two SKIPs and a jump that cost as much as the other way round, where the count carried."
+   "text": "escape_even_out: two SKIPs and a jump, which bring the way without a carry to within a cycle of the way with one."
   },
   {
    "address": 286,
@@ -2479,12 +2479,12 @@
   {
    "address": 384,
    "type": "line",
-   "text": "wait_tick_walk: one tick of a step while a missed mole walks home. Adds a second to the clock if one has passed (tick_clock), sees whether the step is over (step_is_over), then looks at the buttons six times. With no move it adds 1 to the ticks; a move adds 4 and redraws."
+   "text": "wait_tick_walk: one tick of a step while a missed mole walks home. Adds a second to the clock if one has passed (tick_clock), sees whether the step is over (step_is_over), then looks at the buttons seven times. With no move it adds 1 to the ticks; a move adds 4 and redraws."
   },
   {
    "address": 391,
    "type": "line",
-   "text": "look_again_walk: one look at the buttons (read_moves), six to a tick."
+   "text": "look_again_walk: one look at the buttons (read_moves), seven to a tick."
   },
   {
    "address": 400,
@@ -2632,6 +2632,11 @@
    "text": "draw_walk: the picture again, without the click: also the way back in after a move."
   },
   {
+   "address": 569,
+   "type": "side",
+   "text": "draw_picture ($0680): COMCB has just changed the bank."
+  },
+  {
    "address": 573,
    "type": "line",
    "text": "pad_23d: filler."
@@ -2717,6 +2722,11 @@
    "text": "show_strike: the hammer's 20 ticks are set, and the strike is drawn, heard and followed by a pause. button_flags's bits 0 and 1 are cleared, so a button still held counts as pressed anew when the man can move again."
   },
   {
+   "address": 652,
+   "type": "side",
+   "text": "draw_picture ($0680): COMCB has just changed the bank."
+  },
+  {
    "address": 663,
    "type": "line",
    "text": "nothing_struck: the hammers reached no mole. While a mole is going home this leads to walk_home_start, otherwise to wait_tick."
@@ -2724,12 +2734,12 @@
   {
    "address": 669,
    "type": "line",
-   "text": "wait_tick: one tick of a step in play, about 9.5 ms: tick_clock, step_is_over, then four looks at the buttons (or, with the hammer down, the same time spent waiting) and add_ticks."
+   "text": "wait_tick: one tick of a step in play, about 9.5 ms: tick_clock, step_is_over, then five looks at the buttons (or, with the hammer down, the same time spent waiting) and add_ticks."
   },
   {
    "address": 676,
    "type": "line",
-   "text": "look_again: one of the tick's four looks. With the hammer down it only waits the same time."
+   "text": "look_again: one of the tick's five looks. With the hammer down it only waits the same time."
   },
   {
    "address": 684,
@@ -2804,7 +2814,7 @@
   {
    "address": 768,
    "type": "line",
-   "text": "check_strike: a new step has been drawn. With the hammers armed it plays step_click and goes on to check_reach."
+   "text": "check_strike: comes after every set_step_length: at a new step, and also after a hit, as the hammer goes up, and after a move that hit nothing. With a missed mole just home (bit 3 of draw_flags) it clears the bit and goes to check_reach with no click. Otherwise, with the hammers armed, it plays step_click and goes on to check_reach."
   },
   {
    "address": 773,
@@ -2895,6 +2905,11 @@
    "address": 860,
    "type": "line",
    "text": "draw_play: the picture (draw_moles_and_man, then draw_picture), then set_step_length."
+  },
+  {
+   "address": 864,
+   "type": "side",
+   "text": "draw_picture ($0680): COMCB has just changed the bank."
   },
   {
    "address": 866,
@@ -3307,6 +3322,11 @@
    "text": "set_time: the clock starts at 12:00 with the man in the middle. Every mole is at depth 0, so power on shows all five moles out with all their mounds and, misses_left being 0, all three misses."
   },
   {
+   "address": 1325,
+   "type": "side",
+   "text": "draw_moles_and_man ($00C0): COMCB has just changed the bank."
+  },
+  {
    "address": 1327,
    "type": "line",
    "text": "draw_time: the time on the screen, after each change."
@@ -3442,6 +3462,11 @@
    "text": "draw_after_game: the picture with the score or the best score, then back to game_over_loop."
   },
   {
+   "address": 1464,
+   "type": "side",
+   "text": "draw_moles_and_man ($00C0): COMCB has just changed the bank."
+  },
+  {
    "address": 1469,
    "type": "line",
    "text": "pad_5bd: filler."
@@ -3499,7 +3524,7 @@
   {
    "address": 1547,
    "type": "line",
-   "text": "clock_to_game: Game A or Game B: on to game_key_down."
+   "text": "clock_to_game: any button but Time alone: on to game_key_down. The test pad by itself comes here too, and starts a Game A."
   },
   {
    "address": 1550,
@@ -3530,6 +3555,11 @@
    "address": 1576,
    "type": "line",
    "text": "draw_clock_show: the moles and the man drawn."
+  },
+  {
+   "address": 1578,
+   "type": "side",
+   "text": "draw_moles_and_man ($00C0): COMCB has just changed the bank."
   },
   {
    "address": 1580,
@@ -3614,7 +3644,7 @@
   {
    "address": 1664,
    "type": "line",
-   "text": "draw_picture: a call (COMCB, SSR $A, TRS $00). Sends the score's three digits and the picture to the screen in two halves, common H2 and then H1, COMCN choosing which half of the chip's digit table DTW reads. C set means a score; draw_clock comes in with C clear, for the time."
+   "text": "draw_picture: a call (COMCB, SSR $A, TRS $00). Sends the score's three digits and the picture to the screen in two halves, the cells for common H1 and then those for H2, COMCN choosing which half of the chip's digit table DTW reads. C set means a score; draw_clock comes in with C clear, for the time."
   },
   {
    "address": 1666,
@@ -3624,12 +3654,12 @@
   {
    "address": 1671,
    "type": "line",
-   "text": "shift_picture: the six cells from latch 3 to latch 8, by WS or WR as bit 3 is set or not. Nine latches have then been written and TW moves them to the other common."
+   "text": "shift_picture: the six cells from latch 3 to latch 8, by WS or WR as bit 3 is set or not. Nine latches have then been written. After the first half TW copies them from W' (common H2) to W (common H1), and the second half takes their place in W'."
   },
   {
    "address": 1677,
    "type": "line",
-   "text": "first_common: the same for the cells of the other common."
+   "text": "first_common: the first half: the cells of common H1, $0C down to $07."
   },
   {
    "address": 1679,
@@ -3649,7 +3679,7 @@
   {
    "address": 1694,
    "type": "line",
-   "text": "second_half: TW shows the half just written, and the other half follows."
+   "text": "second_half: TW copies the half just written to common H1, and the half for H2 follows."
   },
   {
    "address": 1698,
@@ -3864,7 +3894,7 @@
   {
    "address": 4156,
    "type": "line",
-   "text": "look_count ($3C): the looks at the buttons left in this tick, 6 or 4; the seconds of the tune at the end of a game."
+   "text": "look_count ($3C): the looks at the buttons still to come in this tick, from 6 or 4 down to 0, so seven or five looks; the seconds of the tune at the end of a game."
   },
   {
    "address": 4160,

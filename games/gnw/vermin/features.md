@@ -39,6 +39,12 @@ Sources, read on 1 January 2027:
   "Infinite Lives (Cheat)", "factory test, unpopulated on PCB -- disable
   after boot"; Right on BA, Left on B, both active low; ACL.
 
+- Nintendo, "Iwata Asks: Game & Watch", five pages from
+  <https://iwataasks.nintendo.com/interviews/clubn/game-and-watch-ball-reward/0/0>:
+  Kano designed the cases and the plates round the screens, Izushi and
+  Yamamoto took turns writing the programs, and the counter from Flagman
+  on could go to 1999. It never mentions Vermin.
+
 ## Features
 
 | Feature | Status | Where |
@@ -66,7 +72,8 @@ Found in the code, not in the manual.
 
 - **Going past 999.** One more mole at 999 makes the score 000 and the
   best score 999, whatever it was, and the moles go back to their slowest
-  speed (score_past_999; *live* in both games from a score set to 997).
+  speed (score_past_999; *live* in both games, played from power on by button
+  presses alone: 9.5 minutes of Game B, 13 of Game A).
 - **The moles come in waves.** A wave has a gap, 3, 2, 1 or 0, and a
   size. Game A: 10 moles at gap 3, 8 at gap 2, 2 at gap 1, 4 at gap 0,
   then 4, 8, 2, 4 for ever. Game B: 4, 4, 4, 8, then 1, 4, 4, 8. A mole
@@ -86,9 +93,11 @@ Found in the code, not in the manual.
   is marked 3.5 s after it escapes, and play goes on after 4.6 s
   (mole_got_away, mole_walks_home; *live*).
 - **A move at the last moment stretches the step.** The ticks are
-  compared digit by digit, so 40 does not count as past 39. At 150
-  points a move in the last two ticks makes the step 0.48 s instead of
-  0.38 s (step_is_over; *live*).
+  compared digit by digit, and a move adds 3, so 37 becomes 40, which does
+  not count as past 39. The step then lasts to 49: 0.48 s in place of
+  0.38 s at 150 points. It happens from 150 to 249 and from 700 to 899
+  points, where the step's length ends in 8 or 9 (step_is_over; *live*,
+  by button presses in play: `test_films.js`, the film `save`).
 - **One button blocks the other.** With Left held, Right does nothing,
   and the other way round (read_moves; *live*).
 - **The man walks on after the game.** On the last screen Left and Right
