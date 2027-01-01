@@ -75,10 +75,10 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <div class="plate" id="pb-throw">
     <div class="pb-view pb-keys" tabindex="0" role="group" aria-label="The street. Press Space to throw a paper."><canvas width="320" height="256" role="img" aria-label="The bike riding past a house"></canvas><canvas class="pb-over" width="640" height="512" aria-hidden="true"></canvas></div>
     <div class="pb-bar"><button type="button" id="pb-fire">Throw a paper</button><div class="pick" id="pb-house"><button type="button" class="step" data-step="-1" aria-label="The house before">‹</button><select aria-label="House"></select><button type="button" class="step" data-step="1" aria-label="The next house">›</button></div></div>
-    <div class="pb-bar"><button type="button" data-go="512" aria-pressed="false">100% speed</button><button type="button" data-go="256" aria-pressed="false">50% speed</button><button type="button" data-go="128" aria-pressed="false">25% speed</button><button type="button" id="pb-marks" aria-pressed="true">Show the squares</button><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div>
+    <div class="pb-bar"><button type="button" data-go="256" aria-pressed="false">50% speed</button><button type="button" data-go="128" aria-pressed="false">25% speed</button><button type="button" id="pb-marks" aria-pressed="true">Show the squares</button><button type="button" data-sound aria-pressed="false">🔊 Sound</button></div>
     <p class="pb-stat" aria-live="polite">Loading the game…</p>
     <ul class="pb-key"><li><i style="border-color:#fff"></i>mailbox</li><li><i style="border-color:#5ee6ff"></i>doorstep</li><li><i style="border-color:#ff5a4a"></i>customer's window</li><li><i style="border-color:#ffb000"></i>worth a breakage bonus</li><li><i class="pb-shade"></i>out of reach</li><li><i class="pb-dash"></i>the same, if you brake</li></ul>
-    <p class="cap">The game's own code, with the obstacles taken off the street and the bike held at one speed and one distance from the houses. 100% is as fast as the bike goes. Your papers are above the picture and the breakage bonus is below it. The squares are a character of the picture each, 8 pixels by 8.</p>
+    <p class="cap">The game's own code, with the obstacles taken off the street and the bike held at one speed and one distance from the houses. 50% is half the bike's top speed. The bag above the picture never runs out here. In the game you have eight papers until you ride over another bundle. The breakage bonus is below the picture. The squares are a character of the picture each, 8 pixels by 8.</p>
   </div>
   <p>The shaded part of the house is out of reach. A paper flies level with the bike, straight to the left, and it is gone when it gets to the edge of the picture. The street slides past along its own slant, so each part of a house always crosses the paper's path at the same distance from the edge. For everything in the shade that crossing is outside the picture. Riding faster or slower does not change it, and neither does riding nearer to the houses. Braking does: it <a href="#flight">lifts the paper up the screen</a>, where more of the house is in view. The dashes are as far as the brakes can stretch it. Past them are squares that a paper can never hit, whatever you do.</p>
   <p>So why does the game look for them? It doesn't know that it does. The game has a list of small pictures, such as a pane of glass or a piece of doorstep, and looks for those wherever a paper happens to be. It never asks which house it is over or how far back the window is. The artist drew the far windows out of the same pieces as the near ones, and with the pieces came the points.</p>
@@ -365,7 +365,8 @@ const throwing = {
       pb.stick(k, k.toss ? 16 : 0);
       if (k.toss) k.toss--;
     });
-    m.hooks[0x1E2A] = () => { if (m.ram[0x35AB] < 8) { m.thrown++; m.landed = 0; } return false; };
+    pb.skip(m, 0x286B);                                          // rub_out_paper left out: the bag stays full
+    m.hooks[0x1E2A] = () => { m.thrown++; m.landed = 0; return false; };
     for (const a in LANDS) m.hooks[a] = () => { m.landed = +a; return false; };
     m.hooks[0x2132] = () => { if (m.ram[0x35B0] && !m.ram[0x371F] && m.landed !== 0x21CB && m.landed !== 0x211C) m.landed = 0x21CB; return false; };
     for (let i = 0; i < 900 && pb.row(m) < this.from; i++) m.runFrames(1);
@@ -384,7 +385,7 @@ LISTING.then((L) => {
       if (m.landed) m.said = LANDS[m.landed];
       else if (m.thrown && !(m.ram[0x36F4] || m.ram[0x36F5])) m.said = m.paperX < 48 ? 'Lost: it flew off the edge of the picture.' : 'Lost: it came down where it does not count.';
       else if (m.thrown && m.said && m.said.startsWith('Lost')) m.said = '';
-      return m.said || (m.thrown ? 'In the air…' : 'Eight papers in the bag. Throw when the bike is level with what you want to hit.');
+      return m.said || (m.thrown ? 'In the air…' : 'Throw when the bike is level with what you want to hit.');
     },
     over: (c, m) => {
       if (!marks) return;

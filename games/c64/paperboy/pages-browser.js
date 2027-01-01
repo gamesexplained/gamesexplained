@@ -38,8 +38,8 @@ const { start, watchErrors, pageClock } = require('../../../kit/scripts/play_bro
       await page.waitForFunction(() => ['pb-tunes', 'pb-effects', 'pb-unheard'].map((i) => document.querySelectorAll(`#${i} [data-tune]`).length).join() === '5,6,3', null, { timeout: 20000 });
 
       await go('how-it-works');
-      await scene('pb-throw'); await says('pb-throw', /Eight papers in the bag/); await moves('pb-throw', 'the street rolls'); await page.locator('#pb-fire').click(); await says('pb-throw', /In the air/);
-      await page.evaluate(() => { window.said['pb-throw'] = []; }); await page.locator('#pb-throw [data-go="512"]').click(); await page.locator('#pb-throw .pb-view').click(); await page.keyboard.press('Space'); await says('pb-throw', /In the air/);
+      await scene('pb-throw'); await says('pb-throw', /Throw when the bike is level/); await moves('pb-throw', 'the street rolls'); await page.locator('#pb-fire').click(); await says('pb-throw', /In the air/);
+      await page.evaluate(() => { window.said['pb-throw'] = []; }); await page.locator('#pb-throw [data-go="256"]').click(); await page.locator('#pb-throw .pb-view').click(); await page.keyboard.press('Space'); await says('pb-throw', /In the air/);
       await scene('pb-flight'); await says('pb-flight', /stays level/); await press('pb-flight', '2'); await says('pb-flight', /runs on ahead/);
       await scene('pb-slant'); await says('pb-slant', /As played/); await page.locator('#pb-lean').fill('0'); await says('pb-slant', /As stored/); await moves('pb-slant', 'the street moves');
       await scene('pb-crash'); await page.waitForFunction(() => document.querySelector('#pb-crash select').options.length > 5); await says('pb-crash', /do not touch, and the game calls it a crash/); await page.locator('#pb-through').click(); await says('pb-crash', /lets you ride through/); await page.locator('#pb-foe [data-step="1"]').click(); assert(await page.locator('#pb-nowhere').isDisabled());

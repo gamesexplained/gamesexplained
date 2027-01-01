@@ -49,8 +49,11 @@ run('sound.html', 'pb-sound', 'createDriver'); run('sound.html', 'pb-tunes', 'TU
   const seen = new Set();
   for (const [type, speed, from] of [[1, 90, 35], [2, 90, 35], [3, 90, 35], [3, 200, 35], [5, 200, 45], [6, 90, 35], [7, 90, 35], [8, 90, 35], [10, 90, 35]]) {
     const m = throwing.make(ram, type, speed); let n = 0;
-    while (pb.row(m) < throwing.to) { if (pb.row(m) >= from && n++ % 9 === 0) m.toss = 2; m.ram[0x35AB] = 0; m.runFrames(1); if (m.landed) { seen.add(m.landed); } }
+    while (pb.row(m) < throwing.to) { if (pb.row(m) >= from && n++ % 9 === 0) m.toss = 2; m.runFrames(1); if (m.landed) { seen.add(m.landed); } }
   }
+  let n = 0; const m = throwing.make(ram, 1, 128);                        // the bag never empties
+  while (pb.row(m) < throwing.to) { if (n++ % 9 === 0) m.toss = 2; m.runFrames(1); }
+  assert(m.thrown > 8 && m.ram[0x35AB] === 0, m.thrown + ' papers thrown');
   assert(seen.size >= 5, 'kinds of landing: ' + [...seen].map((a) => a.toString(16)));
   assert(seen.has(0x2068) && seen.has(0x225A));
 }
@@ -69,7 +72,7 @@ run('sound.html', 'pb-sound', 'createDriver'); run('sound.html', 'pb-tunes', 'TU
         if (((35 + (c - 32 + r) * 8 - (cx - 584)) >> 3) - 4 === a % 40 && ram[st.rows[r].at + c] === m.cpu.x) min = c;
       return false;
     };
-    for (let f = 0; f < 900 && pb.row(m) < throwing.to; f++) { m.ram[0x35AB] = 0; m.runFrames(1); }
+    for (let f = 0; f < 900 && pb.row(m) < throwing.to; f++) m.runFrames(1);
     return min;
   };
   for (const [type, speed] of [[1, 128], [2, 256], [4, 512], [8, 256]]) assert.strictEqual(leftmost(type, speed, false), throwing.reach.steady, `house ${type} at a steady ${speed}`);
