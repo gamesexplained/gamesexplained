@@ -64,7 +64,7 @@ section table{margin:6px 0 18px}
 <main class="wrap">
 <section class="pl-first" id="game">
   <div class="plate pl-plate">
-    <div class="pl-screen" id="pl-screen" tabindex="0" aria-label="The game's screen. Click it, then play with the arrow keys, X and Space.">
+    <div class="pl-screen" id="pl-screen" tabindex="0" aria-label="The game's screen. Click it, then play with the arrow keys, Z and Space.">
       <canvas id="pl-cv" width="384" height="272" role="img" aria-label="The Commodore 64 screen of Green Beret"></canvas>
       <div class="pl-over" id="pl-over"><span id="pl-over-msg">Loading the game's data…</span></div>
     </div>
@@ -75,12 +75,12 @@ section table{margin:6px 0 18px}
       <span class="pl-status" id="pl-status" aria-live="polite"></span>
     </div>
     <ul class="pl-keys">
-      <li><b>Joystick</b>: <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> move, <kbd>X</kbd> fires. Fire at the title page starts a game.</li>
+      <li><b>Joystick</b>: <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> move, <kbd>Z</kbd> or <kbd>X</kbd> fires. Fire at the title page starts a game.</li>
       <li><b>On the ground</b>: left and right walk, up jumps, or climbs a ladder he stands at; down lies down, or climbs down; the diagonals jump left and right. Fire stabs with the knife, standing or lying down.</li>
       <li><kbd>Space</kbd> fires the weapon he carries, once he has picked one up from a white soldier: a flame thrower, a bazooka or hand grenades. The ones he has left show at the top of the screen.</li>
       <li>Hold <kbd>1</kbd> during a jump and he hangs in the air until it is let go: a cheat the game kept (Discoveries).</li>
     </ul>
-    <p class="cap" id="pl-cap">The game's own screen, drawn from the port's memory each frame as the video chip would draw it, at the C64's own pace. The game reads one joystick, in control port 2, and two keys: the arrows and <kbd>X</kbd> are that joystick here, <kbd>Space</kbd> and <kbd>1</kbd> are the C64's.</p>
+    <p class="cap" id="pl-cap">The game's own screen, drawn from the port's memory each frame as the video chip would draw it, at the C64's own pace. The game reads one joystick, in control port 2, and two keys: the arrows and <kbd>Z</kbd> are that joystick here, <kbd>Space</kbd> and <kbd>1</kbd> are the C64's.</p>
   </div>
 </section>
 <section id="differences">
@@ -95,7 +95,7 @@ section table{margin:6px 0 18px}
   <tr><td>The SID plays the music and the effects. The sound driver reads the next notes in the main program, once a frame, and plays the effects in the interrupt, on the same SID registers, so an interrupt can come in the middle of the main program's writes.</td><td>The game's own sound driver, Martin Galway's, runs on the site's 6502 in the port, and the site's model of the SID, with the filter of the C64's original 6581, plays what it writes as each frame is shown. The interrupt comes before or after the main program's writes, never among them, so on a frame where a note and an effect start together a register can end the frame with the other one's value.</td></tr>
   <tr><td>Once a frame the game checks that CIA 2's serial port has shifted out the byte it was last given, and stops the machine if not: a copy protection.</td><td>The page has a model of the serial port and its timer, which shift a byte out in the time the C64's do, and the check passes as it does on a C64.</td></tr>
   <tr><td>A death in an end-of-stage fight, and a Bridge won, each leave two bytes on the stack for good. From 12 of them the stack reaches the sprites' tables and the game can crash; from 23 it crashes within half a minute (Discoveries).</td><td>The port keeps no return addresses in memory, so the stack never reaches the tables. It counts the bytes, and at the 23rd the page stops the game. Between 12 and 22 the page plays on where a C64 might crash. Reloading the page is the machine switched off and on, which clears them.</td></tr>
-  <tr><td>The game reads a joystick in control port 2, and the keyboard for <kbd>Space</kbd> and <kbd>1</kbd>.</td><td>The arrows and <kbd>X</kbd> are the joystick in port 2, because <kbd>Space</kbd> is the C64's own key here, as is <kbd>1</kbd>; on a touch screen the pad is both. A tap shorter than a frame is held until the game has read it.</td></tr>
+  <tr><td>The game reads a joystick in control port 2, and the keyboard for <kbd>Space</kbd> and <kbd>1</kbd>.</td><td>The arrows and <kbd>Z</kbd> are the joystick in port 2, because <kbd>Space</kbd> is the C64's own key here, as is <kbd>1</kbd>; on a touch screen the pad is both. A tap shorter than a frame is held until the game has read it.</td></tr>
 </table>
 </section>
 </main>
@@ -5551,7 +5551,7 @@ function tick(now) {
 // --- input: the arrows and X as the joystick in port 2, Space and 1 as the C64's keys. A key the
 // game has not seen yet is held until it has (two frames: the game reads the stick once a frame),
 // so a tap is never lost; a key held longer lets go the moment it comes up.
-const JOY = { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 8, KeyX: 16 };
+const JOY = { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 8, KeyZ: 16, KeyX: 16 };
 const KEYS = { Space: 'SPACE', Digit1: '1' };
 const held = new Map(), since = new Map(), letGo = new Set();
 const HOLD = 2;

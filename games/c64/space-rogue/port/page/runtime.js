@@ -79,7 +79,7 @@ function create(o) {
   let cmp = 0, latch = 0, enable = 0;
   let pra = 0xFF, ddra = 0, ddrb = 0, pra2 = 0x97, ddra2 = 0x3F;
   const sidw = new Uint8Array(0x20), sidListeners = [];
-  const input = { keys: new Set(), joy: 0x1F, joy1: 0x1F };
+  const input = { keys: new Set(), joy: 0x1F, joy1: 0x1F, reads: 0 };   // reads: the looks at port 2's stick
 
   // ---- the clock, and the frames as the beam draws them
   let t = 0, lastTrigger = -1;
@@ -120,6 +120,7 @@ function create(o) {
     if (a >= 0xD800 && a < 0xDC00) return colour[a - 0xD800] | 0xF0;
     if (a >= 0xDC00 && a < 0xDD00) {
       const r = a & 15;
+      if (r === 0) input.reads++;
       if (r === 0) return (ddra ? (pra | ~ddra) & 0xFF : 0xE0 | input.joy) & (0xE0 | input.joy);
       if (r === 1) {
         let v = 0xFF;

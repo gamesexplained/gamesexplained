@@ -100,7 +100,7 @@ section table{margin:6px 0 18px}
       <li><kbd data-key="F1">F1</kbd> <kbd data-key="F3">F3</kbd> on the title (or the buttons)</li>
       <li>Letters, digits, <kbd>,</kbd> <kbd>Enter</kbd> <kbd>Backspace</kbd>: the interview</li>
       <li class="pl-keys-pad"><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> the joystick</li>
-      <li class="pl-keys-pad"><kbd>Alt</kbd> or <kbd>Numpad 0</kbd> fire</li>
+      <li class="pl-keys-pad"><kbd>Z</kbd> or <kbd>Numpad 0</kbd> fire</li>
     </ul>
     <div class="pl-mod" id="pl-start" aria-label="Where to start">
       <span class="pl-lab">Start at</span>
@@ -178,7 +178,7 @@ section table{margin:6px 0 18px}
     <li><b>Sprite collisions.</b> On Zuul's street the Marshmallow Man catches a man when their sprites touch (<code>$D01E</code>). The page works the collisions out from the sprites' positions and shapes once a frame.</li>
     <li><b>The sound.</b> The game's writes to the sound chip go to the site's model of the SID, a frame at a time. The speech is the game's own: its five phrases decoded by the port of its speech player and played as samples, while the game waits for them as it does on the machine.</li>
     <li><b>The interrupts.</b> They run between the steps of a pass, not inside them (section 03).</li>
-    <li><b>The keyboard.</b> The arrows are the joystick in port 1, the port Ghostbusters reads. The other keys are the C64's by name. Esc is RUN/STOP, and the button beside it holds RUN/STOP and presses RESTORE.</li>
+    <li><b>The keyboard.</b> The arrows are the joystick in port 1, the port Ghostbusters reads, and Z is its fire button, except while you type an answer. The other keys are the C64's by name. Esc is RUN/STOP, and the button beside it holds RUN/STOP and presses RESTORE.</li>
   </ul>
 </section>
 </main>
@@ -5119,9 +5119,9 @@ window.GB_CHARROM = 'GDxmfmZmZgB8ZmZ8ZmZ8ADxmYGBgZjwAeGxmZmZseAB+YGB4YGB+AH5gYHh
     '+': 0x28, P: 0x29, L: 0x2A, '-': 0x2B, '.': 0x2C, ':': 0x2D, '@': 0x2E, ',': 0x2F, '*': 0x31, ';': 0x32,
     '=': 0x35, '/': 0x37, '1': 0x38, CTRL: 0x3A, '2': 0x3B, SPACE: 0x3C, Q: 0x3E, STOP: 0x3F };
   const JOY = { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 8, Numpad8: 1, Numpad2: 2, Numpad4: 4, Numpad6: 8,
-    Numpad7: 5, Numpad9: 9, Numpad1: 6, Numpad3: 10, AltLeft: 16, AltRight: 16, Numpad5: 16, Numpad0: 16 };
+    Numpad7: 5, Numpad9: 9, Numpad1: 6, Numpad3: 10, Numpad5: 16, Numpad0: 16 };
   const held = new Map();
-  let joyBits = 0, padBits = 0;
+  let joyBits = 0, padBits = 0, zFire = false;
   function joy() { if (rt) rt.input.joy1 = 0x1F & ~(joyBits | padBits); }
   function keysNow() {
     if (!rt) return;
@@ -5155,6 +5155,13 @@ window.GB_CHARROM = 'GDxmfmZmZgB8ZmZ8ZmZ8ADxmYGBgZjwAeGxmZmZseAB+YGB4YGB+AH5gYHh
       if (down) joyBits |= JOY[e.code]; else joyBits &= ~JOY[e.code];
       joy(); return;
     }
+    // Z is fire, and the letter only while the game takes a typed line ($50, where the line is)
+    if (e.code === 'KeyZ' && !e.ctrlKey && (zFire || down && !held.has('KeyZ') && !rt.M[0x50])) {
+      e.preventDefault();
+      zFire = down;
+      if (down) joyBits |= 16; else joyBits &= ~16;
+      joy(); return;
+    }
     if (e.code === 'PageUp') { e.preventDefault(); if (down) restore(); return; }
     const ks = c64Keys(e);
     if (!ks) return;
@@ -5167,7 +5174,7 @@ window.GB_CHARROM = 'GDxmfmZmZgB8ZmZ8ZmZ8ADxmYGBgZjwAeGxmZmZseAB+YGB4YGB+AH5gYHh
   screen.addEventListener('blur', () => {
     active = false; screen.classList.remove('pl-focus');
     for (const c of [...held.keys()]) if (!c.startsWith('tap:')) held.delete(c);
-    joyBits = 0; joy(); keysNow();
+    joyBits = 0; zFire = false; joy(); keysNow();
   });
   document.addEventListener('keydown', e => { if (active) onKey(e, true); });
   document.addEventListener('keyup', e => { if (active) onKey(e, false); });

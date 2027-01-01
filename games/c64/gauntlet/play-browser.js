@@ -1,7 +1,8 @@
 'use strict';
 // Drives the Play tab in Chromium with real keys: the title comes up and its tune plays, Space goes
 // on through the credits and the controls, the arrows point the glove at ONE and at a hero and X
-// takes each, X starts the game, the arrows walk the hero, P and Pause stop and start the clock, the
+// takes each, X starts the game, Z, which fires as well, starts
+// the level, the arrows walk the hero, P and Pause stop and start the clock, the
 // list goes to another maze, and Choose heroes goes back to the glove. Wide, and on a phone, where
 // the thumb joystick does it. Watched in the game's frames, not in seconds, so a slow machine passes
 // too. No errors.
@@ -58,7 +59,7 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
       await until(async () => await stage() === 'game', 'X on Thyra starts the game');
       assert.strictEqual(await look(() => GauntletPlay.rt.M[GauntletNames.selected_heroes]), 1, 'with the Valkyrie' + at);
       await until(async () => await look(() => GauntletPlay.rt.GAME.waiting === true), 'which waits for fire');
-      await tap('KeyX');
+      await tap('KeyZ');
       const play = () => look(() => { const { rt } = GauntletPlay, M = rt.M, N = GauntletNames; return { on: M[N.player_state] === 1 && M[N.pass_count] > 2, x: M[N.player_world_x], y: M[N.player_world_y], file: M[N.level_file], passes: M[N.pass_count] }; });
       await until(async () => (await play()).on, 'fire starts level 1');
 

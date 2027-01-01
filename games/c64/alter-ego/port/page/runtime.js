@@ -326,6 +326,16 @@ function create(o) {
 
   // ---- the program, from the hand-over
   let P = null, it = null, lastCp = null, passes = 0;
+  // whether the game is in its text field, where a name is typed: the page's Space is fire elsewhere
+  let naming = false;
+  function watchName(P) {
+    const f = P.EditMenuTextOrSelectEntry;
+    P.EditMenuTextOrSelectEntry = function* (prompt, buf, max) {
+      naming = max > 0;
+      try { return yield* f(prompt, buf, max); } finally { naming = false; }
+    };
+    return P;
+  }
   function start() {
     const st = data.state;
     M.set(b64(st.ram)); colour.set(b64(st.colour).subarray(0, 0x400));
@@ -339,7 +349,8 @@ function create(o) {
     noise = voice3();
     M[0] = st.cpu.pdir; M[1] = st.cpu.pdata;
     drive = K.copyDrive(K.drive({ files: Object.assign({}, drive.files) }));
-    P = counted(AE.create(M, io, { charRom: glyphs, drive, cpuPort: st.cpu.pdata, cpuDir: st.cpu.pdir }));
+    naming = false;
+    P = watchName(counted(AE.create(M, io, { charRom: glyphs, drive, cpuPort: st.cpu.pdata, cpuDir: st.cpu.pdir })));
     it = P.native_startup_enter_vm(); lastCp = 0x4000; owed = 0; stack.length = 0;
     nextIrq = irqDue();
   }
@@ -451,7 +462,7 @@ function create(o) {
   return {
     M, colour, vic, sidw, input, KEY, missing,
     get t() { return t; }, get frame() { return frameIdx; }, get P() { return P; }, get target() { return target; },
-    get passes() { return passes; }, get busy() { return busy; },
+    get passes() { return passes; }, get busy() { return busy; }, get naming() { return naming; },
     // the frame last shown, and how many frames the clock has run ahead of it
     get shown() { return last ? last.frame : -1; }, get ahead() { return queue.length; },
     get drive() { return drive; },

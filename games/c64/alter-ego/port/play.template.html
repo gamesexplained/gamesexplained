@@ -93,7 +93,7 @@ section table{margin:6px 0 18px}
     <ul class="pl-keys" id="pl-keys">
       <li class="pl-keys-tap">Tap a key in this list to press it in the game.</li>
       <li><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> the joystick: move the arrow to an answer, a square of the life map or a choice beside it</li>
-      <li><kbd data-key="RETURN">Enter</kbd> or <kbd>Right Alt</kbd>: fire, to take what the arrow points at</li>
+      <li><kbd>Space</kbd> or <kbd data-key="RETURN">Enter</kbd>: fire, to take what the arrow points at</li>
       <li>Beside the life map: <kbd data-key="F1">F1</kbd> <kbd data-key="F3">F3</kbd> <kbd data-key="F5">F5</kbd> <kbd data-key="F7">F7</kbd> the choices on the left, <kbd data-key="LSHIFT+F1">F2</kbd> <kbd data-key="LSHIFT+F3">F4</kbd> <kbd data-key="LSHIFT+F5">F6</kbd> <kbd data-key="LSHIFT+F7">F8</kbd> those on the right</li>
       <li><kbd data-key="STOP">Esc</kbd> is RUN/STOP: the menu to save the game, resume a saved one, see your status or quit</li>
       <li>Your name: type it<form class="pl-type" id="pl-type"> here <input type="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="enter" maxlength="20" aria-label="A name to type into the game"></form>, <kbd data-key="DEL">Backspace</kbd> rubs out, <kbd data-key="RETURN">Enter</kbd> ends it</li>
@@ -222,7 +222,7 @@ function tick(now) {
   if (n) present();
 }
 // --- input: the keyboard as the C64's, the arrows as the joystick in port 2
-const JOY = { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 8, AltRight: 16, NumpadEnter: 16 };
+const JOY = { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 8, NumpadEnter: 16 };
 const CODE = { Space: 'SPACE', Enter: 'RETURN', Backspace: 'DEL', ShiftLeft: 'LSHIFT', ShiftRight: 'RSHIFT', Escape: 'STOP',
   F1: 'F1', F2: 'LSHIFT+F1', F3: 'F3', F4: 'LSHIFT+F3', F5: 'F5', F6: 'LSHIFT+F5', F7: 'F7', F8: 'LSHIFT+F7',
   Minus: '-', NumpadSubtract: '-', Equal: '=', NumpadAdd: '+', Period: '.', Comma: ',', Slash: '/', Semicolon: ';', Quote: ':' };
@@ -247,10 +247,12 @@ function c64Key(e) {
 }
 function onKey(e, down) {
   if (!running || e.metaKey || e.ctrlKey) return;
-  const k = JOY[e.code] !== undefined ? JOY[e.code] : c64Key(e);
+  let k = JOY[e.code] !== undefined ? JOY[e.code] : c64Key(e);
   if (k === null) return;
+  // Space is fire, as the game reads RETURN, and a space only in a name being typed
+  if (k === 'SPACE' && !rt.naming) k = 'RETURN';
   e.preventDefault();
-  if (down) held.down(e.code, k); else held.up(e.code);
+  if (!down) held.up(e.code); else if (!e.repeat || !held.has(e.code)) held.down(e.code, k);
 }
 let active = false;
 screen.addEventListener('focus', () => { active = true; screen.classList.add('pl-focus'); });
