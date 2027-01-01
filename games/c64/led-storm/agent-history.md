@@ -71,3 +71,10 @@ the game's own code.
   sides the same made-up values for the chips' moving registers. The page
   reads its own chips, and the pictures of stage 9 differed until the C64
   beside it did too.
+- **The reader review of the new tab** (a fresh agent on claude-opus-5-6)
+  found ten weaknesses, and all that were this game's were fixed: the key list
+  left out the carrier, and on a phone what the stick and fire do; the
+  differences table named the wrong stage; the silent gift of fuel was hard
+  to follow on the Sound tab and became a section of Discoveries. It also
+  noticed that SKY CITY 009 is printed off centre. Left alone: the site's
+  Contents button covers a key on a phone, which is the site's.

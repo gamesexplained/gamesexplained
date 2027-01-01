@@ -204,7 +204,12 @@ corrected (`game.json`, `accuracy`).
 - The longest bar of colours on the title runs past its table and takes its
   last colours from the code of `set_colour_bars`, `$3B4D`-`$3B58`.
 - `show_title` calls `dissolve_wait` where it means to write there, so the
-  letters always dissolve in at one step a frame.
+  letters always dissolve in at one step a frame. `show_ending` does write
+  there, a `BIT`, and nothing writes the call back, so after an ending the
+  title's letters appear at once.
+- The name of stage 9, SKY CITY 009, is printed from column 0. The other
+  eight start at columns 11 to 16, which centres them (`stage_name_1` to
+  `stage_name_9`).
 - The name of a stage stays for 255 frames, about five seconds, unless fire
   is pressed: the wait of 100 goes into A, and `wait_fire_or_frames` counts X.
 
