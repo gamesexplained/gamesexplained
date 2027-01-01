@@ -58,7 +58,8 @@ of a game's tabs but Source code and About (a top-level section with an id
 and a heading) closes with a row of reaction buttons, one count per page and
 section id (add_reactions); the counter is the Worker in site/reactions/, and
 lib/reactions.js draws them.
-Plus a home page with the catalogue and the games most recently added or changed
+Plus a home page (home_page) with a few finds of the day (site/finds.json), games to play,
+the catalogue and the games most recently added or changed
 (from git history), a page for each platform with games, <platform>/index.html
 (from site/platform.html: its catalogue alone, the page the platform in a game's
 breadcrumb links to; both pages take the catalogue, with its search and filters,
@@ -72,9 +73,11 @@ from git history: feed_items; every page's head names it),
 about.html (from site/about-site.html: who runs the site and the
 principles it follows; static) and accuracy.html (from site/accuracy.html: how a
 listing's comments are checked, which every About tab's table of those steps
-links to; static). Every page with the bar at its top (all but the home page)
-gets a search button at the bar's end, and search.json lists every game for it
-to search (add_search; site.js opens it, from the button or the / key). And what lets a phone
+links to; static). A page for each row of BROWSE (from site/browse.html):
+one tab of every game side by side, such as discoveries.html, play.html and sound.html, which
+the menu on the home page names (site_nav). Every page with the bar at its top
+gets a search button at the bar's end, and search.json lists every game, and discoveries.json
+every find on a Discoveries tab, for it to search (add_search, browse_pages; site.js opens it, from the button or the / key). And what lets a phone
 install the site as an app: manifest.webmanifest, icons/ (kit/scripts/icons.py
 draws them) and sw.js at the root, with lines in every page's head that point
 at them.
@@ -2110,33 +2113,6 @@ def hook(g):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", m.group(1))).strip() if m else ""
 
 
-def featured_frames(g):
-    """game.json's "featured_frames": more pictures from the game folder for the featured box to fade
-    through after the title image. Each must be a file in the game folder, as title_image must."""
-    gdir = os.path.join(ROOT, "games", g["platform"], g["slug"])
-    out = []
-    for p in g.get("featured_frames") or []:
-        ok = isinstance(p, str) and p and not os.path.isabs(p) and os.path.normpath(p) == p and ".." not in p.split(os.sep)
-        if ok and os.path.isfile(os.path.join(gdir, p)):
-            out.append(p)
-        else:
-            warn(f"{g['platform']}/{g['slug']} featured_frames entry {p!r} is not a file in the game folder")
-    return out
-
-
-def featured_html(g):
-    """One game, large: title screen, the title and its opening line."""
-    plat, slug = g["platform"], g["slug"]
-    meta = " · ".join(x for x in (PLATFORM_NAMES.get(plat, plat), str(g.get("year") or ""), g.get("publisher") or "") if x)
-    shot = shot_html(g)
-    frames = [f"{plat}/{slug}/{p}" for p in featured_frames(g)]
-    if frames and shot.startswith("<img"):
-        shot = shot.replace("<img ", f'<img data-frames="{html.escape(" ".join(frames), quote=True)}" ', 1)
-    return (f'<a class="show" href="{plat}/{slug}/">{shot}'
-            f'<span class="cap"><b>{html.escape(g.get("title", slug))}</b><span class="m">{html.escape(meta)}</span></span>'
-            f'<p class="hook">{html.escape(hook(g))}</p></a>')
-
-
 TIER_GROUPS = {"diamond": "diamond", "gold": "gold", "platinum": "platinum", "silver-claimed": "silver", "silver": "silver",
                "bronze": "bronze"}
 
@@ -2185,50 +2161,92 @@ def platform_badge(g, root):
     return f'<a class="plat" href="{root}{plat}/" title="{name}" aria-label="{name}">{icon}</a>' if icon else ""
 
 
-def tile_html(g, root, line, foot, data="", badge=True):
-    """A game's card, as New and updated and the catalogue show one: the tier up the left edge,
+def tile_html(g, root, line, foot, data="", badge=True, tab=""):
+    """A game's card, as New and updated, the catalogue and the browse pages show one: the tier up the left edge,
     the title screen, the game's title (the card's link), a line on who, a line in small type, and
     the machine's logo in the corner. root is the way up to the site's top from the page the card
-    is on; badge=False leaves the logo out, on a page of one platform's games."""
+    is on; badge=False leaves the logo out, on a page of one platform's games; tab is the page of the
+    game the card opens, its first unless said."""
     plat, slug = g["platform"], g["slug"]
     line = f'<span class="v">{line}</span>' if line else ""
     return (f'<div class="tile t-{tier_group(g)}"{data}>{tier_edge(g)}{shot_html(g, "thumb", root)}'
             f'{platform_badge(g, root) if badge else ""}<span class="body">'
-            f'<a class="g" href="{root}{plat}/{slug}/">{html.escape(g.get("title", slug))}</a>{line}{foot}</span></div>')
+            f'<a class="g" href="{root}{plat}/{slug}/{tab}">{html.escape(g.get("title", slug))}</a>{line}{foot}</span></div>')
 
 
 def search_words(g):
     """What a search finds a game by, lower case: its title, publisher, developer, machine, year,
-    the line that sells it and the people who contributed it. The catalogue's search and the
+    the line that sells it, the people its credits name and the people who contributed it. The catalogue's search and the
     search in the bar (search.json) read the same words."""
     plat = g["platform"]
     words = " ".join(str(x) for x in (g.get("title", g["slug"]), g.get("publisher"), g.get("developer"),
-                                     PLATFORM_NAMES.get(plat, plat), g.get("year"), hook(g),
+                                     PLATFORM_NAMES.get(plat, plat), g.get("year"), hook(g), *people(g),
                                      *(login or name for _, name, login, _ in named(g["_cons"]))) if x)
     return html.unescape(words).lower()
 
 
-def card_html(g, root="", badge=True):
+def people(g):
+    """The people game.json credits with making the game, for the catalogue's By person: each name of
+    its credits' "by", a list of names ("A, B and C") taken apart and a company's name or a note in
+    brackets left out."""
+    out = []
+    for c in g.get("credits") or []:
+        by = re.sub(r"\([^)]*\)", "", str(c.get("by") or c.get("name") or "") if isinstance(c, dict) else str(c))
+        for who in re.split(r",\s*(?:and\s+)?|\s+and\s+|\s*&\s*", by):
+            who = " ".join(who.split())
+            if re.fullmatch(r"[^\W\d_][\w.'’-]*(?: [\w.'’-]+){1,3}", who) and not re.search(
+                    r"\d|\b(?:for|of|and|the|Ltd|Inc|Software|Games|Designs|Systems|Laboratory|Associates|Engineering|Studios?)\b", who) \
+                    and who not in out:
+                out.append(who)
+    return out
+
+
+def publisher_key(name, known):
+    """The name a publisher's games are grouped under: without a note in brackets, and without a closing
+    "Software", "Systems", "Ltd" or the like when another game gives the shorter name (known), so
+    "Ocean Software" files with "Ocean"."""
+    name = re.sub(r"\s*\([^)]*\)", "", name or "").strip()
+    short = re.sub(r"(?:,? (?:Software|Systems|Ltd\.?|Inc\.?))+$", "", name)
+    return short if short in known else name
+
+
+def card_html(g, root="", badge=True, tab="", line=None, kind=""):
     """Every game, in the catalogue: its card (tile_html), naming the people who contributed it,
     as its banner does (named), and the year and publisher. The data- attributes are what the
-    catalogue's search, filters and sorts read (site.js)."""
+    catalogue's search, filters and sorts read (site.js). A browse page gives the tab its cards
+    open, a line of its own in place of the contributors and the kind its filter sorts them by."""
     plat, slug = g["platform"], g["slug"]
     cons = named(g["_cons"])
     words = search_words(g)
     data = (f' data-platform="{html.escape(plat)}" data-platform-name="{html.escape(PLATFORM_NAMES.get(plat, plat))}"'
             f' data-tier="{tier_group(g)}" data-year="{g.get("year") or ""}" data-added="{html.escape(g.get("created") or "")}"'
-            f' data-title="{html.escape(g.get("title", slug))}" data-q="{html.escape(words)}"')
+            f' data-title="{html.escape(g.get("title", slug))}" data-q="{html.escape(words)}"'
+            f' data-publisher="{html.escape(g.get("_publisher") or g.get("publisher") or "")}" data-people="{html.escape("|".join(people(g)))}"'
+            + (f' data-kind="{html.escape(kind)}"' if kind else ""))
     who = names([person_html(name, login) for _, name, login, _ in cons])
     made = " · ".join(str(x) for x in (g.get("year"), g.get("publisher")) if x)
-    return tile_html(g, root, f"contributed by {who}" if who else "", f'<span class="m">{html.escape(made)}</span>', data, badge)
+    if line is None:
+        line = f"contributed by {who}" if who else ""
+    return tile_html(g, root, line, f'<span class="m">{html.escape(made)}</span>', data, badge, tab)
 
 
-def catalogue_html(games, root="", badge=True):
+GAME_SORTS = (("tier", "Most complete first"), ("az", "A to Z"), ("year", "By year"), ("person", "By person"),
+              ("publisher", "By publisher"), ("new", "Newest on the site"))
+
+
+def catalogue_html(games, root="", badge=True, title="All games", cards=None, noun=("game", "games"), sorts=GAME_SORTS,
+                   find="publishers, people, ideas", rows=1):
     """The catalogue, from site/catalogue.html: the heading, the finder (search, sort, view and
-    filters, which site.js shows) and a card for each game, best first. The home page and each
-    platform's page show the same one, so a change to it reaches both."""
-    return fill(read(os.path.join(SITE, "catalogue.html")), games=f'{len(games)} game{"s" if len(games) != 1 else ""}',
-                cards="".join(card_html(g, root, badge) for g in by_tier(games)))
+    filters, which site.js shows) and a card for each game, best first. The home page, each
+    platform's page and the browse pages show the same one, so a change to it reaches all of them.
+    cards are the cards when they are not the games' own, noun what one of them is called, sorts the
+    ways to order them, the first as the page opens, and rows how many rows of a group show at first."""
+    known = {re.sub(r"\s*\([^)]*\)", "", g.get("publisher") or "").strip() for g in games}
+    if cards is None:
+        cards = [card_html(dict(g, _publisher=publisher_key(g.get("publisher"), known)), root, badge) for g in by_tier(games)]
+    return fill(read(os.path.join(SITE, "catalogue.html")), title=html.escape(title), one=noun[0], many=noun[1], rows=str(rows),
+                games=f"{len(cards):,} {noun[len(cards) != 1]}", find=html.escape(find),
+                sorts="".join(f'<option value="{k}">{html.escape(t)}</option>' for k, t in sorts), cards="".join(cards))
 
 
 def platform_pages(games, out_root):
@@ -2257,11 +2275,221 @@ def machines_html(games):
     return f'<nav class="machines" aria-label="Games by machine">{chips}</nav>'
 
 
-def featured_game(games):
-    """The game the home page opens with: the one whose game.json says "featured": true,
-    else the first a person has curated, else the first there is."""
-    return (next((g for g in games if g.get("featured")), None)
-            or next((g for g in games if g.get("tier") in CURATED), games[0] if games else None))
+# --- the browse pages: one tab of every game, side by side
+KINDS = {"secret": "Secret", "bug": "Bug", "cut": "Cut content", "manual": "Manual vs code", "other": "Also found"}
+# a closing section on what nobody knows yet is no find
+NOT_A_FIND = re.compile(r"what (?:is|we have) not settled|(?:open )?questions\b.*\b(?:open|unanswered)|open questions", re.I)
+MANUAL = re.compile(r"where (?:the )?.*\bdisagree", re.I)
+
+
+def sections(page):
+    """A built page's sections that have a heading, in page order: (id, heading), a badge in the heading left out."""
+    scan = Outline()
+    scan.feed(page); scan.close()
+    out = [(s["id"], " ".join((s["h2"] or s["fig"] or "").split())) for s in scan.items]
+    return [(i, h) for i, h in out if i and h]
+
+
+def tab_of(out_root, g, files):
+    """(file, its page as built) for the first of files the game has, or None."""
+    for f in files:
+        p = os.path.join(out_root, g["platform"], g["slug"], f)
+        if os.path.isfile(p):
+            return f, read(p)
+    return None
+
+
+def game_line(g):
+    return " · ".join(str(x) for x in (g.get("title", g["slug"]), PLATFORM_NAMES.get(g["platform"], g["platform"]), g.get("year")) if x)
+
+
+def discoveries(games, out_root):
+    """Every find on a Discoveries tab: {game, kind, title, url}. The kind is the heading's own prefix
+    ("Bug:", "Secret:"), "manual" for a section on where the code and what was written about the game
+    disagree, else "other". They come a game at a time in turn, the first find of each and then the
+    second, so that a page of them does not open with one game."""
+    turns = []
+    for g in by_tier(games):
+        tab = tab_of(out_root, g, ("discoveries.html",))
+        n = 0
+        for sid, h in sections(tab[1]) if tab else ():
+            kind, title = section_tag("", h)
+            if NOT_A_FIND.match(title):
+                continue
+            kind = kind if kind in ("bug", "secret") else "manual" if MANUAL.match(title) else "other"
+            turns.append((n, {"game": g, "kind": kind, "title": title, "url": f'{g["platform"]}/{g["slug"]}/discoveries.html#{sid}'}))
+            n += 1
+    return [d for _, d in sorted(turns, key=lambda t: t[0])]
+
+
+def find_card(d):
+    """One find as a card: the picture, its kind, its heading (the card's link) and the game it is in."""
+    g, img = d["game"], d.get("image") or title_image(d["game"])
+    title = g.get("title", g["slug"])
+    words = html.unescape(" ".join(str(x) for x in (d["title"], d.get("text"), KINDS[d["kind"]], title, g.get("publisher"),
+                                                    PLATFORM_NAMES.get(g["platform"]), g.get("year")) if x)).lower()
+    shot = (f'<img class="thumb{" whole" if img.startswith("finds/") else ""}" src="{html.escape(img)}" alt="{html.escape(d.get("alt") or "")}" loading="lazy">' if img
+            else '<span class="thumb missing" aria-hidden="true"></span>')
+    text = f'<span class="v">{html.escape(d["text"])}</span>' if d.get("text") else ""
+    return (f'<div class="tile find" data-platform="{g["platform"]}" data-platform-name="{html.escape(PLATFORM_NAMES.get(g["platform"], g["platform"]))}"'
+            f' data-tier="{tier_group(g)}" data-year="{g.get("year") or ""}" data-title="{html.escape(title)}" data-kind="{KINDS[d["kind"]]}"'
+            f' data-q="{html.escape(words)}">{shot}<span class="body"><span class="kind k-{d["kind"]}">{KINDS[d["kind"]]}</span>'
+            f'<a class="g" href="{html.escape(d["url"])}">{html.escape(d["title"])}</a>{text}<span class="m">{html.escape(game_line(g))}</span></span></div>')
+
+
+def discovery_cards(games, out_root, files):
+    return [find_card(d) for d in discoveries(games, out_root)]
+
+
+def prose(page):
+    """A page's words, without its scripts, styles and tags."""
+    return html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style|nav)\b.*?</\1>", " ", page, flags=re.S)))
+
+
+def tab_cards(say):
+    """The cards of a browse page with one card a game: every game that has the tab, best first, each
+    opening that tab. say(page) gives a card's (line, kind) from the tab's page as built."""
+    def cards(games, out_root, files):
+        out = []
+        for g in by_tier(games):
+            tab = tab_of(out_root, g, files)
+            if tab:
+                line, kind = say(tab[1])
+                out.append(card_html(g, tab=tab[0], line=html.escape(line), kind=kind))
+        return out
+    return cards
+
+
+def sound_says(page):
+    """A Sound tab's card: its first heading, and whether the tab has music to play: a heading that says
+    "Music:" or names a tune, or a page that speaks of its tunes more than once and nowhere says there is no music."""
+    tags = [section_tag("", h) for _, h in sections(page)]
+    words = prose(page)
+    music = any(k == "music" or re.search(r"\btunes?\b", t, re.I) for k, t in tags) or (
+        len(re.findall(r"\btunes?\b", words, re.I)) > 1 and not re.search(r"\bno music\b|\bwithout music\b", words, re.I))
+    return next((t for _, t in tags if t), ""), "Music" if music else "Effects only"
+
+
+# The site's menu names these, and each is a page built from one tab of every game. To add one, add a row:
+# its file, its name in the menu, the files a game may keep the tab in, the page's introduction, its
+# heading over the cards, its cards, and how the catalogue names, sorts and searches them.
+BROWSE = (
+    {"page": "discoveries.html", "name": "Discoveries", "files": ("discoveries.html",), "cards": discovery_cards,
+     "intro": "The bugs, the secrets and the things that were cut, from every game on the site. Each one opens the section that explains it.",
+     "title": "All discoveries", "noun": ("discovery", "discoveries"), "rows": 4, "find": "games, years",
+     "sorts": (("kind", "By kind"), ("game", "By game"), ("year", "By year"))},
+    {"page": "play.html", "name": "Play", "files": ("play.html",), "cards": tab_cards(lambda page: ("", "")),
+     "intro": "These games run here, in your browser.",
+     "title": "Games to play", "noun": ("game", "games"), "rows": 3, "find": "publishers, people, ideas",
+     "sorts": (("az", "A to Z"),) + tuple(x for x in GAME_SORTS if x[0] != "az")},
+    {"page": "sound.html", "name": "Sound", "files": ("sound.html", "music.html"), "cards": tab_cards(sound_says),
+     "intro": "Play the music and the sound effects of every game here, and see how each machine makes them.",
+     "title": "Games to listen to", "noun": ("game", "games"), "rows": 4, "find": "composers, publishers, ideas",
+     "sorts": (("kind", "Music first"),) + GAME_SORTS},
+)
+
+
+def site_nav(here):
+    """The bar at the top of the home page and the browse pages: the site's name, its menu with the page
+    the reader is on marked, the search (site.js) and the way to add a game."""
+    links = [("./", "Games")] + [(b["page"], b["name"]) for b in BROWSE] + [("./#machines", "Machines")]
+    menu = "".join(f'<a href="{u}"' + (' aria-current="page"' if u == here else "") + f">{t}</a>" for u, t in links)
+    search = SEARCH_BUTTON.replace("<kbd", '<span class="say">Search games, people, bugs…</span><kbd', 1)
+    return (f'<nav class="sitenav" aria-label="Site"><a class="brand" href="./">Games Explained</a><span class="menu">{menu}</span>'
+            f'{search}<a class="cta" href="./#contribute">Explain a game</a></nav>')
+
+
+def browse_pages(games, out_root):
+    """Write each page of BROWSE from site/browse.html, and discoveries.json, the finds the search in the
+    bar reads: each as t its heading, u its address from the site's top, i a picture and m its kind and game.
+    Gives the cards of each page by its file, for the home page's counts."""
+    made = {}
+    for b in BROWSE:
+        cards = made[b["page"]] = b["cards"](games, out_root, b["files"])
+        open(os.path.join(out_root, b["page"]), "w", encoding="utf-8").write(
+            fill(read(os.path.join(SITE, "browse.html")), site_title=f'{b["name"]} · Games Explained', lib="lib", nav=site_nav(b["page"]),
+                 name=b["name"], intro=html.escape(b["intro"]),
+                 catalogue=catalogue_html(games, title=b["title"], cards=cards, noun=b["noun"], sorts=b["sorts"], find=b["find"], rows=b["rows"])))
+    with open(os.path.join(out_root, "discoveries.json"), "w", encoding="utf-8") as f:
+        json.dump([{"t": d["title"], "u": d["url"], "i": title_image(d["game"]), "m": KINDS[d["kind"]] + " · " + game_line(d["game"])}
+                   for d in discoveries(games, out_root)], f, ensure_ascii=False, separators=(",", ":"))
+    return made
+
+
+# --- the home page's finds and its row of games to play
+def chosen_finds(games, out_root):
+    """site/finds.json, the finds the home page shows a few of each day: each a game, a kind (KINDS), a
+    title, a sentence of text, the link to its section and an image, both from the game's folder (an
+    image that starts "finds/" is in site/finds/), and alt, what the image shows. A find of a game that is
+    hidden is left out; one whose section or image is not there stops the build."""
+    p, by_key, out = os.path.join(SITE, "finds.json"), {f'{g["platform"]}/{g["slug"]}': g for g in games}, []
+    for d in json.load(open(p, encoding="utf-8")) if os.path.isfile(p) else []:
+        g = by_key.get(d["game"])
+        if not g:
+            if d["game"] not in _hidden:
+                sys.exit(f'site/finds.json: {d["game"]} is not a game on the site')
+            continue
+        if d["kind"] not in KINDS:
+            sys.exit(f'site/finds.json: kind {d["kind"]!r} of {d["title"]!r} is none of {", ".join(KINDS)}')
+        f, _, sid = d["link"].partition("#")
+        page = os.path.join(out_root, d["game"], f)
+        if not os.path.isfile(page) or sid and f'id="{sid}"' not in read(page):
+            sys.exit(f'site/finds.json: {d["title"]!r} links to {d["link"]}, which {d["game"]} does not have')
+        own = d["image"].startswith("finds/")
+        if not os.path.isfile(os.path.join(SITE, d["image"]) if own else os.path.join(ROOT, "games", d["game"], d["image"])):
+            sys.exit(f'site/finds.json: the image {d["image"]} of {d["title"]!r} is missing')
+        out.append(dict(d, game=g, url=f'{d["game"]}/{d["link"]}', image=d["image"] if own else f'{d["game"]}/{d["image"]}'))
+    return out
+
+
+def finds_html(finds):
+    """(the large box, the row under it) of the home page. Both hold every find, all but the first few
+    hidden; site.js shows the day's: five in the box, one at a time, and the next four in the row."""
+    big = []
+    for n, d in enumerate(finds):
+        g = d["game"]
+        meta = game_line(g) + (f' · {g["publisher"]}' if g.get("publisher") else "")
+        big.append(f'<a class="feat" href="{html.escape(d["url"])}"{" hidden" if n else ""}><img class="shot" src="{html.escape(d["image"])}" '
+                   f'alt="{html.escape(d.get("alt") or "")}"{" loading=lazy" if n else ""}><span class="b"><span class="eyebrow">Found in the code</span>'
+                   f'<span class="kind k-{d["kind"]}">{KINDS[d["kind"]]}</span><b class="h">{html.escape(d["title"])}</b>'
+                   f'<span class="p">{html.escape(d["text"])}</span><span class="m">{html.escape(meta)}</span></span></a>')
+    row = [find_card(d).replace('<div class="tile find"', f'<div class="tile find"{"" if 5 <= n < 9 else " hidden"}', 1) for n, d in enumerate(finds)]
+    return "".join(big), "".join(row)
+
+
+def play_row(games):
+    """The home page's games to play: site/config.json's home_play, each a game and a picture of it in play."""
+    by_key, out = {f'{g["platform"]}/{g["slug"]}': g for g in games}, []
+    for d in json.load(open(os.path.join(SITE, "config.json"))).get("home_play", []):
+        g = by_key.get(d["game"])
+        gdir = os.path.join(ROOT, "games", d["game"])
+        if not g:
+            continue
+        if not os.path.isfile(os.path.join(gdir, "play.html")) or not os.path.isfile(os.path.join(gdir, d["image"])):
+            sys.exit(f'site/config.json home_play: {d["game"]} has no play.html or no {d["image"]}')
+        title = html.escape(g.get("title", g["slug"]))
+        meta = " · ".join(str(x) for x in (PLATFORM_NAMES.get(g["platform"], g["platform"]), g.get("year")) if x)
+        out.append(f'<a class="playcard" href="{d["game"]}/play.html"><span class="pw"><img class="shot" src="{d["game"]}/{html.escape(d["image"])}" alt="" loading="lazy">'
+                   f'<span class="pb">▶ Play</span></span><span class="b"><b>{title}</b><span class="m">{html.escape(meta)}</span></span></a>')
+    return "".join(out)
+
+
+def differs(g):
+    """How many rows of a game's features.md say the code differs from what was written about the game."""
+    p = os.path.join(ROOT, "games", g["platform"], g["slug"], "features.md")
+    rows = [ln.strip().strip("|").split("|") for ln in read(p).splitlines() if ln.startswith("|")] if os.path.isfile(p) else []
+    return sum(any(re.match(r"\s*\**differs\b", c) for c in row) for row in rows)
+
+
+def home_page(games, out_root, cards):
+    """The home page, from site/index.html; cards are the browse pages' (browse_pages), which its counts count."""
+    has = lambda page, *kinds: sum(any(f'data-kind="{k}"' in c for k in kinds) for c in cards[page])
+    feats, row = finds_html(chosen_finds(games, out_root))
+    return fill(read(os.path.join(SITE, "index.html")), site_title="Games Explained", lib="lib", nav=site_nav("./"),
+                games_n=f"{len(games):,}", machines_n=str(len({g["platform"] for g in games})),
+                found=f'{has("discoveries.html", KINDS["bug"], KINDS["secret"]):,}', differs=f"{sum(map(differs, games)):,}",
+                play_n=f'{len(cards["play.html"]):,}', tunes=f'{has("sound.html", "Music"):,}', feats=feats, finds=row, play=play_row(games),
+                catalogue=catalogue_html(games), recent=recent_html(recent_changes(games)), machines=machines_html(games))
 
 
 # --- the home page's New and updated row: the latest games added or changed, from git history
@@ -2369,7 +2597,7 @@ def recent_html(rows):
                                    f'<span class="m">{new}{who + " · " if who else ""}{when}</span>'))
         else:
             cards.append(tile_html(r["game"], "", r["kind"] + (f" by {who}" if who else ""), when))
-    return (f'<div class="recent"><div class="cathead"><h2>New and updated</h2>'
+    return (f'<div class="recent"><div class="cathead"><h2 id="new">New and updated</h2>'
             f'<span><a href="feed.xml">RSS feed</a> · <a href="{html.escape(repo)}/commits/main/games">All changes</a></span></div>'
             f'<div class="cards" tabindex="0" aria-label="New and updated games">{"".join(cards)}</div>'
             f'<div class="dots" aria-label="Pages"></div></div>')
@@ -3027,11 +3255,10 @@ def main():
             _hidden.add("/".join(gj.replace(os.sep, "/").split("/")[-3:-1]))
             continue
         games.append(build_game(os.path.dirname(gj), out_root))
-    feat = featured_game(games)
-    home = fill(read(os.path.join(SITE, "index.html")), site_title="Games Explained", lib="lib",
-                catalogue=catalogue_html(games), featured=featured_html(feat) if feat else "",
-                recent=recent_html(recent_changes(games)), machines=machines_html(games))
-    open(os.path.join(out_root, "index.html"), "w").write(home)
+    if os.path.isdir(os.path.join(SITE, "finds")):
+        shutil.copytree(os.path.join(SITE, "finds"), os.path.join(out_root, "finds"))
+    cards = browse_pages(games, out_root)
+    open(os.path.join(out_root, "index.html"), "w").write(home_page(games, out_root, cards))
     platform_pages(games, out_root)
     history = landed(games)   # read once: the status page's contributors and the activity page
     open(os.path.join(out_root, "status.html"), "w").write(status_page(games, history[0]))
