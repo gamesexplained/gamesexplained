@@ -66,7 +66,7 @@ browser port uses the committed listing for data. The test starts the
 reference at the loader handoff. The saved tables at $0334 matter on
 Sunday because the game reads the next day list from inside them.
 Testing also exposed the raster interrupt that takes away a life while
-the street is being rebuilt. The port corrects 24 listing comments,
+the street is being rebuilt. The port corrects 26 listing comments,
 including the delay on leaning and the way the last house is skipped.
 
 The independent GPT-6.3 Astra review tried the built pages at desktop

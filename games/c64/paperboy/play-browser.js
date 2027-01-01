@@ -3,6 +3,33 @@
 // drawing routine without replacing the port, supplying keys or editing state.
 const assert = require('node:assert/strict');
 const { start, pageClock, watchErrors } = require('../../../kit/scripts/play_browser.js');
+const { game } = require('../../../kit/scripts/port_check.js');
+const g = game(__dirname);
+g.lib('c64', 'cpu6502');
+globalThis.C64Machine = require('../../../kit/c64/machine.js');
+const { pb } = g.run('discoveries.html', 'pb-game', 'pb');
+
+// Compare the two character screens, sprite list, working tables, lives
+// and score that reached drawFrame in Chromium. The simulated C64 gets
+// the same steady press of Up, from the first joystick read.
+const ranges = [[0x2a91,0x2a94],[0x3209,0x35dd],[0x35ec,0x379f],
+  [0x3ef2,0x3f7d],[0xe000,0xe3e7],[0xe400,0xe7e7]];
+async function checkRide(page) {
+  const frames = await page.evaluate(() => window.ride);
+  assert(frames.length >= 120, 'at least 120 drawn frames on Monday');
+  const m = pb.start(g.listing().ram);
+  pb.stick(m,1);
+  for (const [i,frame] of frames.entries()) {
+    assert(m.runPasses(1,100));
+    const expected = Buffer.concat(ranges.map(([a,b]) => m.ram.subarray(a,b+1)));
+    const actual = Buffer.from(frame,'base64');
+    assert.equal(actual.length,expected.length);
+    const offset = expected.findIndex((v,j) => v !== actual[j]);
+    assert.equal(offset,-1,'drawn frame ' + i + ' differs at byte ' + offset);
+  }
+  console.log('Paperboy: ' + frames.length + ' browser frames match the C64');
+}
+
 (async () => {
   const { browser, base, stop } = await start(process.argv.slice(2));
   try {
@@ -16,13 +43,18 @@ const { start, pageClock, watchErrors } = require('../../../kit/scripts/play_bro
       await page.getByRole('link',{name:'Play',exact:true}).first().click();
       await page.waitForSelector('#pl-over button');
       await clock.hold();
-      await page.evaluate(() => {
+      await page.evaluate(ranges => {
+        window.ride = [];
         const draw = C64.drawFrame;
         C64.drawFrame = (canvas, f) => {
           window.rider = Array.from([0x35ab,0x36f4,0x36f5,0x35c5,0x36fb],a => f.mem[a]);
+          if (ranges && f.vic[0x11] !== 0x1b && window.ride.length < 122) {
+            const bytes = ranges.map(([a,b]) => String.fromCharCode(...f.mem.subarray(a,b+1)));
+            window.ride.push(btoa(bytes.join('')));
+          }
           return draw(canvas,f);
         };
-      });
+      }, touch ? null : ranges);
       const fire = () => touch ? page.locator('.pc-fires').tap() : page.keyboard.press('Space');
       const picture = () => page.locator('#pl-cv').evaluate(c => c.toDataURL());
       const rider = () => page.evaluate(() => window.rider);
@@ -31,7 +63,9 @@ const { start, pageClock, watchErrors } = require('../../../kit/scripts/play_bro
       const front = await picture();
       await fire(); await clock.run(150);
       assert.notEqual(await picture(),front);
-      await clock.run(3500);
+      if (!touch) await page.keyboard.down('ArrowUp');
+      await clock.run(touch ? 3500 : 5700);
+      if (!touch) await checkRide(page);
       assert.equal(await page.locator('#pl-status').innerText(),'Monday');
       const before = await rider();
       assert.equal(before[0],0);
