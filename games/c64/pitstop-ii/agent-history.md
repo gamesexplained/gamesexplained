@@ -45,3 +45,6 @@ leaves behind, where the page had said 210.
 Later that day Aaron asked whether the computer's car wears its tyres out. It
 does, and the game's own code run with a follower showed it bursting one,
 so the Opponent tab now opens with how complete that car is.
+
+He had taken every car on the road for a full simulation, so the tab now
+says first which one is, and has a section on how the traffic steers.

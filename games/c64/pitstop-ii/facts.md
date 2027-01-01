@@ -77,7 +77,11 @@ Pumping adds one unit every 16 frames; the 75th empties the tank (*live*).
 **Traffic**. One car for each two segments of the lap: 57, 43, 49, 64, 42
 and 53. All move at half the drivers' average speed plus 48 mph, a
 driver who is out or in the pits left out of the average. Every second
-one weaves.
+one weaves (`place_nearest_traffic`): odd slots, so always the yellow,
+purple, orange and light green ones. Their place comes from the frame
+counter alone, 128 frames across, 128 waiting, so all weave in step. Even
+slots hold one of eight lanes. A knock moves a car 3 units for the rest of
+the race, 64 at most. Traffic never looks at the other cars.
 
 **Car against car** (`test_car_crash`). A rear tyre of the car in front
 and a front tyre of the one behind wear. Both take the average speed, the
@@ -96,6 +100,9 @@ moments on each side, a tyre burst in all eight races, after 52 to 205
 seconds, one of them after a pit stop; the clock then reads `$80` or more,
 which the standings show as DNF. In traffic it does touch the verge; with
 the road clear it never does.
+`start_race` clears both crash flags, the wear and the tanks, so after a
+DNF it lines up again in the next race of a Grand Circuit (*live*): one
+knockout a race, six a circuit.
 
 **Pits**. One visit a lap. Tyre and fuel work go on together. A worn tyre
 put back stays worn (*live*).

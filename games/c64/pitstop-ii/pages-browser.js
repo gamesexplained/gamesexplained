@@ -103,6 +103,9 @@ const colours = (cv) => new Set(new Uint32Array(cv.getContext('2d').getImageData
 
     await open('opponents', 'ps2-duelsay');
     await drawn();
+    for (const id of ['ps2-who1', 'ps2-who2', 'ps2-who3']) assert(await page.evaluate((i) => { const c = document.getElementById(i); return new Set(new Uint32Array(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.buffer)).size; }, id) > 1, id + ' is drawn');
+    await show('ps2-drones'); assert(await clock.until(async () => /all crossing to the left/.test(await say('ps2-dronesay')), 12000, null, 100), 'the traffic weaves');
+    await page.locator('#ps2-drones').focus(); await page.keyboard.press('ArrowDown'); assert(await clock.until(async () => /You knocked the/.test(await say('ps2-dronesay')), 20000, null, 100), 'and can be knocked');
     await page.locator('#ps2-leanlevel').selectOption('Pro'); await show('ps2-lean');
     assert(await clock.until(async () => /^Its rear right tyre has burst/.test(await say('ps2-leansay')), 12000, null, 100), 'left to itself, the demonstration bursts its tyre');
     await page.locator('#ps2-itstyre').selectOption('black'); await page.locator('#ps2-lean').focus(); await clock.run(100); assert.match(await say('ps2-leansay'), /rear right tyre is black/);
