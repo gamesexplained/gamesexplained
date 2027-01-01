@@ -2,6 +2,8 @@
 
 ## Skill text that changed what I did
 
+- `70-minisite`: "The game's code runs only there": guided the split between the browser’s riding rules and the reference machine in the tests.
+
 - `75-review`: "Use every control from its": the reader found that a button of the crash demonstration had an answer for one obstacle in seven, and that the training course jumped back to its start before the finish. Following the second one up showed that its clock had started 12 seconds late.
 - `60-verify`: "every other comment that says the same thing": one wrong note name in the sample led to 40 more comments with the same mistake.
 - `20-features`: "Leave the game alone for some minutes": it gave the 2 minutes 40 seconds that the bike goes on by itself.

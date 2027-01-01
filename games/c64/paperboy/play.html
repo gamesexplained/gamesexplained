@@ -1,0 +1,1436 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}: play</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 6px;white-space:nowrap}
+/* the game */
+.pl-first{padding-top:22px}
+.pl-plate{padding:18px}
+.pl-screen{position:relative;background:#000;border-radius:6px;overflow:hidden;outline:none;cursor:pointer;line-height:0}
+.pl-screen:focus-visible,.pl-screen.pl-focus{box-shadow:0 0 0 3px var(--accent)}
+.pl-screen canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.pl-over{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(0,0,0,.55);color:#fff;font-family:var(--fm);font-size:14px;line-height:1.4;text-align:center;padding:20px}
+.pl-over[hidden]{display:none}
+.pl-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.pl-status{font-family:var(--fm);font-size:12px;color:var(--ink-mute);margin-left:auto}
+.pl-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 18px;margin:16px 0 0;padding:0;list-style:none;font-size:14px;color:var(--ink-soft)}
+.pl-keys li{margin:0}
+@media (max-width:700px){:root{--gx:16px;--pp:14px;--h1:36px;--sy:36px}}
+</style>
+
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">Keep your customers until Sunday. A paper on the doorstep earns 100 points. Then <a href="discoveries.html#both">hit that house’s mailbox for another 250</a>. Break a window first and neither delivery counts.</p>
+</header>
+<main class="wrap">
+<section class="pl-first" id="game">
+  <div class="plate pl-plate">
+    <div class="pl-screen" id="pl-screen" tabindex="0" aria-label="The game's screen. Choose Start, then press Space.">
+      <canvas id="pl-cv" width="384" height="272" role="img" aria-label="Paperboy on the Commodore 64"></canvas>
+      <div class="pl-over" id="pl-over"><span id="pl-over-msg">Loading the game's data…</span></div>
+    </div>
+    <div class="pl-bar" id="pl-bar">
+      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+      <button type="button" data-crt aria-pressed="true" title="Draw the picture as a CRT television did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button>
+      <button type="button" id="pl-pause" disabled>Pause</button>
+      <span class="pl-status" id="pl-status" aria-live="polite"></span>
+    </div>
+    <ul class="pl-keys" id="pl-keys">
+      <li><kbd data-key="ArrowUp">↑</kbd> <kbd data-key="ArrowDown">↓</kbd> <kbd data-key="ArrowLeft">←</kbd> <kbd data-key="ArrowRight">→</kbd> pedal, brake and steer</li>
+      <li><kbd data-key="Space">Space</kbd> start the round or throw a paper</li>
+      <li><kbd data-key="PageUp">Page Up</kbd> starts a new game during a ride (RESTORE)</li>
+      <li>For a new best score, change letters with ↑ and ↓, move with ← and →, then press Space or Fire to finish.</li>
+    </ul>
+  </div>
+</section>
+<section id="differences">
+  <p class="fig">01 · Differences</p>
+  <h2 class="t">What differs from the original machine</h2>
+  <p>The disk loader is skipped. The ride runs at the PAL machine’s pace of about 50 frames a second. The page draws groups of sprites together, so where several cross the same line their edges can differ. The waits between screens and after a crash are approximate. Reloading clears the best score and name.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/crt.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/play-controls.js"></script>
+<script>
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const cv = $('pl-cv'), screen = $('pl-screen'), over = $('pl-over'), overMsg = $('pl-over-msg'), status = $('pl-status');
+
+/* port/bike.js */
+// The rider and both papers use speeds in 256ths of a pixel. The negative
+// speeds have their bits inverted before subtraction, including the fraction.
+function bikePort(m, io) {
+  const word = a => m[a] | m[a + 1] << 8;
+  function put(a, v) { m[a] = v; m[a + 1] = v >> 8; }
+  const speed = 0x35c1, side = 0x3708, lean = 0x35fd, straight = 0x35bf;
+  const air = 0x359d, fall = 0x359e, x = 0x36fb, y = 0x36ff;
+
+  function slowAfterCrash() {
+    if (m[0x3591]) {
+      m[0x358b] = m[0x35ac] = m[0x3596] = 0;
+      put(speed, 0);
+      m[0x35a8] = m[0x3594] = m[0x3593] = 1;
+      return;
+    }
+    m[0x35aa] = m[0x35ab] = 0;
+    if (!m[0x35a7]) {
+      if (word(0x35c5) === word(0x35f4)) m[0x35a7] = 1;
+    } else if (m[speed + 1]) put(speed, word(speed) - 90);
+    else m[0x35ac] = m[0x35a7] = m[0x359b] = 0;
+  }
+
+  function moveRiderAndPapers() {
+    if (m[0x371c] && word(0x371d) === word(0x35c5)) m[0x371c] = m[0x371f] = 0;
+    animateBike();
+    if (m[0x35aa] !== 4) io.call(0x28b2);
+    movePapers();
+  }
+
+  // Keep the whole pixel and fractional steps in the game's operand slots.
+  function step(v, fraction, negative, positive, part) {
+    if (v & 0x8000) {
+      const distance = v ^ 0xffff;
+      m[part] = distance;
+      m[negative] = (distance >> 8) + (m[fraction] < m[part]);
+      m[fraction] -= m[part];
+      return -m[negative];
+    }
+    const total = m[fraction] + v;
+    m[fraction] = total;
+    m[positive] = total >> 8;
+    return m[positive];
+  }
+  function movePapers() {
+    // Even an unused slot keeps moving. A throw inherits its fractional height.
+    for (let i = 0; i < 2; i++) {
+      m[0x36fd + i] += step(word(0x3712 + 2 * i), 0x3718 + i, 0x1aff, 0x1b20, 0x1af1);
+      const px = 0x36f7 + 2 * i;
+      if (m[px] < 4) m[px + 1] ^= 1;
+      m[px] -= 4;
+      if (word(px) < 33) m[0x36f4 + i] = 0;
+    }
+    m[0x371a] = 2;
+    moveSideways();
+  }
+  function moveSideways() {
+    const v = word(side), dx = step(v, 0x3710, 0x1ba1, 0x1bd8, 0x1b6c);
+    if (v & 0x8000) {
+      if (m[0x35ec]) {
+        put(side, 0);
+        m[x + 1] = 0;
+        m[lean] = 2;
+      } else if (word(x) >= 30) {
+        if (m[x] + dx < 0) m[x + 1] = 0;
+        m[x] += dx;
+      }
+    } else if (!m[x + 1] || m[x] < 45) {
+      if (m[x] + dx > 255) m[x + 1] = 1;
+      m[x] += dx;
+    }
+    readJoystick();
+  }
+
+  function readJoystick() {
+    if (io.input & 3) {
+      m[straight] = 1;
+      if (io.input & 2) brake();
+      else pedal();
+    } else handleBars(false);
+  }
+  // At either speed limit the game takes the same route through the
+  // steering code as if neither up nor down had been pressed.
+  function handleBars(changed) {
+    if (io.input & 12) {
+      if (!changed) m[straight] = 0;
+      steer(io.input & 4 ? -1 : 1);
+    } else {
+      if (io.input & 16) throwPaper();
+      else {
+        if (!changed) m[straight] = 0;
+        m[0x3711] = 0;
+      }
+      straightenUp();
+    }
+  }
+  function straightenUp() {
+    if (m[air] || m[fall]) return;
+    const v = word(side);
+    put(side, v & 0x8000 ? v + 20 : Math.max(0, v - 20));
+    if (v < 20 || !m[straight]) {
+      straightenDelay();
+      if (m[0x35b9] && m[lean] !== 5) m[lean] += Math.sign(2 - m[lean]);
+    }
+    coast();
+  }
+  function coast() {
+    if (m[straight] || (io.input & 3)) return;
+    if (word(speed) < 20) {
+      m[speed] = 20;
+      m[0x35ef] = 1;
+      return;
+    }
+    put(speed, word(speed) - 1);
+    m[0x35fb] = 0;
+    if (!m[0x35ee] || m[0x35ee] >= 128) {
+      m[0x35ee] = 21;
+      if (m[0x35ef]) m[0x35ef]--;
+    }
+    m[0x35ee]--;
+  }
+  function changeSpeed(delta, paperDelta) {
+    put(speed, word(speed) + delta);
+    for (const a of [0x3712, 0x3714]) put(a, word(a) + paperDelta);
+    handleBars(true);
+  }
+  function brake() {
+    m[0x35fb] = 0;
+    if (word(speed) <= 20) {
+      if (word(speed) === 20) m[0x35ef] = 1;
+      else m[speed] = m[0x35c0] = 20;
+      return handleBars(false);
+    }
+    if (!m[0x35fa]) m[0x35fa] = 1;
+    m[0x35ef] = 0;
+    changeSpeed(-8, -6);
+  }
+  function pedal() {
+    m[0x35fa] = 0;
+    if (!m[0x35fb]) {
+      m[0x35ef] = m[speed + 1] + 2;
+      m[0x35fb] = 1;
+    }
+    if (m[speed + 1] === 2) return handleBars(false);
+    if (m[0x35ee] >= 20) {
+      m[0x35ee] = 255;
+      m[0x35ef]++;
+    }
+    m[0x35ee] += 3;
+    if (m[speed] + 9 > 255) m[0x35c0]++;
+    changeSpeed(9, 4);
+  }
+  function throwPaper() {
+    m[straight] = io.input & 12 ? 0 : 1;
+    if (m[0x3711]) return;
+    m[0x3711] = 1;
+    const i = m[0x36f4] ? 1 : 0;
+    if (m[0x36f4 + i] || m[0x35ab] >= 8) return;
+    put(0x36f7 + 2 * i, word(x));
+    m[0x36fd + i] = m[y];
+    m[0x36f4 + i] = 1;
+    put(0x3712 + 2 * i, 0);
+    io.call(0x286b);
+  }
+  function steer(dir) {
+    if ((m[air] && m[fall]) || (dir < 0 && m[0x35ec])) return;
+    leanDelay();
+    if (m[0x35ed] && m[lean] !== (dir < 0 ? 0 : 4)) m[lean] += dir;
+    // The first step through zero is free of the forward speed limit.
+    const mask = dir < 0 ? 0xffff : 0, start = word(side) ^ mask;
+    const next = (start + 30) & 0xffff;
+    put(side, mask ^ (start < 0x8000 ? Math.min(next, word(speed)) : next));
+    throwWhileSteering();
+  }
+  function throwWhileSteering() {
+    if (io.input & 16) throwPaper();
+    else m[0x3711] = 0;
+    coast();
+  }
+  function delay(count, ready, limit) {
+    m[ready] = +(m[count] >= limit);
+    m[count] = m[ready] ? 0 : m[count] + 6;
+  }
+  function leanDelay() { delay(0x35f3, 0x35ed, 20); }
+  function straightenDelay() { delay(0x35f6, 0x35b9, 50); }
+
+  function animateBike() {
+    m[0x26ae] = m[0x3882 + m[lean]];
+    put(0xfb, 0x3852 + m[0x26ae]);
+    const phase = m[0x387f + m[0x35fc]];
+    for (let i = 0; i < 3; i++) m[0x36f1 + i] = m[word(0xfb) + ((phase + i) & 255)];
+    if (m[0x35f0] < 20) m[0x35f0] += m[0x35ef];
+    else {
+      m[0x35f0] = 0;
+      m[0x35fc] = m[0x35fc] === 2 ? 0 : m[0x35fc] + 1;
+    }
+    if (m[0x35f1] < 4) m[0x35f1]++;
+    else {
+      m[0x35f1] = 0;
+      if (m[0x35f2] === 3) m[0x35f2] = 0;
+      m[0x3701] = m[0x35f7 + m[0x35f2]++];
+    }
+  }
+  function moveJump() {
+    if (!m[air]) {
+      if (m[fall]) fallBack();
+      return;
+    }
+    m[0x359c] = m[y];
+    put(0x359f, word(speed) >> 1);
+    const height = (m[y] << 8) + m[0x35a1] - word(0x359f);
+    m[0x35a1] = height;
+    m[y] = height >> 8;
+    if (m[y] !== m[0x359c]) m[air]--;
+    if (!m[air]) m[fall] = 30;
+  }
+  function fallBack() {
+    if (m[0x359a] === 6) {
+      m[0x359a] = 0;
+      m[0x2b1e]++;
+    } else m[0x359a]++;
+    if (m[y] < 160) {
+      const f = m[0x35a1] + 70;
+      m[0x35a1] = f;
+      m[y] += m[0x2b1e] + (f >> 8);
+      m[fall]--;
+    } else {
+      m[fall] = m[0x3590] = m[0x2b1e] = 0;
+      m[y] = 160;
+    }
+  }
+  return {
+    0x1a3f: slowAfterCrash, 0x1aa5: moveRiderAndPapers, 0x1acf: movePapers,
+    0x1b55: moveSideways, 0x1be3: readJoystick, 0x1c30: straightenUp,
+    0x1cae: coast, 0x1d0b: brake, 0x1d8f: pedal, 0x1df5: throwPaper,
+    0x1e57: () => steer(-1), 0x1eb9: () => put(side, word(side) - 30),
+    0x1ec8: () => put(side, word(side) + 30), 0x1ed7: throwWhileSteering,
+    0x1ef2: () => steer(1), 0x1f49: leanDelay, 0x1f5f: straightenDelay,
+    0x26a1: animateBike, 0x2aad: moveJump, 0x2af5: fallBack
+  };
+}
+// end of port/bike.js
+/* port/tiles.js */
+// The two screen buffers must show every dent and picked-up bundle alike.
+function tilesPort(m, io) {
+  const word = a => m[a] | m[a + 1] << 8;
+  function put(a, n) { m[a] = n; m[a + 1] = n >> 8; }
+  const decimal = b => (b >> 4) * 10 + (b & 15);
+  const bcd = n => (Math.floor(n / 10) % 10 << 4) | n % 10;
+  function effect(n) { m[0xb108] = n; io.effect(n); }
+  function points(n) { put(0x35b1, word(0x35b1) + n / 2); }
+
+  function cancelMissed() {
+    m[0x2f22] = 0;
+    // Slot 20 escapes the check, as it also escapes the reward loop.
+    for (let i = 0; i < 20; ++i) {
+      const house = 0x3759 + i * 2;
+      if (m[0x35ff + i] || m[house] >= 6) continue;
+      if (++m[0x1174] === 11) m[0x1174] = 6;
+      m[house] = m[0x1174];
+      m[0x2f22] = 1;
+    }
+    m[0x1173] = 20;
+  }
+  function recordDelivery() {
+    if (m[0x3598] === m[0x35c5]) {
+      m[0x35fe]++;
+      m[0x3598]--;
+    }
+    if (m[0x3599]) {
+      m[0x3599] = 0;
+      if (m[0x35fe] < 21) m[0x35ff + m[0x35fe]] = 1;
+    }
+  }
+  function markHouseHit() {
+    put(0x371d, word(0x35c5) + 10);
+    m[0x371c] = 1;
+  }
+
+  // $1fa8. The scroll parity picks the buffer read first. Either buffer
+  // can become the visible one before the next paper arrives.
+  function findTile(i) {
+    m[0x35d4] = 2 * i;
+    const x = word(0x36f7 + 2 * i);
+    m[0x1fca] = x < 32 ? 40 : x;
+    m[0x35bb] = Math.max(0, (((x & 256) | m[0x1fca]) >> 3) - 4);
+    const row = ((m[0x36fd + i] >> 3) - 5) & 255;
+    const offset = m[0x35bb] + m[0x380b + row] + 256 * m[0x3825 + row];
+    put(0x35bc, offset);
+    const screen = m[0x35ce] & 1;
+    put(0xfb, offset + m[0x37af + screen] + 256 * m[0x37b1 + screen]);
+    put(0xfd, offset + m[0x37b3 + screen] + 256 * m[0x37b5 + screen]);
+    return m[word(0xfb)];
+  }
+  function shift(n) {
+    put(0xfb, word(0xfb) + n);
+    put(0xfd, word(0xfd) + n);
+  }
+  function paint(offset, tile) {
+    m[(word(0xfb) + offset) & 65535] = m[(word(0xfd) + offset) & 65535] = tile;
+  }
+  function changeBonus(delta) {
+    const old = decimal(m[0x35b0]);
+    // The original guard lets 3 minus 4 and 7 minus 8 wrap to 99.
+    m[0x35b0] = old + delta < -1 ? 0 : bcd(100 + old + delta);
+  }
+  function breakWindow(y, big) {
+    changeBonus(big ? -8 : -4);
+    m[0x371f] = 1;
+    markHouseHit();
+    effect(1);
+    paint(y, big ? 0xe8 : 0xe7);
+    if (big) paint(y + 40, 0xe9);
+  }
+  function deliver(value) {
+    points(value);
+    m[0x3599] = 1;
+    markHouseHit();
+  }
+  // $2035. A hit stops this paper and leaves the same slot selected
+  // for the next frame. Only a miss advances to the other slot.
+  function paperStreet(top) {
+    const below = m[word(0xfb) + 40];
+    if ((top >= 0xf8 && top < 0xfc) || (below >= 0xf8 && below < 0xfc)) return true;
+    // $204a replaces X. Both doorstep tests see the lower row.
+    if (below >= 0xf3 && below < 0xf7) {
+      if (!m[0x371c]) { effect(6); deliver(100); }
+      return true;
+    }
+    // Priority is by object, then by row, even with two different hits.
+    for (const tile of [0x10, 0x51, 0x69, 0x9d, 0xdc, 0x3a, 0x3e, 0x92, 0xe5, 0x86, 0x8f]) {
+      const y = top === tile ? 0 : 40;
+      if (y && below !== tile) continue;
+      switch (tile) {
+        case 0x10: case 0x51:
+          breakWindow(y, tile === 0x51);
+          break;
+        case 0x69: case 0x9d:
+          changeBonus(1); effect(1); paint(y, tile === 0x69 ? 0xe7 : 0xe9);
+          break;
+        case 0xdc:
+          changeBonus(2); effect(1); paint(y, 0xe8); paint(y + 40, 0xe9);
+          break;
+        case 0x3a: case 0x3e:
+          if (!m[0x371f]) {
+            effect(9); paint(y, tile === 0x3a ? 0x22 : 0x59); deliver(250);
+          }
+          break;
+        case 0x92:
+          changeBonus(3); paint(y, 0xe6);
+          break;
+        case 0xe5:
+          changeBonus(1); paint(y, 0xea); paint(y + 1, 0xeb);
+          break;
+        case 0x86:
+          effect(1); changeBonus(2); paint(y, m[word(0xfb) + y + 1]);
+          break;
+        case 0x8f:
+          changeBonus(3); paint(y + 41, 0x8e); paint(y + 42, 0xda);
+          shift(-44); paint(y + 42, 0x5b); paint(y + 43, 0); paint(y + 44, 0xed);
+          break;
+      }
+      return true;
+    }
+    return false;
+  }
+  function paperCourse(tile) {
+    if (tile === 0x20) {
+      effect(8); points(250);
+      paint(0, 0x6d); paint(1, 0x6e); paint(2, 0x6f);
+    } else if (tile === 0x47) {
+      effect(6); points(50);
+      paint(0, 9); paint(1, 9); paint(40, 0x47); paint(41, 0x48);
+    } else return false;
+    return true;
+  }
+  function refill() { m[0x35aa] = m[0x35ab] = 0; }
+  function pickup(tile) {
+    if (tile < 0xba || tile > 0xbc) return;
+    m[0x25a0] = tile - 0xba;
+    m[0x2542] = m[0x254d] = 80 + m[0x25a0];
+    shift(-m[0x2542]);
+    for (const i of [0, 1, 40, 41, 42, 80, 81, 82]) paint(i, 0x10);
+    refill(); effect(8); points(50);
+  }
+  function showFall() {
+    m[0x3700] = 9;
+    m.set([0x5d, 0x5b, 0x5c, 1], 0x36f1);
+    m[0x3701] = 0x5e;
+    m[0x3dbe] = 21;
+    // The fourth piece borrows paper 0, always in the right-hand bank.
+    m[0x36f7] = m[0x36fb] + 24;
+    m[0x36f8] = 1;
+    m[0x36fd] = m[0x36ff];
+    io.call(0x3c67);
+    m[0x112f] = 0x96;
+    m[0x1125] = 0x81;
+    io.call(0x110c);
+  }
+  function startAgain() {
+    put(0x35cb, 190); put(0x35c8, 0xfe88); put(0x36fb, 0x122);
+    m[0x35c2] = 8;
+    put(0x358d, word(0x35c5) - 10);
+    put(0x35f4, word(0x35c5) + 10);
+    put(0x35c5, 0);
+    m[0x358f] = 1;
+  }
+  function* loseLife() {
+    m[0x35ac] = m[0x35a9] = 1;
+    showFall();
+    yield* io.call(0xc04, 20);
+    m[0x3dbe] = 10;
+    m[0x3700] = 1;
+    m[0x3915] = 255;
+    for (const a of [0x35ca, 0x35c7, 0x35c3, 0x35c4, 0x3708, 0x3709, 0x36f4,
+      0x35d3, 0x35a7, 0x35c2, 0x35c1, 0x3618, 0x3615, 0x3616, 0x3617, 0x3619,
+      0x369b, 0x36b1, 0x36d9, 0x36da]) m[a] = 0;
+    m[0x35fe] = m[0x361c] = 255;
+    m[0x3699] = 2;
+    m[0x369a] = m[0x369c] = 11;
+    m[0x36af] = m[0x36c4] = m[0x36c6] = m[0x36db] = 17;
+    m[0x36b0] = m[0x36c5] = 4;
+    io.call(0x11f0);
+    if (m[0x2a91] & 128) return true;
+    startAgain();
+    return false;
+  }
+  function endCourseEarly() {
+    if (!m[0x358b]) {
+      if (m[0x359d] || m[0x359e]) return;
+      showFall();
+    }
+    m[0x3591] = m[0x35ac] = 1;
+    effect(1);
+    for (const a of [0xd404, 0xd40b, 0xd412]) io.sid?.(a, 0);
+  }
+  function takeOff() {
+    if (m[0x3590]) return;
+    m[0x359d] = 15;
+    m[0x3590] = 1;
+    refill();
+    if (m[0x35ad] > 1) effect(10);
+  }
+  function riderCourse(tile) {
+    if (m[0x358b] || [0x45, 0x7e, 0x3d, 0x39, 0x9c].includes(tile)) endCourseEarly();
+    else if (tile === 0x2c || tile === 0x2d || m[word(0xfb) + 1] === 0x2c) takeOff();
+  }
+  function* checkTiles() {
+    if (m[0x35be] >= 2) m[0x35be] = 0;
+    const i = m[0x35be], course = m[0x3abe] === 0x8c;
+    if (m[0x36f4 + i] && (course ? paperCourse(findTile(i)) : paperStreet(findTile(i)))) {
+      m[0x36f4 + i] = 0;
+    } else m[0x35be]++;
+    findTile(2);
+    if (m[0x359b]) {
+      if (course) return endCourseEarly();
+      return yield* loseLife();
+    }
+    const lean = m[0x259b + m[0x35fd]];
+    if (m[0xfd] + lean >= 256) m[0x2371] = m[0xfe] + 1;
+    shift(lean);
+    m[0x2370] = m[0xfd];
+    const tile = m[word(0xfb)];
+    if (tile === 0x5d) { m[0x35ec] = 1; return; }
+    if (!course && tile === 0x70) return yield* loseLife();
+    m[0x35ec] = 0;
+    if (course) return riderCourse(tile);
+    if (tile === 0xf2 || tile === 0x9c || (tile >= 0xfc && tile < 0xff)) return yield* loseLife();
+    pickup(tile);
+  }
+
+  // The score rises two points a frame. Each byte of the six digits
+  // carries to the byte on its left when it reaches a hundred.
+  function addPending() {
+    if (!word(0x35b1)) return;
+    put(0x35b1, word(0x35b1) - 1);
+    for (let a = 0x2a94; a >= 0x2a92; --a) {
+      const next = decimal(m[a]) + (a === 0x2a94 ? 2 : 1);
+      m[a] = bcd(next);
+      if (next < 100) break;
+    }
+  }
+  function panel(n) {
+    m[0x35ad] = (n >> 4) || 10;
+    m[0x35ae] = n & 15;
+  }
+  function showBonus() {
+    panel(m[0x35b0]);
+    if (!m[0x35a8]) addPending();
+  }
+  function courseTimer() {
+    io.call(0x2aad);
+    if (!m[0x35a3]) m[0x358b] = 1;
+    panel(m[0x35a3]);
+    if (!m[0x35a8]) {
+      if (m[0x35a4] === 16) {
+        m[0x35a3] = bcd(decimal(m[0x35a3]) + 99);
+        m[0x35a4] = 255;
+        if ((m[0x35ad] === 1 || m[0x35ad] === 10) && !m[0xb109]) effect(3);
+      }
+      m[0x35a4]++;
+    }
+    addPending();
+  }
+  function splitScore() {
+    m[0x35af] = 0;
+    let visible = false;
+    for (let i = 0; i < 6; ++i) {
+      const pair = m[0x2a92 + (i >> 1)];
+      const digit = i % 2 ? pair & 15 : pair >> 4;
+      if (digit || i === 5) visible = true;
+      m[0x35b8 - i] = visible ? digit : 10;
+    }
+    if (m[0x35a8]) return;
+    if (m[0x35a2] && !m[0x3593]) courseTimer();
+    else showBonus();
+  }
+  function erasePaper() {
+    const i = m[0x35ab]++, start = 0xc2c0 + m[0x3846 + i];
+    for (const n of i & 1 ? [5, 8, 11, 13, 14, 16, 17, 19] : [1, 3, 4, 6, 7, 9, 12, 15]) m[start + n] = 0;
+  }
+  function drawPapers() {
+    const i = m[0x35aa]++;
+    m.set([0, 0xa0, 0, 2, 0xa0, 10, 10, 0x80, 42, 42, 0, 0xa8,
+      0x58, 2, 0xa0, 0x50, 5, 0x80, 0, 5, 0], 0xc2c0 + m[0x384e + i]);
+  }
+  // The second head straddles two columns in the sprite.
+  function life(clear = false) {
+    const i = m[0x2a91], base = 0xdb40 + m[0x296a + i];
+    const shape = m[0x2970 + i] ?
+      [[25, 2], [26, 128], [28, 10], [29, 160], [31, 10], [32, 160], [34, 10], [35, 164], [37, 2], [38, 85], [41, 20]] :
+      [[3, 40], [6, 170], [9, 170], [12, 170], [13, 64], [15, 37], [16, 80], [18, 1], [19, 64]];
+    if (!clear && !m[0x2970 + i]) m[base] = 0;
+    for (const [off, v] of shape) m[base + off] = clear ? 0 : v;
+  }
+  function spareLives() {
+    m[0x2a91] = 0; life();
+    m[0x2a91] = 1; life();
+    m[0x35a9] = 0;
+  }
+  function eraseLife() {
+    life(true);
+    m[0x3956] = 0;
+    m[0x2a91]--;
+  }
+  // The caller handles the name entry screen, then returns to the title.
+  function bestScore() {
+    m.copyWithin(0x2a98, 0x35b3, 0x35b9);
+    const value = a => m[a] * 65536 + m[a + 1] * 256 + m[a + 2];
+    if (value(0x2a92) <= value(0x2a9e)) {
+      m[0x3208] = 0;
+      return false;
+    }
+    m.copyWithin(0x2a9e, 0x2a92, 0x2a95);
+    for (let i = 0; i < 6; ++i) m[0x3202 + i] = m[0x35b8 - i];
+    m[0x950] = m[0x9c2] = 2;
+    return true;
+  }
+  return {
+    0x1134: cancelMissed, 0x1175: recordDelivery, 0x1f8b: checkTiles, 0x2086: markHouseHit,
+    0x23e9: loseLife, 0x2481: showFall, 0x24ce: startAgain, 0x2521: pickup,
+    0x262e: endCourseEarly, 0x266d: takeOff, 0x272c: splitScore, 0x27bc: showBonus,
+    0x27d8: addPending, 0x2812: courseTimer, 0x286b: erasePaper, 0x28b2: drawPapers,
+    0x2914: spareLives, 0x2932: life, 0x29a6: eraseLife, 0x29fe: bestScore
+  };
+}
+// end of port/tiles.js
+/* port/street.js */
+// The street is drawn on two character screens. The riders and obstacles have
+// world positions in parallel tables, and a shorter list gives screen positions.
+function streetPort(m, io) {
+  const get = (a, b = a + 1) => m[a] | m[b] << 8;
+  const put = (a, n, b = a + 1) => { m[a] = n; m[b] = n >> 8; return n & 65535; };
+  const pair = (a, b, i) => get(a + i, b + i);
+  function addDayObstacles() {
+    const list = put(0x1091, pair(0x109f, 0x10a6, m[0x107c]));
+    for (let i = 0; i < 256 && m[list + i] !== 255; i++) m[0x3209 + m[list + i]] = 1;
+  }
+
+  // The comparisons are against the two *low* bytes first. A box crossing
+  // x=256 can't hit an obstacle whose high byte differs from its right edge.
+  function checkRiderHit() {
+    let i = (m[0x35d3] - m[0x3e96]) & 255;
+    if (!i) return;
+    const x = m[0x3ef2 + i] + 8;
+    m[0x11d0] = x;
+    m[0x11dd] = x > 255 ? 1 : m[0x3f00 + i];
+    m[0x11e1] = m[0x3f70 + i] + 20;
+    while (--i >= 0) {
+      if (m[0x3f38 + i] & 128) continue;
+      if (((x - m[0x3ef2 + i]) & 255) < 20 && m[0x3f00 + i] === m[0x11dd] &&
+          ((m[0x11e1] - m[0x3f70 + i]) & 255) < 15) {
+        m[0x359b] = 1;
+        break;
+      }
+    }
+  }
+
+  function drawFirstScreen() {
+    let src = 0x4000;
+    for (let y = 0; y < 24; y++) {
+      for (const screen of [0xe000, 0xe400]) m.copyWithin(screen + y * 40, src, src + 40);
+      if (y === 4) src = 0x80c5;
+      else if (y === 22) src++;
+      else src += 66;
+    }
+    put(0x1213, src);
+    put(0x1216, 0xe3c0);
+    put(0x1219, 0xe7c0);
+  }
+
+  function pickPieceShape(i, y) {
+    m[0x14d4] = y;
+    const shapes = put(0x175a, pair(0x14d7, 0x1532, i));
+    m[0x3266 + i] = m[(shapes + m[0x3488 + i]) & 65535];
+  }
+  function stepPieceAnimation(i, y) {
+    if (m[0x1733] & 7) return;
+    m[0x14d4] = y;
+    const phases = put(0x1e, pair(0x158d, 0x15e8, i)), phase = m[0x342d + i] * 2 & 255;
+    m[0x3488 + i]++;
+    if (m[0x3488 + i] === m[(phases + phase) & 65535])
+      m[0x3488 + i] = m[(phases + phase + 1) & 65535];
+  }
+  function nextPiecePhase(i) {
+    const phases = put(0x17a3, pair(0x158d, 0x15e8, i));
+    m[0x342d + i]++;
+    m[0x3488 + i] = m[(phases + (m[0x342d + i] * 2 & 255) + 1) & 65535];
+    if (i === 50 && m[0x342d + i] === 5) put(0x32f3, get(0x32f1, 0x334c) + 48, 0x334e);
+  }
+  function resetPieceAnimation(i) {
+    m[0x342d + i] = m[0x3488 + i] = 0;
+    if (i === 50) put(0x32f3, get(0x32f1, 0x334c), 0x334e);
+  }
+
+  // The high bit is the direction, the low two the distance. Only the
+  // horizontal path supplies the duration shared by all this actor's pieces.
+  function moveActorPieces(i) {
+    const a = m[0x14d3], step = m[0x34e3 + a];
+    const x = m[(get(0x1871) + step) & 65535], y = m[(get(0x18c3) + step) & 65535];
+    for (; i < m[0x35d9]; i++) {
+      if (!m[0x3561 + a]) m[0x3561 + a] = x >> 2 & 31;
+      m[x & 128 ? 0x18b2 : 0x189b] = x & 3;
+      put(0x32c1 + i, pair(0x32c1, 0x331c, i) + (x & 128 ? -1 : 1) * (x & 3), 0x331c + i);
+      m[y & 128 ? 0x18ef : 0x18d8] = y & 3;
+      if (!(y & 128)) m[0x14d6] = i;
+      put(0x3377 + i, pair(0x3377, 0x33d2, i) + (y & 128 ? -1 : 1) * (y & 3), 0x33d2 + i);
+      pickPieceShape(i, y);
+      stepPieceAnimation(i, y);
+    }
+    countActorStep(a);
+  }
+  function countActorStep(a) {
+    if (m[0x34e3 + a] === m[0x1909]) return finishActorPath(a);
+    m[0x3561 + a]--;
+    if (m[0x3561 + a]) return;
+    m[0x34e3 + a]++;
+    m[0x350d + a]++;
+    m[0x14d5] = a;
+    for (let i = m[0x1735]; i < m[0x35d9]; i++) nextPiecePhase(i);
+  }
+  function finishActorPath(a) {
+    if (m[0x3537 + a] & 128) m[0x3537 + a] = 0;
+    else {
+      m[0x34e3 + a] = m[0x350d + a] = 0;
+      for (let i = m[0x1735]; i < m[0x35d9]; i++) resetPieceAnimation(i);
+    }
+  }
+  function moveObstacles() {
+    m[0x1733]++;
+    m[0x35d8] = 255;
+    for (m[0x35dc] = 0; m[0x35dc] < m[0x35d3]; m[0x35dc]++) {
+      const i = m[0x3f54 + m[0x35dc]];
+      if (i & 128) continue;
+      const a = m[0x1268 + i];
+      if (a & 128 || a === m[0x35d8]) continue;
+      m[0x35d8] = a;
+      m[0x1735] = m[0x12c3 + a];
+      if (!m[0x3537 + a] || pair(0x1317, 0x1342, a) < get(0x35c8)) continue;
+      m[0x14d3] = m[0x1734] = a;
+      m[0x35d9] = m[0x12ed + a];
+      put(0x1871, pair(0x1397, 0x13c1, a));
+      put(0x18c3, pair(0x13eb, 0x1415, a));
+      m[0x1909] = m[0x136d + a];
+      moveActorPieces(m[0x1735]);
+    }
+  }
+
+  function scrollStreet() {
+    if (m[0x35c2] === 2) m[0x35c1] = 0;
+    const speed = get(0x35c1);
+    for (const a of [0x35ca, 0x35c7]) {
+      const n = get(a) + (a === 0x35ca ? speed : -speed);
+      put(a, n);
+      m[a + 2] += n >> 16;
+    }
+    put(0x35c3, get(0x35c3) - speed);
+    if (m[0x35c4] >= 8) {
+      m[0x35ce]++;
+      put(0x35c5, get(0x35c5) + 1);
+      m[0x35cd] = 0;
+      m[0x35c4] &= 7;
+    }
+    if (m[0x358f]) return drawNewEdges();
+    if (m[0x35cd] < 4) copyQuarter(m[0x35cd], m[0x35ce] & 1);
+  }
+  function copyQuarter(q, odd) {
+    const src = odd ? 0xe000 : 0xe400, dest = src ^ 0x400;
+    // The next picture is one column left and one row down. Only three
+    // rows remain for the last copy, leaving time to paint the new edges.
+    for (let y = q * 7; y < Math.min(q * 7 + 7, 24); y++)
+      m.copyWithin(dest + 40 * (y + 1), src + 40 * y + 1, src + 40 * y + 40);
+    m[0x35cd]++;
+    if (q === 3) {
+      m[0x35cd] = 5;
+      drawNewEdges();
+    } else if (m[0x35c2] >= 3) copyQuarter(q + 1, odd);
+  }
+  function drawNewEdges() {
+    m[0x3618] = m[0x3699];
+    m[0x361a] = 0;
+    const screen = put(0xfb, m[0x35ce] & 1 ? 0xe400 : 0xe000);
+    // Walk back through a ring of strips to find the right edge of each
+    // screen row. Each row starts one character farther along its strip.
+    while (m[0x361a] < 24) {
+      const i = m[0x3699], type = m[0x369a + i];
+      if (type === 255) break;
+      const row = m[0x3617] = m[0x36af + i];
+      m[0x3616] = m[0x36c4 + i];
+      m[0x361b] = m[0x36d9 + i];
+      const src = put(0xfd, pair(0x3673, 0x3686, type) - pair(0x37b7, 0x37e1, row));
+      if (!m[0x361a]) {
+        m.copyWithin(screen, src, src + 40);
+        put(0x2e44, screen + 39);
+      }
+      put(0xfd, src + 39);
+      for (;;) {
+        const dest = get(0x2e44);
+        m[dest] = m[(get(0xfd) + m[0x361a]) & 65535];
+        put(0x2e44, dest + 40);
+        put(0xfd, get(0xfd) + 65);
+        m[0x361a]++;
+        if (m[0x361a] === 24) break;
+        if (m[0x361b] === m[0x3616]) {
+          m[0x3699] = (i + 20) % 21;
+          break;
+        }
+        m[0x361b]++;
+      }
+    }
+    advanceStrip();
+  }
+  function advanceStrip() {
+    let i = m[0x3699] = m[0x3618];
+    if (m[0x36af + i] !== m[0x36c4 + i]) {
+      m[0x36af + i]++;
+      m[0x36d9 + i]--;
+      return;
+    }
+    i = m[0x3699] = (i + 1) % 21;
+    m[0x361c]++;
+    const slot = m[0x361c], type = m[0x369a + i] = m[0x3759 + slot];
+    m[0x36af + i] = 0;
+    m[0x36c4 + i] = m[0x36d9 + i] = m[0x361d + slot];
+    if (type >= 1 && type <= 11) {
+      m[0x2f1f] = type;
+      m[0x3598] = m[0x35c5] + 4;
+    }
+  }
+
+  function buildSpriteList() {
+    m[0x35d7] = Math.min(91, m[0x35d6] + 16);
+    m[0x35a5] = m[0x3c66] = m[0x35d3] = 0;
+    for (m[0x35d2] = m[0x35d6]; m[0x35d2] < m[0x35d7]; m[0x35d2]++) {
+      const i = m[0x35d2], j = m[0x35d3];
+      if (i === m[0x35da]) m[0x35db] = j;
+      if (m[0x3209 + i]) {
+        m[0x35a5] = 0;
+        put(0x3ef2 + j, pair(0x32c1, 0x331c, i) - get(0x35cb), 0x3f00 + j);
+        const y = put(0x3f0e + j, pair(0x3377, 0x33d2, i) - get(0x35c8), 0x3f1c + j);
+        m[0x3f70 + j] = y;
+        if (y >= 35 && y < 230) {
+          if (!m[0x3c66]) {
+            m[0x3c66] = 1;
+            m[0x35d6] = Math.max(0, i - 2);
+          }
+          m[0x3f38 + j] = m[0x3e97 + i];
+          m[0x3f2a + j] = m[0x3266 + i];
+          m[0x3f54 + j] = i;
+          m[0x3f62 + j] = j;
+          m[0x35d3]++;
+          continue;
+        }
+      }
+      if (++m[0x35a5] >= 16) break;
+      if (m[0x3c66] === 1) {
+        m[0x35d7] = Math.min(91, i + 6);
+        m[0x3c66] = 2;
+      }
+    }
+    addRider();
+  }
+  function append(x, y, colour, shape) {
+    const i = m[0x35d3]++;
+    put(0x3ef2 + i, x, 0x3f00 + i);
+    m[0x3f0e + i] = m[0x3f70 + i] = y;
+    m[0x3f38 + i] = colour;
+    m[0x3f2a + i] = shape;
+    m[0x3f62 + i] = i;
+    m[0x3f54 + i] = 255;
+  }
+  function addRider() {
+    const x = get(0x36fb), y = m[0x36ff];
+    m[0x3f62] = 0;
+    append(x, y, m[0x36ee], m[0x36f1]);
+    append(x, y + 21, m[0x36ef], m[0x36f2]);
+    append(x + 24, y + m[0x3dbe], m[0x36ef], m[0x36f3]);
+    m[0x3e96] = 3;
+    addPapers();
+  }
+  function addPapers() {
+    for (let i = 0; i < 2; i++) if (m[0x36f4 + i]) {
+      m[0x3e96]++;
+      append(get(0x36f7 + 2 * i), m[0x36fd + i], m[0x3700], m[0x3701]);
+    }
+    sortSprites();
+  }
+  function sortSprites() {
+    // Only Y and the index move. New entries go before an equal height.
+    for (let i = 1; i < m[0x35d3]; i++) {
+      const y = m[0x3e71] = m[0x3f0e + i], entry = m[0x3e8b] = m[0x3f62 + i];
+      let j = i;
+      while (j && m[0x3f0d + j] >= y) {
+        m[0x3f0e + j] = m[0x3f0d + j];
+        m[0x3f62 + j] = m[0x3f61 + j];
+        j--;
+      }
+      m[0x3f0e + j] = y;
+      m[0x3f62 + j] = entry;
+    }
+  }
+  return {
+    0x107d: addDayObstacles, 0x119b: checkRiderHit, 0x11f0: drawFirstScreen,
+    0x1747: pickPieceShape, 0x1763: stepPieceAnimation, 0x178d: nextPiecePhase,
+    0x17c5: resetPieceAnimation, 0x17de: moveObstacles,
+    0x2b39: scrollStreet, 0x2dba: drawNewEdges, 0x2ebd: advanceStrip,
+    0x3c67: buildSpriteList, 0x3d3d: addRider, 0x3de2: addPapers, 0x3e52: sortSprites
+  };
+}
+// end of port/street.js
+/* port/pages.js */
+// The text screen uses the same bank as the road. Its letters are made
+// from four characters, except the I and the space which use two.
+function paperPages(m, video, io) {
+  const { vic: v, colourMem: colour } = video;
+  function swap() {
+    v[0x21] = 0;
+    m.fill(0, 0xe000, 0xe3e8);
+    // The exchange goes one byte past the last character.
+    for (let i = 0; i <= 2048; i++) {
+      const c = m[0x98e0+i];
+      m[0x98e0+i] = m[0xe800+i];
+      m[0xe800+i] = c;
+    }
+  }
+  function newspaper() {
+    v[0x23] = 8; v[0x22] = 1; v[0x15] = 0; v[0x21] = 15; v[0x20] = 11;
+    m.copyWithin(0xe000, 0xa0e0, 0xa4c8);
+    colour.fill(0);
+    for (let y = 575; y <= 855; y += 40) colour.fill(8, y, y + 9);
+  }
+  function message(id, background = 0) {
+    v[0x21] = background;
+    if (id & 128) m.fill(0, 0xe000, 0xe3e8);
+    id &= 127;
+    let p = m[0x1010 + id] | m[0x1024 + id] << 8;
+    for (;;) {
+      let a = m[p++] | m[p++] << 8;
+      const ink = m[p++];
+      while (m[p] < 254) {
+        const ch = m[p++], width = ch && ch !== 0xa4 ? 2 : 1;
+        for (let row = 0; row < 2; row++) for (let i = 0; i < width; i++) {
+          const at = a + row * 40 + i;
+          m[at] = ch ? ch + row * width + i : 0;
+          colour[at - 0xe000] = ink;
+        }
+        a += width;
+      }
+      if (m[p++] === 254) return;
+    }
+  }
+  function digits() {
+    v[0x25] = 6; v[0x26] = 3; v[0x15] = v[0x1d] = 63; v[0x10] = 32;
+    for (let i = 0; i < 6; i++) {
+      v[i*2] = m[0x105b+i]; v[i*2+1] = 50; v[0x27+i] = 14;
+      m[0xe3f8+i] = m[0x2a9d-i] === 10 ? 0 : m[0x2a9d-i];
+    }
+    m[0x1076] = 0;
+  }
+  function slide() {
+    const t = m[0x1076];
+    if (t === 100) { m[0x358c] = 0; return; }
+    for (let i = 0; i < 6; i++) {
+      if (t === 25) m[0xe3f8+i] = m[0x3202+i] === 10 ? 0 : m[0x3202+i];
+      const right = (i < 3) === (t < 50);
+      const x = v[i*2] + (right ? 1 : -1) * m[0x1062+i];
+      v[i*2] = x;
+      if (x > 255) v[16] |= 1 << i;
+      if (x < 0) v[16] &= ~(1 << i);
+      if (t < 49) v[i*2+1] += 3;
+    }
+    m[0x1076]++;
+  }
+  function* attract() {
+    swap();
+    io.tune(0xb4e6);
+    while (true) {
+      if (m[0x3208]) {
+        newspaper();
+        if (yield* io.wait(50, 3)) break;
+        v[32] = 0; message(129);
+        if (yield* io.wait(70, 3)) break;
+      }
+      message(142 + m[0x3208]); m[0x3208] = 1;
+      digits();
+      if (yield* io.wait(20, 3)) break;
+      message(138);
+      if (yield* io.wait(2, 3)) break;
+      digits(); m[0x358c] = 1;
+      if (yield* io.wait(20, 3)) break;
+      message(12);
+      if (yield* io.wait(12, 3)) break;
+    }
+    v[32] = v[21] = 0; io.sid(0xd418, 0);
+    message(131 + m[0x107c]);
+    yield* io.wait(30);
+    swap();
+  }
+  function* name() {
+    io.tune(0xbd4c); digits(); v[32] = 0; message(139);
+    m[0x107a] = m[0x107b] = 0;
+    const narrow = i => [0, 164].includes(m[0xf7e+i]);
+    for (;;) {
+      yield* io.wait(1, 2);
+      for (let i = 0; i < 5; i++) m[0xf7e+i] = m[0x1038+m[0x1056+i]];
+      colour.fill(15, 535, 546); message(12);
+      m.fill(0, 0xe217, 0xe222);
+      const i = m[0x107b], a = 0xe217 + m[0x107a];
+      m[a] = 122; if (!narrow(i)) m[a+1] = 122;
+      while (!(io.input & 31)) { io.music(2); yield; }
+      switch (io.input & 31) {
+        case 16: m[0x3208] = 1; return;
+        case 1: m[0x1056+i] = (m[0x1056+i]+1)%27; break;
+        case 2: m[0x1056+i] = (m[0x1056+i]+26)%27; break;
+        case 4: if (i) { m[0x107a] -= narrow(i-1) ? 1 : 2; m[0x107b]--; } break;
+        case 8: if (i < 4) { m[0x107a] += narrow(i) ? 1 : 2; m[0x107b]++; } break;
+      }
+    }
+  }
+  function reward() {
+    for (let i = 0; i < 40; i++) {
+      const h = m[0x3759+i];
+      if (h < 6 || h >= 11) continue;
+      if (++m[0x94f] === 11) m[0x94f] = 6;
+      m[0x3759+i] = m[0x94f]; break;
+    }
+    m[0x2f22] = 1;
+  }
+  function* report() {
+    m[0x358c] = v[21] = 0;
+    swap(); colour.fill(15); message(130, 5); io.call(0x1134);
+    m[0x1125] = 17; m[0x8b9] = 2;
+    for (;;) {
+      v[34] = 12; v[35] = 11;
+      let a = 0xe398;
+      for (let x = 0; x < 42; x += 2) {
+        const h = m[0x3759+x];
+        if (h >= 11) continue;
+        if (h < 6) m[0x94e]++;
+        m[0x112f] = h < 6 ? 80 : 40;
+        io.call(0x110c);
+        m[a] = h < 6 ? 4 : 19; m[a+1] = m[a]+1;
+        yield* io.wait(2); a -= 38;
+      }
+      if (!m[0x94e]) { swap(); return 17; }
+      if (m[0x2f22]) break;
+      message(16, 5); reward(); m[0x8b9] = 1;
+    }
+    yield* io.wait(20);
+    if (m[0x107c] === 7) { swap(); yield* io.wait(20); return 19; }
+    message(131 + m[0x107c]); yield* io.wait(30);
+    swap(); m[0x950] = 3;
+    return 0;
+  }
+  function* ending(id) {
+    swap(); newspaper(); m.fill(0, 0xe168, 0xe208);
+    message(id, 15); yield* io.wait(id === 19 ? 100 : 40);
+    if (id === 19) m[0x950] = m[0x107c] = 0;
+    if (io.call(0x29fe)) yield* name();
+    else m[0x3208] = v[32] = 0;
+    m[0x950] = 0; swap();
+  }
+  return { swap, newspaper, message, slide, digits, attract, name, reward, report, ending };
+}
+// end of port/pages.js
+/* port/raster.js */
+// Draw from the sorted list prepared on the previous pass. Sprites 4–7
+// are free as soon as the papers and bonus move up into the top border.
+// The next group uses slots 0–7. The score and lives occupy the bottom.
+function paperRaster(m, video) {
+  const v = video.vic, events = video.writes = [];
+  const write = (line, address, value) => events.push([line, 1, address, value & 255]);
+  const odd = m[0x35ce] & 1, pointers = odd ? 0xe3f8 : 0xe7f8;
+  const scroll = m[0x35c4];
+  v[0x18] = m[odd ? 0x3abe : 0x3ad4];
+  v[0x11] = 0x78 | (scroll ^ 7); v[0x16] = 0xd8;
+  v[0x15] = v[0x1c] = 255; v[0x25] = 6; v[0x26] = 3;
+  v[0x10] = 8; v[0x1d] = 63;
+  for (let i = 0; i < 8; i++) {
+    v[i*2] = [62,110,218,4,193,235,30,55][i];
+    v[i*2+1] = i < 4 ? 31 : 251;
+    v[39+i] = i < 2 ? 1 : 14;
+  }
+  m.set([11,12,m[0x35ad],m[0x35ae],10,10,10,10],pointers);
+  write(56,0xd016,0xd0 | scroll);
+  write(56,0xd011,v[17] & 0x9f);
+  write(56,0xd026,0);
+  let high = 8, wide = 63, line = 28;
+  for (let j = 0; j < m[0x35d3]; j++) {
+    const i = m[0x3f62+j], y = m[0x3f0e+j], colour = m[0x3f38+i];
+    const slot = (j+4)%8, bit = 1 << slot;
+    if (!slot) {
+      if (y >= 240) break;
+      line = Math.max(60,y-10);
+    }
+    high = m[0x3f00+i] ? high | bit : high & ~bit;
+    wide = colour & 16 ? wide | bit : wide & ~bit;
+    write(line,0xd000+slot*2,m[0x3ef2+i]);
+    write(line,0xd001+slot*2,y);
+    write(line,0xd010,high); write(line,0xd01d,wide);
+    write(line,0xd027+slot,colour & 15);
+    write(Math.max(56,line),pointers+slot,m[0x3f2a+i]);
+  }
+  write(236,0xd011,0x78);
+  write(248,0xd011,0x77); write(248,0xd018,0x8a);
+  write(248,0xd010,192); write(248,0xd01d,63); write(248,0xd026,3);
+  for (let i = 0; i < 8; i++) {
+    write(236,0xd001+i*2,251);
+    write(236,0xd027+i,i < 6 ? 14 : 7);
+    write(248,0xd000+i*2,[25,67,109,151,193,235,30,55][i]);
+    write(248,0xe3f8+i,i < 6 ? m[0x35b8-i] : 103+i);
+  }
+  events.sort((a,b) => a[0]-b[0]);
+}
+// end of port/raster.js
+/* port/game.js */
+// The only processor calls here are to the Sound tab's SID driver. Keep it
+// in its own bank so even a bad music pointer cannot reach the day loop.
+function paperGame(ram, push = () => {}) {
+  const m = ram.slice(), saved = ram.slice(0x3266, 0x3720);
+  m.set(saved, 0x334);
+  const v = new Uint8Array(47), colour = new Uint8Array(1024);
+  const video = { mem: m, vic: v, colourMem: colour, cia2: [0,3], writes: [] };
+  const audio = new Uint8Array(65536);
+  audio.set(ram.subarray(0xa5fe, 0xbfd8), 0xa5fe);
+  let writes = [];
+  function sid(a, b) { if (a >= 0xd400 && a <= 0xd418) writes.push(a-0xd400, b); }
+  const driver = new C64Cpu.CPU(audio, { port: 0x35, io: { read: () => 0, write: sid } });
+  function tune(a) { driver.call(a, {}); }
+  function music(n) {
+    audio[0xb108] = m[0xb108];
+    while (n--) driver.call(0xb06a, {}, { maxSteps: 40000 });
+    m[0xb108] = audio[0xb108];
+    m[0xb109] = audio[0xb109];
+  }
+  function thump() {
+    writes.push(24,15,4,0,11,0,18,0,6,0,5,9,4,m[0x1125],0,1,1,m[0x112f]);
+  }
+  function call(a,...args) { return routines[a](...args); }
+  const io = { input: 0, sid, tune, music, call, wait, effect(n) { m[0xb108] = n; } };
+  const pages = paperPages(m,video,io);
+  const routines = Object.assign({ 0xc04: wait, 0x110c: thump }, bikePort(m,io), streetPort(m,io), tilesPort(m,io));
+  const word = a => m[a] | m[a+1] << 8;
+  // wait_a_while counts 200 loops of 100 decrements. Interrupts on
+  // the attract and name screens also clock the music.
+  function* wait(n, rate = 0) {
+    const crash = m[0x35a9] && m[0x35ac] && v[17] !== 0x1b;
+    if (crash) paperRaster(m,video);
+    for (let left = Math.round(n * (rate ? 7.2 : crash ? 6 : 5.6)); left; left--) {
+      if (rate === 3 && io.input & 16) return true;
+      if (rate) {
+        music(rate);
+        if (m[0x358c]) pages.slide();
+      }
+      yield;
+    }
+    return false;
+  }
+  function textScreen() {
+    v[0x18] = 0x8a; v[0x16] = 0xd8; v[0x11] = 0x1b;
+    v[0x15] = v[0x1d] = 0; v[0x1c] = 255;
+    video.writes = [];
+  }
+  function reset() {
+    m.fill(0,0x3209,0x3265);
+    m.copyWithin(0x3759,0x3725,0x3750);
+    m[0x107c] = m[0x950] = 0;
+  }
+  function startDay() {
+    m.set(saved, 0x3266);
+    m[0x35cd] = 4; m[0x3dbe] = 10; m[0x2f20] = 0;
+    if (!m[0x950]) {
+      call(0x107d); call(0x2914); m.fill(0,0x2a92,0x2a95);
+    }
+  }
+  function beginPlay() {
+    const day = m[0x107c];
+    v[32] = 0;
+    for (let i = 0; i < 3; i++) v[33+i] = m[0x2f9e+7*i+day];
+    m[0x1c] = m[0x3b38] = 248; m[0x1d] = m[0x3b3d] = 227;
+    m[0xb109] = m[0xb108] = audio[0xb108] = audio[0xb109] = audio[0xa699] = audio[0xa69a] = 0;
+    tune(0xb4e6);
+    m[0x3abe] = 0x8a; m[0x3ad4] = 0x9a;
+    colour.fill(13); call(0x11f0);
+  }
+  function course() {
+    if (word(0x35c5) === 966) {
+      m[0x35a8] = 1;
+      m[0x35c1] = m[0x35c2] = m[0x35c5] = 0;
+      tune(0xbc16); m[0x107c]++; call(0x107d);
+    }
+    if (word(0x35c5) === 665) {
+      m[0x35c5]++; m[0x35a3] = 128; m[0x35a2] = 1; m[0x35a4] = 0;
+      m[0x3abe] = 0x8c; m[0x3ad4] = 0x9c; tune(0xba72);
+    }
+  }
+  function cash(value) {
+    const decimal = n => (n >> 4)*10 + (n & 15);
+    const packed = n => (Math.floor(n/10) << 4) | n%10;
+    const sum = decimal(m[0x2a93]) + decimal(value);
+    m[0x2a93] = packed(sum%100);
+    if (sum >= 100) m[0x2a92] = packed((decimal(m[0x2a92])+1)%100);
+    m[0x35ad] = m[0x35ae] = 10; io.effect(9);
+  }
+  function endCourse() {
+    call(0x27d8);
+    if (m[0x3595]) return;
+    if (!m[0x3594]) {
+      if (m[0x3596]) m[0x3596]++;
+      else if (m[0x3597] === 3) m[0x3594] = 1;
+      else { m[0x3596]++; m[0x3597]++; }
+    } else if (!m[0x3593]) {
+      cash(m[0x35a3]); m[0x3593] = 1; m[0x3596] = 0;
+    } else if (m[0x3596] !== (m[0x3592] ? 65 : 60)) m[0x3596]++;
+    else if (!m[0x3592]) {
+      call(0x27bc); m[0x3596] = 0; m[0x3592] = 1;
+    } else {
+      cash(m[0x35b0]); call(0x272c);
+      m[0x3595] = 1; m[0x35aa] = m[0x35ab] = 0;
+      if (m[0x3591]) m[0x107c]++;
+      call(0x107d);
+      if (m[0x3591]) { m[0x3dbe] = 10; m[0x3700] = 1; }
+    }
+  }
+  function* top() {
+    if (m[0x35a9]) { m[0x3956] = 1; m[0x35a9] = 0; }
+    call(0x2b39);
+    if (!m[0x35a8]) {
+      if (m[0x35ac]) { call(0x1a3f); call(0x1175); return; }
+      call(0x17de); call(0x1aa5);
+      if (yield* call(0x1f8b)) return true;
+      call(0x1175);
+    }
+    if (!m[0x3593] && !m[0x35ac]) music(1);
+    call(0x272c);
+  }
+  function middle() {
+    if (m[0x35ac]) return;
+    if (m[0x35a8]) endCourse();
+    else { call(0x3c67); call(0x119b); }
+  }
+  function* ride() {
+    beginPlay();
+    while (!m[0x3595]) {
+
+      // Rebuilding the street after a fall runs about six rows per
+      // video frame. The interrupts keep the picture blank meanwhile.
+      let rows = 0;
+      do {
+        rt.passes++; rt.onPass?.();
+        if (yield* top()) return 13;
+        if (m[0x358f] && word(0x35c5) === word(0x358d)) m[0x358f] = 0;
+        if (m[0x358f] && ++rows === 6) {
+          if (m[0x3956]) call(0x29a6);
+          rows = 0; video.writes = []; v[17] = 0x77; v[21] = 0;
+          yield;
+        }
+      } while (m[0x358f]);
+      course();
+      if (m[0x3956]) call(0x29a6);
+      paperRaster(m,video);
+      middle();
+      yield;
+    }
+    m[0x3595] = 0;
+    yield* wait(16);
+    return 0;
+  }
+  function* game() {
+    for (;;) {
+      reset(); textScreen(); v[34] = 0; v[35] = 14;
+      startDay(); rt.scene = 'Paperboy';
+      yield* pages.attract();
+      for (;;) {
+        rt.scene = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][m[0x107c]];
+        let ending = yield* ride();
+        textScreen();
+        if (!ending) {
+          m[0x94e] = 0; rt.scene = 'Deliveries';
+          ending = yield* pages.report();
+        }
+        if (ending) {
+          rt.scene = ({13:'Game over',17:'Fired',19:'Week complete'})[ending];
+          yield* pages.ending(ending); break;
+        }
+        startDay();
+      }
+    }
+  }
+  let run = game(), restore = false;
+  const rt = {
+    m, video, pages, call, io, top, middle, course, endCourse, startDay, beginPlay, reset,
+    input: 0, frames: 0, passes: 0, scene: '',
+    frame() {
+      if (this.input & 32 && !restore && this.passes && v[17] !== 0x1b) run = game();
+      restore = !!(this.input & 32);
+      io.input = this.input & 31;
+      run.next(); push(writes); writes = []; this.frames++;
+    },
+    draw(canvas) { C64.drawFrame(canvas,video); },
+  };
+  return rt;
+}
+// end of port/game.js
+let listing, audio;
+const PORT = {
+  FRAME_MS: 19656000 / 985248,
+  create: (data, output) => paperGame(data.ram, output),
+};
+// end of PORT
+let rt = null, paused = false, running = false, last = 0, due = 0;
+
+// --- sound
+async function sound(on) {
+  if (on && !audio) audio = await C64Sid.host({ live: true, filter: 'none' });
+  if (!on && audio) { const old = audio; audio = null; await old.ctx.close(); }
+  return !!audio;
+}
+Sound.attach(document.querySelector('[data-sound]'), sound);
+
+// --- keys: held until the game has seen them (PlayControls.hold)
+const KEYS = { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 8, Space: 16, PageUp: 32 };
+const HOLD = 2;
+let pad = 0;
+function input() { if (rt) { rt.input = pad; for (const bits of held.values()) rt.input |= bits; } }
+const held = PlayControls.hold({ clock: () => (rt && running ? rt.frames : null), least: () => HOLD, change: input });
+let active = false;
+screen.addEventListener('focus', () => { active = true; screen.classList.add('pl-focus'); });
+screen.addEventListener('blur', () => { active = false; screen.classList.remove('pl-focus'); held.clear(); });
+document.addEventListener('keydown', e => {
+  if (!active || !running || e.metaKey || e.ctrlKey || e.altKey || !(e.code in KEYS)) return;
+  e.preventDefault();
+  if (!e.repeat) held.down(e.code, KEYS[e.code]);
+});
+document.addEventListener('keyup', e => { if (e.code in KEYS) held.up(e.code); });
+PlayControls.keys($('pl-keys'), {
+  down(key) { if (running) held.tap('tap:' + key, KEYS[key]); },
+  up(key) { held.up('tap:' + key); },
+});
+
+// --- the row of switches, full screen and the touch joystick
+PlayControls.attach({
+  screen, canvas: cv, bar: $('pl-bar'), keys: $('pl-keys'), pad: true,
+  onPad(bits) {
+    if ((bits & 16) && !(pad & 16)) held.down('pad-fire',16);
+    if (!(bits & 16)) held.up('pad-fire');
+    pad = bits; input();
+  },
+});
+CRT.attach(cv, { button: document.querySelector('[data-crt]') });
+
+// --- the clock: the port runs the frames that real time has made due
+function tick(now) {
+  if (!running) return;
+  requestAnimationFrame(tick);
+  if (paused) return;
+  try {
+    due += last ? Math.min(100, now - last) : 0;
+    last = now;
+    let ran = false;
+    for (; due >= PORT.FRAME_MS; due -= PORT.FRAME_MS) { rt.frame(); held.release(); ran = true; }
+    if (ran) {
+      rt.draw(cv);
+      if (status.textContent !== rt.scene) status.textContent = rt.scene;
+    }
+  } catch (e) {
+    running = false;
+    overMsg.textContent = 'The port stopped: ' + e.message + '. Reloading the page starts it again.';
+    over.hidden = false;
+    console.error(e);
+  }
+}
+document.addEventListener('visibilitychange', () => { last = 0; });
+
+$('pl-pause').onclick = () => {
+  paused = !paused;
+  $('pl-pause').textContent = paused ? 'Resume' : 'Pause';
+  if (audio) paused ? audio.ctx.suspend() : audio.ctx.resume();
+  last = 0; screen.focus();
+};
+function start() {
+  $('pl-pause').disabled = false;
+  if (rt) return;
+  over.hidden = true;
+  rt = PORT.create(listing, writes => { if (audio) audio.push([writes]); });
+  running = true;
+  requestAnimationFrame(tick);
+  screen.focus();
+}
+C64.load('listing.json').then(data => {
+  listing = data;
+  const button = document.createElement('button');
+  button.type = 'button'; button.textContent = 'Start';
+  overMsg.textContent = 'Choose Start, then press Space or Fire at the newspaper.';
+  over.appendChild(button);
+  screen.addEventListener('click', start, { once: true });
+}).catch(e => { overMsg.textContent = 'Could not load Paperboy. ' + e.message; });
+})();
+</script>
