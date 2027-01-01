@@ -50,21 +50,35 @@
       row.scrollTo({left:end?0:row.scrollLeft+row.clientWidth});
     },6000);
   });
-  // Home page, the featured game: its title image, then each of game.json's featured_frames, faded in turn
-  document.querySelectorAll('.show img[data-frames]').forEach(function(a){
-    if(still) return;
-    var frames=[a.getAttribute('src')].concat(a.dataset.frames.split(' ')), i=0;
-    var wrap=document.createElement('span'); wrap.className='shots'; a.parentNode.insertBefore(wrap,a); wrap.appendChild(a);
-    var b=a.cloneNode(); b.removeAttribute('data-frames'); b.alt=''; b.style.opacity=0; wrap.appendChild(b);
-    frames.forEach(function(f){ new Image().src=f; });
-    var top=a;
-    setInterval(function(){
-      if(document.hidden) return;
-      i=(i+1)%frames.length; var back=top===a?b:a;
-      back.src=frames[i]; back.style.opacity=1; top.style.opacity=0; top=back;
-    },3500);
-  });
-  // The catalogue, on the home page and each platform's page (site/catalogue.html): search, filters,
+  // Home page, the day's finds, from every find build.py wrote: five in the box at the top, one at a time
+  // with a dot each, and the next four in the row below. The day is the reader's own, and each day starts
+  // nine further on, so every find gets its turn
+  (function(){
+    var box=document.getElementById('feats'), row=document.getElementById('finds');
+    if(!box||!row) return;
+    var big=[].slice.call(box.querySelectorAll('.feat')), small=[].slice.call(row.children), n=big.length;
+    if(!n) return;
+    var now=new Date(), day=Math.floor((now.getTime()-now.getTimezoneOffset()*6e4)/864e5), from=day*9%n;
+    var pick=function(list,a,b){ var out=[]; for(var i=a;i<b&&i<n;i++) out.push(list[(from+i)%n]); return out; };
+    var shows=pick(big,0,5), rows=n<9?pick(small,Math.max(0,n-4),n):pick(small,5,9), dots=box.querySelector('.dots'), cur=-1, hold=false;
+    small.forEach(function(c){ c.hidden=rows.indexOf(c)<0; });
+    rows.forEach(function(c){ row.appendChild(c); });
+    big.forEach(function(a){ a.hidden=shows.indexOf(a)<0; a.classList.add('off'); a.querySelector('img').loading='lazy'; });
+    function show(i){
+      cur=i;
+      shows.forEach(function(a,k){ a.classList.toggle('off',k!==i); });
+      [].forEach.call(dots.children,function(d,k){ d.setAttribute('aria-current',String(k===i)); });
+    }
+    if(shows.length>1) shows.forEach(function(a,i){
+      var d=document.createElement('button'); d.type='button'; d.setAttribute('aria-label','Discovery '+(i+1)+': '+a.querySelector('.h').textContent);
+      d.onclick=function(){ show(i); }; dots.appendChild(d);
+    });
+    show(0);
+    ['mouseenter','focusin','touchstart'].forEach(function(e){ box.addEventListener(e,function(){ hold=true; },{passive:true}); });
+    ['mouseleave','focusout'].forEach(function(e){ box.addEventListener(e,function(){ hold=false; }); });
+    if(!still&&shows.length>1) setInterval(function(){ if(!hold&&!document.hidden) show((cur+1)%shows.length); },8000);
+  })();
+  // The catalogue, on the home page, each platform's page and the browse pages (site/catalogue.html): search, filters,
   // sorts that group, and a list view, all over the cards build.py wrote; without script every card
   // is still there, best first
   (function(){
@@ -78,13 +92,19 @@
                ['bronze','Bronze','A first look: the features and a sweep of the code.'],['none','No tier','']];
     var ERAS=[['1970s and before',0,1979],['1980 to 1984',1980,1984],['1985 to 1989',1985,1989],['1990s and after',1990,9999]];
     var era=function(c){ var y=+c.dataset.year; for(var i=0;i<ERAS.length;i++) if(y>=ERAS[i][1]&&y<=ERAS[i][2]) return ERAS[i][0]; return ''; };
+    var one=cat.dataset.one, many=cat.dataset.many, rows=+cat.dataset.rows||1, asks=new URLSearchParams(location.search);
+    var said=function(n){ return n.toLocaleString('en')+' '+(n===1?one:many); };
+    var kinds=[]; cards.forEach(function(c){ var k=c.dataset.kind; if(k&&kinds.indexOf(k)<0) kinds.push(k); });
+    kinds.sort(function(a,b){ var o=['Secret','Bug','Cut content','Manual vs code','Also found','Music','Effects only']; return o.indexOf(a)-o.indexOf(b); });
     var plats={}; cards.forEach(function(c){ plats[c.dataset.platform]=c.dataset.platformName; });
     var FACETS=[
+      ['kind','All kinds',kinds.map(function(k){ return [k,k]; }),function(c){ return c.dataset.kind; }],
       ['platform','All platforms',Object.keys(plats).map(function(k){ return [k,plats[k]]; }),function(c){ return c.dataset.platform; }],
       ['tier','All tiers',TIERS.map(function(t){ return [t[0],t[1]]; }),function(c){ return c.dataset.tier; }],
       ['era','Any year',ERAS.map(function(e){ return [e[0],e[0]]; }),era]]
-      .filter(function(F){ return F[0]!=='platform'||F[2].length>1; });   // one machine's page: nothing to choose
-    var st={q:'',sort:'tier',view:'cards',f:{platform:'',tier:'',era:''},open:{}};
+      .filter(function(F){ return F[0]==='tier'||F[0]==='era'||F[2].length>1; });   // one machine's page: nothing to choose
+    var none=function(){ return {kind:'',platform:'',tier:'',era:''}; };
+    var st={q:'',sort:sort.value,view:'cards',f:none(),open:{}};
     try{ var v=localStorage.getItem('ge-view'); if(v==='list') st.view=v; }catch(e){}
     function ok(c,skip){
       if(st.q){ var w=st.q.split(/\s+/); for(var i=0;i<w.length;i++) if(c.dataset.q.indexOf(w[i])<0) return false; }
@@ -92,6 +112,7 @@
       return true;
     }
     function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+    function narrowed(){ return Object.keys(st.f).some(function(k){ return st.f[k]; }); }
     function drawFacets(){
       var h='';
       FACETS.forEach(function(F){
@@ -99,11 +120,11 @@
         h+='<select data-k="'+F[0]+'" aria-label="'+F[1]+'"><option value="">'+F[1]+'</option>';
         F[2].forEach(function(o){
           var n=pool.filter(function(c){ return F[3](c)===o[0]; }).length;
-          if(n||st.f[F[0]]===o[0]) h+='<option value="'+esc(o[0])+'"'+(st.f[F[0]]===o[0]?' selected':'')+'>'+esc(o[1])+' ('+n+')</option>';
+          if(n||st.f[F[0]]===o[0]) h+='<option value="'+esc(o[0])+'"'+(st.f[F[0]]===o[0]?' selected':'')+'>'+esc(o[1])+' ('+n.toLocaleString('en')+')</option>';
         });
         h+='</select>';
       });
-      if(st.q||st.f.platform||st.f.tier||st.f.era) h+='<button type="button" class="clear">Clear</button>';
+      if(st.q||narrowed()) h+='<button type="button" class="clear">Clear</button>';
       facets.innerHTML=h;
     }
     var bare=function(t){ return t.replace(/^The /,''); };
@@ -115,34 +136,51 @@
         key=function(c){ return c.dataset.year||'Year unknown'; }; }
       else if(st.sort==='new'){ list.sort(function(a,b){ return b.dataset.added.localeCompare(a.dataset.added); });
         key=function(c){ var d=c.dataset.added; return d?new Date(d+'T00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'}):'Date unknown'; }; }
+      else if(st.sort==='person'||st.sort==='publisher') return shared(list,st.sort);
+      else if(st.sort==='kind'){ list.sort(function(a,b){ return kinds.indexOf(a.dataset.kind)-kinds.indexOf(b.dataset.kind); }); key=function(c){ return c.dataset.kind; }; }
+      else if(st.sort==='game'){ list.sort(function(a,b){ return bare(a.dataset.title).localeCompare(bare(b.dataset.title))||a.dataset.platform.localeCompare(b.dataset.platform); });
+        var twice={}; list.forEach(function(c){ var t=c.dataset.title; (twice[t]=twice[t]||{})[c.dataset.platform]=1; });
+        key=function(c){ var t=c.dataset.title; return Object.keys(twice[t]).length>1?t+' ('+c.dataset.platformName+')':t; }; }
       else key=function(c){ return c.dataset.tier; };   // build.py wrote them best first
       var out=[], at={};
       list.forEach(function(c){ var k=key(c); if(!(k in at)){ at[k]=out.length; out.push([k,[]]); } out[at[k]][1].push(c); });
       return out;
     }
+    // By person, by publisher: each with more than one game here, most games first, and then every other
+    // game together. A game several people made is in each one's group, as a copy of its card
+    function shared(list,by){
+      var at={}, out=[], rest=[], names=function(c){ return ((by==='person'?c.dataset.people:c.dataset.publisher)||'').split('|').filter(Boolean); };
+      list.forEach(function(c){ names(c).forEach(function(p){ if(!at[p]) out.push(at[p]=[p,[]]); at[p][1].push(c); }); });
+      out=out.filter(function(g){ return g[1].length>1; }).sort(function(a,b){ return b[1].length-a[1].length||a[0].localeCompare(b[0]); });
+      var used=new Set(); out.forEach(function(g){ g[1]=g[1].map(function(c){ if(used.has(c)) return c.cloneNode(true); used.add(c); return c; }); });
+      rest=list.filter(function(c){ return !used.has(c); });
+      if(rest.length) out.push([by==='person'?'Everyone else':'Every other publisher',rest]);
+      return out;
+    }
     function draw(){
       drawFacets();
       var list=cards.filter(function(c){ return ok(c); });
-      count.textContent=(list.length===cards.length?'':list.length+' of ')+cards.length+(cards.length===1?' game':' games');
+      count.textContent=(list.length===cards.length?'':list.length.toLocaleString('en')+' of ')+said(cards.length);
       cat.classList.toggle('list',st.view==='list');
       cat.innerHTML='';
-      if(!list.length){ cat.innerHTML='<div class="empty"><p><b>No games match.</b></p><p>Try fewer filters, or search for a publisher or a person.</p></div>'; return; }
+      if(!list.length){ cat.innerHTML='<div class="empty"><p><b>Nothing matches.</b></p><p>Try fewer filters or other words.</p></div>'; return; }
       groups(list).forEach(function(g){
         var sec=document.createElement('div'), t=st.sort==='tier'?TIERS.filter(function(x){ return x[0]===g[0]; })[0]:null;
         sec.className='catgroup'+(t?' t-'+g[0]:'');
         var n=g[1].length;
-        sec.innerHTML='<h3>'+esc(t?t[1]:g[0])+'<span class="n">'+n+(n===1?' game':' games')+'</span>'+(t&&t[2]?'<small>'+esc(t[2])+'</small>':'')+'</h3>';
+        sec.innerHTML='<h3>'+esc(t?t[1]:{Secret:'Secrets',Bug:'Bugs'}[g[0]]||g[0])+'<span class="n">'+said(n)+'</span>'+(t&&t[2]?'<small>'+esc(t[2])+'</small>':'')+'</h3>';
         var grid=document.createElement('div'); grid.className='tiles';
         g[1].forEach(function(c){ c.classList.remove('hidden'); grid.appendChild(c); });
         sec.appendChild(grid); cat.appendChild(sec);
         // one row a group, and a button for the rest, until the reader searches or filters
-        var narrow=st.q||st.f.platform||st.f.tier||st.f.era;
+        var narrow=st.q||narrowed();
         if(narrow||st.open[g[0]]) return;
         var cols=st.view==='list'?5:getComputedStyle(grid).gridTemplateColumns.split(' ').length;
-        if(n<=cols) return;
-        g[1].forEach(function(c,i){ if(i>=cols) c.classList.add('hidden'); });
+        var most=st.view==='list'?cols:cols*(st.sort===sort.options[0].value?rows:1);
+        if(n<=most) return;
+        g[1].forEach(function(c,i){ if(i>=most) c.classList.add('hidden'); });
         var more=document.createElement('button'); more.type='button'; more.className='showall';
-        more.innerHTML='See all '+n+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>'; more.setAttribute('aria-label','See all '+n+' '+(t?t[1]+' ':'')+'games');
+        more.innerHTML='See all '+n.toLocaleString('en')+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>'; more.setAttribute('aria-label','See all '+said(n)+(t?', '+t[1]:' in '+g[0]));
         more.onclick=function(){ st.open[g[0]]=true; g[1].forEach(function(c){ c.classList.remove('hidden'); }); more.remove(); };
         sec.appendChild(more);
       });
@@ -151,7 +189,7 @@
     q.addEventListener('input',function(){ st.q=q.value.trim().toLowerCase(); draw(); });
     sort.addEventListener('change',function(){ st.sort=sort.value; st.open={}; draw(); });
     facets.addEventListener('change',function(e){ var k=e.target.dataset.k; if(k){ st.f[k]=e.target.value; draw(); } });
-    facets.addEventListener('click',function(e){ if(e.target.classList.contains('clear')){ st.f={platform:'',tier:'',era:''}; st.q=''; q.value=''; draw(); } });
+    facets.addEventListener('click',function(e){ if(e.target.classList.contains('clear')){ st.f=none(); st.q=''; q.value=''; draw(); } });
     more.addEventListener('click',function(){ facets.hidden=!facets.hidden; more.setAttribute('aria-expanded',String(!facets.hidden)); });
     finder.querySelectorAll('[data-view]').forEach(function(b){
       b.setAttribute('aria-pressed',String(b.dataset.view===st.view));
@@ -160,36 +198,40 @@
         finder.querySelectorAll('[data-view]').forEach(function(x){ x.setAttribute('aria-pressed',String(x===b)); }); draw();
       });
     });
-    // / opens the search in the bar on a page that has one (a platform's page); the home page has none
-    var barSearch=document.querySelector('.gametabs .sitesearch');
+    // / opens the search in the bar on a page that has one
+    var barSearch=document.querySelector(':is(.gametabs,.sitenav) .sitesearch');
     document.addEventListener('keydown',function(e){
       var t=e.target.tagName;
       if(!barSearch&&e.key==='/'&&t!=='INPUT'&&t!=='TEXTAREA'&&t!=='SELECT'){ e.preventDefault(); q.focus(); }
       if(e.key==='Escape'&&e.target===q){ q.value=''; st.q=''; draw(); }
     });
-    // ?q=words: the search in the bar sent the reader here to see every game its words find
-    var asked=(new URLSearchParams(location.search).get('q')||'').trim();
+    // ?sort= and ?kind=: a link that opens the page sorted or filtered. ?q=words: the search in the bar
+    // sent the reader here to see everything its words find
+    var by=asks.get('sort'), kind=asks.get('kind'), asked=(asks.get('q')||'').trim();
+    if([].some.call(sort.options,function(o){ return o.value===by; })) sort.value=st.sort=by;
+    if(kinds.indexOf(kind)>=0){ st.f.kind=kind; facets.hidden=false; more.setAttribute('aria-expanded','true'); }
     if(asked){ q.value=asked; st.q=asked.toLowerCase(); }
     draw();
-    if(asked) (document.querySelector('.cathead')||finder).scrollIntoView();
+    if(asked||location.hash==='#games') document.getElementById('games').scrollIntoView();   // the page's height changed as the cards were grouped
   })();
-  // The search in the bar at the top of every page but the home page (build.py, add_search): its button,
+  // The search in the bar at the top of every page (build.py, add_search and site_nav): its button,
   // or / pressed anywhere outside a field and a game's screen, opens a box over the page that finds games
-  // by the words the catalogue's search reads, from search.json, fetched the first time the box opens.
+  // by the words the catalogue's search reads, from search.json, and the finds on their Discoveries tabs,
+  // from discoveries.json, both fetched the first time the box opens.
   // Arrows move through what it found, Enter opens one, Escape or a click outside closes the box.
   (function(){
-    var btn=document.querySelector('.gametabs .sitesearch'), home=document.querySelector('.gametabs .crumb a');
+    var btn=document.querySelector(':is(.gametabs,.sitenav) .sitesearch'), home=document.querySelector('.gametabs .crumb a, .sitenav .brand');
     if(!btn||!home) return;
-    var top=home.href, LIMIT=8;   // the crumb's first link is the site's top, from any page
-    var box, q, list, foot, games, loading, at=-1, shown=[];
+    var top=home.href, LIMIT=8, FINDS=3;   // the crumb's first link is the site's top, from any page
+    var box, q, list, foot, games, finds=[], loading, at=-1, shown=[];
     var esc=function(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
     function make(){
       box=document.createElement('div'); box.className='sitesearch-box'; box.hidden=true; box.setAttribute('data-own-look','');
       box.innerHTML='<div class="ssb-panel" role="dialog" aria-modal="true" aria-label="Search games">'
         +'<div class="ssb-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>'
-        +'<input type="search" placeholder="Search games, machines, publishers, people" aria-label="Search games" autocomplete="off" spellcheck="false"'
+        +'<input type="search" placeholder="Search games, machines, people, bugs" aria-label="Search games and discoveries" autocomplete="off" spellcheck="false"'
         +' role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="ssb-list"><kbd>esc</kbd></div>'
-        +'<ul class="ssb-list" id="ssb-list" role="listbox" aria-label="Games found"></ul><p class="ssb-foot" aria-live="polite"></p></div>';
+        +'<ul class="ssb-list" id="ssb-list" role="listbox" aria-label="Found"></ul><p class="ssb-foot" aria-live="polite"></p></div>';
       document.body.appendChild(box);
       q=box.querySelector('input'); list=box.querySelector('ul'); foot=box.querySelector('.ssb-foot');
       q.addEventListener('input',draw);
@@ -207,8 +249,10 @@
     }
     function load(){
       if(games||loading) return;
+      fetch(new URL('discoveries.json',top)).then(function(r){ return r.ok?r.json():[]; },function(){ return []; }).then(function(d){
+        finds=d; finds.forEach(function(f){ f.q=(f.t+' '+f.m).toLowerCase(); }); if(games) draw(); });
       loading=fetch(new URL('search.json',top)).then(function(r){ if(!r.ok) throw r.status; return r.json(); })
-        .then(function(d){ games=d; q.placeholder='Search '+d.length+' games, machines, publishers, people'; draw(); },
+        .then(function(d){ games=d; q.placeholder='Search '+d.length+' games, machines, people, bugs'; draw(); },
               function(){ loading=null; foot.textContent='The list of games did not load. Check the connection and try again.'; });
     }
     function find(s){
@@ -223,16 +267,19 @@
       var s=q.value.trim().toLowerCase();
       at=-1; shown=[]; list.innerHTML='';
       if(!games){ foot.textContent=loading?'Loading the games\u2026':''; return; }
-      if(!s){ foot.textContent='Type a game, a machine, a year, a publisher or a person.'; return; }
-      var hits=find(s); shown=hits.slice(0,LIMIT);
+      if(!s){ foot.textContent='Type a game, a machine, a year, a publisher, a person or what you want to know.'; return; }
+      var hits=find(s), w=s.split(/\s+/);
+      var found=s.length<3?[]:finds.filter(function(f){ return w.every(function(x){ return f.q.indexOf(x)>=0; }); });
+      shown=hits.slice(0,LIMIT-Math.min(found.length,FINDS)); shown=shown.concat(found.slice(0,LIMIT-shown.length));
       list.innerHTML=shown.map(function(g,n){
         return '<li role="option" id="ssb-o'+n+'" data-n="'+n+'" aria-selected="false"><a href="'+esc(new URL(g.u,top).href)+'" tabindex="-1">'
           +(g.i?'<img src="'+esc(new URL(g.i,top).href)+'" alt="" loading="lazy">':'<span class="ssb-noshot"></span>')
           +'<span class="ssb-t">'+esc(g.t)+'</span><span class="ssb-m">'+esc(g.m)+'</span></a></li>';
       }).join('');
-      if(!hits.length) foot.innerHTML='No game matches <b>'+esc(q.value.trim())+'</b>.';
-      else if(hits.length>LIMIT) foot.innerHTML='<a href="'+esc(top+'?q='+encodeURIComponent(q.value.trim()))+'">See all '+hits.length+' games found</a>';
-      else foot.textContent=hits.length===1?'One game found.':hits.length+' games found.';
+      var ask='?q='+encodeURIComponent(q.value.trim());
+      var all=function(n,page,one,many){ var t=n.toLocaleString('en')+' '+(n===1?one:many); return n?'<a href="'+esc(new URL(page+ask,top).href)+'">'+t+'</a>':''; };
+      if(!shown.length) foot.innerHTML='Nothing matches <b>'+esc(q.value.trim())+'</b>.';
+      else foot.innerHTML='Found '+[all(hits.length,'./','game','games'),all(found.length,'discoveries.html','discovery','discoveries')].filter(Boolean).join(' and ');
       if(shown.length) mark(0);
     }
     function mark(n){
@@ -299,11 +346,11 @@
       if(flow('ss-mid',h)) return;
       btn.classList.add('ss-row');
     }
-    var later=function(){ if(!queued) queued=requestAnimationFrame(place); };
-    place();
+    var later=function(){ if(bar&&!queued) queued=requestAnimationFrame(place); };   // the home page's bar has a place for it
+    if(bar) place();
     if(document.fonts&&document.fonts.ready) document.fonts.ready.then(later);
     window.addEventListener('resize',later);
-    if(window.ResizeObserver){ var ro=new ResizeObserver(later); [].forEach.call(inner.children,function(el){ if(el!==btn) ro.observe(el); }); }
+    if(bar&&window.ResizeObserver){ var ro=new ResizeObserver(later); [].forEach.call(inner.children,function(el){ if(el!==btn) ro.observe(el); }); }
     btn.setAttribute('aria-expanded','false');
     btn.addEventListener('click',function(){ box&&!box.hidden?close(true):open(); });
     window.addEventListener('pageshow',function(e){ if(e.persisted) close(); });   // Back to a page the box was open on

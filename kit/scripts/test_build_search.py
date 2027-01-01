@@ -78,7 +78,7 @@ class Index(unittest.TestCase):
         self.assertEqual(by["c64/zork/"]["m"], "Commodore 64", "what the game.json leaves out is left out")
 
     def test_the_catalogue_reads_the_same_words(self):
-        with mock.patch.object(build, "tile_html", lambda g, root, line, foot, data, badge: data):
+        with mock.patch.object(build, "tile_html", lambda g, root, line, foot, data, badge, tab: data):
             data = build.card_html(self.games[0])
         self.assertIn(f'data-q="{build.search_words(self.games[0])}"'.replace("&", "&amp;"), data)
 
