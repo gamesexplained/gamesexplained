@@ -1,6 +1,7 @@
 # LED Storm — TODO
 
-Platinum. Diamond needs a person's pass over the copy too, section by section.
+Diamond (1 January 2027): Gold and Platinum both. The steward, air, curated the
+pages: `copy` is `human-edited`.
 
 - An audit of the whole listing is recommended: the sample found 10 of 80
   comments wrong in a detail (`facts.md`, "The listing's error rate").
