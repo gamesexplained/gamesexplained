@@ -130,6 +130,17 @@ day. `current_day` moves on in `end_of_course` and `run_day` alone.
   first; braking lifts the paper up the screen and reaches them
   (*simulator*: designs 1 to 5 thrown at from every quarter row, six speeds,
   five lanes). Designs 2, 3 and 5 take a paper at any speed.
+- A paper keeps its height on the screen and ends at the left edge, and the
+  street moves along its own slant, so a given column of the street always
+  crosses the paper's path at the same place. At a steady speed the leftmost
+  column `check_paper_street` ever looks at is 17 of the strip's 65, at any
+  speed and from any lane; with the brakes on after the throw it is 11
+  (*simulator*: all ten designs at a steady speed, seven of them braking from
+  top speed, from two to four launch places). 83 of the 180 marked squares on
+  the ten designs are left of column 17 (*read*: counted from the strips).
+- `check_paper_street` compares the character under the paper with a fixed
+  list and never looks at which house or column it is in. The windows out of
+  reach are drawn with the same characters as the ones within it (*read*).
 - Braking sends papers in flight farther up the screen, pedalling lets them
   fall back (`brake`, `pedal`; *simulator*). `check_tiles` examines one
   paper slot per frame. An empty slot or a miss advances to the other
@@ -165,7 +176,7 @@ the sprites in memory: a running dog (`$6A`–`$6C`), a car (`$7C`–`$7F`), a m
 behind a lawnmower (`$1C`–`$21`), a man in a leather jacket
 (`$D8`, `$D9`), a break-dancer, two sprites by
 two, `$DD` `$DC` over `$DA` `$DB` (`$DE`–`$E1` facing the other way), a second whirlwind (`$57`–`$5A`), a pair of
-legs (`$4C`), a fourth step for the staggering man (`$13`), and later poses of
+legs (`$4C`), a fourth step for the burglar (`$13`), and later poses of
 the woman with the raised arm (`$71`, `$72`, `$75`, `$76`), whose animation
 starts again at every step of her path. The break-dancer's four sprites
 are loaded into pieces 44 to 47, the two women who walk together from
@@ -186,7 +197,7 @@ The others were single details, such as the direction a thrown paper moves
 when the bike brakes, or the seated man's legs taken for another object.
 All 13 are corrected, and so are the 40 other comments that said the same
 things. Four obstacles whose pictures had been misread (the man with the
-pneumatic drill, the C5, the dog, the women in high heels) were renamed
+pneumatic drill, the C5, the dog, the women on roller skates) were renamed
 from the magazines' own captions. The listing has not had a full audit.
 
 ## Live tests
