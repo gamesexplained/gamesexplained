@@ -1,6 +1,6 @@
 # LED Storm — TODO
 
-Silver. Gold needs a person's pass over the copy, section by section.
+Platinum. Diamond needs a person's pass over the copy too, section by section.
 
 - An audit of the whole listing is recommended: the sample found 10 of 80
   comments wrong in a detail (`facts.md`, "The listing's error rate").

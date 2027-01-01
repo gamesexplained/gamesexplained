@@ -45,3 +45,29 @@ checked the sample of comments and another read the finished pages.
 - **Applying an early batch of annotations again** wrote its older text over
   four later corrections, and coverage fell by 22 bytes. `symbols_export.py`
   refuses such an export. The cure was to apply the later batches after it.
+
+## 1 January 2027, claude-opus-5-6: the Play tab
+
+One agent ported the whole game in one session, by hand, and ran it beside
+the game's own code.
+
+- **No emulator was needed.** The game starts from the listing's memory at
+  `$0400`. It calls one KERNAL routine, `$FF84`, and a return stands in for it.
+- **The ground under an actor below the picture** is read from wherever the
+  next table happens to point, even from the chips. The first ports read RAM
+  there and the rival drove differently. Bytes the interrupts change turned
+  up in the same way, one at a time, down to the sprites' counters in zero
+  page, which a falling car reads past `$FFFF`. That one took a third seed.
+- **An `||` that was not there**: `rival_avoid_walls` reads the second square
+  only when the first is clear, and each read of a chip can be a random number.
+- **Averages that hid the work.** A routine that does nothing on most frames
+  and a lot on a few was charged its mean, and the page ran late just there.
+  Splitting it into its parts (`take_new_list`, `background_step`, the
+  dissolves' steps) put play on the same frame as the C64.
+- **Blanked code that is data.** The page carries no program, and blanking the
+  code took the first byte of `dissolve_wait` with it, which the game rewrites
+  and the port reads. The letters then appeared at once.
+- **A pixel test that compared two kinds of chance.** The lockstep gives both
+  sides the same made-up values for the chips' moving registers. The page
+  reads its own chips, and the pictures of stage 9 differed until the C64
+  beside it did too.
