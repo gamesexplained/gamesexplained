@@ -70,7 +70,7 @@ table.sw-t td.sw-pic{width:1%;min-width:96px;background:#706deb;border-bottom-co
   <h2 class="t">What raises and lowers Usagi's karma</h2>
   <p class="lede">The game keeps no points. Its score is karma, the number at the top right of the screen, and the high-score table lists karma. Each change to karma in play is a command in a figure's script. The scripts hold 29 of these commands, and this table lists them all.</p>
   <div class="plate"><div class="sw-scroll"><table class="sw-t" id="sw-karma"><thead><tr><th></th><th>Who</th><th>When</th><th>Karma</th><th>In the script</th></tr></thead><tbody></tbody></table></div>
-    <p class="cap">Each row is one <code>cmd_karma_up</code> or <code>cmd_karma_down</code> in the figures' scripts, with the amount it carries. The picture is the figure's first pose, drawn from its frames in its own colour.</p>
+    <p class="cap">Each row is one <code>cmd_karma_up</code> or <code>cmd_karma_down</code> in the figures' scripts, with the amount it carries. The picture is the figure's first pose, drawn from its frames in its own colour. The ghost is shown as it speaks, because nothing of it can be seen before that.</p>
   </div>
   <p>Most of what karma rewards is good manners. A bow scores 1, once for each peasant. A ryo given to a peasant scores 10, and a ryo given to a monk scores 20. Killing ninja, samurai and guards scores 10 each, and the demon 20. Cutting a peasant, a monk or the innkeeper costs 10 to 20. Drawing the sword with a samurai or a guard on the screen costs 3 and starts a fight, because every figure on the screen hears the sword come out (section 02). Each ryo that flies back to Usagi from a figure he has cut costs him 1. The biggest gain in the game is saving the child at the end of area 16, for 50.</p>
   <p>Karma that falls to zero ends the game. <code>cmd_karma_down</code> then gives Usagi the event of his shame, and he atones for it. The Discoveries tab has two places where this fails: a stream (<a href="discoveries.html#stream">Discoveries</a>) and the child at the end (<a href="discoveries.html#child">Discoveries</a>).</p>
@@ -807,11 +807,12 @@ function swMessage(M, n, bit) {
 const SW_NAMES = ['Usagi', 'A practice target', 'A bird', 'A peasant', 'A peasant', 'A peasant', 'A peasant who warns of ninja',
   'A gambler', 'A villager', 'A lord who calls his guards', 'The demon', 'The demon', 'A ninja', 'A ninja',
   'A ninja dressed as a peasant', 'A ninja', 'A ninja dressed as a peasant', 'A ninja', 'A ninja', 'A throwing star',
-  'A rabbit samurai', 'A rabbit guard', 'A guard', 'A rhinoceros bounty hunter', 'A rabbit guard', 'A toll keeper', 'A toll keeper',
+  'A samurai', 'A guard', 'A guard', 'A bounty hunter', 'A guard', 'A toll keeper', 'A toll keeper',
   'A rhinoceros guard', 'A duellist', 'A fallen fighter', 'A hooded figure', 'A hooded figure', 'A monk', 'A monk', 'A monk', 'A monk',
-  'An innkeeper', 'A child who calls for help', 'A child who thanks Usagi', 'A lizard', 'The setting sun', 'A spider',
-  'A head on a cloud, who curses or warns', 'A heap that strikes once'];
-// every karma command in the scripts: the figure drawn, who, when, and the command's address
+  'An innkeeper', 'A child who calls for help', 'A child who thanks Usagi', 'A lizard', 'The setting sun', 'A falling stalactite',
+  'A ghost, who curses or warns', 'A fire'];
+// every karma command in the scripts: the figure drawn, who, when, the command's address, and the
+// script to draw the figure from when its first one shows no whole shape (the ghost is unseen until it speaks)
 const SW_KARMA = [
   [3, 'Peasants and villagers', 'Usagi bows to one, the first time', 0x6BBE],
   [3, 'Peasants and villagers', 'Usagi offers a ryo, and he takes it', 0x6BC9],
@@ -838,8 +839,8 @@ const SW_KARMA = [
   [36, 'The innkeeper', 'Usagi strikes him', 0x7687],
   [38, 'The child', 'Both guards have fallen: the child thanks Usagi', 0x7744],
   [39, 'A lizard', 'Usagi strikes it', 0x7815],
-  [41, 'A spider', 'Usagi strikes it', 0x7892],
-  [42, 'The head on a cloud', 'Usagi walks past it', 0x78AA],
+  [41, 'A falling stalactite', 'Usagi cuts or parries it', 0x7892],
+  [42, 'The ghost of a chained prisoner', 'Usagi walks past the prisoner without offering a ryo', 0x78AA, 0x78AE],
   [0, 'Usagi', 'He steps into a stream', 0x69F2],
   [0, 'Usagi', 'A coin flies back to him from a figure he has cut', 0x69EB],
 ];
@@ -884,10 +885,10 @@ const say = (id, text) => { const el = $(id); if (el) el.textContent = text; };
 // ---- figures, drawn from their frames
 let M, N, PAL;
 const LAST = [0x7D, 0x50];
-function still(t) {
+function still(t, from) {
   const set = M[N.type_piece_set + t], colour = M[N.type_colour + t];
   const frames = M[N.type_frames_low + t] | M[N.type_frames_high + t] << 8;
-  const start = M[N.type_script_low + t] | M[N.type_script_high + t] << 8;
+  const start = from || M[N.type_script_low + t] | M[N.type_script_high + t] << 8;
   const W = 120, H = 63, buf = new Uint8ClampedArray(W * H * 4);
   const cv = document.createElement('canvas');
   // the first pose of its first script that draws anything, cut to the pixels it draws
@@ -913,10 +914,10 @@ function still(t) {
 // ---- 01: karma
 function karma() {
   const body = $('sw-karma').tBodies[0];
-  for (const [t, who, when, at] of SW_KARMA) {
+  for (const [t, who, when, at, from] of SW_KARMA) {
     const up = M[at] === 0x6C, n = bcd(M[at + 1]);
     const tr = body.insertRow();
-    const pic = tr.insertCell(); pic.className = 'sw-pic'; pic.appendChild(still(t));
+    const pic = tr.insertCell(); pic.className = 'sw-pic'; pic.appendChild(still(t, from));
     tr.insertCell().textContent = who;
     tr.insertCell().textContent = when;
     const k = tr.insertCell(); k.className = 'sw-n ' + (up ? 'sw-up' : 'sw-down'); k.textContent = (up ? '+' : '−') + n;

@@ -71,7 +71,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section id="cast">
   <p class="fig">02 · The cast</p>
   <h2 class="t">Everyone on the road</h2>
-  <p class="lede">The game knows 44 kinds of figure. Each kind has a script to start with, a table of scripts for what happens to it, a frame table, a colour and a set of pieces. Here each one does what its first script does when it walks on. Pick one to see every run of poses its scripts hold.</p>
+  <p class="lede">The game knows 44 kinds of figure. Each kind has a script to start with, a table of scripts for what happens to it, a frame table, a colour and a set of pieces. Here each one does what its first script does when it walks on, except the ghost, which cannot be seen until it speaks. The samurai, guards and toll keepers (types 20 to 22 and 24 to 26) are rabbits half the time and another animal the other half, chosen at random as each one appears. A bounty hunter is a rhinoceros half the time, and otherwise one of those two. Pick a figure to see every run of poses its scripts hold.</p>
   <div class="plate"><div class="sw-grid" id="sw-cast" data-own-look></div></div>
   <div class="plate" id="sw-one">
     <div class="pick"><button type="button" class="step" data-d="-1" aria-label="The figure before">‹</button><select id="sw-type" aria-label="Figure"></select><button type="button" class="step" data-d="1" aria-label="The figure after">›</button></div>
@@ -708,10 +708,10 @@ const MOVES = [
 const NAMES = ['Usagi', 'A practice target', 'A bird', 'A peasant', 'A peasant', 'A peasant', 'A peasant who warns of ninja',
   'A gambler', 'A villager', 'A lord who calls his guards', 'The demon', 'The demon', 'A ninja', 'A ninja',
   'A ninja dressed as a peasant', 'A ninja', 'A ninja dressed as a peasant', 'A ninja', 'A ninja', 'A throwing star',
-  'A rabbit samurai', 'A rabbit guard', 'A guard', 'A rhinoceros bounty hunter', 'A rabbit guard', 'A toll keeper', 'A toll keeper',
+  'A samurai', 'A guard', 'A guard', 'A bounty hunter', 'A guard', 'A toll keeper', 'A toll keeper',
   'A rhinoceros guard', 'A duellist', 'A fallen fighter', 'A hooded figure', 'A hooded figure', 'A monk', 'A monk', 'A monk', 'A monk',
-  'An innkeeper', 'A child who calls for help', 'A child who thanks Usagi', 'A lizard', 'The setting sun', 'A spider',
-  'A head on a cloud, who curses or warns', 'A heap that strikes once'];
+  'An innkeeper', 'A child who calls for help', 'A child who thanks Usagi', 'A lizard', 'The setting sun', 'A falling stalactite',
+  'A ghost, who curses or warns', 'A fire'];
 // the frames each set of pieces has: the frame tables' entries $7E-$CE serve the second set
 const LAST = [0x7D, 0x50];
 const fits = (r, set) => r.steps.every(s => s.frame <= LAST[set]);
@@ -796,7 +796,8 @@ function moves() {
 // (48 poses of it, played round and round), or its first run when that script shows no pose
 const MAX = 48;
 function first(t, k, runs) {
-  const start = M[N.type_script_low + t] | M[N.type_script_high + t] << 8;
+  // the ghost (type 42) cannot be seen until it speaks, so its tile plays the script it speaks in
+  const start = t === 42 ? 0x78AE : M[N.type_script_low + t] | M[N.type_script_high + t] << 8;
   const steps = SWCast.line(M, start, k.frames, MAX);
   if (steps.length && steps.every(s => s.frame <= LAST[k.set])) return { steps, loop: steps.length === MAX };
   return { steps: runs[0].steps, loop: runs[0].loop };

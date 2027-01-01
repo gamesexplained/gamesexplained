@@ -172,7 +172,7 @@ from reading the code in the snapshot named in `orientation.md`.
 - Karma commands: 29 in the figures' scripts (16 `cmd_karma_up`, 13
   `cmd_karma_down`), each listed with its figure and amount on How it works
   (`test_how.js` walks every figure's scripts and finds the same 29).
-  Amounts are BCD: a struck spider +2 (`$7892`), a struck lizard −5
+  Amounts are BCD: a cut or parried stalactite +2 (`$7892`), a struck lizard −5
   (`$7815`), a cut peasant or monk −10 (`$6C14`, `$75A8`), the duellist
   passed by −10 (`$7178`), the innkeeper struck and the head on a cloud
   passed by −20 (`$7687`, `$78AA`), a hooded guard who dies −5 (`$74B4`),
