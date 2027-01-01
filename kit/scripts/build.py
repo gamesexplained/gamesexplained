@@ -2421,13 +2421,13 @@ def chosen_finds(games, out_root):
     """site/finds.json, the finds the home page shows a few of each day: each a game, a kind (KINDS), a
     title, a sentence of text, the link to its section and an image, both from the game's folder (an
     image that starts "finds/" is in site/finds/), and alt, what the image shows. A find of a game that is
-    hidden is left out; one whose section or image is not there stops the build."""
+    hidden or gone is left out; one whose section or image is not there stops the build."""
     p, by_key, out = os.path.join(SITE, "finds.json"), {f'{g["platform"]}/{g["slug"]}': g for g in games}, []
     for d in json.load(open(p, encoding="utf-8")) if os.path.isfile(p) else []:
         g = by_key.get(d["game"])
         if not g:
             if d["game"] not in _hidden:
-                sys.exit(f'site/finds.json: {d["game"]} is not a game on the site')
+                warn(f'site/finds.json: {d["game"]} is not a game on the site, so its find is left out')
             continue
         if d["kind"] not in KINDS:
             sys.exit(f'site/finds.json: kind {d["kind"]!r} of {d["title"]!r} is none of {", ".join(KINDS)}')

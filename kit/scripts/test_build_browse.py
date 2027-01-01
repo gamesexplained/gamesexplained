@@ -2,7 +2,7 @@
 """The browse pages, one tab of every game side by side, and the home page's finds: every section of a
 Discoveries tab becomes a card of the kind its heading names, in turns so that no game comes twice
 before each has come once; a Sound tab is music or effects; the people and publishers that the
-catalogue groups by; and a find in site/finds.json that names a game, a section or a picture that is
+catalogue groups by; and a find in site/finds.json that names a section or a picture that is
 not there stops the build."""
 import json
 from pathlib import Path
@@ -108,8 +108,13 @@ class Finds(unittest.TestCase):
     def test_a_find_of_a_hidden_game_is_left_out(self):
         self.assertEqual(self.chosen(game="c64/gone"), [])
 
+    def test_a_find_of_a_game_the_site_does_not_have_is_left_out_with_a_warning(self):
+        with mock.patch.object(build, "warn") as warn:
+            self.assertEqual(self.chosen(game="c64/none"), [])
+        warn.assert_called_once()
+
     def test_a_find_that_names_what_is_not_there_stops_the_build(self):
-        for bad in ({"game": "c64/none"}, {"kind": "joke"}, {"link": "discoveries.html#gone"}, {"link": "sound.html"},
+        for bad in ({"kind": "joke"}, {"link": "discoveries.html#gone"}, {"link": "sound.html"},
                     {"image": "finds/gone.png"}, {"image": "reference/gone.png"}):
             with self.assertRaises(SystemExit, msg=bad):
                 self.chosen(**bad)
