@@ -197,6 +197,11 @@ points below are what a demonstration needs, not a recipe.
   load's (`site/lib/spectrum-tape.js`), which is there to be heard and
   is silent until the reader presses Load
   (`kit/scripts/test_sound_switch.js`).
+- **Silence it off the screen.** The sound switch does this by itself: a
+  demonstration is heard only while a canvas in its `.plate` is on the
+  screen. One that plays on from a button of its own, with no switch,
+  calls `Sound.watch` (`site/lib/sound.js`). The music player is
+  exempt, since people listen to it as they read.
 - **Choose a useful view of a collection.** Show related moving figures
   together when comparison is the point. Use a picker for a large set
   that needs exploration. Explain what a pose, picture, or sound does

@@ -93,7 +93,7 @@ globalThis.AmcScenes = (function () {
 
   function player(D, o) {
     const cv = o.canvas;
-    let S = null, keep = {}, list = [], f = 0, live = false, last = 0, target = 0, raf = 0, timer = 0, scene = null, st = {}, host = null, done = null, speed = 1;
+    let S = null, keep = {}, list = [], f = 0, live = false, last = 0, target = 0, raf = 0, timer = 0, scene = null, st = {}, host = null, away = false, done = null, speed = 1;
     // the bullets that reached a camel's top half, and those that scored: all of them, and those
     // with the camel at camel_x 128 or more when the bullet first reached it
     const stats = { bullets: 0, scored: 0, bulletsRight: 0, scoredRight: 0 };
@@ -167,6 +167,8 @@ globalThis.AmcScenes = (function () {
       for (const fr of S.sound.splice(0)) for (const s of fr) slices.push(s);
       if (push && host && slices.length) host.push(slices);
     }
+    // a scene is silent while its picture is off the screen (site/lib/sound.js)
+    if (typeof Sound !== 'undefined') Sound.watch(o.canvas, (seen) => { away = !seen; if (host) { if (away) host.ctx.suspend(); else host.ctx.resume(); } });
     function frame(t) {
       raf = 0;
       if (!live) return;
@@ -200,7 +202,7 @@ globalThis.AmcScenes = (function () {
       if (opts && opts.sound && !host) {
         try { host = await C64Sid.host({ live: true, gain: 0.5, period: FRAME / AmcPlay.SLICES }); } catch (e) { host = null; }
       }
-      if (host) host.ctx.resume();
+      if (host && !away) host.ctx.resume();
       make(); list = inputs(scene); f = 0; st = {}; shot = null; for (const k in stats) stats[k] = 0;
       if (o.out) o.out.textContent = 'Running the game to the scene…';
       await new Promise((ok) => {

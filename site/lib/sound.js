@@ -2,7 +2,8 @@
 // viewer switched it off on a Play tab before (localStorage 'gamesexplained.sound'). A browser lets
 // a page start sound only inside a click or a key press, so with the switch on, the page's sound
 // starts at the viewer's first one anywhere on the page, and the button switches it off and on
-// again. A demonstration on any other tab has a switch of its own that starts off (widget, below), but a tape load's starts on.
+// again. A demonstration on any other tab has a switch of its own that starts off (widget, below), but a tape load's starts on. Its sound
+// stops while its picture is off the screen, and comes back with it.
 // No dependencies. Exposes Sound (window.Sound on a page; globalThis.Sound in node, for tests).
 //
 //   const sw = Sound.attach(button, set, { widget, on })
@@ -16,12 +17,20 @@
 //     widget  true for a demonstration's switch on a tab other than Play, written in the page with
 //             aria-pressed="false". It starts off whatever the viewer chose before, only its own
 //             button switches it on, and its choice is kept for no other switch: a demonstration
-//             that runs as it scrolls into view would otherwise start its sound unasked.
+//             that runs as it scrolls into view would otherwise start its sound unasked. While it
+//             is on, set(false) is called as the demonstration's picture leaves the screen (watch,
+//             below) and set(true) as it comes back, with the switch still showing on.
 //     on      true, with widget, for one that starts on, written aria-pressed="true": only for a
 //             demonstration that never runs until its own button is pressed, and that is there to be
 //             heard, as a tape loading is (lib/spectrum-tape.js). set is not called for it: the page
 //             reads sw.on when it starts.
 //   sw.on, sw.set(on)
+//   const unwatch = Sound.watch(el, f)
+//     for a demonstration with a sound button of its own in place of this switch: f(seen) as the
+//     picture of the demonstration el is in comes onto the screen or leaves it, first with how it
+//     stands. Its picture is every canvas in its .plate, seen while any of them is, or the whole
+//     plate where it has none: most demonstrations stand still while their canvas is off the
+//     screen, which would leave the sound chip holding its last note.
 // The page starts no sound of its own, neither when its game starts nor in its key handlers.
 (function (root) {
   'use strict';
@@ -42,8 +51,22 @@
   function stored() { try { return root.localStorage.getItem(KEY) !== '0'; } catch (e) { return true; } }
   function store(on) { try { root.localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) { /* no storage: the choice lasts for this visit */ } }
 
+  function watch(el, f) {
+    if (!el || !el.closest || !root.IntersectionObserver) return () => {};
+    const box = el.closest('.plate') || el.closest('figure') || el.closest('section') || el, pictures = [...box.querySelectorAll('canvas')];
+    const on = new Set();
+    let seen = null;
+    const io = new root.IntersectionObserver(es => {
+      for (const e of es) { if (e.isIntersecting) on.add(e.target); else on.delete(e.target); }
+      if (seen !== on.size > 0) f(seen = on.size > 0);
+    });
+    for (const t of pictures.length ? pictures : [box]) io.observe(t);
+    return () => io.disconnect();
+  }
+
   function attach(button, set, o = {}) {
     const widget = !!o.widget;
+    let unwatch = null, away = false;       // away: a demonstration's sound is stopped, its picture off the screen
     let busy = null, waiting = !widget;
     const api = { on: widget ? !!o.on : stored(), set: change };
 
@@ -76,14 +99,27 @@
       api.on = !!on; show();
       if (!widget) store(api.on);
       if (waiting) done();
-      return run(api.on);
+      const p = run(api.on);
+      follow();
+      return p;
+    }
+    // while a demonstration's switch is on, its sound stops and starts as its picture leaves the
+    // screen and comes back. Its pictures are looked for at each switching on, since a page may
+    // make them after its switch
+    function follow() {
+      if (unwatch) { unwatch(); unwatch = null; }
+      away = false;
+      if (widget && api.on) unwatch = watch(button, seen => {
+        if (!api.on || away === !seen) return;
+        away = !seen; run(seen);
+      });
     }
 
-    show();
+    show(); follow();
     if (button) button.addEventListener('click', () => change(!api.on));
     if (waiting && root.addEventListener) for (const t of GESTURES) root.addEventListener(t, first, true);
     return api;
   }
 
-  root.Sound = { attach, KEY };
+  root.Sound = { attach, watch, KEY };
 })(typeof window !== 'undefined' ? window : globalThis);

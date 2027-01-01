@@ -145,6 +145,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.04em;text-transform:uppe
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c64.js"></script>
 <script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
 <script src="../../lib/cpu6502.js"></script>
 <script>
 // The data the widgets draw and play, from the committed listings: test_music.js, test_sfx.js,
@@ -706,7 +707,7 @@ const PAL = ['#000000', '#ffffff', '#813338', '#75cec8', '#8e3c97', '#56ac4d', '
     over: 'The end: the game would now reload from the first stage and check the high-score table.',
   };
   const ORDER = ['text', 'fire', 'village', 'rave', 'pair', 'fade', 'over'];
-  let keep = {}, part = '', frames = 0, fireLeft = 0, music = -1, snd = null, sndWanted = false, stopped = false;
+  let keep = {}, part = '', frames = 0, fireLeft = 0, music = -1, snd = null, sndWanted = false, stopped = false, away = false;
   function draw(F) {
     const r = C64.renderFrame(Object.assign({ lines: 312, cycles: 63 }, F, { colourMem: end.col, keep }));
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -721,10 +722,13 @@ const PAL = ['#000000', '#ffffff', '#813338', '#75cec8', '#8e3c97', '#56ac4d', '
   }
   // the ending's tune through the music player's port, from where the ending has got to
   function tune(on) {
-    if (!snd || !on) { if (snd) snd.send({ cmd: 'stop' }); return; }
+    if (!snd || !on || away) { if (snd) { snd.send({ cmd: 'stop' }); snd.ctx.suspend(); } return; }
+    snd.ctx.resume();
     if (music >= 0 && part !== 'fade' && part !== 'over') snd.send({ cmd: 'start', tune: TUNE, at: music });
   }
   const TUNE = MUSIC.tunes.findIndex((t) => t.part === 'ending');
+  // silent while the picture is off the screen (site/lib/sound.js); back on it, the tune goes on from where the ending has got to
+  if (typeof Sound !== 'undefined') Sound.watch(cv, (seen) => { away = !seen; tune(sndWanted); });
   sound.onclick = async () => {
     sndWanted = !sndWanted;
     sound.setAttribute('aria-pressed', sndWanted);

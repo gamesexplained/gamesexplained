@@ -243,6 +243,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c64.js"></script>
 <script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
 <script src="../../lib/cpu6502.js"></script>
 <script>
 /* gs-intro */
@@ -1683,7 +1684,7 @@ function intro(T) {
     [GsIntro.CP.hoverReady]: 'It hovers, and GUNSHIP is written', [GsIntro.CP.hoverShown]: 'It hovers, and GUNSHIP is written',
     [GsIntro.CP.showReady]: 'The tune', [GsIntro.CP.showShown]: 'The tune' };
   const play = $('gi-play'), snd = $('gi-sound'), out = $('gi-out');
-  let R = null, host = null, raf = 0, t0 = 0, n = 0, stage = '';
+  let R = null, host = null, raf = 0, t0 = 0, n = 0, stage = '', away = false;
   function paint(F) {
     const px = C64.renderFrame(F).px, d = img.data;
     for (let i = 0; i < px.length; i++) { const c = rgb[px[i]]; d[i * 4] = c[0]; d[i * 4 + 1] = c[1]; d[i * 4 + 2] = c[2]; d[i * 4 + 3] = 255; }
@@ -1691,6 +1692,11 @@ function intro(T) {
   }
   const soundOn = () => snd.getAttribute('aria-pressed') === 'true';
   const registers = () => { const all = []; for (let r = 0; r < 25; r++) all.push(r, R.sid[r]); return all; };
+  // heard while the title plays with the switch on and its picture on the screen (site/lib/sound.js)
+  function hear() {
+    if (!host) return;
+    if (R && soundOn() && !away) { host.ctx.resume(); host.push([registers()]); } else host.ctx.suspend();
+  }
   function stop(label) {
     cancelAnimationFrame(raf); raf = 0; R = null;
     play.textContent = label || '▶ Play';
@@ -1724,7 +1730,7 @@ function intro(T) {
     R = gsIntroRun(T.ram, { from: 'on' });
     n = 0; t0 = performance.now(); stage = 'The screen comes on, and the rotor\'s sound fades in';
     play.textContent = '■ Stop';
-    if (host) { host.ctx.resume(); if (soundOn()) host.push([registers()]); }
+    hear();
     raf = requestAnimationFrame(tick);
   });
   snd.addEventListener('click', async () => {
@@ -1733,10 +1739,9 @@ function intro(T) {
     if (on && !host && typeof C64Sid !== 'undefined') {
       try { host = await C64Sid.host({ live: true, gain: 0.5 }); } catch (e) { snd.setAttribute('aria-pressed', 'false'); return; }
     }
-    if (!host) return;
-    if (!on) host.ctx.suspend();
-    else if (R) { host.ctx.resume(); host.push([registers()]); }
+    hear();
   });
+  if (typeof Sound !== 'undefined') Sound.watch(cv, (seen) => { away = !seen; hear(); });
   setTimeout(() => { if (!R) paint(gsIntroRun(T.ram, { from: 1500 }).next()); }, 0);
 }
 
