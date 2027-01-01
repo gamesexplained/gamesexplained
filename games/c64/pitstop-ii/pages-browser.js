@@ -103,6 +103,11 @@ const colours = (cv) => new Set(new Uint32Array(cv.getContext('2d').getImageData
 
     await open('opponents', 'ps2-duelsay');
     await drawn();
+    await page.locator('#ps2-leanlevel').selectOption('Pro'); await show('ps2-lean');
+    assert(await clock.until(async () => /^Its rear right tyre has burst/.test(await say('ps2-leansay')), 12000, null, 100), 'left to itself, the demonstration bursts its tyre');
+    await page.locator('#ps2-itstyre').selectOption('black'); await page.locator('#ps2-lean').focus(); await clock.run(100); assert.match(await say('ps2-leansay'), /rear right tyre is black/);
+    for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowUp');
+    assert(await clock.until(async () => /^Both tyres/.test(await say('ps2-leansay')), 12000, null, 100), 'new tyres burst together');
     const map = page.locator('#ps2-map'); await show('ps2-map'); await map.focus();
     for (let i = 0; i < 30; i++) await page.keyboard.press('ArrowUp'); await clock.run(200); assert.match(await say('ps2-mapsay'), /your car.*on the left half, so it takes the right half/);
     for (let i = 0; i < 30; i++) await page.keyboard.press('ArrowLeft'); await clock.run(200); assert.match(await say('ps2-mapsay'), /No car is near|the green car/, 'too far behind to count');

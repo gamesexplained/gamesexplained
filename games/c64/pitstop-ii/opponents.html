@@ -61,16 +61,50 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .ps2-duel b{display:block;font-family:var(--fm);font-size:24px;min-height:1.5em;color:var(--ink)}
 .ps2-map:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .ps2-map{touch-action:pan-y}
+.ps2-lean{touch-action:none;cursor:grab}
+.ps2-lean:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .ps2-tyre{display:inline-block;width:22px;height:22px;border-radius:5px;border:1px solid rgba(0,0,0,.35)}</style>
 <!-- tabs -->
 <header class="hero">
   <p class="eyebrow">1984 · Epyx</p>
   <h1>Pitstop II</h1>
-  <p class="sub">With one player, the computer takes the lower half of the screen. It has the same car as you, a pretend joystick to drive it with, and a blind spot that a good driver can use.</p>
+  <p class="sub">With one player, the computer takes the lower half of the screen, and you might expect it to cheat. It races a complete car instead: one that burns fuel, wears its tyres, waits for its own mechanics and can blow a tyre and drop out, just like yours.</p>
 </header>
 <main class="wrap">
+<section id="same">
+  <p class="fig">01 · Fair play</p>
+  <h2 class="t">The computer's car obeys every rule that yours does</h2>
+  <p class="lede">The game calls its driver the Epyx Robodriver. The program works out which way it would push a joystick, and hands that to the routine that reads yours. From there on the two cars share the same code, down to the last drop of fuel.</p>
+  <div class="plate ps2-over"><table class="ps2-t">
+    <tr><th></th><th>You</th><th>The Robodriver</th></tr>
+    <tr><td>Engine and turbo</td><td>209 mph, 251 with the turbo</td><td>the same, but it eases off at 240</td></tr>
+    <tr><td>Bends</td><td>push you outwards, hardest on Pro</td><td>the same push</td></tr>
+    <tr><td>Tyres</td><td>four, each worn by knocks and kerbs</td><td>the same four, worn by the same amounts</td></tr>
+    <tr><td>A burst tyre</td><td>ends your race</td><td><a href="#wear">ends its race</a></td></tr>
+    <tr><td>Fuel</td><td>burns faster with speed and turbo, and an empty tank ends your race</td><td>the same</td></tr>
+    <tr><td>Pit stops</td><td>two mechanics, moved one at a time</td><td><a href="#stops">two of its own</a>, just as slow</td></tr>
+    <tr><td>Level</td><td>changes bends, fuel and wear</td><td>the same changes, and it drives no better on Pro</td></tr>
+    <tr><td>Finish time</td><td>the clock when you cross the line</td><td>the clock when it crosses the line</td></tr>
+    <tr><td>What it sees</td><td>all the cars in front</td><td>the nearest car only, <a href="#tail">even one behind it</a></td></tr>
+  </table></div>
+  <p>That care went into one car. The scoreboard lists eight more opponents, and those are pure invention: they are never on the road, and <a href="discoveries.html#rivals">the program makes up their finish times</a> when the race is over. The cars you weave through are a third kind, <a href="how-it-works.html#traffic">traffic</a> that has neither fuel nor tyres to worry about.</p>
+</section>
+<section id="wear">
+  <p class="fig">02 · Tyre wear</p>
+  <h2 class="t">Lean on the Robodriver and its tyres can burst</h2>
+  <p class="lede">Every moment two cars touch wears one tyre on each, by the same amount. Drag the red car into the blue one and hold it there. A tyre goes from black through blue, purple, green, cyan, red and yellow, and then it bursts.</p>
+  <div class="plate">
+    <canvas class="ps2-cv ps2-smooth ps2-lean" id="ps2-lean" width="1200" height="520" tabindex="0" aria-label="The road from above, with your red car beside the blue Robodriver. The up and down arrows steer your car."></canvas>
+    <canvas class="ps2-cv ps2-drag" id="ps2-leanview" width="304" height="96" style="margin-top:12px" aria-label="The same moment from the Robodriver's seat"></canvas>
+    <div class="ps2-ctl"><label>Its rear right tyre starts <select id="ps2-itstyre"></select></label><label>Your rear left tyre starts <select id="ps2-yourtyre"></select></label><label>Level <select id="ps2-leanlevel"><option>Rookie</option><option selected>Semi-Pro</option><option>Pro</option></select></label><button type="button" id="ps2-leannew">Start again</button><button type="button" data-sound id="ps2-leansnd" aria-pressed="false">🔊 Sound</button></div>
+    <p class="ps2-say" id="ps2-leansay"></p>
+    <p class="cap">Above, the two cars from the air. Below, the view from the Robodriver's seat, where the game paints its wheels in the colours of its tyres. You can drag your car in either picture. The cars stay level here, which wears the rear tyres on the sides that meet. Start both tyres at black and they burst at the same instant.</p>
+  </div>
+  <p>The Robodriver wears out its tyres in the traffic as well, and on the kerbs, which scrub the front tyre on that side. It looks at them once a lap, at the pit entrance, and <a href="#stops">comes in for any that has reached cyan</a>. Between two visits it is on its own, and a bad enough lap finishes it. The car then does what yours would do: it ignores the stick, swerves left off the road and stops, and the scoreboard gives its time as DNF, for "did not finish".</p>
+  <p>You can bring that about. Left to itself for three laps of Brands Hatch on Pro, the Robodriver made one stop, for a red tyre and a nearly empty tank, and finished the race. With your car held <a href="#tail">just behind it, in its blind spot</a>, it burst a tyre in each of eight races, after anything from 52 seconds to three and a half minutes, and only once had it reached the pits first.</p>
+</section>
 <section id="choice">
-  <p class="fig">01 · Traffic</p>
+  <p class="fig">03 · Traffic</p>
   <h2 class="t">It looks at one car at a time, and heads for the half of the road you left free</h2>
   <p class="lede">The Robodriver picks the nearest car, yours or one of the traffic, and forgets the rest. If that car is within about three lengths, it asks one question: left half or right half? Then it steers for the other. Drag the red car and the green one.</p>
   <div class="plate">
@@ -82,7 +116,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>With a car that close it also takes its thumb off the turbo. With the road clear it goes to the inside of the bend, turbo on, and on a straight it keeps to the right of the middle. The coloured part starts a car's length behind it, and <a href="#tail">that is where you can catch it out</a>.</p>
 </section>
 <section id="robodriver">
-  <p class="fig">02 · Blocking</p>
+  <p class="fig">04 · Blocking</p>
   <h2 class="t">Try to block the Epyx Robodriver</h2>
   <p class="lede">This is the view from its seat. Drag the red car across the road in front of it and watch its joystick.</p>
   <div class="plate">
@@ -91,10 +125,10 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <p class="ps2-say" id="ps2-robosay"></p>
     <p class="cap">Watkins Glen on Pro. The small stick shows what the Robodriver is holding, and turns red for the turbo. Your car keeps its distance here whatever the speed, so the two never touch.</p>
   </div>
-  <p>Bends come before everything else. A strong push from a bend makes it lift off the turbo, and a stronger one makes it brake. On Pro that takes it down to about 126 mph in the sharpest bends, and round every track without touching a kerb. Above 240 mph it lets go of the turbo for a moment, so you can outrun it on a straight by 11 mph.</p>
+  <p>Bends come before everything else. A strong push from a bend makes it lift off the turbo, and a stronger one makes it brake. On Pro that takes it down to about 126 mph in the sharpest bends, and round every track without touching a kerb as long as the road is clear. Above 240 mph it lets go of the turbo for a moment, so you can outrun it on a straight by 11 mph.</p>
 </section>
 <section id="tail">
-  <p class="fig">03 · Its blind spot</p>
+  <p class="fig">05 · Its blind spot</p>
   <h2 class="t">Secret: sit right behind it and it drives into the traffic</h2>
   <p class="lede">A car just behind it counts as near too, and even nearer than the traffic ahead. So while you sit at its back wheels, it steers clear of you and never looks at the car it is about to hit.</p>
   <div class="plate">
@@ -106,10 +140,10 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <p class="cap">Brands Hatch on Pro. Above, the view from its seat, where it can't see you. Below, the same moment from the air. Your car keeps its place behind it by itself here.</p>
   </div>
   <p>The difference is huge. In 400 seconds of racing at Brands Hatch on Pro, a Robodriver left alone averages 180 mph and hits the traffic 8 times. With a car held just behind its back wheels it manages between 104 and 124 mph, and hits the traffic 164 to 273 times. It can't get away either, because it won't use the turbo with a car that close.</p>
-  <p>It is no use for the whole race, because you crawl along with it. But each of those knocks wears a tyre, and a seventh stage of wear bursts it. You can see the traffic and it can't, so you choose when to pull out and go past.</p>
+  <p>It is no use for the whole race, because you crawl along with it. But each of those knocks <a href="#wear">wears a tyre</a>, and sooner or later one bursts. You can see the traffic and it can't, so you choose when to pull out and go past.</p>
 </section>
 <section id="stops">
-  <p class="fig">04 · Pit stops</p>
+  <p class="fig">06 · Pit stops</p>
   <h2 class="t">Half a tank or one cyan tyre sends it to the pits</h2>
   <p class="lede">Once a lap, as the pit lane opens, it checks its fuel and its four tyres. Set them and see what it does.</p>
   <div class="plate">
@@ -119,21 +153,6 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <p class="cap">Tyres wear from black through blue, purple, green, cyan, red and yellow, and then burst.</p>
   </div>
   <p>Its crew does the work in a fixed order. First the fuel, up to 69 of the 72 units, so it never spills the tank. Then every tyre with any wear at all, even one that is only blue. <a href="how-it-works.html#pitstop">Its two mechanics walk as slowly as yours</a>, because the program moves them with the same pretend joystick.</p>
-</section>
-<section id="same">
-  <p class="fig">05 · Fair play</p>
-  <h2 class="t">It drives the same car as you, under the same rules</h2>
-  <p class="lede">The program works out which way the Robodriver would push a joystick, and hands that to the routine that reads yours. Everything after that is shared.</p>
-  <div class="plate ps2-over"><table class="ps2-t">
-    <tr><th></th><th>You</th><th>The Robodriver</th></tr>
-    <tr><td>Engine, turbo and air</td><td>209 mph, 251 with the turbo</td><td>the same, but it eases off at 240</td></tr>
-    <tr><td>Bends</td><td>push you outwards, hardest on Pro</td><td>the same push</td></tr>
-    <tr><td>Fuel and tyres</td><td>run down, and end your race</td><td>the same</td></tr>
-    <tr><td>Knocks</td><td>wear a tyre and cost speed</td><td>the same</td></tr>
-    <tr><td>Level</td><td>changes bends, fuel, wear and bumps</td><td>the same: it drives by the same rules on Rookie and on Pro</td></tr>
-    <tr><td>What it sees</td><td>all the cars in front</td><td>the nearest car only, even one behind it</td></tr>
-  </table></div>
-  <p>The <a href="discoveries.html#rivals">eight other names on the scoreboard</a> are another matter. They are never on the road at all.</p>
 </section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
@@ -547,6 +566,56 @@ globalThis.Robo = {
 };
 </script>
 <script>
+/* src/lean.js */
+// Your car and the Robodriver (driver 2) side by side on a straight, a frame at a time: its stick from
+// computer_driver, the steering both obey, the kerbs, test_car_crash on every second frame, and the wear
+// each touch costs until check_tyres finds a burst tyre. Needs Pit2 and Robo.
+// Tyres are in the game's order: front left, rear left, front right, rear right, 256 to a stage of wear.
+globalThis.Lean = class {
+  constructor(m, level = 2) { this.m = m; this.level = level; this.fresh(); }
+  fresh(yours = 0, its = 0) {                                // the stage each car's tyre on the other's side starts at
+    const car = (side) => ({ side, s: 0, turned: 0, away: 0, wear: side > 0 ? [0, yours * 256, 0, 0] : [0, 0, 0, its * 256], burst: -1, out: 0, stopped: false, touch: '', seen: 0 });
+    this.you = car(85); this.robo = car(-20); this.want = 85; this.stick = 0x1F; this.frame = 0; this.speed = 0x1E00;
+  }
+  steer(q, left, right) {                                    // one frame of the steering, and the kerb
+    q.s = Robo.steer(q.s, left || q.away < 0, right || q.away > 0); q.away = 0; q.side += q.s / 256;
+    const at = q.side >= 128 ? 1 : q.side < -128 ? -1 : 0;
+    if (at) { q.side = 119 * at; q.away = -at; q.wear[at > 0 ? 2 : 0] += this.m[0x505C + this.level]; q.touch = at > 0 ? 'right kerb' : 'left kerb'; q.seen = 20; }
+    q.s = Robo.centre(q.s); q.turned = q.s >= 512 ? 1 : q.s < -768 ? 2 : 0;
+  }
+  step() {
+    const { m, you, robo } = this, P = Pit2; this.frame++;
+    for (const q of [you, robo]) if (q.seen && !--q.seen) q.touch = '';
+    const gone = you.burst >= 0 || robo.burst >= 0;
+    if (!gone) this.speed = P.speedStep(this.speed, { accelerate: 1 });
+    if (you.burst < 0) { const v = you.s / 256, e = this.want - you.side - v * Math.abs(v) / 1.5; this.steer(you, e < -3, e > 3); }
+    if (robo.burst < 0) {
+      const far = { row: 0x50, side: 0 }, near = gone ? far : { row: P.s8(m[0x53E2 + 0x15]), side: Math.floor(you.side) };
+      this.stick = Robo.stick({ used: true, bend: 0, worst: 0, fuel: 72, side: Math.floor(robo.side), push: 0, speed: this.speed >> 8, other: near, traffic: far });
+      this.steer(robo, !(this.stick >> 2 & 1), !(this.stick >> 3 & 1));
+    }
+    if (!gone && !(this.frame & 1)) {
+      const dots = (q) => Math.floor(q.side * 72 / 128), t = Robo.touch(m, { gap: dots(you) - dots(robo), front: you.turned, behind: robo.turned });
+      if (t) {                                               // level cars: a rear tyre each, on the sides that meet
+        const way = t.side === 'left' ? 1 : -1, rub = m[0x5059 + this.level];
+        you.wear[way > 0 ? 1 : 3] += rub; robo.wear[way > 0 ? 3 : 1] += rub; you.touch = robo.touch = 'car'; you.seen = robo.seen = 20;
+        if (t.push) { you.side += way * t.push; robo.side -= way * t.push; you.away = way; robo.away = -way; }
+      }
+    }
+    let bang = false;
+    for (const q of [you, robo]) {
+      if (q.burst < 0) { q.burst = q.wear.findIndex((w) => w >= 7 * 256); if (q.burst >= 0) bang = true; }
+      else if (!q.stopped) {                                 // step_crash_steering, hard left; step_crash_stop, a width off the road
+        q.out++; q.s = Robo.centre(Robo.steer(q.s, true, false)); q.side += q.s / 256; q.turned = 2;
+        if (q.side < -256) { q.stopped = true; q.side = -255; q.turned = 0; }
+      } else q.out++;
+    }
+    return bang;
+  }
+  stages(q) { return q.wear.map((w) => Math.min(7, w >> 8)); }
+};
+</script>
+<script>
 /* src/duel.js */
 // The Robodriver (driver 2) going round a track among the traffic, with your car held at a distance from
 // it: computer_driver, the steering, the speed, the bends, the kerbs and the traffic, a frame at a time.
@@ -594,9 +663,9 @@ globalThis.Duel = class {
   const big = (cv, px) => Math.round(px * Math.max(1, Math.min(2.1, 700 / (cv.clientWidth || 700))));   // letters on a narrow canvas
   const stickAt = (knob, stick) => { const on = (b) => !(stick >> b & 1); knob.style.transform = 'translate(' + ((on(3) ? 11 : 0) - (on(2) ? 11 : 0)) + 'px,' + (on(1) ? 11 : on(0) ? -11 : 0) + 'px)'; knob.className = on(4) ? 'ps2-fire' : ''; };
   // a racing car from above, pointing right: 21 units of the track long and 96 of the road's 256 wide, as two cars touch
-  const plan = (c, x, y, k, w, colour, turned = 0) => {
+  const plan = (c, x, y, k, w, colour, turned = 0, tyres = ['#000', '#000', '#000', '#000']) => {   // tyres: front left, rear left, front right, rear right
     const L = 21 * k, W = 96 * w; c.save(); c.translate(x, y); c.rotate(turned); const r = (a, b, l, h, f) => { c.fillStyle = f; c.beginPath(); c.roundRect(a * L, b * W, l * L, h * W, 4); c.fill(); };
-    r(-0.5, -0.5, 0.3, 0.27, '#000'); r(-0.5, 0.23, 0.3, 0.27, '#000'); r(0.2, -0.46, 0.25, 0.22, '#000'); r(0.2, 0.24, 0.25, 0.22, '#000');
+    r(-0.5, -0.5, 0.3, 0.27, tyres[1]); r(-0.5, 0.23, 0.3, 0.27, tyres[3]); r(0.2, -0.46, 0.25, 0.22, tyres[0]); r(0.2, 0.24, 0.25, 0.22, tyres[2]);
     r(-0.36, -0.26, 0.06, 0.52, '#4a4a4a'); r(0.3, -0.26, 0.04, 0.52, '#4a4a4a'); r(-0.42, -0.14, 0.84, 0.28, colour); r(-0.3, -0.22, 0.42, 0.44, colour); r(0.3, -0.1, 0.22, 0.2, colour); r(-0.54, -0.34, 0.09, 0.68, colour); r(0.46, -0.34, 0.07, 0.68, colour); r(-0.1, -0.09, 0.18, 0.18, '#fff'); c.restore();
   };
   const strip = (c, H, mid, w, roll) => {                    // the road from above, its kerbs and its dashes moving left
@@ -606,7 +675,51 @@ globalThis.Duel = class {
   };
   const rowAt = Duel.prototype.row.bind({ m });
 
-  { // 01, the choice
+  const drag = (cv, row, set, nudge) => {
+    let on = false; const at = (e) => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 304 + 7; set((x - 143) * 128 / (72 - row())); };
+    cv.addEventListener('pointerdown', (e) => { on = true; cv.setPointerCapture(e.pointerId); at(e); }); cv.addEventListener('pointermove', (e) => { if (on) at(e); });
+    for (const k of ['pointerup', 'pointercancel']) cv.addEventListener(k, () => { on = false; });
+    cv.addEventListener('keydown', (e) => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); nudge(d); } });
+    return () => on;
+  };
+  { // 02, tyre wear
+    const cv = $('ps2-lean'), c = cv.getContext('2d'), view = $('ps2-leanview'), out = P.surface(view), R = new Ride(m, 5, { traffic: false, own: BLUE }), L = new Lean(m, 1), snd = Stage.sound($('ps2-leansnd'));
+    const K = 15, W = 1.25, MID = 335, Y = (s) => MID + s * W, NAMES = ['black', 'blue', 'purple', 'green', 'cyan', 'red', 'yellow'], WHERE = ['front left', 'rear left', 'front right', 'rear right'];
+    const [from, to] = (() => { let best = [0, 0], a = 0; for (let i = 0; i <= R.bends.length; i++) if (R.bends[i]) { if (i - a > best[1] - best[0]) best = [a, i]; a = i + 1; } return best.map((i) => i * 32); })();
+    let roll = 0, idle = true, k = 0, bang = null, ahead = [0, 0]; const puffs = [];
+    for (const [id, v] of [['ps2-itstyre', 3], ['ps2-yourtyre', 0]]) { NAMES.forEach((n, i) => $(id).add(new Option(n, i))); $(id).value = v; }
+    const again = () => { L.level = $('ps2-leanlevel').selectedIndex; L.fresh(+$('ps2-yourtyre').value, +$('ps2-itstyre').value); k = 0; bang = null; ahead = [0, 0]; puffs.length = 0; R.pos = from; };
+    for (const id of ['ps2-itstyre', 'ps2-yourtyre', 'ps2-leanlevel']) $(id).addEventListener('change', again); $('ps2-leannew').addEventListener('click', again);
+    const want = (v) => { idle = false; L.want = near(v, 110); };
+    let held = false, off = 0; const at = (e) => { const r = cv.getBoundingClientRect(); return ((e.clientY - r.top) / r.height * 520 - MID) / W; };
+    cv.addEventListener('pointerdown', (e) => { held = true; off = Math.abs(at(e) - L.you.side) < 60 ? at(e) - L.you.side : 0; cv.setPointerCapture(e.pointerId); want(at(e) - off); });
+    cv.addEventListener('pointermove', (e) => { if (held) want(at(e) - off); }); for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, () => { held = false; });
+    cv.addEventListener('keydown', (e) => { const d = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (d) { e.preventDefault(); want(L.want + d * 30); } });
+    drag(view, () => 0, (x) => want(x), () => {});
+    const step = () => {
+      k++; if (idle) L.want = k < 70 ? 85 : -60;                 // until the reader takes the car, it leans in by itself
+      const v = (q) => q.stopped ? 0 : L.speed / 2048; roll += L.speed / 2048 * K;
+      if (L.step()) bang = [L.you, L.robo].filter((q) => q.burst >= 0);
+      [L.you, L.robo].forEach((q, i) => { ahead[i] += v(q) - L.speed / 2048; if (q.out === 1) puffs.push({ q, i, t: 0 }); }); puffs.forEach((p) => { p.t++; });
+      R.speed = L.robo.stopped ? 0 : L.speed; R.step(); if (R.pos >= to || R.pos < from) R.pos = from;
+      R.side = Math.floor(L.robo.side); R.turned = L.robo.turned; R.rival = { d: ahead[0] - ahead[1], side: Math.floor(L.you.side), turned: L.you.turned, colour: RED };
+      const w = []; if (puffs.some((p) => p.t === 1)) w.push(18, 0x88, 14, 0x15, 15, 0x15, 19, 0x3D, 20, 0x59, 18, 0x81); else if (puffs.some((p) => p.t === 7)) w.push(18, 0x80);
+      snd.push([...w, ...P.engineNote(R.speed)]); if (bang && Math.max(L.you.out, L.robo.out) > 300) again();
+    };
+    const paint = () => {
+      strip(c, 520, MID, W, roll); const cars = [L.you, L.robo], x = (i) => 600 + ahead[i] * K;
+      cars.forEach((q, i) => plan(c, x(i), Y(q.side), K, W, P.CSS[i ? 14 : 10], near(q.s / 256 * 0.03, 0.3), L.stages(q).map((s) => P.CSS[SHADE[s]])));
+      for (const { q, i, t } of puffs) if (t < 45) { const b = q.burst, px = x(i) + (b & 1 ? -5 : 7) * K, py = Y(q.side) + (b > 1 ? 42 : -42); for (let j = 0; j < 9; j++) { const a = j * 2.4, d = t * (1.2 + j % 3); c.fillStyle = `rgba(${j & 1 ? '255,240,160' : '40,40,40'},${(1 - t / 45) * 0.9})`; c.beginPath(); c.arc(px + Math.cos(a) * d - t * 3, py + Math.sin(a) * d, 16 - t / 4, 0, 7); c.fill(); } }
+      c.font = '700 ' + big(cv, 22) + 'px Lato, sans-serif'; c.fillStyle = '#fff'; c.textAlign = 'left'; cars.forEach((q, i) => { if (!q.stopped) c.fillText(i ? 'the Robodriver' : 'you', x(i) + 190, Y(q.side) + 8); });
+      const st = L.stages(L.robo); R.wheels = [0, 2, 1, 3].map((i) => SHADE[st[i]]); P.render(m, out, R.view()); out.flush();
+      const tyre = (q, i) => NAMES[Math.min(6, L.stages(q)[i])], t = L.robo.touch;
+      $('ps2-leansay').textContent = bang ? (bang.length > 1 ? 'Both tyres have burst at once, and both cars are out of the race.' : bang[0] === L.robo ? `Its ${WHERE[L.robo.burst]} tyre has burst. The Robodriver ignores its stick, swerves left off the road and is out of the race.` : `Your ${WHERE[L.you.burst]} tyre burst first. Your car swerves left off the road, and the Robodriver drives on.`)
+        : `Its rear right tyre is ${tyre(L.robo, 3)}, and your rear left is ${tyre(L.you, 1)}.` + (t === 'car' ? ' The cars are touching, and both tyres are wearing.' : t ? ` It is against the ${t}, which wears its front ${t.split(' ')[0]} tyre.` : ' Drag the red car against the blue one.');
+    };
+    again(); step(); paint(); Stage.loop(cv, (n) => { while (n--) step(); paint(); });
+  }
+
+  { // 03, the choice
     const cv = $('ps2-map'), c = cv.getContext('2d'), K = 9.4, X = (d) => 305 + d * K, W = 1.42, Y = (s) => 215 + s * W, knob = document.createElement('i'); $('ps2-mstick').append(knob);
     const you = { d: 40, side: 45 }, other = { d: 62, side: -50 }; let side = 0, s = 0, stick = 0x1F, roll = 0, k = 0, held = null, off = [0, 0], idle = true, seen = null;
     const place = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * 1200, y: (e.clientY - r.top) / r.height * 430 }; };
@@ -636,14 +749,7 @@ globalThis.Duel = class {
     step(); paint(); Stage.loop(cv, (n) => { while (n--) step(); paint(); });
   }
 
-  const drag = (cv, row, set, nudge) => {
-    let on = false; const at = (e) => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 304 + 7; set((x - 143) * 128 / (72 - row())); };
-    cv.addEventListener('pointerdown', (e) => { on = true; cv.setPointerCapture(e.pointerId); at(e); }); cv.addEventListener('pointermove', (e) => { if (on) at(e); });
-    for (const k of ['pointerup', 'pointercancel']) cv.addEventListener(k, () => { on = false; });
-    cv.addEventListener('keydown', (e) => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); nudge(d); } });
-    return () => on;
-  };
-  { // 02, the Robodriver
+  { // 04, the Robodriver
     const cv = $('ps2-robo'), out = P.surface(cv), R = new Ride(m, 5, { traffic: false, own: BLUE }), snd = Stage.sound($('ps2-robosnd')); let s = 0, push = 0, mine = 40, want = 40, stick = 0x1F, idle = 0, k = 0;
     R.speed = 0x2000; R.rival = { d: 56, side: 40, colour: RED }; const row = () => { const q = R.place(R.rival.d, 0); return q ? q.row : 40; };
     const held = drag(cv, row, (x) => { want = near(x, 96); idle = 0; }, (d) => { want = near(want + d * 24, 96); idle = 0; });
@@ -670,7 +776,7 @@ globalThis.Duel = class {
   }
 
 
-  { // 03, the blind spot
+  { // 05, the blind spot
     const out = P.surface($('ps2-duel')), cv = $('ps2-above'), c = cv.getContext('2d'), K = 7, X = (d) => 330 + d * K, W = 1.1, Y = (s) => 165 + s * W, D = new Duel(m, 0, BLUE); let sit = true, sum = 0, n = 0, d = -40, roll = 0, flash = 0;
     const start = () => { D.bumps = 0; sum = n = 0; for (const [id, v] of [['ps2-sit', true], ['ps2-back', false]]) { const b = $(id); b.classList.toggle('on', sit === v); b.setAttribute('aria-pressed', sit === v); } };
     $('ps2-sit').addEventListener('click', () => { sit = true; start(); }); $('ps2-back').addEventListener('click', () => { sit = false; start(); }); $('ps2-half').addEventListener('change', start);
@@ -690,7 +796,7 @@ globalThis.Duel = class {
     start(); for (let i = 0; i < 2; i++) step(); paint(); Stage.loop(cv, (k) => { while (k--) step(); paint(); });
   }
 
-  { // 04, whether it pits
+  { // 06, whether it pits
     const out = P.surface($('ps2-lane')), R = new Ride(m, 5, { traffic: false, own: BLUE }); let side = 0, f = 0;
     const entry = R.bends.findIndex((b) => b >= 0x19 && b < 0x1F);
     const paint = (n = 0) => {

@@ -41,3 +41,7 @@ computer's driver moved to a tab of its own. Watching the driver on the
 game's code with a car held behind it turned up its blind spot, and
 checking the engine's figures turned up the 221 mph a burst of turbo
 leaves behind, where the page had said 210.
+
+Later that day Aaron asked whether the computer's car wears its tyres out. It
+does, and the game's own code run with a follower showed it bursting one,
+so the Opponent tab now opens with how complete that car is.

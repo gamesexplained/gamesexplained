@@ -111,17 +111,17 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section id="coast">
   <p class="fig">05 · The engine</p>
   <h2 class="t">Secret: let go of the joystick and the car never slows down</h2>
-  <p class="lede">A real car loses speed when you lift off, because the air is pushing it back. Here the program only counts the air while the engine is pushing. Let go at 150 mph and you do 150 mph until you brake, hit something or run dry.</p>
+  <p class="lede">A real car loses speed when you lift off. This program has a slowdown too: it takes a little off your speed on every frame, and more the faster you go. But it only does so while the engine is pushing. Let go at 150 mph and you do 150 mph until you brake, hit something or run dry.</p>
   <div class="plate">
     <canvas class="ps2-cv" id="ps2-coast" width="304" height="96" aria-label="The driver's view"></canvas>
-    <canvas class="ps2-line" id="ps2-push" width="1200" height="150" aria-label="The car from above, with the push of the engine and the push of the air as arrows"></canvas>
-    <canvas class="ps2-line" id="ps2-graph" width="1200" height="260" aria-label="The car's speed over the last twenty seconds, and the speed it would have if the air never let go"></canvas>
+    <canvas class="ps2-line" id="ps2-push" width="1200" height="150" aria-label="The car from above, with the push of the engine and the slowdown as arrows"></canvas>
+    <canvas class="ps2-line" id="ps2-graph" width="1200" height="260" aria-label="The car's speed over the last twenty seconds, and the speed it would have if the slowdown never stopped"></canvas>
     <div class="ps2-ctl"><button type="button" id="ps2-go">Hold to accelerate</button><button type="button" id="ps2-turbo">Hold for turbo</button><button type="button" id="ps2-brake">Hold to brake</button><button type="button" id="ps2-burst">One second of turbo at 209 mph, then let go</button><button type="button" data-sound id="ps2-csnd" aria-pressed="false">🔊 Sound</button></div>
     <p class="ps2-say" id="ps2-csay"></p>
-    <p class="cap">The solid line is your speed. The dotted line is the same car with the air switched on all the time: it drops away whenever you let go, and joins you again when you press a pedal.</p>
+    <p class="cap">The solid line is your speed. The dotted line is the same car with the slowdown switched on all the time: it drops away whenever you let go, and joins you again when you press a pedal.</p>
   </div>
-  <p>With the accelerator down, the engine gives the same push at every speed, and the air pushes back harder the faster you go. At 209 mph they are equal, so that is as fast as the accelerator alone will take you. <a href="how-it-works.html#turbo">The turbo</a> adds half as much push again and takes you to 251.</p>
-  <p>Coasting at 251 mph would be a gift, so the program has a second rule. From 204 mph upwards it acts as if you were still holding the accelerator, which brings the air back too, and the car slows down. It is a generous rule all the same. The sum is done in whole numbers, and on the way down push and air already cancel out at 221. One second of turbo therefore buys you 12 mph that you keep, hands off, until something slows you below it.</p>
+  <p>With the accelerator down, the engine gives the same push at every speed, and the slowdown grows in step with the speed. At 209 mph they are equal, so that is as fast as the accelerator alone will take you. <a href="how-it-works.html#turbo">The turbo</a> adds half as much push again and takes you to 251.</p>
+  <p>Coasting at 251 mph would be a gift, so the program has a second rule. From 204 mph upwards it acts as if you were still holding the accelerator, which brings the slowdown back too, and the car loses speed. It is a generous rule all the same. The sum is done in whole numbers, and on the way down push and slowdown already cancel out at 221. One second of turbo therefore buys you 12 mph that you keep, hands off, until something slows you below it.</p>
 </section>
 <section id="marker">
   <p class="fig">06 · The map</p>
@@ -590,22 +590,22 @@ globalThis.Board = {
   { // 05, coasting
     const out = P.surface($('ps2-coast')), R = new Ride(m, 1, { own: RED }), cv = $('ps2-graph'), c = cv.getContext('2d'), av = $('ps2-push'), a = av.getContext('2d'), hist = [], snd = Stage.sound($('ps2-csnd')), on = { go: false, turbo: false, brake: false };
     const mph = (s) => s * 6 >> 8, ORANGE = '#c25a00', BLUE = '#1f5fa8', GREY = '#80838a';
-    let airy = R.speed = 0x1900, burst = 0;                  // airy: the same car with the air on all the time
+    let slowed = R.speed = 0x1900, burst = 0;                  // slowed: the same car with the slowdown on all the time
     for (const k of ['go', 'turbo', 'brake']) Stage.hold($('ps2-' + k), (v) => { on[k] = v; if (v) burst = 0; });
-    $('ps2-burst').addEventListener('click', () => { R.speed = airy = 0x22EE; burst = 60; hist.length = 0; });
+    $('ps2-burst').addEventListener('click', () => { R.speed = slowed = 0x22EE; burst = 60; hist.length = 0; });
     const held = () => ({ accelerate: on.go || on.turbo || burst > 0, turbo: on.turbo || burst > 0, brake: on.brake });
     const arrow = (x, len, way, colour, hollow) => {         // from x, len long, way 1 forwards (right) or -1
       const h = 26, t = Math.min(34, len), y = 95; a.beginPath(); a.moveTo(x, y - h / 2); a.lineTo(x + way * (len - t), y - h / 2); a.lineTo(x + way * (len - t), y - h); a.lineTo(x + way * len, y); a.lineTo(x + way * (len - t), y + h); a.lineTo(x + way * (len - t), y + h / 2); a.lineTo(x, y + h / 2); a.closePath();
       a.setLineDash(hollow ? [9, 8] : []); a.lineWidth = 3; a.strokeStyle = colour; a.fillStyle = colour; if (hollow) a.stroke(); else a.fill(); a.setLineDash([]);
     };
     const forces = () => {
-      const q = held(), by = !(q.accelerate || q.turbo) && R.speed >= 0x2200, push = q.accelerate || by, air = R.speed - P.speedStep(R.speed, { empty: true }), size = big(av, 24);
+      const q = held(), by = !(q.accelerate || q.turbo) && R.speed >= 0x2200, push = q.accelerate || by, slow = R.speed - P.speedStep(R.speed, { empty: true }), size = big(av, 24);
       a.clearRect(0, 0, 1200, 150); a.fillStyle = '#000'; for (const [x, y] of [[548, 55], [548, 113], [632, 58], [632, 110]]) a.fillRect(x, y, 30, 22);
       a.fillStyle = P.CSS[10]; a.fillRect(545, 84, 125, 22); a.fillRect(540, 74, 12, 42); a.fillRect(660, 76, 10, 38); a.fillStyle = P.CSS[3]; a.fillRect(596, 88, 22, 14);
       if (push) { arrow(685, 18 * 13, 1, ORANGE); if (q.turbo) arrow(685 + 18 * 13 + 8, 9 * 13, 1, '#d8a200'); }
-      if (air) arrow(525, air * 13, -1, BLUE, !push); if (q.brake && R.speed) arrow(525, 430, -1, '#a3232e');
+      if (slow) arrow(525, slow * 13, -1, BLUE, !push); if (q.brake && R.speed) arrow(525, 430, -1, '#a3232e');
       a.font = '700 ' + size + 'px Lato, sans-serif'; a.textAlign = 'left'; a.fillStyle = push ? ORANGE : GREY; a.fillText(q.turbo ? 'Engine and turbo' : by ? 'Engine, held down by the program' : push ? 'Engine' : 'Engine: no push', 685, 40);
-      a.textAlign = 'right'; a.fillStyle = q.brake && R.speed ? '#a3232e' : push ? BLUE : GREY; a.fillText(q.brake && R.speed ? 'Brakes' : push ? 'Air' : R.speed ? 'Air: left out' : '', 525, 40);
+      a.textAlign = 'right'; a.fillStyle = q.brake && R.speed ? '#a3232e' : push ? BLUE : GREY; a.fillText(q.brake && R.speed ? 'Brakes' : push ? 'Slowdown' : R.speed ? 'Slowdown: left out' : '', 525, 40);
     };
     const paint = () => {
       const q = held(), v = mph(R.speed), X = big(cv, 20) * 2.2 + 26, Y = (w) => 240 - w * 0.86; P.render(m, out, R.view()); out.flush(); forces();
@@ -613,11 +613,11 @@ globalThis.Board = {
       for (const w of [0, 100, 209]) { c.beginPath(); c.moveTo(X, Y(w)); c.lineTo(1200, Y(w)); c.stroke(); c.fillText(w, 10, Y(w) + 6); }
       const x = (i) => 1200 - (hist.length - i) * 2.8, line = (k) => { c.beginPath(); hist.forEach((h, i) => { if (x(i) >= X) c.lineTo(x(i), Y(h[k])); }); };
       c.lineJoin = 'round'; line(1); c.setLineDash([4, 9]); c.lineWidth = 4; c.strokeStyle = BLUE; c.stroke(); c.setLineDash([]); line(0); c.lineWidth = 6; c.strokeStyle = ORANGE; c.stroke();
-      const air = R.speed - P.speedStep(R.speed, { empty: true });
-      $('ps2-csay').textContent = q.brake ? 'Braking.' : q.turbo ? `Turbo, ${v} mph: the engine pushes half as hard again.` : q.accelerate ? `Accelerating, ${v} mph. ` + (air < 18 ? 'The push stays the same and the air grows, so you gain less and less.' : 'Push and air are equal now, and the speed stays.') : v === 0 ? 'Standing still.' : R.speed >= 0x2200 ? `Hands off at ${v} mph, and the program holds the accelerator down for you. ` + (air > 18 ? 'The air is stronger, so you slow down.' : 'Push and air are equal, and the speed stays.') : `Hands off at ${v} mph. The engine isn't pushing, so the program leaves the air out as well, and the speed stays.`;
+      const slow = R.speed - P.speedStep(R.speed, { empty: true });
+      $('ps2-csay').textContent = q.brake ? 'Braking.' : q.turbo ? `Turbo, ${v} mph: the engine pushes half as hard again.` : q.accelerate ? `Accelerating, ${v} mph. ` + (slow < 18 ? 'The push stays the same and the slowdown grows, so you gain less and less.' : 'Push and slowdown are equal now, and the speed stays.') : v === 0 ? 'Standing still.' : R.speed >= 0x2200 ? `Hands off at ${v} mph, and the program holds the accelerator down for you. ` + (slow > 18 ? 'The slowdown is stronger, so your speed drops.' : 'Push and slowdown are equal, and the speed stays.') : `Hands off at ${v} mph. The engine isn't pushing, so the program leaves the slowdown out as well, and the speed stays.`;
     };
     let f = 0; paint();
-    Stage.loop($('ps2-coast'), (n) => { while (n--) { const q = held(), any = q.accelerate || q.brake; R.speed = P.speedStep(R.speed, q); airy = any ? R.speed : P.speedStep(airy, { empty: true }); if (burst > 0) burst--; R.step(); if (!(++f % 3)) { hist.push([mph(R.speed), mph(airy)]); if (hist.length > 400) hist.shift(); } snd.push(P.engineNote(R.speed)); } if (R.lap > 9) R.lap = 1; paint(); });
+    Stage.loop($('ps2-coast'), (n) => { while (n--) { const q = held(), any = q.accelerate || q.brake; R.speed = P.speedStep(R.speed, q); slowed = any ? R.speed : P.speedStep(slowed, { empty: true }); if (burst > 0) burst--; R.step(); if (!(++f % 3)) { hist.push([mph(R.speed), mph(slowed)]); if (hist.length > 400) hist.shift(); } snd.push(P.engineNote(R.speed)); } if (R.lap > 9) R.lap = 1; paint(); });
   }
 
   { // 06, the marker
