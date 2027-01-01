@@ -9,7 +9,7 @@
 //   node games/c64/led-storm/test_rules.js
 'use strict';
 const assert = require('assert');
-const { g, make, RAM } = require('./harness.js');
+const { g, make, begin, RAM } = require('./harness.js');
 { // 54 drives in which nothing is collected
   const { ledFuel } = g.run('how-it-works.html', 'led-fuel', 'ledFuel');
   for (let st = 0; st < 9; st++) for (let v = 1; v <= 6; v++) {
@@ -49,13 +49,14 @@ const { g, make, RAM } = require('./harness.js');
 { // who has won, and for how long the blue car counts as just gone
   for (let state = 0; state < 0x14; state++) { const S = make(8); S.hooks[0x1522] = (c) => c.rts(); S.hooks[0x49D9] = (c) => c.rts(); S.ram[0x321F] = state; S.call(0x150A); assert.strictEqual(S.ram[0x155E], state === 0x0A ? 2 : 0); }
 }
-{ // a flag gate, over every place of the car and the flag
-  const { flagScores } = g.run('discoveries.html', 'led-gate', 'flagScores');
-  for (let car = 0x20; car < 0xA0; car += 3) for (let flag = 0x20; flag < 0xA0; flag += 5) for (const down of [0xBF, 0xC0, 0xF0]) {
-    const S = make(0), r = S.ram; let won = false; S.hooks[0x2BB1] = (c) => { won = true; c.rts(); };
-    r[0x686] = car; r[0x68B] = flag; r[0x697] = 0; r[0x6A3] = down; S.call(0x2A47, { x: 5 });
-    assert.strictEqual(won, flagScores(car, flag, down));
+{ // a flag gate, moved by the game's own steps from the right edge of its world to off the left one
+  const { gateScores } = g.run('discoveries.html', 'led-gate', 'gateScores');
+  for (const down of [0xBF, 0xC0, 0xF0]) {
+    const S = begin(1), r = S.ram; let won = false; S.hooks[0x2BB1] = (c) => { won = true; c.rts(); };
+    assert.strictEqual(r[0x686], 0x56, "the car's place"); r[0x68B] = 255; r[0x697] = 0; r[0x6A3] = down;
+    for (let flag = 255; flag > -60; flag--) { won = false; S.call(0x2A47, { x: 5 }); assert.strictEqual(won, gateScores((0x56 - flag) * 2, down), `flag at ${flag}`); S.call(0x310A, { x: 5, a: 1 }); }
   }
+  const shape = RAM[0xF82 + 0x3C] | RAM[0xFEC + 0x3C] << 8; assert.strictEqual(RAM[shape + 5] * 2, 184, 'the right flag');
 }
 { // the sound player
   g.lib('sid', 'cpu6502'); const { CPU } = C64Cpu;

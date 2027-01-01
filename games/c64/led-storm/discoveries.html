@@ -81,13 +81,14 @@ a{color:var(--link)}
 <section id="barrier">
   <p class="fig">01 · Protection</p>
   <h2 class="t">Bug: the protective barrier turns a harmless spin into a wreck</h2>
-  <p class="lede">The flying saucer drops a B capsule, and for eight seconds your car turns into a green ball that destroys most of the traffic it touches. The juggernaut, the convoy and the TNT lorries wreck you with or without it. Three more things destroy the ball, although they only spin a car that has no protection.</p>
+  <p class="lede" style="margin-bottom:1em">Now and then a flying saucer crosses the road and drops capsules with letters on them. Drive over the one marked B, and your car is wrapped in a green ball for eight seconds. This is the barrier, and it is there to protect you. Without it, you spin when you drive into another car. With it, the other car is destroyed and you drive on.</p>
+  <p class="lede">That works against most of the traffic. But on stages 2, 3 and 6 there are three things that do the opposite. Hit one of them without the barrier and you only spin. Hit it with the barrier on and your own car is destroyed.</p>
   <div class="plate"><div class="led-two"><div class="led-stage"><canvas id="ba-cv" width="200" height="150"></canvas></div><div>
-    <div class="led-row" style="margin-top:0"><label>You meet <select id="ba-what"><option value="stone">a stone, stage 2</option><option value="craft">a stingray craft, stage 3</option><option value="dropper">the mine dropper, stage 6</option><option value="car">an ordinary car</option></select></label></div>
+    <div class="led-row" style="margin-top:0"><label>You meet <select id="ba-what"><option value="car">an ordinary car</option><option value="stone">a stone, stage 2</option><option value="craft">a stingray craft, stage 3</option><option value="dropper">the mine dropper, stage 6</option></select></label></div>
     <div class="led-row" id="ba-how"><button data-h="drive">Without protection</button><button data-h="shield">With the B capsule</button><button data-h="jump">Jump on it</button></div>
     <p class="led-say" id="ba-say"></p></div></div>
-  <p class="cap">Each meeting is the game's own movement of both vehicles, step by step.</p></div>
-  <p>The cause is a shortcut. The game has one table for a car that drives into something, <code>contact_while_driving</code>, and one for a car that lands on something, <code>contact_while_jumping</code>. A protected car has no table of its own. <code>check_contact</code> takes the one for landing, since landing destroys most things and leaves the car whole. But a stone, a stingray craft and the mine dropper wreck a car that lands on them, so they wreck the protected car too.</p>
+  <p class="cap">Start with the ordinary car, then choose one of the other three. Each meeting is the game's own movement of both vehicles, step by step.</p></div>
+  <p>The cause is a shortcut. The game has one table for a car that drives into something, <code>contact_while_driving</code>, and one for a car that lands on something, <code>contact_while_jumping</code>. A protected car has no table of its own. <code>check_contact</code> takes the one for landing, since landing destroys most things and leaves the car whole. But a stone, a stingray craft and the mine dropper wreck a car that lands on them, so they wreck the protected car too. The juggernaut, the convoy and the TNT lorries wreck you in either case, with the barrier or without it.</p>
   <div class="plate"><div class="led-stage"><canvas id="bs-cv" width="320" height="176"></canvas></div><p class="cap">Stage 2, Netwood Forest. The car takes the red B from the saucer, reaches a stone with the protection still on, and is gone.</p></div>
   <p>Stage 2 has 19 of these stones, and its saucers come just before some of them, so this is where most players would have met the bug. The instructions promise a barrier and leave out the exceptions.</p>
 </section>
@@ -142,16 +143,17 @@ a{color:var(--link)}
 </section>
 <section id="gate">
   <p class="fig">08 · Flag gates</p>
-  <h2 class="t">Bug: miss a flag gate on the right and you still score 5,000</h2>
-  <p class="lede">On the first two stages 15 pairs of flags make gates to drive through. Choose where your car passes.</p>
-  <div class="plate"><div class="led-stage"><canvas id="ga-cv" width="320" height="130"></canvas></div><div class="led-row"><label>Left <input type="range" id="ga-x" min="0" max="100" value="88" aria-label="Where the car drives"> right</label></div><p class="led-say" id="ga-say"></p><p class="cap">The answer comes as the flags go by the car.</p></div>
-  <p>A gate is one object in the game, and its position is that of its left flag. <code>check_flag_passed</code> was written for single flags and asks one question: is the car level with the flag, or to the right of it? The right flag of a gate is only a picture.</p>
+  <h2 class="t">Secret: only the left flag of a gate counts</h2>
+  <p class="lede">On the first two stages, 15 pairs of flags stand beside the road. Each pair is a gate, and driving between its two flags scores 5,000 points. Yet the game never looks at the right flag. Move the car, and find where the points stop.</p>
+  <div class="plate"><div class="led-stage"><canvas id="ga-cv" width="320" height="150"></canvas></div><div class="led-row"><label>Left <input type="range" id="ga-x" min="-120" max="240" step="2" value="60" aria-label="Where the car drives"> right</label></div><p class="led-say" id="ga-say"></p><p class="cap">The first three gates of stage 2, where the game puts them. Here the gates are set about 30 pixels to the right of the road, so the right flags stand on the grass. You can drive on the grass too.</p></div>
+  <p>To the game a gate is one object, and its place is that of the left flag. <code>check_flag_passed</code> asks whether your car is level with that flag or to the right of it, and never asks about the other one. So a car to the right of both flags ought to score as well.</p>
+  <p>It does not, because of the screen. Your car always stays in the same place, a little left of the middle, and the road moves sideways under it. By the time the car is past the right flag, the left one has gone off the edge of the screen, and <code>check_flag_passed</code> ignores a flag that is not on the screen. The two flags are 184 pixels apart, and the left one is out of sight 172 pixels to the left of the car. That leaves 12 pixels in which you hit the right flag and still get the points.</p>
 </section>
 <section id="bag">
   <p class="fig">09 · Luck</p>
   <h2 class="t">Secret: one points sign in 128 is a bag worth 10,000</h2>
   <p class="lede">Whenever a number is about to float up from your car, for a flag, a can, a pod or a wreck, the game rolls a die with 128 sides.</p>
-  <div class="plate"><div class="led-stage"><canvas id="bg-cv" width="320" height="110"></canvas></div><div class="led-row"><button id="bg-one">Win something</button><button id="bg-many">Win 128 things</button><span class="led-out" id="bg-out"></span></div><p class="cap">The page rolls the same odds.</p></div>
+  <div class="plate"><div class="led-stage"><canvas id="bg-cv" width="320" height="110"></canvas></div><div class="led-row"><button id="bg-one">Win something</button><button id="bg-many">Win 128 things</button><button type="button" data-sound id="bg-snd" aria-pressed="false">🔊 Sound</button><span class="led-out" id="bg-out"></span></div><p class="cap">The page rolls the same odds. With the sound on you hear the bag's tune, once as you switch it on and then each time a bag comes up.</p></div>
   <p>On a hit, <code>show_points</code> swaps the number for a small red bag with a tune of its own, and the bag is worth twice as much as the biggest number. Since it takes the number's place, you lose the points you had just won and get 10,000 instead. The instructions do not mention it.</p>
 </section>
 <section id="gift">
@@ -167,6 +169,7 @@ a{color:var(--link)}
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c64.js"></script>
 <script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
 <script src="../../lib/cpu6502.js"></script>
 <script>
 /* led-sound */
@@ -213,8 +216,9 @@ function createDriver(D, C64Cpu) {
   };
 }
 // end of led-sound
+const ledSoundBytes = (ram) => [[0x3DAA, 0x1C], [0x6809, 0x26C7]].map(([a, n]) => [a, ram.slice(a, a + n)]);
 C64.load('listing.json').then((g) => {
-  const mem = [[0x3DAA, g.bytes(0x3DAA, 0x1C)], [0x6809, g.bytes(0x6809, 0x26C7)]].map(([a, b]) => [a, b.slice()]);
+  const mem = ledSoundBytes(g.ram);
   const tunes = [{ name: 'Halfway, as it is', effect: 0 }, { name: 'As it was meant', effect: 7 }];
   C64Sid.mount(document.getElementById('gi-player'), { message: 'Listen to the two sounds.', driver: createDriver, data: { mem, tunes }, tunes: tunes.map((t) => t.name), filter: '6581' });
 });
@@ -452,24 +456,39 @@ function bike(L) {
   });
 }
 /* led-gate */
-// check_flag_passed: car and flag are places across the screen, down is the flag's height
-function flagScores(car, flag, down) { return car >= flag && down >= 0xC0; }
+// check_flag_passed: gap is how many pixels the car is to the right of the left flag, down is the
+// flag's height. Further than 172 the flag is off the left edge, and its place has a high byte.
+function gateScores(gap, down) { return gap >= 0 && gap <= 172 && down >= 0xC0; }
 // end of led-gate
+// The car keeps its place on the screen, 148 pixels from the left edge, and the road moves. The left
+// flags stand 376 pixels from the left end of stage 2, at these lines of it.
+const GATES = { x: 376, car: 148, lines: [12371, 12315, 12243], from: 12390, to: 12093 };
 function gate(L) {
-  const g = $('ga-cv').getContext('2d'); g.imageSmoothingEnabled = false; const s = L.stage(0), FLAG = 122; let y = -30, won = null, up = 0;
-  $('ga-say').textContent = 'A gate comes down the road.';
+  const g = $('ga-cv').getContext('2d'); g.imageSmoothingEnabled = false; const s = L.stage(1); let top = GATES.from, won = [], up = 99;
+  const say = () => { const gap = +$('ga-x').value;
+    $('ga-say').textContent = gap < 0 ? 'You are to the left of both flags: no points.' : gap <= 160 ? 'You are between the flags: 5,000 points a gate.' : gap <= 172 ? 'You hit the right flag, and the left one is just leaving the screen: 5,000 points a gate.' : 'You are to the right of both flags, and the left one is off the screen: no points.'; };
+  $('ga-x').addEventListener('input', say); say();
   ledClock($('ga-cv'), (n) => {
-    const x = 88 + +$('ga-x').value * 1.2; y += 6; if (y > 190) { y = -30; won = null; up = 0; }
-    if (won === null && y >= 92) { won = flagScores(x, FLAG, 0xC0); const through = x >= FLAG && x < FLAG + 46;
-      $('ga-say').textContent = won ? (through ? 'Through the gate: 5,000 points.' : 'Past the gate on the right: 5,000 points all the same.') : 'Past the gate on the left: no points.'; }
-    g.drawImage(ledRoad(L, s, 160, 130, 32, 5024 - n * 6 % 64, 0, n * 3 & 31), 0, 0, 320, 130);
-    L.picture(g, 0x3C + (n >> 2 & 3), FLAG, y, 7); L.picture(g, 4, x, 84, 2);
-    if (won && up < 30) { up++; g.font = "bold 14px 'IBM Plex Mono',monospace"; g.textAlign = 'center'; g.fillStyle = '#15171c'; g.fillRect(x - 6, 62 - up, 44, 17); g.fillStyle = '#edf171'; g.fillText('5000', x + 16, 75 - up); }
+    const gap = +$('ga-x').value, x0 = GATES.x + gap - GATES.car; top -= 6; if (top < GATES.to) { top = GATES.from; won = []; }
+    g.drawImage(ledRoad(L, s, 160, 150, x0 / 2, top, 0, 0), 0, 0, 320, 150);
+    GATES.lines.forEach((line, i) => { const y = line - top; if (y < -21 || y > 150) return;
+      if (!won[i] && gateScores(gap, y + 74)) { won[i] = true; up = 0; }
+      L.picture(g, 0x3C + (n >> 2 & 3), GATES.x - x0, y, 2); });
+    L.picture(g, 4, GATES.car, 98, 2);
+    if (up < 12) { L.picture(g, L.m[0x2C0D], GATES.car, 90 - up, L.m[0x2C09]); up++; }
   });
 }
 function bag(L) {
-  const g = $('bg-cv').getContext('2d'); g.imageSmoothingEnabled = false; const s = L.stage(1); let fly = [], won = 0, bags = 0, queue = 0;
-  const one = () => { won++; const hit = Math.random() * 128 < 1; if (hit) bags++; fly.push({ x: 20 + Math.random() * 230, y: 70, i: hit ? 3 : Math.random() * 3 | 0, t: 0 }); $('bg-out').textContent = `${won} won, ${bags} ${bags === 1 ? 'bag' : 'bags'}`; };
+  const g = $('bg-cv').getContext('2d'); g.imageSmoothingEnabled = false; const s = L.stage(1); let fly = [], won = 0, bags = 0, queue = 0, host = null, on = false;
+  const tune = () => { if (on && host) host.send({ cmd: 'start', tune: 0 }); };
+  Sound.attach($('bg-snd'), async (want) => {
+    const first = want && !on && !host; on = want;
+    if (on && !host) { try { host = await C64Sid.host({ driver: createDriver, data: { mem: ledSoundBytes(L.m), tunes: [{ effect: 14 }] }, filter: '6581' }); } catch (e) { on = false; } }
+    if (!on && host) host.send({ cmd: 'stop' });
+    if (on && first) { tune(); fly.push({ x: 118, y: 60, i: 3, t: 0 }); }
+    return on;
+  }, { widget: true });
+  const one = () => { won++; const hit = Math.random() * 128 < 1; if (hit) { bags++; tune(); } fly.push({ x: 20 + Math.random() * 230, y: 70, i: hit ? 3 : Math.random() * 3 | 0, t: 0 }); $('bg-out').textContent = `${won} won, ${bags} ${bags === 1 ? 'bag' : 'bags'}`; };
   $('bg-one').addEventListener('click', one); $('bg-many').addEventListener('click', () => { queue += 128; });
   fly.push({ x: 118, y: 60, i: 3, t: -200 }); 
   ledClock($('bg-cv'), (n) => {

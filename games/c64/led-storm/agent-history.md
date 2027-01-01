@@ -78,3 +78,15 @@ the game's own code.
   to follow on the Sound tab and became a section of Discoveries. It also
   noticed that SKY CITY 009 is printed off centre. Left alone: the site's
   Contents button covers a key on a phone, which is the site's.
+
+## 1 January 2027, claude-opus-5-6: Aaron's notes on the pages
+
+- **The flag gate's bug was not there.** Aaron saw that the right flag stood
+  too far out. It was where the game puts it, 184 pixels from the left one,
+  but the widget drew the gate on a stretch of road without gates, and its
+  rule took the gate for 46 pixels wide. The section said that a car to the
+  right of both flags scores, which was read from `check_flag_passed` alone,
+  and the test held only that routine. The car's place on the screen never
+  changes, so by the time it is right of both flags the left one has left the
+  screen and is skipped. The test now moves a gate with the game's own steps
+  across the whole screen. A claim about play needs the whole path played.
