@@ -129,8 +129,11 @@ stage 1 only.
 
 One driver, three voices, 20 commands (`command_low`). Tunes 1 to 3, the
 driving tunes, use voices 2 and 3 and leave voice 1 to the 15 effects.
-Effects 2 and 8 are never asked for: the 17 places that write
-`effect_request` hold the other thirteen numbers. A phrase of eight notes
+Effects 2, 7 and 8 are never heard. Sixteen of the 17 places that write
+`effect_request` hold the other twelve numbers. The seventeenth, `$1D1E`, is
+for the fuel given after each of the first three quarters. It loads 7 into X
+and stores A, the low byte of the road's row: `$80` after the first and the
+third quarter, which is silence, and 0 halfway, which is the jump. A phrase of eight notes
 at `$89A9` is called by nothing. The pitch table is made for the NTSC
 machine's clock, so a PAL machine plays about two thirds of a semitone
 low.
@@ -161,6 +164,54 @@ and so are the comments that shared their mistakes: the actor slots that a
 dozen comments numbered from the wrong end, the convoy's lines, the letters
 of the title and the two labels for colour bars. The rest of the listing has
 not had an audit.
+
+The port of the whole game found eight more comments wrong in a detail, all
+corrected (`game.json`, `accuracy`).
+
+## The Play tab
+
+- `play.html` is the whole game: `port/src/` holds every routine the game
+  runs, one function to a routine or to a part of one, on the game's own
+  memory.
+- `port/test/lockstep.js` runs the port beside the game's code from `$0400`.
+  Twenty-three kinds of session (the title and its hidden keys, random play,
+  the pause, games given up, each of the nine stages, every type of actor,
+  falls, jumps and walls, both endings, the name entry) stay the same in all
+  of RAM but the stack, in colour RAM and in the registers written to the
+  VIC-II and the SID: with seed 1 for 3,600 to 9,000 frames each, with
+  seeds 2 to 5 for 2,200 to 3,000.
+- One thing the port cannot know: a car that has fallen off the bottom reads
+  `$08`-`$0A` as its ground, where the interrupts put the processor's
+  registers away. The test hands the port the game's values. The page has
+  zeros there, and the car is out of sight.
+- `port/test/routines.js` holds 101 routines, the handlers of all 83 actor
+  types among them, to the game's on random states.
+- These sessions run 7,576 of the game's 7,641 instructions. The rest are
+  dead code or rare branches.
+- The page against the kit's C64: play begins on the same frame, and over
+  700 frames the steps of play are never one apart. Most pictures are the
+  same in every pixel on stages 1, 5 and 9. On stages 3, 4, 6 and 8 they
+  part company after a while, because `move_background` and the rival look at
+  `frame_count`, and a step that ends near a frame's edge reads it one higher
+  on one side than on the other.
+
+## What the port showed
+
+- An actor below the picture looks for the ground past the end of the
+  table of screen rows (`find_ground`). The next bytes are the lines of the
+  sprites' splits, so the ground is read from anywhere in memory, the chips
+  included.
+- The longest bar of colours on the title runs past its table and takes its
+  last colours from the code of `set_colour_bars`, `$3B4D`-`$3B58`.
+- `show_title` calls `dissolve_wait` where it means to write there, so the
+  letters always dissolve in at one step a frame. `show_ending` does write
+  there, a `BIT`, and nothing writes the call back, so after an ending the
+  title's letters appear at once.
+- The name of stage 9, SKY CITY 009, is printed from column 0. The other
+  eight start at columns 11 to 16, which centres them (`stage_name_1` to
+  `stage_name_9`).
+- The name of a stage stays for 255 frames, about five seconds, unless fire
+  is pressed: the wait of 100 goes into A, and `wait_fire_or_frames` counts X.
 
 ## Live tests
 

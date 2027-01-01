@@ -154,9 +154,71 @@ a{color:var(--link)}
   <div class="plate"><div class="led-stage"><canvas id="bg-cv" width="320" height="110"></canvas></div><div class="led-row"><button id="bg-one">Win something</button><button id="bg-many">Win 128 things</button><span class="led-out" id="bg-out"></span></div><p class="cap">The page rolls the same odds.</p></div>
   <p>On a hit, <code>show_points</code> swaps the number for a small red bag with a tune of its own, and the bag is worth twice as much as the biggest number. Since it takes the number's place, you lose the points you had just won and get 10,000 instead. The instructions do not mention it.</p>
 </section>
+<section id="gift">
+  <p class="fig">10 · The wrong number</p>
+  <h2 class="t">Bug: the game gives you fuel, and announces it with a jump or with silence</h2>
+  <p class="lede">After each of the first three quarters of a stage your tank gains four units. The programmers made a sound for that moment, and no player has ever heard it.</p>
+  <div class="plate"><div id="gi-player"></div>
+  <table class="led-table" style="margin-top:16px"><tr><th>You have driven</th><th>The number sent</th><th>What you hear</th></tr><tr><td>a quarter</td><td>128</td><td>nothing</td></tr><tr><td>half</td><td>0</td><td>a jump</td></tr><tr><td>three quarters</td><td>128</td><td>nothing</td></tr><tr><td>as it was meant</td><td>7</td><td>the gift</td></tr></table></div>
+  <p>The sound has the number 7. <code>run_schedule</code> fetches the 7 into one of the processor's registers, and then sends the contents of another to the sound player. That one still holds the car's place on the road, which at the quarter marks is 128, 0 and 128. To the sound player 128 means no sound, and 0 means a jump.</p>
+  <p>The same mix-up decides how long you see the name of a stage. <code>show_stage_name_text</code> fetches 100 frames, two seconds, into the one register, and <code>wait_fire_or_frames</code> counts down the other, which holds 255. So the name stays for five seconds unless you press fire.</p>
+</section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c64.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script>
+/* led-sound */
+// createDriver for C64Sid: runs LED Storm's own driver on the kit's 6502 (C64Cpu). init(t) calls
+// start_tune for a tune, or asks for an effect through effect_request as the game's routines do.
+// The first frame of a driving tune sets the volume and the filter for it, and its voices then end. play() is one call of play_music, once a frame. start_tune first waits for
+// a frame through wait_frame; an RTS stands there, since the player keeps the time, and in
+// release_keyboard, which only sets the joystick's port.
+const LED_TUNES = [{ name: 'Title', tune: 0 }, { name: 'Driving tune 1', tune: 1 }, { name: 'Driving tune 2', tune: 2 }, { name: 'Driving tune 3', tune: 3 },
+  { name: 'The map, with MAX', tune: 5 }, { name: 'High score', tune: 4 }, { name: 'Out of fuel', tune: 6 }, { name: 'Phrase left out of tune 2', tune: 2, phrase: 0x89A9 }];
+const LED_FILTER = [{ name: 'As the game starts it: B7', tune: 0, base: 0xB7 }, { name: 'Minus held down: 60', tune: 0, base: 0x60 }, { name: 'Plus held down: F0', tune: 0, base: 0xF0 }];
+const LED_EFFECTS = ['Jump', 'Hit', 'Falling bomb (never used)', 'Countdown', 'Explosion', 'Falling off the road', 'Against a wall', 'A gift of fuel (never heard)',
+  'Rising tone (never used)', 'Energy pod', 'The carrier', 'Fuel can', 'Ramp', 'Car to motorbike', 'The bag of 10,000'].map((name, effect) => ({ name, effect }));
+function createDriver(D, C64Cpu) {
+  const base = new Uint8Array(0x10000);
+  for (const [ad, bytes] of D.mem) base.set(bytes, ad);
+  base[0x4999] = 0x60; base[0x4B22] = 0x60;
+  const sid = new Uint8Array(25);
+  let m, cpu, on = false, writes = [], times = [], t0 = 0;
+  const io = {
+    read() { return 0; },
+    write(ad, val) { if (ad >= 0xD400 && ad < 0xD419) { sid[ad - 0xD400] = val; writes.push(ad - 0xD400, val); times.push(cpu.cycles - t0); } },
+  };
+  const Z = { a: 0, x: 0, y: 0, n: 0, v: 0, d: 0, z: 0, c: 0 };
+  const call = (ad, r) => cpu.call(ad, Object.assign({}, Z, r), { maxSteps: 200000 });
+  const fresh = () => { writes = []; times = []; t0 = cpu ? cpu.cycles : 0; };
+  return {
+    sid,
+    get writes() { return writes; }, get times() { return times; },
+    init(t) {
+      const u = D.tunes[t];
+      m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x35, io }); sid.fill(0); fresh();
+      m[0x3DC5] = u.base == null ? 0xB7 : u.base; call(0x3DAA);
+      if (u.phrase) { // unused_phrase on voice 3, as tune 2 calls its phrases: four times, then the voice ends
+        call(0x6809, { x: u.tune }); call(0x68C4); m[0xD0] = m[0xD1] = 0; sid.fill(0, 0, 14); m[0x7A] = 0; m[0x7B] = 0x9C;
+        for (let i = 0; i < 4; i++) m.set([0x8A, u.phrase & 255, u.phrase >> 8], 0x9C00 + 3 * i); m[0x9C0C] = 0x86; m[0x7E] = 1;
+      } else if (u.effect == null) call(0x6809, { x: u.tune });
+      else { call(0x6809, { x: 1 }); call(0x68C4); m[0xD0] = m[0xD1] = m[0xD2] = 0; sid.fill(0, 7, 21); m[0x6899] = u.effect; }
+      on = true;
+    },
+    stop() { fresh(); if (cpu) call(0x688C); on = false; },
+    play() { fresh(); call(0x68C4); on = cpu.a !== 0; },
+    playing() { return on; },
+  };
+}
+// end of led-sound
+C64.load('listing.json').then((g) => {
+  const mem = [[0x3DAA, g.bytes(0x3DAA, 0x1C)], [0x6809, g.bytes(0x6809, 0x26C7)]].map(([a, b]) => [a, b.slice()]);
+  const tunes = [{ name: 'Halfway, as it is', effect: 0 }, { name: 'As it was meant', effect: 7 }];
+  C64Sid.mount(document.getElementById('gi-player'), { message: 'Listen to the two sounds.', driver: createDriver, data: { mem, tunes }, tunes: tunes.map((t) => t.name), filter: '6581' });
+});
+</script>
 <script>
 /* led-core */
 // The road, the background and the sprites of LED Storm, drawn from the listing's bytes. m is the
