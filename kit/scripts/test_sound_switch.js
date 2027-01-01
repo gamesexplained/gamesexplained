@@ -8,7 +8,8 @@
 // starts off: every one is written unpressed, every page or shared script that attaches one says
 // widget, and such a switch is turned on by its own button alone and keeps no choice. The one
 // exception is a tape load's (site/lib/spectrum-tape.js), which starts on and is written pressed:
-// it makes no sound until the viewer presses Load.
+// it makes no sound until the viewer presses Load. A demonstration's sound stops while its picture
+// is off the screen, and comes back with it.
 //   node kit/scripts/test_sound_switch.js
 const fs = require('fs');
 const path = require('path');
@@ -88,6 +89,11 @@ for (const f of fs.readdirSync(path.join(ROOT, 'site', 'lib'))) {
 // --- the switch in node: a window with listeners and storage, a button, the page's set
 function page(opts) {
   opts = opts || {};
+  // the plate's pictures, and the observer the switch watches them with
+  const pictures = opts.pictures || [], eyes = new Set();
+  globalThis.IntersectionObserver = class { constructor(f) { this.f = f; this.on = []; eyes.add(this); } observe(t) { this.on.push(t); } disconnect() { eyes.delete(this); } };
+  const plate = { querySelectorAll: () => pictures };
+  const scroll = (seen) => { for (const e of [...eyes]) e.f(e.on.map((target, i) => ({ target, isIntersecting: !!(Array.isArray(seen) ? seen[i] : seen) }))); };
   const store = new Map(opts.stored ? [['gamesexplained.sound', opts.stored]] : []), listeners = {};
   globalThis.localStorage = { getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) };
   globalThis.addEventListener = (t, f, capture) => { if (capture) (listeners[t] = listeners[t] || new Set()).add(f); };
@@ -95,7 +101,8 @@ function page(opts) {
   delete globalThis.navigator;
   const inside = {};
   const button = { attrs: {}, handlers: [], setAttribute(k, v) { this.attrs[k] = String(v); },
-    addEventListener(t, f) { if (t === 'click') this.handlers.push(f); }, contains: e => e === button || e === inside };
+    addEventListener(t, f) { if (t === 'click') this.handlers.push(f); }, contains: e => e === button || e === inside,
+    closest: s => (s === '.plate' ? plate : null) };
   const calls = [];
   let answer = opts.answer || (on => on);
   const set = on => { calls.push(on); return answer(on); };
@@ -107,7 +114,7 @@ function page(opts) {
   // a click on the button: its mousedown and click pass the window first
   const click = () => { fire('mousedown', { target: inside }); fire('click', { target: inside }); for (const f of button.handlers) f({}); };
   const listening = () => Object.values(listeners).reduce((n, s) => n + s.size, 0);
-  return { sw, button, store, calls, fire, click, listening, answer: f => { answer = f; } };
+  return { scroll, watching: () => eyes.size, plate, eyes, sw, button, store, calls, fire, click, listening, answer: f => { answer = f; } };
 }
 const settle = () => new Promise(r => setTimeout(r, 0));
 
@@ -196,6 +203,41 @@ const settle = () => new Promise(r => setTimeout(r, 0));
     p.click();
     check(p.calls.join() === 'false' && !p.sw.on, 'its button switches it off');
     check(p.store.get('gamesexplained.sound') === stored, 'keeping no choice for any other switch');
+  }
+
+  // a demonstration's sound stops while its picture is off the screen; a Play tab's does not
+  {
+    const p = page({ widget: true, pictures: ['a', 'b'] });
+    check(p.watching() === 0, 'a switch that is off watches nothing');
+    p.click(); p.scroll(true);
+    check(p.calls.join() === 'true', 'switched on with its picture on the screen, it starts once');
+    p.scroll([false, true]); await settle();
+    check(p.calls.join() === 'true', 'with one of two pictures off the screen it plays on');
+    p.scroll(false); await settle();
+    check(p.calls.join() === 'true,false', 'with every picture off the screen the sound stops');
+    check(p.sw.on && p.button.attrs['aria-pressed'] === 'true', 'and the switch still shows on');
+    p.scroll([true, false]); await settle();
+    check(p.calls.join() === 'true,false,true', 'a picture back on the screen starts it again');
+    p.scroll(false); await settle();
+    p.click(); await settle();
+    check(!p.sw.on && p.watching() === 0, 'switched off while it is away, it stops watching');
+    p.scroll(true); await settle();
+    check(p.calls[p.calls.length - 1] === false, 'and stays off when its picture comes back');
+  }
+  {
+    const p = page({ widget: true });
+    p.click();
+    check([...p.eyes].every((e) => e.on.length === 1 && e.on[0] === p.plate), 'a plate with no canvas is watched whole');
+  }
+  {
+    const p = page({ widget: true, on: true, pictures: ['a'] });
+    p.scroll(false); await settle(); p.scroll(true); await settle();
+    check(p.calls.join() === 'false,true' && p.sw.on, 'a tape load, on from the start, is watched from the start');
+  }
+  {
+    const p = page({ pictures: ['a'] });
+    p.fire('mousedown');
+    check(p.watching() === 0, 'a Play tab\'s sound is not tied to the screen');
   }
 
   // a browser with no sound
