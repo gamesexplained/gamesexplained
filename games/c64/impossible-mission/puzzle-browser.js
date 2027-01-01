@@ -1,7 +1,9 @@
 'use strict';
 // Drives the puzzle solver on How it works in Chromium as a player would: three squares of a piece
-// marked and drawn by hand, a wrong dot, the practice game solved whole, and the saved pieces kept
-// over a reload. Run after building the site:
+// marked and drawn by hand, a wrong dot, two practice games solved whole, and the saved pieces kept
+// over a reload. The practice games are dealt from fixed random numbers, so every run has the same
+// pieces: an ordinary game, and one with a piece that looks the same cut in two ways.
+// Run after building the site:
 //   node games/c64/impossible-mission/puzzle-browser.js [<site>] [--chromium <path>]
 const path = require('path');
 const { start, watchErrors } = require(path.join(__dirname, '..', '..', '..', 'kit', 'scripts', 'play_browser.js'));
@@ -53,19 +55,37 @@ const { start, watchErrors } = require(path.join(__dirname, '..', '..', '..', 'k
     await page.click('#pz-save');
     await page.reload({ waitUntil: 'load' });
     check(await page.locator('#pz-saved figure').count() === 1, 'the saved piece is there after a reload');
-    // the practice game, every piece
-    await page.click('#pz-deal');
-    check(await page.locator('#pz-tray button').count() === 36, 'the practice game has 36 pieces');
-    let unsure = 0;
-    for (let m = 0; m < 36; m++) {
-      await page.locator('#pz-tray button').nth(m).click();
-      if (await page.locator('#pz-save').isEnabled()) await page.click('#pz-save'); else unsure++;
+    // two practice games, every piece: 4000145 deals a piece that looks the same cut in two
+    // ways, and the other three pieces of its puzzle, copied in part, fit both
+    for (const [seed, alike] of [[4000000, 0], [4000145, 1]]) {
+      const name = alike ? 'the practice game with a piece cut in two ways' : 'the practice game';
+      await page.evaluate((s) => {
+        const random = Math.random;
+        Math.random = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 2 ** 32; };
+        try { document.getElementById('pz-deal').click(); } finally { Math.random = random; }
+      }, seed);
+      check(await page.locator('#pz-tray button').count() === 36, `${name} has 36 pieces`);
+      let unsure = 0, twoWays = 0;
+      for (let m = 0; m < 36; m++) {
+        await page.locator('#pz-tray button').nth(m).click();
+        if ((await say()).includes('looks the same cut in two ways')) twoWays++;
+        if (await page.locator('#pz-save').isEnabled()) await page.click('#pz-save'); else unsure++;
+      }
+      check(twoWays === alike, `${name} has ${alike} such piece${alike === 1 ? '' : 's'} (${twoWays})`);
+      const sets = await page.evaluate(() => { const { practice } = window.imPuzzle.state(); return { sets: [...document.querySelectorAll('.pz-set h4')].map((h) => h.textContent), practice: practice.map((x) => x.puzzle) }; });
+      const four = sets.sets.map((t) => /^A puzzle/.test(t) ? t.match(/\d+/g).map((x) => sets.practice[x - 1]) : null);
+      check(!unsure && four.length === 9 && four.every((f) => f && f.every((x) => x === f[0])), `all nine puzzles of ${name} are found, and only those`);
+      const steps = await page.evaluate(() => {
+        const { practice } = window.imPuzzle.state(), keys = ['no flips', 'left to right', 'upside down', 'upside down and left to right'];
+        const all = [...document.querySelectorAll('.pz-set li')].map((e) => e.textContent.match(/^Piece (\d+): (.*)$/)).map((x) => [practice[x[1] - 1].flip, x[2].split(', or if that does not fit, ')]);
+        return { n: all.length, right: all.filter(([f, t]) => t.includes(keys[f])).length, both: all.filter(([, t]) => t.length > 1).length };
+      });
+      check(steps.n === 36 && steps.right === 36 && steps.both === alike, `the flips listed for ${name} are the ones it was dealt with, ${alike} with a second to try (${JSON.stringify(steps)})`);
+      check(!/needs one more square/.test(await page.textContent('#pz-saved')), `no piece of ${name} asks for a square it does not have`);
+      await page.locator('.pz-set button').first().click();
+      check(await page.locator('#pz-saved figure').count() === 32, `a solved puzzle of ${name} takes its four pieces away`);
+      if (!alike) await page.click('#pz-deal');
     }
-    const sets = await page.evaluate(() => { const { practice } = window.imPuzzle.state(); return { sets: [...document.querySelectorAll('.pz-set h4')].map((h) => h.textContent), practice: practice.map((x) => x.puzzle) }; });
-    const four = sets.sets.map((t) => /^A puzzle/.test(t) ? t.match(/\d+/g).map((x) => sets.practice[x - 1]) : null);
-    check(!unsure && four.length === 9 && four.every((f) => f && f.every((x) => x === f[0])), 'all nine puzzles of the practice game are found, and only those');
-    await page.locator('.pz-set button').first().click();
-    check(await page.locator('#pz-saved figure').count() === 32, 'a solved puzzle takes its four pieces away');
     await page.click('#pz-deal');
     check(await page.locator('#pz-saved figure').count() === 1, "the player's own piece is still there after the practice game");
     // a phone

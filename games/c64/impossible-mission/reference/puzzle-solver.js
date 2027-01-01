@@ -138,7 +138,8 @@
     // The parts agree with each other when putting them together makes no more dots wrong.
     const agree = (parts) => picture(parts).wrong === parts.reduce((n, { way }) => n + way.wrong, 0);
 
-    // pieces: [{ known, dots, ways }]. Gives the twins found, the sets of four, each sure when no
+    // pieces: [{ known, dots, ways }]. Gives the twins found, the sets of four (flips: every flip
+    // of each piece that fits, the one in ways first), each sure when no
     // other answer claims one of its pieces, and for each twin pair without its other half the single
     // pieces that can lie in it.
     function match(pieces) {
@@ -156,9 +157,13 @@
         if (s.pieces.some((m) => t.pieces.includes(m))) return;
         const four = [...s.pieces, ...t.pieces];
         if (sets.some((x) => x.pieces.every((m) => four.includes(m)))) return;
+        let set = null;
         for (const v of s.options) for (const w of t.options) {
           const ways = [...v.ways, ...w.ways];
-          if (v.side === (w.side ^ 1) && agree(four.map((m, i) => ({ piece: pieces[m], way: ways[i] })))) { sets.push({ pieces: four, ways }); return; }
+          if (v.side === (w.side ^ 1) && agree(four.map((m, i) => ({ piece: pieces[m], way: ways[i] })))) {
+            if (!set) sets.push(set = { pieces: four, ways, flips: four.map(() => []) });
+            ways.forEach((way, i) => { if (!set.flips[i].includes(way.flip)) set.flips[i].push(way.flip); });
+          }
         }
       }));
       // Two answers that claim one piece cannot both be right: neither is sure.
