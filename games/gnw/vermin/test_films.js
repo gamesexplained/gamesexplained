@@ -20,7 +20,7 @@ const MOLES = [0, 0x48, 0x49, 0x4c, 0x4a, 0x4b];
 const REACHED_FROM = [[], [0], [1], [0, 2], [1], [2]];
 const score = r => r[0] * 100 + r[1] * 10 + r[2];
 
-function unit() {
+function unit(fresh) {
   const m = new SM5A(rom); m.alpha = m.beta = 1;
   const u = { m, r: m.ram, log: [], keys: [], ticks: [], sounds: [], last: '', lastK: '', lastT: -1 };
   for (const a in SOUND) m.hooks[physical(+a)] = () => u.sounds.push([m.cycles, SOUND[a]]);
@@ -30,14 +30,14 @@ function unit() {
       m.run(Math.min(16, end - m.cycles));
       let v = 0n; for (const n of m.lit()) v |= 1n << BigInt(SEGS.indexOf(n));
       const h = v.toString(16); if (h !== u.last) { u.log.push([m.cycles, h]); u.last = h; }
-      const k = (m.beta ? '' : 'L') + (m.alpha ? '' : 'R') + (m.always & 2 ? 'B' : '') + (m.always & 4 ? 'A' : '');
+      const k = (m.beta ? '' : 'L') + (m.alpha ? '' : 'R') + (m.always & 1 ? 'T' : '') + (m.always & 2 ? 'B' : '') + (m.always & 4 ? 'A' : '');
       if (k !== u.lastK) { u.keys.push([m.cycles, k]); u.lastK = k; }
       const t = m.ram[0x36] * 10 + m.ram[0x37]; if (t !== u.lastT) { u.ticks.push([m.cycles, t]); u.lastT = t; }
     }
   };
   u.key = (k, s) => { m.always = k; u.run(s); m.always = 0; u.run(0.1); };
   u.side = (d, press, gap) => { if (d > 0) m.alpha = 0; else m.beta = 0; u.run(press); m.alpha = m.beta = 1; u.run(gap); };
-  u.run(1); u.key(1, 0.2); u.run(1);
+  if (!fresh) { u.run(1); u.key(1, 0.2); u.run(1); }
   // one look at the garden: a step toward the mole that is out, or the next to come out
   u.play = () => {
     const r = m.ram; let hole = 0, best = 4;
@@ -113,6 +113,27 @@ function record() {
     u.side(d, 0.02, 0.03); u.side(d, 0.02, 0.03); u.run(1);
     F.save = cut(u, t - 0.45, t + 0.8, true, true);
     if (score(u.r) <= s0) throw new Error('the last-moment save hit nothing');
+  }
+  { // from power on: Left twice, Right three times, and Time to start the clock
+    const u = unit(true); u.run(1.5); const t = u.now(); u.run(1.5);
+    for (const d of [-1, -1, 1, 1, 1]) u.side(d, 0.35, 0.45);
+    u.run(0.4); u.key(1, 0.5); u.run(3); F.setting = cut(u, t, u.now(), true);
+  }
+  { // Game A with the test contact closed: a mole gets home and no miss is marked
+    const u = unit(); u.key(4, 0.3); while (score(u.r) < 4) u.play();
+    while (!(u.r[0x2a] & 2)) { u.m.always = 8; u.run(0.01); }
+    const t = u.now(); u.run(6); F.contact = cut(u, t - 1.2, t + 5.3);
+    if (u.r[0x29] !== 3) throw new Error('a miss was counted with the contact closed');
+  }
+  { // Game B at 150 points: one move at tick 37 that hits nothing, and the count running on to 49
+    const u = unit(); u.key(2, 0.3); const T = () => u.r[0x36] * 10 + u.r[0x37], out = () => MOLES.some((a, h) => h && u.r[a] === 0);
+    while (score(u.r) < 150) u.play();
+    for (let F0 = null; !F0;) {
+      while (!(T() === 3 && !out() && !(u.r[0x2a] & 3))) { u.play(); if (score(u.r) >= 200) throw new Error('no quiet step found'); }
+      const t = u.now(); while (T() < 37) u.run(0.001);
+      u.side(u.r[0x39] < 2 ? 1 : -1, 0.02, 0.03); while (T() > 20) u.run(0.001);
+      F0 = F.stretch = cut(u, t - 0.03, u.now() + 0.25, true, true);
+    }
   }
   return F;
 }

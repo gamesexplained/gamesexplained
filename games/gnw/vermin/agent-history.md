@@ -45,3 +45,22 @@ is true now; this file is the story.
   chip's 7 has the upper left bar too. A picture of 997 that did not read
   back as 997 showed it, and test_rules.js now draws every digit.
 - There is no Levels tab: every game is the same garden.
+
+## 1 January 2027: the reader review
+
+- claude-fable-5-2 read the five pages at 1100 px and at 390 px with
+  touch. Its main finding held: Discoveries said the middle mole comes
+  only from a pick of hole 1, and a busy hole 5 or 2 leads there as well
+  (1,587 of 2,789 came from a pick of 1, 807 of 5, 395 of 2; its figures
+  counted again on the chip).
+- Also fixed: "step" meant two things in the section on the late move, and
+  a second film now shows the count running on to 49; the test contact
+  has a film and the Game A it starts; a guess about the unused click is
+  gone; the power-on screen and the setting of the time have a film; the
+  Overview says how a game starts; the charts' words are larger on a
+  phone; every arm and hammer on the Graphics tab has a name of its own;
+  an escaped mole in the first demonstration walks home.
+- Changed from its wording: it counted the rows of Game A's and Game B's
+  busiest waves as 6 and 12 moles. On the chip's own order it is 7 and 13,
+  because the last mole of the wave before joins on.
+- Left: the 67 shapes keep their plain list, with no picker beside it.

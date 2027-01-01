@@ -106,6 +106,16 @@ Found in the code, not in the manual.
 - **The clock plays a show of ten seconds**: the man walks over and hits
   mole 5, then mole 1 (clock_second; *live*).
 - **A third sound is never played** (unused_click).
+- **At power on** the unit shows 12:00 with all five moles out and the
+  three misses lit, and waits for the time to be set. Time, Game A or
+  Game B starts the clock, from second 0 (*live*).
+- **A game cannot be left.** Time, Game A and Game B do nothing during
+  one; only the third miss ends it (*live*).
+- **The test pad alone, in the clock, starts a Game A** (clock_to_game;
+  *live*).
+- **Mole 4 is the second rarest in Game B.** Its hole is tried after hole
+  3, which is seldom busy, so few moles are passed on to it: 559 of
+  20,000, against 1,307 to 2,789 for the others (*live*).
 - **The minute button carries into the hour** when the time is set past
   :59 (minute_button).
 
