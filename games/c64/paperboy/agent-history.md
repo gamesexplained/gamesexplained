@@ -58,3 +58,24 @@ reached a page. All were acted on:
 
 Left as it was: the loose black line beside the unused man with the mower,
 which is in the game's sprite. The caption says so.
+
+## Play port and review
+
+The attached Elite PAL disk matched the digest in media.json. The
+browser port uses the committed listing for data. The test starts the
+reference at the loader handoff. The saved tables at $0334 matter on
+Sunday because the game reads the next day list from inside them.
+Testing also exposed the raster interrupt that takes away a life while
+the street is being rebuilt. The port corrects 24 listing comments,
+including the delay on leaning and the way the last house is skipped.
+
+The independent GPT-6.3 Astra review tried the built pages at desktop
+and phone widths, including touch with the CRT on. It prompted the
+Page Up warning, the link to the double delivery, the exception to
+alternating papers, the kerb ends, the last house, the unseen motorbike
+frame and the unused window. The thump links to the crash explanation
+and to Play, where the collision triggers it. The browser check now
+drives the touch stick as well as the fire button.
+The reader also found a pause when changing opponents in the crash
+example. It now draws each shape once and counts the offsets that make
+pairs of pixels coincide instead of repainting thousands of pictures.

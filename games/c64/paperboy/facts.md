@@ -51,14 +51,23 @@ bytes of `.3`'s copy, `$FFF8` to `$FFFF`.
 
 ## Controls
 
-Port 2 (`read_joystick`, `$1BE3`): up pedals, 9 more on the speed a frame
-to a top of `$200` (2 pixels a frame); down brakes, 8 less a frame to
-`$14` (0.08 pixels); left and right lean and steer; fire throws one paper
-a press. With the stick in the middle the bike loses 1 a frame. It never
-stops. RESTORE during play starts a new game (`restore_pressed`).
-Held together, down wins over up and left over right (*simulator*), and the
-week can only be finished day by day: `current_day` moves on in
-`end_of_course` and `run_day` alone.
+Port 2 (`read_joystick`, `$1BE3`). Up pedals, down brakes, left and right
+lean and steer, and fire throws one paper a press. RESTORE during play
+starts a new game (`restore_pressed`). Held together, down wins over up
+and left over right (*simulator*). The week can only be finished day by
+day. `current_day` moves on in `end_of_course` and `run_day` alone.
+
+- Speed is measured in 256ths of a pixel a frame. `pedal` adds 9 until
+  the high byte reaches 2. Starting a step at 511 gives 520. `brake`
+  takes 8 off a speed above 20, so 21 falls to 13 before the next step
+  brings it back to 20. `coast_along` takes 1 off even at 20, then sets
+  19 back to 20 on the next call (*simulator*).
+- `lean_delay` allows one change of lean every five calls, `straighten_delay`
+  one every ten. The rider can steer on the way up and on the way down
+  a ramp jump. Both steering routines would require `air_time` and
+  `fall_time` together to prevent the turn. `move_jump` sets the second
+  only as the first reaches zero. The fall gains a pixel per frame in
+  speed every seventh call to `fall_back`.
 
 ## Graphics
 
@@ -106,8 +115,10 @@ week can only be finished day by day: `current_day` moves on in
   **Only the first five of these rewards work**: the counter that picks the
   house's type then runs 6 to 10, the houses that do not take the paper, for
   good. No new game resets it (*simulator*).
-- House 20 is not looked at by `cancel_missed`; it starts as a house that
-  does not take the paper.
+- House 20 starts as type 10 and stays that way. The crossroads occupies
+  slot 11, so the last house is in slot 20 at offset 40 of `current_street`.
+  `cancel_missed` stops before slot 20 and `add_subscriber` stops before
+  offset 40. Even a perfect day cannot change that house.
 - Obstacles pile up: `add_day_obstacles` switches the day's pieces on and
   only a new game switches any off. 33 pieces on Monday, then 10, 6, 9, 5,
   12 and 13 more; 88 of 91 by Sunday.
@@ -120,8 +131,10 @@ week can only be finished day by day: `current_day` moves on in
   (*simulator*: designs 1 to 5 thrown at from every quarter row, six speeds,
   five lanes). Designs 2, 3 and 5 take a paper at any speed.
 - Braking sends papers in flight farther up the screen, pedalling lets them
-  fall back (`brake`, `pedal`; *simulator*). Only one of the two papers is tested
-  against the street in a frame (`check_tiles`).
+  fall back (`brake`, `pedal`; *simulator*). `check_tiles` examines one
+  paper slot per frame. An empty slot or a miss advances to the other
+  slot. A hit that removes a paper at `$203D` skips `next_paper` and
+  leaves the same slot selected for the next frame.
 - The week has seven days and does not start again (`week_complete`).
 - The game keeps the best score and name in memory only.
 
@@ -199,3 +212,30 @@ All in VICE from `work/play.vsf` unless it says otherwise.
 - `play_music` steps: 149 in 200 frames on the title screens, 50 in play.
 - Sunday with all the week's obstacles on, ridden with collisions off:
   every house, the crossroads and the course appear as the data has them.
+
+## Play checks
+
+The port starts with the tables and artwork in the listing. The browser
+runs the riding rules in JavaScript. Only the SID driver gets a 6502,
+with its own memory containing the sound region. The PAL clock advances
+one riding frame per 19,656 cycles. The raster writes are grouped by
+sprite slot reuse. The pauses for messages and crashes and the hidden
+rebuild after a crash use measured frame counts, not instruction timing.
+
+- `test_play.js` reads the scripts in `play.html`. The reference starts
+  at $0834, presses fire at the newspaper and stops at $314E before each
+  riding pass. Pedalling and pressing fire every 35 passes gives 24
+  throws and two falls in 3,150 passes, through to the training course.
+  The score, day, working tables, sorted sprite list and both character
+  screens agree. The interrupt can erase a life partway through rebuilding
+  the road. The test compares the lives again when the picture returns.
+- A second comparison forces the last row and a full delivery record on
+  each morning. The games agree through 6,286 passes including the
+  count-up and changes of day. This tests the week ending without
+  claiming a winning route. Other cases check all 19 messages, the
+  newspaper, both dismissals, entry of a new best name and the diagonal
+  scroll on 169 lines over nine frames.
+- `test_bike.js`, `test_street.js` and `test_tiles.js` compare the
+  published routines in isolation with the game's on the kit processor.
+  `play-browser.js` enters Play from Overview and checks both keyboard
+  and touch controls through the memory used to draw the canvas.

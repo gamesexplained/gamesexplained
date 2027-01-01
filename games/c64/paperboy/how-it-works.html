@@ -76,7 +76,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <ul class="pb-key"><li><i style="border-color:#fff"></i>mailbox</li><li><i style="border-color:#5ee6ff"></i>doorstep</li><li><i style="border-color:#ff5a4a"></i>customer's window</li><li><i style="border-color:#ffb000"></i>worth a breakage bonus</li></ul>
     <p class="cap">The game's own code, with the obstacles taken off the street and the bike held at one speed and one distance from the houses. Your papers are above the picture and the breakage bonus is below it. The squares are a character of the picture each, 8 pixels by 8.</p>
   </div>
-  <p>A paper in the air does not know what it is flying over. Every other frame <code>check_paper_street</code> picks up the character under it, and the one below that, and compares them with a list. A character of a wall or a roof ends the flight. A character of a doorstep is a delivery. Most of a window is just picture, and one square of it is the glass, which is why a paper can sail through a frame and leave it whole. A few windows have no such square at all, and nothing you throw will break them.</p>
+  <p><code>check_tiles</code> checks one of the two papers each frame. They usually take turns. When one hits something, the game checks its empty slot again before moving on to the other paper. <code>check_paper_street</code> compares the character under a flying paper and the one below it with a list. A character of a wall or a roof ends the flight. A character of a doorstep is a delivery. Most of a window is just picture, and one square of it is the glass, which is why a paper can sail through a frame and leave it whole. A few windows have no such square at all, and nothing you throw will break them.</p>
   <p>The mailboxes are the green ones with <i>sun</i> on them, and the square is at the end where the paper goes in. A customer's window costs you bonus points, and if the house has not had its paper yet, it now refuses it and cancels. At the houses that do not take the paper, breaking things is the point of the visit. Everything marked in orange adds to the bonus, and each point left at the end of the day scores 100.</p>
 </section>
 <section id="flight">
@@ -117,7 +117,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <p class="cap">The yellow frame is the game's box. The yellow point is the obstacle's own position, the top left corner of its lowest picture. If the point is in the box, you crash.</p>
   </div>
   <p>"Sometimes I could quite happily sail through the hazards and the next time I'd be killed before hitting it," wrote one of Zzap!64's reviewers in February 1987. This is why. The C64 can report which sprites touch each other, down to the pixel, and Paperboy does not ask. <code>check_rider_hit</code> compares one point of each obstacle with a box of 20 by 15 pixels near the rider, whatever the pictures look like. The point is the top left corner of the obstacle's picture, so the box has to stand to the left of the bike. You can ride through a piece of any of these seven. The dog is so small that it can also kill you without touching you.</p>
-  <p>The ground is judged more strictly. Fences, walls, gravestones and the drains in the road cost a life. Zzap!64 told its readers that the kerb does too, and it does not: it only stops you from moving sideways, until you find a drive to turn in at.</p>
+  <p>The ground is judged more strictly. Fences, walls, gravestones and the drains in the road cost a life. The straight part of the kerb stops you moving sideways. Watch the ends, though. Catch one where the kerb gives way to a drive and you lose a life.</p>
 </section>
 <section id="week">
   <p class="fig">05 · The week</p>
@@ -437,12 +437,34 @@ near($('pb-crash'), () => LISTING.then((L) => {
   let foe = FOES[0], x = 30, y = -12, grab = null;
   const A = new Uint32Array(W * H), B = new Uint32Array(W * H);
   const put = (b, X, Y) => { for (const [n, px, py] of foe[1]) st.sprite(b, W, H, n, X + px, Y + py, foe[2]); };
-  const touch = (dx, dy) => { A.fill(0); B.fill(0); st.rider(A, W, H, RX, RY, 2, 0); put(B, RX + dx, RY + dy); return A.some((v, i) => v && B[i]); };
-  // the places that show each kind of disagreement best: deep in the bike and unhurt, clear of it and dead
-  const find = (want) => { let best = null, far = -1; for (let dy = -30; dy <= 40; dy++) for (let dx = -40; dx <= 40; dx++) if (touch(dx, dy) === want && crashes(dx, dy) !== want) {
-    A.fill(0); B.fill(0); st.rider(A, W, H, RX, RY, 2, 0); put(B, RX + dx, RY + dy);
-    const n = want ? A.reduce((s, v, i) => s + (v && B[i] ? 1 : 0), 0) : 50 - Math.abs(dx + 1) - Math.abs(dy - 13);
-    if (n > far) { far = n; best = [dx, dy]; } } return best; };
+  // Draw each shape once. Each pair of opaque pixels tells us exactly
+  // which displacement makes those two pixels coincide.
+  st.rider(A, W, H, RX, RY, 2, 0);
+  const pixels = buf => Array.from(buf.keys()).filter(i => buf[i]);
+  const bike = pixels(A), overlaps = new Map();
+  function count(dx, dy) {
+    if (!overlaps.has(foe)) {
+      B.fill(0); put(B, RX, RY);
+      const counts = new Map();
+      for (const obstacle of pixels(B)) for (const rider of bike) {
+        const delta = rider - obstacle;
+        counts.set(delta, (counts.get(delta) || 0) + 1);
+      }
+      overlaps.set(foe, counts);
+    }
+    return overlaps.get(foe).get(dy * W + dx) || 0;
+  }
+  const touch = (dx, dy) => count(dx, dy) > 0;
+  // Deep in the bike and unhurt, or clear of it and dead.
+  function find(want) {
+    let best = null, far = -1;
+    for (let dy = -30; dy <= 40; dy++) for (let dx = -40; dx <= 40; dx++) {
+      if (crashes(dx, dy) === want || touch(dx, dy) !== want) continue;
+      const n = want ? count(dx, dy) : 50 - Math.abs(dx + 1) - Math.abs(dy - 13);
+      if (n > far) { far = n; best = [dx, dy]; }
+    }
+    return best;
+  }
   const say = () => {
     const t = touch(x, y), c = crashes(x, y);
     stat.textContent = (t ? 'The pictures touch' : 'The pictures do not touch') + (c ? (t ? ', and the game calls it a crash.' : ', and the game calls it a crash all the same.') : (t ? ', and the game lets you ride through.' : ', and you ride on.'));

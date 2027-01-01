@@ -9,6 +9,8 @@ const { start, watchErrors, pageClock } = require('../../../kit/scripts/play_bro
   try {
     for (const width of [1100, 380]) {
       const page = await browser.newPage({ viewport: { width, height: 900 } }), errors = [];
+      // The kit server has no site icon. Chromium may request it on its own.
+      await page.route('**/favicon.ico', r => r.fulfill({status: 204}));
       watchErrors(page, base, errors);
       await page.addInitScript(() => {                       // what each scene has said, in order
         window.said = {};

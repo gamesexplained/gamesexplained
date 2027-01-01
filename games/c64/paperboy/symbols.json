@@ -10696,7 +10696,7 @@
   {
    "address": 2337,
    "type": "line",
-   "text": "The reward for a perfect day: finds the first house on the street whose type is 6 to 10 (not a subscriber) and gives it a new type. The type comes from next_resubscriber_type ($094F), which counts 1, 2, 3, 4, 5 and then goes on to 6 to 10 before wrapping to 6. Types 6 to 10 are houses that do not take the paper, so from the sixth reward on the \"new subscriber\" is no subscriber at all. Nothing sets the counter back, not even a new game."
+   "text": "The reward for a perfect day: searches offsets 0 to 39 of current_street for the first house whose type is 6 to 10 (not a subscriber) and gives it a new type. The last house at offset 40 is out of reach. The type comes from next_resubscriber_type ($094F), which counts 1, 2, 3, 4, 5 and then goes on to 6 to 10 before wrapping to 6. Types 6 to 10 are houses that do not take the paper, so from the sixth reward on the \"new subscriber\" is no subscriber at all. Nothing sets the counter back, not even a new game."
   },
   {
    "address": 2360,
@@ -11111,7 +11111,7 @@
   {
    "address": 4404,
    "type": "line",
-   "text": "Goes through houses 0 to 19 after a day. A subscriber (type 1 to 5) with no delivery in house_delivered gets a type from 6 to 10, the houses that do not take the paper, and street_changed is set. next_cancelled_type cycles 6 to 10. The last house on the street, number 20, is not looked at, but it starts as a house that does not take the paper and never changes."
+   "text": "Checks the even offsets 0 to 38 of current_street after a day. Slot 11 is the crossroads. A subscriber (type 1 to 5) with no delivery in house_delivered gets a type from 6 to 10 and street_changed is set. next_cancelled_type cycles 6 to 10. The last house, in slot 20, starts as type 10 and lies outside both this loop and add_subscriber."
   },
   {
    "address": 4467,
@@ -11461,7 +11461,7 @@
   {
    "address": 6719,
    "type": "line",
-   "text": "When a fall on the training course is pending, it stops the bike and goes straight to the bonus count. Otherwise, after a crash on the street, it lets the bike run on until the camera reaches slow_down_row, then takes $5A off its speed each frame until it stands still."
+   "text": "A fall on the training course stops the bike and goes straight to the bonus count. On the street it rolls on to slow_down_row, then loses $5A a frame until the high byte of the speed is zero. The fractional speed remains."
   },
   {
    "address": 6821,
@@ -11471,7 +11471,7 @@
   {
    "address": 6863,
    "type": "line",
-   "text": "Move the two papers. Each has a signed vertical speed (paper_speed) added to its height, and always moves four pixels to the left; past the left edge it is gone."
+   "text": "Move both paper slots four pixels left and update their heights, even when empty. A negative paper_speed has both bytes inverted before the subtraction. A paper disappears when its new X is below $21."
   },
   {
    "address": 6897,
@@ -11491,7 +11491,7 @@
   {
    "address": 6997,
    "type": "line",
-   "text": "Move the rider sideways by side_speed, between x = $1E and x = $12D. When he rides against a kerb (against_kerb), the sideways speed is dropped."
+   "text": "Move the rider by side_speed. The leftward step is allowed at X of $1E or more and the rightward step below $12D, so a step can cross either limit. Against a kerb a leftward step clears side_speed and sets the bike upright."
   },
   {
    "address": 7020,
@@ -11511,27 +11511,27 @@
   {
    "address": 7139,
    "type": "line",
-   "text": "Port 2 in play. Down brakes, up pedals, left and right steer, fire throws. riding_straight ($35BF) tells the parts after it whether the stick was up or down only."
+   "text": "Reads port 2. Down takes precedence over up, then left over right. Fire can throw a paper with or without steering. The speed controls and the throw both set riding_straight, which can keep the bike from coasting."
   },
   {
    "address": 7216,
    "type": "line",
-   "text": "Neither left nor right: the sideways speed falls by $14 a frame toward zero, and the bike straightens up one lean shape at a time."
+   "text": "With neither left nor right, move side_speed toward zero in steps of $14 and straighten the bike one lean shape at a time. A small negative speed can cross zero. This routine returns at once during either half of a jump."
   },
   {
    "address": 7342,
    "type": "line",
-   "text": "Neither up nor down: the bike loses 1 from its speed each frame, down to $14. It never stops by itself."
+   "text": "While coasting the bike loses 1 a frame. A speed below $14 is set to $14, so at the slow end it alternates between $14 and $13."
   },
   {
    "address": 7435,
    "type": "line",
-   "text": "Stick down: speed falls by 8 a frame to $14, the slowest. It also takes 6 off the speed of both papers in flight, which sends a paper already thrown farther up the screen: it keeps going while the street slows down under it."
+   "text": "Holding down takes 8 off a speed above $14 and 6 off both papers' speeds, lifting papers in flight. The bike can drop as low as $0D for one frame. The next brake step brings a speed below $14 back to $14."
   },
   {
    "address": 7567,
    "type": "line",
-   "text": "Stick up: speed rises by 9 a frame to $200. It also adds 4 to the speed of both papers in flight, so papers already thrown fall back down the screen as the street speeds up."
+   "text": "Holding up adds 9 a frame until the high byte of speed reaches 2. The last step can land anywhere from $200 to $208. Each step also adds 4 to both papers' speeds, letting papers in flight fall back down the screen."
   },
   {
    "address": 7669,
@@ -11541,7 +11541,7 @@
   {
    "address": 7767,
    "type": "line",
-   "text": "Stick left: in the air or against the kerb it does nothing. Otherwise it leans the bike one shape to the left, takes $1E off side_speed, and stops that at minus the forward speed, so the bike cannot move sideways faster than it goes forward."
+   "text": "Left takes $1E off side_speed and leans the bike when lean_delay allows. If already moving left, the inverted speed is limited to the forward speed. A kerb blocks this turn. The jump test would prevent steering only if air_time and fall_time were both set."
   },
   {
    "address": 7865,
@@ -11561,12 +11561,12 @@
   {
    "address": 7922,
    "type": "line",
-   "text": "Stick right: as steer_left, the other way, up to plus the forward speed."
+   "text": "Right adds $1E to side_speed and leans the bike when lean_delay allows. The forward speed limits the turn only if side_speed started nonnegative. The jump test is the same as in steer_left, but a kerb allows a right turn."
   },
   {
    "address": 8009,
    "type": "line",
-   "text": "Sets lean_ready every fourth call, so holding a turn changes the lean shape every fourth frame."
+   "text": "Sets lean_ready on every fifth call. Four calls add 6 each to lean_count, then the next sees at least $14 and clears the count."
   },
   {
    "address": 8031,
@@ -11576,7 +11576,7 @@
   {
    "address": 8075,
    "type": "line",
-   "text": "Looks up which background character one of the two papers, a different one each frame, and then the rider, is over, and acts on it. A paper is tested against the street characters $F3 to $F6, windows, mailboxes and breakable things, or against the training course's targets; the rider goes to check_rider_tile."
+   "text": "Check at most one paper slot and then the rider. An empty slot or a miss goes through next_paper. A hit that removes a paper at $203D goes straight to the rider, leaving current_paper unchanged. The street and training course have separate tests."
   },
   {
    "address": 8104,
@@ -11706,7 +11706,7 @@
   {
    "address": 9074,
    "type": "line",
-   "text": "Moves current_paper on, so that the other paper is looked at in the next frame, and goes straight to the rider. Only one paper is tested in each frame."
+   "text": "Advance current_paper and go to the rider. check_tiles wraps 2 to 0 on its next call. The hit path at $203D skips this increment, so the same slot can come up twice running."
   },
   {
    "address": 9080,
@@ -11791,7 +11791,7 @@
   {
    "address": 9889,
    "type": "line",
-   "text": "Copies the three sprite numbers for the bike's lean and pedalling position to the rider's sprites, and turns the pedals: the faster he goes, the sooner the next position. The front wheel turns on its own every fifth frame."
+   "text": "Copy the three bike sprite numbers for the lean and pedal position. pedal_rate controls how fast the pedals turn. Every fifth call cycles the picture of the paper in flight at $3701."
   },
   {
    "address": 9902,
@@ -11911,7 +11911,7 @@
   {
    "address": 10925,
    "type": "line",
-   "text": "The jump. On the way up it lifts the rider by half his forward speed a frame until air_time runs out; then it lets him fall for up to 30 frames, faster every sixth frame, until he is back at height $A0."
+   "text": "The jump lifts the rider by half his forward speed each frame. Each change of whole pixel height counts down air_time. At the top he starts a fall lasting up to 30 frames, gaining one extra pixel a frame in speed every seventh call to fall_back."
   },
   {
    "address": 10997,
@@ -11921,7 +11921,7 @@
   {
    "address": 11038,
    "type": "line",
-   "text": "The operand is the whole pixels he falls each frame; it grows by one every sixth frame and is set back to 0 on landing."
+   "text": "Whole pixels per frame on the way down, in addition to a fraction of $46. This grows by one every seventh call to fall_back and returns to zero on landing."
   },
   {
    "address": 11065,
@@ -12466,12 +12466,12 @@
   {
    "address": 13758,
    "type": "line",
-   "text": "Which of the two papers check_tiles looks at next."
+   "text": "The paper slot to test. A value of 2 wraps to slot 0 at the next check_tiles."
   },
   {
    "address": 13759,
    "type": "line",
-   "text": "Set while the stick is up or down without left or right."
+   "text": "Controls coasting and straightening. An ordinary brake or pedal step sets it even on a turn. A throw sets it for a straight ride and clears it on a turn."
   },
   {
    "address": 13760,
@@ -12481,7 +12481,7 @@
   {
    "address": 13761,
    "type": "line",
-   "text": "Forward speed, fraction of a pixel a frame. $14 at the slowest."
+   "text": "Forward speed in 256ths of a pixel per frame, low byte. Braking can take a speed of $15 to $0D before it returns to $14."
   },
   {
    "address": 13762,
@@ -12696,17 +12696,17 @@
   {
    "address": 13808,
    "type": "line",
-   "text": "Counts up by pedal_rate; past $14 the pedals move on."
+   "text": "Counts up by pedal_rate. A call that finds at least $14 moves the pedals on and clears the count."
   },
   {
    "address": 13809,
    "type": "line",
-   "text": "Frames until the paper or wheel shape changes, 0 to 4."
+   "text": "Counts from 0 through 4 between changes of paper_shape."
   },
   {
    "address": 13810,
    "type": "line",
-   "text": "Which of the paper_shapes is showing."
+   "text": "Index into paper_shapes for the next change. A value of 3 wraps to 0 before the lookup."
   },
   {
    "address": 13811,
