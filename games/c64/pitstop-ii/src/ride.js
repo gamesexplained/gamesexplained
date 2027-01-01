@@ -49,7 +49,7 @@ globalThis.Ride = class {
       if (q) cars.push({ colour: m[0x513A + (a.slot & 7)], ...q, turned, traffic: true, line, phase: this.cars & 16 });
     }
     return { bend: this.bendAt(this.pos), heading: this.heading(this.pos), stripe: this.stripe | 0, swap: this.swap, track: this.track,
-      lap: Math.min(9, this.lap), dots: [this.dots[this.pos >> 8]], cars, speed: (this.speed >> 8) * 6, time: this.frame / 60, fuel: this.fuel };
+      lap: Math.min(9, this.lap), dots: [this.dots[this.pos >> 8]], cars, speed: this.speed * 6 >> 8, time: this.frame / 60, fuel: this.fuel };
   }
 };
 globalThis.Stage = {

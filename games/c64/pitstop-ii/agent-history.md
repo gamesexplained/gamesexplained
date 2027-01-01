@@ -34,3 +34,10 @@ the wording it named. Added: a section on ramming, one pit visit a lap, a
 worn tyre put back, the turbo's controls, the missing laps column. Left
 out: whose button is driver 1's and what happens to an idle car, which
 are small and in `features.md`.
+
+Aaron's notes, 1 January 2027, then Gold: the crew, the screen and the
+wheel gun demonstrations mended, the engine and the bends told again, the
+computer's driver moved to a tab of its own. Watching the driver on the
+game's code with a car held behind it turned up its blind spot, and
+checking the engine's figures turned up the 221 mph a burst of turbo
+leaves behind, where the page had said 210.

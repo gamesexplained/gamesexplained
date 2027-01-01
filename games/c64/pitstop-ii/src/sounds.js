@@ -19,7 +19,9 @@ function createDriver(data) {
     return hi << 8 | lo;
   };
   const gun = (f0) => {                                    // play_wheel_gun: a note on one frame, noise on the next
-    let k = 15, f = f0; at(f0, [4, 8]);
+    // The volume comes from what the gun before it left behind (attack 0, sustain 15). After the race's own
+    // settings the chip drops the note to nothing two frames in, as it does on some stops in the game.
+    let k = 15, f = f0; at(f0, [5, 0, 6, 0xF0, 4, 8]);
     while (k >= 0) { at(++f, [4, 0x81]); const v = k < 8 ? k : 15 - k; k--; at(++f, [1, v << 3, 0, 0, 5, 0, 6, 0xF0, 24, 15, 4, 0x21]); }
     at(f + 4, [4, 8]);
   };

@@ -41,5 +41,23 @@ globalThis.Robo = {
     const over = a < 0xC0 ? m[0x5086 + row] - a : 0;
     return { side: flip ? 'right' : 'left', over, push: over && over <= 16 ? over + 2 : 0 };
   },
+  // A driver's car and the nearest car of the traffic, test_traffic_crash: gap is how far the driver is to
+  // the right of it in dots of the driver's view, row how far up that view it is, turned and its how the two
+  // are turned, side the driver's place across the road. Null when they do not touch. Otherwise the tyre that
+  // wears (0 front left, 2 rear left, 4 front right, 6 rear right), the driver's speed and frames without
+  // moving, whether the traffic has to wait, and how far the driver and the other car are pushed across.
+  traffic(m, { gap, row, turned = 0, its = 0, side = 0, speed, flow, knocked = 0 }) {
+    const y = row >= 0 ? row + 19 : row + 17; if (y < 0 || y >= 36) return null;
+    const flip = gap < 0; let a = Math.abs(gap), q = -1; if (a > 127) return null;
+    if (flip) { turned ^= 3; its ^= 3; }
+    if (y < 26) a += 2;
+    if (its === 1 || its === 2) a = a + m[(its === 1 ? 0x5116 : 0x50F2) + y] & 255;
+    if (turned === 1 || turned === 2) a = a + m[(turned === 1 ? 0x50CE : 0x50AA) + y] & 255;
+    if (a < 0xC0) { q = a - m[0x5086 + y]; if (q >= 0) return null; } else q = [-2, 0, 0, 1][turned];
+    const out = { tyre: (y < 27 ? 2 : 0) + (flip ? 4 : 0), speed, knocked, waits: false, push: 0, shift: 0 };
+    if (speed < flow) { if (y < 16) { out.speed = flow + 0x100; out.waits = knocked > 0; } } else if (y >= 27) { out.speed = flow; out.knocked = 2; }
+    if (q < 0 && q >= -16) { out.push = flip ? q + 1 : 9 - q + (side < 0 && side + 10 >= 0 ? 1 : 0); out.shift = flip ? 3 : -3; }
+    return out;
+  },
   centre(s) { return s < 0 ? Math.min(0, s + 0x80) : Math.max(0, s - 0x80); },
 };

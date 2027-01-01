@@ -38,12 +38,12 @@ of the speed.
 ## Mechanics
 
 **Speed** (`step_controls_ready` to `apply_drag`). A 16-bit number whose
-high byte is six miles an hour. Each frame the accelerator adds `$12`, the
+high byte is six miles an hour; the screen shows the fraction too. Each frame the accelerator adds `$12`, the
 turbo `$09` more (fire and forward together; fire alone is the
 accelerator), the brake takes `$40`. While the engine pushes, or with an
 empty tank, drag takes half the high byte. A coasting car keeps its speed
 (*live*). From `$22` (204 mph) the accelerator counts as pressed, so a car
-left alone holds about 210 mph (*live*). The cap is `$29FF`, 251 mph.
+left alone keeps going (see Pedals and drag). The cap is `$29FF`, 251 mph.
 
 **Distance**. An eighth of the speed is added each frame, 256 × 256 to a
 segment. Laps are 114, 86, 98, 128, 84 and 106 segments (*live* for the
@@ -123,9 +123,31 @@ By the speedometer a segment is 0.0569 miles, so the laps are 6.49, 4.89,
 ## Pedals and drag
 
 Drag is applied only with the accelerator held, so a coasting car keeps
-its speed. From 204 mph the program holds the accelerator itself, and the
-car settles at 210 (`speedStep` in `src/pit2.js`, checked against the
-game's code by `test_sounds.js`).
+its speed. From 204 mph the program holds the accelerator itself. Push
+and drag are whole numbers, both 18 at high bytes `$23` and `$24`, so the
+accelerator alone stops at 209 mph (`$22EE`) and a faster car comes down
+only to 221 (`$24ED`) (`speedStep` in `src/pit2.js`, checked against the
+game's code by `test_sounds.js`; the coast from 251 to 221 also run on
+the game's code from `race1.vsf`, 20 seconds).
+
+## The computer driver's blind spot
+
+`computer_nearest_car` compares the rows of your car and the traffic's as
+signed numbers, and a car up to `$15` behind has a row below 0, so it
+counts as the nearest. The driver then steers only for the half you are
+not on, without the turbo, and the traffic ahead is ignored. On the
+game's code from `race1.vsf`, Brands Hatch, Pro, 24,000 frames, with your
+car set 12 to 18 behind it each frame: 104 to 124 mph and 164 to 273
+collisions with the traffic; alone, 180 mph and 8. At 20 behind, 148 to
+150 mph and 58 to 63. `src/duel.js` is the page's model of it.
+
+## The wheel gun's volume
+
+`play_wheel_gun` sets attack 0 and sustain 15 on its note frames only. The
+gun starts on a noise frame on most stops, with the envelope settings the
+voice had before. After the engine's or a tyre's settings the level falls
+to 0 within three frames, and that gun is only a click; after another gun
+it sounds in full. The Sound tab plays the full one.
 
 ## The black half
 

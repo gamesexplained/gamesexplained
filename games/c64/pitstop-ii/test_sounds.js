@@ -73,4 +73,17 @@ for (let f = 0; f < 48; f++) same(F[f] || [], run(S('step_finish_signal'), S('st
   same(mine.map(w => w[0] + ':' + w[1]), log.map(w => w[0] + ':' + w[1]), 'fanfare');
   mine.forEach((w, i) => assert(Math.abs(w[2] - (log[i][2] - t0)) < 700, 'fanfare time ' + i + ' ' + w[2] + ' ' + (log[i][2] - t0)));
 }
+// every button sounds as loud the second, third and fourth time as the first, through the site's player
+const E = (require(path.resolve(__dirname, '../../../site/lib/sid.js')), globalThis.C64Sid).engine();
+for (const [n, name] of data.order.entries()) {
+  const p = E.createPlayer(make(data), 11025, { ntsc: true }), loud = [];
+  for (let k = 0; k < 4; k++) {
+    p.command({ cmd: 'start', tune: n, run: k });
+    const out = new Float32Array(11025 * 2); p.render(out, out.length, 0);
+    loud.push(Math.sqrt(out.reduce((a, v) => a + v * v, 0) / out.length));
+    p.command({ cmd: 'stop' }); p.render(out, 3000, 0);
+  }
+  assert(Math.min(...loud) > 0.75 * Math.max(...loud) && Math.min(...loud) > 0.005, name + ' played four times: ' + loud.map(v => v.toFixed(4)));
+}
+
 console.log('ok: ' + cases + ' speeds and pedals, and every write of nine sounds');

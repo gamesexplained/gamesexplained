@@ -2,7 +2,8 @@
 // The driving on How it works against the game's own routines, run on the listing's bytes in the kit's
 // 6502: the computer driver's stick for 40,000 random states and the edges of every comparison
 // (src/robo.js against computer_driver), and a frame of steering for every speed across the road and
-// every stick (step_controls_ready and step_steering_centres), and two cars touching (test_car_crash).
+// every stick (step_controls_ready and step_steering_centres), two cars touching (test_car_crash), and a car
+// touching the traffic (test_traffic_crash).
 const path = require('path'), assert = require('assert');
 const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_check.js'));
 const { CPU } = require(path.resolve(__dirname, '../../../kit/cpu/cpu6502.js'));
@@ -52,4 +53,22 @@ for (let row = 0; row < 20; row++) for (let gap = -90; gap <= 90; gap++) for (le
   assert.strictEqual(worn[0], t.side === 'left' ? 2 : 6, say);
   if (t.over) assert.deepStrictEqual(at, t.side === 'left' ? [t.push, 0 - t.push] : [0 - t.push, t.push], say);
 }
-console.log('ok: ' + n + ' choices of the computer driver, ' + k + ' frames of steering, ' + hits + ' touches of two cars');
+// A driver against the traffic: test_traffic_crash from 60,000 places, turns and speeds
+let bumps = 0;
+for (let i = 0; i < 60000; i++) {
+  const row = rnd(40) - 20, gap = rnd(181) - 90, turned = rnd(3), its = rnd(3), side = rnd(256) - 128, speed = rnd(0x2A00), flow = rnd(0x2000), knocked = rnd(3), put = (n, v) => { m[S(n)] = v & 255; };
+  const b = 100, a = b + gap; put('traffic_car_row', row); put('traffic_turned', its); put('driver_turned', turned); put('traffic_car_across', b); put('traffic_car_across_high', 0); put('own_car_across', a); put('own_car_across_high', a >> 8);
+  put('speed_low', speed); put('speed_high', speed >> 8); put('traffic_speed_low', flow); put('traffic_speed_high', flow >> 8); put('knocked_frames', knocked); put('traffic_waits', 0);
+  put('side_place', side); put('side_place_high', side >> 8); put('forced_controls', 255); put('knock_wear', 16); put('traffic_slot', 5); put('traffic_shifts', 0); m[S('traffic_shifts') + 5] = 0; m.fill(0, now.wear, now.wear + 8);
+  cpu.call(S('test_traffic_crash'), { x: 0 });
+  const t = Robo.traffic(m, { gap, row, turned, its, side, speed, flow, knocked }), worn = [0, 2, 4, 6].filter((k) => m[now.wear + k]), say = JSON.stringify([row, gap, turned, its, side, speed, flow, knocked, t]);
+  assert.strictEqual(worn.length, t ? 1 : 0, say); if (!t) continue; bumps++;
+  assert.deepStrictEqual({ tyre: worn[0], speed: m[S('speed_high')] << 8 | m[S('speed_low')], knocked: m[S('knocked_frames')], waits: m[S('traffic_waits')] === 3, push: (m[S('side_place_high')] << 24 >> 24) * 256 + m[S('side_place')] - side, shift: m[S('traffic_shifts') + 5] << 24 >> 24 }, { ...t }, say);
+}
+// The Opponent tab's model of the blind spot, by the run of the game's own code in facts.md: 180 mph and 8
+// knocks alone, 104 to 124 mph and 164 to 273 knocks with a car just behind
+const Duel = require('vm').runInNewContext(['pit2', 'ride', 'robo', 'duel'].map(f => g.block('opponents.html', `src/${f}.js`).text).join('\n') + '\nglobalThis.Duel', {});
+const drive = (d, side) => { const u = new Duel(L.ram, 0, 14); u.you = { d, side }; let v = 0; for (let i = 0; i < 24000; i++) { u.step(); v += u.R.speed; } return [v / 24000 * 6 / 256, u.bumps]; };
+const alone = drive(-90, 80), right = drive(-16, 80), left = drive(-16, -80);
+assert(alone[0] > 170 && alone[1] < 25, 'alone: ' + alone); for (const t of [right, left]) assert(t[0] > 100 && t[0] < 130 && t[1] > 150, 'followed: ' + t);
+console.log('ok: ' + n + ' choices of the computer driver, ' + k + ' frames of steering, ' + hits + ' touches of two cars, ' + bumps + ' with the traffic');
