@@ -2486,7 +2486,6 @@ def home_page(games, out_root, cards):
     has = lambda page, *kinds: sum(any(f'data-kind="{k}"' in c for k in kinds) for c in cards[page])
     feats, row = finds_html(chosen_finds(games, out_root))
     return fill(read(os.path.join(SITE, "index.html")), site_title="Games Explained", lib="lib", nav=site_nav("./"),
-                games_n=f"{len(games):,}", machines_n=str(len({g["platform"] for g in games})),
                 found=f'{has("discoveries.html", KINDS["bug"], KINDS["secret"]):,}', differs=f"{sum(map(differs, games)):,}",
                 play_n=f'{len(cards["play.html"]):,}', tunes=f'{has("sound.html", "Music"):,}', feats=feats, finds=row, play=play_row(games),
                 catalogue=catalogue_html(games), recent=recent_html(recent_changes(games)), machines=machines_html(games))
