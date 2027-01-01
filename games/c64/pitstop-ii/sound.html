@@ -401,7 +401,7 @@ globalThis.Ride = class {
       if (q) cars.push({ colour: m[0x513A + (a.slot & 7)], ...q, turned, traffic: true, line, phase: this.cars & 16 });
     }
     return { bend: this.bendAt(this.pos), heading: this.heading(this.pos), stripe: this.stripe | 0, swap: this.swap, track: this.track,
-      lap: Math.min(9, this.lap), dots: [this.dots[this.pos >> 8]], cars, speed: (this.speed >> 8) * 6, time: this.frame / 60, fuel: this.fuel };
+      lap: Math.min(9, this.lap), dots: [this.dots[this.pos >> 8]], cars, speed: this.speed * 6 >> 8, time: this.frame / 60, fuel: this.fuel };
   }
 };
 globalThis.Stage = {
@@ -455,7 +455,9 @@ function createDriver(data) {
     return hi << 8 | lo;
   };
   const gun = (f0) => {                                    // play_wheel_gun: a note on one frame, noise on the next
-    let k = 15, f = f0; at(f0, [4, 8]);
+    // The volume comes from what the gun before it left behind (attack 0, sustain 15). After the race's own
+    // settings the chip drops the note to nothing two frames in, as it does on some stops in the game.
+    let k = 15, f = f0; at(f0, [5, 0, 6, 0xF0, 4, 8]);
     while (k >= 0) { at(++f, [4, 0x81]); const v = k < 8 ? k : 15 - k; k--; at(++f, [1, v << 3, 0, 0, 5, 0, 6, 0xF0, 24, 15, 4, 0x21]); }
     at(f + 4, [4, 8]);
   };
@@ -518,7 +520,7 @@ function createDriver(data) {
     c.fillStyle = '#80838a'; for (const v of px > 24 ? [0, 96, 168, 251] : [0, 48, 96, 168, 210, 251]) c.fillText(v, X(v / 6 * 256), 298); c.fillText('mph', 600, 326); c.textAlign = 'right'; for (const f of [50, 150, 250]) c.fillText(f + (px > 24 ? '' : ' Hz'), 100, Y(f) + 6);
     c.strokeStyle = '#2e2f35'; c.lineWidth = 4; c.beginPath(); curve.forEach(([s, f], i) => { if (!i || f < curve[i - 1][1] - 8) c.moveTo(X(s), Y(f)); else c.lineTo(X(s), Y(f)); }); c.stroke();
     c.fillStyle = '#c23b2e'; c.beginPath(); c.arc(X(R.speed), Y(hz(R.speed)), 13, 0, 7); c.fill();
-    $('ps2-gear').textContent = Math.round(hz(R.speed)) + ' Hz at ' + (R.speed >> 8) * 6 + ' mph, in the sound of ' + ['first', 'second', 'third'][g] + ' gear.';
+    $('ps2-gear').textContent = Math.round(hz(R.speed)) + ' Hz at ' + (R.speed * 6 >> 8) + ' mph, in the sound of ' + ['first', 'second', 'third'][g] + ' gear.';
   };
   paint();
   Stage.loop($('ps2-drive'), (n) => { while (n--) { R.speed = P.speedStep(R.speed, { accelerate: on.go || on.turbo, turbo: on.turbo, brake: on.brake }); R.step(); snd.push(P.engineNote(R.speed)); } if (R.lap > 9) R.lap = 1; paint(); });

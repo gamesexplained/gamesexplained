@@ -100,9 +100,9 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <div class="plate">
     <canvas class="ps2-cv" id="ps2-beam" width="304" height="200" aria-label="The race screen drawn from the top as far as the beam"></canvas>
     <div class="ps2-ctl"><button type="button" id="ps2-beamgo" class="on" aria-pressed="true">Moving</button><label>Line of the picture <input type="range" id="ps2-line" min="0" max="199" value="40"></label><button type="button" id="ps2-in">Send driver 1 to the pits</button></div>
-    <p class="ps2-say" id="ps2-now"></p>
+    <p class="ps2-say" id="ps2-now" style="min-height:4.5em"></p>
   </div>
-  <p>The two halves can also show different things. When one driver goes into the pits, that half gets the pit picture, with a character set and sprites to match. Drawing it takes about 13 frames, and coming out takes 9. The half is black in between, because the program asks for two colour modes at once, which the video chip cannot do. <a href="index.html#black">The programmer found that by accident</a>.</p>
+  <p>The two halves can also show different things. When one driver goes into the pits, that half gets the pit picture, with a character set and sprites to match. Drawing it takes about 13 frames, and coming out takes 9. The road or the pits are black in between, because the program asks for two colour modes at once, which the video chip cannot do. In the picture above, one pass of the white line is one frame: a sixtieth of a second, slowed down more than a thousand times. <a href="index.html#black">The programmer found that by accident</a>.</p>
 </section>
 <section id="loading">
   <p class="fig">05 · The loading picture</p>
@@ -426,7 +426,7 @@ globalThis.Ride = class {
       if (q) cars.push({ colour: m[0x513A + (a.slot & 7)], ...q, turned, traffic: true, line, phase: this.cars & 16 });
     }
     return { bend: this.bendAt(this.pos), heading: this.heading(this.pos), stripe: this.stripe | 0, swap: this.swap, track: this.track,
-      lap: Math.min(9, this.lap), dots: [this.dots[this.pos >> 8]], cars, speed: (this.speed >> 8) * 6, time: this.frame / 60, fuel: this.fuel };
+      lap: Math.min(9, this.lap), dots: [this.dots[this.pos >> 8]], cars, speed: this.speed * 6 >> 8, time: this.frame / 60, fuel: this.fuel };
   }
 };
 globalThis.Stage = {
@@ -499,7 +499,7 @@ globalThis.Stage = {
       if (has) put(6, tyre.x + (l ? 12 : -4), tyre.y + 9, load ? 0xBD : 0xBC, 0, 0, 1);
     };
     const move = (q, x, y) => { const dx = x - q.x, dy = y - q.y; if (Math.abs(dx) < 3 && Math.abs(dy) < 3) return; q.x += Math.abs(dx) < 3 ? 0 : Math.sign(dx) * 4; q.y += Math.sign(dy) * Math.min(2, Math.abs(dy)); q.x = Math.max(60, Math.min(300, q.x)); q.y = Math.max(52, Math.min(92, q.y)); if ('left' in q && Math.abs(dx) >= 3) q.left = dx < 0; q.step = q.step + 1 & 7; };
-    const at = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * 304 + 31, y: (e.clientY - r.top) / r.height * 88 + 50 }; };
+    const at = (e) => { const r = cv.getBoundingClientRect(); return { x: Math.round((e.clientX - r.left) / r.width * 304) + 31, y: Math.round((e.clientY - r.top) / r.height * 88) + 50 }; };   // whole dots: a sprite has no place between two
     const near = (p) => [fuel, tyre].map((q) => [q, Math.hypot(p.x - q.x - 12, p.y - q.y - 20)]).sort((a, b) => a[1] - b[1])[0];
     cv.addEventListener('pointermove', (e) => { idle = -1; want = at(e); if (grab && e.cancelable) e.preventDefault(); });
     cv.addEventListener('pointerdown', (e) => { idle = -1; want = at(e); const [q, d] = near(want); if (d < 30) { grab = q; cv.setPointerCapture(e.pointerId); } });
@@ -551,21 +551,43 @@ globalThis.Stage = {
   { // 04, the beam
     const cv = $('ps2-beam'), out = P.surface(cv, 304, 200), whole = { data32: new Uint32Array(304 * 200), width: 304 }, A = new Ride(m, 1, { own: m[0x5BE0] & 15 }), B = new Ride(m, 5, { own: m[0x5BE1] & 15 });
     whole.data32.fill(P.RGB[0]); A.pos = 9000; A.stripe = 4; A.rival = null; B.pos = 14000; B.stripe = 9; A.cars = 9060; B.cars = 14040; for (const R of [A, B]) R.speed = 0x2300;
-    P.render(m, whole, A.view(), 0); P.render(m, whole, B.view(), 104);
-    let line = 40, go = true, trip = -1; const pit = P.pitState(m, 0); REST.forEach((v, i) => { pit[i] = v; });
-    // into the pits and out again: 13 frames black, the pits, 9 frames black
-    const visit = () => { const out1 = trip < 0 || trip >= 202, dark = !out1 && (trip < 13 || trip >= 193); A.step(); B.step(); if (out1) P.render(m, whole, A.view(), 0); else if (dark) whole.data32.fill(P.RGB[0], 0, 304 * 100); else P.pit(m, whole, pit, { time: A.frame / 60 }, 0); P.render(m, whole, B.view(), 104); };
-    $('ps2-in').addEventListener('click', () => { trip = 0; go = false; label(); });
-    const WHAT = [[0, 'The hills go up in a character set and a sideways scroll of their own.'], [16, 'The scroll is put back, and the road takes over: another character set, and dark grey for the tarmac.'], [18, 'The two kerb colours trade places at every stripe, eleven or twelve times on the way down. The stripes themselves are one plain shape.'], [70, 'The two sprites that hold the tyres change colour here. Above this line they showed the wear of the front pair, and below it they show the rear pair.'], [88, 'The status line: a black background, another character set, and all eight sprites are free again for the next half.'], [96, 'A gap, used to get the other driver\'s view ready.']];
-    const draw = () => {
-      out.data32.set(whole.data32); for (let i = (line + 1) * 304; i < 200 * 304; i++) out.data32[i] = 0xFF1C1C1C; for (let x = 0; x < 304; x++) out.data32[line * 304 + x] = 0xFFFFFFFF; out.flush();
-      if (trip >= 0) { out.data32.set(whole.data32); out.flush(); $('ps2-now').textContent = trip < 13 ? 'Black, while the pits are drawn.' : trip < 193 ? 'Driver 1 is in the pits, and driver 2 is still racing.' : 'Black again, while the road is drawn.'; return; }
-      const y = line % 104; $('ps2-now').textContent = (line < 104 ? 'Driver 1. ' : 'Driver 2. ') + WHAT.filter((q) => q[0] <= y).pop()[1]; $('ps2-line').value = line;
+    // where driver 1 is, and which black picture of the 13 or 9 this is; one pass of the line is one picture
+    let line = 40, go = true, place = 'road', black = 0, t = 0; const pit = P.pitState(m, 0); REST.forEach((v, i) => { pit[i] = v; });
+    const dark = () => place === 'in' || place === 'out', quick = () => dark() && (black > 1 || line >= 104);
+    const LEFT = [20, 18, 17, 15, 14, 12, 11, 9, 7, 6, 4, 2, 0];   // of the 21 pieces of the pits, those still to copy after each black picture
+    const next = () => {                                     // the next picture, as the line starts again at the top
+      if (dark() && ++black > (place === 'in' ? 13 : 9)) { place = place === 'in' ? 'pits' : 'road'; black = 0; }
+      A.step(); B.step(); paint(); label();
     };
-    $('ps2-line').addEventListener('input', (e) => { line = +e.target.value; go = false; trip = -1; label(); draw(); });
-    const label = () => { const b = $('ps2-beamgo'); b.textContent = go ? 'Moving' : 'Stopped'; b.setAttribute('aria-pressed', go); b.classList.toggle('on', go); };
-    $('ps2-beamgo').addEventListener('click', () => { go = !go; label(); }); draw(); let t = 0;
-    Stage.loop(cv, (n) => { if (trip >= 0) { while (n--) { trip++; visit(); } if (trip >= 202) { trip = -1; go = true; label(); } draw(); return; } if (go) { t += n; while (t >= 6) { t -= 6; line = (line + 1) % 200; } draw(); } });
+    const paint = () => {
+      if (place === 'pits') P.pit(m, whole, pit, { time: A.frame / 60 }, 0); else P.render(m, whole, place === 'road' ? A.view() : { ...A.view(), speed: 0 }, 0);
+      if (dark()) whole.data32.fill(P.RGB[0], 0, 304 * 88);   // the status line stays
+      P.render(m, whole, B.view(), 104);
+    };
+    const ROAD = [[0, 'The hills go up in a character set and a sideways scroll of their own.'], [16, 'The scroll is put back, and the road takes over: another character set, and dark grey for the tarmac.'], [18, 'The two kerb colours trade places at every stripe, eleven or twelve times on the way down. The stripes themselves are one plain shape.'], [70, 'The two sprites that hold the tyres change colour here. Above this line they showed the wear of the front pair, and below it they show the rear pair.'], [88, 'The status line: a black background, another character set, and all eight sprites are free again for the next half.'], [96, 'A gap, used to get the other driver\'s view ready.']];
+    const BLACK = [[0, 'The program has just switched on two colour modes that the chip cannot combine. The chip answers with black.'], [24, 'The television still draws every line, and every line comes out black. Behind it the program is copying the next picture into memory.'], [60, 'The copying is too long for one picture, so the black has to last for several.'], [88, 'The clashing mode goes off for the status line, so the clock and the fuel never leave the screen.'], [96, 'A gap, used to get the other driver\'s view ready.']];
+    const PITS = [[0, 'The pits need one change, at the very top: their own character set, dark grey behind it, and seven sprites for the cursor and the two men.'], [20, 'The program now leaves the picture alone all the way down. The car, its tyres and the stacks by the wall are made of characters, so they cost no sprites.'], [88, 'The status line, the same as on the road.'], [96, 'A gap, used to get the other driver\'s view ready.']];
+    const say = () => {
+      const y = line % 104, pick = (l) => l.filter((q) => q[0] <= y).pop()[1];
+      if (quick()) return place === 'in' ? `Black picture ${black} of 13. Copied so far: ${21 - LEFT[black - 1]} of the 21 pieces of the pits. All 13 pass in about a fifth of a second.` : `Black picture ${black} of 9, while the road is put back.`;
+      return line >= 104 ? 'Driver 2, still racing. ' + pick(ROAD) : (dark() ? `Driver 1, black picture 1 of ${place === 'in' ? 13 : 9}. ` + pick(BLACK) : place === 'pits' ? 'Driver 1, in the pits. ' + pick(PITS) : 'Driver 1. ' + pick(ROAD));
+    };
+    const draw = () => {                                     // below the line: nothing yet, or in the quick passes the picture before, as on a television
+      out.data32.set(whole.data32); if (!quick()) out.data32.fill(0xFF1C1C1C, (line + 1) * 304);
+      out.data32.fill(0xFFFFFFFF, line * 304, line * 304 + 304); out.flush(); $('ps2-now').textContent = say(); $('ps2-line').value = line;
+    };
+    const label = () => {
+      const b = $('ps2-beamgo'), c = $('ps2-in'); b.textContent = go ? 'Moving' : 'Stopped'; b.setAttribute('aria-pressed', go); b.classList.toggle('on', go);
+      c.textContent = place === 'pits' ? 'Send driver 1 back out' : 'Send driver 1 to the pits'; c.disabled = dark();
+    };
+    $('ps2-in').addEventListener('click', () => { place = place === 'pits' ? 'out' : 'in'; black = 1; line = t = 0; go = true; paint(); label(); draw(); });
+    $('ps2-line').addEventListener('input', (e) => { line = +e.target.value; go = false; label(); draw(); });
+    $('ps2-beamgo').addEventListener('click', () => { go = !go; label(); }); paint(); label(); draw();
+    Stage.loop(cv, (n) => {
+      if (!go) return;
+      for (t += n; t > 0;) { if (quick()) { line += 10; t--; } else if (t >= 6) { line++; t -= 6; } else break; if (line >= 200) { line = 0; next(); } }
+      draw();
+    });
   }
 
   { // 05, the loading picture (the file TITLE, still in memory: colours, screen, characters)

@@ -75,10 +75,35 @@ const colours = (cv) => new Set(new Uint32Array(cv.getContext('2d').getImageData
 
     await open('graphics', 'ps2-now');
     await drawn();
+    // a man follows the pointer and is drawn wherever it goes, between two dots of the picture too
+    const yard = page.locator('#ps2-yard'); await yard.scrollIntoViewIfNeeded(); await clock.run(100);
+    const blues = () => yard.evaluate((cv) => { let n = 0, x = 0; new Uint32Array(cv.getContext('2d').getImageData(0, 0, 304, 88).data.buffer).forEach((c, i) => { if (c === Pit2.RGB[14] >>> 0) { n++; x += i % 304; } }); return { n, x: x / n }; });
+    const box = await yard.boundingBox(), to = (x, y) => page.mouse.move(box.x + x * box.width / 304, box.y + y * box.height / 88);
+    const before = await blues(); await to(231.3, 30.7); await page.mouse.down(); await to(140.4, 33.3);
+    for (let i = 0; i < 20; i++) { await clock.run(100); assert((await blues()).n > 20, 'the man in blue stays in the picture as he is dragged'); }
+    assert(before.x - (await blues()).x > 40 && (await blues()).n > before.n / 2, 'and he goes where he is dragged'); await page.mouse.up();
+
+    // into the pits at the same slow pace: a black picture line by line, twelve more, then the pits line by line
     await page.locator('#ps2-in').scrollIntoViewIfNeeded(); await clock.run(100); await page.click('#ps2-in');
-    const top = () => page.locator('#ps2-beam').evaluate((cv) => new Set(new Uint32Array(cv.getContext('2d').getImageData(0, 0, 304, 96).data.buffer)).size);
-    assert(await clock.until(async () => await top() === 1, 400, null, 16), 'the half goes black');
-    assert(await clock.until(async () => await top() > 5, 600, null, 50), 'and then shows the pits');
+    const line = () => page.locator('#ps2-line').evaluate((e) => +e.value), top = () => page.locator('#ps2-beam').evaluate((cv) => new Set(new Uint32Array(cv.getContext('2d').getImageData(0, 0, 304, 86).data.buffer)).size);
+    await clock.run(2000); assert(await line() > 10 && await line() < 30, 'the line comes down the black half as slowly as before');
+    assert.match(await say('ps2-now'), /black picture 1 of 13/); assert(await top() <= 3, 'nothing but black above the line');
+    await clock.run(7200); assert.match(await say('ps2-now'), /clock and the fuel/);
+    assert(await clock.until(async () => /in the pits/.test(await say('ps2-now')), 12000, null, 100), 'the pits follow');
+    await clock.run(5000); assert(await line() > 30 && await line() < 70, 'and are drawn line by line too'); assert(await top() > 5, 'the pits are in the picture');
+    await page.click('#ps2-in'); await clock.run(1000); assert.match(await say('ps2-now'), /black picture 1 of 9/);
+
+    await open('opponents', 'ps2-duelsay');
+    await drawn();
+    const map = page.locator('#ps2-map'); await map.scrollIntoViewIfNeeded(); await clock.run(100); await map.focus();
+    for (let i = 0; i < 30; i++) await page.keyboard.press('ArrowUp'); await clock.run(200); assert.match(await say('ps2-mapsay'), /your car.*on the left half, so it takes the right half/);
+    for (let i = 0; i < 30; i++) await page.keyboard.press('ArrowLeft'); await clock.run(200); assert.match(await say('ps2-mapsay'), /No car is near|the green car/, 'too far behind to count');
+    for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight'); await clock.run(200); assert.match(await say('ps2-mapsay'), /your car, which is behind it/);
+    await page.locator('#ps2-sit').scrollIntoViewIfNeeded(); await clock.run(12000);
+    const knocks = async () => +await say('ps2-dhit'); const tailed = await knocks(); assert(tailed >= 4, 'followed, it keeps hitting the traffic: ' + tailed);
+    await page.click('#ps2-back'); await clock.run(12000); assert(await knocks() < tailed, 'left alone it hits it less');
+    await page.locator('#ps2-pfuel').fill('50'); await page.locator('#ps2-ptyre').fill('0'); await page.locator('#ps2-lane').scrollIntoViewIfNeeded(); await clock.run(200); assert.match(await say('ps2-lanesay'), /^It drives on/);
+    await page.locator('#ps2-ptyre').fill('4'); await clock.run(100); assert.match(await say('ps2-lanesay'), /into the pits: a cyan tyre/); await page.locator('#ps2-ptyre').fill('3'); await page.locator('#ps2-pfuel').fill('35'); await clock.run(100); assert.match(await say('ps2-lanesay'), /into the pits: 35 units/);
 
     await open('levels', 'ps2-mph');
     await drawn();

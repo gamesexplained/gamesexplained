@@ -403,7 +403,7 @@ globalThis.Ride = class {
       if (q) cars.push({ colour: m[0x513A + (a.slot & 7)], ...q, turned, traffic: true, line, phase: this.cars & 16 });
     }
     return { bend: this.bendAt(this.pos), heading: this.heading(this.pos), stripe: this.stripe | 0, swap: this.swap, track: this.track,
-      lap: Math.min(9, this.lap), dots: [this.dots[this.pos >> 8]], cars, speed: (this.speed >> 8) * 6, time: this.frame / 60, fuel: this.fuel };
+      lap: Math.min(9, this.lap), dots: [this.dots[this.pos >> 8]], cars, speed: this.speed * 6 >> 8, time: this.frame / 60, fuel: this.fuel };
   }
 };
 globalThis.Stage = {
@@ -469,7 +469,7 @@ globalThis.Stage = {
   const base = document.createElement('canvas'); base.width = 1840; base.height = 300;
   const choose = (t) => { sel.selectedIndex = t; ride.set(t); map = track($('ps2-map'), ride.dots, 20); strip(t); base.getContext('2d').drawImage($('ps2-strip'), 0, 0); };
   Stage.pick($('ps2-pick'), choose);
-  const speed = () => { ride.speed = +$('ps2-speed').value << 8; $('ps2-mph').textContent = (ride.speed >> 8) * 6 + ' mph'; };
+  const speed = () => { ride.speed = +$('ps2-speed').value << 8; $('ps2-mph').textContent = (ride.speed * 6 >> 8) + ' mph'; };
   $('ps2-speed').addEventListener('input', speed); $('ps2-traffic').addEventListener('change', (e) => { ride.traffic = e.target.checked; });
   const snd = Stage.sound($('ps2-snd'));
   const paint = () => {

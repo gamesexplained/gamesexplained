@@ -2,8 +2,8 @@
 
 ## For the next tier
 
-Silver is an agent's draft. Gold needs a person to go through every
-section and change, cut or keep it.
+Diamond needs a Play tab: every routine ported to JavaScript and run in
+lockstep with the game's own code.
 
 - An audit of the listing's comments is recommended. The sample found 8
   of 70 wrong (11.4 %, 95 % interval 5.9 to 21.0 %, weighted 12.0 %), all

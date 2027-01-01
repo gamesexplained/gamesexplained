@@ -41,6 +41,8 @@ Sources, all read on 31 December 2026:
 
 - A car left alone keeps its speed: air drag applies only while the engine pushes.
 - From 204 mph the accelerator counts as pressed whatever the stick does.
+- After a burst of turbo the car holds 221 mph by itself, 12 more than the accelerator alone reaches.
+- The computer's driver takes a car just behind it for the nearest one and stops seeing the traffic ahead.
 - The eight rivals on the standings board never race: their times are made up after the race.
 - Rivals' times are 38 seconds shorter for each level below Pro.
 - Traffic has one car for every two segments of the lap, and all of it moves at one speed.
