@@ -94,10 +94,10 @@ section table{margin:6px 0 18px}
     </div>
     <ul class="pl-keys">
       <li><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> the joystick: steer, walk, choose</li>
-      <li><kbd>Right Alt</kbd> or <kbd>Enter</kbd> on the number pad: fire</li>
+      <li><kbd>Space</kbd> fire; on foot, hold an arrow as you press it to act on what is that way</li>
       <li><kbd>W</kbd> <kbd>X</kbd> pitch, <kbd>A</kbd> <kbd>D</kbd> turn, <kbd>C</kbd> <kbd>Z</kbd> roll, <kbd>S</kbd> stop turning</li>
       <li><kbd>+</kbd> <kbd>-</kbd> speed, <kbd>F7</kbd> cruise or Newtonian flight</li>
-      <li><kbd>T</kbd> next target, <kbd>R</kbd> next weapon, <kbd>Space</kbd> fire it</li>
+      <li><kbd>T</kbd> next target, <kbd>R</kbd> next weapon</li>
       <li><kbd>V</kbd> view, <kbd>I</kbd> TAC data, <kbd>L</kbd> automatic fire</li>
       <li><kbd>N</kbd> Navigation Control, <kbd>G</kbd> surrender, <kbd>J</kbd> jettison cargo</li>
       <li><kbd>Esc</kbd> or <kbd>F1</kbd> pause; <kbd>Tab</kbd> is the C64's CTRL: <kbd>Tab</kbd>+<kbd>S</kbd> saves in space</li>
@@ -279,7 +279,7 @@ function skip(name) {
 }
 
 // --- input: the keyboard as the C64's, the arrows as the joystick in port 2 -----------------
-const JOY = { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 8, AltRight: 16, NumpadEnter: 16, Numpad0: 16 };
+const JOY = { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 8, NumpadEnter: 16, Numpad0: 16 };
 const CODE = { Space: 'SPACE', Enter: 'RETURN', Backspace: 'DEL', ShiftLeft: 'LSHIFT', ShiftRight: 'RSHIFT', Tab: 'CTRL', ControlLeft: 'CTRL',
   Escape: 'F1', F1: 'F1', F3: 'F3', F5: 'F5', F7: 'F7', Minus: '-', NumpadSubtract: '-', Equal: '+', NumpadAdd: '+', Period: '.', Comma: ',',
   Slash: '/', Semicolon: ';', Quote: ':', BracketLeft: '@', BracketRight: '*', Backquote: '£', Home: 'HOME' };
@@ -287,7 +287,7 @@ const CODE = { Space: 'SPACE', Enter: 'RETURN', Backspace: 'DEL', ShiftLeft: 'LS
 // frame in its interrupt, and a tap shorter than that would never reach it (site/lib/play-controls.js,
 // hold)
 const HOLD = 3;
-const held = PlayControls.hold({ clock: () => (rt ? rt.frame : null), least: () => HOLD, change: input });
+const held = PlayControls.hold({ clock: () => (rt ? rt.frame : null), least: () => HOLD, reads: () => (rt ? rt.input.reads : 0), change: input });
 let padBits = 0;
 function input() {
   if (!rt || busy) return;
@@ -308,6 +308,15 @@ function onKey(e, down) {
   const k = JOY[e.code] !== undefined ? JOY[e.code] : c64Key(e);
   if (k === null) return;
   e.preventDefault();
+  // In the game itself (its title and story read no stick) Space with the stick pushed is the
+  // stick's fire button, down until the game has read the stick: the C64's SPACE does all that fire
+  // does but act on the square the stick points at. Which of the two it is stays as it was when
+  // the key went down
+  if (e.code === 'Space' && down) {
+    if (e.repeat && held.has('Space')) return;
+    if (rt.program !== 'main' || (rt.input.joy & 15) === 15) held.down('Space', k); else held.tap('Space', 16);
+    return;
+  }
   if (down) held.down(e.code, k); else held.up(e.code);
 }
 let active = false;
