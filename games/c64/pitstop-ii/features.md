@@ -39,7 +39,7 @@ Sources, all read on 31 December 2026:
 
 ## Beyond the documentation
 
-- A car left alone keeps its speed: air drag applies only while the engine pushes.
+- A car left alone keeps its speed: the slowdown that grows with speed applies only while the engine pushes.
 - From 204 mph the accelerator counts as pressed whatever the stick does.
 - After a burst of turbo the car holds 221 mph by itself, 12 more than the accelerator alone reaches.
 - The computer's driver takes a car just behind it for the nearest one and stops seeing the traffic ahead.

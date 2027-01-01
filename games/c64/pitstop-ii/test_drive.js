@@ -71,4 +71,14 @@ const Duel = require('vm').runInNewContext(['pit2', 'ride', 'robo', 'duel'].map(
 const drive = (d, side) => { const u = new Duel(L.ram, 0, 14); u.you = { d, side }; let v = 0; for (let i = 0; i < 24000; i++) { u.step(); v += u.R.speed; } return [v / 24000 * 6 / 256, u.bumps]; };
 const alone = drive(-90, 80), right = drive(-16, 80), left = drive(-16, -80);
 assert(alone[0] > 170 && alone[1] < 25, 'alone: ' + alone); for (const t of [right, left]) assert(t[0] > 100 && t[0] < 130 && t[1] > 150, 'followed: ' + t);
+// The Opponent tab's model of two cars side by side: a touch wears both alike, so new tyres burst together,
+// the kerb wears the front tyre on its side, and a burst car leaves the road on the left (step_crash_stop)
+const Lean = require('vm').runInNewContext(['pit2', 'ride', 'robo', 'lean'].map(f => g.block('opponents.html', `src/${f}.js`).text).join('\n') + '\nglobalThis.Lean', {});
+for (const level of [0, 1, 2]) for (const [yours, its] of [[0, 0], [0, 3], [3, 0]]) {
+  const u = new Lean(L.ram, level), say = [level, yours, its].join(); u.fresh(yours, its); u.want = -60; let i = 0; while (i++ < 2000 && !u.step());
+  assert(i < 2000, 'a tyre bursts: ' + say); assert.strictEqual(u.you.burst, its > yours ? -1 : 1, say); assert.strictEqual(u.robo.burst, yours > its ? -1 : 3, say);
+  assert(u.you.wear[0] + u.you.wear[2] + u.you.wear[3] + u.robo.wear[1] + u.robo.wear[2] === 0, 'only the tyres that meet, and the kerb on the left: ' + say);
+  for (const q of [u.you, u.robo]) if (q.burst >= 0) { let j = 0; while (!q.stopped && j++ < 200) u.step(); assert(q.stopped && q.side < -200, 'off the road on the left: ' + say); }
+}
+{ const u = new Lean(L.ram, 2); for (let i = 0; i < 2000; i++) u.step(); assert([...u.you.wear, ...u.robo.wear].every(w => w === 0), 'apart, they wear nothing'); }
 console.log('ok: ' + n + ' choices of the computer driver, ' + k + ' frames of steering, ' + hits + ' touches of two cars, ' + bumps + ' with the traffic');

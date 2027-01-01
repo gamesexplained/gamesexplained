@@ -87,6 +87,16 @@ Level and straight, two cars touch at 54 dots between their middles, the
 width of one car, and are pushed apart when they overlap by 16 dots or
 less. Leaning on each other they stood 37 to 49 dots apart (*live*).
 
+**The computer's car wears out too**. The verge, the knocks, the burst and
+the crash are indexed by driver, and `computer_driver` only supplies the
+stick. On the game's own code, Brands Hatch, Pro, three laps (*live*): left
+alone it stopped once, with a tyre at stage 5 and 3 units of fuel, and
+finished. With driver 1 held 16/256 of a segment behind it, from four
+moments on each side, a tyre burst in all eight races, after 52 to 205
+seconds, one of them after a pit stop; the clock then reads `$80` or more,
+which the standings show as DNF. In traffic it does touch the verge; with
+the road clear it never does.
+
 **Pits**. One visit a lap. Tyre and fuel work go on together. A worn tyre
 put back stays worn (*live*).
 
