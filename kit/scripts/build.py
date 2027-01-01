@@ -2110,31 +2110,53 @@ def hook(g):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", m.group(1))).strip() if m else ""
 
 
-def featured_frames(g):
-    """game.json's "featured_frames": more pictures from the game folder for the featured box to fade
-    through after the title image. Each must be a file in the game folder, as title_image must."""
-    gdir = os.path.join(ROOT, "games", g["platform"], g["slug"])
+FIND_KINDS = {"bug": "Bug", "secret": "Secret", "cut": "Cut content", "manual": "Manual vs code"}
+
+
+def finds(games, out_root):
+    """site/finds.json: the discoveries the home page features, one a day, in order. Each has game
+    (platform/slug), kind (FIND_KINDS), title and text, link (a page of the game and the section's
+    id), image and alt; image is a path from the game folder, or finds/<name>.png for one in
+    site/finds/. Returned with g, the game, and src, the image's path from the site's top. A game
+    the site leaves out (hidden) takes its finds with it. The build stops on a section or an image
+    that is gone, so the change that renames one also mends the home page."""
+    path = os.path.join(SITE, "finds.json")
+    by_id = {f'{g["platform"]}/{g["slug"]}': g for g in games}
     out = []
-    for p in g.get("featured_frames") or []:
-        ok = isinstance(p, str) and p and not os.path.isabs(p) and os.path.normpath(p) == p and ".." not in p.split(os.sep)
-        if ok and os.path.isfile(os.path.join(gdir, p)):
-            out.append(p)
-        else:
-            warn(f"{g['platform']}/{g['slug']} featured_frames entry {p!r} is not a file in the game folder")
+    for f in json.loads(read(path)) if os.path.isfile(path) else []:
+        g = by_id.get(f["game"])
+        if not g:
+            continue
+        if f["kind"] not in FIND_KINDS:
+            sys.exit(f'site/finds.json: {f["title"]!r} has the kind {f["kind"]!r}, not one of {", ".join(FIND_KINDS)}')
+        own = f["image"].startswith("finds/")
+        src = f["image"] if own else f'{f["game"]}/{f["image"]}'
+        if not os.path.isfile(os.path.join(SITE, src) if own else os.path.join(ROOT, "games", src)):
+            sys.exit(f'site/finds.json: the image of {f["title"]!r}, {f["image"]}, is not there')
+        page, _, sec = f["link"].partition("#")
+        built = os.path.join(out_root, *f["game"].split("/"), page)
+        if not os.path.isfile(built) or not re.search(rf'\bid="{re.escape(sec)}"', read(built)):
+            sys.exit(f'site/finds.json: {f["title"]!r} links to {f["game"]}/{f["link"]}, which the build did not write')
+        out.append(dict(f, g=g, src=src))
     return out
 
 
-def featured_html(g):
-    """One game, large: title screen, the title and its opening line."""
-    plat, slug = g["platform"], g["slug"]
-    meta = " · ".join(x for x in (PLATFORM_NAMES.get(plat, plat), str(g.get("year") or ""), g.get("publisher") or "") if x)
-    shot = shot_html(g)
-    frames = [f"{plat}/{slug}/{p}" for p in featured_frames(g)]
-    if frames and shot.startswith("<img"):
-        shot = shot.replace("<img ", f'<img data-frames="{html.escape(" ".join(frames), quote=True)}" ', 1)
-    return (f'<a class="show" href="{plat}/{slug}/">{shot}'
-            f'<span class="cap"><b>{html.escape(g.get("title", slug))}</b><span class="m">{html.escape(meta)}</span></span>'
-            f'<p class="hook">{html.escape(hook(g))}</p></a>')
+def find_html(f, shown):
+    """One discovery, large: its picture, kind, title, text and game, linking to its section."""
+    g, e = f["g"], lambda s: html.escape(str(s), quote=True)
+    meta = " · ".join(str(x) for x in (g.get("title", g["slug"]), PLATFORM_NAMES.get(g["platform"], g["platform"]),
+                                       g.get("year"), g.get("publisher")) if x)
+    return (f'<a class="find" href="{e(f["game"])}/{e(f["link"])}"{"" if shown else " hidden"}>'
+            f'<img class="shot" src="{e(f["src"])}" alt="{e(f["alt"])}" loading="lazy">'
+            f'<span class="b"><span class="tag {f["kind"]}">{FIND_KINDS[f["kind"]]}</span><b>{e(f["title"])}</b>'
+            f'<span class="t">{e(f["text"])}</span><span class="m">{e(meta)}</span></span></a>')
+
+
+def finds_html(games, out_root):
+    """The home page's discovery of the day. Every find is in the page and all but one are hidden,
+    so the page needs no build each day: the script in site/index.html shows the day's, and a
+    hidden picture is never fetched. Without script the first one stays."""
+    return "".join(find_html(f, i == 0) for i, f in enumerate(finds(games, out_root)))
 
 
 TIER_GROUPS = {"diamond": "diamond", "gold": "gold", "platinum": "platinum", "silver-claimed": "silver", "silver": "silver",
@@ -2255,13 +2277,6 @@ def machines_html(games):
                     f'<span class="n">{n}</span></a>'
                     for plat, n in sorted(counts.items(), key=lambda kv: (-kv[1], PLATFORM_NAMES.get(kv[0], kv[0]))))
     return f'<nav class="machines" aria-label="Games by machine">{chips}</nav>'
-
-
-def featured_game(games):
-    """The game the home page opens with: the one whose game.json says "featured": true,
-    else the first a person has curated, else the first there is."""
-    return (next((g for g in games if g.get("featured")), None)
-            or next((g for g in games if g.get("tier") in CURATED), games[0] if games else None))
 
 
 # --- the home page's New and updated row: the latest games added or changed, from git history
@@ -3017,6 +3032,7 @@ def main():
         shutil.rmtree(out_root)
     os.makedirs(out_root)
     shutil.copytree(os.path.join(SITE, "lib"), os.path.join(out_root, "lib"))
+    shutil.copytree(os.path.join(SITE, "finds"), os.path.join(out_root, "finds"))
     for f, src in KIT_LIB.items():
         if os.path.exists(os.path.join(SITE, "lib", f)):
             sys.exit(f"site/lib/{f} and {src} would both be lib/{f}: the site serves {src}, so delete site/lib/{f}")
@@ -3027,9 +3043,8 @@ def main():
             _hidden.add("/".join(gj.replace(os.sep, "/").split("/")[-3:-1]))
             continue
         games.append(build_game(os.path.dirname(gj), out_root))
-    feat = featured_game(games)
     home = fill(read(os.path.join(SITE, "index.html")), site_title="Games Explained", lib="lib",
-                catalogue=catalogue_html(games), featured=featured_html(feat) if feat else "",
+                catalogue=catalogue_html(games), finds=finds_html(games, out_root),
                 recent=recent_html(recent_changes(games)), machines=machines_html(games))
     open(os.path.join(out_root, "index.html"), "w").write(home)
     platform_pages(games, out_root)

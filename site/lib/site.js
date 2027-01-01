@@ -50,20 +50,6 @@
       row.scrollTo({left:end?0:row.scrollLeft+row.clientWidth});
     },6000);
   });
-  // Home page, the featured game: its title image, then each of game.json's featured_frames, faded in turn
-  document.querySelectorAll('.show img[data-frames]').forEach(function(a){
-    if(still) return;
-    var frames=[a.getAttribute('src')].concat(a.dataset.frames.split(' ')), i=0;
-    var wrap=document.createElement('span'); wrap.className='shots'; a.parentNode.insertBefore(wrap,a); wrap.appendChild(a);
-    var b=a.cloneNode(); b.removeAttribute('data-frames'); b.alt=''; b.style.opacity=0; wrap.appendChild(b);
-    frames.forEach(function(f){ new Image().src=f; });
-    var top=a;
-    setInterval(function(){
-      if(document.hidden) return;
-      i=(i+1)%frames.length; var back=top===a?b:a;
-      back.src=frames[i]; back.style.opacity=1; top.style.opacity=0; top=back;
-    },3500);
-  });
   // The catalogue, on the home page and each platform's page (site/catalogue.html): search, filters,
   // sorts that group, and a list view, all over the cards build.py wrote; without script every card
   // is still there, best first

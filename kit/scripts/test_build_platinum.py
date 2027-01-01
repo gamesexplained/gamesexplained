@@ -82,7 +82,6 @@ class Platinum(unittest.TestCase):
         self.assertEqual([g["tier"] for g in build.by_tier(games)], ["diamond", "platinum", "gold", "silver"])
         self.assertEqual([build.tier_group(g) for g in games], ["silver", "platinum", "gold", "diamond"])
         self.assertIn(">Diamond<", build.tier_edge({"tier": "diamond"}))
-        self.assertEqual(build.featured_game([{"tier": "platinum"}, {"tier": "diamond"}])["tier"], "diamond")
 
 
 if __name__ == "__main__":
