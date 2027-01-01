@@ -86,7 +86,8 @@ Steering and frogs each lower the highest speed by one.
 - Fuel: 32 units. Three gifts of 4 a stage, at rows `$9D80`, `$9D00` and `$9C80`; E capsule 3; E pod 2; six cans 18.
 - `check_contact` reads `contact_while_driving`, or `contact_while_jumping` while `protection_steps` is not 0. For types `$34` (stone, stage 2), `$44`-`$49` (stingray craft, stage 3) and `$51` (mine dropper, stage 6) the first holds `$92`, a spin, and the second `$86`, destroyed. *Live*: each of the three, with protection and without.
 - `land_car` reads `contact_while_jumping` too, so landing on the mine dropper destroys the car, *live*.
-- A flag gate (`$19`, six on stage 1 and nine on stage 2) is one actor at the place of its left flag. `check_flag_passed` gives 5,000 points when the car is level with it or right of it, so a car that passes to the right of both flags scores too (`test_rules.js`).
+- A flag gate (`$19`, six on stage 1 and nine on stage 2) is one actor at the place of its left flag. `check_flag_passed` gives 5,000 points when the car is level with it or right of it, and the flag's place has no high byte. The car's own place never changes (`$56`, 148 pixels from the left edge), so a flag leaves the screen on the left, and gets a high byte, once the car is more than 172 pixels to the right of it. The right flag is 184 pixels from the left one, so a car to the right of both never scores (`test_rules.js`). On stage 2 the gates stand about 30 pixels to the right of the road's own edges, the right flag on the grass.
+- The title tune opens with the riff of Deep Purple's Smoke on the Water, voices 1 and 2 a fifth apart: F♯ A B, F♯ A C B, F♯ A B in voice 1 (read from the driver's frequencies, frames 0 to 240).
 - A crash costs time, and with it fuel. There are no lives: the game ends when `fuel_left` goes below 0.
 - Clearing a stage with 8 units or more scores 10,000 and MAX says "NICE RUN!"; with less he says "THAT WAS CLOSE!".
 
