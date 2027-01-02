@@ -109,3 +109,10 @@ Audit: claude-fable-5-2, as three fresh checkers, checked all 326
 comments and every claim in this file. 51 comments were wrong, 49 in a
 detail, one in its main claim (game_from_setting) and one in a reason
 that the bytes cannot show. All were corrected, and eight claims here.
+
+Sample, seed 20270102, after the audit: 60 of the 326 comments, checked
+by claude-fable-5-2, which had no part in the audit. 3 were wrong in a
+detail, each a statement that fails on one path: the last step of a
+missed mole's walk, a miss with the test pad held, and the second of two
+buttons going down. All were corrected. 5.0 % (95 % interval 1.7 % to
+13.7 %).

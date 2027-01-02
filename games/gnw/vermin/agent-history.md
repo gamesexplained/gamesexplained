@@ -78,3 +78,5 @@ is true now; this file is the story.
   numbers the program stores, 10 and 4, which are one more.
 - The counts of 20,000 moles had come from a helper that wrote the man's
   place into memory. They were made again by button presses alone.
+- A new sample of 60 after the audit found 3 wrong in a detail. One of
+  them, on button_flags, was wording the audit itself had written.
