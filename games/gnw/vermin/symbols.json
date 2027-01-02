@@ -242,7 +242,7 @@
   },
   {
    "address": 54,
-   "name": "pad_36",
+   "name": "unused_click_end",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -386,7 +386,7 @@
   },
   {
    "address": 276,
-   "name": "escape_count_units",
+   "name": "escape_store_count",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -1172,13 +1172,13 @@
   },
   {
    "address": 1039,
-   "name": "copy_three_rows",
+   "name": "copy_digits_xor_3",
    "type": "UserDefined",
    "kind": "user"
   },
   {
    "address": 1043,
-   "name": "copy_two_rows",
+   "name": "copy_digits_xor_2",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -1238,13 +1238,13 @@
   },
   {
    "address": 1081,
-   "name": "call_minute_button",
+   "name": "call_add_minute",
    "type": "UserDefined",
    "kind": "user"
   },
   {
    "address": 1082,
-   "name": "call_hour_button",
+   "name": "call_add_hour",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -1922,7 +1922,7 @@
   },
   {
    "address": 1740,
-   "name": "score_first_half",
+   "name": "score_tens_hundreds",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -2269,17 +2269,17 @@
   {
    "address": 21,
    "type": "line",
-   "text": "step_click_loop: one pass of step_click: the same two waves as strike_click_loop with one or two SKIPs more after each ATR, so a lower note."
+   "text": "step_click_loop: one pass of step_click: the same two waves as strike_click_loop with one SKIP more after each of the first three ATRs, so every half wave is 4 cycles and the note is lower."
   },
   {
    "address": 38,
    "type": "line",
-   "text": "unused_click: a third sound, a click of about 2,500 Hz for 9 ms built from short ADX loops. The program never calls it: no instruction goes to its step, $1B, on page 0, and it did not run in any test. It works when called by hand."
+   "text": "unused_click: a third sound, a click of about 2,500 Hz for 9 ms. Only its first wave and a half are its own, timed by short ADX loops: the TR at $0033 goes to $000E, inside strike_click_loop, and the rest is that loop's waves, ten passes of BL in all. The program never calls it: no instruction goes to its step, $1B, on page 0, and it did not run in any test. It works when called by hand."
   },
   {
    "address": 54,
    "type": "line",
-   "text": "pad_36: SKIP filler. Each page ends in some, and then a byte at step $3F, outside the program counter's sequence, which never runs."
+   "text": "unused_click_end: four SKIPs, DECB, a TR back to $0028 and RTN, which look like the end of unused_click's own loop. Nothing reaches them, even when unused_click is called by hand, since it leaves for strike_click_loop at $0033. Then two SKIPs of filler. Most pages have some filler, and every page has a byte at step $3F, outside the program counter's sequence, which never runs."
   },
   {
    "address": 64,
@@ -2394,12 +2394,12 @@
   {
    "address": 263,
    "type": "line",
-   "text": "escape_wave: half a wave low, the count raised by one, and, while it has not run out, on to the other half at escape_count_units."
+   "text": "escape_wave: half a wave with the buzzer on (ATR 0), the count raised by one, and, while it has not run out, on to the other half at $0114."
   },
   {
    "address": 276,
    "type": "line",
-   "text": "escape_count_units: the count is stored, the buzzer goes off for the other half, and a short ADX loop times it."
+   "text": "escape_store_count: the count is stored (ticks_units, or ticks_tens after a carry), the buzzer goes off for the other half, and a short ADX loop times it."
   },
   {
    "address": 283,
@@ -2409,12 +2409,12 @@
   {
    "address": 286,
    "type": "line",
-   "text": "hit_pause: a call (SSR 4, TRS $1D). A wait after a mole is hit, before strike_click: ticks_units runs from 10 up to 16 and, for each, the 16 columns from 7 down are counted. No sound and no look at the buttons."
+   "text": "hit_pause: a call (SSR 4, TRS $1D). A wait of about 105 ms after a mole is hit, before strike_click: ticks_units is given 10, then 11 and so on to 15, and for each the 8 columns from 7 down to 0 are counted. No sound and no look at the buttons. It leaves ticks_units at 15 in the middle of a step, so the step's next tick makes its count 16 past the tens."
   },
   {
    "address": 289,
    "type": "line",
-   "text": "hit_pause_outer: one value of ticks_units: the count is stored and all the columns are waited through, 16 ADX 1 at each."
+   "text": "hit_pause_outer: one value of ticks_units: the count is stored and the 8 columns from 7 down to 0 are waited through, 16 ADX 1 at each."
   },
   {
    "address": 301,
@@ -2514,7 +2514,7 @@
   {
    "address": 420,
    "type": "line",
-   "text": "try_next_hit: the next cell, to the right."
+   "text": "try_next_hit: the next cell, in the order mole_2, mole_4, mole_5, mole_3."
   },
   {
    "address": 422,
@@ -2544,7 +2544,7 @@
   {
    "address": 448,
    "type": "line",
-   "text": "after_walk_step: after a step of a missed mole: goes back to wait_tick_walk, or, when the last miss was made (bit 2 of round_flags), on to the end of the game."
+   "text": "after_walk_step: after each picture drawn while a missed mole walks home (the start of the walk, each of its steps, and a move of the man): goes back to wait_tick_walk, or, when the last miss was made (bit 2 of round_flags, cleared here), on to the end of the game."
   },
   {
    "address": 452,
@@ -2599,7 +2599,7 @@
   {
    "address": 522,
    "type": "line",
-   "text": "walk_home_start: forgets the buttons held, makes the step 96 ticks (the slowest speed, whatever the score) and plays escape_tune. From here until the mole is home, about 4.6 seconds (the miss itself is marked after 3.5), no other mole moves and no new one starts."
+   "text": "walk_home_start: forgets the buttons held, makes the step 96 ticks (the slowest speed, whatever the score) and plays escape_tune. From here until play goes on, about 4.6 seconds, no other mole moves and no new one starts: the mole is home and the miss marked after 3.5, and one more step follows."
   },
   {
    "address": 534,
@@ -2694,7 +2694,7 @@
   {
    "address": 614,
    "type": "line",
-   "text": "moles_moved: $026C-$026D would clear bit 1 of round_flags when a mole was missed while the hammer was still down. That cannot happen: a step has at least 27 ticks, one mole at most comes out in a step, and a mole just hit is already home."
+   "text": "moles_moved: $026C-$026D would clear bit 1 of round_flags when a mole was missed while the hammer was still down. That cannot happen: the hammer stays down for 21 ticks, a mole is missed only at the end of a step in which nothing was hit, and such a step counts all its ticks, 27 at least; one mole at most comes out in a step, and a mole just hit is already home."
   },
   {
    "address": 622,
@@ -2719,7 +2719,7 @@
   {
    "address": 644,
    "type": "line",
-   "text": "show_strike: the hammer's 20 ticks are set, and the strike is drawn, heard and followed by a pause. button_flags's bits 0 and 1 are cleared, so a button still held counts as pressed anew when the man can move again."
+   "text": "show_strike: the hammer's counts are set to 1 and 4, which keep it down for 21 ticks, and the strike is drawn, followed by a pause (hit_pause) and then heard (strike_click). button_flags's bits 0 and 1 are cleared, so a button still held counts as pressed anew when the man can move again."
   },
   {
    "address": 652,
@@ -2729,7 +2729,7 @@
   {
    "address": 663,
    "type": "line",
-   "text": "nothing_struck: the hammers reached no mole. While a mole is going home this leads to walk_home_start, otherwise to wait_tick."
+   "text": "nothing_struck: the hammers are not armed, so no mole is looked for (from check_armed). When a mole has just got away (bit 1 of round_flags, cleared here) this leads to walk_home_start, otherwise to wait_tick."
   },
   {
    "address": 669,
@@ -2794,12 +2794,12 @@
   {
    "address": 741,
    "type": "line",
-   "text": "hammer_missed: no mole out within reach. The first time in a step (bit 1 of draw_flags) it clears the bit and goes back to wait_tick; when the man has just moved, 3 ticks are added and the picture is drawn."
+   "text": "hammer_missed: no mole out within reach. The first time in a step (bit 1 of draw_flags) it clears the bit and goes back to wait_tick; with the bit already clear, when the man has just moved or in the first step after a missed mole got home, 3 ticks are added and the picture is drawn (moved_to_nothing)."
   },
   {
    "address": 747,
    "type": "line",
-   "text": "moved_to_nothing: the man moved and hit nothing: 3 ticks for the time taken, and the new picture."
+   "text": "moved_to_nothing: check_reach found no mole and the hammers were not armed: 3 ticks are added and the picture is drawn again (draw_play). It comes after a move in play that hit nothing, the 3 ticks being for the time taken. It also comes with no move, in the first step after a missed mole got home, when check_strike goes to check_reach by bit 3 of draw_flags and no mole is within reach."
   },
   {
    "address": 753,
@@ -2814,7 +2814,7 @@
   {
    "address": 768,
    "type": "line",
-   "text": "check_strike: comes after every set_step_length: at a new step, and also after a hit, as the hammer goes up, and after a move that hit nothing. With a missed mole just home (bit 3 of draw_flags) it clears the bit and goes to check_reach with no click. Otherwise, with the hammers armed, it plays step_click and goes on to check_reach."
+   "text": "check_strike: comes after every set_step_length: at a new step, after a mole got away (mole_got_away), twice after a hit, at once from send_mole_home and again as the hammer goes up (strike_over), and after moved_to_nothing. With a missed mole just home (bit 3 of draw_flags) it clears the bit and goes to check_reach with no click. Otherwise check_armed: with the hammers armed it plays step_click and goes on to check_reach, and with them not armed it goes to nothing_struck."
   },
   {
    "address": 773,
@@ -2824,7 +2824,7 @@
   {
    "address": 777,
    "type": "line",
-   "text": "check_reach: by man_place, which two moles his hammers reach: left, moles 1 and 3; middle, 2 and 4; right, 5 and 3. A mole at depth 0 is hit. The man needs no button for it: being there is enough. Run once a step and after each move, so a mole can be hit at any time in the step it is out."
+   "text": "check_reach: by man_place, which two moles his hammers reach: left, moles 1 and 3; middle, 2 and 4; right, 5 and 3. A mole at depth 0 is hit. The man needs no button for it: being there is enough. In play it runs once as a step starts and after each move, so a mole can be hit at any time in the step it is out. It does not run while a missed mole walks home or after a game: a move there only draws the picture."
   },
   {
    "address": 787,
@@ -2919,7 +2919,7 @@
   {
    "address": 879,
    "type": "line",
-   "text": "add_to_step: A is added to the step's 27 ticks, and check_strike follows."
+   "text": "add_to_step: A is added to step_units (add_decimal), and check_strike follows. Coming from set_step_length the step is still 27 ticks. step_by_hundreds also comes here, with A = 5, after it has added its own figure to the 27."
   },
   {
    "address": 884,
@@ -2949,7 +2949,7 @@
   {
    "address": 911,
    "type": "line",
-   "text": "choose_mole: in Game A, first makes sure that one of moles 1, 2, 4 and 5 is at home. ($039B, for none at home, never runs: at most three are out at once.) Game B goes straight to draw_hole."
+   "text": "choose_mole: in Game A, first looks through the five cells mole_1 to mole_3 for one at home. mole_3 is one of them and in Game A it is always at home, so the look always finds one, and $039B, for none at home, never runs. The look does not guard the search: with moles 1, 2, 4 and 5 all away from home, try_mole_1 would go round for ever. That cannot come about, since at most three are away at once. Game B goes straight to draw_hole."
   },
   {
    "address": 914,
@@ -3007,9 +3007,14 @@
    "text": "power_on: where the chip starts at power on and after ACL. On to start_up ($0500)."
   },
   {
+   "address": 963,
+   "type": "side",
+   "text": "start_up ($0500): COMCB has just changed the bank."
+  },
+  {
    "address": 964,
    "type": "line",
-   "text": "init_game: a new game, when the game button is let go. wave_gap 3, 3 misses, and a first wave of 10 moles in Game A, 4 in Game B."
+   "text": "init_game: a new game, when the game button is let go. wave_gap 3, 3 misses, and moles_in_wave 10 in Game A, 4 in Game B, which makes a first wave of 9 moles or 3."
   },
   {
    "address": 980,
@@ -3064,22 +3069,22 @@
   {
    "address": 1035,
    "type": "line",
-   "text": "skip_if_game_b: a call (TRS $1E). Returns with a skip in Game B (bit 3 of button_flags) and plainly in Game A. The callers put a LAX for each game after it: in Game A the first loads and the second, a LAX after a LAX, is skipped."
+   "text": "skip_if_game_b: a call (TRS $1E). Returns with a skip in Game B (bit 3 of button_flags) and plainly in Game A. Five of its ten callers put a LAX for each game after it (first_wave_again, wave_of_gap_1, init_game, wave_of_gap_2, wave_of_gap_0): in Game A the first loads and the second, a LAX after a LAX, is skipped. The other five (under_ten, score_past_999, end_tune_over, try_mole_1, choose_mole) put a jump there, which Game A takes and Game B skips."
   },
   {
    "address": 1039,
    "type": "line",
-   "text": "copy_three_rows: a call (TRS $39). Copies digits from B's row to the row whose number differs in both bits (0 to 3, 2 to 1, 3 to 0), from B's column down to 0."
+   "text": "copy_digits_xor_3: a call (TRS $39). Copies digits from B's row to the row whose number differs in both bits (0 to 3, 2 to 1, 3 to 0), from B's column down to 0. One row is copied at each call."
   },
   {
    "address": 1043,
    "type": "line",
-   "text": "copy_two_rows: a call (TRS $2B). The same, to the row whose number differs in bit 1 (0 to 2, 3 to 1, 2 to 0)."
+   "text": "copy_digits_xor_2: a call (TRS $2B). The same as copy_digits_xor_3, to the row whose number differs in bit 1 (0 to 2, 3 to 1, 2 to 0)."
   },
   {
    "address": 1047,
    "type": "line",
-   "text": "add_decimal: a call (TRS $06). Adds A to the decimal digit at B, carrying into the digit one column to the left. Returns with a skip when a carry went in and the digit there was 9 or more, which for the score is 999 + 1."
+   "text": "add_decimal: a call (TRS $06). Adds A to the decimal digit at B. A sum of 10 or more carries 1 into the digit one column to the left, and on through every digit that was 9. Returns with a skip only when a carry comes out of column 0 from a digit that was 9 or more, which for the score is 999 + 1. A carry that stops in a digit further right returns plainly."
   },
   {
    "address": 1048,
@@ -3104,7 +3109,7 @@
   {
    "address": 1065,
    "type": "line",
-   "text": "step_is_over: a call (TRS $0B). Compares the ticks with the step's length, tens and then units: returns plainly when both are at least as big, with a skip otherwise. Comparing the two digits apart is a small bug: 40 ticks do not count as past 39, because 0 is under 9, and the step runs on to 49. A move adds 4 ticks at once, so one made in the last two ticks of a 39-tick step makes the step about 0.1 s longer."
+   "text": "step_is_over: a call (TRS $0B). Compares the ticks with the step's length, tens and then units: returns plainly when both are at least as big, with a skip otherwise. Comparing the two digits apart is a small bug: 40 ticks do not count as past 39, because 0 is under 9, and the step runs on to 49. A move in play adds 3 ticks at once (moved_to_nothing), so one made in the last two ticks of a 39-tick step makes the step about 0.1 s longer."
   },
   {
    "address": 1072,
@@ -3124,12 +3129,12 @@
   {
    "address": 1081,
    "type": "line",
-   "text": "call_minute_button: to add_minute."
+   "text": "call_add_minute: to add_minute, for minute_button."
   },
   {
    "address": 1082,
    "type": "line",
-   "text": "call_hour_button: to add_hour."
+   "text": "call_add_hour: to add_hour, for hour_button."
   },
   {
    "address": 1083,
@@ -3174,7 +3179,7 @@
   {
    "address": 1104,
    "type": "line",
-   "text": "read_game_button: a call (TRS $05). Reads Time, Game B, Game A and the test pad with KTA, waits about 30 ms and reads again, to pass over a bouncing contact. Returns plainly with the button in A, with a skip when none is down."
+   "text": "read_game_button: a call (TRS $05). Reads Time, Game B, Game A and the test pad with KTA, waits about 17 ms and reads again, to pass over a bouncing contact. Returns plainly with the button in A, with a skip when none is down."
   },
   {
    "address": 1108,
@@ -3194,12 +3199,12 @@
   {
    "address": 1152,
    "type": "line",
-   "text": "read_moves: a call (TRS $02). Right is the alpha pin and Left the beta pin, both low when pressed. The man moves one place when a button goes down, and not again until it has been let go (bits 0 and 1 of button_flags). Returns plainly when he moved (or stood at an edge), with a skip when nothing new was pressed."
+   "text": "read_moves: a call (TRS $02). Right is the alpha pin and Left the beta pin, both low when pressed. The man moves one place when a button goes down, and a button held by itself does not move him again (bits 0 and 1 of button_flags). With both down nothing moves; when one of the two is let go he moves one place towards the button still held. Returns plainly when he moved (or stood at an edge), with a skip otherwise."
   },
   {
    "address": 1158,
    "type": "line",
-   "text": "right_let_go: Right is up and its flag cleared; Left is looked at once more."
+   "text": "right_let_go: Right is up and its flag cleared; Left is looked at once more. With Left down the man moves one place left (move_left), whether Left has just gone down or was held all the while: letting Right go with Left still held moves him again."
   },
   {
    "address": 1161,
@@ -3224,7 +3229,7 @@
   {
    "address": 1177,
    "type": "line",
-   "text": "right_pressed: with Left already held, pressing Right does nothing (bit 1 is tested first), and the same the other way round. So holding one button blocks the other."
+   "text": "right_pressed: Right is down. If it was up at the last look (bit 0), right_goes_down. If it was down already and Left is down too, both_held: no move. If Left is up and its flag (bit 1) is clear, a skip: no move. If Left is up and its flag is still set, Left has just been let go while Right stays down: the flag is cleared and the man moves one place right (move_right). So while both are held nothing moves, and letting one go moves him towards the other."
   },
   {
    "address": 1186,
@@ -3239,7 +3244,7 @@
   {
    "address": 1194,
    "type": "line",
-   "text": "both_held: Right still held while Left goes down: Left is only noted."
+   "text": "both_held: Right is down and was down, and Left is down too, whichever of the two went down first: Left's flag is set and there is no move."
   },
   {
    "address": 1196,
@@ -3254,12 +3259,12 @@
   {
    "address": 1208,
    "type": "line",
-   "text": "pad_4b8: filler."
+   "text": "pad_4b8: filler, with the step $04BE used as the way in from page $10 to short_pause."
   },
   {
    "address": 1216,
    "type": "line",
-   "text": "tick_clock: a call (TRS $29). If the 1 Hz flag is set, adds a second; otherwise returns with a skip. Every wait in the game calls it, so the clock keeps time through a game."
+   "text": "tick_clock: a call (TRS $29). If the 1 Hz flag is set, adds a second and returns as add_second does; otherwise returns with a skip. wait_tick, wait_tick_walk and game_over_loop call it. hit_pause, escape_tune and the clicks do not, but the flag stays set until the next call and none of them lasts a second, so the clock keeps time through a game."
   },
   {
    "address": 1219,
@@ -3334,7 +3339,7 @@
   {
    "address": 1329,
    "type": "line",
-   "text": "time_keys: Time, Game A or Game B ends the setting; Left sets the hours and Right the minutes."
+   "text": "time_keys: Time, Game A or Game B ends the setting, and so does the test pad, which starts a Game A; Left sets the hours and Right the minutes."
   },
   {
    "address": 1331,
@@ -3354,7 +3359,7 @@
   {
    "address": 1344,
    "type": "line",
-   "text": "right_is_up: Right is not down; if it was, a pause and a second look pass over a bounce."
+   "text": "right_is_up: Right is not down. If it was at the last look, a pause and a second look follow. When the second look finds it down again, minute_button runs with B left on lcd_latch3 by short_pause, so it tests bit 0 of that cell and not of button_flags: the first time, first_minute sets that bit, a minute is added at once and segment 3.0.0 lights until the moles are drawn again."
   },
   {
    "address": 1352,
@@ -3429,7 +3434,7 @@
   {
    "address": 1433,
    "type": "line",
-   "text": "game_from_setting: the button is put back in lcd_latch3 for game_key_down."
+   "text": "game_from_setting: Game A, Game B or the test pad: lcd_latch3 gets its own bits back, and after_game_look reads the button again."
   },
   {
    "address": 1434,
@@ -3474,7 +3479,7 @@
   {
    "address": 1472,
    "type": "line",
-   "text": "game_key_down: a button from the clock or from a game's last screen. Time goes back to the clock. Game A or Game B sets or clears bit 3 of button_flags, puts that game's best score in the score's place, sends every mole home and the man to the middle, and shows it while the button is held. The game starts when it is let go."
+   "text": "game_key_down: a button from the clock, from a game's last screen or from the setting of the time. Time goes back to the clock. Game B sets bit 3 of button_flags and Game A clears it; each puts its game's best score in the score's place, sends every mole home and the man to the middle, and shows it while the button is held. The game starts when it is let go."
   },
   {
    "address": 1477,
@@ -3519,12 +3524,12 @@
   {
    "address": 1542,
    "type": "line",
-   "text": "clock_button: a button woke the chip: Time alone is passed over."
+   "text": "clock_button: a button woke the chip: with Time down, alone or with another button, it is passed over."
   },
   {
    "address": 1547,
    "type": "line",
-   "text": "clock_to_game: any button but Time alone: on to game_key_down. The test pad by itself comes here too, and starts a Game A."
+   "text": "clock_to_game: a button with Time not down: on to game_key_down. The test pad by itself comes here too, and starts a Game A."
   },
   {
    "address": 1550,
@@ -3649,7 +3654,7 @@
   {
    "address": 1666,
    "type": "line",
-   "text": "draw_score_half: the units of the score, then the other digits by score_first_half."
+   "text": "draw_score_half: the units of the score, then the other digits by score_tens_hundreds."
   },
   {
    "address": 1671,
@@ -3709,7 +3714,7 @@
   {
    "address": 1740,
    "type": "line",
-   "text": "score_first_half: the score's digits with the zeros in front left out: 11 is a blank in the digit table. A score of 0 shows a single 0."
+   "text": "score_tens_hundreds: the score's tens and hundreds, in both halves of the picture, with the zeros in front left out: 11 is a blank in the digit table. A score of 0 shows a single 0."
   },
   {
    "address": 1750,
@@ -3769,12 +3774,12 @@
   {
    "address": 4107,
    "type": "line",
-   "text": "lcd_latch4 ($0B): latch 4 on H1. Bits 0, 1 and 2 mole 1's top, middle and lowest mounds (4.0.0, 4.1.0, 4.2.0), bit 3 the first miss (4.3.0). read_game_button and short_pause also count on this cell, so they leave it changed until the picture is built again."
+   "text": "lcd_latch4 ($0B): latch 4 on H1. Bits 0, 1 and 2 mole 1's top, middle and lowest mounds (4.0.0, 4.1.0, 4.2.0), bit 3 the first miss (4.3.0). read_game_button and short_pause point B here only to count their wait in BL, from column 11 down; they neither read nor write the cell."
   },
   {
    "address": 4108,
    "type": "line",
-   "text": "lcd_latch3 ($0C): latch 3 on H1. Bit 0 an arm with its hammer down (3.0.0), bit 1 the hammer on mole 3 (3.1.0), bit 2 mole 3 itself at the surface (3.2.0), bit 3 mole 3's top mound (3.3.0). Between pictures the same cell keeps the button read_game_button found (bit 0 Time, bit 1 Game B, bit 2 Game A, bit 3 the test pad), swapped in and out of A with EXC."
+   "text": "lcd_latch3 ($0C): latch 3 on H1. Bit 0 the left man's right arm with its hammer down (3.0.0), bit 1 the hammer on mole 3 (3.1.0), bit 2 mole 3 itself at the surface (3.2.0), bit 3 mole 3's top mound (3.3.0). read_game_button leaves B on this cell, so leave_setting and clock_button swap the button it found (bit 0 Time, bit 1 Game B, bit 2 Game A, bit 3 the test pad) in with EXC to test it, and swap the cell's own bits back a few instructions later. After a bounce of Right or Left in the setting, first_minute or first_hour sets bit 0 or bit 1 here."
   },
   {
    "address": 4112,
@@ -3784,7 +3789,7 @@
   {
    "address": 4119,
    "type": "line",
-   "text": "lcd_latch8_h2 ($17): latch 8 on H2. Bit 1 a hammer down between moles 3 and 4 (8.1.1), bits 2 and 3 mole 4's lowest and middle mounds (8.2.1, 8.3.1)."
+   "text": "lcd_latch8_h2 ($17): latch 8 on H2. Bit 1 the middle man's hammer down on mole 4 (8.1.1), bits 2 and 3 mole 4's lowest and middle mounds (8.2.1, 8.3.1)."
   },
   {
    "address": 4120,
@@ -3794,7 +3799,7 @@
   {
    "address": 4121,
    "type": "line",
-   "text": "lcd_latch6_h2 ($19): latch 6 on H2. Bit 0 the hammer handle raised towards mole 4 (6.0.1), bit 1 the right man's handle towards mole 3 (6.1.1), bit 2 the hammer head over mole 3 (6.2.1), bit 3 the left man's handle towards mole 3 (6.3.1)."
+   "text": "lcd_latch6_h2 ($19): latch 6 on H2. Bit 0 the hammer raised over mole 4 (6.0.1), bit 1 the right man's handle towards mole 3 (6.1.1), bit 2 the hammer head over mole 3 (6.2.1), bit 3 the left man's handle towards mole 3 (6.3.1)."
   },
   {
    "address": 4122,
@@ -3829,7 +3834,7 @@
   {
    "address": 4134,
    "type": "line",
-   "text": "step_tens ($26): with step_units ($27), how many ticks the present step lasts, as two decimal digits. set_step_length works it out from the score; mole_got_away makes it 96 while a missed mole walks home."
+   "text": "step_tens ($26): with step_units ($27), how many ticks the present step lasts, as two decimal digits. set_step_length works it out from the score; walk_home_start makes it 96 while a missed mole walks home."
   },
   {
    "address": 4136,
@@ -3844,12 +3849,12 @@
   {
    "address": 4138,
    "type": "line",
-   "text": "round_flags ($2A): bit 0 the hammer is down after a hit (the man cannot move); bit 1 a missed mole is walking home; bit 2 the last miss has been made; bit 3, in the clock, the one-second pause with the hammer down."
+   "text": "round_flags ($2A): bit 0 the hammer is down after a hit (the man cannot move); bit 1 a mole was still out when its step ended: step_done sets it and nothing_struck clears it on the way to walk_home_start, so it is clear again while the mole walks home; bit 2 the last miss has been made; bit 3, in the clock, the one-second pause with the hammer down."
   },
   {
    "address": 4139,
    "type": "line",
-   "text": "button_flags ($2B): bit 0 Right was down at the last look, bit 1 Left was (read_moves moves the man only when a button goes down); bit 2 a game button has been taken and is still to be let go; bit 3 Game B (clear in Game A)."
+   "text": "button_flags ($2B): bit 0 Right was down at the last look, bit 1 Left was: read_moves moves the man when a button goes down, and once more, towards the button still held, when the other of two is let go; bit 2 a game button has been taken and is still to be let go; bit 3 Game B (clear in Game A)."
   },
   {
    "address": 4144,
@@ -3864,7 +3869,7 @@
   {
    "address": 4148,
    "type": "line",
-   "text": "moles_in_wave ($34): the moles the present wave still has to send. next_mole takes one each time and moves to the next wave at 0."
+   "text": "moles_in_wave ($34): one more than the moles the present wave still has to send. next_mole takes one each time a mole is due and moves to the next wave at 0, and that wave's first mole starts at once. So the first wave, set to 10 in Game A and 4 in Game B, sends 9 moles and 3."
   },
   {
    "address": 4149,
@@ -3874,7 +3879,7 @@
   {
    "address": 4150,
    "type": "line",
-   "text": "ticks_tens ($36): with ticks_units ($37), the ticks of the present step so far, as two decimal digits, compared with step_tens and step_units by step_is_over. Between steps the escape tune and the pause after a hit use the two as counters."
+   "text": "ticks_tens ($36): with ticks_units ($37), the ticks of the present step so far, as two decimal digits, compared with step_tens and step_units by step_is_over. escape_tune, before a missed mole walks home, uses the two as one counter. hit_pause, after a hit, counts in ticks_units alone and leaves it at 15, inside a step too, so the next tick makes the count 6 with one more ten."
   },
   {
    "address": 4153,
@@ -3884,7 +3889,7 @@
   {
    "address": 4154,
    "type": "line",
-   "text": "draw_flags ($3A): bit 0 draw_picture is on its second half; bit 1 the hammers may strike in this step (set as a step starts, taken by the first check that finds nothing); bit 2 set by the screen test; bit 3 a missed mole has just got home."
+   "text": "draw_flags ($3A): bit 0 draw_picture is on its second half; bit 1 the hammers may strike in this step (set as a step starts, taken by its first check, whether that hits a mole or finds nothing); bit 2 set by the screen test; bit 3 a missed mole has just got home."
   },
   {
    "address": 4155,
@@ -3904,7 +3909,7 @@
   {
    "address": 4168,
    "type": "line",
-   "text": "mole_1 ($48): how far mole 1, the leftmost, is from the surface: 4 at home under the ground (no mound), 3, 2, 1 on its way with one, two or three mounds showing, 0 out of its hole. mole_2 ($49), mole_4 ($4A), mole_5 ($4B) and mole_3 ($4C) are the same. The middle mole comes last in memory because only Game B uses it."
+   "text": "mole_1 ($48): how far mole 1, the leftmost, is from the surface: 4 at home under the ground (no mound), 3, 2, 1 on its way with one, two or three mounds showing, 0 out of its hole. mole_2 ($49), mole_4 ($4A), mole_5 ($4B) and mole_3 ($4C) are the same. The middle mole comes last in memory; only Game B uses it."
   }
  ]
 }

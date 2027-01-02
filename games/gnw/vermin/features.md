@@ -75,13 +75,13 @@ Found in the code, not in the manual.
   speed (score_past_999; *live* in both games, played from power on by button
   presses alone: 9.5 minutes of Game B, 13 of Game A).
 - **The moles come in waves.** A wave has a gap, 3, 2, 1 or 0, and a
-  size. Game A: 10 moles at gap 3, 8 at gap 2, 2 at gap 1, 4 at gap 0,
-  then 4, 8, 2, 4 for ever. Game B: 4, 4, 4, 8, then 1, 4, 4, 8. A mole
+  size. Game A: 9 moles at gap 3, 8 at gap 2, 2 at gap 1, 4 at gap 0,
+  then 4, 8, 2, 4 for ever. Game B: 3, 4, 4, 8, then 1, 4, 4, 8. A mole
   starts every third step at gap 3, every second at 2, and every step at
   1 and 0 (next_mole; *live*).
 - **The middle mole is never drawn by lot.** The random number picks hole
   1, 2, 4 or 5. Mole 3 starts only when the pick's hole is busy and the
-  search passes on through hole 1. Of 20,000 moles in Game B it was 2,744,
+  search passes on through hole 1. Of 20,000 moles in Game B it was 2,804,
   the fewest of the five (try_mole_1; *live*).
 - **Two moles never come out together.** At most one starts in a step and
   each needs three steps, so one at most comes out in any step
@@ -89,17 +89,21 @@ Found in the code, not in the manual.
 - **The man can hit as he arrives.** A mole can be hit during the whole
   step it is out, at the moment the man gets there (moved_in_play).
 - **A missed mole stops the game.** It walks home one mound at a time at
-  the slowest speed, and until it is home no other mole moves. The miss
+  the slowest speed, and until play goes on no other mole moves. The miss
   is marked 3.5 s after it escapes, and play goes on after 4.6 s
   (mole_got_away, mole_walks_home; *live*).
 - **A move at the last moment stretches the step.** The ticks are
   compared digit by digit, and a move adds 3, so 37 becomes 40, which does
-  not count as past 39. The step then lasts to 49: 0.48 s in place of
-  0.38 s at 150 points. It happens from 150 to 249 and from 700 to 899
+  not count as past 39. The step then lasts to 49: 0.52 s in place of
+  0.42 s at 150 points. It happens from 150 to 249 and from 700 to 899
   points, where the step's length ends in 8 or 9 (step_is_over; *live*,
   by button presses in play: `test_films.js`, the film `save`).
-- **One button blocks the other.** With Left held, Right does nothing,
-  and the other way round (read_moves; *live*).
+- **Two buttons at once.** With both held the man stands still. When one
+  is let go he moves one place towards the one still held, so a tap of
+  Right with Left held moves him left (read_moves; *live*).
+- **A bounce adds a minute.** In the setting, a contact that opens for
+  less than about 10 ms adds a minute (Right) or an hour (Left) at once
+  and lights a stray shape, 3.0.0 or 3.1.0 (right_is_up; *live*).
 - **The man walks on after the game.** On the last screen Left and Right
   still move him (walk_after_game; *live*).
 - **The last screen stays 5 to 6 minutes**, then the clock comes back.
@@ -114,8 +118,8 @@ Found in the code, not in the manual.
 - **The test pad alone, in the clock, starts a Game A** (clock_to_game;
   *live*).
 - **Mole 4 is the second rarest in Game B.** Its hole is tried after hole
-  3, which is seldom busy, so few moles are passed on to it: 559 of
-  20,000, against 1,307 to 2,789 for the others (*live*).
+  3, which is seldom busy, so few moles are passed on to it: 850 of
+  20,000, against 1,401 to 2,804 for the others (*live*).
 - **The minute button carries into the hour** when the time is set past
   :59 (minute_button).
 

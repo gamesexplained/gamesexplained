@@ -64,3 +64,17 @@ is true now; this file is the story.
   busiest waves as 6 and 12 moles. On the chip's own order it is 7 and 13,
   because the last mole of the wave before joins on.
 - Left: the 67 shapes keep their plain list, with no picker beside it.
+
+## 2 January 2027: the audit
+
+- Three fresh checkers (claude-fable-5-2), one after another, read all 326
+  comments and the claims in facts.md. 51 comments changed, and seven
+  labels, such as copy_three_rows, which copies one row.
+- One finding reached a page. How it works said that while one button is
+  held the other does nothing. With both held the man stands still, and
+  as one is let go he steps towards the other. Tried by presses in seven
+  orders before the page was changed.
+- The first wave is 9 moles in Game A and 3 in Game B. The page had the
+  numbers the program stores, 10 and 4, which are one more.
+- The counts of 20,000 moles had come from a helper that wrote the man's
+  place into memory. They were made again by button presses alone.
